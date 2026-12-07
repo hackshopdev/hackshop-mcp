@@ -33,6 +33,7 @@ export function ToolPage({
   title,
   intro,
   children,
+  extraSections,
   toolLabel,
   howItWorks,
   faq,
@@ -48,6 +49,7 @@ export function ToolPage({
   title: string;
   intro: ReactNode;
   children: ReactNode;
+  extraSections?: ReactNode;
   toolLabel: string;
   howItWorks: ReactNode;
   faq: FaqItem[];
@@ -130,6 +132,8 @@ export function ToolPage({
         <section className={styles.toolArea} aria-label={toolLabel}>
           {children}
         </section>
+
+        {extraSections}
 
         <section className={styles.block} aria-labelledby="how-it-works">
           <h2 id="how-it-works">How this works</h2>

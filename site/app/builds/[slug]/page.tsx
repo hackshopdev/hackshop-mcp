@@ -100,21 +100,30 @@ export default async function EmbodimentRecipePage({ params }: Props) {
             </p>
           </div>
           <div className={styles.proofGrid}>
-            <div className={styles.videoCard}>
-              <video
-                controls
-                playsInline
-                preload="metadata"
-                poster={`/${recipe.proof.demo_video?.poster_href}`}
-                aria-label={`${recipe.title} concept animation`}
-              >
-                <source src={`/${recipe.proof.demo_video?.href}`} type="video/mp4" />
-              </video>
-              <div className={styles.proofCaption}>
-                <strong>{Math.round(recipe.proof.demo_video?.duration_seconds ?? 0)}-second 3D build tour</strong>
-                <span>No real hardware is shown.</span>
+            {recipe.proof.demo_video ? (
+              <div className={styles.videoCard}>
+                <video
+                  controls
+                  playsInline
+                  preload="metadata"
+                  poster={
+                    recipe.proof.demo_video.poster_href
+                      ? `/${recipe.proof.demo_video.poster_href.replace(/^\/+/, "")}`
+                      : undefined
+                  }
+                  aria-label={`${recipe.title} concept animation`}
+                >
+                  <source
+                    src={`/${recipe.proof.demo_video.href.replace(/^\/+/, "")}`}
+                    type="video/mp4"
+                  />
+                </video>
+                <div className={styles.proofCaption}>
+                  <strong>{Math.round(recipe.proof.demo_video.duration_seconds)}-second 3D build tour</strong>
+                  <span>No real hardware is shown.</span>
+                </div>
               </div>
-            </div>
+            ) : null}
             <div className={styles.proofState}>
               <ProofRow label="Interactive build" value="Available" state="ready" />
               <ProofRow label="Quick video" value="Concept animation" state="concept" />

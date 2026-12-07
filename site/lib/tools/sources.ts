@@ -26,6 +26,15 @@ export const ESPTOOL_TROUBLESHOOTING_URL =
 export const ARDUINO_NOT_DETECTED_URL =
   "https://support.arduino.cc/hc/en-us/articles/4412955149586-If-your-board-is-not-detected-by-Arduino-IDE";
 
+export const SILABS_CP210X_DRIVER_URL =
+  "https://www.silabs.com/developer-tools/usb-to-uart-bridge-vcp-drivers";
+export const WCH_CH340_WINDOWS_DRIVER_URL =
+  "https://www.wch-ic.com/downloads/CH341SER_EXE.html";
+export const WCH_CH340_MAC_DRIVER_URL =
+  "https://www.wch-ic.com/downloads/CH34XSER_MAC_ZIP.html";
+export const FTDI_VCP_DRIVER_URL =
+  "https://ftdichip.com/drivers/vcp-drivers/";
+
 /** Format a dollar amount the way the tools show it: $21.50, $219, $1,202.78. */
 export function formatUsd(value: number, { cents }: { cents?: boolean } = {}): string {
   const rounded = Math.round(value * 100) / 100;

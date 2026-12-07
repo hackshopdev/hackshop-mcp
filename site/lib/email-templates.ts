@@ -87,6 +87,109 @@ ${total > 0 ? `<p style="margin:16px 0 0;font-weight:700">About $${Math.round(to
   return { subject, html, text: textLines.join("\n") };
 }
 
+export function buildChecklistEmail(plan: BuildPlan): ShoppingListEmail {
+  const title = plan.name.slice(0, 120);
+  const items = plan.shopping_list.items;
+  const known = items.filter((item) => item.est_price_usd !== null && item.required);
+  const total = known.reduce((sum, item) => sum + (item.est_price_usd ?? 0) * item.qty, 0);
+  const storeUrl = "https://www.hackshop.dev/store";
+  const portFinderUrl = "https://www.hackshop.dev/tools/esp32-port-finder";
+  const buildPageUrl = safeUrl(plan.urls.build_page) ?? "https://www.hackshop.dev/muse";
+  const buildMdUrl = safeUrl(plan.urls.build_md);
+  const isEsp32 = plan.platform_id === "muse-esp32";
+
+  const flashNotes: string[] = [];
+  if (plan.flash?.warning) flashNotes.push(plan.flash.warning);
+  if (plan.flash?.port) flashNotes.push(`Port: ${plan.flash.port}`);
+  if (plan.flash?.backup) {
+    flashNotes.push(`Back up first (${plan.flash.backup.what}): ${plan.flash.backup.commands.join(" && ")}`);
+  }
+  if (plan.flash?.duration_note) flashNotes.push(plan.flash.duration_note);
+  if (plan.flash?.recovery) flashNotes.push(`Recovery: ${plan.flash.recovery}`);
+  for (const warning of plan.warnings) {
+    if (!flashNotes.includes(warning)) flashNotes.push(warning);
+  }
+
+  const commandSteps = plan.steps.filter((step) => step.commands.length > 0);
+  const subject = `Parts list & flash checklist: ${title}`;
+
+  const textLines: string[] = [
+    `Parts list & flash checklist for ${title}`,
+    "",
+    "PARTS LIST",
+    ...items.map((item) => {
+      const price = item.est_price_usd !== null ? ` (~$${item.est_price_usd})` : "";
+      const optional = item.required ? "" : " (optional)";
+      const url = safeUrl(item.url);
+      return `- [ ] ${item.qty} × ${item.name}${optional}${price}${url ? `\n  ${url}` : ""}`;
+    }),
+    "",
+    ...(total > 0 ? [`About $${Math.round(total)} for the required parts.`, ""] : []),
+    ...(flashNotes.length > 0
+      ? ["BEFORE YOU FLASH", ...flashNotes.map((note) => `- ${note}`), ""]
+      : []),
+    ...(commandSteps.length > 0
+      ? [
+          "BUILD & FLASH STEPS",
+          ...commandSteps.map(
+            (step, index) => `${index + 1}. ${step.title}\n   ${step.commands.join("\n   ")}`,
+          ),
+          "",
+        ]
+      : []),
+    `Full build guide: ${buildPageUrl}`,
+    ...(buildMdUrl ? [`Agent-ready build.md: ${buildMdUrl}`] : []),
+    ...(isEsp32 ? [`ESP32 port not showing up? ${portFinderUrl}`] : []),
+    `Compare new and used prices: ${storeUrl}`,
+    "",
+    "hackshop doesn't sell hardware. Links go to the seller, Amazon or eBay.",
+  ];
+
+  const partRows = items
+    .map((item) => {
+      const url = safeUrl(item.url);
+      const name = escapeHtml(`${item.qty} × ${item.name}`);
+      const label = url ? `<a href="${escapeHtml(url)}" style="color:#c25e00">${name}</a>` : name;
+      const optional = item.required ? "" : ' <span style="color:#888">(optional)</span>';
+      const price = item.est_price_usd !== null ? `~$${item.est_price_usd}` : "";
+      return `<tr><td style="padding:8px 0;border-bottom:1px solid #eee">${label}${optional}</td><td style="padding:8px 0;border-bottom:1px solid #eee;text-align:right;color:#555">${price}</td></tr>`;
+    })
+    .join("");
+
+  const flashHtml =
+    flashNotes.length > 0
+      ? `<h2 style="margin:24px 0 8px;font-size:16px">Before you flash</h2><ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.55;color:#333">${flashNotes
+          .map((note) => `<li style="margin:0 0 6px">${escapeHtml(note)}</li>`)
+          .join("")}</ul>`
+      : "";
+
+  const stepsHtml =
+    commandSteps.length > 0
+      ? `<h2 style="margin:24px 0 8px;font-size:16px">Build &amp; flash commands</h2><ol style="margin:0;padding-left:18px;font-size:14px;line-height:1.55;color:#333">${commandSteps
+          .map(
+            (step) =>
+              `<li style="margin:0 0 10px"><strong>${escapeHtml(step.title)}</strong><pre style="margin:6px 0 0;padding:10px;background:#f4f4f1;border-radius:8px;overflow:auto;font-size:12.5px"><code>${escapeHtml(step.commands.join("\n"))}</code></pre></li>`,
+          )
+          .join("")}</ol>`
+      : "";
+
+  const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#f6f6f4;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#111">
+<div style="max-width:580px;margin:0 auto;background:#fff;border-radius:12px;padding:24px">
+<p style="margin:0 0 4px;color:#c25e00;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">hackshop</p>
+<h1 style="margin:0 0 16px;font-size:22px">${escapeHtml(title)} checklist</h1>
+<table style="width:100%;border-collapse:collapse;font-size:15px">${partRows}</table>
+${total > 0 ? `<p style="margin:14px 0 0;font-weight:700">About $${Math.round(total)} for the required parts.</p>` : ""}
+${flashHtml}
+${stepsHtml}
+<p style="margin:20px 0 0"><a href="${escapeHtml(buildPageUrl)}" style="color:#c25e00;font-weight:700">Open full build steps</a>${buildMdUrl ? ` · <a href="${escapeHtml(buildMdUrl)}" style="color:#c25e00">Download build.md</a>` : ""}</p>
+${isEsp32 ? `<p style="margin:8px 0 0"><a href="${portFinderUrl}" style="color:#c25e00">ESP32 port not showing up? Use the port finder</a></p>` : ""}
+<p style="margin:8px 0 0"><a href="${storeUrl}" style="color:#c25e00">Compare new and used prices in the store</a></p>
+<p style="margin:20px 0 0;color:#888;font-size:12px">hackshop doesn't sell hardware. Links go to the seller, Amazon or eBay.</p>
+</div></body></html>`;
+
+  return { subject, html, text: textLines.join("\n") };
+}
+
 export function maskEmail(email: string): string {
   const [user, domain] = email.split("@");
   if (!user || !domain) return "your email";
