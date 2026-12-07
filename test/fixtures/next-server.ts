@@ -14,3 +14,7 @@ export class NextResponse extends Response {
 
 export type NextRequest = Request & { nextUrl: URL };
 export type NextFetchEvent = { waitUntil(promise: Promise<unknown>): void };
+
+export function after(fn: () => unknown): void {
+  void fn();
+}

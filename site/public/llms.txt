@@ -10,9 +10,11 @@ hackshop helps an agent plan and build a physical body for itself. Muse gadgets 
 - Build brief: `https://www.hackshop.dev/build/<device_id>/build.md`
 - Muse boards: `https://www.hackshop.dev/muse`
 - Store JSON (every board and part, seller links, difficulty, prices checked date): `https://www.hackshop.dev/store.json`
+- Firmware playbooks: `https://www.hackshop.dev/firmware`
 - Reverse-engineering library: `https://www.hackshop.dev/reverse-engineering`
 - Cheap display design starters: `https://www.hackshop.dev/displays`
 - Field-guide media ledger: `https://www.hackshop.dev/media/hardware-guides.json` (per-image source, license, attribution, hash and evidence scope; videos marked `native-embed-only` are not licensed downloads; Three.js previews are renders, not hardware proof)
+- Full-context reference (boards, warnings, firmware playbooks, RE examples, catalog): `https://www.hackshop.dev/llms-full.txt`
 - Agent guide: `https://www.hackshop.dev/agents.md`
 - Source: `https://github.com/hackshopdev/hackshop-mcp`
 

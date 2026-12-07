@@ -22,7 +22,23 @@ export function CopyButton({
       type="button"
       className={className}
       onClick={async () => {
-        await navigator.clipboard.writeText(text);
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          try {
+            const area = document.createElement("textarea");
+            area.value = text;
+            area.setAttribute("readonly", "");
+            area.style.position = "fixed";
+            area.style.opacity = "0";
+            document.body.appendChild(area);
+            area.select();
+            document.execCommand("copy");
+            document.body.removeChild(area);
+          } catch {
+            return;
+          }
+        }
         setCopied(true);
         onCopied?.();
         window.setTimeout(() => setCopied(false), 1500);

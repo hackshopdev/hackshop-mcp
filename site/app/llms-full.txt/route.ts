@@ -1,0 +1,240 @@
+import { PRICE_CHECKED, PURCHASE_POLICY } from "../../lib/build-plan";
+import { DIFFICULTY_LEVELS } from "../../lib/core/difficulty";
+import {
+  listCorePrompts,
+  listCoreResources,
+  listCoreResourceTemplates,
+} from "../../lib/core/resources";
+import { REVERSE_ENGINEERING_EVIDENCE_NOTE } from "../../lib/core/reverse-engineering";
+import { CORE_TOOLS } from "../../lib/core/tools";
+import { loadCoreContext } from "../../lib/mcp/context";
+import type { DeviceEntry } from "../../lib/core/types";
+
+export const dynamic = "force-static";
+
+const SITE_URL = "https://www.hackshop.dev";
+
+function formatUsdRange(min: number | null | undefined, max: number | null | undefined): string {
+  if (typeof min !== "number" && typeof max !== "number") return "unknown";
+  if (typeof min === "number" && typeof max === "number") {
+    return min === max ? `$${min}` : `$${min}-$${max}`;
+  }
+  const value = min ?? max;
+  return `$${value}`;
+}
+
+function summarizeBoardFeatures(features: Record<string, boolean | string | number | null>): string {
+  const parts: string[] = [];
+  if (features.push_to_talk && features.push_to_talk !== "none") {
+    parts.push(`voice:${String(features.push_to_talk)}`);
+  }
+  if (features.images && features.images !== "none") {
+    parts.push(`display:${String(features.images)}`);
+  }
+  if (features.touch === true) parts.push("touch");
+  if (features.camera === true) parts.push("camera");
+  if (features.air_sensors === true) parts.push("air-sensors");
+  if (features.battery && features.battery !== "no") parts.push(`battery:${String(features.battery)}`);
+  if (features.home_tunnel === true) parts.push("home-tunnel");
+  if (features.ota === true) parts.push("ota");
+  return parts.length > 0 ? parts.join(", ") : "status-only";
+}
+
+function buildLlmsFullText(): string {
+  const ctx = loadCoreContext(SITE_URL);
+  const catalogById = new Map<string, DeviceEntry>(
+    ctx.catalog.map((device) => [device.id, device]),
+  );
+
+  const lines: string[] = [];
+
+  lines.push("# hackshop (hackshop-mcp) — Full Reference");
+  lines.push("");
+  lines.push(
+    "hackshop maps a natural-language project idea to hackable, repurposable, or protocol-native hardware, plans Muse agent-body builds with exact parts and flash warnings, indexes source-linked reverse-engineering examples, and provides fail-closed exact-model firmware playbooks.",
+  );
+  lines.push("");
+
+  lines.push("## Core Endpoints & Discovery");
+  lines.push("");
+  lines.push(`- Hosted MCP (stateless, POST only, CORS *): ${SITE_URL}/mcp`);
+  lines.push(`- Planner API (deterministic, no LLM): POST ${SITE_URL}/api/plan (OpenAPI: ${SITE_URL}/openapi.json)`);
+  lines.push(`- Build plan JSON: ${SITE_URL}/build/<device_id>/plan.json`);
+  lines.push(`- Build brief Markdown: ${SITE_URL}/build/<device_id>/build.md`);
+  lines.push(`- Muse boards: ${SITE_URL}/muse`);
+  lines.push(`- Store catalog JSON (prices checked ${PRICE_CHECKED}): ${SITE_URL}/store.json`);
+  lines.push(`- Firmware playbooks: ${SITE_URL}/firmware`);
+  lines.push(`- Reverse-engineering library: ${SITE_URL}/reverse-engineering`);
+  lines.push(`- Cheap display design starters: ${SITE_URL}/displays`);
+  lines.push(`- Concise agent summary: ${SITE_URL}/llms.txt`);
+  lines.push(`- Agent operating manual: ${SITE_URL}/agents.md`);
+  lines.push(
+    `- Discovery manifests: ${SITE_URL}/.well-known/mcp.json, ${SITE_URL}/.well-known/mcp/server-card.json, ${SITE_URL}/.well-known/agent-card.json, ${SITE_URL}/.well-known/agent.json, ${SITE_URL}/.well-known/ai-agent.json, ${SITE_URL}/.well-known/glama.json, ${SITE_URL}/.well-known/security.txt`,
+  );
+  lines.push("- Local npm package: `npx -y hackshop-mcp` (MIT, https://github.com/hackshopdev/hackshop-mcp)");
+  lines.push("");
+
+  lines.push("## MCP Tools, Resources & Prompts");
+  lines.push("");
+  lines.push("### Hosted MCP Tools");
+  for (const tool of CORE_TOOLS) {
+    lines.push(`- \`${tool.name}\`: ${tool.description}`);
+  }
+  lines.push("");
+  lines.push("### Local npm-only Tools (`npx -y hackshop-mcp`)");
+  lines.push("- `propose_hardware`: Open-ended hardware repurposing scout (uses MCP host sampling or optional `ANTHROPIC_API_KEY`).");
+  lines.push("- `simulate_assembly`: Physics simulation check for multi-part robot/mechanical assemblies.");
+  lines.push("");
+  lines.push("### Resources & Templates");
+  for (const resource of listCoreResources()) {
+    lines.push(`- \`${resource.uri}\` — ${resource.description}`);
+  }
+  for (const template of listCoreResourceTemplates()) {
+    lines.push(`- \`${template.uriTemplate}\` — ${template.description}`);
+  }
+  for (const prompt of listCorePrompts()) {
+    lines.push(`- Prompt \`${prompt.name}\` — ${prompt.description}`);
+  }
+  lines.push("");
+
+  lines.push("## Agent Platforms & Board Matrix");
+  lines.push("");
+  lines.push(
+    `Board difficulty levels: green = ${DIFFICULTY_LEVELS.green.label} (${DIFFICULTY_LEVELS.green.short.toLowerCase()}); blue = ${DIFFICULTY_LEVELS.blue.label} (${DIFFICULTY_LEVELS.blue.short.toLowerCase()}); black = ${DIFFICULTY_LEVELS.black.label} (${DIFFICULTY_LEVELS.black.short.toLowerCase()}). Prices are board-only estimates checked ${PRICE_CHECKED} before shipping/tax.`,
+  );
+  lines.push("");
+
+  for (const platform of ctx.platforms) {
+    lines.push(`### ${platform.name} (${platform.id})`);
+    lines.push(`- Vendor: ${platform.vendor} | License: ${platform.license} | Verified: ${platform.last_verified}`);
+    lines.push(`- Toolchain: ${platform.toolchain}`);
+    lines.push(`- Docs: ${platform.docs_url} | Repo: ${platform.sdk_repo}`);
+    lines.push(`- Summary: ${platform.summary}`);
+    lines.push("");
+
+    for (const board of platform.boards) {
+      const device = catalogById.get(board.device_id);
+      const name = device?.name ?? board.device_id;
+      const price = formatUsdRange(device?.est_used_price_usd_min, device?.est_used_price_usd_max);
+      const diff = board.difficulty
+        ? `${board.difficulty.level} (${board.difficulty.why})`
+        : "unspecified";
+      const chip = board.chip ?? "linux/other";
+      const fits = board.fits?.join(", ") || "general";
+      const features = summarizeBoardFeatures(board.features);
+
+      lines.push(`#### ${name} (\`${board.device_id}\`)`);
+      lines.push(
+        `- Support: ${board.support} | Tier: ${board.tier} | Chip: ${chip} | Fits: ${fits} | Est. price: ${price}${board.eol ? " (EOL)" : ""}`,
+      );
+      lines.push(`- Difficulty: ${diff}`);
+      lines.push(`- Features: ${features}`);
+      lines.push(`- Build command: \`${board.build}\``);
+      lines.push(`- Plan JSON: ${SITE_URL}/build/${board.device_id}/plan.json | Brief: ${SITE_URL}/build/${board.device_id}/build.md`);
+      lines.push(`- Note: ${board.note}`);
+      if (board.price_note) lines.push(`- Price note: ${board.price_note}`);
+      if (board.flash?.warning) lines.push(`- Flash warning: ${board.flash.warning}`);
+      if (board.flash?.port) lines.push(`- Flash port: ${board.flash.port}`);
+      if (board.flash?.backup) {
+        lines.push(
+          `- Required backup: ${board.flash.backup.what} (\`${board.flash.backup.commands.join(" && ")}\`)`,
+        );
+      }
+      if (board.flash?.never && board.flash.never.length > 0) {
+        lines.push(`- Never do: ${board.flash.never.join(" | ")}`);
+      }
+      if (board.flash?.duration_note) lines.push(`- Flash duration: ${board.flash.duration_note}`);
+      lines.push("");
+    }
+  }
+
+  lines.push("## Firmware Playbooks Summary");
+  lines.push("");
+  lines.push(
+    "All firmware playbooks enforce fail-closed exact target matching (`check_firmware_compatibility`) and keep destructive flashing strictly human-run (`human_run_only`). Never upload or redistribute proprietary firmware, keys, certificates, serials, calibration data or identity partitions.",
+  );
+  lines.push("");
+
+  for (const pb of ctx.firmwarePlaybooks ?? []) {
+    const targets = pb.targets
+      .map((t) => {
+        const ids = [...t.model_numbers, ...t.codenames, ...t.hardware_revisions].join("/");
+        return ids ? `${t.marketing_name} (${ids})` : t.marketing_name;
+      })
+      .join("; ");
+    lines.push(`### ${pb.title} (\`${pb.id}\`)`);
+    lines.push(
+      `- Device ID: \`${pb.device_id}\` | Family: ${pb.family} | Intervention: ${pb.intervention} | Compatibility: ${pb.compatibility} | Brick risk: ${pb.risks.brick} | Recovery: ${pb.recovery.level} | Cloud after: ${pb.cloud_dependency_after}`,
+    );
+    lines.push(`- Exact targets: ${targets}`);
+    lines.push(`- Health (${pb.project_health.checked_at}): ${pb.project_health.status} — ${pb.project_health.note}`);
+    lines.push(`- Summary: ${pb.summary}`);
+    lines.push(`- Page: ${SITE_URL}/firmware/${pb.id} | MCP resource: \`hackshop://firmware/${pb.id}\``);
+    lines.push("");
+  }
+
+  lines.push("## Reverse-Engineering Examples Summary");
+  lines.push("");
+  lines.push(REVERSE_ENGINEERING_EVIDENCE_NOTE);
+  lines.push("");
+
+  for (const ex of ctx.reverseEngineeringExamples ?? []) {
+    const priceText = ex.price
+      ? `${formatUsdRange(ex.price.min_usd, ex.price.max_usd)} (${ex.price.condition}, ${ex.price.availability}, checked ${ex.price.checked_at}, device-only)`
+      : "unpriced";
+    lines.push(`### ${ex.title} (\`${ex.id}\`)`);
+    lines.push(
+      `- Device: ${ex.device_name}${ex.exact_models.length > 0 ? ` [${ex.exact_models.join(", ")}]` : ""}`,
+    );
+    lines.push(
+      `- Category: ${ex.category} | Method: ${ex.method} | Evidence: ${ex.evidence} | Reproducibility: ${ex.reproducibility} | Risk: ${ex.risk_level} | Price: ${priceText}`,
+    );
+    lines.push(`- Summary: ${ex.summary}`);
+    if (ex.warnings.length > 0) {
+      lines.push(`- Warnings: ${ex.warnings.join(" | ")}`);
+    }
+    lines.push(`- Page: ${SITE_URL}/reverse-engineering/${ex.id} | MCP resource: \`hackshop://reverse-engineering/${ex.id}\``);
+    lines.push("");
+  }
+
+  lines.push("## Hardware Catalog Index");
+  lines.push("");
+  lines.push(
+    `Total catalog entries: ${ctx.catalog.length}. Use \`assess_hackability\` or \`get_build_plan\` for full firmware links and setup steps.`,
+  );
+  lines.push("");
+  for (const device of ctx.catalog) {
+    const price = formatUsdRange(device.est_used_price_usd_min, device.est_used_price_usd_max);
+    lines.push(
+      `- \`${device.id}\` — ${device.name} (${device.category}) | difficulty ${device.hack_difficulty}/5 | brick risk ${device.brick_risk}/5 | est. ${price} | tags: ${device.idea_fit_tags.join(", ")}`,
+    );
+  }
+  lines.push("");
+
+  lines.push("## Purchase Policy & Safety");
+  lines.push("");
+  lines.push(PURCHASE_POLICY);
+  lines.push("");
+  lines.push(
+    "- Never expose real Muse SDK tokens; use `mgst_YOUR_TOKEN` as the placeholder.",
+  );
+  lines.push(
+    "- Controls tagged `data-agent-danger` delete user data in browser localStorage and require explicit confirmation.",
+  );
+  lines.push(`- Contact: ${SITE_URL}/contact`);
+  lines.push("");
+
+  return lines.join("\n");
+}
+
+const BODY = buildLlmsFullText();
+
+export async function GET() {
+  return new Response(BODY, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+      "Access-Control-Allow-Origin": "*",
+    },
+  });
+}

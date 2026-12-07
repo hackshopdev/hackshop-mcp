@@ -6,6 +6,55 @@
   overflow: hidden;
 }
 
+.quickBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #222;
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(255, 122, 0, 0.12), transparent 55%),
+    #151515;
+}
+
+.cursorBtn,
+.quickCopy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cursorBtn {
+  border: 1px solid #ff7a00;
+  background: #ff7a00;
+  color: #111;
+}
+
+.cursorBtn:hover {
+  background: #ff912b;
+  border-color: #ff912b;
+}
+
+.quickCopy {
+  border: 1px solid #353532;
+  background: #1d1d1b;
+  color: #f4f4f2;
+}
+
+.quickCopy:hover {
+  border-color: #555550;
+  background: #252522;
+}
+
 .tabs {
   display: flex;
   overflow-x: auto;
@@ -16,15 +65,19 @@
 .tab,
 .tabActive {
   flex: 0 0 auto;
-  padding: 14px 18px;
+  padding: 14px 16px;
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
   color: #a3a39d;
   font: inherit;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.tab:hover {
+  color: #e0e0da;
 }
 
 .tabActive {
@@ -47,10 +100,17 @@
   background: #0b0b0b;
   color: #f4f4f2;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
 }
 
 .copy {
@@ -67,11 +127,26 @@
   cursor: pointer;
 }
 
+.copy:hover {
+  background: #fff;
+}
+
+.inlineLink {
+  color: #ffb066;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.inlineLink:hover {
+  text-decoration: underline;
+}
+
 .steps {
   margin: 0;
   padding-left: 18px;
   color: #b9b9b4;
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.55;
 }
 

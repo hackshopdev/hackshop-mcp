@@ -43,7 +43,7 @@ export function StartBuildButton({
           setBusy(false);
           return;
         }
-        track("build_started", { device_id: deviceId, source });
+        track("build_started", { device_id: deviceId, cta_surface: source });
         const project = createProjectFromPlan({ plan, idea, source });
         const result = await saveProjectFor(project, isSignedInNow());
         track("project_saved", { synced: result.synced });

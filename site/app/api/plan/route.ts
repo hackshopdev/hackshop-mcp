@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { formatInputError } from "../../../lib/core/errors";
 import { planGadget, planGadgetInput } from "../../../lib/core/plan-gadget";
-import { anonymousRequestId, captureServerEvent } from "../../../lib/serverAnalytics";
+import {
+  anonymousRequestId,
+  captureServerEvent,
+  classifyUserAgent,
+  requestCallerKind,
+} from "../../../lib/serverAnalytics";
 import { loadCoreContext } from "../../../lib/mcp/context";
 
 export const runtime = "nodejs";
@@ -68,6 +73,8 @@ async function handlePlan(request: Request, body: unknown) {
       has_budget: output.budget_usd !== null,
       has_answers: parsed.data.answers !== undefined,
       intake_complete: output.intake.complete,
+      caller_kind: requestCallerKind(request),
+      client_family: classifyUserAgent(request.headers.get("user-agent")),
     },
   });
   return json(output, 200);

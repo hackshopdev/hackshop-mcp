@@ -49,10 +49,12 @@ Muse replies are text. Boards with screens show them as captions; others show th
 - Build brief: `/build/<device_id>/build.md`
 - Muse boards: `/muse`
 - Store: `/store` and `/store.json`
+- Firmware playbooks: `/firmware`
 - Reverse-engineering library: `/reverse-engineering`
 - Cheap display design starters: `/displays`
+- Full-context reference: `/llms-full.txt` (concise summary: `/llms.txt`)
 - Agent guide: `/agents.md`
-- Discovery: `/.well-known/mcp.json`, `/.well-known/agent-card.json`, `/.well-known/ai-agent.json`
+- Discovery: `/.well-known/mcp.json`, `/.well-known/mcp/server-card.json`, `/.well-known/agent-card.json`, `/.well-known/agent.json`, `/.well-known/ai-agent.json`, `/.well-known/glama.json`, `/.well-known/security.txt`
 
 ## MCP tools
 
