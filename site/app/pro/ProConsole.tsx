@@ -58,6 +58,59 @@ export function ProConsole({
     void refreshCredits();
   }, [refreshCredits]);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get("checkout");
+    const sessionId = params.get("session_id")?.trim();
+    if (status === "cancelled") {
+      setCheckoutNotice(
+        "Checkout cancelled. Your free 25 calls/day hosted MCP tier remains active.",
+      );
+      return;
+    }
+    if (status !== "success" || !sessionId) return;
+
+    let active = true;
+    (async () => {
+      setBusy("verify-checkout");
+      try {
+        const res = await fetch(
+          `/api/mcp/checkout?session_id=${encodeURIComponent(sessionId)}`,
+          { cache: "no-store" },
+        );
+        const data = (await res.json()) as {
+          ok?: boolean;
+          apiKey?: string;
+          tier?: string;
+          credits?: number;
+          error?: string;
+        };
+        if (!active) return;
+        if (res.ok && data.ok && data.apiKey) {
+          setApiKey(data.apiKey);
+          setCheckoutNotice(
+            `Checkout complete (${data.tier ?? "pro"} · ${data.credits ?? ""} credits). Your Bearer API key is loaded in the console below — save it in your MCP client config.`,
+          );
+          await refreshCredits(data.apiKey);
+        } else {
+          setCheckoutNotice(
+            data.error ?? "Payment received, but we could not verify the session yet. Refresh in a few seconds.",
+          );
+        }
+      } catch {
+        if (active) {
+          setCheckoutNotice("Unable to verify Stripe Checkout session right now. Please refresh.");
+        }
+      } finally {
+        if (active) setBusy(null);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [refreshCredits]);
+
   async function handleCheckout(plan: "pro" | "credits") {
     setBusy(`checkout:${plan}`);
     setCheckoutNotice(null);
@@ -221,7 +274,8 @@ export function ProConsole({
 
       {checkoutNotice ? (
         <div className={styles.checkoutBanner} role="status">
-          <strong>Preview Gate Status:</strong> {checkoutNotice}
+          <strong>{stripeConfigured ? "Checkout Status:" : "Preview Gate Status:"}</strong>{" "}
+          {checkoutNotice}
         </div>
       ) : null}
 

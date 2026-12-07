@@ -90,6 +90,7 @@ export interface McpCallerIdentity {
   limit: number;
   sandbox: boolean;
   source: "anonymous" | "static_env" | "signed_token";
+  expiresAtMs?: number;
 }
 
 export interface McpCreditCheckResult {
@@ -168,7 +169,8 @@ export function mintSignedMcpKey(
   }
   const tier: Exclude<McpPlanTier, "free"> = input.tier ?? "pro";
   const defaultCredits = tier === "credits" ? CREDIT_PACK_CREDITS : PRO_MONTHLY_CREDITS;
-  const ttlMs = (input.ttlDays ?? (sandbox ? 7 : 35)) * 24 * 60 * 60 * 1000;
+  const defaultTtlDays = sandbox ? 7 : tier === "credits" ? 3650 : 35;
+  const ttlMs = (input.ttlDays ?? defaultTtlDays) * 24 * 60 * 60 * 1000;
   const payload: SignedTokenPayload = {
     sub: input.sub ?? randomUUID().slice(0, 12),
     tier,
@@ -230,6 +232,7 @@ export function verifySignedMcpKey(
     limit: Math.floor(payload.credits),
     sandbox: Boolean(payload.sandbox || prefix === "hs_prev_v1"),
     source: "signed_token",
+    expiresAtMs: typeof payload.exp === "number" ? payload.exp * 1000 : undefined,
   };
 }
 
@@ -369,6 +372,12 @@ export function inspectRpcBody(rpcBody: unknown): {
 
 function bucketKeyForCaller(request: Request, caller: McpCallerIdentity, nowMs: number): { key: string; resetAtMs: number } {
   if (caller.keyId) {
+    if (caller.tier === "credits") {
+      return {
+        key: `credits:${caller.keyId}`,
+        resetAtMs: caller.expiresAtMs ?? nowMs + 3650 * 24 * 60 * 60 * 1000,
+      };
+    }
     const monthTag = new Date(nowMs).toISOString().slice(0, 7);
     return {
       key: `${caller.tier}:${monthTag}:${caller.keyId}`,
@@ -546,6 +555,8 @@ export function creditGateErrorResponse(
 export function stripeCheckoutConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
   return Boolean(
     env.STRIPE_SECRET_KEY?.trim() &&
-      (env.STRIPE_MCP_PRO_PRICE_ID?.trim() || env.STRIPE_MCP_CREDITS_PRICE_ID?.trim()),
+      env.STRIPE_MCP_PRO_PRICE_ID?.trim() &&
+      env.STRIPE_MCP_CREDITS_PRICE_ID?.trim() &&
+      signingSecret(env),
   );
 }

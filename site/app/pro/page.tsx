@@ -56,12 +56,18 @@ export default function ProPage() {
           </p>
           <div className={styles.statusStrip}>
             <span className={ui.pillAccent}>
-              {stripeConfigured ? "Live Checkout" : "Preview Gate Draft"}
+              {stripeConfigured
+                ? "Live Checkout"
+                : previewSandboxAvailable
+                  ? "Preview Gate Draft"
+                  : "Checkout Setup Pending"}
             </span>
             <span>
               {stripeConfigured
                 ? "Stripe billing is active for Pro subscriptions and credit packs."
-                : "Vercel Preview Gate: test the 402 credit gate and mint a preview Bearer key below before enabling live Stripe."}
+                : previewSandboxAvailable
+                  ? "Vercel Preview Gate: test the 402 credit gate and mint a preview Bearer key below before enabling live Stripe."
+                  : "Hosted Free (25 calls/day) and local MIT npx -y hackshop-mcp are live while Stripe billing is finalized."}
             </span>
           </div>
         </header>
