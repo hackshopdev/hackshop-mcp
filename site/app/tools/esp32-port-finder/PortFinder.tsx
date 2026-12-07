@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { track } from "@/lib/analytics";
 import { boardById } from "@/lib/tools/board-lookup";
 import {
   FAMILY_LABEL,
@@ -9,16 +10,33 @@ import {
   detectOs,
   familyForBoard,
   flashCommandFor,
+  identifyUsbSerialChip,
   isOsId,
   notShowingUpChecklist,
   portBoardChoices,
   portGuide,
   type OsId,
   type PortFamily,
+  type UsbChipMatch,
 } from "@/lib/tools/serial-ports";
 import { CopyCommand } from "../_components/CopyCommand";
 import shared from "../tools.module.css";
 import styles from "./ports.module.css";
+
+interface WebSerialPortInfo {
+  usbVendorId?: number;
+  usbProductId?: number;
+}
+
+interface WebSerialPort {
+  getInfo: () => WebSerialPortInfo;
+}
+
+interface WebSerialNavigator extends Navigator {
+  serial?: {
+    requestPort: () => Promise<WebSerialPort>;
+  };
+}
 
 const CHOICES = portBoardChoices();
 const NATIVE = CHOICES.filter((choice) => choice.family === "native");
@@ -27,8 +45,19 @@ const BRIDGE = CHOICES.filter((choice) => choice.family !== "native");
 export function PortFinder() {
   const [os, setOs] = useState<OsId>("mac");
   const [boardId, setBoardId] = useState<string>("");
+  const [webSerialSupported, setWebSerialSupported] = useState<boolean | null>(null);
+  const [detectState, setDetectState] = useState<"idle" | "picking" | "detected" | "cancelled" | "error">("idle");
+  const [detectedChip, setDetectedChip] = useState<UsbChipMatch | null>(null);
+  const [detectError, setDetectError] = useState<string | null>(null);
 
   useEffect(() => {
+    try {
+      const serialNav = navigator as WebSerialNavigator;
+      setWebSerialSupported(typeof serialNav.serial?.requestPort === "function");
+    } catch {
+      setWebSerialSupported(false);
+    }
+
     try {
       const params = new URLSearchParams(window.location.search);
       const osParam = params.get("os");
@@ -55,7 +84,42 @@ export function PortFinder() {
     }
   };
 
-  const family: PortFamily = familyForBoard(boardId);
+  const detectUsbChip = async () => {
+    const serialNav = navigator as WebSerialNavigator;
+    if (typeof serialNav.serial?.requestPort !== "function") {
+      setWebSerialSupported(false);
+      return;
+    }
+
+    setDetectState("picking");
+    setDetectError(null);
+    try {
+      const port = await serialNav.serial.requestPort();
+      const info = typeof port.getInfo === "function" ? port.getInfo() : {};
+      const match = identifyUsbSerialChip(info.usbVendorId, info.usbProductId);
+      setDetectedChip(match);
+      setDetectState("detected");
+      track("esp32_usb_detected", { chip_id: match.id, os });
+    } catch (err) {
+      const name = err instanceof Error ? err.name : "";
+      if (name === "NotFoundError" || name === "AbortError") {
+        setDetectState("cancelled");
+        return;
+      }
+      setDetectState("error");
+      setDetectError(
+        "The browser blocked serial access or no device responded. Check your USB data cable and try the OS commands below.",
+      );
+    }
+  };
+
+  const boardFamily: PortFamily = familyForBoard(boardId);
+  const family: PortFamily =
+    boardId !== ""
+      ? boardFamily
+      : detectedChip && detectedChip.family !== "unknown"
+        ? detectedChip.family
+        : boardFamily;
   const guide = useMemo(() => portGuide(os, family), [os, family]);
   const checklist = useMemo(() => notShowingUpChecklist(os, family, boardId), [os, family, boardId]);
   const entry = boardById(boardId);
@@ -63,6 +127,90 @@ export function PortFinder() {
 
   return (
     <div className={styles.finder} data-testid="port-finder">
+      <section className={`${shared.panel} ${styles.detector}`} aria-labelledby="usb-detect-title">
+        <div className={styles.detectorHead}>
+          <div>
+            <p className={styles.detectorEyebrow}>One-click browser check · Web Serial</p>
+            <h2 id="usb-detect-title">Detect your plugged-in ESP32 USB chip</h2>
+            <p className={styles.detectorCopy}>
+              Plug your ESP32 into USB and let the browser read its USB Vendor/Product ID (<code>VID:PID</code>) to
+              identify Native USB, CH340, CH342, CH9102, CP210x, or FTDI—without opening or flashing the port.
+            </p>
+          </div>
+          <div className={styles.detectorActions}>
+            {webSerialSupported === false ? (
+              <p className={styles.detectorFallback} role="note">
+                Web Serial isn&apos;t available in this browser (it works in desktop Chrome, Edge, and Opera). Use the
+                OS commands and troubleshooting steps below instead.
+              </p>
+            ) : (
+              <button
+                type="button"
+                className={styles.detectButton}
+                onClick={() => void detectUsbChip()}
+                disabled={webSerialSupported === null || detectState === "picking"}
+                data-testid="web-serial-detect"
+              >
+                {detectState === "picking"
+                  ? "Choose your ESP32 in the browser popup…"
+                  : detectedChip
+                    ? "Detect another USB device"
+                    : "Detect connected ESP32"}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {detectState === "cancelled" ? (
+          <p className={styles.detectorNote} role="status" aria-live="polite">
+            No port selected. If your board didn&apos;t show up in the browser list at all, skip straight to the USB
+            cable and driver checklist below.
+          </p>
+        ) : null}
+
+        {detectState === "error" && detectError ? (
+          <p className={styles.detectorWarn} role="status" aria-live="polite">
+            {detectError}
+          </p>
+        ) : null}
+
+        {detectedChip ? (
+          <div className={styles.detectedResult} role="status" aria-live="polite" data-testid="web-serial-result">
+            <div className={styles.detectedTop}>
+              <strong>{detectedChip.name}</strong>
+              {detectedChip.vidHex && detectedChip.pidHex ? (
+                <code className={styles.vidPid}>
+                  {detectedChip.vidHex}:{detectedChip.pidHex}
+                </code>
+              ) : null}
+            </div>
+            <dl className={styles.detectedGrid}>
+              <div>
+                <dt>Expected port ({OPERATING_SYSTEMS.find((item) => item.id === os)?.label})</dt>
+                <dd>
+                  <code>{detectedChip.portByOs[os]}</code>
+                </dd>
+              </div>
+              <div>
+                <dt>Driver advice</dt>
+                <dd>
+                  {detectedChip.driverAdvice}{" "}
+                  {detectedChip.driverUrl && detectedChip.driverLabel ? (
+                    <a href={detectedChip.driverUrl} target="_blank" rel="noopener noreferrer">
+                      {detectedChip.driverLabel} ↗
+                    </a>
+                  ) : null}
+                </dd>
+              </div>
+              <div>
+                <dt>Flashing tip</dt>
+                <dd>{detectedChip.flashAdvice}</dd>
+              </div>
+            </dl>
+          </div>
+        ) : null}
+      </section>
+
       <div className={`${shared.panel} ${styles.controls}`}>
         <fieldset className={shared.segmented}>
           <legend>Your computer</legend>
@@ -105,7 +253,10 @@ export function PortFinder() {
               ))}
             </optgroup>
           </select>
-          <p className={shared.hint}>{FAMILY_LABEL[family]}</p>
+          <p className={shared.hint}>
+            {FAMILY_LABEL[family]}
+            {!boardId && detectedChip && detectedChip.family !== "unknown" ? " (auto-filled from Web Serial)" : ""}
+          </p>
         </div>
       </div>
 
@@ -143,7 +294,9 @@ export function PortFinder() {
             <CopyCommand command={flash} label="flash command" />
             <p className={shared.hint}>
               Swap PORT for the name you found. Run it in the SDK&apos;s esp32 folder.{" "}
-              {entry ? <Link href={`/tools/does-my-board-run-muse?board=${entry.id}#check`}>More about this board</Link> : null}
+              {entry ? (
+                <Link href={`/tools/does-my-board-run-muse?board=${entry.id}#check`}>More about this board</Link>
+              ) : null}
             </p>
           </section>
         ) : null}

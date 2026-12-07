@@ -32,9 +32,9 @@ export const TOOLS: readonly ToolInfo[] = [
     slug: "esp32-port-finder",
     path: "/tools/esp32-port-finder",
     name: "ESP32 port finder",
-    blurb: "ESP32 not showing up? Get the command and port name for your computer and board.",
+    blurb: "ESP32 not showing up in Arduino IDE or Device Manager? Detect your USB chip, port name & drivers.",
     description:
-      "ESP32 not showing up? Find your serial port on macOS, Linux or Windows: the command to list ports, what the port name looks like, and a checklist when nothing appears.",
+      "ESP32 port not showing in Arduino IDE or Device Manager? Detect your USB chip, find COM, /dev/cu.* or ttyUSB*/ttyACM* ports & CP210x/CH340/CH9102 drivers.",
   },
   {
     slug: "3d-print-cost-calculator",

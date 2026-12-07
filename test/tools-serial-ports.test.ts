@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   detectOs,
   familyForBoard,
+  identifyUsbSerialChip,
   notShowingUpChecklist,
   portBoardChoices,
   portGuide,
 } from "../site/lib/tools/serial-ports";
+import { toolBySlug } from "../site/lib/tools/catalog";
 
 describe("ESP32 port finder", () => {
   it("offers the boards named in the spec with the right port type", () => {
@@ -79,5 +81,62 @@ describe("flash commands", () => {
     expect(flashCommandFor("tools/muse/board.sh build watcher")).toBe("tools/muse/board.sh flash watcher PORT");
     expect(flashCommandFor("bash install.sh --sdk-token mgst_...")).toBeNull();
     expect(flashCommandFor(null)).toBeNull();
+  });
+});
+
+describe("Web Serial USB chip identification", () => {
+  it("identifies Espressif Native USB, CH340, CH342, CH9102, CP210x, and FTDI", () => {
+    const native = identifyUsbSerialChip(0x303a, 0x1001);
+    expect(native.id).toBe("espressif-native");
+    expect(native.family).toBe("native");
+    expect(native.vidHex).toBe("303a");
+    expect(native.pidHex).toBe("1001");
+    expect(native.portByOs.mac).toContain("/dev/cu.usbmodem");
+    expect(native.portByOs.linux).toContain("/dev/ttyACM");
+
+    const ch340 = identifyUsbSerialChip(0x1a86, 0x7523);
+    expect(ch340.id).toBe("wch-ch340");
+    expect(ch340.family).toBe("ch340");
+    expect(ch340.driverUrl).toMatch(/^https:\/\//);
+
+    const ch342 = identifyUsbSerialChip(0x1a86, 0x55d3);
+    expect(ch342.id).toBe("wch-ch342");
+    expect(ch342.family).toBe("ch342");
+    expect(ch342.flashAdvice).toMatch(/nvsfactory/);
+    expect(ch342.portByOs.mac).toMatch(/ending in 3/);
+
+    const ch9102 = identifyUsbSerialChip(0x1a86, 0x55d4);
+    expect(ch9102.id).toBe("wch-ch9102");
+    expect(ch9102.family).toBe("ch9102");
+    expect(ch9102.flashAdvice).toContain("230400");
+
+    const cp210x = identifyUsbSerialChip(0x10c4, 0xea60);
+    expect(cp210x.id).toBe("silabs-cp210x");
+    expect(cp210x.driverUrl).toContain("silabs.com");
+
+    const ftdi = identifyUsbSerialChip(0x0403, 0x6001);
+    expect(ftdi.id).toBe("ftdi");
+    expect(ftdi.driverUrl).toContain("ftdichip.com");
+
+    const unknown = identifyUsbSerialChip(0x1234, 0x5678);
+    expect(unknown.id).toBe("unknown");
+    expect(unknown.name).toContain("1234:5678");
+
+    const missing = identifyUsbSerialChip(undefined, undefined);
+    expect(missing.id).toBe("unknown");
+    expect(missing.vidHex).toBeNull();
+  });
+
+  it("keeps esp32-port-finder meta description within 155 characters with core query terms", () => {
+    const tool = toolBySlug("esp32-port-finder");
+    expect(tool.description.length).toBeLessThanOrEqual(155);
+    expect(tool.description).toMatch(/Arduino IDE/i);
+    expect(tool.description).toMatch(/Device Manager/i);
+    expect(tool.description).toMatch(/COM/);
+    expect(tool.description).toMatch(/\/dev\/cu\.\*/);
+    expect(tool.description).toMatch(/ttyUSB\*/);
+    expect(tool.description).toMatch(/CP210x/);
+    expect(tool.description).toMatch(/CH340/);
+    expect(tool.description).toMatch(/CH9102/);
   });
 });

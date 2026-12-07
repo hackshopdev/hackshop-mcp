@@ -124,28 +124,31 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
     if (!canvas || !stage) return;
 
     let renderer: THREE.WebGLRenderer;
+    let pmrem: THREE.PMREMGenerator | null = null;
+    let envTarget: THREE.WebGLRenderTarget | null = null;
+    const scene = new THREE.Scene();
     try {
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = variant === "recipe" ? 1.18 : 1.05;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+
+      pmrem = new THREE.PMREMGenerator(renderer);
+      const room = new RoomEnvironment();
+      envTarget = pmrem.fromScene(room, 0.04);
+      scene.environment = envTarget.texture;
+      scene.environmentIntensity = variant === "recipe" ? 0.82 : 0.55;
+      disposeObject(room);
     } catch (error) {
+      envTarget?.dispose();
+      pmrem?.dispose();
       onUnavailable?.(error instanceof Error ? error.message : "WebGL is not available");
       return;
     }
     let disposed = false;
-
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = variant === "recipe" ? 1.18 : 1.05;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
-
-    const scene = new THREE.Scene();
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const room = new RoomEnvironment();
-    const envTarget = pmrem.fromScene(room, 0.04);
-    scene.environment = envTarget.texture;
-    scene.environmentIntensity = variant === "recipe" ? 0.82 : 0.55;
-    disposeObject(room);
 
     const board = buildBoard(model, {
       createCanvas: (width, height) => {
@@ -327,8 +330,8 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
     };
     canvas.addEventListener("wheel", stopAutoFrame, { passive: true });
 
-    const observer = new ResizeObserver(resize);
-    observer.observe(stage);
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
+    observer?.observe(stage);
 
     ctxRef.current = { renderer, scene, camera, controls, board, home, centers, requestRender, frameFor };
     setReady(true);
@@ -365,13 +368,13 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
-      observer.disconnect();
+      observer?.disconnect();
       canvas.removeEventListener("wheel", stopAutoFrame);
       controls.removeEventListener("change", requestRender);
       controls.dispose();
       disposeObject(scene);
-      envTarget.dispose();
-      pmrem.dispose();
+      envTarget?.dispose();
+      pmrem?.dispose();
       renderer.dispose();
       ctxRef.current = null;
     };
@@ -470,6 +473,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
     const canvas = canvasRef.current;
     if (!ctx || !canvas) return null;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
     const ndc = new THREE.Vector2(
       ((clientX - rect.left) / rect.width) * 2 - 1,
       -((clientY - rect.top) / rect.height) * 2 + 1,
@@ -566,6 +570,8 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch {
+      // Ignore export errors so downloads never cause unhandled rejections.
     } finally {
       applyHighlights();
       setExporting(false);

@@ -9,9 +9,12 @@ import {
   ARDUINO_NOT_DETECTED_URL,
   ESPRESSIF_SERIAL_GUIDE_URL,
   ESPTOOL_TROUBLESHOOTING_URL,
+  FTDI_VCP_DRIVER_URL,
   SDK_DEVICES_README_URL,
   SDK_ESP32_AGENTS_URL,
   SDK_ESP32_README_URL,
+  SILABS_CP210X_DRIVER_URL,
+  WCH_CH340_WINDOWS_DRIVER_URL,
 } from "./sources";
 
 export type OsId = "mac" | "linux" | "windows";
@@ -297,4 +300,209 @@ export function flashCommandFor(build: string | null | undefined, port = "PORT")
   if (muse) return `tools/muse/board.sh flash ${muse[1]} ${port}`;
   if (build === "idf.py build") return `idf.py -p ${port} flash monitor`;
   return null;
+}
+
+export type UsbChipId =
+  | "espressif-native"
+  | "wch-ch340"
+  | "wch-ch342"
+  | "wch-ch9102"
+  | "wch-other"
+  | "silabs-cp210x"
+  | "ftdi"
+  | "unknown";
+
+export interface UsbChipMatch {
+  id: UsbChipId;
+  name: string;
+  family: PortFamily;
+  vidHex: string | null;
+  pidHex: string | null;
+  portByOs: Record<OsId, string>;
+  driverAdvice: string;
+  driverUrl?: string;
+  driverLabel?: string;
+  flashAdvice: string;
+}
+
+function hexId(value: number | null | undefined): string | null {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return null;
+  return value.toString(16).padStart(4, "0");
+}
+
+/**
+ * Identify an ESP32 USB-to-serial chip from Web Serial `port.getInfo()`
+ * (`usbVendorId` and `usbProductId`).
+ */
+export function identifyUsbSerialChip(
+  usbVendorId?: number | null,
+  usbProductId?: number | null,
+): UsbChipMatch {
+  const vidHex = hexId(usbVendorId);
+  const pidHex = hexId(usbProductId);
+
+  if (usbVendorId === 0x303a) {
+    return {
+      id: "espressif-native",
+      name: "Espressif Native USB (ESP32-S3 / S2 / C3 / C5 / C6)",
+      family: "native",
+      vidHex,
+      pidHex,
+      portByOs: {
+        mac: "/dev/cu.usbmodem*",
+        linux: "/dev/ttyACM*",
+        windows: "COM port (USB Serial Device)",
+      },
+      driverAdvice:
+        "No driver install needed on macOS, Linux, or Windows 10/11 — the built-in USB CDC driver handles it.",
+      flashAdvice:
+        "Flash directly on this port. If Arduino IDE or esptool fails to connect, hold BOOT, tap RESET, release BOOT, then flash again.",
+    };
+  }
+
+  if (usbVendorId === 0x1a86 && usbProductId === 0x7523) {
+    return {
+      id: "wch-ch340",
+      name: "WCH CH340 USB-to-Serial Bridge",
+      family: "ch340",
+      vidHex,
+      pidHex,
+      portByOs: {
+        mac: "/dev/cu.usbserial-* or /dev/cu.wchusbserial*",
+        linux: "/dev/ttyUSB*",
+        windows: "COM port (USB-SERIAL CH340)",
+      },
+      driverAdvice:
+        "Linux includes the ch341 kernel module and modern macOS includes AppleUSBCHCOM. On Windows, install WCH's CH341SER driver if Device Manager flags the board under Other devices.",
+      driverUrl: WCH_CH340_WINDOWS_DRIVER_URL,
+      driverLabel: "WCH CH340/CH341 Windows driver",
+      flashAdvice:
+        "Close any open serial monitor before flashing. On Linux, join the dialout group if flashing returns Permission denied.",
+    };
+  }
+
+  if (usbVendorId === 0x1a86 && usbProductId === 0x55d3) {
+    return {
+      id: "wch-ch342",
+      name: "WCH CH342 Dual USB-to-Serial Bridge",
+      family: "ch342",
+      vidHex,
+      pidHex,
+      portByOs: {
+        mac: "Two /dev/cu.usbmodem* ports — use the one ending in 3",
+        linux: "Two /dev/ttyACM* ports — use the second one",
+        windows: "Two COM ports — use the second one",
+      },
+      driverAdvice:
+        "macOS works with its built-in driver (no WCH kext needed). On Windows, install WCH's CH34x driver if both ports appear under Other devices.",
+      driverUrl: WCH_CH340_WINDOWS_DRIVER_URL,
+      driverLabel: "WCH CH34x Windows driver",
+      flashAdvice:
+        "CH342 exposes two ports (on SenseCAP Watcher, the second port ending in 3 is the ESP32-S3; the first is the Himax chip). Back up nvsfactory first and flash Watcher with tools/muse/board.sh flash watcher (~3 minutes at 115200 baud).",
+    };
+  }
+
+  if (usbVendorId === 0x1a86 && usbProductId === 0x55d4) {
+    return {
+      id: "wch-ch9102",
+      name: "WCH CH9102 USB-to-Serial Bridge",
+      family: "ch9102",
+      vidHex,
+      pidHex,
+      portByOs: {
+        mac: "/dev/cu.usbserial-* or /dev/cu.wchusbserial*",
+        linux: "/dev/ttyACM*",
+        windows: "COM port (USB-Enhanced-SERIAL CH9102)",
+      },
+      driverAdvice:
+        "Linux kernels 5.15+ recognize CH9102 automatically. On Windows (or older macOS), install WCH's CH34x/CH9102 VCP driver if no port appears.",
+      driverUrl: WCH_CH340_WINDOWS_DRIVER_URL,
+      driverLabel: "WCH CH34x/CH9102 driver",
+      flashAdvice:
+        "Keep flash speed at 230400 baud or lower (-b 230400 in esptool or Upload Speed in Arduino IDE); CH9102 drops out at higher baud rates.",
+    };
+  }
+
+  if (usbVendorId === 0x1a86) {
+    return {
+      id: "wch-other",
+      name: "WCH USB-to-Serial Bridge (CH34x / CH9102 family)",
+      family: "ch340",
+      vidHex,
+      pidHex,
+      portByOs: {
+        mac: "/dev/cu.usbserial-* or /dev/cu.wchusbserial*",
+        linux: "/dev/ttyUSB* or /dev/ttyACM*",
+        windows: "COM port (WCH USB-SERIAL)",
+      },
+      driverAdvice:
+        "Install WCH's official CH34x/CH9102 driver on Windows if the board appears under Other devices in Device Manager.",
+      driverUrl: WCH_CH340_WINDOWS_DRIVER_URL,
+      driverLabel: "WCH CH34x driver",
+      flashAdvice:
+        "If flashing fails partway, drop the upload speed to 230400 or 115200 baud and verify you are using a data-capable USB cable.",
+    };
+  }
+
+  if (usbVendorId === 0x10c4) {
+    return {
+      id: "silabs-cp210x",
+      name: "Silicon Labs CP210x USB-to-UART Bridge",
+      family: "cp2104-or-ch9102",
+      vidHex,
+      pidHex,
+      portByOs: {
+        mac: "/dev/cu.SLAB_USBtoUART or /dev/cu.usbserial-*",
+        linux: "/dev/ttyUSB*",
+        windows: "COM port (Silicon Labs CP210x USB to UART Bridge)",
+      },
+      driverAdvice:
+        "Built into Linux and most macOS releases. On Windows, if Device Manager lists CP2102 under Other devices, install the Silicon Labs CP210x Universal Windows Driver.",
+      driverUrl: SILABS_CP210X_DRIVER_URL,
+      driverLabel: "Silicon Labs CP210x VCP drivers",
+      flashAdvice:
+        "If flashing stalls, lower baud to 230400 or 115200. Hold BOOT while tapping RESET if esptool waits for a packet header.",
+    };
+  }
+
+  if (usbVendorId === 0x0403) {
+    return {
+      id: "ftdi",
+      name: "FTDI USB-to-UART Bridge (FT232R / FT2232 / FT231X)",
+      family: "unknown",
+      vidHex,
+      pidHex,
+      portByOs: {
+        mac: "/dev/cu.usbserial-*",
+        linux: "/dev/ttyUSB*",
+        windows: "COM port (USB Serial Port)",
+      },
+      driverAdvice:
+        "FTDI VCP drivers are built into macOS, Linux, and Windows Update. Download FTDI's official VCP package if Windows does not assign a COM port.",
+      driverUrl: FTDI_VCP_DRIVER_URL,
+      driverLabel: "FTDI VCP drivers",
+      flashAdvice:
+        "For bare ESP32 modules wired to an FTDI adapter, power the ESP32 from a dedicated 3.3 V supply — an FTDI 3.3 V pin cannot handle 200-300 mA peaks.",
+    };
+  }
+
+  return {
+    id: "unknown",
+    name:
+      vidHex && pidHex
+        ? `USB serial device (${vidHex}:${pidHex})`
+        : "Serial device (USB IDs not exposed by browser)",
+    family: "unknown",
+    vidHex,
+    pidHex,
+    portByOs: {
+      mac: "/dev/cu.usbmodem* or /dev/cu.usbserial-*",
+      linux: "/dev/ttyACM* or /dev/ttyUSB*",
+      windows: "COM port under Ports (COM & LPT)",
+    },
+    driverAdvice:
+      "Unplug the board and re-run the list command below to confirm which port disappears, then check Device Manager or lsusb for the bridge chip name.",
+    flashAdvice:
+      "Make sure you are using a USB data cable, close any serial monitor, and hold BOOT while tapping RESET if flashing cannot connect.",
+  };
 }

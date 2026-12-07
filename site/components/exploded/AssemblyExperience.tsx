@@ -129,27 +129,31 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
     if (!canvas || !stage) return;
 
     let renderer: THREE.WebGLRenderer;
+    let pmrem: THREE.PMREMGenerator | null = null;
+    let envTarget: THREE.WebGLRenderTarget | null = null;
+    const scene = new THREE.Scene();
     try {
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+
+      pmrem = new THREE.PMREMGenerator(renderer);
+      const room = new RoomEnvironment();
+      envTarget = pmrem.fromScene(room, 0.04);
+      scene.environment = envTarget.texture;
+      scene.environmentIntensity = 0.82;
+      disposeObject(room);
     } catch {
+      envTarget?.dispose();
+      pmrem?.dispose();
       setWebgl(false);
       return;
     }
     let disposed = false;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
-
-    const scene = new THREE.Scene();
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const room = new RoomEnvironment();
-    const envTarget = pmrem.fromScene(room, 0.04);
-    scene.environment = envTarget.texture;
-    scene.environmentIntensity = 0.82;
-    disposeObject(room);
 
     const board = buildBoard(pkg.model, {
       createCanvas: (width, height) => {
@@ -345,8 +349,8 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
     };
     controls.target.copy(allCenter);
     camera.position.copy(allCenter).add(VIEW_DIRECTION);
-    const observer = new ResizeObserver(resize);
-    observer.observe(stage);
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
+    observer?.observe(stage);
     resize();
     const fit = framing(amountsRef.current);
     controls.target.copy(fit.target);
@@ -390,14 +394,14 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
-      observer.disconnect();
+      observer?.disconnect();
       canvas.removeEventListener("wheel", stopAutoFrame);
       controls.removeEventListener("change", requestRender);
       controls.dispose();
       markerGeometry.dispose();
       disposeObject(scene);
-      envTarget.dispose();
-      pmrem.dispose();
+      envTarget?.dispose();
+      pmrem?.dispose();
       renderer.dispose();
       ctxRef.current = null;
     };
@@ -487,6 +491,7 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
     const canvas = canvasRef.current;
     if (!ctx || !canvas) return null;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
     const raycaster = new THREE.Raycaster();
     raycaster.setFromCamera(
       new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1),
