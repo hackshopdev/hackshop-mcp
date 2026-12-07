@@ -150,9 +150,11 @@ export default function DoesMyBoardRunMusePage() {
       toolLabel="Muse board checker"
       extraSections={
         <HardwareKitStrip
+          eyebrow="Starter boards"
           heading="Recommended Muse-ready ESP32 boards & flashing cable"
           intro="Need a verified board for the Muse Gadgets ESP32 SDK? These tested options ship with PSRAM and full build plans."
           items={MUSE_STARTER_KIT}
+          surface="tool:does-my-board-run-muse"
         />
       }
       howItWorks={

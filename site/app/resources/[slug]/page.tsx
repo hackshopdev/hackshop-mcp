@@ -1,7 +1,9 @@
 import { ArticleConversionCard } from "@/components/ArticleConversionCard";
+import { HardwareKitStrip } from "@/components/HardwareKitStrip";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { HardwareGuideMedia } from "@/components/hardware/HardwareGuideMedia";
+import { hardwareKitForEditorialPost } from "@/lib/affiliate-kits";
 import { boardPath } from "@/lib/board-slugs";
 import { loadCatalog } from "@/lib/catalog";
 import {
@@ -133,6 +135,7 @@ export default async function ResourceArticle({ params }: Props) {
   const includePiMuseLink =
     conversionKind === "field-guides" &&
     post.tags.some((tag) => tag.toLowerCase().includes("raspberry-pi"));
+  const hardwareKit = hardwareKitForEditorialPost(post);
 
   return (
     <main className={styles.page}>
@@ -159,6 +162,17 @@ export default async function ResourceArticle({ params }: Props) {
           <article className={styles.article}>
             <HardwareGuideMedia slug={post.slug} />
             <div dangerouslySetInnerHTML={{ __html: post.bodyHtml }} />
+            {hardwareKit ? (
+              <HardwareKitStrip
+                id="recommended-hardware-kit"
+                eyebrow={hardwareKit.eyebrow}
+                heading={hardwareKit.heading}
+                intro={hardwareKit.intro}
+                items={hardwareKit.items}
+                surface={`resource:${post.slug}`}
+                compact
+              />
+            ) : null}
             <div className={styles.convMobileWrap}>
               <ArticleConversionCard
                 kind={conversionKind}

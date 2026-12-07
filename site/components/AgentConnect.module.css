@@ -181,3 +181,46 @@
   color: #8c8c86;
   font-style: normal;
 }
+
+.tierBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 13px 18px;
+  border-top: 1px solid #262626;
+  background: linear-gradient(90deg, rgba(255, 122, 0, 0.1) 0%, #151515 70%);
+}
+
+.tierSummary {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #c9c9c2;
+}
+
+.tierSummary strong {
+  color: #ffb066;
+}
+
+.tierLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 122, 0, 0.55);
+  border-radius: 999px;
+  background: rgba(255, 122, 0, 0.14);
+  color: #ffb066;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tierLink:hover {
+  background: #ff7a00;
+  border-color: #ff7a00;
+  color: #111;
+  text-decoration: none;
+}

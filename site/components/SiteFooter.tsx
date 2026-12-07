@@ -35,6 +35,7 @@ export function SiteFooter() {
           <div>
             <h2>For agents</h2>
             <Link href="/#use-with-your-agent">MCP connector</Link>
+            <Link href="/pro">Hosted MCP Pro</Link>
             <a href="https://www.npmjs.com/package/hackshop-mcp">npm package</a>
             <a href="/agents.md">agents.md</a>
             <a href="/llms.txt">llms.txt</a>

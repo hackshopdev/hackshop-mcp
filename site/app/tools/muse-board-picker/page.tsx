@@ -6,6 +6,8 @@ import { BOARD_PRICES } from "@/lib/tools/board-prices";
 import { toolBySlug } from "@/lib/tools/catalog";
 import { PRICES_CHECKED_LABEL } from "@/lib/tools/sources";
 import { ToolPage, type FaqItem } from "../_components/ToolPage";
+import { HardwareKitStrip } from "../_components/HardwareKitStrip";
+import { MUSE_PICKER_STARTER_KIT } from "@/lib/affiliate-kits";
 import { BoardPicker, type PartsInfo } from "./BoardPicker";
 import shared from "../tools.module.css";
 import styles from "./picker.module.css";
@@ -143,6 +145,15 @@ export default function MuseBoardPickerPage() {
         </>
       }
       toolLabel="Muse board picker quiz"
+      extraSections={
+        <HardwareKitStrip
+          eyebrow="Top Muse kits"
+          heading="Most-built Muse ESP32 boards & flashing cable"
+          intro="Comparing seller stock before picking? Every card links directly to its tested Hackshop build plan."
+          items={MUSE_PICKER_STARTER_KIT}
+          surface="tool:muse-board-picker"
+        />
+      }
       howItWorks={
         <>
           <p>
