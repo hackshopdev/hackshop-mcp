@@ -15,7 +15,43 @@ import {
   type SourceLink,
 } from "@/lib/tools/sources";
 import { ToolPage, type FaqItem } from "../_components/ToolPage";
+import { HardwareKitStrip, type HardwareKitItem } from "../_components/HardwareKitStrip";
 import { PortFinder } from "./PortFinder";
+
+const PORT_FIX_KIT: HardwareKitItem[] = [
+  {
+    name: "USB-C Data Sync Cable",
+    estPrice: "~$8",
+    why: "Fixes charge-only cables — the #1 cause of an ESP32 lighting up with no COM or /dev/cu port.",
+    amazonQuery: "USB-C data sync cable braided 3ft",
+    ebayQuery: "USB C data cable sync",
+  },
+  {
+    name: "CP2102 USB-to-TTL Adapter",
+    estPrice: "~$9",
+    why: "Reliable Silicon Labs UART bridge for classic ESP32 boards and serial recovery without CH340 driver hassles.",
+    amazonQuery: "CP2102 USB to TTL UART serial adapter 3.3V",
+    ebayQuery: "CP2102 USB TTL UART 3.3V",
+  },
+  {
+    name: "ESP32-S3 Native USB Dev Board",
+    estPrice: "~$12",
+    why: "Built-in native USB (303a:1001) with zero external bridge drivers required on macOS, Linux, or Windows.",
+    amazonQuery: "ESP32-S3 DevKitC-1 N16R8",
+    ebayQuery: "ESP32-S3 DevKitC N16R8",
+    buildHref: "/muse",
+    buildLabel: "Muse boards",
+  },
+  {
+    name: "Seeed SenseCAP Watcher",
+    estPrice: "~$69",
+    why: "All-in-one ESP32-S3 board with screen, mic, speaker, and camera — ready for full-UI Muse gadget builds.",
+    amazonQuery: "Seeed Studio SenseCAP Watcher",
+    ebayQuery: "SenseCAP Watcher Seeed",
+    buildHref: "/build/seeed-sensecap-watcher",
+    buildLabel: "Full build plan",
+  },
+];
 import styles from "./ports.module.css";
 import shared from "../tools.module.css";
 
@@ -144,6 +180,11 @@ export default function Esp32PortFinderPage() {
       toolLabel="ESP32 serial port finder"
       extraSections={
         <>
+          <HardwareKitStrip
+            heading="Hardware & cables that fix most ESP32 port issues"
+            intro="If your board still won't mount a serial port, swapping to a verified data cable, CP2102 UART bridge, or native-USB ESP32-S3 board usually resolves it immediately."
+            items={PORT_FIX_KIT}
+          />
           <section className={shared.block} aria-labelledby="arduino-port-grayed-out">
             <h2 id="arduino-port-grayed-out">Arduino IDE port grayed out or ESP32 not showing up</h2>
             <div className={shared.prose}>
