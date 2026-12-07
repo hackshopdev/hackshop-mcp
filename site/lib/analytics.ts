@@ -11,6 +11,27 @@ export type AnalyticsProperties = Record<
 
 type Gtag = (command: "event", name: string, params: AnalyticsProperties) => void;
 
+/**
+ * GA4 treats `source` as a reserved campaign-attribution parameter, so never
+ * forward raw `source` to `gtag("event", ...)`. Map it to `cta_surface` when
+ * `cta_surface` is not already present.
+ */
+export function sanitizeGtagProperties(
+  properties: AnalyticsProperties,
+): AnalyticsProperties {
+  const out: AnalyticsProperties = {};
+  for (const [key, value] of Object.entries(properties)) {
+    if (key === "source") {
+      if (out.cta_surface === undefined && properties.cta_surface === undefined) {
+        out.cta_surface = value;
+      }
+      continue;
+    }
+    out[key] = value;
+  }
+  return out;
+}
+
 export function track(event: string, properties: AnalyticsProperties = {}): void {
   if (typeof window === "undefined") return;
   try {
@@ -20,7 +41,7 @@ export function track(event: string, properties: AnalyticsProperties = {}): void
   }
   try {
     const gtag = (window as unknown as { gtag?: Gtag }).gtag;
-    gtag?.("event", event, properties);
+    gtag?.("event", event, sanitizeGtagProperties(properties));
   } catch {
     // Same.
   }

@@ -1,8 +1,9 @@
 {
   "name": "hackshop",
-  "description": "Operating guide and hosted MCP endpoint for agents helping a human build a physical Muse body: intake, plan, choose, shop with approval, assemble, flash and pair.",
+  "description": "Operating guide and hosted MCP endpoint for agents helping a human plan a physical Muse body, browse source-linked hardware reverse-engineering examples, and inspect exact-model firmware playbooks with explicit safety boundaries.",
   "url": "https://www.hackshop.dev",
   "agent_card": "https://www.hackshop.dev/.well-known/agent-card.json",
+  "agent_json": "https://www.hackshop.dev/.well-known/agent.json",
   "mcp": {
     "url": "https://www.hackshop.dev/mcp",
     "transport": "streamable-http",
@@ -11,8 +12,46 @@
       "intake_gadget",
       "plan_gadget",
       "get_build_plan",
-      "assess_hackability"
+      "assess_hackability",
+      "find_reverse_engineering_examples",
+      "find_firmware_playbooks",
+      "check_firmware_compatibility",
+      "get_firmware_playbook",
+      "verify_firmware_artifact",
+      "prepare_firmware_job"
+    ],
+    "npm_only_tools": [
+      "propose_hardware",
+      "simulate_assembly"
+    ],
+    "resources": [
+      "hackshop://muse/boards",
+      "hackshop://muse/sdk-terms",
+      "hackshop://catalog/tags",
+      "hackshop://firmware/playbooks",
+      "hackshop://reverse-engineering/examples"
+    ],
+    "resource_templates": [
+      "hackshop://build/{device_id}",
+      "hackshop://firmware/{playbook_id}",
+      "hackshop://reverse-engineering/{example_id}"
+    ],
+    "prompts": [
+      "plan-muse-gadget"
     ]
+  },
+  "links": {
+    "homepage": "https://www.hackshop.dev",
+    "muse": "https://www.hackshop.dev/muse",
+    "firmware": "https://www.hackshop.dev/firmware",
+    "reverse_engineering": "https://www.hackshop.dev/reverse-engineering",
+    "displays": "https://www.hackshop.dev/displays",
+    "store_json": "https://www.hackshop.dev/store.json",
+    "llms_txt": "https://www.hackshop.dev/llms.txt",
+    "llms_full_txt": "https://www.hackshop.dev/llms-full.txt",
+    "agents_md": "https://www.hackshop.dev/agents.md",
+    "mcp_manifest": "https://www.hackshop.dev/.well-known/mcp.json",
+    "mcp_server_card": "https://www.hackshop.dev/.well-known/mcp/server-card.json"
   },
   "guardrails": {
     "allowed_actions": [
@@ -20,6 +59,7 @@
       "Call hosted MCP at https://www.hackshop.dev/mcp (stateless, POST only).",
       "Call POST /api/plan for deterministic Muse planning (see /openapi.json).",
       "Fetch /build/<device_id>/plan.json or /build/<device_id>/build.md for build instructions.",
+      "Inspect /firmware, /reverse-engineering, /displays, /llms.txt and /llms-full.txt.",
       "Open outbound product, firmware and reference links for research.",
       "Check out on a seller's site only after the human answers yes to \"Place this order for $<total> at <seller>?\"."
     ],
@@ -28,6 +68,7 @@
       "Do not try automated checkout on sites that don't allow it; give the human the link instead.",
       "Do not type card numbers or passwords.",
       "Do not flash a SenseCAP Watcher before backing up its nvsfactory partition; read the build plan's warnings first.",
+      "Do not execute destructive firmware flashes autonomously; confirm exact target identifiers and leave destructive steps human-run.",
       "Do not activate controls tagged data-agent-danger without explicit confirmation.",
       "Do not loop or retry rate-limited endpoints.",
       "Do not expose real Muse SDK tokens; use mgst_YOUR_TOKEN as the placeholder in docs and code."

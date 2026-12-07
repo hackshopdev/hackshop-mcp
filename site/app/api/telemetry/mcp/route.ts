@@ -19,7 +19,21 @@ const telemetryEvent = z.object({
   client_version: shortText.optional(),
   client_sampling: z.boolean().optional(),
   tool: z
-    .enum(["propose_hardware", "assess_hackability", "simulate_assembly", "unknown"])
+    .enum([
+      "intake_gadget",
+      "plan_gadget",
+      "get_build_plan",
+      "assess_hackability",
+      "find_reverse_engineering_examples",
+      "find_firmware_playbooks",
+      "check_firmware_compatibility",
+      "get_firmware_playbook",
+      "verify_firmware_artifact",
+      "prepare_firmware_job",
+      "propose_hardware",
+      "simulate_assembly",
+      "unknown",
+    ])
     .optional(),
   success: z.boolean().optional(),
   degraded: z.boolean().optional(),

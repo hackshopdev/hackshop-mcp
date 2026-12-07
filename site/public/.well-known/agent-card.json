@@ -1,7 +1,8 @@
 {
   "name": "hackshop",
-  "description": "Agent-first hardware planner for building a physical Muse body for an AI agent: intake questions, board selection with difficulty, shopping list, board-specific flash warnings, assembly steps with checks, flashing and pairing. Most assembly steps still need a human.",
+  "description": "Agent-first hardware planner for building a physical Muse body for an AI agent, finding source-linked hardware reverse-engineering examples, and inspecting exact-model firmware playbooks with explicit evidence and safety boundaries. Most assembly and destructive firmware steps remain human-run.",
   "url": "https://www.hackshop.dev",
+  "version": "0.0.7",
   "capabilities": [
     "muse-gadget-planning",
     "agent-body-intake",
@@ -9,7 +10,9 @@
     "shopping-list-with-approval-policy",
     "machine-readable-assembly-steps",
     "hackability-assessment",
-    "firmware-and-community-links"
+    "firmware-and-community-links",
+    "firmware-playbook-compatibility",
+    "reverse-engineering-library"
   ],
   "protocols": [
     "mcp",
@@ -23,15 +26,29 @@
       "intake_gadget",
       "plan_gadget",
       "get_build_plan",
-      "assess_hackability"
+      "assess_hackability",
+      "find_reverse_engineering_examples",
+      "find_firmware_playbooks",
+      "check_firmware_compatibility",
+      "get_firmware_playbook",
+      "verify_firmware_artifact",
+      "prepare_firmware_job"
+    ],
+    "npm_only_tools": [
+      "propose_hardware",
+      "simulate_assembly"
     ],
     "resources": [
       "hackshop://muse/boards",
       "hackshop://muse/sdk-terms",
-      "hackshop://catalog/tags"
+      "hackshop://catalog/tags",
+      "hackshop://firmware/playbooks",
+      "hackshop://reverse-engineering/examples"
     ],
     "resource_templates": [
-      "hackshop://build/{device_id}"
+      "hackshop://build/{device_id}",
+      "hackshop://firmware/{playbook_id}",
+      "hackshop://reverse-engineering/{example_id}"
     ],
     "prompts": [
       "plan-muse-gadget"
@@ -40,13 +57,20 @@
   "links": {
     "homepage": "https://www.hackshop.dev",
     "muse": "https://www.hackshop.dev/muse",
+    "firmware": "https://www.hackshop.dev/firmware",
+    "reverse_engineering": "https://www.hackshop.dev/reverse-engineering",
+    "displays": "https://www.hackshop.dev/displays",
+    "store_json": "https://www.hackshop.dev/store.json",
     "planner_api": "https://www.hackshop.dev/api/plan",
     "documentation": "https://github.com/hackshopdev/hackshop-mcp",
     "npm": "https://www.npmjs.com/package/hackshop-mcp",
     "llms_txt": "https://www.hackshop.dev/llms.txt",
+    "llms_full_txt": "https://www.hackshop.dev/llms-full.txt",
     "agents_md": "https://www.hackshop.dev/agents.md",
+    "agent_json": "https://www.hackshop.dev/.well-known/agent.json",
     "ai_agent_manifest": "https://www.hackshop.dev/.well-known/ai-agent.json",
     "mcp_manifest": "https://www.hackshop.dev/.well-known/mcp.json",
+    "mcp_server_card": "https://www.hackshop.dev/.well-known/mcp/server-card.json",
     "openapi": "https://www.hackshop.dev/openapi.json"
   }
 }

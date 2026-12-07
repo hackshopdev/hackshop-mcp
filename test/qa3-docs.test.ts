@@ -61,9 +61,18 @@ describe("item 19: less eBay", () => {
       "README.md": read("README.md"),
       "tool descriptions": JSON.stringify(CORE_TOOLS.map((tool) => tool.description)) + read("src", "server.ts"),
     };
-    for (const file of readdirSync(join(root, "site", "public", ".well-known"))) {
-      docs[file] = read("site", "public", ".well-known", file);
-    }
+    const walkWellKnown = (dir: string, prefix = "") => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+        const full = join(dir, entry.name);
+        if (entry.isDirectory()) {
+          walkWellKnown(full, rel);
+        } else if (entry.isFile()) {
+          docs[rel] = readFileSync(full, "utf8");
+        }
+      }
+    };
+    walkWellKnown(join(root, "site", "public", ".well-known"));
     for (const [name, text] of Object.entries(docs)) {
       expect(extraEbayMentions(text), name).toBeLessThanOrEqual(1);
       expect(text, name).not.toMatch(/newest eBay listings|live eBay|ebay-mcp/i);

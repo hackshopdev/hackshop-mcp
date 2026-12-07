@@ -1,0 +1,117 @@
+{
+  "serverInfo": {
+    "name": "dev.hackshop/hackshop-mcp",
+    "title": "hackshop",
+    "version": "0.0.7"
+  },
+  "description": "Hosted MCP for planning Muse gadget bodies, finding source-linked hardware reverse-engineering examples, and inspecting exact-model firmware playbooks with explicit evidence and safety boundaries.",
+  "websiteUrl": "https://www.hackshop.dev",
+  "repository": "https://github.com/hackshopdev/hackshop-mcp",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://www.hackshop.dev/mcp",
+    "stateless": true,
+    "methods": ["POST"]
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://www.hackshop.dev/mcp"
+    }
+  ],
+  "authentication": {
+    "required": false
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": {
+      "subscribe": false,
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    }
+  },
+  "tools": [
+    {
+      "name": "intake_gadget",
+      "description": "The 4 intake questions, why they matter and how answers map to plan_gadget."
+    },
+    {
+      "name": "plan_gadget",
+      "description": "Plan a Muse gadget body from the intake answers: fit, warnings, notes, picks with difficulty and build links."
+    },
+    {
+      "name": "get_build_plan",
+      "description": "Return difficulty, flash warnings, parts, shopping list, assembly steps with checks, commands and agent brief for a device."
+    },
+    {
+      "name": "assess_hackability",
+      "description": "Look up catalog hackability, brick risk, firmware links and build support."
+    },
+    {
+      "name": "find_reverse_engineering_examples",
+      "description": "Search source-linked hardware projects and analysis methods with exact models, evidence, repeatability, risk and checked sources."
+    },
+    {
+      "name": "find_firmware_playbooks",
+      "description": "Find curated firmware, local-protocol and cloud-replacement paths, preferring the least invasive option."
+    },
+    {
+      "name": "check_firmware_compatibility",
+      "description": "Fail-closed exact target matching; missing identifiers return unknown and mismatches return unsupported."
+    },
+    {
+      "name": "get_firmware_playbook",
+      "description": "Return prerequisites, backup, recovery, risks, sources, steps and validation for one playbook."
+    },
+    {
+      "name": "verify_firmware_artifact",
+      "description": "Compare supplied filename, source and SHA-256 metadata without fetching or uploading a binary."
+    },
+    {
+      "name": "prepare_firmware_job",
+      "description": "Prepare a non-executing manifest and stop points after owner authorization and a confirmed exact match."
+    }
+  ],
+  "npm_only_tools": [
+    "propose_hardware",
+    "simulate_assembly"
+  ],
+  "resources": [
+    "hackshop://muse/boards",
+    "hackshop://muse/sdk-terms",
+    "hackshop://catalog/tags",
+    "hackshop://firmware/playbooks",
+    "hackshop://reverse-engineering/examples"
+  ],
+  "resource_templates": [
+    "hackshop://build/{device_id}",
+    "hackshop://firmware/{playbook_id}",
+    "hackshop://reverse-engineering/{example_id}"
+  ],
+  "prompts": [
+    "plan-muse-gadget"
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "hackshop-mcp",
+      "version": "0.0.7",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ],
+  "links": {
+    "mcp_manifest": "https://www.hackshop.dev/.well-known/mcp.json",
+    "agent_card": "https://www.hackshop.dev/.well-known/agent-card.json",
+    "llms_txt": "https://www.hackshop.dev/llms.txt",
+    "llms_full_txt": "https://www.hackshop.dev/llms-full.txt",
+    "agents_md": "https://www.hackshop.dev/agents.md",
+    "openapi": "https://www.hackshop.dev/openapi.json",
+    "docs": "https://github.com/hackshopdev/hackshop-mcp"
+  }
+}
