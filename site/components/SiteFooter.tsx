@@ -26,6 +26,7 @@ export function SiteFooter() {
             <Link href="/ideas">Ideas</Link>
             <Link href="/learn">Learn to build</Link>
             <Link href="/reverse-engineering">Reverse engineering library</Link>
+            <Link href="/firmware">Firmware playbooks</Link>
             <Link href="/displays">Cheap display designs</Link>
             <Link href="/models">Interactive hardware models</Link>
             <Link href="/tools">Tools</Link>
