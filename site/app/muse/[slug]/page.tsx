@@ -3,18 +3,27 @@ import { notFound } from "next/navigation";
 import { CopyButton } from "@/components/CopyButton";
 import { DifficultyBadge } from "@/components/DifficultyBadge";
 import { SeeInside } from "@/components/exploded/SeeInside";
+import { NextStepBar, type NextStepItem } from "@/components/NextStepBar";
 import { ProductTile } from "@/components/ProductTile";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { StartBuildButton } from "@/components/StartBuildButton";
 import { TellMyAgent } from "@/components/TellMyAgent";
 import ui from "@/components/ui.module.css";
-import { ASK_AGENT_TITLE, buildWithAgentPrompt, SITE_URL } from "@/lib/agent-prompts";
+import { ASK_AGENT_TITLE, buildWithAgentPrompt } from "@/lib/agent-prompts";
 import { allBoardSlugs, boardPath, deviceIdForSlug } from "@/lib/board-slugs";
 import { hasImage } from "@/lib/image-sources";
 import { buildPlanForDevice } from "@/lib/build-plan-data";
+import { getBoardModel } from "@/lib/models/boards";
 import { getMusePageData, type MuseBoardRow } from "@/lib/muse-page";
 import { pageMetadata } from "@/lib/page-metadata";
+import {
+  jsonForScript,
+  museBoardDescription,
+  museBoardFaqs,
+  museBoardJsonLd,
+  museBoardTitle,
+} from "@/lib/seo-schema";
 import { difficultyFor } from "@/lib/ui/difficulty";
 import { hasDeveloperDetail, humanNote, plainTierLabel } from "@/lib/ui/labels";
 import { boardAndTotalLabel } from "@/lib/ui/price";
@@ -33,9 +42,10 @@ export async function generateMetadata({ params }: Props) {
   const found = findRow(slug);
   if (!found) return {};
   const { row } = found;
+  const difficulty = difficultyFor(row.device.id);
   return pageMetadata(
-    `${row.device.name} for Muse: what it can do and how to build it · Hackshop`,
-    `${row.device.name} (${row.priceLabel}) as a Muse gadget: features, parts, printable stand, build command and a step-by-step build you can hand to your agent.`,
+    museBoardTitle(row.device.name),
+    museBoardDescription(row, difficulty),
     `/muse/${slug}`,
   );
 }
@@ -54,26 +64,31 @@ export default async function BoardPage({ params }: Props) {
   const summary = humanNote(row.device.notes);
   const boardNote = humanNote(row.board.note);
   const devNotes = [row.device.notes, row.board.note].filter((note) => hasDeveloperDetail(note));
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Muse gadgets", item: `${SITE_URL}/muse` },
-      { "@type": "ListItem", position: 2, name: row.device.name, item: `${SITE_URL}/muse/${slug}` },
-    ],
-  };
+  const hasPhoto = hasImage(row.device.id);
+  const description = museBoardDescription(row, difficulty);
+  const faqs = museBoardFaqs(row, plan, difficulty);
+  const isLinux = row.board.features.compute !== undefined;
+  const has3dModel = Boolean(getBoardModel(row.device.id));
+  const nextSteps = boardNextSteps({ row, slug, isLinux, has3dModel });
+  const jsonLd = museBoardJsonLd({
+    slug,
+    row,
+    description,
+    faqs,
+    hasPhoto,
+  });
 
   return (
     <main className={ui.page}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }} />
       <SiteHeader />
       <div className={ui.shell}>
         <p className={styles.crumbs}>
-          <Link href="/muse">Muse gadgets</Link> / {row.device.name}
+          <Link href="/muse">Muse gadgets</Link> / {row.device.name} · Specs &amp; review
         </p>
 
         <section className={styles.hero}>
-          <ProductTile deviceId={row.device.id} name={row.device.name} priority hasPhoto={hasImage(row.device.id)} className={styles.heroTile} />
+          <ProductTile deviceId={row.device.id} name={row.device.name} priority hasPhoto={hasPhoto} className={styles.heroTile} />
           <div className={styles.heroCopy}>
             <div className={ui.pillRow}>
               <span className={row.tier === "full-ui" ? ui.pillAccent : ui.pill}>{plainTierLabel(row.tier) ?? row.tierLabel}</span>
@@ -101,7 +116,7 @@ export default async function BoardPage({ params }: Props) {
             </div>
             <div className={styles.secondaryLinks}>
               <Link className={ui.linkArrow} href={`/build/${row.device.id}`}>
-                See the build steps
+                {isLinux ? "Open the build & setup guide" : "Open the build & flash guide"}
               </Link>
               {buyUrl ? (
                 <a className={ui.linkArrow} href={buyUrl} target="_blank" rel="noreferrer">
@@ -280,6 +295,29 @@ export default async function BoardPage({ params }: Props) {
           </section>
         ) : null}
 
+        {faqs.length > 0 ? (
+          <section className={ui.section} aria-labelledby="board-faq">
+            <div className={ui.sectionHead}>
+              <p className={ui.eyebrow}>FAQ</p>
+              <h2 id="board-faq">Common questions about {row.device.name}</h2>
+            </div>
+            <div className={styles.faqList}>
+              {faqs.map((entry) => (
+                <article className={styles.faqItem} key={entry.question}>
+                  <h3>{entry.question}</h3>
+                  <p>{entry.answer}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        <NextStepBar
+          eyebrow="Next steps"
+          heading={`Ready to build with ${row.device.name}?`}
+          items={nextSteps}
+        />
+
         <section className={ui.section} aria-labelledby="sources">
           <div className={ui.sectionHead}>
             <p className={ui.eyebrow}>Primary links</p>
@@ -299,6 +337,68 @@ export default async function BoardPage({ params }: Props) {
       <SiteFooter />
     </main>
   );
+}
+
+function boardNextSteps({
+  row,
+  slug,
+  isLinux,
+  has3dModel,
+}: {
+  row: MuseBoardRow;
+  slug: string;
+  isLinux: boolean;
+  has3dModel: boolean;
+}): NextStepItem[] {
+  const items: NextStepItem[] = [
+    {
+      eyebrow: "Step-by-step guide",
+      title: isLinux ? "Build & set up this board" : "Build & flash this board",
+      description: isLinux
+        ? `Follow the complete ${row.device.name} setup steps, parts checklist, and agent handoff.`
+        : `Follow the exact ${row.device.name} wiring, token, flash commands, and verification checks.`,
+      href: `/build/${row.device.id}`,
+      cta: isLinux ? "Open setup guide" : "Open flash guide",
+    },
+  ];
+
+  if (has3dModel) {
+    items.push({
+      eyebrow: "3D assembly",
+      title: "Inspect the exploded 3D model",
+      description: `Spin the interactive ${row.device.name} assembly to check ports, dimensions, and stand fit.`,
+      href: `/models/${row.device.id}`,
+      cta: "Open 3D viewer",
+    });
+  } else {
+    items.push({
+      eyebrow: "Hardware & parts",
+      title: "Compare new & used prices",
+      description: "Check vendor links, USB-C data cables, and used listings side by side.",
+      href: `/store#${slug}`,
+      cta: "Open store",
+    });
+  }
+
+  if (!isLinux) {
+    items.push({
+      eyebrow: "Troubleshooting",
+      title: "Find your ESP32 USB port",
+      description: "Detect COM ports, /dev/cu.* paths, and CP210x/CH340/CH342 drivers before flashing.",
+      href: "/tools/esp32-port-finder",
+      cta: "Open port finder",
+    });
+  } else {
+    items.push({
+      eyebrow: "Compare boards",
+      title: "See all Muse-supported boards",
+      description: "Compare ESP32 handhelds, e-paper panels, and Linux boxes by price and features.",
+      href: "/muse",
+      cta: "Compare boards",
+    });
+  }
+
+  return items;
 }
 
 function findRow(slug: string) {

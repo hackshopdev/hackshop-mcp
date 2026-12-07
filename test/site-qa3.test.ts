@@ -393,9 +393,11 @@ describe("site copy guards", () => {
 });
 
 describe("header nav (item 14)", () => {
-  it("keeps build, community, learning and hardware entry points in the primary navigation", () => {
+  it("keeps build, tools, library, community, learning and hardware entry points in the primary navigation", () => {
     expect(NAV_LINKS.map((link) => [link.label, link.href])).toEqual([
       ["Build", "/muse"],
+      ["Tools", "/tools"],
+      ["Library", "/reverse-engineering"],
       ["Community", "/community"],
       ["Learn", "/learn"],
       ["Hardware", "/store"],

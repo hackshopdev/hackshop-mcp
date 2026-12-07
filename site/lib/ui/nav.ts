@@ -10,6 +10,8 @@ export interface NavLink {
 
 export const NAV_LINKS: NavLink[] = [
   { href: "/muse", label: "Build" },
+  { href: "/tools", label: "Tools" },
+  { href: "/reverse-engineering", label: "Library" },
   { href: "/community", label: "Community" },
   { href: "/learn", label: "Learn" },
   { href: "/store", label: "Hardware" },
