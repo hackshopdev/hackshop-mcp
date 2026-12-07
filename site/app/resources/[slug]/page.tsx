@@ -1,6 +1,17 @@
+import { ArticleConversionCard } from "@/components/ArticleConversionCard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { HardwareGuideMedia } from "@/components/hardware/HardwareGuideMedia";
+import { boardPath } from "@/lib/board-slugs";
+import { loadCatalog } from "@/lib/catalog";
+import {
+  boardConversionNote,
+  formatCatalogPrice,
+  selectArticleConversionKind,
+  selectMuseBoardIdsForPost,
+  shortBoardName,
+  type ConversionBoardCard,
+} from "@/lib/editorial-conversion";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -37,7 +48,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 function longDate(iso: string): string {
-  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", {
+  const date = new Date(`${iso}T12:00:00Z`);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleDateString("en-US", {
     month: "long",
     day: "numeric",
     year: "numeric",
@@ -45,9 +58,30 @@ function longDate(iso: string): string {
   });
 }
 
-/** JSON for a <script> tag: escape "<" so the body can't close the tag. */
+/** JSON for a <script> tag: escape "<" and line separators so the body can't close or break the tag. */
 function jsonForScript(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, "\\u003c");
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
+function resolveConversionBoards(boardIds: string[]): ConversionBoardCard[] {
+  const { devices } = loadCatalog();
+  const byId = new Map(devices.map((device) => [device.id, device]));
+  const cards: ConversionBoardCard[] = [];
+  for (const deviceId of boardIds) {
+    const device = byId.get(deviceId);
+    if (!device) continue;
+    cards.push({
+      deviceId,
+      name: shortBoardName(deviceId, device.name),
+      priceLabel: formatCatalogPrice(device.est_used_price_usd_min, device.est_used_price_usd_max),
+      note: boardConversionNote(deviceId, device.notes),
+      href: boardPath(deviceId) ?? `/build/${deviceId}`,
+    });
+  }
+  return cards;
 }
 
 export default async function ResourceArticle({ params }: Props) {
@@ -90,6 +124,15 @@ export default async function ResourceArticle({ params }: Props) {
     });
   }
   const jsonLd = { "@context": "https://schema.org", "@graph": graph };
+  const conversionKind = selectArticleConversionKind(post);
+  const conversionBoards =
+    conversionKind === "muse-boards"
+      ? resolveConversionBoards(selectMuseBoardIdsForPost(post))
+      : [];
+  const includePrintLink = conversionKind === "muse-boards" && post.cluster === "build-buy";
+  const includePiMuseLink =
+    conversionKind === "field-guides" &&
+    post.tags.some((tag) => tag.toLowerCase().includes("raspberry-pi"));
 
   return (
     <main className={styles.page}>
@@ -116,14 +159,36 @@ export default async function ResourceArticle({ params }: Props) {
           <article className={styles.article}>
             <HardwareGuideMedia slug={post.slug} />
             <div dangerouslySetInnerHTML={{ __html: post.bodyHtml }} />
+            <div className={styles.convMobileWrap}>
+              <ArticleConversionCard
+                kind={conversionKind}
+                slug={post.slug}
+                variant="mobile"
+                boards={conversionBoards}
+                includePrintLink={includePrintLink}
+                includePiMuseLink={includePiMuseLink}
+              />
+            </div>
           </article>
           <aside className={styles.sidebar}>
+            <div className={styles.convSidebarWrap}>
+              <ArticleConversionCard
+                kind={conversionKind}
+                slug={post.slug}
+                variant="sidebar"
+                boards={conversionBoards}
+                includePrintLink={includePrintLink}
+                includePiMuseLink={includePiMuseLink}
+              />
+            </div>
             <h2>Related guides</h2>
-            {related.map((item) => (
-              <Link href={`/resources/${item.slug}`} key={item.slug}>
-                {item.title}
-              </Link>
-            ))}
+            <div className={styles.relatedLinks}>
+              {related.map((item) => (
+                <Link href={`/resources/${item.slug}`} key={item.slug}>
+                  {item.title}
+                </Link>
+              ))}
+            </div>
             <p className={styles.sourceNote}>
               Sources were checked on {reviewed}. Follow each publisher for the newest revision.
             </p>
