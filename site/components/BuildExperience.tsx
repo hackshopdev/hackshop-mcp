@@ -6,12 +6,14 @@ import type { BuildPlan, BuildPlanPart, BuildPlanStep } from "@/lib/build-plan/t
 import { track } from "@/lib/analytics";
 import { shoppingListText } from "@/lib/projects/build";
 import { AgentHandoff } from "./AgentHandoff";
+import { AgentPageBar } from "./AgentPageBar";
 import { CopyButton } from "./CopyButton";
 import { ASK_AGENT_TITLE, buildWithAgentPrompt } from "@/lib/agent-prompts";
 import type { Difficulty } from "@/lib/ui/difficulty";
 import { plainTierLabel } from "@/lib/ui/labels";
 import { boardAndTotalLabel } from "@/lib/ui/price";
 import { DifficultyBadge } from "./DifficultyBadge";
+import { EmailBuildChecklist } from "./EmailBuildChecklist";
 import { NextStepBar, type NextStepItem } from "./NextStepBar";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
@@ -91,6 +93,14 @@ export function BuildExperience({
 
         {seeInside}
 
+        <div style={{ margin: "24px 0" }}>
+          <EmailBuildChecklist
+            deviceId={plan.device_id}
+            deviceName={plan.name}
+            uiSurface="build_page"
+          />
+        </div>
+
         <div className={styles.contentGrid}>
           <ProgressRail plan={plan} />
           <div className={styles.stepStack}>
@@ -100,6 +110,16 @@ export function BuildExperience({
             <AgentHandoff plan={plan} />
             <SourcesPanel plan={plan} />
           </div>
+        </div>
+
+        <div style={{ margin: "28px 0 0" }}>
+          <AgentPageBar
+            title={plan.name}
+            pageUrl={`/build/${plan.device_id}`}
+            mcpHint={`get_build_plan("${plan.device_id}")`}
+            prompt={buildWithAgentPrompt({ name: plan.name, deviceId: plan.device_id })}
+            surface="build_page"
+          />
         </div>
 
         <NextStepBar

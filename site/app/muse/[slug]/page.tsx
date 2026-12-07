@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AgentPageBar } from "@/components/AgentPageBar";
 import { CopyButton } from "@/components/CopyButton";
 import { DifficultyBadge } from "@/components/DifficultyBadge";
+import { EmailBuildChecklist } from "@/components/EmailBuildChecklist";
 import { SeeInside } from "@/components/exploded/SeeInside";
 import { NextStepBar, type NextStepItem } from "@/components/NextStepBar";
 import { ProductTile } from "@/components/ProductTile";
@@ -188,6 +190,14 @@ export default async function BoardPage({ params }: Props) {
           </section>
         </div>
 
+        <section className={ui.section} aria-label="Email parts list and flash checklist">
+          <EmailBuildChecklist
+            deviceId={row.device.id}
+            deviceName={row.device.name}
+            uiSurface="board_page"
+          />
+        </section>
+
         {row.printables.length > 0 ? (
           <section className={ui.section} aria-labelledby="stand">
             <div className={ui.sectionHead}>
@@ -311,6 +321,16 @@ export default async function BoardPage({ params }: Props) {
             </div>
           </section>
         ) : null}
+
+        <section className={ui.section} aria-label="Hand this board to your agent">
+          <AgentPageBar
+            title={row.device.name}
+            pageUrl={`/muse/${slug}`}
+            mcpHint={`get_build_plan("${row.device.id}")`}
+            prompt={buildWithAgentPrompt({ name: row.device.name, deviceId: row.device.id })}
+            surface="board_page"
+          />
+        </section>
 
         <NextStepBar
           eyebrow="Next steps"

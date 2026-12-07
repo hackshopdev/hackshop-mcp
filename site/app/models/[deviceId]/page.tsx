@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AgentPageBar } from "@/components/AgentPageBar";
 import { DifficultyBadge } from "@/components/DifficultyBadge";
 import { EmailBuildChecklist } from "@/components/EmailBuildChecklist";
 import { ExplodedViewerLazy } from "@/components/exploded/ExplodedViewerLazy";
 import { KIND_LABELS, MODEL_NOTE, formatOuter } from "@/components/exploded/labels";
+import { NextStepBar, type NextStepItem } from "@/components/NextStepBar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { StartBuildButton } from "@/components/StartBuildButton";
@@ -205,11 +207,84 @@ export default async function ModelPage({ params }: Props) {
             </div>
           </div>
         </section>
+
+        <section className={ui.section} aria-label="Hand this 3D model to your agent">
+          <AgentPageBar
+            title={`${model.name} 3D model`}
+            pageUrl={`/models/${deviceId}`}
+            mcpHint={`get_build_plan("${deviceId}")`}
+            prompt={buildWithAgentPrompt({ name: model.name, deviceId })}
+            surface="model_page"
+          />
+        </section>
+
+        <NextStepBar
+          eyebrow="Next steps"
+          heading={`Keep building with ${model.name}`}
+          items={modelNextSteps({ deviceId, name: model.name, slug, isLinux: plan?.platform_id === "muse-linux" })}
+        />
       </div>
       <div style={{ height: 72 }} />
       <SiteFooter />
     </main>
   );
+}
+
+function modelNextSteps({
+  deviceId,
+  name,
+  slug,
+  isLinux,
+}: {
+  deviceId: string;
+  name: string;
+  slug: string | null;
+  isLinux: boolean;
+}): NextStepItem[] {
+  const items: NextStepItem[] = [
+    {
+      eyebrow: "Step-by-step guide",
+      title: isLinux ? "Build & set up this board" : "Build & flash this board",
+      description: `Open the complete ${name} parts list, flash warnings, commands, and verification checks.`,
+      href: `/build/${deviceId}`,
+      cta: isLinux ? "Open setup guide" : "Open flash guide",
+    },
+  ];
+  if (slug) {
+    items.push({
+      eyebrow: "Board specs & review",
+      title: `${name} specs & limits`,
+      description: "Compare verified capabilities, pricing, printable stand files, and alternatives.",
+      href: `/muse/${slug}`,
+      cta: "View board specs",
+    });
+  } else {
+    items.push({
+      eyebrow: "Hardware & parts",
+      title: "Compare new & used prices",
+      description: "Check direct vendor links, USB-C data cables, and used hardware listings.",
+      href: `/store#${deviceId}`,
+      cta: "Open store",
+    });
+  }
+  items.push(
+    isLinux
+      ? {
+          eyebrow: "Compare boards",
+          title: "Browse all Muse boards",
+          description: "Compare ESP32 voice/display boards and Linux boxes side by side.",
+          href: "/muse",
+          cta: "Compare boards",
+        }
+      : {
+          eyebrow: "Troubleshooting",
+          title: "ESP32 USB Port Finder",
+          description: "Detect your USB bridge chip, COM or /dev/cu.* port, and official drivers.",
+          href: "/tools/esp32-port-finder",
+          cta: "Find USB port",
+        },
+  );
+  return items;
 }
 
 function hostOf(url: string): string {

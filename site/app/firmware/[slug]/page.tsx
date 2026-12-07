@@ -1,3 +1,4 @@
+import { AgentPageBar } from "@/components/AgentPageBar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { TellMyAgent } from "@/components/TellMyAgent";
@@ -159,6 +160,16 @@ export default async function FirmwarePlaybookDetailPage({ params }: Props) {
             </p>
           </aside>
         </header>
+
+        <div style={{ margin: "0 0 28px" }}>
+          <AgentPageBar
+            title={playbook.title}
+            pageUrl={`/firmware/${playbook.id}`}
+            mcpHint={`check_firmware_compatibility · hackshop://firmware/${playbook.id}`}
+            prompt={agentPrompt}
+            surface="firmware_playbook_detail"
+          />
+        </div>
 
         <div className={styles.layout}>
           <div className={styles.mainCol}>

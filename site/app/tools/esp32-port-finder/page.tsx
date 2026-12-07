@@ -1,3 +1,4 @@
+import { NextStepBar } from "@/components/NextStepBar";
 import { pageMetadata } from "@/lib/page-metadata";
 import { toolBySlug } from "@/lib/tools/catalog";
 import {
@@ -265,6 +266,37 @@ export default function Esp32PortFinderPage() {
               </p>
             </div>
           </section>
+
+          <NextStepBar
+            eyebrow="Next steps"
+            heading="Port detected? Ready to flash"
+            items={[
+              {
+                eyebrow: "Compatibility check",
+                title: "Does my board run Muse?",
+                description:
+                  "Look up your ESP32 board in the Muse Gadgets SDK for its exact flash command and caveats.",
+                href: "/tools/does-my-board-run-muse",
+                cta: "Check board",
+              },
+              {
+                eyebrow: "Hardware catalog",
+                title: "Browse all Muse boards",
+                description:
+                  "Compare 24 supported ESP32 boards and Linux boxes by price, screen, mic, and difficulty.",
+                href: "/muse",
+                cta: "Browse boards",
+              },
+              {
+                eyebrow: "Safe flashing",
+                title: "Firmware playbooks",
+                description:
+                  "Inspect exact-model backup, recovery, and local-control playbooks before writing flash.",
+                href: "/firmware",
+                cta: "Open playbooks",
+              },
+            ]}
+          />
         </>
       }
       howItWorks={

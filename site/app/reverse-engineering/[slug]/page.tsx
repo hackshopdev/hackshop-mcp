@@ -1,3 +1,4 @@
+import { AgentPageBar } from "@/components/AgentPageBar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { TellMyAgent } from "@/components/TellMyAgent";
@@ -135,6 +136,16 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
             <p>{evidenceBoundarySummary[example.evidence]}</p>
           </aside>
         </header>
+
+        <div style={{ margin: "0 0 28px" }}>
+          <AgentPageBar
+            title={example.title}
+            pageUrl={`/reverse-engineering/${example.id}`}
+            mcpHint={`hackshop://reverse-engineering/${example.id}`}
+            prompt={agentPrompt}
+            surface="reverse_engineering_detail"
+          />
+        </div>
 
         <div className={styles.layout}>
           <div className={styles.mainCol}>

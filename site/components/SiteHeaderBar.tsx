@@ -43,6 +43,10 @@ export function SiteHeaderBar({ cta }: { cta: HeaderCta }) {
       setMode(nav.scrollWidth <= available ? "inline" : "menu");
     };
     measure();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", measure);
+      return () => window.removeEventListener("resize", measure);
+    }
     // When collapsed the nav itself is 0x0, so watch its items too (a build
     // count or a sign-in button changes how much room it needs).
     const observer = new ResizeObserver(measure);
