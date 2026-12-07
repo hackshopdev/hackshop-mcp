@@ -133,7 +133,7 @@ export interface Platform {
     url: string;
     summary: string;
     personal_noncommercial_only?: boolean;
-    max_devices_per_token: number;
+    max_devices_per_token: number | null;
     selling_allowed: boolean;
     revocable?: boolean;
   };

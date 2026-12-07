@@ -108,7 +108,7 @@ export const Platform = z.object({
     url: z.string().url(),
     summary: z.string().min(1),
     personal_noncommercial_only: z.boolean(),
-    max_devices_per_token: z.number().int().positive(),
+    max_devices_per_token: z.number().int().positive().nullable(),
     selling_allowed: z.boolean(),
     revocable: z.boolean(),
   }),

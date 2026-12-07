@@ -2088,5 +2088,258 @@
       "https://gadgets.muse.ai/sdk-terms"
     ],
     "last_verified": "2026-10-02"
+  },
+  {
+    "id": "esphome-voice",
+    "name": "Home Assistant Voice & ESPHome",
+    "vendor": "Open Home Foundation / ESPHome",
+    "kind": "agent-gadget",
+    "launched": "2024-12-19",
+    "homepage": "https://www.home-assistant.io/voice-pe/",
+    "sdk_repo": "https://github.com/esphome/home-assistant-voice-pe",
+    "sdk_path": "esphome",
+    "docs_url": "https://www.home-assistant.io/voice-pe/",
+    "license": "Apache-2.0 / MIT (open-source ESPHome firmware)",
+    "summary": "Open-source, local-first voice satellite firmware built on ESPHome and Home Assistant Assist. Connects over your LAN without vendor cloud lock-in, supporting wake-word detection, push-to-talk, and local or custom voice pipelines.",
+    "toolchain": "ESPHome (web flasher via Chrome/Edge Web Serial or esphome CLI) and a Home Assistant instance on your LAN.",
+    "requires": [
+      "A Home Assistant instance on your local network",
+      "A USB-C data cable for flashing or recovery",
+      "One of the supported ESP32-S3 voice boards below"
+    ],
+    "setup_steps": [
+      "Connect the board to your computer with a USB-C data cable (Home Assistant Voice PE also ships pre-flashed with ESPHome).",
+      "Flash the board's ESPHome voice satellite configuration using the ESPHome CLI (`esphome run <config>.yaml`) or web flasher.",
+      "Join your 2.4 GHz Wi-Fi network over BLE/Improv setup or your ESPHome YAML secrets.",
+      "Open Home Assistant > Settings > Devices & Services, adopt the discovered ESPHome device, and assign an Assist voice pipeline."
+    ],
+    "agent_quickstart": "esphome run home-assistant-voice.yaml  # or adopt a factory-flashed Voice PE directly in the Home Assistant app",
+    "tiers": [
+      {
+        "id": "voice-ui",
+        "label": "Voice + Touch UI",
+        "description": "ESPHome voice satellite with an on-device color touch display, speaker and microphone."
+      },
+      {
+        "id": "voice-satellite",
+        "label": "Voice Satellite",
+        "description": "Dedicated ESP32-S3 + XMOS local voice satellite with LED ring or status LED, speaker and dual microphones."
+      }
+    ],
+    "caveats": [
+      "Requires a Home Assistant server on your LAN to run Assist pipelines (speech-to-text, intent or LLM agent, and text-to-speech).",
+      "Flashing another firmware (such as Muse) replaces ESPHome on the ESP32-S3; reflash ESPHome to return to Home Assistant.",
+      "On XMOS audio boards (Voice PE, reSpeaker Lite), flash only the ESP32-S3 unless explicitly updating XMOS firmware per vendor docs."
+    ],
+    "terms": {
+      "url": "https://github.com/esphome/home-assistant-voice-pe",
+      "summary": "Open-source ESPHome and Home Assistant firmware. Runs locally on your own hardware with no device cap per account or cloud subscription required.",
+      "personal_noncommercial_only": false,
+      "max_devices_per_token": null,
+      "selling_allowed": true,
+      "revocable": false
+    },
+    "community_url": "https://www.home-assistant.io/voice-pe/",
+    "boards": [
+      {
+        "device_id": "home-assistant-voice-pe",
+        "support": "official",
+        "tier": "voice-satellite",
+        "kind": "light",
+        "build": "esphome run home-assistant-voice.yaml",
+        "chip": "esp32s3",
+        "fits": ["desk", "hidden"],
+        "features": {
+          "home_tunnel": true,
+          "images": "none",
+          "push_to_talk": "voice",
+          "audio": "speaker-mic",
+          "touch": false,
+          "camera": false,
+          "air_sensors": false,
+          "ota": true,
+          "battery": "no",
+          "round_display": false,
+          "display_in": null
+        },
+        "note": "Official Home Assistant ESP32-S3 + XMOS voice puck with dual mics, speaker, 3.5mm out, LED ring, rotary dial and hardware mute. Ships ready for Home Assistant ESPHome Assist.",
+        "difficulty": {
+          "level": "green",
+          "why": "Ships pre-flashed with ESPHome for Home Assistant; recovery or custom YAML flashes over its built-in USB-C port."
+        },
+        "parts": [
+          {
+            "name": "USB-C power supply (5 V / 2 A)",
+            "qty": 1,
+            "required": true,
+            "note": "The Voice PE is USB-C powered; a phone charger that supplies 5 V / 2 A works.",
+            "search": "USB-C power adapter 5V 2A",
+            "est_price_usd": 10
+          },
+          {
+            "name": "USB-C data cable",
+            "qty": 1,
+            "required": true,
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "buy_url": "https://www.adafruit.com/product/4199",
+            "search": "USB-C data cable",
+            "est_price_usd": 10,
+            "alternatives": [
+              {
+                "label": "Seeed Studio (USB-C to USB-A)",
+                "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "est_price_usd": 3
+              }
+            ]
+          }
+        ],
+        "try_saying": [
+          "Turn off the living room lights.",
+          "Set a 10-minute timer."
+        ]
+      },
+      {
+        "device_id": "espressif-esp32-s3-box-3",
+        "support": "official",
+        "tier": "voice-ui",
+        "kind": "ui",
+        "build": "esphome run esp32-s3-box-3.yaml",
+        "chip": "esp32s3",
+        "fits": ["desk"],
+        "features": {
+          "home_tunnel": true,
+          "images": "color",
+          "push_to_talk": "voice",
+          "audio": "speaker-mic",
+          "touch": true,
+          "camera": false,
+          "air_sensors": false,
+          "ota": true,
+          "battery": null,
+          "round_display": false,
+          "display_in": 2.4
+        },
+        "note": "ESP32-S3 dev kit with 2.4\" 320x240 touch LCD, 16 MB flash, 16 MB PSRAM, speaker and dual mics. Supported as an ESPHome Voice Assistant satellite with touch UI.",
+        "difficulty": {
+          "level": "green",
+          "why": "A USB-C data cable and one ESPHome flash command over native USB."
+        },
+        "parts": [
+          {
+            "name": "USB-C data cable",
+            "qty": 1,
+            "required": true,
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "buy_url": "https://www.adafruit.com/product/4199",
+            "search": "USB-C data cable",
+            "est_price_usd": 10,
+            "alternatives": [
+              {
+                "label": "Seeed Studio (USB-C to USB-A)",
+                "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "est_price_usd": 3
+              }
+            ]
+          },
+          {
+            "name": "USB-C power adapter (5 V / 2 A or more)",
+            "qty": 1,
+            "required": false,
+            "note": "Optional. Runs the gadget from a wall outlet instead of your computer. A phone charger that supplies 5 V / 2 A or more works.",
+            "search": "USB-C power adapter 5V 2A",
+            "est_price_usd": 10
+          }
+        ],
+        "try_saying": [
+          "What's the temperature in the living room?",
+          "Turn on the desk lamp."
+        ]
+      },
+      {
+        "device_id": "seeed-respeaker-lite-xiao-esp32s3",
+        "support": "possible",
+        "tier": "voice-satellite",
+        "kind": "light",
+        "build": "esphome run respeaker-lite.yaml",
+        "chip": "esp32s3",
+        "fits": ["desk", "hidden"],
+        "features": {
+          "home_tunnel": true,
+          "images": "none",
+          "push_to_talk": "voice",
+          "audio": "speaker-mic",
+          "touch": false,
+          "camera": false,
+          "air_sensors": false,
+          "ota": true,
+          "battery": null,
+          "round_display": false,
+          "display_in": null
+        },
+        "note": "reSpeaker Lite 2-mic XMOS array with pre-soldered XIAO ESP32-S3 (8 MB flash, 8 MB PSRAM). Community ESPHome voice satellite kit; verify XMOS 16 kHz I2S firmware per Seeed's wiki.",
+        "difficulty": {
+          "level": "blue",
+          "why": "Assemble the speaker and acrylic enclosure, verify the XMOS 16 kHz I2S firmware, and flash the XIAO ESP32-S3 via its small USB-C port."
+        },
+        "parts": [
+          {
+            "name": "Mono enclosed speaker (4 ohm / 5 W)",
+            "qty": 1,
+            "required": true,
+            "note": "Required for the complete physical voice-node assembly. Seeed lists this speaker for the reSpeaker Lite kit at $2.00 on 2026-10-07.",
+            "buy_url": "https://www.seeedstudio.com/Mono-Enclosed-Speaker-4R-5W-p-5931.html",
+            "search": "Seeed Mono Enclosed Speaker 4R 5W 114993346",
+            "est_price_usd": 2
+          },
+          {
+            "name": "Acrylic enclosure for reSpeaker Lite",
+            "qty": 1,
+            "required": true,
+            "note": "The self-assembled black acrylic frame mounts the reSpeaker board above the enclosed speaker. Seeed listed it at $5.00 on 2026-10-07.",
+            "buy_url": "https://www.seeedstudio.com/Acrylic-Speaker-DIY-Kit-for-Respeaker-Lite-p-5937.html",
+            "search": "Seeed Acrylic Enclosure reSpeaker Lite 110991984",
+            "est_price_usd": 5
+          },
+          {
+            "name": "USB-C data cable",
+            "qty": 1,
+            "required": true,
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Seeed cable is USB-C to USB-A and carries USB 3.1 data ($2.50 on 2026-10-05). If your computer has only USB-C ports, use the USB-C to USB-C option.",
+            "buy_url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
+            "search": "USB-C data cable",
+            "est_price_usd": 3,
+            "alternatives": [
+              {
+                "label": "Adafruit (USB-C to USB-C)",
+                "url": "https://www.adafruit.com/product/4199",
+                "note": "USB 3.1 cable with all data pins connected, 1 m, $9.95 on 2026-10-05.",
+                "est_price_usd": 10
+              }
+            ]
+          },
+          {
+            "name": "USB-C power adapter (5 V / 2 A or more)",
+            "qty": 1,
+            "required": false,
+            "note": "Optional. Runs the gadget from a wall outlet instead of your computer. A phone charger that supplies 5 V / 2 A or more works.",
+            "search": "USB-C power adapter 5V 2A",
+            "est_price_usd": 10
+          }
+        ],
+        "try_saying": [
+          "Turn on the office fan.",
+          "What's the indoor humidity?"
+        ]
+      }
+    ],
+    "sources": [
+      "https://www.home-assistant.io/voice-pe/",
+      "https://github.com/esphome/home-assistant-voice-pe",
+      "https://github.com/espressif/esp-box",
+      "https://wiki.seeedstudio.com/xiao_respeaker/"
+    ],
+    "last_verified": "2026-10-05"
   }
 ]

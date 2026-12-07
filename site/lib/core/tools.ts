@@ -1,10 +1,13 @@
 import { z } from "zod";
+import { boardSlug } from "../build-plan/buy-links.js";
 import { buildPlan } from "../build-plan/index.js";
 import type { BuildPlan } from "../build-plan/types.js";
 import {
   assessHackability,
   assessHackabilityInput,
+  resolveDevice,
   type AssessOutput,
+  type DeviceSuggestion,
 } from "./assess.js";
 import { formatInputError } from "./errors.js";
 import {
@@ -34,9 +37,22 @@ import {
 } from "./reverse-engineering-tools.js";
 import type { CoreContext, DeviceEntry, Platform, PlatformBoard } from "./types.js";
 
-export const getBuildPlanInput = z.object({
-  device_id: z.string().min(1).max(200),
-});
+export const getBuildPlanInput = z.preprocess(
+  (raw) => {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return raw;
+    const obj = raw as Record<string, unknown>;
+    if (typeof obj.device_id === "string" && obj.device_id.trim().length > 0) return obj;
+    const fallback = obj.device ?? obj.board ?? obj.slug ?? obj.device_name ?? obj.id;
+    if (typeof fallback === "string" && fallback.trim().length > 0) {
+      return { ...obj, device_id: fallback };
+    }
+    return obj;
+  },
+  z.object({
+    device_id: z.string().trim().min(1).max(200),
+    platform: z.enum(["muse-esp32", "muse-linux", "esphome-voice"]).optional(),
+  }),
+);
 
 export type GetBuildPlanInput = z.infer<typeof getBuildPlanInput>;
 
@@ -90,6 +106,7 @@ export interface CoreToolError {
   isError: true;
   text: string;
   try_instead?: string;
+  did_you_mean?: DeviceSuggestion[];
 }
 
 export interface CoreToolSuccess {
@@ -126,11 +143,11 @@ export const CORE_TOOLS = [
   } satisfies CoreTool<IntakeGadgetInput, IntakeGadgetOutput>,
   {
     name: "plan_gadget",
-    title: "Plan a Muse gadget",
+    title: "Plan an AI agent gadget",
     description:
-      "Deterministically plan a physical body for an AI agent using Meta Muse boards. Partial intake answers produce remaining questions and an intake completion status. Inputs: `idea` 3-2000 chars (optional when `answers` or `needs` are given); `answers` {size, interaction, sensing, budget} using the intake option values; `platform` one of muse-esp32, muse-linux, any (default any); `budget_usd` number greater than 0, up to 100000; `owned_device_ids` up to 50 catalog ids; `needs` values: " +
+      "Deterministically plan a physical body for an AI agent using Meta Muse (ESP32/Linux) or local-first Home Assistant Voice & ESPHome boards. All inputs are optional: calling with {} or a free-text `idea` (such as \"desk voice assistant under $50\") infers partial needs, placement and budget, and returns preliminary picks plus remaining intake questions. Inputs: `idea` 3-2000 chars (optional); `answers` {size, interaction, sensing, budget} using the intake option values; `platform` one of muse-esp32, muse-linux, esphome-voice, any (default any); `budget_usd` number greater than 0, up to 100000; `owned_device_ids` up to 50 catalog ids; `needs` values: " +
       `${NEED_VALUES.join(", ")}; ` +
-      "`size` one of pocket, desk, wall, hidden, any (default any); `limit` 1-5 (default 3). Boards that meet the hard needs and the budget rank first, cheapest first. Returns fit, notes, warnings, intake status, questions, picks with difficulty, terms and next steps.",
+      "`size` one of pocket, desk, wall, hidden, any (default any); `limit` 1-5 (default 3). Boards that meet the hard needs and the budget rank first, cheapest first. Returns ok, fit, notes, warnings, intake status with remaining_questions, picks with difficulty, terms and next steps.",
     inputSchema: {
       type: "object",
       properties: {
@@ -138,36 +155,50 @@ export const CORE_TOOLS = [
           type: "string",
           minLength: 3,
           maxLength: 2000,
-          description: "Gadget idea or use case, 3-2000 characters. Optional when `answers` or `needs` are given.",
+          description:
+            "Free-text gadget idea or use case (3-2000 characters). Optional — placement, interaction, and budgets like 'under $50' are inferred automatically.",
+          examples: [
+            "desk voice assistant under $50",
+            "round orb on my desk that I can talk to",
+            "local ESPHome voice assistant",
+          ],
         },
         answers: {
           type: "object",
           properties: ANSWER_PROPERTIES,
           additionalProperties: false,
-          description: "The human's intake answers, by question id, using the option values from intake_gadget.",
+          description:
+            "Optional structured intake answers keyed by question id (size, interaction, sensing, budget) using option values from intake_gadget.",
+          examples: [
+            { size: "desk", interaction: "voice", sensing: "none", budget: "under-50" },
+          ],
         },
         platform: {
           type: "string",
-          enum: ["muse-esp32", "muse-linux", "any"],
+          enum: ["muse-esp32", "muse-linux", "esphome-voice", "any"],
           default: "any",
-          description: "Platform filter: muse-esp32, muse-linux, or any. Default any.",
+          description:
+            "Platform filter: muse-esp32, muse-linux, esphome-voice (local-first Home Assistant Voice & ESPHome), or any. Default any.",
         },
         budget_usd: {
           type: "number",
           exclusiveMinimum: 0,
           maximum: 100000,
           description: "Optional hardware budget in USD. Must be greater than 0, max 100000.",
+          examples: [25, 50, 100],
         },
         owned_device_ids: {
           type: "array",
           items: { type: "string" },
           maxItems: 50,
           description: "Catalog device ids the user already owns. Max 50.",
+          examples: [["dell-wyse-5070"], ["m5stack-sticks3"]],
         },
         needs: {
           type: "array",
           items: { type: "string", enum: NEED_VALUES },
           description: `Optional explicit needs. Allowed: ${NEED_VALUES.join(", ")}.`,
+          examples: [["voice"], ["voice", "camera"], ["air-sensors"]],
         },
         size: {
           type: "string",
@@ -183,6 +214,12 @@ export const CORE_TOOLS = [
           description: "Number of picks to return: 1-5, default 3.",
         },
       },
+      examples: [
+        {},
+        { idea: "desk voice assistant under $50" },
+        { answers: { size: "desk", interaction: "voice", sensing: "none", budget: "under-50" } },
+        { platform: "esphome-voice", idea: "local voice satellite" },
+      ],
     },
     outputSchema: OBJECT_OUTPUT_SCHEMA,
     zodSchema: planGadgetInput,
@@ -192,7 +229,7 @@ export const CORE_TOOLS = [
     name: "get_build_plan",
     title: "Get a build plan",
     description:
-      "Return the complete deterministic build plan for a catalog device id: difficulty, board-specific flash warnings, parts, shopping list with buy_options, prices checked date and purchase policy, steps, machine-readable assembly with verify checks, commands, links, caveats and an agent-ready brief. Input: `device_id` 1-200 chars.",
+      "Return the complete deterministic build plan for a hardware board: difficulty, board-specific flash warnings, parts, shopping list with buy_options, prices checked date and purchase policy, steps, machine-readable assembly with verify checks, commands, links, caveats and an agent-ready brief. Input: `device_id` (1-200 chars) accepts canonical catalog ids, board slugs (e.g. sensecap-watcher, waveshare-amoled-1-75c, sticks3), display names, or close fuzzy matches; optional `platform` selects between muse-esp32, muse-linux, or esphome-voice when a board supports multiple platforms.",
     inputSchema: {
       type: "object",
       properties: {
@@ -200,10 +237,30 @@ export const CORE_TOOLS = [
           type: "string",
           minLength: 1,
           maxLength: 200,
-          description: "Catalog device id, 1-200 characters.",
+          description:
+            "Catalog device id, board slug, or display name (1-200 characters). Accepts canonical ids (e.g. seeed-sensecap-watcher, m5stack-sticks3), short board slugs (e.g. sensecap-watcher, waveshare-amoled-1-75c, sticks3), or display names (e.g. M5Stack StickS3).",
+          examples: [
+            "m5stack-sticks3",
+            "seeed-sensecap-watcher",
+            "sensecap-watcher",
+            "waveshare-amoled-1-75c",
+            "sticks3",
+            "home-assistant-voice-pe",
+          ],
+        },
+        platform: {
+          type: "string",
+          enum: ["muse-esp32", "muse-linux", "esphome-voice"],
+          description:
+            "Optional platform id when a board supports multiple platforms (e.g. esphome-voice for Home Assistant Voice PE or ESP32-S3-BOX-3).",
         },
       },
       required: ["device_id"],
+      examples: [
+        { device_id: "m5stack-sticks3" },
+        { device_id: "sensecap-watcher" },
+        { device_id: "home-assistant-voice-pe", platform: "esphome-voice" },
+      ],
     },
     outputSchema: OBJECT_OUTPUT_SCHEMA,
     zodSchema: getBuildPlanInput,
@@ -213,7 +270,7 @@ export const CORE_TOOLS = [
     name: "assess_hackability",
     title: "Assess hackability",
     description:
-      "Look up a device by id, exact name or substring and return hackability, brick risk, firmware links, curated firmware playbooks, community size, build page and agent platform support. Input: `device_name` 1-200 chars.",
+      "Look up a device by catalog id, board slug, display name, substring, or close fuzzy match and return hackability, brick risk, firmware links, curated firmware playbooks, community size, build page and agent platform support. Returns structured did_you_mean candidates when ambiguous or unknown. Input: `device_name` 1-200 chars.",
     inputSchema: {
       type: "object",
       properties: {
@@ -221,10 +278,24 @@ export const CORE_TOOLS = [
           type: "string",
           minLength: 1,
           maxLength: 200,
-          description: "Device name or id, 1-200 characters.",
+          description:
+            "Device display name, board slug, or catalog id (1-200 characters). Examples: 'SenseCAP Watcher', 'sensecap-watcher', 'sticks3', 'waveshare-amoled-1-75c', 'Home Assistant Voice PE', 'Echo Dot 2'.",
+          examples: [
+            "SenseCAP Watcher",
+            "sensecap-watcher",
+            "sticks3",
+            "waveshare-amoled-1-75c",
+            "Home Assistant Voice PE",
+            "Echo Dot 2",
+          ],
         },
       },
       required: ["device_name"],
+      examples: [
+        { device_name: "SenseCAP Watcher" },
+        { device_name: "sticks3" },
+        { device_name: "Echo Dot 2" },
+      ],
     },
     outputSchema: OBJECT_OUTPUT_SCHEMA,
     zodSchema: assessHackabilityInput,
@@ -474,22 +545,57 @@ export function getBuildPlan(
   input: GetBuildPlanInput,
   ctx: CoreContext,
 ): BuildPlan | CoreToolError {
-  const device = ctx.catalog.find((candidate) => candidate.id === input.device_id);
-  if (!device) {
-    // Suggest supported agent-gadget boards first; they are what people ask for.
-    const boardIds = ctx.platforms.flatMap((platform) =>
-      platform.boards.filter((board) => board.support === "official").map((board) => board.device_id),
-    );
-    const examples = (boardIds.length > 0 ? boardIds : ctx.catalog.map((candidate) => candidate.id))
-      .slice(0, 4)
+  const resolution = resolveDevice(input.device_id, ctx.catalog);
+  if (resolution.status === "ambiguous") {
+    const list = resolution.candidates
+      .map((candidate) =>
+        candidate.slug
+          ? `${candidate.device_id} (${candidate.name}, slug: ${candidate.slug})`
+          : `${candidate.device_id} (${candidate.name})`
+      )
       .join(", ");
     return {
       isError: true,
-      text: `Unknown device_id "${input.device_id}". It isn't in the hackshop catalog. Try one of: ${examples}, or call plan_gadget to find a board for an idea.`,
+      text: `Ambiguous device_id "${input.device_id}". Did you mean one of: ${list}? Pass the exact device_id.`,
+      did_you_mean: resolution.candidates,
     };
   }
 
-  const { platform, board } = platformAndBoardFor(device.id, ctx.platforms);
+  if (resolution.status === "not_found") {
+    // Suggest supported agent-gadget boards first; they are what people ask for.
+    const boardIds = [...new Set(
+      ctx.platforms.flatMap((platform) =>
+        platform.boards.filter((board) => board.support === "official").map((board) => board.device_id),
+      ),
+    )];
+    const defaultIds = (boardIds.length > 0 ? boardIds : ctx.catalog.map((candidate) => candidate.id))
+      .slice(0, 4);
+    const examples = defaultIds.join(", ");
+    const catalogById = new Map(ctx.catalog.map((candidate) => [candidate.id, candidate]));
+    const fallbackSuggestions: DeviceSuggestion[] = defaultIds
+      .map((id) => catalogById.get(id))
+      .filter((device): device is DeviceEntry => device !== undefined)
+      .map((device) => {
+        const slug = boardSlug(device.id);
+        return {
+          device_id: device.id,
+          name: device.name,
+          ...(slug && slug !== device.id ? { slug } : {}),
+        };
+      });
+    const suggestions = resolution.candidates.length > 0 ? resolution.candidates : fallbackSuggestions;
+    const didYouMeanText = resolution.candidates.length > 0
+      ? ` Did you mean: ${resolution.candidates.map((candidate) => candidate.device_id).join(", ")}?`
+      : " It isn't in the hackshop catalog.";
+    return {
+      isError: true,
+      text: `Unknown device_id "${input.device_id}".${didYouMeanText} Try one of: ${examples}, or call plan_gadget to find a board for an idea.`,
+      did_you_mean: suggestions,
+    };
+  }
+
+  const device = resolution.device;
+  const { platform, board } = platformAndBoardFor(device.id, ctx.platforms, input.platform);
   return buildPlan({
     device,
     platform,
@@ -502,7 +608,13 @@ export function getBuildPlan(
 function platformAndBoardFor(
   deviceId: string,
   platforms: Platform[],
+  preferredPlatformId?: string,
 ): { platform: Platform | null; board: PlatformBoard | null } {
+  if (preferredPlatformId) {
+    const preferred = platforms.find((candidate) => candidate.id === preferredPlatformId);
+    const preferredBoard = preferred?.boards.find((candidate) => candidate.device_id === deviceId);
+    if (preferred && preferredBoard) return { platform: preferred, board: preferredBoard };
+  }
   for (const platform of platforms) {
     const board = platform.boards.find((candidate) => candidate.device_id === deviceId);
     if (board) return { platform, board };

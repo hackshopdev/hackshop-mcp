@@ -139,8 +139,10 @@ describe("plan_gadget", () => {
     const vague = run({ idea: "a body for you" });
     const specific = run({ idea: "a desk gadget I can talk to" });
 
+    expect(vague.ok).toBe(true);
     expect(vague.questions.length).toBe(4);
-    expect(vague.intake).toEqual({ complete: false, missing: ["size", "interaction", "sensing", "budget"] });
+    expect(vague.intake).toMatchObject({ complete: false, missing: ["size", "interaction", "sensing", "budget"] });
+    expect(vague.intake.remaining_questions).toHaveLength(4);
     expect(vague.questions.find((question) => question.id === "size")?.options)
       .toContainEqual(expect.objectContaining({ value: "hidden", size: "hidden" }));
     expect(specific.intake.complete).toBe(false);
@@ -343,5 +345,56 @@ describe("plan_gadget", () => {
     expect(stick.picks[0]?.device_id).toBe("m5stack-sticks3");
     expect(stick.next_steps.join("\n")).toMatch(/Print the desk stand/);
     expect(stick.next_steps.at(-1)).toMatch(/50 devices/);
+  });
+
+  it("gracefully handles {} without answers and returns preliminary picks with remaining questions", () => {
+    const out = run({});
+
+    expect(out.ok).toBe(true);
+    expect(out.intake.complete).toBe(false);
+    expect(out.intake.missing).toEqual(["size", "interaction", "sensing", "budget"]);
+    expect(out.intake.remaining_questions.map((q) => q.id)).toEqual([
+      "size",
+      "interaction",
+      "sensing",
+      "budget",
+    ]);
+    expect(out.picks.length).toBeGreaterThan(0);
+    expect(out.inferred_needs).toEqual([]);
+    expect(out.budget_usd).toBeNull();
+  });
+
+  it("infers partial needs, size and budget from free-text idea without structured answers", () => {
+    const out = run({ idea: "desk voice assistant under $50" });
+
+    expect(out.ok).toBe(true);
+    expect(out.intake.complete).toBe(false);
+    expect(out.intake.remaining_questions).toHaveLength(4);
+    expect(out.inferred_size).toBe("desk");
+    expect(out.inferred_needs).toContain("voice");
+    expect(out.budget_usd).toBe(50);
+    expect(out.picks.length).toBeGreaterThan(0);
+    expect(out.picks[0]?.needs_met).toContain("voice");
+    expect(out.picks[0]?.within_budget).toBe(true);
+  });
+
+  it("plans local-first Home Assistant Voice & ESPHome builds via platform filter or ESPHome idea", () => {
+    const explicit = run({ platform: "esphome-voice", idea: "local voice satellite" });
+    expect(explicit.ok).toBe(true);
+    expect(explicit.picks.length).toBe(3);
+    expect(explicit.picks.every((pick) => pick.platform_id === "esphome-voice")).toBe(true);
+    expect(explicit.terms).toEqual([
+      expect.objectContaining({
+        platform_id: "esphome-voice",
+        max_devices_per_token: null,
+        selling_allowed: true,
+      }),
+    ]);
+    expect(explicit.next_steps.join("\n")).toMatch(/Home Assistant/);
+    expect(explicit.next_steps.join("\n")).not.toMatch(/Muse SDK token/);
+
+    const inferred = run({ idea: "local ESPHome voice assistant for my desk" });
+    expect(inferred.picks[0]?.platform_id).toBe("esphome-voice");
+    expect(new Set(inferred.picks.map((pick) => pick.device_id)).size).toBe(inferred.picks.length);
   });
 });

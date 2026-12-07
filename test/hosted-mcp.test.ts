@@ -152,7 +152,90 @@ it("marks canonical hosted QA calls before URL stripping, keeps raw PostHog and 
     requests.length=0;
     expect((await call("https://www.hackshop.dev/mcp")).status).toBe(200);
     const ordinary = requests.find(r=>r.url.includes("posthog.com"))?.body as {properties:Record<string,unknown>};
-    expect(ordinary.properties).toMatchObject({qa_traffic:false,mcp_qa_attribution_version:"2026-10-27"});
+    expect(ordinary.properties).toMatchObject({
+      qa_traffic: false,
+      mcp_qa_attribution_version: "2026-10-27",
+      is_known_scanner: false,
+      mcp_traffic_class: "caller",
+    });
     expect(ordinary.properties).not.toHaveProperty("is_internal");
   } finally {vi.unstubAllGlobals();vi.unstubAllEnvs();}
+});
+
+it("tags known MCP directory scanner probes on mcp_tool_called events", async () => {
+  const requests: { url: string; body: Record<string, unknown> }[] = [];
+  vi.stubEnv("POSTHOG_PROJECT_TOKEN", "phc_scanner_test");
+  vi.stubGlobal("fetch", async (url: unknown, init: RequestInit) => {
+    requests.push({ url: String(url), body: JSON.parse(String(init.body)) });
+    return new Response("{}", { status: 200 });
+  });
+  try {
+    const probeNames = [
+      "__mcpcheckup_probe",
+      "__verifymcp_health",
+      "__mcp_index_test",
+      "indexing___probe",
+      "aisonar_authprobe_123",
+      "__no_such_tool__",
+      "mcp_check_probe_v1",
+    ];
+    for (const name of probeNames) {
+      requests.length = 0;
+      const res = await rpc("tools/call", { name, arguments: {} });
+      expect(res.result.isError).toBe(true);
+      const ph = requests.find((r) => r.url.includes("posthog.com"))?.body as {
+        properties: Record<string, unknown>;
+      };
+      expect(ph.properties, name).toMatchObject({
+        tool: name,
+        ok: false,
+        error: true,
+        is_known_scanner: true,
+        mcp_traffic_class: "known_scanner",
+      });
+    }
+  } finally {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  }
+});
+
+it("handles fault-tolerant plan_gadget and get_build_plan calls over hosted MCP", async () => {
+  const emptyPlan = await rpc("tools/call", { name: "plan_gadget", arguments: {} });
+  expect(emptyPlan.result.isError).toBeFalsy();
+  expect(emptyPlan.result.structuredContent).toMatchObject({
+    ok: true,
+    intake: { complete: false },
+  });
+  expect(emptyPlan.result.structuredContent.intake.remaining_questions).toHaveLength(4);
+  expect(emptyPlan.result.structuredContent.picks.length).toBeGreaterThan(0);
+
+  const freeTextPlan = await rpc("tools/call", {
+    name: "plan_gadget",
+    arguments: { idea: "desk voice assistant under $50" },
+  });
+  expect(freeTextPlan.result.isError).toBeFalsy();
+  expect(freeTextPlan.result.structuredContent).toMatchObject({
+    ok: true,
+    budget_usd: 50,
+    inferred_size: "desk",
+    intake: { complete: false },
+  });
+  expect(freeTextPlan.result.structuredContent.inferred_needs).toContain("voice");
+
+  const slugBuild = await rpc("tools/call", {
+    name: "get_build_plan",
+    arguments: { device_id: "sensecap-watcher" },
+  });
+  expect(slugBuild.result.isError).toBeFalsy();
+  expect(slugBuild.result.structuredContent.device_id).toBe("seeed-sensecap-watcher");
+
+  const ambiguousBuild = await rpc("tools/call", {
+    name: "get_build_plan",
+    arguments: { device_id: "sensecap" },
+  });
+  expect(ambiguousBuild.result.isError).toBe(true);
+  expect(ambiguousBuild.result.structuredContent.did_you_mean.map((c: { device_id: string }) => c.device_id)).toEqual(
+    expect.arrayContaining(["seeed-sensecap-indicator", "seeed-sensecap-watcher"]),
+  );
 });

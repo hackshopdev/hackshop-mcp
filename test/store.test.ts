@@ -9,9 +9,11 @@ type PlatformJson = Array<{ boards: Array<{ device_id: string }> }>;
 
 describe("store data", () => {
   it("has a row for every platform board, with buy links and an eBay search", () => {
-    const ids = (platforms as PlatformJson).flatMap((platform) => platform.boards.map((b) => b.device_id));
+    const ids = [...new Set(
+      (platforms as PlatformJson).flatMap((platform) => platform.boards.map((b) => b.device_id)),
+    )];
     const rows = storeBoards();
-    expect(rows.map((row) => row.device_id).sort()).toEqual([...ids].sort());
+    expect(rows.map((row) => row.device_id).sort()).toEqual(ids.sort());
     for (const row of rows) {
       expect(row.buy.length, row.device_id).toBeGreaterThan(0);
       expect(row.ebay.newest_url).toContain("_sop=10");

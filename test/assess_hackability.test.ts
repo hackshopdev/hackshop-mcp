@@ -110,4 +110,33 @@ describe("assess_hackability", () => {
       }),
     );
   });
+
+  it("resolves board slugs and close typos, and surfaces multiple agent platforms", () => {
+    setLoadedPlatforms(
+      Platforms.parse(JSON.parse(readFileSync(join(process.cwd(), "platforms.json"), "utf8"))),
+    );
+    const { devices } = loadCatalog();
+
+    expect(assessHackability({ device_name: "sensecap-watcher" }, devices).device?.id)
+      .toBe("seeed-sensecap-watcher");
+    expect(assessHackability({ device_name: "waveshare-amoled-1-75c" }, devices).device?.id)
+      .toBe("waveshare-esp32-s3-touch-amoled-1-75c");
+    expect(assessHackability({ device_name: "sensecap-wacher" }, devices).device?.id)
+      .toBe("seeed-sensecap-watcher");
+
+    const voicePe = assessHackability({ device_name: "home-assistant-voice-pe" }, devices);
+    expect(voicePe.found).toBe(true);
+    expect(voicePe.device?.agent_platforms.map((platform) => platform.platform_id)).toEqual(
+      expect.arrayContaining(["muse-esp32", "esphome-voice"]),
+    );
+  });
+
+  it("returns structured did_you_mean candidates when ambiguous", () => {
+    const { devices } = loadCatalog();
+    const out = assessHackability({ device_name: "sensecap" }, devices);
+    expect(out.found).toBe(false);
+    expect(out.did_you_mean?.map((c) => c.device_id)).toEqual(
+      expect.arrayContaining(["seeed-sensecap-indicator", "seeed-sensecap-watcher"]),
+    );
+  });
 });

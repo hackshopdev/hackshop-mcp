@@ -1,4 +1,10 @@
 import { z } from "zod";
+import {
+  BOARD_SLUGS,
+  EBAY_QUERIES,
+  boardSlug,
+  deviceIdForSlug,
+} from "../build-plan/buy-links.js";
 import { buildUrls } from "../build-plan/index.js";
 import { buildLinks } from "./links.js";
 import { applyBrickRiskSafety } from "./safety.js";
@@ -12,11 +18,44 @@ import type {
   Printable,
 } from "./types.js";
 
-export const assessHackabilityInput = z.object({
-  device_name: z.string().min(1).max(200),
-});
+export const assessHackabilityInput = z.preprocess(
+  (raw) => {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return raw;
+    const obj = raw as Record<string, unknown>;
+    if (typeof obj.device_name === "string" && obj.device_name.trim().length > 0) return obj;
+    const fallback = obj.device_id ?? obj.device ?? obj.board ?? obj.slug ?? obj.name ?? obj.query;
+    if (typeof fallback === "string" && fallback.trim().length > 0) {
+      return { ...obj, device_name: fallback };
+    }
+    return obj;
+  },
+  z.object({
+    device_name: z.string().trim().min(1).max(200),
+  }),
+);
 
 export type AssessInput = z.infer<typeof assessHackabilityInput>;
+
+export interface DeviceSuggestion {
+  device_id: string;
+  name: string;
+  slug?: string;
+}
+
+export type DeviceResolution =
+  | {
+    status: "matched";
+    device: DeviceEntry;
+    matched_by: "id" | "slug" | "name" | "substring" | "fuzzy";
+  }
+  | {
+    status: "ambiguous";
+    candidates: DeviceSuggestion[];
+  }
+  | {
+    status: "not_found";
+    candidates: DeviceSuggestion[];
+  };
 
 export interface AssessOutput {
   found: boolean;
@@ -47,6 +86,7 @@ export interface AssessOutput {
     printables: Printable[];
     next_steps: string[];
   };
+  did_you_mean?: DeviceSuggestion[];
   message?: string;
 }
 
@@ -54,37 +94,255 @@ function norm(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "");
 }
 
+function tokenize(s: string): string[] {
+  return s
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((token) => token.length > 0);
+}
+
+function levenshtein(a: string, b: string): number {
+  if (a === b) return 0;
+  if (a.length === 0) return b.length;
+  if (b.length === 0) return a.length;
+  let prev = Array.from({ length: b.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= a.length; i += 1) {
+    const curr = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min(
+        (prev[j] ?? 0) + 1,
+        (curr[j - 1] ?? 0) + 1,
+        (prev[j - 1] ?? 0) + cost,
+      );
+    }
+    prev = curr;
+  }
+  return prev[b.length] ?? Math.max(a.length, b.length);
+}
+
+function toSuggestion(device: DeviceEntry): DeviceSuggestion {
+  const slug = boardSlug(device.id);
+  return {
+    device_id: device.id,
+    name: device.name,
+    ...(slug && slug !== device.id ? { slug } : {}),
+  };
+}
+
+function deviceKeys(device: DeviceEntry): string[] {
+  const keys = [device.id, device.name];
+  const slug = BOARD_SLUGS[device.id];
+  if (slug) keys.push(slug);
+  const alias = EBAY_QUERIES[device.id];
+  if (alias) keys.push(alias);
+  return keys;
+}
+
+function sortBySpecificity(devices: DeviceEntry[]): DeviceEntry[] {
+  return [...devices].sort((a, b) => {
+    const la = norm(a.name).length;
+    const lb = norm(b.name).length;
+    if (la !== lb) return la - lb;
+    if (a.name !== b.name) return a.name.localeCompare(b.name);
+    return a.id.localeCompare(b.id);
+  });
+}
+
+function tokenMatches(queryToken: string, candidateTokens: string[]): boolean {
+  return candidateTokens.some((candidate) =>
+    candidate === queryToken || (queryToken.length >= 3 && candidate.includes(queryToken))
+  );
+}
+
+/**
+ * Resolve a user/LLM-supplied device identifier (canonical id, board slug,
+ * display name, unambiguous substring/token set, or close fuzzy match) to a
+ * catalog device, or return structured `did_you_mean` candidates.
+ */
+export function resolveDevice(
+  query: string,
+  catalog: DeviceEntry[],
+): DeviceResolution {
+  const trimmed = query.trim();
+  const lower = trimmed.toLowerCase();
+  const target = norm(trimmed);
+  if (trimmed.length === 0 || target.length === 0) {
+    return { status: "not_found", candidates: [] };
+  }
+
+  // 1. Exact canonical device_id (case-insensitive).
+  const exactId = catalog.find((device) => device.id.toLowerCase() === lower);
+  if (exactId) return { status: "matched", device: exactId, matched_by: "id" };
+
+  // 2. Exact board slug (e.g. sensecap-watcher, waveshare-amoled-1-75c, sticks3)
+  //    or normalized slug match (e.g. "SenseCAP Watcher", "waveshare amoled 1.75c").
+  const slugDeviceId = deviceIdForSlug(lower);
+  if (slugDeviceId) {
+    const bySlug = catalog.find((device) => device.id === slugDeviceId);
+    if (bySlug) return { status: "matched", device: bySlug, matched_by: "slug" };
+  }
+  const normSlugMatches = catalog.filter((device) => {
+    const slug = BOARD_SLUGS[device.id];
+    return slug !== undefined && norm(slug) === target;
+  });
+  if (normSlugMatches.length === 1) {
+    return { status: "matched", device: normSlugMatches[0]!, matched_by: "slug" };
+  }
+
+  // 3. Exact normalized id, display name, or known short alias.
+  const exactNameMatches = catalog.filter((device) =>
+    deviceKeys(device).some((key) => norm(key) === target)
+  );
+  if (exactNameMatches.length === 1) {
+    return { status: "matched", device: exactNameMatches[0]!, matched_by: "name" };
+  }
+  if (exactNameMatches.length > 1) {
+    return {
+      status: "ambiguous",
+      candidates: sortBySpecificity(exactNameMatches).slice(0, 5).map(toSuggestion),
+    };
+  }
+
+  // 4. Substring or all-tokens match across id, slug, display name, and alias.
+  const queryTokens = tokenize(trimmed);
+  if (target.length >= 2) {
+    const substringCandidates = catalog.filter((device) => {
+      const keys = deviceKeys(device);
+      if (keys.some((key) => norm(key).includes(target))) return true;
+      if (queryTokens.length >= 2) {
+        const candidateTokens = [...new Set(keys.flatMap((key) => tokenize(key)))];
+        return queryTokens.every((token) => tokenMatches(token, candidateTokens));
+      }
+      return false;
+    });
+    if (substringCandidates.length === 1) {
+      return { status: "matched", device: substringCandidates[0]!, matched_by: "substring" };
+    }
+    if (substringCandidates.length > 1) {
+      return {
+        status: "ambiguous",
+        candidates: sortBySpecificity(substringCandidates).slice(0, 5).map(toSuggestion),
+      };
+    }
+  }
+
+  // 5. Close fuzzy match (bounded Levenshtein + token similarity).
+  if (target.length < 4) {
+    return { status: "not_found", candidates: [] };
+  }
+
+  const scored = catalog
+    .map((device) => {
+      const keys = deviceKeys(device);
+      let bestSim = 0;
+      let bestDist = Number.POSITIVE_INFINITY;
+      let bestKeyLen = Number.POSITIVE_INFINITY;
+      for (const key of keys) {
+        const normKey = norm(key);
+        if (normKey.length === 0) continue;
+        const dist = levenshtein(target, normKey);
+        const maxLen = Math.max(target.length, normKey.length);
+        const sim = 1 - dist / maxLen;
+        if (sim > bestSim || (sim === bestSim && dist < bestDist)) {
+          bestSim = sim;
+          bestDist = dist;
+          bestKeyLen = normKey.length;
+        }
+      }
+
+      // Multi-word fuzzy token alignment (e.g. "sensecap wacher" -> "sensecap watcher").
+      if (queryTokens.length >= 2) {
+        const candidateTokens = [...new Set(keys.flatMap((key) => tokenize(key)))];
+        let tokenSum = 0;
+        let matchedTokens = 0;
+        for (const qt of queryTokens) {
+          let bestTokenSim = 0;
+          for (const ct of candidateTokens) {
+            const dist = levenshtein(qt, ct);
+            const sim = 1 - dist / Math.max(qt.length, ct.length);
+            if (sim > bestTokenSim) bestTokenSim = sim;
+          }
+          tokenSum += bestTokenSim;
+          if (bestTokenSim >= 0.7) matchedTokens += 1;
+        }
+        const avgTokenSim = tokenSum / queryTokens.length;
+        if (matchedTokens === queryTokens.length && avgTokenSim > bestSim) {
+          bestSim = avgTokenSim;
+        } else if (matchedTokens > 0 && avgTokenSim * 0.85 > bestSim) {
+          bestSim = avgTokenSim * 0.85;
+        }
+      }
+
+      return { device, score: bestSim, dist: bestDist, keyLen: bestKeyLen };
+    })
+    .sort((a, b) =>
+      b.score - a.score ||
+      a.dist - b.dist ||
+      a.keyLen - b.keyLen ||
+      a.device.id.localeCompare(b.device.id)
+    );
+
+  const top = scored[0];
+  const second = scored[1];
+  const isStrongFuzzy =
+    top !== undefined &&
+    (top.score >= 0.80 || (top.dist <= 2 && target.length >= 6 && top.score >= 0.72));
+  const isClearlyAhead =
+    second === undefined ||
+    top!.score - second.score >= 0.06 ||
+    (top!.dist <= 1 && second.dist >= 3);
+
+  if (isStrongFuzzy && isClearlyAhead) {
+    return { status: "matched", device: top.device, matched_by: "fuzzy" };
+  }
+
+  const close = scored
+    .filter((entry) => entry.score >= 0.5)
+    .slice(0, 5)
+    .map((entry) => toSuggestion(entry.device));
+
+  if (isStrongFuzzy && close.length > 1) {
+    return { status: "ambiguous", candidates: close };
+  }
+
+  return { status: "not_found", candidates: close };
+}
+
 export function assessHackability(
   input: AssessInput,
   ctx: CoreContext,
 ): AssessOutput {
-  const target = norm(input.device_name);
-  let match: DeviceEntry | undefined = ctx.catalog.find((d) => d.id === input.device_name);
-  if (!match) match = ctx.catalog.find((d) => norm(d.name) === target);
+  const resolution = resolveDevice(input.device_name, ctx.catalog);
 
-  if (!match && target.length > 0) {
-    const candidates = ctx.catalog.filter((d) => norm(d.name).includes(target));
-    if (candidates.length === 1) {
-      match = candidates[0];
-    } else if (candidates.length > 1) {
-      const sorted = [...candidates].sort((a, b) => {
-        const la = norm(a.name).length;
-        const lb = norm(b.name).length;
-        if (la !== lb) return la - lb;
-        if (a.name !== b.name) return a.name.localeCompare(b.name);
-        return a.id.localeCompare(b.id);
-      });
-      match = sorted[0];
-    }
-  }
-
-  if (!match) {
+  if (resolution.status === "ambiguous") {
+    const list = resolution.candidates
+      .map((candidate) =>
+        candidate.slug
+          ? `${candidate.device_id} (${candidate.name}, slug: ${candidate.slug})`
+          : `${candidate.device_id} (${candidate.name})`
+      )
+      .join(", ");
     return {
       found: false,
-      message: `"${input.device_name}" is not in the catalog. Cannot assess hackability without verification. Try a more specific name, or check the firmware links section of similar devices.`,
+      did_you_mean: resolution.candidates,
+      message: `"${input.device_name}" matches multiple devices in the catalog. Did you mean one of: ${list}?`,
     };
   }
 
+  if (resolution.status === "not_found") {
+    const suggestions = resolution.candidates;
+    const hint = suggestions.length > 0
+      ? ` Did you mean: ${suggestions.map((candidate) => `${candidate.device_id} (${candidate.name})`).join(", ")}?`
+      : " Try a more specific name, or check the firmware links section of similar devices.";
+    return {
+      found: false,
+      ...(suggestions.length > 0 ? { did_you_mean: suggestions } : {}),
+      message: `"${input.device_name}" is not in the catalog. Cannot assess hackability without verification.${hint}`,
+    };
+  }
+
+  const match = resolution.device;
   const safety = applyBrickRiskSafety(match);
   const links = buildLinks(match);
   const agentPlatforms = agentPlatformsFor(match.id, ctx.platforms);

@@ -60,10 +60,26 @@ const platform = (overrides: Partial<Platform> = {}): Platform => ({
 });
 
 describe("platforms loader", () => {
-  it("loads the bundled platforms file", () => {
+  it("loads the bundled platforms file including esphome-voice", () => {
     const { devices } = loadCatalog();
     const platforms = loadPlatforms(devices);
-    expect(platforms.map((entry) => entry.id)).toEqual(["muse-esp32", "muse-linux"]);
+    expect(platforms.map((entry) => entry.id)).toEqual([
+      "muse-esp32",
+      "muse-linux",
+      "esphome-voice",
+    ]);
+
+    const esphome = platforms.find((entry) => entry.id === "esphome-voice")!;
+    expect(esphome.name).toBe("Home Assistant Voice & ESPHome");
+    expect(esphome.sdk_path).toBe("esphome");
+    expect(esphome.terms.personal_noncommercial_only).toBe(false);
+    expect(esphome.terms.max_devices_per_token).toBeNull();
+    expect(esphome.terms.selling_allowed).toBe(true);
+    expect(esphome.boards.map((board) => board.device_id)).toEqual([
+      "home-assistant-voice-pe",
+      "espressif-esp32-s3-box-3",
+      "seeed-respeaker-lite-xiao-esp32s3",
+    ]);
   });
 
   it("rejects duplicate platform ids", () => {

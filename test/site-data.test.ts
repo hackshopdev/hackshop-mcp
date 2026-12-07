@@ -42,7 +42,11 @@ describe("site data mirrors", () => {
     const parsed = Platforms.parse(
       JSON.parse(readFileSync(join(process.cwd(), "site", "platforms.json"), "utf8")),
     );
-    expect(parsed.map((platform) => platform.id)).toEqual(["muse-esp32", "muse-linux"]);
+    expect(parsed.map((platform) => platform.id)).toEqual([
+      "muse-esp32",
+      "muse-linux",
+      "esphome-voice",
+    ]);
   });
 
   it("keeps the site platform schema identical to the root schema", () => {

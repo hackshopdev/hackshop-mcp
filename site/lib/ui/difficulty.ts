@@ -61,7 +61,7 @@ function table(source: unknown = platformsJson): Map<string, Difficulty> {
     for (const board of platform.boards ?? []) {
       if (typeof board.device_id !== "string") continue;
       const difficulty = parseDifficulty(board.difficulty);
-      if (difficulty) map.set(board.device_id, difficulty);
+      if (difficulty && !map.has(board.device_id)) map.set(board.device_id, difficulty);
     }
   }
   if (source === platformsJson) cache = map;
