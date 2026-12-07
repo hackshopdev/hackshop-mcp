@@ -6,6 +6,8 @@ import { TOOLS } from "@/lib/tools/catalog";
 import { MODEL_DEVICE_IDS } from "@/lib/models/boards";
 import { embodimentRecipeSlugs } from "@/lib/embodiment-recipes";
 import { communityEditorialEntries } from "@/lib/community/editorial";
+import { allReverseEngineeringSlugs } from "@/lib/reverse-engineering-pages";
+import { allFirmwareSlugs } from "@/lib/firmware-pages";
 
 const site = "https://www.hackshop.dev";
 
@@ -21,7 +23,9 @@ const LEGAL_UPDATED = new Date("2026-10-05T00:00:00Z");
 const TOOLS_UPDATED = new Date("2026-10-05T00:00:00Z");
 const MODELS_UPDATED = new Date("2026-10-05T00:00:00Z");
 const RECIPES_UPDATED = new Date("2026-10-07T00:00:00Z");
-const REVERSE_ENGINEERING_UPDATED = new Date("2026-10-14T00:00:00Z");
+const REVERSE_ENGINEERING_UPDATED = new Date("2026-12-07T00:00:00Z");
+const FIRMWARE_UPDATED = new Date("2026-12-07T00:00:00Z");
+const DISPLAYS_UPDATED = new Date("2026-10-14T00:00:00Z");
 const COMMUNITY_UPDATED = new Date("2026-10-15T00:00:00Z");
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -66,7 +70,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${site}/resources`, lastModified: RESOURCES_INDEX_UPDATED, changeFrequency: "weekly", priority: 0.8 },
     { url: `${site}/reverse-engineering`, lastModified: REVERSE_ENGINEERING_UPDATED, changeFrequency: "weekly", priority: 0.82 },
-    { url: `${site}/displays`, lastModified: REVERSE_ENGINEERING_UPDATED, changeFrequency: "weekly", priority: 0.8 },
+    ...allReverseEngineeringSlugs().map((slug) => ({
+      url: `${site}/reverse-engineering/${slug}`,
+      lastModified: REVERSE_ENGINEERING_UPDATED,
+      changeFrequency: "monthly" as const,
+      priority: 0.72,
+    })),
+    { url: `${site}/firmware`, lastModified: FIRMWARE_UPDATED, changeFrequency: "weekly", priority: 0.82 },
+    ...allFirmwareSlugs().map((slug) => ({
+      url: `${site}/firmware/${slug}`,
+      lastModified: FIRMWARE_UPDATED,
+      changeFrequency: "monthly" as const,
+      priority: 0.76,
+    })),
+    { url: `${site}/displays`, lastModified: DISPLAYS_UPDATED, changeFrequency: "weekly", priority: 0.8 },
     ...editorialPosts.map((post) => ({
       url: `${site}/resources/${post.slug}`,
       lastModified: new Date(post.updatedAt),

@@ -1,7 +1,14 @@
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { ReverseEngineeringExampleCatalog } from "@/lib/core/reverse-engineering";
-import examplesJson from "../../reverse-engineering-examples.json";
+import {
+  allReverseEngineeringExamples,
+  buildReverseEngineeringHubJsonLd,
+  evidenceLabels,
+  formatIsoDate,
+  jsonForScript,
+  methodLabels,
+} from "@/lib/reverse-engineering-pages";
+import type { ReverseEngineeringExample } from "@/lib/core/reverse-engineering";
 import type { Metadata } from "next";
 import Link from "next/link";
 import styles from "./reverse-engineering.module.css";
@@ -22,39 +29,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", images: ["/opengraph-image"] },
 };
 
-const examples = ReverseEngineeringExampleCatalog.parse(examplesJson);
-type Example = (typeof examples)[number];
-
-const evidenceLabels: Record<Example["evidence"], string> = {
-  reproduced: "Independently reproduced",
-  documented: "Documented build",
-  author_demo: "Author demo",
-  analysis_method: "Analysis method",
-};
-
-const methodLabels: Record<Example["method"], string> = {
-  root: "Root access",
-  firmware: "Firmware",
-  protocol: "Local protocol",
-  app_api: "App / cloud API",
-  hardware_bus: "Hardware bus",
-  repurpose: "Repurpose",
-  analysis_tool: "Analysis tool",
-};
-
-function newestFirst(left: Example, right: Example) {
-  return (right.published_at ?? "").localeCompare(left.published_at ?? "") || left.title.localeCompare(right.title);
-}
-
-function formatDate(value?: string) {
-  if (!value) return "Date not published";
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${value}T00:00:00Z`));
-}
+const examples = allReverseEngineeringExamples();
+type Example = ReverseEngineeringExample;
 
 function EvidenceRow({ example }: { example: Example }) {
   return (
@@ -63,9 +39,13 @@ function EvidenceRow({ example }: { example: Example }) {
       <div className={styles.story}>
         <div className={styles.entryMeta}>
           <span className={styles.status}>{evidenceLabels[example.evidence]}</span>
-          <time dateTime={example.published_at}>{formatDate(example.published_at)}</time>
+          <time dateTime={example.published_at}>{formatIsoDate(example.published_at)}</time>
         </div>
-        <h3>{example.title}</h3>
+        <h3>
+          <Link className={styles.titleLink} href={`/reverse-engineering/${example.id}`}>
+            {example.title}
+          </Link>
+        </h3>
         <p className={styles.device}>{example.device_name}</p>
         <p className={styles.summary}>{example.summary}</p>
         <p className={styles.outcome}>
@@ -73,6 +53,9 @@ function EvidenceRow({ example }: { example: Example }) {
           {example.outcome}
         </p>
         <div className={styles.sources} aria-label="Sources">
+          <Link className={styles.detailLink} href={`/reverse-engineering/${example.id}`}>
+            Exact targets &amp; full notes →
+          </Link>
           {example.sources.map((source) => (
             <a href={source.url} key={`${example.id}-${source.url}`} rel="noreferrer" target="_blank">
               {source.label}
@@ -138,15 +121,20 @@ function EvidenceSection({
 }
 
 export default function ReverseEngineeringPage() {
-  const builds = examples
-    .filter((example) => example.evidence === "reproduced" || example.evidence === "documented")
-    .sort(newestFirst);
-  const demos = examples.filter((example) => example.evidence === "author_demo").sort(newestFirst);
-  const methods = examples.filter((example) => example.evidence === "analysis_method").sort(newestFirst);
+  const builds = examples.filter(
+    (example) => example.evidence === "reproduced" || example.evidence === "documented",
+  );
+  const demos = examples.filter((example) => example.evidence === "author_demo");
+  const methods = examples.filter((example) => example.evidence === "analysis_method");
+  const jsonLd = buildReverseEngineeringHubJsonLd(examples);
 
   return (
     <main className={styles.page}>
       <SiteHeader cta={{ label: "Start a build", href: "/#start" }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }}
+      />
       <div className={styles.shell}>
         <header className={styles.hero}>
           <p className={styles.eyebrow}>The hardware field notebook</p>
@@ -160,6 +148,7 @@ export default function ReverseEngineeringPage() {
             <a href="#builds">Documented builds</a>
             <a href="#demos">Author demos</a>
             <a href="#methods">Analysis methods</a>
+            <Link href="/firmware">Firmware playbooks</Link>
             <Link href="/displays">Cheap display designs</Link>
           </div>
         </header>

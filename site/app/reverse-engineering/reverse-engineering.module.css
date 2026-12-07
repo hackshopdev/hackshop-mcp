@@ -280,6 +280,27 @@
   letter-spacing: -0.037em;
 }
 
+.titleLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.titleLink:hover {
+  color: var(--accent);
+}
+
+.detailLink {
+  border-color: #5b3a20 !important;
+  color: var(--accent) !important;
+  background: #1a120a !important;
+  font-weight: 700;
+}
+
+.detailLink:hover {
+  border-color: var(--accent) !important;
+  color: var(--text) !important;
+}
+
 .device {
   margin: 0 0 20px;
   color: var(--muted);
