@@ -1,26 +1,17 @@
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ReverseEngineeringExampleCatalog } from "@/lib/core/reverse-engineering";
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
+import { collectionPageJsonLd, jsonForScript } from "@/lib/seo-schema";
 import Link from "next/link";
 import examplesJson from "../../reverse-engineering-examples.json";
 import styles from "./displays.module.css";
 
+const TITLE = "Cheap displays and design ideas · Hackshop";
 const DESCRIPTION =
   "Affordable screens for calendars, AI interfaces and information panels, with exact models, dated device prices, design starters and primary installation guides.";
 
-export const metadata: Metadata = {
-  title: "Cheap displays and design ideas | hackshop",
-  description: DESCRIPTION,
-  alternates: { canonical: "/displays" },
-  openGraph: {
-    title: "Cheap displays and design ideas | hackshop",
-    description: DESCRIPTION,
-    url: "/displays",
-    images: ["/opengraph-image"],
-  },
-  twitter: { card: "summary_large_image", images: ["/opengraph-image"] },
-};
+export const metadata = pageMetadata(TITLE, DESCRIPTION, "/displays");
 
 const examples = ReverseEngineeringExampleCatalog.parse(examplesJson);
 type Example = (typeof examples)[number];
@@ -173,9 +164,25 @@ export default function DisplaysPage() {
   const displays = examples.filter((example) =>
     example.category === "display" && (example.design_ideas?.length ?? 0) > 0,
   ).sort(affordableFirst);
+  const jsonLd = collectionPageJsonLd({
+    path: "/displays",
+    pageName: TITLE,
+    description: DESCRIPTION,
+    breadcrumbName: "Displays",
+    listName: "Cheap displays and reclaimed screens",
+    items: displays.map((example) => ({
+      name: example.device_name,
+      url: `/displays#${example.id}`,
+      description: example.summary,
+    })),
+  });
 
   return (
     <main className={styles.page}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }}
+      />
       <SiteHeader cta={{ label: "Start a build", href: "/#start" }} />
       <div className={styles.shell}>
         <header className={styles.hero}>

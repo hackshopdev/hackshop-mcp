@@ -12,6 +12,7 @@ import type { Difficulty } from "@/lib/ui/difficulty";
 import { plainTierLabel } from "@/lib/ui/labels";
 import { boardAndTotalLabel } from "@/lib/ui/price";
 import { DifficultyBadge } from "./DifficultyBadge";
+import { NextStepBar, type NextStepItem } from "./NextStepBar";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 import { TellMyAgent } from "./TellMyAgent";
@@ -21,16 +22,22 @@ import styles from "./build.module.css";
 export function BuildExperience({
   plan,
   difficulty,
+  boardHref,
+  has3dModel = false,
   seeInside,
 }: {
   plan: BuildPlan;
   difficulty?: Difficulty;
+  boardHref?: string | null;
+  has3dModel?: boolean;
   /** Server-rendered "See inside" section (exploded 3D model). */
   seeInside?: React.ReactNode;
 }) {
   const isEsp32 = plan.platform_id === "muse-esp32";
+  const isLinux = plan.platform_id === "muse-linux";
   const tier = plainTierLabel(plan.tier_label);
   const price = boardAndTotalLabel(plan.est_cost_label, estimatedTotal(plan));
+  const nextSteps = buildNextSteps({ plan, isEsp32, boardHref: boardHref ?? null, has3dModel });
   return (
     <main className={styles.page}>
       <SiteHeader cta={null} />
@@ -39,9 +46,23 @@ export function BuildExperience({
         <header className={styles.hero}>
           <div>
             <p className={styles.breadcrumb}>
-              <Link href="/muse">Muse boards</Link> / Build
+              {boardHref ? (
+                <>
+                  <Link href="/muse">Muse boards</Link> /{" "}
+                  <Link href={boardHref}>{plan.name}</Link> /{" "}
+                  {isLinux ? "Build & setup guide" : "Build & flash guide"}
+                </>
+              ) : (
+                <>
+                  <Link href="/muse">Muse boards</Link> / Build guide
+                </>
+              )}
             </p>
-            <h1>Build: {plan.name}</h1>
+            <h1>
+              {isLinux
+                ? `How to build & set up ${plan.name}`
+                : `How to build & flash ${plan.name}`}
+            </h1>
             <EffortLine plan={plan} isEsp32={isEsp32} difficulty={difficulty} />
             <p className={styles.summary}>{plan.summary}</p>
             <div className={styles.pillRow}>
@@ -80,10 +101,78 @@ export function BuildExperience({
             <SourcesPanel plan={plan} />
           </div>
         </div>
+
+        <NextStepBar
+          eyebrow="Next steps"
+          heading="More for this build"
+          items={nextSteps}
+        />
       </div>
       <SiteFooter />
     </main>
   );
+}
+
+function buildNextSteps({
+  plan,
+  isEsp32,
+  boardHref,
+  has3dModel,
+}: {
+  plan: BuildPlan;
+  isEsp32: boolean;
+  boardHref: string | null;
+  has3dModel: boolean;
+}): NextStepItem[] {
+  const items: NextStepItem[] = [];
+
+  if (boardHref) {
+    items.push({
+      eyebrow: "Board specs & review",
+      title: `${plan.name} specs & limits`,
+      description: "Review verified capabilities, pricing, printable stand files, and board alternatives.",
+      href: boardHref,
+      cta: "View board specs",
+    });
+  }
+
+  if (isEsp32) {
+    items.push({
+      eyebrow: "Flashing helper",
+      title: "ESP32 USB Port Finder",
+      description: "Identify your COM or /dev/cu.* port and install CP210x, CH340, or CH342 drivers.",
+      href: "/tools/esp32-port-finder",
+      cta: "Find USB port",
+    });
+  } else {
+    items.push({
+      eyebrow: "Hardware & parts",
+      title: "Shop boards & parts",
+      description: "Compare new vendor links, USB-C data cables, and used hardware listings.",
+      href: "/store",
+      cta: "Open store",
+    });
+  }
+
+  if (has3dModel) {
+    items.push({
+      eyebrow: "3D assembly",
+      title: "Inspect the exploded 3D view",
+      description: `See inside the ${plan.name} with labeled components, connectors, and outer dimensions.`,
+      href: `/models/${plan.device_id}`,
+      cta: "Open 3D model",
+    });
+  } else {
+    items.push({
+      eyebrow: "Compare boards",
+      title: "Compare all Muse boards",
+      description: "Filter 24 ESP32 boards and Linux boxes by price, voice, camera, and difficulty.",
+      href: "/muse",
+      cta: "Compare boards",
+    });
+  }
+
+  return items.slice(0, 3);
 }
 
 // UX-008: how long it takes and what you need, up top, with the agent as

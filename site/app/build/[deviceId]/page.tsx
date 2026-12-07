@@ -1,11 +1,19 @@
 import { notFound } from "next/navigation";
 import { BuildExperience } from "@/components/BuildExperience";
 import { SeeInside } from "@/components/exploded/SeeInside";
+import { boardPath } from "@/lib/board-slugs";
 import {
   allBuildDeviceIds,
   buildPlanForDevice,
 } from "@/lib/build-plan-data";
+import { getBoardModel } from "@/lib/models/boards";
 import { pageMetadata } from "@/lib/page-metadata";
+import {
+  buildGuideDescription,
+  buildGuideJsonLd,
+  buildGuideTitle,
+  jsonForScript,
+} from "@/lib/seo-schema";
 import { difficultyFor } from "@/lib/ui/difficulty";
 
 export const dynamic = "force-static";
@@ -22,7 +30,11 @@ export async function generateMetadata({
   const { deviceId } = await params;
   const plan = buildPlanForDevice(deviceId);
   if (!plan) return {};
-  return pageMetadata(`Build a ${plan.name} · Hackshop`, plan.summary, `/build/${deviceId}`);
+  return pageMetadata(
+    buildGuideTitle(plan),
+    buildGuideDescription(plan),
+    `/build/${deviceId}`,
+  );
 }
 
 export default async function BuildPage({
@@ -33,11 +45,24 @@ export default async function BuildPage({
   const { deviceId } = await params;
   const plan = buildPlanForDevice(deviceId);
   if (!plan) notFound();
+  const boardHref = boardPath(deviceId);
+  const has3dModel = Boolean(getBoardModel(deviceId));
+  const description = buildGuideDescription(plan);
+  const jsonLd = buildGuideJsonLd({ plan, boardHref, description });
+
   return (
-    <BuildExperience
-      plan={plan}
-      difficulty={difficultyFor(deviceId)}
-      seeInside={<SeeInside deviceId={plan.device_id} name={plan.name} />}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }}
+      />
+      <BuildExperience
+        plan={plan}
+        difficulty={difficultyFor(deviceId)}
+        boardHref={boardHref}
+        has3dModel={has3dModel}
+        seeInside={<SeeInside deviceId={plan.device_id} name={plan.name} />}
+      />
+    </>
   );
 }
