@@ -10,7 +10,7 @@
 }
 
 .hero {
-  max-width: 780px;
+  max-width: 860px;
   padding: 28px 0 32px;
 }
 
@@ -22,17 +22,29 @@
   letter-spacing: -0.03em;
 }
 
+.heroBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 0 0 14px;
+}
+
 .intro {
   margin: 0;
   color: #c4c4be;
   font-size: 18px;
 }
 
+.heroActions {
+  margin-top: 18px;
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
-  margin-top: 16px;
+  margin-top: 14px;
 }
 
 .grid {
@@ -94,6 +106,10 @@
 
 .viewerWrap {
   padding: 8px 0 0;
+}
+
+.checklistWrap {
+  margin-top: 24px;
 }
 
 .sectionGrid {

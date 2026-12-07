@@ -203,31 +203,42 @@ export function OrbFilm({
     const initialSeconds = Number.isFinite(requestedTime) ? requestedTime : 0;
     window.__hackshopFilmReady = false;
 
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: false,
-      preserveDrawingBuffer: true,
-      powerPreference: "high-performance",
-    });
-    renderer.setPixelRatio(1);
-    renderer.setSize(1920, 1080, false);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.82;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
-
+    let renderer: THREE.WebGLRenderer;
+    let pmrem: THREE.PMREMGenerator | null = null;
+    let environment: THREE.WebGLRenderTarget | null = null;
+    let background: THREE.CanvasTexture | null = null;
     const scene = new THREE.Scene();
-    const background = studioBackground();
-    scene.background = background;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: false,
+        preserveDrawingBuffer: true,
+        powerPreference: "high-performance",
+      });
+      renderer.setPixelRatio(1);
+      renderer.setSize(1920, 1080, false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.82;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
 
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const room = new RoomEnvironment();
-    const environment = pmrem.fromScene(room, 0.04);
-    scene.environment = environment.texture;
-    scene.environmentIntensity = 0.5;
-    disposeObject(room);
+      background = studioBackground();
+      scene.background = background;
+
+      pmrem = new THREE.PMREMGenerator(renderer);
+      const room = new RoomEnvironment();
+      environment = pmrem.fromScene(room, 0.04);
+      scene.environment = environment.texture;
+      scene.environmentIntensity = 0.5;
+      disposeObject(room);
+    } catch {
+      background?.dispose();
+      environment?.dispose();
+      pmrem?.dispose();
+      return;
+    }
 
     const board = buildBoard(model, {
       createCanvas: (width, height) => {
@@ -437,9 +448,9 @@ export function OrbFilm({
       delete window.__hackshopFilmSetTime;
       delete window.__hackshopFilmReady;
       disposeObject(scene);
-      background.dispose();
-      environment.dispose();
-      pmrem.dispose();
+      background?.dispose();
+      environment?.dispose();
+      pmrem?.dispose();
       renderer.dispose();
     };
   }, [assembly, model, variant]);

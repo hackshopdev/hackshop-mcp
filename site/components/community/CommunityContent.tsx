@@ -15,7 +15,7 @@ export function CommunityGallery() {
           <span>Team concept / not a physical build</span>
         </div>
         <p className={styles.eyebrow}>Hackshop / Community</p>
-        <h1>A place for<br />things you make.</h1>
+        <h1>A place for{" "}<br />things you make.</h1>
         <p className={styles.intro}>Ideas, builds and useful lessons. Starting with the team’s concepts, with room for yours.</p>
         <div className={styles.actions}>
           <a className={styles.primaryButton} href="#team-projects">Explore team projects <span aria-hidden="true">↓</span></a>
@@ -106,7 +106,7 @@ export function CommunityEntryDetail({ slug }: { slug: string }) {
 export function ContributionStart() {
   return (
     <>
-      <header className={styles.hero}><p className={styles.eyebrow}>Hackshop / Contribute</p><h1>Start with<br />your idea.</h1><p className={styles.intro}>You can share a text-only idea today. Rich build submissions are the next step, not a feature we’re claiming is live.</p><Link className={styles.primaryButton} href="/ideas/new">Write an idea ↗</Link></header>
+      <header className={styles.hero}><p className={styles.eyebrow}>Hackshop / Contribute</p><h1>Start with{" "}<br />your idea.</h1><p className={styles.intro}>You can share a text-only idea today. Rich build submissions are the next step, not a feature we’re claiming is live.</p><Link className={styles.primaryButton} href="/ideas/new">Write an idea ↗</Link></header>
       <section className={styles.contributionState} aria-labelledby="upload-state-title"><p className={styles.eyebrow}>Current contribution options</p><h2 id="upload-state-title">Image uploads are not open yet.</h2><p>Photo uploads, public build drafts and agent uploads through MCP are not available here yet. There is no file-upload form on this page.</p><p>The existing Ideas board accepts text-only posts and hardware suggestions. It does not accept images or links.</p><div className={styles.actions}><Link className={styles.primaryButton} href="/ideas/new">Share a text-only idea</Link><Link className={styles.secondaryButton} href="/ideas">See existing ideas</Link></div></section>
       <section className={styles.preparation} aria-labelledby="prepare-title"><p className={styles.eyebrow}>While you build</p><h2 id="prepare-title">Keep the things that help the next maker.</h2><ol><li><strong>Exact parts and versions</strong><span>Record model, board revision, firmware commit and substitutions.</span></li><li><strong>What actually happened</strong><span>Keep checks, failures and unresolved limits—not just the successful command.</span></li><li><strong>Original photos and footage</strong><span>When you have a physical build, show the assembled device and what it does. Keep private tokens and home details out of frame.</span></li></ol><Link className={styles.textLink} href="/learn">Follow the first-build path ↗</Link></section>
     </>
@@ -124,7 +124,7 @@ const LEARN_STEPS = [
 export function LearnContent() {
   return (
     <>
-      <header className={styles.hero}><p className={styles.eyebrow}>Hackshop / Learn</p><h1>Make one<br />small thing work.</h1><p className={styles.intro}>A practical first-build path. Exact hardware, one checked result, then your next idea.</p><div className={styles.actions}><a className={styles.primaryButton} href="#first-build">Start the five steps ↓</a><a className={styles.secondaryButton} href="#starter-prompt-title">Get the starter prompt</a></div></header>
+      <header className={styles.hero}><p className={styles.eyebrow}>Hackshop / Learn</p><h1>Make one{" "}<br />small thing work.</h1><p className={styles.intro}>A practical first-build path. Exact hardware, one checked result, then your next idea.</p><div className={styles.actions}><a className={styles.primaryButton} href="#first-build">Start the five steps ↓</a><a className={styles.secondaryButton} href="#starter-prompt-title">Get the starter prompt</a></div></header>
       <section className={styles.learningPath} id="first-build" aria-labelledby="first-build-title"><div className={styles.sectionHeading}><div><p className={styles.eyebrow}>From idea to first success</p><h2 id="first-build-title">Five steps. No big leap.</h2></div><p>You don’t need a finished product to learn something useful.</p></div><ol>{LEARN_STEPS.map((step, index) => <li key={step.href}><span className={styles.stepNumber}>{String(index + 1).padStart(2, "0")}</span><div><h3>{step.title}</h3><p>{step.body}</p><Link className={styles.textLink} href={step.href}>{step.link} ↗</Link></div></li>)}</ol></section>
       <StarterPrompt />
       <section className={styles.nextStep} aria-labelledby="learn-watch-title"><div><p className={styles.eyebrow}>Watch / understand</p><h2 id="learn-watch-title">See the concept. Know what’s untested.</h2><p>Explore team recipes with short concept animations and interactive assemblies. Real-device walkthroughs have not been filmed yet.</p></div><Link className={styles.primaryButton} href="/community">Explore team projects ↗</Link></section>

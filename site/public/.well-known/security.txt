@@ -1,0 +1,6 @@
+Contact: https://www.hackshop.dev/contact
+Contact: https://github.com/hackshopdev/hackshop-mcp/security/advisories/new
+Policy: https://github.com/hackshopdev/hackshop-mcp/security/policy
+Canonical: https://www.hackshop.dev/.well-known/security.txt
+Preferred-Languages: en
+Expires: 2027-10-01T00:00:00.000Z

@@ -18,7 +18,7 @@ import { boardAndTotalLabel } from "@/lib/ui/price";
 import styles from "./muse.module.css";
 
 const DESCRIPTION =
-  "Which ESP32 boards and Linux boxes work with Meta's Muse Gadgets SDK, what you get on each (voice, images, touch, camera, home-network tunnel), how to build one, the SDK token terms, and free printable stands.";
+  "Compare all 24 ESP32 boards and Linux boxes supported by Meta's Muse Gadgets SDK: prices, voice, camera, touch specs, difficulty, and free 3D stands.";
 
 const SITE_URL = "https://www.hackshop.dev";
 

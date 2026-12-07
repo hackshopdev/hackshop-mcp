@@ -92,7 +92,7 @@ export interface Platform {
   terms: {
     url: string;
     summary: string;
-    max_devices_per_token: number;
+    max_devices_per_token: number | null;
     selling_allowed: boolean;
   };
 }

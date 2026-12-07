@@ -1,0 +1,109 @@
+{
+  "name": "hackshop",
+  "description": "Agent-first hardware planner for building a physical Muse body for an AI agent, finding source-linked hardware reverse-engineering examples, and inspecting exact-model firmware playbooks with explicit evidence and safety boundaries. Most assembly and destructive firmware steps remain human-run.",
+  "url": "https://www.hackshop.dev",
+  "version": "0.0.7",
+  "provider": {
+    "organization": "hackshop",
+    "url": "https://www.hackshop.dev"
+  },
+  "documentationUrl": "https://github.com/hackshopdev/hackshop-mcp",
+  "defaultInputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "skills": [
+    {
+      "id": "muse-gadget-planning",
+      "name": "Muse gadget intake and board planning",
+      "description": "Ask 4 short intake questions, rank Muse-compatible boards by hard needs and budget, and return build plans with difficulty, flash warnings and assembly checks.",
+      "tags": ["muse", "esp32", "hardware", "intake", "build-plan"]
+    },
+    {
+      "id": "hackability-assessment",
+      "name": "Hardware hackability assessment",
+      "description": "Look up catalog devices with hack difficulty, brick risk, firmware repos, setup estimates and build support.",
+      "tags": ["catalog", "hackability", "brick-risk", "repurpose"]
+    },
+    {
+      "id": "reverse-engineering-library",
+      "name": "Source-linked reverse-engineering library",
+      "description": "Search curated hardware reverse-engineering examples and research methods with explicit evidence labels, exact models, risk levels and dated device-only prices.",
+      "tags": ["reverse-engineering", "displays", "research", "sources"]
+    },
+    {
+      "id": "firmware-playbooks",
+      "name": "Exact-model firmware playbooks",
+      "description": "Discover least-invasive local-control and firmware replacement paths, perform fail-closed compatibility checks, inspect backup/recovery steps and prepare non-executing job manifests.",
+      "tags": ["firmware", "compatibility", "safety", "playbooks"]
+    }
+  ],
+  "protocols": [
+    "mcp",
+    "https"
+  ],
+  "mcp": {
+    "url": "https://www.hackshop.dev/mcp",
+    "transport": "streamable-http",
+    "stateless": true,
+    "tools": [
+      "intake_gadget",
+      "plan_gadget",
+      "get_build_plan",
+      "assess_hackability",
+      "find_reverse_engineering_examples",
+      "find_firmware_playbooks",
+      "check_firmware_compatibility",
+      "get_firmware_playbook",
+      "verify_firmware_artifact",
+      "prepare_firmware_job"
+    ],
+    "npm_only_tools": [
+      "propose_hardware",
+      "simulate_assembly"
+    ],
+    "resources": [
+      "hackshop://muse/boards",
+      "hackshop://muse/sdk-terms",
+      "hackshop://catalog/tags",
+      "hackshop://firmware/playbooks",
+      "hackshop://reverse-engineering/examples"
+    ],
+    "resource_templates": [
+      "hackshop://build/{device_id}",
+      "hackshop://firmware/{playbook_id}",
+      "hackshop://reverse-engineering/{example_id}"
+    ],
+    "prompts": [
+      "plan-muse-gadget"
+    ]
+  },
+  "links": {
+    "homepage": "https://www.hackshop.dev",
+    "muse": "https://www.hackshop.dev/muse",
+    "firmware": "https://www.hackshop.dev/firmware",
+    "reverse_engineering": "https://www.hackshop.dev/reverse-engineering",
+    "displays": "https://www.hackshop.dev/displays",
+    "store_json": "https://www.hackshop.dev/store.json",
+    "planner_api": "https://www.hackshop.dev/api/plan",
+    "documentation": "https://github.com/hackshopdev/hackshop-mcp",
+    "npm": "https://www.npmjs.com/package/hackshop-mcp",
+    "llms_txt": "https://www.hackshop.dev/llms.txt",
+    "llms_full_txt": "https://www.hackshop.dev/llms-full.txt",
+    "agents_md": "https://www.hackshop.dev/agents.md",
+    "agent_card": "https://www.hackshop.dev/.well-known/agent-card.json",
+    "ai_agent_manifest": "https://www.hackshop.dev/.well-known/ai-agent.json",
+    "mcp_manifest": "https://www.hackshop.dev/.well-known/mcp.json",
+    "mcp_server_card": "https://www.hackshop.dev/.well-known/mcp/server-card.json",
+    "openapi": "https://www.hackshop.dev/openapi.json"
+  }
+}

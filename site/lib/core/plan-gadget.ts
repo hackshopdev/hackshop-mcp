@@ -104,26 +104,19 @@ const IdeaSchema = z.preprocess(
   z.string().min(3).max(2000).optional(),
 );
 
-export const planGadgetInput = z.object({
-  idea: IdeaSchema,
-  platform: z.enum(["muse-esp32", "muse-linux", "any"]).default("any"),
-  budget_usd: z.number().positive().max(100000).optional(),
-  owned_device_ids: z.array(z.string().min(1)).max(50).optional(),
-  needs: z.array(NeedSchema).optional(),
-  size: SizeSchema.default("any"),
-  limit: z.number().int().min(1).max(5).default(3),
-  answers: AnswersSchema.optional(),
-}).superRefine((input, ctx) => {
-  const answered = input.answers !== undefined &&
-    Object.values(input.answers).some((value) => value !== undefined);
-  if (input.idea === undefined && !answered && (input.needs?.length ?? 0) === 0) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ["idea"],
-      message: "is required (3-2000 characters) unless `answers` or `needs` are given",
-    });
-  }
-});
+export const planGadgetInput = z.preprocess(
+  (raw) => (raw === undefined || raw === null ? {} : raw),
+  z.object({
+    idea: IdeaSchema,
+    platform: z.enum(["muse-esp32", "muse-linux", "esphome-voice", "any"]).default("any"),
+    budget_usd: z.number().positive().max(100000).optional(),
+    owned_device_ids: z.array(z.string().min(1)).max(50).optional(),
+    needs: z.array(NeedSchema).optional(),
+    size: SizeSchema.default("any"),
+    limit: z.number().int().min(1).max(5).default(3),
+    answers: AnswersSchema.optional(),
+  }),
+);
 
 export type PlanGadgetInput = z.infer<typeof planGadgetInput>;
 
@@ -135,6 +128,7 @@ export interface PlanGadgetPickDifficulty {
 }
 
 export interface PlanGadgetOutput {
+  ok: true;
   inferred_needs: Need[];
   inferred_preferences: InferredPreference[];
   inferred_size: Size;
@@ -143,7 +137,11 @@ export interface PlanGadgetOutput {
   notes: string[];
   warnings: string[];
   difficulty_note?: string;
-  intake: { complete: boolean; missing: IntakeQuestionId[] };
+  intake: {
+    complete: boolean;
+    missing: IntakeQuestionId[];
+    remaining_questions: PlanGadgetQuestion[];
+  };
   questions: PlanGadgetQuestion[];
   picks: Array<{
     device_id: string;
@@ -179,7 +177,7 @@ export interface PlanGadgetOutput {
     platform_id: string;
     summary: string;
     url: string;
-    max_devices_per_token: number;
+    max_devices_per_token: number | null;
     selling_allowed: boolean;
   }>;
   next_steps: string[];
@@ -305,22 +303,28 @@ export function planGadget(
   const budgetUsd = request.budgetUsd;
   const inferredPreferences = inferPreferences(idea, inferredSize);
   const movement = impliesMovement(idea);
+  const effectivePlatform = input.platform === "any" && prefersEsphome(idea)
+    ? "esphome-voice"
+    : input.platform;
   const warnings = [
     ...unknownOwnedDeviceWarnings(input.owned_device_ids ?? [], catalogById),
-    ...nonMuseAssistantWarnings(idea),
+    ...(effectivePlatform === "esphome-voice" ? [] : nonMuseAssistantWarnings(idea)),
     ...(movement ? [MOVEMENT_WARNING] : []),
   ];
   const owned = new Set(
     (input.owned_device_ids ?? []).filter((id) => catalogById.has(id)),
   );
   const candidates: ScoredBoard[] = [];
+  const seenDevices = new Set<string>();
 
   for (const platform of ctx.platforms) {
-    if (input.platform !== "any" && platform.id !== input.platform) continue;
+    if (effectivePlatform !== "any" && platform.id !== effectivePlatform) continue;
     const tierLabels = new Map(platform.tiers.map((tier) => [tier.id, tier.label]));
     for (const board of platform.boards) {
+      if (effectivePlatform === "any" && seenDevices.has(board.device_id)) continue;
       const device = catalogById.get(board.device_id);
       if (!device) continue;
+      seenDevices.add(board.device_id);
       candidates.push(scoreBoard({
         device,
         platform,
@@ -394,6 +398,7 @@ export function planGadget(
     workable,
     budgetUsd,
     anyWorkableWithinBudget,
+    platformFilter: effectivePlatform,
   });
   warnings.push(...hardNeedWarnings({
     hardNeeds,
@@ -413,9 +418,13 @@ export function planGadget(
     const platform = ctx.platforms.find((candidate) => candidate.id === pick.platform_id);
     if (platform) pickedPlatforms.set(platform.id, platform);
   }
-  const intake = intakeStatus(input);
+  const intakeBase = intakeStatus(input);
+  const remainingQuestions = INTAKE_QUESTIONS
+    .filter((question) => intakeBase.missing.includes(question.id))
+    .map(cloneQuestion);
 
   return {
+    ok: true,
     inferred_needs: needs,
     inferred_preferences: inferredPreferences,
     inferred_size: inferredSize,
@@ -424,9 +433,11 @@ export function planGadget(
     notes,
     warnings,
     ...(movement ? { difficulty_note: MOVEMENT_DIFFICULTY_NOTE } : {}),
-    intake,
-    questions: INTAKE_QUESTIONS.filter((question) => intake.missing.includes(question.id))
-      .map(cloneQuestion),
+    intake: {
+      ...intakeBase,
+      remaining_questions: remainingQuestions,
+    },
+    questions: remainingQuestions,
     picks,
     terms: [...pickedPlatforms.values()].map((platform) => ({
       platform_id: platform.id,
@@ -439,6 +450,13 @@ export function planGadget(
   };
 }
 
+function prefersEsphome(idea: string): boolean {
+  return (
+    /\b(esphome|assist\s+satellite|wyoming|open\s*wake\s*word|home\s+assistant\s+voice)\b/i.test(idea) &&
+    !/\bmuse\b/i.test(idea)
+  );
+}
+
 /** Explicit inputs first, then intake answers, then what the idea text implies. */
 function resolveRequest(input: PlanGadgetInput): ResolvedRequest {
   const idea = input.idea ?? "";
@@ -448,7 +466,7 @@ function resolveRequest(input: PlanGadgetInput): ResolvedRequest {
   const size = input.size !== "any"
     ? input.size
     : mapped.size ?? inferSize(idea);
-  const budgetUsd = input.budget_usd ?? mapped.budgetUsd;
+  const budgetUsd = input.budget_usd ?? mapped.budgetUsd ?? inferBudget(idea);
   return {
     idea,
     needs,
@@ -534,6 +552,23 @@ function inferSize(idea: string): Size {
   return "any";
 }
 
+export function inferBudget(idea: string): number | undefined {
+  const patterns = [
+    /\b(?:under|below|less\s+than|up\s+to|max(?:imum)?|at\s+most|within|around|about|budget(?:\s+of|\s+is|\s*[:=])?)\s*\$?\s*(\d+(?:\.\d+)?)\s*(?:usd|dollars?|bucks)?\b/i,
+    /\$\s*(\d+(?:\.\d+)?)\s*(?:or\s+less|max(?:imum)?|budget|limit|cap)\b/i,
+    /(?:^|\s)(?:for|<=|<)\s*\$\s*(\d+(?:\.\d+)?)\b/i,
+  ];
+  for (const pattern of patterns) {
+    const match = idea.match(pattern);
+    if (!match?.[1]) continue;
+    const value = Number(match[1]);
+    if (Number.isFinite(value) && value > 0 && value <= 100000) {
+      return value;
+    }
+  }
+  return undefined;
+}
+
 function inferPreferences(idea: string, size: Size): InferredPreference[] {
   const preferences: InferredPreference[] = [];
   if (CHEAP_KEYWORDS.some((keyword) => wordBoundaryMatch(idea, keyword))) {
@@ -582,7 +617,7 @@ function scoreBoard(args: {
     }
   }
 
-  if (args.board.tier === "full-ui") score += 1;
+  if (args.board.tier === "full-ui" || args.board.tier === "voice-ui") score += 1;
   if (args.board.support === "official") score += 1;
   if (args.board.eol) {
     score -= 2;
@@ -656,7 +691,7 @@ function satisfiesNeed(
       return { satisfied: false, gap: "voice: no push-to-talk mic and speaker" };
     }
     case "screen":
-      return board.tier === "full-ui" || ["status-screen", "e-paper"].includes(board.kind)
+      return board.tier === "full-ui" || board.tier === "voice-ui" || ["status-screen", "e-paper", "ui"].includes(board.kind)
         ? { satisfied: true }
         : { satisfied: false, gap: "screen: no display UI" };
     case "images":
@@ -818,6 +853,7 @@ function buildNotes(args: {
   workable: ScoredBoard[];
   budgetUsd?: number;
   anyWorkableWithinBudget: boolean;
+  platformFilter?: PlanGadgetInput["platform"];
 }): string[] {
   const notes: string[] = [];
   if (args.budgetUsd !== undefined && !args.anyWorkableWithinBudget) {
@@ -827,13 +863,16 @@ function buildNotes(args: {
       .filter((candidate) => candidate.satisfied.length === bestCoverage)
       .sort((a, b) => priceFor(a) - priceFor(b) || a.device.id.localeCompare(b.device.id))[0];
     if (cheapest) {
+      const listLabel = args.platformFilter === "esphome-voice"
+        ? "Home Assistant Voice & ESPHome"
+        : "Muse";
       const what = args.needs.length === 0
-        ? "runs Muse"
+        ? `runs ${listLabel}`
         : args.needs.every((need) => cheapest.satisfied.includes(need))
           ? "does what you asked"
           : "comes closest to what you asked";
       notes.push(
-        `Nothing on the Muse list fits a $${args.budgetUsd} budget. The cheapest board that ${what} is ${cheapest.device.name} at ${totalLabel(cheapest) ?? "an unknown price"} all-in.`,
+        `Nothing on the ${listLabel} list fits a $${args.budgetUsd} budget. The cheapest board that ${what} is ${cheapest.device.name} at ${totalLabel(cheapest) ?? "an unknown price"} all-in.`,
       );
     }
   }
@@ -937,7 +976,9 @@ function buildWhy(candidate: ScoredBoard): string {
   const fragments = candidate.satisfied.map((need) => satisfiedPhrase(need, candidate.board));
   const prefix = fragments.length > 0
     ? sentenceList(fragments)
-    : "Best available Muse gadget match";
+    : candidate.platform.id === "esphome-voice"
+      ? "Best available Home Assistant Voice & ESPHome match"
+      : "Best available Muse gadget match";
   return `${capitalize(prefix)}. ${candidate.board.note}`;
 }
 
@@ -1057,6 +1098,16 @@ function nextSteps(picks: PlanGadgetOutput["picks"]): string[] {
   const steps = first
     ? [`Start a build at ${first.build_page_url} to save the parts list, checklist and agent brief to My builds.`]
     : ["Pick a supported board, then start a build to save the parts list, checklist and agent brief to My builds."];
+
+  if (first?.platform_id === "esphome-voice") {
+    for (const warning of first.warnings) steps.push(`Before flashing: ${warning}`);
+    steps.push(
+      `Flash or update firmware with \`${first.build_command}\` (Home Assistant Voice PE ships pre-flashed).`,
+      "Join 2.4 GHz Wi-Fi and adopt the device in Home Assistant (Settings > Devices & Services > ESPHome), then pick an Assist voice pipeline.",
+      "Open-source local-first firmware: runs on your own LAN with no device cap per account.",
+    );
+    return steps;
+  }
 
   steps.push("Get a Muse SDK token from gadgets.muse.ai (keep it private).");
   for (const warning of first?.warnings ?? []) steps.push(`Before flashing: ${warning}`);

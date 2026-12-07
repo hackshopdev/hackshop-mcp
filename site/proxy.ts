@@ -13,6 +13,7 @@ function trackAgentFile(request: NextRequest, event: NextFetchEvent): void {
   const path = request.nextUrl.pathname;
   if (
     path !== "/llms.txt" &&
+    path !== "/llms-full.txt" &&
     path !== "/agents.md" &&
     !path.startsWith("/.well-known/")
   ) {
@@ -47,6 +48,7 @@ export const proxy = clerkEnabled ? clerkProxy : agentFileProxy;
 export const config = {
   matcher: [
     "/llms.txt",
+    "/llms-full.txt",
     "/agents.md",
     "/.well-known/:path*",
     "/((?!_next|mcp(?:/|$)|api/plan(?:/|$)|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",

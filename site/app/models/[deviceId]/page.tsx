@@ -1,15 +1,26 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AgentPageBar } from "@/components/AgentPageBar";
+import { DifficultyBadge } from "@/components/DifficultyBadge";
+import { EmailBuildChecklist } from "@/components/EmailBuildChecklist";
 import { ExplodedViewerLazy } from "@/components/exploded/ExplodedViewerLazy";
 import { KIND_LABELS, MODEL_NOTE, formatOuter } from "@/components/exploded/labels";
+import { NextStepBar, type NextStepItem } from "@/components/NextStepBar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { StartBuildButton } from "@/components/StartBuildButton";
+import { StoreLinkOut } from "@/components/StoreLinkOut";
+import { TellMyAgent } from "@/components/TellMyAgent";
 import ui from "@/components/ui.module.css";
+import { ASK_AGENT_TITLE, buildWithAgentPrompt } from "@/lib/agent-prompts";
 import { boardSlug } from "@/lib/board-slugs";
+import { buildPlanForDevice } from "@/lib/build-plan-data";
 import { getBoardModel, MODEL_DEVICE_IDS } from "@/lib/models/boards";
 import { modelStepsForDevice } from "@/lib/models/plan-steps";
 import { DIMENSION_SOURCES } from "@/lib/models/sources";
 import { pageMetadata } from "@/lib/page-metadata";
+import { difficultyFor } from "@/lib/ui/difficulty";
+import { boardAndTotalLabel } from "@/lib/ui/price";
 import styles from "../models.module.css";
 
 type Props = { params: Promise<{ deviceId: string }> };
@@ -42,6 +53,11 @@ export default async function ModelPage({ params }: Props) {
   const steps = modelStepsForDevice(deviceId);
   const slug = boardSlug(deviceId);
   const dims = DIMENSION_SOURCES[deviceId];
+  const plan = buildPlanForDevice(deviceId);
+  const difficulty = difficultyFor(deviceId);
+  const priceBadge = boardAndTotalLabel(plan?.est_cost_label, plan?.shopping_list.est_total_usd ?? null);
+  const boardPart = plan?.parts.find((part) => part.kind === "board");
+  const buyUrl = boardPart?.buy_url ?? null;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -53,7 +69,10 @@ export default async function ModelPage({ params }: Props) {
 
   return (
     <main className={ui.page}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <SiteHeader />
       <div className={ui.shell}>
         <p className={styles.crumbs}>
@@ -62,9 +81,36 @@ export default async function ModelPage({ params }: Props) {
         <section className={styles.hero}>
           <p className={ui.eyebrow}>Exploded view</p>
           <h1>{model.name} exploded view</h1>
+          {priceBadge || difficulty ? (
+            <div className={styles.heroBadges}>
+              {priceBadge ? <span className={ui.pillAccent}>{priceBadge}</span> : null}
+              {difficulty ? <DifficultyBadge difficulty={difficulty} /> : null}
+            </div>
+          ) : null}
           <p className={styles.intro}>
             Turn it, pull it apart, and tap any part to see what it does. Outer size: {formatOuter(model)}.
           </p>
+          <div className={`${ui.actions} ${styles.heroActions}`}>
+            <StartBuildButton className={ui.btnPrimary} deviceId={deviceId} source="model_page" />
+            <TellMyAgent
+              prompt={buildWithAgentPrompt({ name: model.name, deviceId })}
+              surface="model_page"
+              label={ASK_AGENT_TITLE}
+            />
+            {buyUrl ? (
+              <StoreLinkOut
+                className={ui.btnSecondary}
+                href={buyUrl}
+                event={{ kind: "seller", seller: hostOf(buyUrl), device_id: deviceId }}
+              >
+                Buy from {hostOf(buyUrl)} ↗
+              </StoreLinkOut>
+            ) : (
+              <Link className={ui.btnSecondary} href={`/store#${slug ?? deviceId}`}>
+                Compare prices
+              </Link>
+            )}
+          </div>
           <div className={styles.links}>
             <Link className={ui.linkArrow} href={`/build/${deviceId}`}>
               See the build steps
@@ -74,6 +120,9 @@ export default async function ModelPage({ params }: Props) {
                 Board page: features and parts
               </Link>
             ) : null}
+            <Link className={ui.linkArrow} href={`/store#${slug ?? deviceId}`}>
+              Compare prices, new and used
+            </Link>
             <Link className={ui.linkArrow} href="/models">
               All 3D models
             </Link>
@@ -82,6 +131,10 @@ export default async function ModelPage({ params }: Props) {
 
         <div className={styles.viewerWrap}>
           <ExplodedViewerLazy model={model} steps={steps} />
+        </div>
+
+        <div className={styles.checklistWrap}>
+          <EmailBuildChecklist deviceId={deviceId} deviceName={model.name} uiSurface="model_page" />
         </div>
 
         <section className={ui.section} aria-labelledby="inside">
@@ -154,11 +207,84 @@ export default async function ModelPage({ params }: Props) {
             </div>
           </div>
         </section>
+
+        <section className={ui.section} aria-label="Hand this 3D model to your agent">
+          <AgentPageBar
+            title={`${model.name} 3D model`}
+            pageUrl={`/models/${deviceId}`}
+            mcpHint={`get_build_plan("${deviceId}")`}
+            prompt={buildWithAgentPrompt({ name: model.name, deviceId })}
+            surface="model_page"
+          />
+        </section>
+
+        <NextStepBar
+          eyebrow="Next steps"
+          heading={`Keep building with ${model.name}`}
+          items={modelNextSteps({ deviceId, name: model.name, slug, isLinux: plan?.platform_id === "muse-linux" })}
+        />
       </div>
       <div style={{ height: 72 }} />
       <SiteFooter />
     </main>
   );
+}
+
+function modelNextSteps({
+  deviceId,
+  name,
+  slug,
+  isLinux,
+}: {
+  deviceId: string;
+  name: string;
+  slug: string | null;
+  isLinux: boolean;
+}): NextStepItem[] {
+  const items: NextStepItem[] = [
+    {
+      eyebrow: "Step-by-step guide",
+      title: isLinux ? "Build & set up this board" : "Build & flash this board",
+      description: `Open the complete ${name} parts list, flash warnings, commands, and verification checks.`,
+      href: `/build/${deviceId}`,
+      cta: isLinux ? "Open setup guide" : "Open flash guide",
+    },
+  ];
+  if (slug) {
+    items.push({
+      eyebrow: "Board specs & review",
+      title: `${name} specs & limits`,
+      description: "Compare verified capabilities, pricing, printable stand files, and alternatives.",
+      href: `/muse/${slug}`,
+      cta: "View board specs",
+    });
+  } else {
+    items.push({
+      eyebrow: "Hardware & parts",
+      title: "Compare new & used prices",
+      description: "Check direct vendor links, USB-C data cables, and used hardware listings.",
+      href: `/store#${deviceId}`,
+      cta: "Open store",
+    });
+  }
+  items.push(
+    isLinux
+      ? {
+          eyebrow: "Compare boards",
+          title: "Browse all Muse boards",
+          description: "Compare ESP32 voice/display boards and Linux boxes side by side.",
+          href: "/muse",
+          cta: "Compare boards",
+        }
+      : {
+          eyebrow: "Troubleshooting",
+          title: "ESP32 USB Port Finder",
+          description: "Detect your USB bridge chip, COM or /dev/cu.* port, and official drivers.",
+          href: "/tools/esp32-port-finder",
+          cta: "Find USB port",
+        },
+  );
+  return items;
 }
 
 function hostOf(url: string): string {

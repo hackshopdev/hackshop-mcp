@@ -136,7 +136,14 @@ function runnerResult(result: CoreToolResult): {
   text?: string;
 } {
   if (result.isError) {
-    return { out: { error: result.text }, isError: true, text: result.text };
+    return {
+      out: {
+        error: result.text,
+        ...(result.did_you_mean ? { did_you_mean: result.did_you_mean } : {}),
+      },
+      isError: true,
+      text: result.text,
+    };
   }
   return { out: result.output };
 }

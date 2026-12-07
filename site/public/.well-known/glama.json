@@ -1,0 +1,14 @@
+{
+  "$schema": "https://glama.ai/mcp/schemas/connector.json",
+  "maintainers": [
+    "hackshopdev"
+  ],
+  "name": "hackshop-mcp",
+  "description": "Hardware-literate AI scout for tinkerers. Plan Muse agent gadget bodies, browse source-linked hardware reverse-engineering examples, and inspect exact-model firmware playbooks via MCP.",
+  "url": "https://www.hackshop.dev/mcp",
+  "homepage": "https://www.hackshop.dev",
+  "repository": "https://github.com/hackshopdev/hackshop-mcp",
+  "license": "MIT",
+  "transport": "streamable-http",
+  "npm": "hackshop-mcp"
+}

@@ -61,7 +61,8 @@ describe("HS-INTAKE-001: shared intake questions", () => {
 
   it("plans from answers alone and marks the intake complete", () => {
     const out = run({ answers: { size: "desk", interaction: "voice", sensing: "camera", budget: "under-100" } });
-    expect(out.intake).toEqual({ complete: true, missing: [] });
+    expect(out.ok).toBe(true);
+    expect(out.intake).toEqual({ complete: true, missing: [], remaining_questions: [] });
     expect(out.questions).toEqual([]);
     expect(out.inferred_size).toBe("desk");
     expect(out.inferred_needs).toEqual(["voice", "camera"]);
@@ -72,7 +73,8 @@ describe("HS-INTAKE-001: shared intake questions", () => {
 
   it("returns only the unanswered questions", () => {
     const out = run({ idea: "a desk buddy I can talk to", answers: { size: "desk", interaction: "voice" } });
-    expect(out.intake).toEqual({ complete: false, missing: ["sensing", "budget"] });
+    expect(out.intake).toMatchObject({ complete: false, missing: ["sensing", "budget"] });
+    expect(out.intake.remaining_questions.map((question) => question.id)).toEqual(["sensing", "budget"]);
     expect(out.questions.map((question) => question.id)).toEqual(["sensing", "budget"]);
   });
 
@@ -96,7 +98,7 @@ describe("HS-INTAKE-001: shared intake questions", () => {
     expect(out.inferred_needs).toEqual(expect.arrayContaining(["voice", "camera"]));
   });
 
-  it("rejects unknown answer values and missing ideas with plain errors", () => {
+  it("rejects unknown answer values and gracefully handles empty plan_gadget({})", () => {
     const runTool = createToolRunner({ devices, platforms });
     return Promise.all([
       runTool("plan_gadget", { answers: { size: "garage" } }).then((result) => {
@@ -104,8 +106,12 @@ describe("HS-INTAKE-001: shared intake questions", () => {
         expect(result.text).toMatch(/`answers\.size` must be one of: pocket, desk, wall, hidden/);
       }),
       runTool("plan_gadget", {}).then((result) => {
-        expect(result.isError).toBe(true);
-        expect(result.text).toMatch(/`idea` is required/);
+        expect(result.isError).toBeFalsy();
+        const out = result.out as ReturnType<typeof run>;
+        expect(out.ok).toBe(true);
+        expect(out.intake.complete).toBe(false);
+        expect(out.intake.remaining_questions).toHaveLength(4);
+        expect(out.picks.length).toBeGreaterThan(0);
       }),
       runTool("plan_gadget", { idea: "  ", answers: { interaction: "voice" } }).then((result) => {
         expect(result.isError).toBeFalsy();
@@ -154,9 +160,13 @@ describe("/api/plan accepts answers", () => {
     expect(body.picks[0].device_id).toBe("seeed-sensecap-watcher");
   });
 
-  it("GET without anything returns a plain 400", async () => {
+  it("GET without params gracefully returns preliminary picks and remaining questions", async () => {
     const response = await GET(new Request("https://www.hackshop.dev/api/plan"));
-    expect(response.status).toBe(400);
-    expect((await response.json()).error).toMatch(/`idea` is required/);
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.ok).toBe(true);
+    expect(body.intake.complete).toBe(false);
+    expect(body.intake.remaining_questions).toHaveLength(4);
+    expect(body.picks.length).toBeGreaterThan(0);
   });
 });

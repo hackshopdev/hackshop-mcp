@@ -370,6 +370,18 @@ function buildSteps(args: {
     ];
   }
 
+  if (args.platform.sdk_path === "esphome") {
+    const steps = [
+      partsStep(args.parts),
+      esphomeFlashStep(args.platform, args.board),
+      esphomeAdoptStep(args.platform),
+    ];
+    if (args.printables.length > 0) steps.push(printStep(args.printables));
+    steps.push(assembleStep(args.platform, args.board, args.printables));
+    steps.push(tryStep(args.trySaying, false));
+    return steps;
+  }
+
   if (args.platform.sdk_path === "linux") {
     return [
       partsStep(args.parts),
@@ -768,6 +780,33 @@ function assembleStep(
   };
 }
 
+function esphomeFlashStep(platform: Platform, board: PlatformBoard): BuildPlanStep {
+  return {
+    id: "flash",
+    title: "Flash ESPHome voice firmware",
+    why: "ESPHome turns the board into a local-first Home Assistant Assist voice satellite on your LAN.",
+    body_md:
+      `Connect the board with a USB-C data cable (Home Assistant Voice PE also ships pre-flashed with ESPHome). Use ESPHome Web or the ESPHome CLI to flash \`${board.build}\`. Never reflash the XMOS audio chip on XMOS boards unless explicitly updating XMOS firmware per vendor docs.`,
+    commands: [DEFAULT_LIST_PORTS, board.build],
+    links: [
+      { label: platform.name, url: platform.homepage },
+      { label: "ESPHome firmware repo", url: platform.sdk_repo },
+    ],
+  };
+}
+
+function esphomeAdoptStep(platform: Platform): BuildPlanStep {
+  return {
+    id: "pair",
+    title: "Adopt in Home Assistant",
+    why: "Adoption connects the voice satellite to your local Home Assistant Assist pipeline.",
+    body_md:
+      "Connect the device to 2.4 GHz Wi-Fi over BLE/Improv setup or your ESPHome YAML secrets. In Home Assistant, open Settings > Devices & Services, adopt the discovered ESPHome voice device, and assign your Assist pipeline.",
+    commands: [],
+    links: [{ label: "Home Assistant Voice docs", url: platform.docs_url }],
+  };
+}
+
 function linuxInstallStep(platform: Platform): BuildPlanStep {
   return {
     id: "install",
@@ -858,8 +897,76 @@ function buildAssembly(args: {
     ];
   }
 
+  if (args.platform.sdk_path === "esphome") return esphomeAssembly(args.board, args.trySaying);
   if (args.platform.sdk_path === "linux") return linuxAssembly(args.parts, args.trySaying);
   return esp32Assembly(args.board, args.printables, args.trySaying);
+}
+
+function esphomeAssembly(board: PlatformBoard, trySaying: string[]): AssemblyStep[] {
+  const cable = dataCableFor(board);
+  const steps: AssemblyStep[] = [
+    assemblyStep({
+      action: "power",
+      part_ids: ["board"],
+      tools: [cable.name, "computer"],
+      instruction: `Connect the board to the computer with the ${cable.name}.`,
+      check: "Board powers on and a new serial port appears.",
+      connector: cable.connector,
+      pose: cable.pose,
+      force_note: USB_C_FORCE,
+      verify: [
+        { method: "command", command: DEFAULT_LIST_PORTS, expect: "A new serial port is listed after the board is plugged in." },
+        { method: "visual", expect: "The status light or screen turns on." },
+      ],
+      feasible: true,
+      notes: "USB-C insertion is feasible with a known connector pose.",
+    }),
+    assemblyStep({
+      action: "flash",
+      part_ids: ["board"],
+      tools: ["computer", cable.name],
+      instruction: `Flash or update the ESPHome voice firmware with \`${board.build}\` (Voice PE ships pre-flashed).`,
+      check: "ESPHome completes flashing and the device boots on your Wi-Fi network.",
+      connector: cable.connector,
+      verify: [
+        { method: "command", command: board.build, expect: "ESPHome reports successful upload and OTA/API ready." },
+      ],
+      feasible: false,
+      notes: "Requires a computer, serial port selection and ESPHome CLI or web flasher.",
+    }),
+    assemblyStep({
+      action: "pair",
+      part_ids: ["board"],
+      tools: ["Home Assistant"],
+      instruction: "Open Home Assistant > Settings > Devices & Services, adopt the ESPHome voice satellite and pick an Assist pipeline.",
+      check: "The voice satellite shows as connected in Home Assistant.",
+      verify: [
+        { method: "visual", expect: "The device appears online under Settings > Devices & Services > ESPHome." },
+      ],
+      feasible: false,
+      notes: "Adoption requires your local Home Assistant instance.",
+    }),
+    assemblyStep({
+      action: "verify",
+      part_ids: ["board"],
+      tools: ["Home Assistant"],
+      instruction: "Run the final local voice checks.",
+      check: "Every check below passes.",
+      verify: [
+        { method: "visual", expect: "The ESPHome device is online in Home Assistant." },
+        { method: "status_light", expect: "The LED ring or screen reacts when triggered." },
+        {
+          method: "visual",
+          expect: trySaying[0]
+            ? `Speak a test prompt such as "${trySaying[0].replace(/[.?!]+$/, "")}" and confirm Home Assistant Assist handles it.`
+            : "Speak a test prompt and confirm Home Assistant Assist handles it.",
+        },
+      ],
+      feasible: false,
+      notes: "Requires a spoken test prompt with your local Home Assistant pipeline.",
+    }),
+  ];
+  return renumber(steps);
 }
 
 /** The cable a board's build uses and the plug it ends in, from its parts. */
@@ -1187,10 +1294,13 @@ function buildAgentBrief(args: Omit<BuildPlan, "agent_brief_md"> & {
   device: DeviceEntry;
   platform: Platform | null;
 }): string {
+  const isEsphome = args.platform?.sdk_path === "esphome";
   const difficulty = difficultyLine(args.difficulty);
   const finalVerify = [...args.assembly].reverse().find((step) => step.action === "verify");
   const lines = [
-    `# Build: ${args.name} as a Muse gadget`,
+    isEsphome && args.platform
+      ? `# Build: ${args.name} (${args.platform.name})`
+      : `# Build: ${args.name} as a Muse gadget`,
     ...(difficulty ? [difficulty] : []),
     "",
     "## Goal",
@@ -1210,9 +1320,16 @@ function buildAgentBrief(args: Omit<BuildPlan, "agent_brief_md"> & {
     "",
     "## Constraints",
     `- Never buy anything without a clear yes to "${PURCHASE_CONFIRM_PHRASE}"`,
-    "- Use `mgst_YOUR_TOKEN` as the placeholder; never commit a real token.",
-    "- ESP-IDF v6.0.1 only for ESP32 builds; do not substitute another ESP-IDF version.",
-    "- Find the serial port before flashing; only ask the human if the port check is empty or ambiguous.",
+    ...(isEsphome
+      ? [
+        "- Keep Wi-Fi credentials and Home Assistant API keys in local ESPHome secrets; never commit them.",
+        "- Find the serial port before flashing; only ask the human if the port check is empty or ambiguous.",
+      ]
+      : [
+        "- Use `mgst_YOUR_TOKEN` as the placeholder; never commit a real token.",
+        "- ESP-IDF v6.0.1 only for ESP32 builds; do not substitute another ESP-IDF version.",
+        "- Find the serial port before flashing; only ask the human if the port check is empty or ambiguous.",
+      ]),
     args.terms
       ? `- Terms: ${args.terms.summary} (${args.terms.url})`
       : "- No Muse platform terms apply yet; verify upstream firmware licenses before distributing.",
@@ -1221,7 +1338,7 @@ function buildAgentBrief(args: Omit<BuildPlan, "agent_brief_md"> & {
     ...args.steps.flatMap((step, index) => [
       `${index + 1}. ${step.title}`,
       step.why,
-      ...briefStepBody(step, args.flash).map((line) => `   ${line}`),
+      ...briefStepBody(step, args.flash, isEsphome).map((line) => `   ${line}`),
       ...step.commands.map((command) => `   - \`${command}\``),
     ]),
     "",
@@ -1242,9 +1359,11 @@ function buildAgentBrief(args: Omit<BuildPlan, "agent_brief_md"> & {
     "",
     "## References",
     args.platform ? `- SDK repo: ${args.platform.sdk_repo}` : "- SDK repo: n/a",
-    args.platform
+    args.platform && !isEsphome
       ? `- AGENTS.md (read this first): ${args.platform.sdk_repo}/blob/main/${args.platform.sdk_path}/AGENTS.md`
-      : "- AGENTS.md path: n/a",
+      : args.platform
+        ? `- Firmware repo: ${args.platform.sdk_repo}`
+        : "- AGENTS.md path: n/a",
     args.platform ? `- Platform docs: ${args.platform.docs_url}` : "- Platform docs: n/a",
     ...(args.flash ? [`- Board flashing notes: ${args.flash.source}`] : []),
     ...args.device.firmware_links
@@ -1267,8 +1386,8 @@ function verifyBriefText(checks: AssemblyVerify[]): string {
 
 // The brief is read by a coding agent, so the human-facing "let your agent do
 // it" subsection of the flash step is replaced with the facts the agent needs.
-function briefStepBody(step: BuildPlanStep, overlay: FlashOverlay | null): string[] {
-  if (step.id === "flash") {
+function briefStepBody(step: BuildPlanStep, overlay: FlashOverlay | null, isEsphome = false): string[] {
+  if (step.id === "flash" && !isEsphome) {
     const portLine = overlay?.list_ports
       ? `Find the serial port: \`${overlay.list_ports}\`; Windows Device Manager shows the COM port for the ESP-IDF shell.`
       : "Find the serial port: macOS `ls /dev/cu.usbmodem* /dev/cu.usbserial*`; Linux `ls /dev/ttyACM* /dev/ttyUSB*`; Windows Device Manager shows the COM port for the ESP-IDF shell.";
@@ -1317,6 +1436,9 @@ function buildSummary(
   }
 
   const tier = tierLabel ? ` (${tierLabel})` : "";
+  if (platform.sdk_path === "esphome") {
+    return `A working ${platform.name}${tier} local-first voice build on ${device.name}, adopted into Home Assistant on your LAN.`;
+  }
   return `A working ${platform.name}${tier} build on ${device.name}, paired to your Muse account and ready for first prompts.`;
 }
 

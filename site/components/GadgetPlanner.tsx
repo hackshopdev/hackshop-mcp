@@ -89,7 +89,7 @@ export function GadgetPlanner({
       has_budget: fromAnswers.budget_usd !== undefined,
       has_text: text.length >= 3,
       answers: chips,
-      source,
+      cta_surface: source,
     });
     try {
       const data = await requestPlan({
@@ -98,7 +98,11 @@ export function GadgetPlanner({
       });
       setResult(data);
       setStatus("done");
-      track("plan_results_shown", { fit: data.fit ?? null, picks: data.picks.length, source });
+      track("plan_results_shown", {
+        fit: data.fit ?? null,
+        picks: data.picks.length,
+        cta_surface: source,
+      });
       window.requestAnimationFrame(() => {
         resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
@@ -126,7 +130,7 @@ export function GadgetPlanner({
       if (prefill.idea) setIdea(prefill.idea);
       if (hasAnswers(prefill.answers)) setAnswers(prefill.answers);
       if (prefill.idea.trim().length >= 3 || hasAnswers(prefill.answers)) {
-        track("plan_prefilled", { answers: Object.keys(prefill.answers).length, source });
+        track("plan_prefilled", { answers: Object.keys(prefill.answers).length, cta_surface: source });
         void run(prefill.idea, prefill.answers);
       }
     } catch {
@@ -154,7 +158,11 @@ export function GadgetPlanner({
     if (next[questionId] === value) delete next[questionId];
     else next[questionId] = value;
     setAnswers(next);
-    track("plan_question_answered", { question: questionId, option: next[questionId] ?? "cleared", source });
+    track("plan_question_answered", {
+      question: questionId,
+      option: next[questionId] ?? "cleared",
+      cta_surface: source,
+    });
     // Results on screen: refine them right away.
     if (status === "done" || status === "error") void run(idea, next);
   };

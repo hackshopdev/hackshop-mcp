@@ -107,11 +107,14 @@ let cachedBoards: StoreBoard[] | null = null;
 export function storeBoards(): StoreBoard[] {
   if (cachedBoards) return cachedBoards;
   const byId = new Map(catalog.map((device) => [device.id, device]));
+  const seen = new Set<string>();
   const rows: StoreBoard[] = [];
   for (const platform of platforms) {
     for (const board of platform.boards) {
+      if (seen.has(board.device_id)) continue;
       const device = byId.get(board.device_id);
       if (!device) continue;
+      seen.add(board.device_id);
       rows.push(toStoreBoard(platform, board, device));
     }
   }
