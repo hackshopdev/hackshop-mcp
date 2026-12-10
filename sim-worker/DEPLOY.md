@@ -73,11 +73,18 @@ baseline runs once, no retries):
 fly secrets set ANTHROPIC_API_KEY=sk-ant-...
 ```
 
+The agent model defaults to `claude-sonnet-5-5`; pin another id with
+`fly secrets set HACKSHOP_SIM_AGENT_MODEL=<model-id>`. If the key is missing or
+the model call fails, the run still completes on the scripted controller and the
+result carries `agent_fallback_reason` (also logged as a warning).
+
 Optional — enable CAD generation by installing the `cad` extra in the image
 (`pip install -e ".[cad]"` or the uv equivalent). This adds build123d and the
 OpenCascade wheel, so the image will be noticeably larger; without it, the
-worker still boots and `/cad/generate` returns a clear 501 while simulation
-routes continue to run.
+worker still boots and `/cad/generate` and `/cad/verify-stability` return a
+clear 501 while simulation routes continue to run. `/cad/verify-stability`
+(body `{"device_id": ...}`) runs the MuJoCo desk-stand tip/slide checks
+synchronously (~3 s of CPU per device; results are memoised per body).
 
 Smoke test:
 

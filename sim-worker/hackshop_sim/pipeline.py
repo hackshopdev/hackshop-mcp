@@ -314,6 +314,7 @@ def run_pipeline(
         "summary": result.summary,
         "post_mortem": outcome.post_mortem,
         "authored_by": outcome.authored_by,
+        "agent_fallback_reason": outcome.fallback_reason,
         "iterations": len(outcome.iterations),
         "iteration_log": outcome.iterations,
         "telemetry": result.telemetry,

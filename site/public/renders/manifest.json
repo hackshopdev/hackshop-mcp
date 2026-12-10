@@ -1,0 +1,957 @@
+{
+  "generatedAt": "2026-12-10T03:28:16+00:00",
+  "generator": "scripts/blender (export-glb.ts -> render_product.py + detail.py, Cycles)",
+  "files": [
+    "hero.webp",
+    "poster.webp",
+    "turntable.mp4",
+    "turntable.webm"
+  ],
+  "boards": [
+    {
+      "id": "aipi-lite",
+      "files": {
+        "hero.webp": {
+          "bytes": 34372,
+          "width": 1600,
+          "height": 1200,
+          "codec": "webp"
+        },
+        "poster.webp": {
+          "bytes": 15628,
+          "width": 960,
+          "height": 720,
+          "codec": "webp"
+        },
+        "turntable.mp4": {
+          "bytes": 393161,
+          "width": 960,
+          "height": 720,
+          "codec": "h264",
+          "frames": 72,
+          "fps": 24.0
+        },
+        "turntable.webm": {
+          "bytes": 192699,
+          "width": 960,
+          "height": 720,
+          "codec": "vp9",
+          "frames": 72,
+          "fps": 24.0
+        }
+      },
+      "totalBytes": 635860,
+      "sourceGlb": {
+        "sha256": "147a10ed0d84405f1f39d78253e61cfab8e5082a26c877a3b17b72db74dbd2e5",
+        "bytes": 3016196
+      },
+      "name": "AIPI Lite",
+      "sizeMm": [
+        55.5,
+        47.5,
+        13.8
+      ],
+      "render": {
+        "blender": "5.3.0",
+        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "hero": {
+          "res": "1600x1200",
+          "samples": 256,
+          "seconds": 4.0,
+          "dof_fstop": 32.0
+        },
+        "turntable": {
+          "frames": 72,
+          "fps": 24,
+          "res": "960x720",
+          "samples": 64,
+          "seconds": 33.9,
+          "seconds_per_frame": 0.47
+        },
+        "seconds": 43.8
+      }
+    },
+    {
+      "id": "espressif-esp32-c5-devkitc-1",
+      "files": {
+        "hero.webp": {
+          "bytes": 39990,
+          "width": 1600,
+          "height": 1200,
+          "codec": "webp"
+        },
+        "poster.webp": {
+          "bytes": 17008,
+          "width": 960,
+          "height": 720,
+          "codec": "webp"
+        },
+        "turntable.mp4": {
+          "bytes": 689922,
+          "width": 960,
+          "height": 720,
+          "codec": "h264",
+          "frames": 72,
+          "fps": 24.0
+        },
+        "turntable.webm": {
+          "bytes": 424195,
+          "width": 960,
+          "height": 720,
+          "codec": "vp9",
+          "frames": 72,
+          "fps": 24.0
+        }
+      },
+      "totalBytes": 1171115,
+      "sourceGlb": {
+        "sha256": "088570c06cb7050a568500e25a0212be43c1b72ea7c92fd5dfbc78f16aea3d33",
+        "bytes": 2074504
+      },
+      "name": "Espressif ESP32-C5-DevKitC-1",
+      "sizeMm": [
+        25.4,
+        13.4,
+        60.1
+      ],
+      "render": {
+        "blender": "5.3.0",
+        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "hero": {
+          "res": "1600x1200",
+          "samples": 256,
+          "seconds": 4.0,
+          "dof_fstop": 32.0
+        },
+        "turntable": {
+          "frames": 72,
+          "fps": 24,
+          "res": "960x720",
+          "samples": 64,
+          "seconds": 32.8,
+          "seconds_per_frame": 0.46
+        },
+        "seconds": 39.5
+      }
+    },
+    {
+      "id": "home-assistant-voice-pe",
+      "files": {
+        "hero.webp": {
+          "bytes": 26772,
+          "width": 1600,
+          "height": 1200,
+          "codec": "webp"
+        },
+        "poster.webp": {
+          "bytes": 12140,
+          "width": 960,
+          "height": 720,
+          "codec": "webp"
+        },
+        "turntable.mp4": {
+          "bytes": 412182,
+          "width": 960,
+          "height": 720,
+          "codec": "h264",
+          "frames": 72,
+          "fps": 24.0
+        },
+        "turntable.webm": {
+          "bytes": 195214,
+          "width": 960,
+          "height": 720,
+          "codec": "vp9",
+          "frames": 72,
+          "fps": 24.0
+        }
+      },
+      "totalBytes": 646308,
+      "sourceGlb": {
+        "sha256": "410f5aa97effe0c6c70dd2e812f96924f0a35f82a77a70ddabcacabcfb074a02",
+        "bytes": 3205684
+      },
+      "name": "Home Assistant Voice Preview Edition",
+      "sizeMm": [
+        84,
+        21,
+        84
+      ],
+      "render": {
+        "blender": "5.3.0",
+        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "hero": {
+          "res": "1600x1200",
+          "samples": 256,
+          "seconds": 4.0,
+          "dof_fstop": 32.0
+        },
+        "turntable": {
+          "frames": 72,
+          "fps": 24,
+          "res": "960x720",
+          "samples": 64,
+          "seconds": 33.0,
+          "seconds_per_frame": 0.46
+        },
+        "seconds": 42.8
+      }
+    },
+    {
+      "id": "ideaspark-esp32-1-9-lcd",
+      "files": {
+        "hero.webp": {
+          "bytes": 28634,
+          "width": 1600,
+          "height": 1200,
+          "codec": "webp"
+        },
+        "poster.webp": {
+          "bytes": 14690,
+          "width": 960,
+          "height": 720,
+          "codec": "webp"
+        },
+        "turntable.mp4": {
+          "bytes": 386848,
+          "width": 960,
+          "height": 720,
+          "codec": "h264",
+          "frames": 72,
+          "fps": 24.0
+        },
+        "turntable.webm": {
+          "bytes": 200606,
+          "width": 960,
+          "height": 720,
+          "codec": "vp9",
+          "frames": 72,
+          "fps": 24.0
+        }
+      },
+      "totalBytes": 630778,
+      "sourceGlb": {
+        "sha256": "28e4dbc4a3110af480379213a21ca6fa3ba1db74f882a79900d48474bc400467",
+        "bytes": 1680756
+      },
+      "name": "ideaspark ESP32 with 1.9\" LCD",
+      "sizeMm": [
+        31.5,
+        63.8,
+        13.6
+      ],
+      "render": {
+        "blender": "5.3.0",
+        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "hero": {
+          "res": "1600x1200",
+          "samples": 256,
+          "seconds": 4.1,
+          "dof_fstop": 32.0
+        },
+        "turntable": {
+          "frames": 72,
+          "fps": 24,
+          "res": "960x720",
+          "samples": 64,
+          "seconds": 33.2,
+          "seconds_per_frame": 0.46
+        },
+        "seconds": 39.8
+      }
+    },
+    {
+      "id": "m5stack-stickc-plus2",
+      "files": {
+        "hero.webp": {
+          "bytes": 39366,
+          "width": 1600,
+          "height": 1200,
+          "codec": "webp"
+        },
+        "poster.webp": {
+          "bytes": 13180,
+          "width": 960,
+          "height": 720,
+          "codec": "webp"
+        },
+        "turntable.mp4": {
+          "bytes": 463993,
+          "width": 960,
+          "height": 720,
+          "codec": "h264",
+          "frames": 72,
+          "fps": 24.0
+        },
+        "turntable.webm": {
+          "bytes": 278451,
+          "width": 960,
+          "height": 720,
+          "codec": "vp9",
+          "frames": 72,
+          "fps": 24.0
+        }
+      },
+      "totalBytes": 794990,
+      "sourceGlb": {
+        "sha256": "cf649e3e474f0c7ba03b6d80d084437a605687b0e00c0515fc781c67ca7bbab9",
+        "bytes": 5938836
+      },
+      "name": "M5Stack StickC Plus2",
+      "sizeMm": [
+        32,
+        87.1,
+        57.3
+      ],
+      "render": {
+        "blender": "5.3.0",
+        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "hero": {
+          "res": "1600x1200",
+          "samples": 256,
+          "seconds": 4.0,
+          "dof_fstop": 32.0
+        },
+        "turntable": {
+          "frames": 72,
+          "fps": 24,
+          "res": "960x720",
+          "samples": 64,
+          "seconds": 33.5,
+          "seconds_per_frame": 0.47
+        },
+        "seconds": 44.4
+      }
+    },
+    {
+      "id": "m5stack-sticks3",
+      "files": {
+        "hero.webp": {
+          "bytes": 33812,
+          "width": 1600,
+          "height": 1200,
+          "codec": "webp"
+        },
+        "poster.webp": {
+          "bytes": 11360,
+          "width": 960,
+          "height": 720,
+          "codec": "webp"
+        },
+        "turntable.mp4": {
+          "bytes": 441315,
+          "width": 960,
+          "height": 720,
+          "codec": "h264",
+          "frames": 72,
+          "fps": 24.0
+        },
+        "turntable.webm": {
+          "bytes": 265676,
+          "width": 960,
+          "height": 720,
+          "codec": "vp9",
+          "frames": 72,
+          "fps": 24.0
+        }
+      },
+      "totalBytes": 752163,
+      "sourceGlb": {
+        "sha256": "bedb6d583b2719cc4d5518d8e4dc98d23052989dd1515cb46f603f1baf9dde02",
+        "bytes": 6518864
+      },
+      "name": "M5Stack StickS3",
+      "sizeMm": [
+        32,
+        87.7,
+        58.8
+      ],
+      "render": {
+        "blender": "5.3.0",
+        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "hero": {
+          "res": "1600x1200",
+          "samples": 256,
+          "seconds": 3.9,
+          "dof_fstop": 32.0
+        },
+        "turntable": {
+          "frames": 72,
+          "fps": 24,
+          "res": "960x720",
+          "samples": 64,
+          "seconds": 33.5,
+          "seconds_per_frame": 0.47
+        },
+        "seconds": 44.5
+      }
+    },
+    {
+      "id": "raspberry-pi-4b",
+      "files": {
+        "hero.webp": {
+          "bytes": 54448,
+          "width": 1600,
+          "height": 1200,
+          "codec": "webp"
+        },
+        "poster.webp": {
+          "bytes": 24954,
+          "width": 960,
+          "height": 720,
+          "codec": "webp"
+        },
+        "turntable.mp4": {
+          "bytes": 633700,
+          "width": 960,
+          "height": 720,
+          "codec": "h264",
+          "frames": 72,
+          "fps": 24.0
+        },
+        "turntable.webm": {
+          "bytes": 538743,
+          "width": 960,
+          "height": 720,
+          "codec": "vp9",
+          "frames": 72,
+          "fps": 24.0
+        }
+      },
+      "totalBytes": 1251845,
+      "sourceGlb": {
+        "sha256": "2d4736d0a5b1acfed140195fa0944b6d606e3d85dc651ddba6de4fa7dd5ec3af",
+        "bytes": 2264256
+      },
+      "name": "Raspberry Pi 4 Model B",
+      "sizeMm": [
+        85.1,
+        19.5,
+        56
+      ],
+      "render": {
+        "blender": "5.3.0",
+        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "hero": {
+          "res": "1600x1200",
+          "samples": 256,
+          "seconds": 4.0,
+          "dof_fstop": 32.0
+        },
+        "turntable": {
+          "frames": 72,
+          "fps": 24,
+          "res": "960x720",
+          "samples": 64,
+          "seconds": 33.2,
+          "seconds_per_frame": 0.46
+        },
+        "seconds": 40.3
+      }
+    },
+    {
+      "id": "raspberry-pi-5",
+      "files": {
+        "hero.webp": {
+          "bytes": 49960,
+          "width": 1600,
+          "height": 1200,
+          "codec": "webp"
+        },
+        "poster.webp": {
+          "bytes": 22514,
+          "width": 960,
+          "height": 720,
+          "codec": "webp"
+        },
+        "turntable.mp4": {
+          "bytes": 570671,
+          "width": 960,
+          "height": 720,
+          "codec": "h264",
+          "frames": 72,
+          "fps": 24.0
+        },
+        "turntable.webm": {
+          "bytes": 466114,
+          "width": 960,
+          "height": 720,
+          "codec": "vp9",
+          "frames": 72,
+          "fps": 24.0
+        }
+      },
+      "totalBytes": 1109259,
+      "sourceGlb": {
+        "sha256": "a6dec4c63bfc23b1d79b1034cb18d50a5c42fb4a1770cd26286eb0f36363eda2",
+        "bytes": 2168612
+      },
+      "name": "Raspberry Pi 5",
+      "sizeMm": [
+        85.1,
+        19.5,
+        56
+      ],
+      "render": {
+        "blender": "5.3.0",
+        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "hero": {
+          "res": "1600x1200",
+          "samples": 256,
+          "seconds": 4.0,
+          "dof_fstop": 32.0
+        },
+        "turntable": {
+          "frames": 72,
+          "fps": 24,
+          "res": "960x720",
+          "samples": 64,
+          "seconds": 33.1,
+          "seconds_per_frame": 0.46
+        },
+        "seconds": 40.0
+      }
+    },
+    {
+      "id": "raspberry-pi-zero-2w",
+      "files": {
+        "hero.webp": {
+          "bytes": 44388,
+          "width": 1600,
+          "height": 1200,
+          "codec": "webp"
+        },
+        "poster.webp": {
+          "bytes": 23514,
+          "width": 960,
+          "height": 720,
+          "codec": "webp"
+        },
+        "turntable.mp4": {
+          "bytes": 795638,
+          "width": 960,
+          "height": 720,
+          "codec": "h264",
+          "frames": 72,
+          "fps": 24.0
+        },
+        "turntable.webm": {
+          "bytes": 561284,
+          "width": 960,
+          "height": 720,
+          "codec": "vp9",
+          "frames": 72,
+          "fps": 24.0
+        }
+      },
+      "totalBytes": 1424824,
+      "sourceGlb": {
+        "sha256": "808802e629d35d05455bcfb67942962a0bc8134b0d361441cd20d0b670f4c9a5",
+        "bytes": 627268
+      },
+      "name": "Raspberry Pi Zero 2 W",
+      "sizeMm": [
+        65,
+        4.3,
+        30
+      ],
+      "render": {
+        "blender": "5.3.0",
+        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "hero": {
+          "res": "1600x1200",
+          "samples": 256,
+          "seconds": 3.9,
+          "dof_fstop": 32.0
+        },
+        "turntable": {
+          "frames": 72,
+          "fps": 24,
+          "res": "960x720",
+          "samples": 64,
+          "seconds": 32.3,
+          "seconds_per_frame": 0.45
+        },
+        "seconds": 38.9
+      }
+    },
+    {
+      "id": "seeed-reterminal-e1001",
+      "files": {
+        "hero.webp": {
+          "bytes": 30328,
+          "width": 1600,
+          "height": 1200,
+          "codec": "webp"
+        },
+        "poster.webp": {
+          "bytes": 13356,
+          "width": 960,
+          "height": 720,
+          "codec": "webp"
+        },
+        "turntable.mp4": {
+          "bytes": 349993,
+          "width": 960,
+          "height": 720,
+          "codec": "h264",
+          "frames": 72,
+          "fps": 24.0
+        },
+        "turntable.webm": {
+          "bytes": 166315,
+          "width": 960,
+          "height": 720,
+          "codec": "vp9",
+          "frames": 72,
+          "fps": 24.0
+        }
+      },
+      "totalBytes": 559992,
+      "sourceGlb": {
+        "sha256": "8b9b60298933d841211b562cd482c6417a3991c4dd1611f0c5bce3226548e6ac",
+        "bytes": 4800708
+      },
+      "name": "Seeed reTerminal E1001 (7.5\" e-paper)",
+      "sizeMm": [
+        176,
+        120,
+        53
+      ],
+      "render": {
+        "blender": "5.3.0",
+        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "hero": {
+          "res": "1600x1200",
+          "samples": 256,
+          "seconds": 3.6,
+          "dof_fstop": 32.0
+        },
+        "turntable": {
+          "frames": 72,
+          "fps": 24,
+          "res": "960x720",
+          "samples": 64,
+          "seconds": 34.5,
+          "seconds_per_frame": 0.48
+        },
+        "seconds": 44.0
+      }
+    },
+    {
+      "id": "seeed-reterminal-e1002",
+      "files": {
+        "hero.webp": {
+          "bytes": 32616,
+          "width": 1600,
+          "height": 1200,
+          "codec": "webp"
+        },
+        "poster.webp": {
+          "bytes": 14400,
+          "width": 960,
+          "height": 720,
+          "codec": "webp"
+        },
+        "turntable.mp4": {
+          "bytes": 352349,
+          "width": 960,
+          "height": 720,
+          "codec": "h264",
+          "frames": 72,
+          "fps": 24.0
+        },
+        "turntable.webm": {
+          "bytes": 163093,
+          "width": 960,
+          "height": 720,
+          "codec": "vp9",
+          "frames": 72,
+          "fps": 24.0
+        }
+      },
+      "totalBytes": 562458,
+      "sourceGlb": {
+        "sha256": "58c3da10433e6645065241536e6c506fa9b4770f7cbc3a4c376e43510cf8ed1f",
+        "bytes": 4801016
+      },
+      "name": "Seeed reTerminal E1002 (7.3\" color e-paper)",
+      "sizeMm": [
+        176,
+        120,
+        53
+      ],
+      "render": {
+        "blender": "5.3.0",
+        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "hero": {
+          "res": "1600x1200",
+          "samples": 256,
+          "seconds": 3.6,
+          "dof_fstop": 32.0
+        },
+        "turntable": {
+          "frames": 72,
+          "fps": 24,
+          "res": "960x720",
+          "samples": 64,
+          "seconds": 34.6,
+          "seconds_per_frame": 0.48
+        },
+        "seconds": 44.2
+      }
+    },
+    {
+      "id": "seeed-sensecap-indicator",
+      "files": {
+        "hero.webp": {
+          "bytes": 31454,
+          "width": 1600,
+          "height": 1200,
+          "codec": "webp"
+        },
+        "poster.webp": {
+          "bytes": 14058,
+          "width": 960,
+          "height": 720,
+          "codec": "webp"
+        },
+        "turntable.mp4": {
+          "bytes": 404587,
+          "width": 960,
+          "height": 720,
+          "codec": "h264",
+          "frames": 72,
+          "fps": 24.0
+        },
+        "turntable.webm": {
+          "bytes": 196836,
+          "width": 960,
+          "height": 720,
+          "codec": "vp9",
+          "frames": 72,
+          "fps": 24.0
+        }
+      },
+      "totalBytes": 646935,
+      "sourceGlb": {
+        "sha256": "2a5c2c66c24523a12e8d3556c19c7994d6f2151119abdbdfd9bad0a147774196",
+        "bytes": 5011396
+      },
+      "name": "Seeed SenseCAP Indicator (D1 series)",
+      "sizeMm": [
+        93,
+        97,
+        18
+      ],
+      "render": {
+        "blender": "5.3.0",
+        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "hero": {
+          "res": "1600x1200",
+          "samples": 256,
+          "seconds": 4.6,
+          "dof_fstop": 32.0
+        },
+        "turntable": {
+          "frames": 72,
+          "fps": 24,
+          "res": "960x720",
+          "samples": 64,
+          "seconds": 35.3,
+          "seconds_per_frame": 0.49
+        },
+        "seconds": 51.3
+      }
+    },
+    {
+      "id": "seeed-sensecap-watcher",
+      "files": {
+        "hero.webp": {
+          "bytes": 30854,
+          "width": 1600,
+          "height": 1200,
+          "codec": "webp"
+        },
+        "poster.webp": {
+          "bytes": 13588,
+          "width": 960,
+          "height": 720,
+          "codec": "webp"
+        },
+        "turntable.mp4": {
+          "bytes": 384185,
+          "width": 960,
+          "height": 720,
+          "codec": "h264",
+          "frames": 72,
+          "fps": 24.0
+        },
+        "turntable.webm": {
+          "bytes": 198556,
+          "width": 960,
+          "height": 720,
+          "codec": "vp9",
+          "frames": 72,
+          "fps": 24.0
+        }
+      },
+      "totalBytes": 627183,
+      "sourceGlb": {
+        "sha256": "2c5105f09f52e614afd0bb3b1f3cbc32bb95d56a39aae0f5bcf9f3c00a18bc05",
+        "bytes": 4204800
+      },
+      "name": "Seeed SenseCAP Watcher",
+      "sizeMm": [
+        69,
+        65,
+        20
+      ],
+      "render": {
+        "blender": "5.3.0",
+        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "hero": {
+          "res": "1600x1200",
+          "samples": 256,
+          "seconds": 4.2,
+          "dof_fstop": 32.0
+        },
+        "turntable": {
+          "frames": 72,
+          "fps": 24,
+          "res": "960x720",
+          "samples": 64,
+          "seconds": 34.4,
+          "seconds_per_frame": 0.48
+        },
+        "seconds": 46.2
+      }
+    },
+    {
+      "id": "waveshare-esp32-c6-touch-amoled-1-8",
+      "files": {
+        "hero.webp": {
+          "bytes": 41220,
+          "width": 1600,
+          "height": 1200,
+          "codec": "webp"
+        },
+        "poster.webp": {
+          "bytes": 16752,
+          "width": 960,
+          "height": 720,
+          "codec": "webp"
+        },
+        "turntable.mp4": {
+          "bytes": 574404,
+          "width": 960,
+          "height": 720,
+          "codec": "h264",
+          "frames": 72,
+          "fps": 24.0
+        },
+        "turntable.webm": {
+          "bytes": 360273,
+          "width": 960,
+          "height": 720,
+          "codec": "vp9",
+          "frames": 72,
+          "fps": 24.0
+        }
+      },
+      "totalBytes": 992649,
+      "sourceGlb": {
+        "sha256": "8ce80e57a27ced29ed039b23600cd6a99011885b059b770a749808641557c72d",
+        "bytes": 5556084
+      },
+      "name": "Waveshare ESP32-C6-Touch-AMOLED-1.8",
+      "sizeMm": [
+        41.6,
+        65.9,
+        53.7
+      ],
+      "render": {
+        "blender": "5.3.0",
+        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "hero": {
+          "res": "1600x1200",
+          "samples": 256,
+          "seconds": 4.3,
+          "dof_fstop": 32.0
+        },
+        "turntable": {
+          "frames": 72,
+          "fps": 24,
+          "res": "960x720",
+          "samples": 64,
+          "seconds": 35.1,
+          "seconds_per_frame": 0.49
+        },
+        "seconds": 45.9
+      }
+    },
+    {
+      "id": "waveshare-esp32-s3-touch-amoled-1-75c",
+      "files": {
+        "hero.webp": {
+          "bytes": 44686,
+          "width": 1600,
+          "height": 1200,
+          "codec": "webp"
+        },
+        "poster.webp": {
+          "bytes": 15664,
+          "width": 960,
+          "height": 720,
+          "codec": "webp"
+        },
+        "turntable.mp4": {
+          "bytes": 481314,
+          "width": 960,
+          "height": 720,
+          "codec": "h264",
+          "frames": 72,
+          "fps": 24.0
+        },
+        "turntable.webm": {
+          "bytes": 306603,
+          "width": 960,
+          "height": 720,
+          "codec": "vp9",
+          "frames": 72,
+          "fps": 24.0
+        }
+      },
+      "totalBytes": 848267,
+      "sourceGlb": {
+        "sha256": "73b36690d652c27de434d672ad194113fa0a978eae341d6d14c25f9d5f96bb8f",
+        "bytes": 4406392
+      },
+      "name": "Waveshare ESP32-S3-Touch-AMOLED-1.75C (round)",
+      "sizeMm": [
+        70.7,
+        95.6,
+        60
+      ],
+      "render": {
+        "blender": "5.3.0",
+        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "hero": {
+          "res": "1600x1200",
+          "samples": 256,
+          "seconds": 4.2,
+          "dof_fstop": 32.0
+        },
+        "turntable": {
+          "frames": 72,
+          "fps": 24,
+          "res": "960x720",
+          "samples": 64,
+          "seconds": 34.4,
+          "seconds_per_frame": 0.48
+        },
+        "seconds": 42.1
+      }
+    }
+  ]
+}

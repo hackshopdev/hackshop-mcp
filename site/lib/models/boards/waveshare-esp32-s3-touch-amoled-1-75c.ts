@@ -39,9 +39,27 @@ export const waveshareS3Amoled175c: BoardModel = {
       color: COLORS.screenOff,
       finish: "screen",
       display: "avatar",
+      displayResolution: [466, 466],
       explode: [0, 0, 27],
       lesson:
         "A round 1.75 inch AMOLED, 466 by 466 pixels, driven by a CO5300 chip. Muse shows its animated avatar, settings and images here.",
+    },
+    {
+      id: "bezel",
+      name: "Black mask ring under the glass",
+      kind: "shell-front",
+      shape: "cylinder",
+      // Fills the gap between the active area (43.76 mm) and the case's inner
+      // wall (55 - 2 x 2.2 = 50.6 mm), so the board edge does not show
+      // through the clear cover glass. Top face stops just under the glass.
+      size: [50.4, 50.4, 0.9],
+      position: [0, 0, 5.55],
+      cutouts: [{ shape: "circle", size: [43.76, 43.76] }],
+      color: COLORS.screenOff,
+      finish: "matte-plastic",
+      explode: [0, 0, 33],
+      approx: true,
+      lesson: "A black ring printed under the cover glass hides the board edge around the round screen.",
     },
     {
       id: "esp32-s3",

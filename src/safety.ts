@@ -1,45 +1,11 @@
-import {
-  UNRECOVERABLE_BRICK_CATEGORIES,
-  type DeviceEntry,
-} from "./catalog/schema.js";
-
-export interface BrickRiskOutput {
-  brick_risk: number | null;
-  brick_risk_label: string;
-  brick_risk_disclaimer: string | null;
-}
-
-// Apply the V1 brick-risk safety rule. P0 — tested as a release gate.
+// The V1 brick-risk safety rule lives in ./core/safety.ts (mirrored
+// byte-for-byte to site/lib/core/safety.ts). This module re-exports it so the
+// npm server, the hosted MCP and the site all apply one rule and cannot drift.
+// P0: tested as a release gate in test/safety.test.ts.
 //
 // Rule:
 //   - llm-inferred + (handheld | sbc): strip score, replace with "unknown" label
 //   - llm-inferred + other categories:  keep score, append disclaimer
+//   - vendor-docs:                      keep score, label as an estimate
 //   - founder-verified | community-reported: keep score, no disclaimer
-export function applyBrickRiskSafety(device: DeviceEntry): BrickRiskOutput {
-  const isLlmInferred = device.brick_provenance === "llm-inferred";
-  const isUnrecoverable = UNRECOVERABLE_BRICK_CATEGORIES.has(device.category);
-
-  if (isLlmInferred && isUnrecoverable) {
-    return {
-      brick_risk: null,
-      brick_risk_label:
-        "brick-risk unknown — research before flashing",
-      brick_risk_disclaimer: null,
-    };
-  }
-
-  if (isLlmInferred) {
-    return {
-      brick_risk: device.brick_risk,
-      brick_risk_label: `${device.brick_risk}/5 (LLM-inferred, unverified)`,
-      brick_risk_disclaimer:
-        "Brick risk for this device is LLM-inferred and unverified. Confirm with the linked community before flashing.",
-    };
-  }
-
-  return {
-    brick_risk: device.brick_risk,
-    brick_risk_label: `${device.brick_risk}/5 (${device.brick_provenance})`,
-    brick_risk_disclaimer: null,
-  };
-}
+export { applyBrickRiskSafety, type BrickRiskOutput } from "./core/safety.js";

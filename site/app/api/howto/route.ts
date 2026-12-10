@@ -4,6 +4,13 @@ import { generateText } from "ai";
 import { anthropic } from "@ai-sdk/anthropic";
 import { loadCatalog } from "@/lib/catalog";
 import { UNRECOVERABLE_BRICK_CATEGORIES } from "@/lib/types";
+import {
+  clientIp,
+  HOUR_MS,
+  HOWTOS_PER_HOUR_PER_IP,
+  namedRateLimiter,
+  takePaidRouteSlot,
+} from "@/lib/ideas/rate-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -12,6 +19,12 @@ const howtoInput = z.object({
   device_id: z.string().min(1).max(100),
   idea: z.string().min(3).max(2000).optional(),
 });
+
+// Each cache miss is a paid Anthropic call. In-memory per-IP limit, so the
+// counts are per serverless instance (see lib/ideas/rate-limit.ts).
+const howtoLimits = {
+  perIp: namedRateLimiter("howto:ip", HOWTOS_PER_HOUR_PER_IP, HOUR_MS),
+};
 
 // Tiny in-memory cache: per device + idea bucket. Cuts repeat-query cost by
 // ~10x; lost on cold start, which is fine for V0. Bounded with LRU eviction so
@@ -119,6 +132,10 @@ export async function POST(req: Request): Promise<Response> {
     cache.delete(cacheKey);
   }
 
+  // Cache hits and safety refusals are free; only charge for a real call.
+  const limited = takePaidRouteSlot(howtoLimits, clientIp(req));
+  if (limited) return limited;
+
   const userPrompt = [
     `Device: ${device.name} (id: ${device.id}, category: ${device.category})`,
     `Difficulty rating: ${device.hack_difficulty}/5`,
@@ -142,8 +159,10 @@ export async function POST(req: Request): Promise<Response> {
     });
     markdown = result.text.trim();
   } catch (err) {
+    // Upstream detail stays in the server log, not the response.
+    console.error("[api/howto] guide generation failed:", err);
     return NextResponse.json(
-      { error: `LLM call failed: ${(err as Error).message}` },
+      { error: "Guide generation failed. Try again in a moment." },
       { status: 502 },
     );
   }

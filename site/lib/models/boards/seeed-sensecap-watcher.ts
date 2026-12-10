@@ -56,6 +56,7 @@ export const senseCapWatcher: BoardModel = {
       color: COLORS.screenOff,
       finish: "screen",
       display: "avatar",
+      displayResolution: [412, 412],
       explode: [0, 0, 32],
       lesson:
         "A round 1.45 inch touch LCD, 412 by 412 pixels. Muse's desktop simulator uses this same size, so you can work on the UI with no board attached.",

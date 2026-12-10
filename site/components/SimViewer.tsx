@@ -8,7 +8,9 @@ import {
   acceptanceStatusLabel,
   SIMULATION_FALLBACK_COMPONENTS,
   SIMULATION_WORLD_OPTIONS,
+  simulationPlanFor,
   simulationWorldFor,
+  standCheckUrl,
 } from "@/lib/simulation-ui";
 import { InteractiveSimViewer } from "./InteractiveSimViewer";
 import { track } from "@/lib/analytics";
@@ -100,12 +102,10 @@ export function SimViewer({
   // locomote) with no chassis or actuator returns "unsupported" — a dead end.
   // We offer to drop the build's electronics onto a generic mobile base so the
   // user can still watch it navigate (labelled honestly in the result).
-  const goalKind = assembly.goal.kind;
-  const isMobileGoal = goalKind === "navigate" || goalKind === "locomote";
-  const hasMobileBase = assembly.components.some(
-    (c) => c.role === "chassis" || c.role === "actuator",
-  );
-  const needsBase = isMobileGoal && !hasMobileBase;
+  // Desk gadgets (an AMOLED orb, a StickC on a stand) never get that base:
+  // driving one around a room would be a misleading simulation.
+  const plan = simulationPlanFor(assembly);
+  const needsBase = plan.mode === "navigate-preview";
 
   useEffect(() => {
     return () => {
@@ -236,7 +236,37 @@ export function SimViewer({
         Physics simulation
       </div>
 
-      {phase === "idle" && (
+      {phase === "idle" && plan.mode === "desk-device" && (
+        <div
+          className="reasoning"
+          style={{ borderLeftColor: "var(--accent)", marginBottom: 12 }}
+        >
+          <div style={{ fontSize: 13, marginBottom: plan.standDeviceIds.length ? 10 : 0 }}>
+            <strong>This is a desk device</strong> — it has no drivable base, so
+            there is no navigation run to simulate. We won&apos;t put it on a
+            robot base and pretend. The physical question for a desk gadget is
+            whether it stays put on its stand when you tap the screen or tug the
+            cable{plan.standDeviceIds.length ? "; see the stand stability check" : ""}.
+          </div>
+          {plan.standDeviceIds.length > 0 && (
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {plan.standDeviceIds.map((id) => (
+                <a
+                  key={id}
+                  className="pill"
+                  href={standCheckUrl(id)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Stand checks: {id}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {phase === "idle" && plan.mode !== "desk-device" && (
         <div
           className="reasoning"
           style={{ borderLeftColor: "var(--accent)", marginBottom: 12 }}

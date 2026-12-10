@@ -4,9 +4,10 @@ import { AgentPageBar } from "@/components/AgentPageBar";
 import { CopyButton } from "@/components/CopyButton";
 import { DifficultyBadge } from "@/components/DifficultyBadge";
 import { EmailBuildChecklist } from "@/components/EmailBuildChecklist";
-import { SeeInside } from "@/components/exploded/SeeInside";
 import { NextStepBar, type NextStepItem } from "@/components/NextStepBar";
 import { ProductTile } from "@/components/ProductTile";
+import { BoardSeeInside } from "@/components/renders/BoardSeeInside";
+import { RenderHero } from "@/components/renders/RenderHero";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { StartBuildButton } from "@/components/StartBuildButton";
@@ -26,6 +27,7 @@ import {
   museBoardJsonLd,
   museBoardTitle,
 } from "@/lib/seo-schema";
+import { getBoardRender, renderAlt } from "@/lib/renders";
 import { difficultyFor } from "@/lib/ui/difficulty";
 import { hasDeveloperDetail, humanNote, plainTierLabel } from "@/lib/ui/labels";
 import { boardAndTotalLabel } from "@/lib/ui/price";
@@ -45,10 +47,14 @@ export async function generateMetadata({ params }: Props) {
   if (!found) return {};
   const { row } = found;
   const difficulty = difficultyFor(row.device.id);
+  const render = getBoardRender(row.device.id);
   return pageMetadata(
     museBoardTitle(row.device.name),
     museBoardDescription(row, difficulty),
     `/muse/${slug}`,
+    render
+      ? { url: `/og/muse/${slug}`, width: 1200, height: 630, alt: renderAlt(row.device.name, render), type: "image/png" }
+      : undefined,
   );
 }
 
@@ -67,6 +73,7 @@ export default async function BoardPage({ params }: Props) {
   const boardNote = humanNote(row.board.note);
   const devNotes = [row.device.notes, row.board.note].filter((note) => hasDeveloperDetail(note));
   const hasPhoto = hasImage(row.device.id);
+  const render = getBoardRender(row.device.id);
   const description = museBoardDescription(row, difficulty);
   const faqs = museBoardFaqs(row, plan, difficulty);
   const isLinux = row.board.features.compute !== undefined;
@@ -78,6 +85,8 @@ export default async function BoardPage({ params }: Props) {
     description,
     faqs,
     hasPhoto,
+    // The studio render leads the product images when there is one.
+    renderImage: render?.hero.src,
   });
 
   return (
@@ -90,7 +99,18 @@ export default async function BoardPage({ params }: Props) {
         </p>
 
         <section className={styles.hero}>
-          <ProductTile deviceId={row.device.id} name={row.device.name} priority hasPhoto={hasPhoto} className={styles.heroTile} />
+          {render ? (
+            <RenderHero
+              render={render}
+              deviceId={row.device.id}
+              name={row.device.name}
+              alt={renderAlt(row.device.name, render)}
+              hasVendorPhoto={hasPhoto}
+              className={styles.heroTile}
+            />
+          ) : (
+            <ProductTile deviceId={row.device.id} name={row.device.name} priority hasPhoto={hasPhoto} className={styles.heroTile} />
+          )}
           <div className={styles.heroCopy}>
             <div className={ui.pillRow}>
               <span className={row.tier === "full-ui" ? ui.pillAccent : ui.pill}>{plainTierLabel(row.tier) ?? row.tierLabel}</span>
@@ -238,7 +258,7 @@ export default async function BoardPage({ params }: Props) {
           </section>
         ) : null}
 
-        <SeeInside deviceId={row.device.id} name={row.device.name} />
+        <BoardSeeInside deviceId={row.device.id} name={row.device.name} />
 
         <section className={ui.section} aria-labelledby="dev-details">
           <details className={styles.devDetails}>

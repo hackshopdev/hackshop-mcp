@@ -219,8 +219,10 @@ export function museBoardJsonLd(input: {
   description: string;
   faqs: BoardFaqItem[];
   hasPhoto: boolean;
+  /** Site-relative path of the studio render, listed before the vendor photo. */
+  renderImage?: string;
 }): Record<string, unknown> {
-  const { slug, row, description, faqs, hasPhoto } = input;
+  const { slug, row, description, faqs, hasPhoto, renderImage } = input;
   const pageUrl = `${SEO_SITE_URL}/muse/${slug}`;
   const isLinux = row.board.features.compute !== undefined;
   const brandName = inferBrandName(row.device.name);
@@ -236,8 +238,11 @@ export function museBoardJsonLd(input: {
     category: isLinux ? "Single-Board Computer" : "ESP32 Development Board",
   };
 
-  if (hasPhoto) {
-    product.image = `${SEO_SITE_URL}/api/img?slug=${row.device.id}`;
+  const photo = hasPhoto ? `${SEO_SITE_URL}/api/img?slug=${row.device.id}` : null;
+  if (renderImage) {
+    product.image = [`${SEO_SITE_URL}${renderImage}`, ...(photo ? [photo] : [])];
+  } else if (photo) {
+    product.image = photo;
   }
 
   const offers = buildProductOffers(row, slug);

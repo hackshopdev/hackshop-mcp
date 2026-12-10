@@ -42,9 +42,28 @@ export const waveshareC6Amoled18: BoardModel = {
       color: COLORS.screenOff,
       finish: "screen",
       display: "avatar",
+      displayResolution: [368, 448],
       explode: [0, 0, 26],
       lesson:
         "A 1.8 inch AMOLED, 368 by 448 pixels. Muse runs its full UI here, but replies scroll past as text and it can't show images.",
+    },
+    {
+      id: "bezel",
+      name: "Black mask frame under the glass",
+      kind: "shell-front",
+      shape: "roundedBox",
+      // Fills the case opening (37.6 x 45.2 minus the 1.8 mm walls) around
+      // the 28.70 x 34.94 mm display window, so the board does not show
+      // through the clear cover glass. Top face stops just under the glass.
+      radius: 5.2,
+      size: [33.8, 41.4, 0.9],
+      position: [0, 0, 5.5],
+      cutouts: [{ shape: "rect", size: [28.7, 34.94], radius: 2 }],
+      color: COLORS.screenOff,
+      finish: "matte-plastic",
+      explode: [0, 0, 31],
+      approx: true,
+      lesson: "A black frame printed under the cover glass hides the board around the screen.",
     },
     {
       id: "esp32-c6",

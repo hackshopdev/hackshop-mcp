@@ -1,10 +1,19 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { BoardModel, ModelStep } from "@/lib/models/types";
+import posterStyles from "@/components/renders/renders.module.css";
 import styles from "./exploded.module.css";
 import { ModelFallback } from "./ModelFallback";
+
+/** Studio render still shown in place of the 3D viewer until it mounts. */
+export interface ViewerPoster {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}
 
 function ViewerSkeleton() {
   return (
@@ -14,7 +23,9 @@ function ViewerSkeleton() {
   );
 }
 
-const ExplodedViewer = dynamic(() => import("./ExplodedViewer").then((mod) => mod.ExplodedViewer), {
+const loadViewer = () => import("./ExplodedViewer").then((mod) => mod.ExplodedViewer);
+
+const ExplodedViewer = dynamic(loadViewer, {
   ssr: false,
   loading: () => <ViewerSkeleton />,
 });
@@ -30,46 +41,127 @@ function hasWebGL(): boolean {
   }
 }
 
+function isCoarsePointer(): boolean {
+  try {
+    return typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Client-only exploded board viewer, loaded on demand. Pass the board model
  * from site/lib/models (getBoardModel) and, optionally, the build steps from
  * modelStepsForDevice (site/lib/models/plan-steps, server side).
+ *
+ * With a `poster` (a studio render), the render stands in for the viewer until
+ * it mounts and doubles as the no-WebGL image. On touch screens the viewer then
+ * waits for a tap, so three.js and the gesture-capturing canvas only load on
+ * request.
  */
 export function ExplodedViewerLazy({
   model,
   steps,
   variant = "standard",
+  poster,
 }: {
   model: BoardModel;
   steps?: ModelStep[];
   variant?: "standard" | "recipe";
+  poster?: ViewerPoster;
 }) {
   const [support, setSupport] = useState<"checking" | "yes" | "no">("checking");
   const [reason, setReason] = useState<string | undefined>();
+  const [needsTap, setNeedsTap] = useState(false);
+  const [loading, setLoading] = useState(false);
   const holder = useRef<HTMLDivElement | null>(null);
+  const hasPoster = Boolean(poster);
 
-  // Load three.js only when the viewer scrolls near the screen.
+  const activate = useCallback(() => {
+    if (!hasWebGL()) {
+      setSupport("no");
+      return;
+    }
+    if (!hasPoster) {
+      setSupport("yes");
+      return;
+    }
+    // Keep the poster up while the viewer chunk downloads, then swap.
+    setNeedsTap(false);
+    setLoading(true);
+    loadViewer().then(
+      () => setSupport("yes"),
+      () => setSupport("yes"),
+    );
+  }, [hasPoster]);
+
+  // Load three.js only when the viewer scrolls near the screen (or, with a
+  // poster on a touch screen, when the reader taps it).
   useEffect(() => {
+    if (hasPoster && isCoarsePointer()) {
+      setNeedsTap(true);
+      return;
+    }
     const node = holder.current;
     if (!node || typeof IntersectionObserver === "undefined") {
-      setSupport(hasWebGL() ? "yes" : "no");
+      activate();
       return;
     }
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
           observer.disconnect();
-          setSupport(hasWebGL() ? "yes" : "no");
+          activate();
         }
       },
       { rootMargin: "400px 0px" },
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
+  }, [activate, hasPoster]);
 
-  if (support === "no") return <ModelFallback model={model} reason={reason} />;
+  if (support === "no") {
+    return (
+      <ModelFallback
+        model={model}
+        reason={reason}
+        image={poster ? { src: poster.src, width: poster.width, height: poster.height, alt: poster.alt } : undefined}
+      />
+    );
+  }
   if (support === "checking") {
+    if (poster) {
+      return (
+        <div
+          ref={holder}
+          className={`${posterStyles.poster} ${variant === "recipe" ? posterStyles.posterRecipe : ""}`}
+          data-testid="viewer-poster"
+          aria-busy={loading}
+        >
+          <img
+            className={posterStyles.posterImg}
+            src={poster.src}
+            alt={poster.alt}
+            width={poster.width}
+            height={poster.height}
+            loading="lazy"
+            decoding="async"
+          />
+          {needsTap ? (
+            <button
+              type="button"
+              className={posterStyles.tapButton}
+              onClick={activate}
+              aria-label={`Tap to explore the ${model.name} in 3D`}
+            >
+              <span>Tap to explore in 3D</span>
+            </button>
+          ) : loading ? (
+            <span className={posterStyles.posterStatus}>Loading 3D model</span>
+          ) : null}
+        </div>
+      );
+    }
     return (
       <div ref={holder}>
         <ViewerSkeleton />

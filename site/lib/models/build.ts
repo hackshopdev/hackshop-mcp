@@ -16,6 +16,11 @@ export type PartState = "normal" | "hover" | "selected" | "related" | "dimmed";
 export interface BuiltPart {
   part: ModelPart;
   mesh: THREE.Mesh;
+  /**
+   * Highlight outline. Built lazily on first access (or first highlight by
+   * setPartState), because EdgesGeometry over big meshes such as the printed
+   * stand STL is expensive and most parts are never highlighted.
+   */
   outline: THREE.LineSegments;
   base: THREE.Vector3;
   offset: THREE.Vector3;
@@ -33,7 +38,20 @@ export interface BuiltBoard {
 export interface BuildOptions {
   /** Creates a canvas for textures; omit under Node. */
   createCanvas?: (width: number, height: number) => HTMLCanvasElement | OffscreenCanvas | null;
+  /**
+   * How cover glass renders. "transparent" (default) is alpha-blended with
+   * strong environment reflections and works everywhere, including GLB export.
+   * "transmission" is physically see-through glass whose reflections are not
+   * dimmed by opacity; it costs one extra opaque render pass per frame, so
+   * realtime viewers should pick it only on capable (fine-pointer) devices.
+   */
+  glass?: "transparent" | "transmission";
 }
+
+/** Longest edge of a screen texture drawn at a panel's native resolution. */
+export const MAX_SCREEN_TEXTURE = 2048;
+/** Longest edge of a screen texture when the panel resolution is unknown. */
+export const DEFAULT_SCREEN_TEXTURE = 512;
 
 interface MaterialMemo {
   emissive: THREE.Color;
@@ -59,9 +77,56 @@ const DEFAULT_FINISH: Record<ModelPart["kind"], PartFinish> = {
   led: "led",
   antenna: "pcb",
   cable: "rubber",
-  stand: "plastic",
+  stand: "matte-plastic",
   sensor: "chip",
 };
+
+const SHELL_KINDS = new Set<ModelPart["kind"]>(["shell-front", "shell-back"]);
+
+/**
+ * The finish the builder renders for a part. Explicit finishes win, with two
+ * refinements: 3D-printed (STL) plastic and speaker grilles are matte, since
+ * neither has a glossy moulded surface.
+ */
+export function finishFor(part: ModelPart): PartFinish {
+  const finish = part.finish ?? DEFAULT_FINISH[part.kind];
+  if (finish === "plastic" && (part.stl || part.kind === "speaker")) return "matte-plastic";
+  return finish;
+}
+
+// Outlines are created on demand; see BuiltPart.outline.
+const outlines = new WeakMap<BuiltPart, THREE.LineSegments>();
+const OUTLINE_MATERIAL_COLOR = new THREE.Color(ACCENT);
+
+function peekOutline(built: BuiltPart): THREE.LineSegments | undefined {
+  return outlines.get(built);
+}
+
+function ensureOutline(built: BuiltPart): THREE.LineSegments {
+  let outline = outlines.get(built);
+  if (outline) return outline;
+  const threshold = (built.mesh.userData.outlineThreshold as number | undefined) ?? 28;
+  outline = new THREE.LineSegments(
+    new THREE.EdgesGeometry(built.mesh.geometry, threshold),
+    new THREE.LineBasicMaterial({ color: OUTLINE_MATERIAL_COLOR, transparent: true, opacity: 0.95 }),
+  );
+  outline.name = `${built.part.id}-outline`;
+  outline.visible = false;
+  outline.userData = { partId: built.part.id, outline: true };
+  outline.raycast = () => {};
+  built.mesh.add(outline);
+  outlines.set(built, outline);
+  return outline;
+}
+
+function dropOutline(built: BuiltPart): void {
+  const outline = outlines.get(built);
+  if (!outline) return;
+  outline.removeFromParent();
+  outline.geometry.dispose();
+  (outline.material as THREE.Material).dispose();
+  outlines.delete(built);
+}
 
 export function buildBoard(model: BoardModel, options: BuildOptions = {}): BuiltBoard {
   const group = new THREE.Group();
@@ -74,11 +139,14 @@ export function buildBoard(model: BoardModel, options: BuildOptions = {}): Built
 
   for (const part of model.parts) {
     const geometry = geometryForPart(part);
-    const finish = part.finish ?? DEFAULT_FINISH[part.kind];
-    const material = materialFor(part, finish, textures);
+    const finish = finishFor(part);
+    const material = materialFor(part, finish, textures, {
+      glass: options.glass ?? "transparent",
+      hasUv: Boolean(geometry.getAttribute("uv")),
+    });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = part.id;
-    mesh.userData = { partId: part.id, kind: part.kind, name: part.name };
+    mesh.userData = { partId: part.id, kind: part.kind, name: part.name, outlineThreshold: 28 };
     mesh.castShadow = finish !== "glass";
     mesh.receiveShadow = true;
     mesh.position.set(...part.position);
@@ -89,16 +157,6 @@ export function buildBoard(model: BoardModel, options: BuildOptions = {}): Built
       mesh.add(extra);
       materials.push(extra.material as THREE.MeshStandardMaterial);
     }
-
-    const outline = new THREE.LineSegments(
-      new THREE.EdgesGeometry(geometry, 28),
-      new THREE.LineBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.95 }),
-    );
-    outline.name = `${part.id}-outline`;
-    outline.visible = false;
-    outline.userData = { partId: part.id, outline: true };
-    outline.raycast = () => {};
-    mesh.add(outline);
 
     for (const mat of materials) {
       mat.userData.memo = {
@@ -111,15 +169,20 @@ export function buildBoard(model: BoardModel, options: BuildOptions = {}): Built
     }
 
     group.add(mesh);
-    parts.set(part.id, {
+    const built = {
       part,
       mesh,
-      outline,
       base: new THREE.Vector3(...part.position),
       offset: new THREE.Vector3(...part.explode),
       materials,
       state: "normal",
+    } as Omit<BuiltPart, "outline"> as BuiltPart;
+    Object.defineProperty(built, "outline", {
+      get: () => ensureOutline(built),
+      enumerable: false,
+      configurable: true,
     });
+    parts.set(part.id, built);
   }
 
   return { model, group, parts, explode: 0 };
@@ -180,8 +243,11 @@ export function setPartState(built: BuiltPart, state: PartState): void {
     }
     mat.needsUpdate = true;
   }
-  built.outline.visible = state === "selected" || state === "related" || state === "hover";
-  (built.outline.material as THREE.LineBasicMaterial).opacity =
+  const highlighted = state === "selected" || state === "related" || state === "hover";
+  const outline = highlighted ? ensureOutline(built) : peekOutline(built);
+  if (!outline) return;
+  outline.visible = highlighted;
+  (outline.material as THREE.LineBasicMaterial).opacity =
     state === "selected" ? 0.95 : state === "related" ? 0.65 : 0.45;
 }
 
@@ -204,8 +270,25 @@ export function attachStlGeometry(board: BuiltBoard, partId: string, stl: THREE.
   geometry.computeBoundingSphere();
   built.mesh.geometry.dispose();
   built.mesh.geometry = geometry;
-  built.outline.geometry.dispose();
-  built.outline.geometry = new THREE.EdgesGeometry(geometry, 35);
+  built.mesh.userData.outlineThreshold = 35;
+  // Anisotropy reads the tangent frame from UVs; STLs have none.
+  if (!geometry.getAttribute("uv")) {
+    for (const mat of built.materials) {
+      if ((mat as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial && (mat as THREE.MeshPhysicalMaterial).anisotropy > 0) {
+        (mat as THREE.MeshPhysicalMaterial).anisotropy = 0;
+        mat.needsUpdate = true;
+      }
+    }
+  }
+  // Rebuild the outline lazily against the new geometry, keeping its state.
+  const wasVisible = peekOutline(built)?.visible ?? false;
+  dropOutline(built);
+  if (wasVisible) {
+    const outline = ensureOutline(built);
+    outline.visible = true;
+    (outline.material as THREE.LineBasicMaterial).opacity =
+      built.state === "selected" ? 0.95 : built.state === "related" ? 0.65 : 0.45;
+  }
 }
 
 export function disposeObject(root: THREE.Object3D): void {
@@ -390,28 +473,80 @@ function cutoutPath(cutout: Cutout): THREE.Path {
 // ---------------------------------------------------------------------------
 // Materials and small details
 
-function materialFor(part: ModelPart, finish: PartFinish, textures: TextureCache): THREE.MeshStandardMaterial {
+interface MaterialContext {
+  glass: NonNullable<BuildOptions["glass"]>;
+  /** The geometry has UVs, so anisotropy has a tangent frame to follow. */
+  hasUv: boolean;
+}
+
+function materialFor(
+  part: ModelPart,
+  finish: PartFinish,
+  textures: TextureCache,
+  ctx: MaterialContext = { glass: "transparent", hasUv: false },
+): THREE.MeshStandardMaterial {
   const color = new THREE.Color(part.color);
+  const shell = SHELL_KINDS.has(part.kind);
   switch (finish) {
     case "plastic":
+      // Glossy moulded plastic: the only finish with a clearcoat.
       return new THREE.MeshPhysicalMaterial({
         color,
-        roughness: part.kind === "speaker" ? 0.8 : 0.5,
+        roughness: 0.42,
         metalness: 0,
-        clearcoat: 0.3,
-        clearcoatRoughness: 0.45,
+        clearcoat: 0.35,
+        clearcoatRoughness: 0.28,
       });
+    case "matte-plastic":
+      // Satin / 3D-printed plastic: broad soft highlight, no coat.
+      return new THREE.MeshStandardMaterial({ color, roughness: 0.74, metalness: 0 });
     case "metal":
-      return new THREE.MeshStandardMaterial({ color, roughness: 0.3, metalness: 0.85 });
-    case "glass":
+      // Case shells read as brushed aluminium (anisotropic streaks follow the
+      // UVs: around the rim, across the faces); small metal parts stay plain.
       return new THREE.MeshPhysicalMaterial({
         color,
-        roughness: 0.04,
+        metalness: 1,
+        roughness: shell ? 0.26 : 0.3,
+        anisotropy: shell && ctx.hasUv ? 0.5 : 0,
+        specularIntensity: 1,
+      });
+    case "anodized":
+      // Anodized aluminium: bead-blasted satin metal under a thin oxide layer.
+      return new THREE.MeshPhysicalMaterial({
+        color,
+        metalness: 0.92,
+        roughness: 0.42,
+        anisotropy: ctx.hasUv ? 0.28 : 0,
+        clearcoat: 0.18,
+        clearcoatRoughness: 0.4,
+      });
+    case "glass":
+      if (ctx.glass === "transmission") {
+        // Thin-walled transmissive glass: fully see-through, and Fresnel
+        // reflections of the studio softboxes stay at full strength. The base
+        // colour tints what is seen through it, so keep it near white.
+        return new THREE.MeshPhysicalMaterial({
+          color: new THREE.Color("#ffffff").lerp(color, 0.12),
+          metalness: 0,
+          roughness: 0.03,
+          ior: 1.5,
+          specularIntensity: 1,
+          transmission: 1,
+          thickness: 0,
+        });
+      }
+      return new THREE.MeshPhysicalMaterial({
+        color,
         metalness: 0,
+        roughness: 0.03,
+        ior: 1.5,
+        specularIntensity: 1,
         clearcoat: 1,
-        clearcoatRoughness: 0.04,
+        clearcoatRoughness: 0.03,
+        // Alpha blending also scales reflections, so lift them to compensate.
+        envMapIntensity: 2.4,
         transparent: true,
-        opacity: 0.18,
+        opacity: 0.26,
         depthWrite: false,
       });
     case "pcb": {
@@ -443,14 +578,16 @@ const OPENING_PORT = /usb|hdmi|ethernet|jack|sd|grove|power/;
 function portOpenings(part: ModelPart, outer: BoardModel["outer"]): THREE.Mesh[] {
   if (part.kind !== "port" || !OPENING_PORT.test(part.id)) return [];
   const half = [outer.w / 2, outer.h / 2, outer.t / 2];
-  let axis = 0;
-  let best = Infinity;
+  const gaps = [0, 1, 2].map((a) => half[a]! - (Math.abs(part.position[a]!) + part.size[a]! / 2));
+  const best = Math.min(...gaps);
+  // The opening is on the face nearest the outer box. When several faces are
+  // (nearly) flush, as for a USB-C port at the edge of a flat dev board whose
+  // top also touches the outer box, pick the smallest face: a connector opens
+  // on its small end, not on its broad top.
+  const faceArea = (a: number) => (part.size[0]! * part.size[1]! * part.size[2]!) / part.size[a]!;
+  let axis = gaps.indexOf(best);
   for (let a = 0; a < 3; a += 1) {
-    const gap = half[a]! - (Math.abs(part.position[a]!) + part.size[a]! / 2);
-    if (gap < best) {
-      best = gap;
-      axis = a;
-    }
+    if (gaps[a]! - best <= 0.25 && faceArea(a) < faceArea(axis)) axis = a;
   }
   const sign = part.position[axis]! >= 0 ? 1 : -1;
   const [sx, sy, sz] = part.size;
@@ -521,7 +658,7 @@ function detailMeshes(part: ModelPart, textures: TextureCache, outer: BoardModel
   const meshes: THREE.Mesh[] = [...portOpenings(part, outer), ...headerPins(part)];
 
   if (part.kind === "screen" && part.display) {
-    const texture = textures.screen(part.display, sx, sy, part.shape === "cylinder");
+    const texture = textures.screen(part.display, sx, sy, part.shape === "cylinder", part.displayResolution);
     if (texture) {
       const isPaper = part.display.startsWith("epaper");
       const face =
@@ -592,14 +729,32 @@ class TextureCache {
     return texture;
   }
 
-  screen(content: ScreenContent, w: number, h: number, round: boolean): THREE.Texture | null {
-    const scale = 512 / Math.max(w, h);
-    const cw = Math.max(64, Math.round(w * scale));
-    const ch = Math.max(64, Math.round(h * scale));
+  screen(
+    content: ScreenContent,
+    w: number,
+    h: number,
+    round: boolean,
+    native?: [number, number],
+  ): THREE.Texture | null {
+    const [cw, ch] = screenTextureSize(w, h, native);
     const canvas = this.options.createCanvas?.(cw, ch) ?? null;
     if (!canvas) return null;
     return drawScreen(canvas, content, round);
   }
+}
+
+/**
+ * Canvas size for a screen texture: the panel's native pixels when known
+ * (scaled down to fit MAX_SCREEN_TEXTURE), otherwise 512 px on the long edge
+ * in the panel's physical aspect.
+ */
+export function screenTextureSize(w: number, h: number, native?: [number, number]): [number, number] {
+  if (native && native[0] > 0 && native[1] > 0) {
+    const fit = Math.min(1, MAX_SCREEN_TEXTURE / Math.max(native[0], native[1]));
+    return [Math.max(64, Math.round(native[0] * fit)), Math.max(64, Math.round(native[1] * fit))];
+  }
+  const scale = DEFAULT_SCREEN_TEXTURE / Math.max(w, h);
+  return [Math.max(64, Math.round(w * scale)), Math.max(64, Math.round(h * scale))];
 }
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -757,8 +912,13 @@ function drawScreen(
   }
 
   if (round) {
-    // Keep the corners outside the round panel black.
+    // Keep the corners outside the round panel black. destination-in keeps
+    // the existing pixels scaled by the fill's alpha, so the fill must be
+    // opaque (the last text fill above is 88% white, which made the whole
+    // panel 88% transparent).
     ctx.globalCompositeOperation = "destination-in";
+    ctx.fillStyle = "#000000";
+    ctx.globalAlpha = 1;
     ctx.beginPath();
     ctx.arc(w / 2, h / 2, s / 2, 0, Math.PI * 2);
     ctx.fill();
