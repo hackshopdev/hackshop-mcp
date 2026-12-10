@@ -11,7 +11,7 @@ from typing import Any
 from . import generator_label, import_build123d
 from .dims import DeviceDims
 from .enclosure import EnclosureParams, enclosure_checks, params_from_dict as enclosure_params_from_dict, params_to_dict as enclosure_params_to_dict
-from .stand import StandParams, StandPose, params_from_dict as stand_params_from_dict, params_to_dict as stand_params_to_dict, stand_checks
+from .stand import BALLAST_ITEMS, StandParams, StandPose, params_from_dict as stand_params_from_dict, params_to_dict as stand_params_to_dict, stand_checks
 
 PLA_DENSITY_G_PER_CM3 = 1.24
 FILAMENT_D_MM = 1.75
@@ -130,12 +130,19 @@ def export_package(
     else:
         files = {"stl": f"{part_name}.stl", "step": f"{part_name}.step", "svg": f"{part_name}.svg"}
         bd.export_stl(combined, out / files["stl"], ascii_format=False)
+    lid = pose.lid if pose is not None else None
+    layout = pose.ballast if pose is not None else None
+    if lid is not None:
+        files["lid_stl"] = f"{part_name}-lid.stl"
+        bd.export_stl(lid, out / files["lid_stl"], ascii_format=False)
 
     bd.export_step(combined, out / files["step"], timestamp="2026-10-02T00:00:00")
     _export_svg(combined, out / files["svg"])
 
     volume_mm3 = float(combined.volume)
     volume_cm3 = _volume_cm3(combined)
+    lid_count = layout.rows if (lid is not None and layout is not None) else 0
+    printed_mm3 = volume_mm3 + (float(lid.volume) * lid_count if lid is not None else 0.0)
     metadata = {
         "device_id": device.device_id,
         "device_name": device.name,
@@ -154,8 +161,8 @@ def export_package(
         "files": files,
         "bbox_mm": _bbox_mm(combined),
         "volume_cm3": volume_cm3,
-        "est_mass_g_pla": _round(volume_cm3 * PLA_DENSITY_G_PER_CM3),
-        "est_filament_m": _filament_m(volume_mm3),
+        "est_mass_g_pla": _round(printed_mm3 / 1000.0 * PLA_DENSITY_G_PER_CM3),
+        "est_filament_m": _filament_m(printed_mm3),
         "print": {
             "process": "FDM",
             "material": "PLA or PETG",
@@ -184,6 +191,31 @@ def export_package(
         "caveats": _caveats(device, part_name, pose),
         "checks": _checks(part_or_parts, device, part_name, params, pose),
     }
+    if layout is not None and lid is not None:
+        metadata["print"]["parts"] = [
+            {"file": files["stl"], "qty": 1, "orientation": metadata["print"]["orientation"]},
+            {"file": files["lid_stl"], "qty": lid_count, "orientation": "Flat, foot recesses down"},
+        ]
+        metadata["print"]["notes"] = [
+            "Every feature is a prism along the print's vertical axis or a shallow recess; the "
+            f"ballast pocket ends bridge one {layout.cell + 2 * layout.ledge:.0f} mm row.",
+            "The stand includes the lid(s) in est_mass_g_pla / est_filament_m.",
+        ]
+        metadata["ballast"] = {
+            **layout.to_dict(),
+            "capacity": [layout.capacity(key) for key in BALLAST_ITEMS],
+            "lid": {
+                "file": files["lid_stl"],
+                "qty": lid_count,
+                "fit": "press-fit, flush with the underside; a drop of CA glue or a strip of tape keeps it in",
+            },
+            "instructions": [
+                "Stand the print upside down and fill each pocket cell with a flat stack (coins or washers).",
+                f"Press the lid{'s' if lid_count > 1 else ''} in flush; add a drop of glue if loose.",
+                f"Stick {layout.foot_diameter:g} mm adhesive silicone feet into the four recesses "
+                "(two are on the front lid).",
+            ],
+        }
     metadata["files"]["fab"] = f"{part_name}.fab.json"
     with (out / f"{part_name}.fab.json").open("w") as f:
         json.dump(metadata, f, indent=2, sort_keys=True)

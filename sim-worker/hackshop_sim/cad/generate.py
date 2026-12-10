@@ -45,7 +45,16 @@ def generate_package(
     part_name: str,
     out_dir: str | Path,
     params: dict[str, Any] | None = None,
+    *,
+    stability: bool = False,
 ) -> dict[str, Any]:
+    """Export one part's STL/STEP/SVG/fab.json.
+
+    ``stability=True`` (desk stands only) also runs the MuJoCo stability
+    evaluation (~15-30 s) and records it in fab.json under ``stability``; the
+    one-line verdict becomes the first caveat. Its pass/fail never blocks
+    generation: a failing stand is exported with the failure on record.
+    """
     ok, reason = can_generate(dims)
     if not ok:
         raise CadGenerationError(reason)
@@ -63,6 +72,15 @@ def generate_package(
     failed = _false_checks(metadata["checks"])
     if failed:
         raise CadGenerationError(f"{dims.device_id}/{part_name} failed checks: {', '.join(failed)}")
+    if stability and part_name == "desk-stand":
+        from .stability import append_stability, evaluate_stand
+
+        report = evaluate_stand(dims, params=stand_params, part=part, pose=pose)
+        metadata = append_stability(metadata, report)
+        fab_path = Path(out_dir) / metadata["files"]["fab"]
+        with fab_path.open("w") as f:
+            json.dump(metadata, f, indent=2, sort_keys=True)
+            f.write("\n")
     return metadata
 
 
@@ -78,7 +96,9 @@ def site_files(device_id: str, metadata: dict[str, Any]) -> dict[str, Any]:
     return mapped
 
 
-def generate_manifest(catalog_path: str | Path, out_dir: str | Path) -> dict[str, Any]:
+def generate_manifest(
+    catalog_path: str | Path, out_dir: str | Path, *, stability: bool = False
+) -> dict[str, Any]:
     catalog = load_catalog(catalog_path)
     out = Path(out_dir)
     if out.exists():
@@ -88,7 +108,7 @@ def generate_manifest(catalog_path: str | Path, out_dir: str | Path) -> dict[str
     for entry, part_name in printable_targets(catalog):
         dims = dims_for(str(entry["id"]), catalog)
         device_dir = out / dims.device_id
-        metadata = generate_package(dims, part_name, device_dir)
+        metadata = generate_package(dims, part_name, device_dir, stability=stability)
         parts.append(
             {
                 "device_id": dims.device_id,
@@ -138,6 +158,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--h", type=float, help="Measured height override in mm")
     parser.add_argument("--t", type=float, help="Measured thickness override in mm")
     parser.add_argument("--param", action="append", help="Generator parameter key=value")
+    parser.add_argument(
+        "--stability",
+        action="store_true",
+        help="Run the MuJoCo desk-stand stability evaluation and record it in fab.json",
+    )
     return parser
 
 
@@ -152,11 +177,11 @@ def main(argv: list[str] | None = None) -> int:
             overrides = {key: value for key, value in {"w": args.w, "h": args.h, "t": args.t}.items() if value is not None}
             dims = dims_for(args.device, catalog, overrides)
             out = Path(args.out) / dims.device_id
-            generate_package(dims, args.part, out, parse_params(args.param))
+            generate_package(dims, args.part, out, parse_params(args.param), stability=args.stability)
         else:
             if args.part:
                 parser.error("--part requires --device")
-            generate_manifest(args.catalog, args.out)
+            generate_manifest(args.catalog, args.out, stability=args.stability)
         return 0
     except CadGenerationError as exc:
         parser.exit(1, f"cad generation failed: {exc}\n")
