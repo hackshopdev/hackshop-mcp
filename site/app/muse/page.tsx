@@ -11,10 +11,12 @@ import { buildPlanForDevice } from "@/lib/build-plan-data";
 import { hasImage } from "@/lib/image-sources";
 import { getMusePageData, type MuseBoardRow } from "@/lib/muse-page";
 import { pageMetadata } from "@/lib/page-metadata";
+import { getBoardRender, renderAlt } from "@/lib/renders";
 import { TEMPLATES } from "@/lib/templates";
 import { difficultyFor, difficultyMap } from "@/lib/ui/difficulty";
 import { humanNote, plainTierLabel } from "@/lib/ui/labels";
 import { boardAndTotalLabel } from "@/lib/ui/price";
+import renderStyles from "@/components/renders/renders.module.css";
 import styles from "./muse.module.css";
 
 const DESCRIPTION =
@@ -425,10 +427,22 @@ function BoardGroup({ title, rows }: { title: string; rows: MuseBoardRow[] }) {
 }
 
 function BoardCard({ row }: { row: MuseBoardRow }) {
+  const render = getBoardRender(row.device.id);
+  const still = render ? (render.poster ?? render.hero) : null;
   return (
     <article className={styles.boardCard} id={row.device.id}>
-      <div className={styles.imageBox}>
-        {hasImage(row.device.id) ? (
+      <div className={`${styles.imageBox} ${still ? renderStyles.cardRenderBox : ""}`}>
+        {still ? (
+          <img
+            className={renderStyles.cardRender}
+            src={still.src}
+            alt={renderAlt(row.device.name, render)}
+            loading="lazy"
+            decoding="async"
+            width={still.width}
+            height={still.height}
+          />
+        ) : hasImage(row.device.id) ? (
           <img
             src={`/api/img?slug=${row.device.id}`}
             alt={row.device.name}
