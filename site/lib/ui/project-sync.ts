@@ -1,4 +1,4 @@
-import { useUser } from "@clerk/nextjs";
+import { useUser } from "@/components/auth/ClientAuth";
 import { clerkEnabled } from "../auth-config";
 import {
   getLocalProject,

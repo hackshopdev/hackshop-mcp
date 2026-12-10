@@ -1,6 +1,6 @@
 "use client";
 
-import { SignInButton } from "@clerk/nextjs";
+import { SignInButton } from "@/components/auth/ClientAuth";
 import Link from "next/link";
 import styles from "./discoveries.module.css";
 

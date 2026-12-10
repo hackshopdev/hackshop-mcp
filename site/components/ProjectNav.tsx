@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { SignInButton, UserButton, useUser } from "@clerk/nextjs";
+import { SignInButton, UserButton, useUser } from "@/components/auth/ClientAuth";
 import { useEffect, useState } from "react";
 import { clerkEnabled } from "@/lib/auth-config";
 import { track } from "@/lib/analytics";

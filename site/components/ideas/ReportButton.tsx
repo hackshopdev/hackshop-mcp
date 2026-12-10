@@ -1,6 +1,6 @@
 "use client";
 
-import { SignInButton } from "@clerk/nextjs";
+import { SignInButton } from "@/components/auth/ClientAuth";
 import { useState } from "react";
 import { useIdeaVotes } from "./IdeaVotes";
 import styles from "./ideas.module.css";
