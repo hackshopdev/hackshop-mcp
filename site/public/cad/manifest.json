@@ -3,8 +3,8 @@
   "parts": [
     {
       "bbox_mm": [
-        32.0,
-        43.5,
+        57.6,
+        109.3,
         54.124
       ],
       "checks": {
@@ -13,6 +13,7 @@
         "device_fits": true,
         "front_clear": true,
         "plug_clear": true,
+        "stability_sim": true,
         "stable": true,
         "valid_solid": true,
         "volume_ok": true
@@ -21,18 +22,19 @@
       "device_name": "M5Stack StickC Plus2",
       "files": {
         "fab": "/cad/m5stack-stickc-plus2/desk-stand.fab.json",
+        "lid_stl": "/cad/m5stack-stickc-plus2/desk-stand-lid.stl",
         "step": "/cad/m5stack-stickc-plus2/desk-stand.step",
         "stl": "/cad/m5stack-stickc-plus2/desk-stand.stl",
         "svg": "/cad/m5stack-stickc-plus2/desk-stand.svg"
       },
       "part": "desk-stand",
       "title": "Printable desk stand",
-      "volume_cm3": 12.874
+      "volume_cm3": 31.673
     },
     {
       "bbox_mm": [
-        32.0,
-        45.0,
+        57.6,
+        110.8,
         53.93
       ],
       "checks": {
@@ -41,6 +43,7 @@
         "device_fits": true,
         "front_clear": true,
         "plug_clear": true,
+        "stability_sim": true,
         "stable": true,
         "valid_solid": true,
         "volume_ok": true
@@ -49,18 +52,19 @@
       "device_name": "M5Stack StickS3",
       "files": {
         "fab": "/cad/m5stack-sticks3/desk-stand.fab.json",
+        "lid_stl": "/cad/m5stack-sticks3/desk-stand-lid.stl",
         "step": "/cad/m5stack-sticks3/desk-stand.step",
         "stl": "/cad/m5stack-sticks3/desk-stand.stl",
         "svg": "/cad/m5stack-sticks3/desk-stand.svg"
       },
       "part": "desk-stand",
       "title": "Printable desk stand",
-      "volume_cm3": 13.218
+      "volume_cm3": 32.171
     },
     {
       "bbox_mm": [
-        38.6,
-        45.0,
+        110.0,
+        76.4,
         33.594
       ],
       "checks": {
@@ -69,6 +73,7 @@
         "device_fits": true,
         "front_clear": true,
         "plug_clear": true,
+        "stability_sim": true,
         "stable": true,
         "valid_solid": true,
         "volume_ok": true
@@ -77,18 +82,19 @@
       "device_name": "Waveshare ESP32-C6-Touch-AMOLED-1.8",
       "files": {
         "fab": "/cad/waveshare-esp32-c6-touch-amoled-1-8/desk-stand.fab.json",
+        "lid_stl": "/cad/waveshare-esp32-c6-touch-amoled-1-8/desk-stand-lid.stl",
         "step": "/cad/waveshare-esp32-c6-touch-amoled-1-8/desk-stand.step",
         "stl": "/cad/waveshare-esp32-c6-touch-amoled-1-8/desk-stand.stl",
         "svg": "/cad/waveshare-esp32-c6-touch-amoled-1-8/desk-stand.svg"
       },
       "part": "desk-stand",
       "title": "Printable desk stand",
-      "volume_cm3": 12.106
+      "volume_cm3": 37.613
     },
     {
       "bbox_mm": [
-        36.0,
-        45.05,
+        57.6,
+        110.85,
         57.981
       ],
       "checks": {
@@ -97,6 +103,7 @@
         "device_fits": true,
         "front_clear": true,
         "plug_clear": true,
+        "stability_sim": true,
         "stable": true,
         "valid_solid": true,
         "volume_ok": true
@@ -105,13 +112,14 @@
       "device_name": "Waveshare ESP32-S3-Touch-AMOLED-1.75C (round)",
       "files": {
         "fab": "/cad/waveshare-esp32-s3-touch-amoled-1-75c/desk-stand.fab.json",
+        "lid_stl": "/cad/waveshare-esp32-s3-touch-amoled-1-75c/desk-stand-lid.stl",
         "step": "/cad/waveshare-esp32-s3-touch-amoled-1-75c/desk-stand.step",
         "stl": "/cad/waveshare-esp32-s3-touch-amoled-1-75c/desk-stand.stl",
         "svg": "/cad/waveshare-esp32-s3-touch-amoled-1-75c/desk-stand.svg"
       },
       "part": "desk-stand",
       "title": "Printable desk stand",
-      "volume_cm3": 14.52
+      "volume_cm3": 32.756
     }
   ]
 }
