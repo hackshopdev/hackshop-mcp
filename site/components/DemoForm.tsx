@@ -2,11 +2,11 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import dynamic from "next/dynamic";
 import ReactMarkdown from "react-markdown";
 import type { ProposeResponse } from "@/lib/types";
 import type { AssemblyResponse } from "@/lib/assembly";
 import { AssemblyPanel } from "./AssemblyPanel";
-import { SimViewer } from "./SimViewer";
 import { StartBuildButton } from "./StartBuildButton";
 import { loadInventory } from "@/lib/inventory";
 import { track } from "@/lib/analytics";
@@ -14,6 +14,29 @@ import {
   assemblyInputForCandidate,
   assemblyInputForSelectedDevice,
 } from "@/lib/build-candidates";
+
+// SimViewer pulls in three.js (~150 KB gzipped) via InteractiveSimViewer. Load
+// it only once a simulation panel is actually shown, so the homepage bundle
+// (which the header's "/" link prefetches on every page) stays three-free.
+const SimViewer = dynamic(() => import("./SimViewer").then((mod) => mod.SimViewer), {
+  ssr: false,
+  loading: () => (
+    <div
+      role="status"
+      aria-live="polite"
+      style={{
+        marginTop: 12,
+        padding: "14px 16px",
+        border: "1px solid var(--border)",
+        borderRadius: 8,
+        color: "var(--muted)",
+        fontSize: 13,
+      }}
+    >
+      Loading simulator…
+    </div>
+  ),
+});
 
 const EXAMPLES = [
   "Autonomous office delivery rover that avoids shelves and people",
