@@ -8,12 +8,15 @@ so the pipeline always produces a watchable result.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import logging
 from typing import Callable, List, Optional
 
 from ..control.loader import ControlError, compile_control
 from ..control.scripted import SOURCE as SCRIPTED_SOURCE
 from ..runtime.run import RunResult
 from . import tools
+
+log = logging.getLogger(__name__)
 
 
 @dataclass
@@ -23,6 +26,9 @@ class AgentOutcome:
     result: RunResult
     iterations: List[dict] = field(default_factory=list)
     post_mortem: str = ""
+    # Set whenever the agent was requested but the scripted controller ran
+    # instead, so callers can surface *why* (missing key, retired model, ...).
+    fallback_reason: Optional[str] = None
 
 
 def _collision_phrase(t: dict) -> Optional[str]:
@@ -96,15 +102,25 @@ def build(
     max_iters: int = 3,
 ) -> AgentOutcome:
     """`runner` compiles+rolls out a control callable and returns telemetry."""
-    if not (use_agent and tools.llm_available()):
+    fallback_reason: Optional[str] = None
+    llm_ok = bool(use_agent) and tools.llm_available()
+    if use_agent and not llm_ok:
+        reason = tools.llm_unavailable_reason()
+        fallback_reason = f"builder agent unavailable: {reason or 'LLM is not configured'}"
+        log.warning("[agent] %s; running the scripted controller", fallback_reason)
+    if not llm_ok:
         act = compile_control(SCRIPTED_SOURCE)
         result = runner(act)
+        iteration = {"iter": 0, "summary": result.summary, "success": result.success}
+        if fallback_reason:
+            iteration["fallback_reason"] = fallback_reason
         return AgentOutcome(
             control_source=SCRIPTED_SOURCE,
             authored_by="scripted",
             result=result,
-            iterations=[{"iter": 0, "summary": result.summary, "success": result.success}],
+            iterations=[iteration],
             post_mortem=_post_mortem(result, "scripted", 1),
+            fallback_reason=fallback_reason,
         )
 
     best: Optional[RunResult] = None
@@ -116,7 +132,9 @@ def build(
     for i in range(max_iters):
         source = tools.author_control(world_desc, feedback, prior_source)
         if not source:
-            iterations.append({"iter": i, "error": "LLM returned no code"})
+            detail = getattr(tools, "last_error", None) or "LLM returned no code"
+            iterations.append({"iter": i, "error": detail})
+            log.warning("[agent] iteration %s produced no controller: %s", i, detail)
             break
         try:
             act = compile_control(source)
@@ -137,6 +155,11 @@ def build(
 
     if best is None:
         # Every LLM attempt failed to load — fall back to scripted.
+        errors = [str(item["error"]) for item in iterations if item.get("error")]
+        fallback_reason = "builder agent produced no runnable controller" + (
+            f": {errors[-1]}" if errors else ""
+        )
+        log.warning("[agent] %s; running the scripted controller", fallback_reason)
         act = compile_control(SCRIPTED_SOURCE)
         best = runner(act)
         best_source = SCRIPTED_SOURCE
@@ -144,8 +167,10 @@ def build(
             control_source=best_source,
             authored_by="scripted",
             result=best,
-            iterations=iterations + [{"iter": "fallback", "summary": best.summary}],
+            iterations=iterations
+            + [{"iter": "fallback", "summary": best.summary, "fallback_reason": fallback_reason}],
             post_mortem=_post_mortem(best, "scripted", 1),
+            fallback_reason=fallback_reason,
         )
 
     return AgentOutcome(
