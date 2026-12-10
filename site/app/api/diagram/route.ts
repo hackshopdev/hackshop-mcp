@@ -2,6 +2,15 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import OpenAI from "openai";
 import { loadCatalog } from "@/lib/catalog";
+import {
+  clientIp,
+  DIAGRAMS_PER_HOUR_GLOBAL,
+  DIAGRAMS_PER_HOUR_PER_IP,
+  envLimit,
+  HOUR_MS,
+  namedRateLimiter,
+  takePaidRouteSlot,
+} from "@/lib/ideas/rate-limit";
 
 export const runtime = "nodejs";
 // gpt-image-2 with the 4-zone schematic prompt can take 20-90s for complex
@@ -12,6 +21,18 @@ const diagramInput = z.object({
   idea: z.string().min(3).max(2000),
   device_ids: z.array(z.string()).max(8).optional(),
 });
+
+// Every cache miss is a paid gpt-image-2 generation, and the route has no
+// auth, so cap generations per IP and across all callers. In-memory, so the
+// counts are per serverless instance (see lib/ideas/rate-limit.ts).
+const diagramLimits = {
+  perIp: namedRateLimiter("diagram:ip", DIAGRAMS_PER_HOUR_PER_IP, HOUR_MS),
+  global: namedRateLimiter(
+    "diagram:global",
+    envLimit("HACKSHOP_DIAGRAM_GLOBAL_PER_HOUR", DIAGRAMS_PER_HOUR_GLOBAL),
+    HOUR_MS,
+  ),
+};
 
 // Per-process cache. Same idea+devices -> same image. Lost on cold start
 // (acceptable; restarts are rare and image gen is the cheapest part of the
@@ -124,6 +145,10 @@ export async function POST(req: Request): Promise<Response> {
     cache.delete(cacheKey);
   }
 
+  // Cache hits are free; only charge the limits for a real generation.
+  const limited = takePaidRouteSlot(diagramLimits, clientIp(req));
+  if (limited) return limited;
+
   const prompt = buildPrompt(parsed.data.idea, named);
 
   // Bound the OpenAI call well below the 300s function ceiling so a stuck
@@ -157,8 +182,11 @@ export async function POST(req: Request): Promise<Response> {
     }
     png_b64 = first.b64_json;
   } catch (err) {
+    // Log the upstream detail server-side only; it can include account,
+    // quota or request details that should not reach the browser.
+    console.error("[api/diagram] image generation failed:", err);
     return NextResponse.json(
-      { error: `OpenAI image generation failed: ${(err as Error).message}` },
+      { error: "Diagram generation failed. Try again in a moment." },
       { status: 502 },
     );
   }

@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { z } from "zod";
 import { captureServerEvent } from "@/lib/serverAnalytics";
+import { CORE_TOOLS, NPM_ONLY_TOOLS } from "@/lib/core/tools";
 
 export const runtime = "nodejs";
 
@@ -11,6 +12,15 @@ export const runtime = "nodejs";
 
 const shortText = z.string().trim().max(80);
 
+// Tool names the npm server can report, derived from the canonical registry
+// (site/lib/core/tools.ts mirrors src/core/tools.ts) so new tools are counted
+// instead of collapsing into "unknown". Must match TELEMETRY_TOOL_NAMES in
+// src/telemetry.ts; test/telemetry-tools.test.ts checks both.
+const KNOWN_TELEMETRY_TOOLS: ReadonlySet<string> = new Set([
+  ...CORE_TOOLS.map((tool) => tool.name),
+  ...Object.keys(NPM_ONLY_TOOLS),
+]);
+
 const telemetryEvent = z.object({
   event: z.enum(["mcp_server_started", "mcp_tool_called"]),
   install_id: z.string().uuid(),
@@ -18,22 +28,10 @@ const telemetryEvent = z.object({
   client_name: shortText.optional(),
   client_version: shortText.optional(),
   client_sampling: z.boolean().optional(),
-  tool: z
-    .enum([
-      "intake_gadget",
-      "plan_gadget",
-      "get_build_plan",
-      "assess_hackability",
-      "find_reverse_engineering_examples",
-      "find_firmware_playbooks",
-      "check_firmware_compatibility",
-      "get_firmware_playbook",
-      "verify_firmware_artifact",
-      "prepare_firmware_job",
-      "propose_hardware",
-      "simulate_assembly",
-      "unknown",
-    ])
+  // A newer npm client may report a tool this deployment does not know yet:
+  // count it as "unknown" rather than dropping the whole event.
+  tool: shortText
+    .transform((tool) => (KNOWN_TELEMETRY_TOOLS.has(tool) ? tool : "unknown"))
     .optional(),
   success: z.boolean().optional(),
   degraded: z.boolean().optional(),

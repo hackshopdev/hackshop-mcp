@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
+import { CORE_TOOLS, NPM_ONLY_TOOLS } from "./core/tools.js";
 
 // Anonymous usage telemetry for the MCP server. It exists so the maintainer
 // can see that the server is being used at all: stdio servers run on users'
@@ -35,21 +36,20 @@ export type TelemetryEvent =
       client_version?: string;
     };
 
-export const KNOWN_TOOLS = new Set([
-  "intake_gadget",
-  "plan_gadget",
-  "get_build_plan",
-  "assess_hackability",
-  "find_reverse_engineering_examples",
-  "find_firmware_playbooks",
-  "check_firmware_compatibility",
-  "get_firmware_playbook",
-  "verify_firmware_artifact",
-  "prepare_firmware_job",
-  "propose_hardware",
-  "simulate_assembly",
-  "unknown",
-]);
+/**
+ * Every tool name the npm server lists, derived from the canonical registry
+ * (the shared core tools plus the npm-only ones). Anything else is reported as
+ * "unknown" so free text can never leave the machine in the tool field. The
+ * site's /api/telemetry/mcp route derives the same list from its mirror of
+ * the registry.
+ */
+export const TELEMETRY_TOOL_NAMES: readonly string[] = [
+  ...CORE_TOOLS.map((tool) => tool.name),
+  ...Object.keys(NPM_ONLY_TOOLS),
+];
+
+/** Tool names accepted as-is in telemetry; "unknown" is the bucket for the rest. */
+export const KNOWN_TOOLS: ReadonlySet<string> = new Set([...TELEMETRY_TOOL_NAMES, "unknown"]);
 
 export function telemetryEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   const flag = env.HACKSHOP_TELEMETRY?.trim().toLowerCase();

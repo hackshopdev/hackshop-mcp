@@ -149,7 +149,10 @@ describe("Item 3: GA4 analytics & telemetry fixes", () => {
       expect(res.status, tool).toBe(204);
     }
 
-    const bad = await mcpTelemetryPost(
+    // An unrecognized tool name (say, from a newer npm client) is counted as
+    // "unknown" instead of dropping the event; test/telemetry-tools.test.ts
+    // checks that the forwarded name is "unknown".
+    const unrecognized = await mcpTelemetryPost(
       new Request("https://www.hackshop.dev/api/telemetry/mcp", {
         method: "POST",
         headers: {
@@ -166,7 +169,7 @@ describe("Item 3: GA4 analytics & telemetry fixes", () => {
         }),
       }),
     );
-    expect(bad.status).toBe(400);
+    expect(unrecognized.status).toBe(204);
   });
 
   it("records caller_kind and client_family on plan_requested in /api/plan", async () => {
