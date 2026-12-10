@@ -28,16 +28,120 @@
       ]
     }
   ],
+  "ballast": {
+    "base_mm": [
+      57.6,
+      109.3
+    ],
+    "capacity": [
+      {
+        "count": 20,
+        "item": "us_quarter",
+        "label": "US quarters",
+        "mass_g": 113.4,
+        "per_stack": 5,
+        "stacks": 4,
+        "unit_g": 5.67
+      },
+      {
+        "count": 16,
+        "item": "euro_2",
+        "label": "2 euro coins",
+        "mass_g": 136.0,
+        "per_stack": 4,
+        "stacks": 4,
+        "unit_g": 8.5
+      },
+      {
+        "count": 16,
+        "item": "m8_fender_washer",
+        "label": "M8 fender washers (DIN 9021, 24 x 2 mm)",
+        "mass_g": 99.2,
+        "per_stack": 4,
+        "stacks": 4,
+        "unit_g": 6.2
+      },
+      {
+        "count": 16,
+        "item": "m10_washer",
+        "label": "M10 washers (DIN 125, 20 x 2 mm)",
+        "mass_g": 57.6,
+        "per_stack": 4,
+        "stacks": 4,
+        "unit_g": 3.6
+      },
+      {
+        "count": 30,
+        "item": "m8_washer",
+        "label": "M8 washers (DIN 125, 16 x 1.6 mm)",
+        "mass_g": 54.0,
+        "per_stack": 5,
+        "stacks": 6,
+        "unit_g": 1.8
+      }
+    ],
+    "cell_mm": 26.2,
+    "centroid_mm": [
+      0.0,
+      -30.4
+    ],
+    "cols": 2,
+    "feet_xy_mm": [
+      [
+        -21.1,
+        -53.1
+      ],
+      [
+        21.1,
+        -53.1
+      ],
+      [
+        -21.1,
+        40.8
+      ],
+      [
+        21.1,
+        40.8
+      ]
+    ],
+    "foot_diameter_mm": 10.0,
+    "foot_protrusion_mm": 1.9,
+    "foot_recess_depth_mm": 0.6,
+    "instructions": [
+      "Stand the print upside down and fill each pocket cell with a flat stack (coins or washers).",
+      "Press the lids in flush; add a drop of glue if loose.",
+      "Stick 10 mm adhesive silicone feet into the four recesses (two are on the front lid)."
+    ],
+    "lid": {
+      "file": "desk-stand-lid.stl",
+      "fit": "press-fit, flush with the underside; a drop of CA glue or a strip of tape keeps it in",
+      "qty": 2
+    },
+    "lid_thickness_mm": 2.0,
+    "lids": 2,
+    "plinth_height_mm": 13.0,
+    "pocket_count": 2,
+    "pocket_height_mm": 9.4,
+    "pocket_mm": [
+      52.4,
+      26.2,
+      9.4
+    ],
+    "pocket_volume_cm3": 25.81,
+    "rows": 2
+  },
   "bbox_mm": [
-    32.0,
-    43.5,
+    57.6,
+    109.3,
     54.124
   ],
   "caveats": [
+    "Stability (MuJoCo sim): PASS with 113 g of ballast (fill the pocket: 20 US quarters in stacks of 5, or 14 two-euro coins) in the base pocket and four 10 mm silicone feet. 1 N press at the top of the screen: pass (tips at 1.3 N); 1 N cable tug: pass (slides at 1.3 N). Without ballast and feet it slides at 0.19 N at the screen. A sideways tug on the cable (left) still moves it at 0.86 N.",
     "Dimensions from a published source (https://docs.m5stack.com/en/core/M5StickC%20PLUS2). Print once and check the fit before batch printing.",
     "Assumes a straight USB-C cable with an overmold no larger than 12.5 x 7 mm.",
     "Bottom USB-C clearance assumes a straight cable.",
     "Dimensions from a published source (https://docs.m5stack.com/en/core/M5StickC%20PLUS2).",
+    "Ballast and feet are user-fitted: fill the pocket and fit the lid(s) and four 10 mm adhesive silicone feet before use; without them the stand tips or slides under a light touch.",
     "Corner radius R3."
   ],
   "checks": {
@@ -46,26 +150,44 @@
     "device_fits": true,
     "front_clear": true,
     "plug_clear": true,
+    "stability_sim": true,
     "stable": true,
     "valid_solid": true,
     "volume_ok": true
   },
   "device_id": "m5stack-stickc-plus2",
   "device_name": "M5Stack StickC Plus2",
-  "est_filament_m": 5.352,
-  "est_mass_g_pla": 15.964,
+  "est_filament_m": 15.604,
+  "est_mass_g_pla": 46.539,
   "files": {
     "fab": "desk-stand.fab.json",
+    "lid_stl": "desk-stand-lid.stl",
     "step": "desk-stand.step",
     "stl": "desk-stand.stl",
     "svg": "desk-stand.svg"
   },
   "generator": "hackshop_sim.cad 0.1.0 / build123d 0.13.0",
   "params": {
+    "ballast": true,
+    "ballast_cell": 26.2,
+    "ballast_cols": 0,
+    "ballast_height": 9.4,
+    "ballast_ledge": 1.0,
+    "ballast_rib": 3.2,
+    "ballast_rim": 1.6,
+    "ballast_roof": 1.6,
+    "ballast_rows": 0,
     "base_thickness": 4.0,
     "cable_d": 4.5,
     "clearance": 0.4,
     "edge_fillet": 1.0,
+    "feet": true,
+    "foot_diameter": 10.0,
+    "foot_height": 2.5,
+    "foot_inset": 7.7,
+    "foot_recess_depth": 0.6,
+    "lid_fit": 0.1,
+    "lid_thickness": 2.0,
     "lip_height": 3.0,
     "plug_length": 22.0,
     "plug_overmold": [
@@ -81,7 +203,23 @@
     "infill_pct": 20,
     "layer_mm": 0.2,
     "material": "PLA or PETG",
+    "notes": [
+      "Every feature is a prism along the print's vertical axis or a shallow recess; the ballast pocket ends bridge one 28 mm row.",
+      "The stand includes the lid(s) in est_mass_g_pla / est_filament_m."
+    ],
     "orientation": "On its side, no supports",
+    "parts": [
+      {
+        "file": "desk-stand.stl",
+        "orientation": "On its side, no supports",
+        "qty": 1
+      },
+      {
+        "file": "desk-stand-lid.stl",
+        "orientation": "Flat, foot recesses down",
+        "qty": 2
+      }
+    ],
     "process": "FDM",
     "supports": false
   },
@@ -93,6 +231,833 @@
     "t": 13.5,
     "w": 24.0
   },
+  "stability": {
+    "bare": {
+      "assumptions": {
+        "cable": "plug point at the end of a 22 mm USB-C overmold; cable weight and stiffness ignored; tug is horizontal, along the direction the cable leaves the stand.",
+        "desk": "bare printed PLA on a dry laminate/wood desk, Coulomb friction 0.35, no rubber feet.",
+        "device": "rigid box (cylinder for round devices) at its seated pose with uniform mass; COM at the device centre. The device is assumed retained by the cradle (welded); it lifting out of the cradle is not simulated.",
+        "failure": "tip = stand rotated > 10 deg off the desk; slide = any footprint point moved > 3 mm. Reported values are at the onset of the failing motion.",
+        "loading": "quasi-static ramps; a brief tap may only rock a stand that a sustained press of the same force tips.",
+        "stand": "CAD volume x PLA 1.24 g/cm^3 x 0.8 effective print fill; inertia from the CAD solid.",
+        "thresholds": {
+          "cable_tug_n": "must not tip or slide below 1 N on the cable at the plug (a cable snagging or being nudged). Assumed target, not a standard.",
+          "desk_tilt_deg": "must not tip or slide below a 10 deg desk tilt (margin for bumps and uneven surfaces). Assumed target, not a standard.",
+          "touch_press_n": "must not tip or slide below 1 N at the top of the screen (a deliberate press or swipe; light capacitive taps are ~0.3-1 N). Assumed target, not a standard. Lowered from 2 N on 2026-12-09: 2 N at ~80 mm on a device this size needs a stand + device of ~255 g even on silicone feet (slide limit F / (0.8 g))."
+        }
+      },
+      "cable_tug": {
+        "cable_direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "fail_force_n": 0.189,
+        "mode": "slide",
+        "plug_point_mm": [
+          0.0,
+          12.826,
+          6.906
+        ],
+        "ramp_n": [
+          0.0,
+          5.0
+        ],
+        "runs": {
+          "cable_direction": {
+            "fail_force_n": 0.189,
+            "failed": true,
+            "force_at_threshold_n": 0.204,
+            "mode": "slide"
+          },
+          "forward": {
+            "fail_force_n": 0.189,
+            "failed": true,
+            "force_at_threshold_n": 0.204,
+            "mode": "slide"
+          },
+          "left": {
+            "fail_force_n": 0.173,
+            "failed": true,
+            "force_at_threshold_n": 0.188,
+            "mode": "slide"
+          },
+          "right": {
+            "fail_force_n": 0.175,
+            "failed": true,
+            "force_at_threshold_n": 0.188,
+            "mode": "slide"
+          }
+        },
+        "worst_horizontal": {
+          "direction": "left",
+          "fail_force_n": 0.173,
+          "mode": "slide"
+        }
+      },
+      "caveats": [
+        "The device is modelled as welded into the cradle; it rocking or lifting out of the stand is not simulated.",
+        "No ballast and no feet: bare PLA on a desk, lids fitted, pocket empty. Ballast and feet change every number here.",
+        "This device has no touchscreen; the press test stands in for poking the upper front face. Its front button sits lower, where more force is needed to tip it."
+      ],
+      "configuration": {
+        "ballast_g": 0.0,
+        "desk_friction": 0.35,
+        "feet": false,
+        "feet_friction": null,
+        "name": "bare"
+      },
+      "cross_check": {
+        "delta_deg": {
+          "left": 0.64,
+          "right": 0.52
+        },
+        "max_abs_delta_deg": 0.64,
+        "mujoco_no_slip_tip_deg": {
+          "backward": null,
+          "forward": null,
+          "left": 53.46,
+          "right": 53.34
+        },
+        "note": "no-slip run uses friction 3 to isolate tipping",
+        "static_tip_deg": {
+          "backward": 63.35,
+          "forward": 71.23,
+          "left": 52.82,
+          "right": 52.82
+        }
+      },
+      "desk_tilt": {
+        "direction": "left",
+        "fail_angle_deg": 19.44,
+        "max_deg": 60.0,
+        "mode": "slide",
+        "no_slip_runs": {
+          "backward": {
+            "angle_at_threshold_deg": null,
+            "fail_angle_deg": null,
+            "failed": false,
+            "mode": null
+          },
+          "forward": {
+            "angle_at_threshold_deg": null,
+            "fail_angle_deg": null,
+            "failed": false,
+            "mode": null
+          },
+          "left": {
+            "angle_at_threshold_deg": 56.68,
+            "fail_angle_deg": 53.46,
+            "failed": true,
+            "mode": "tip"
+          },
+          "right": {
+            "angle_at_threshold_deg": 56.61,
+            "fail_angle_deg": 53.34,
+            "failed": true,
+            "mode": "tip"
+          }
+        },
+        "rate_deg_s": 20.0,
+        "runs": {
+          "backward": {
+            "angle_at_threshold_deg": 20.85,
+            "fail_angle_deg": 19.53,
+            "failed": true,
+            "mode": "slide"
+          },
+          "forward": {
+            "angle_at_threshold_deg": 20.86,
+            "fail_angle_deg": 19.58,
+            "failed": true,
+            "mode": "slide"
+          },
+          "left": {
+            "angle_at_threshold_deg": 20.65,
+            "fail_angle_deg": 19.44,
+            "failed": true,
+            "mode": "slide"
+          },
+          "right": {
+            "angle_at_threshold_deg": 20.84,
+            "fail_angle_deg": 19.63,
+            "failed": true,
+            "mode": "slide"
+          }
+        }
+      },
+      "device_id": "m5stack-stickc-plus2",
+      "engine": "hackshop_sim.cad.stability 0.1.0 / mujoco 3.9.0",
+      "model": {
+        "ballast_com_mm": null,
+        "ballast_g": 0.0,
+        "collision_pieces": 321,
+        "com_height_mm": 21.848,
+        "com_mm": [
+          -0.0,
+          4.218,
+          21.848
+        ],
+        "desk_contact_pieces": 131,
+        "desk_friction": 0.35,
+        "device_mass_g": 16.7,
+        "device_mass_source": "catalog",
+        "feet_xy_mm": [],
+        "footprint_mm": [
+          [
+            -28.8,
+            -57.8
+          ],
+          [
+            -26.604,
+            -59.996
+          ],
+          [
+            -26.541,
+            -60.059
+          ],
+          [
+            26.541,
+            -60.059
+          ],
+          [
+            26.604,
+            -59.996
+          ],
+          [
+            26.734,
+            -59.866
+          ],
+          [
+            28.8,
+            -57.8
+          ],
+          [
+            28.8,
+            45.5
+          ],
+          [
+            26.734,
+            47.566
+          ],
+          [
+            26.541,
+            47.759
+          ],
+          [
+            -26.541,
+            47.759
+          ],
+          [
+            -26.734,
+            47.566
+          ],
+          [
+            -28.8,
+            45.5
+          ]
+        ],
+        "hull_volume_ratio": 1.151,
+        "lift_mm": 0.0,
+        "press_point_mm": [
+          0.0,
+          23.647,
+          73.37
+        ],
+        "stand_mass_g": 37.231,
+        "timestep_s": 0.001,
+        "total_mass_g": 53.931,
+        "voxel_volume_ratio": 0.992
+      },
+      "overall": "fail",
+      "remedies": {
+        "ballast_xy_mm": [
+          0.0,
+          -30.4
+        ],
+        "cable_tug": {
+          "bare_pla": {
+            "ballast_g": 237.3,
+            "case": "cable_tug.cable_direction",
+            "slide_g": 237.3,
+            "tip_g": 0.0
+          },
+          "silicone_feet": {
+            "ballast_g": 73.5,
+            "case": "cable_tug.cable_direction",
+            "slide_g": 73.5,
+            "tip_g": 0.0
+          },
+          "target_n": 1.0
+        },
+        "method": "static rigid-body estimate (not simulated): ballast at the pocket centroid needed so no target load tips or slides the stand; yaw and compliance ignored. Silicone-feet case: friction 0.8, support = the four feet.",
+        "touch_press": {
+          "bare_pla": {
+            "ballast_g": 237.3,
+            "case": "touch_press.horizontal_back",
+            "slide_g": 237.3,
+            "tip_g": 65.6
+          },
+          "silicone_feet": {
+            "ballast_g": 80.1,
+            "case": "touch_press.horizontal_back",
+            "slide_g": 73.5,
+            "tip_g": 80.1
+          },
+          "target_n": 1.0
+        }
+      },
+      "schema": "hackshop.stand-stability/1",
+      "settle": {
+        "final_slide_mm": 0.0,
+        "final_tilt_deg": 0.0,
+        "settle_time_s": 0.025,
+        "upright": true
+      },
+      "static_estimate": {
+        "com_height_mm": 21.848,
+        "com_mm": [
+          -0.0,
+          4.218,
+          21.848
+        ],
+        "edge_distance_mm": {
+          "backward": 43.541,
+          "forward": 64.278,
+          "left": 28.8,
+          "right": 28.8
+        },
+        "min_tip_angle_deg": 52.82,
+        "tip_angle_deg": {
+          "backward": 63.35,
+          "forward": 71.23,
+          "left": 52.82,
+          "right": 52.82
+        },
+        "total_mass_g": 53.931,
+        "weakest_direction": "left"
+      },
+      "thresholds": {
+        "cable_tug_n": 1.0,
+        "desk_tilt_deg": 10.0,
+        "touch_press_n": 1.0
+      },
+      "touch_press": {
+        "direction": "horizontal_back",
+        "fail_force_n": 0.189,
+        "mode": "slide",
+        "ramp_n": [
+          0.0,
+          5.0
+        ],
+        "ramp_s": 5.0,
+        "runs": {
+          "horizontal_back": {
+            "fail_force_n": 0.189,
+            "failed": true,
+            "force_at_threshold_n": 0.205,
+            "mode": "slide"
+          },
+          "normal": {
+            "fail_force_n": 0.215,
+            "failed": true,
+            "force_at_threshold_n": 0.234,
+            "mode": "slide"
+          }
+        }
+      },
+      "verdicts": {
+        "cable_tug": "fail",
+        "desk_tilt": "pass",
+        "settle": "pass",
+        "touch_press": "fail"
+      }
+    },
+    "device_id": "m5stack-stickc-plus2",
+    "engine": "hackshop_sim.cad.stability 0.1.0 / mujoco 3.9.0",
+    "fitted": {
+      "assumptions": {
+        "ballast": "rigid mass resting on the lid(s), spread evenly over the pocket; coins or washers that rattle loose are not modelled.",
+        "cable": "plug point at the end of a 22 mm USB-C overmold; cable weight and stiffness ignored; tug is horizontal, along the direction the cable leaves the stand.",
+        "desk": "four adhesive silicone bump-on feet (friction 0.8, assumed) on a dry desk; bare PLA (friction 0.35) only if the printed underside touches down.",
+        "device": "rigid box (cylinder for round devices) at its seated pose with uniform mass; COM at the device centre. The device is assumed retained by the cradle (welded); it lifting out of the cradle is not simulated.",
+        "failure": "tip = stand rotated > 10 deg off the desk; slide = any footprint point moved > 3 mm. Reported values are at the onset of the failing motion.",
+        "loading": "quasi-static ramps; a brief tap may only rock a stand that a sustained press of the same force tips.",
+        "stand": "CAD volume x PLA 1.24 g/cm^3 x 0.8 effective print fill; inertia from the CAD solid.",
+        "thresholds": {
+          "cable_tug_n": "must not tip or slide below 1 N on the cable at the plug (a cable snagging or being nudged). Assumed target, not a standard.",
+          "desk_tilt_deg": "must not tip or slide below a 10 deg desk tilt (margin for bumps and uneven surfaces). Assumed target, not a standard.",
+          "touch_press_n": "must not tip or slide below 1 N at the top of the screen (a deliberate press or swipe; light capacitive taps are ~0.3-1 N). Assumed target, not a standard. Lowered from 2 N on 2026-12-09: 2 N at ~80 mm on a device this size needs a stand + device of ~255 g even on silicone feet (slide limit F / (0.8 g))."
+        }
+      },
+      "cable_tug": {
+        "cable_direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "fail_force_n": 1.324,
+        "mode": "slide",
+        "plug_point_mm": [
+          0.0,
+          12.826,
+          6.906
+        ],
+        "ramp_n": [
+          0.0,
+          5.0
+        ],
+        "runs": {
+          "cable_direction": {
+            "fail_force_n": 1.324,
+            "failed": true,
+            "force_at_threshold_n": 1.395,
+            "mode": "slide"
+          },
+          "forward": {
+            "fail_force_n": 1.322,
+            "failed": true,
+            "force_at_threshold_n": 1.394,
+            "mode": "slide"
+          },
+          "left": {
+            "fail_force_n": 0.856,
+            "failed": true,
+            "force_at_threshold_n": 0.943,
+            "mode": "slide"
+          },
+          "right": {
+            "fail_force_n": 0.856,
+            "failed": true,
+            "force_at_threshold_n": 0.943,
+            "mode": "slide"
+          }
+        },
+        "worst_horizontal": {
+          "direction": "left",
+          "fail_force_n": 0.856,
+          "mode": "slide"
+        }
+      },
+      "caveats": [
+        "The device is modelled as welded into the cradle; it rocking or lifting out of the stand is not simulated.",
+        "Ballast (113.4 g) is modelled as one rigid mass on the lids at the pocket centroid, and the feet as domed silicone bump-ons (friction 0.8, an assumed value for a dry desk).",
+        "A left tug on the cable fails at 0.856 N, below the 1.324 N along the cable: an off-centre plug turns the stand about the vertical axis (counted as sliding).",
+        "This device has no touchscreen; the press test stands in for poking the upper front face. Its front button sits lower, where more force is needed to tip it."
+      ],
+      "configuration": {
+        "ballast_g": 113.4,
+        "desk_friction": 0.35,
+        "feet": true,
+        "feet_friction": 0.8,
+        "name": "ballast_and_feet"
+      },
+      "cross_check": {
+        "delta_deg": {},
+        "max_abs_delta_deg": null,
+        "mujoco_no_slip_tip_deg": {
+          "backward": null,
+          "forward": null,
+          "left": null,
+          "right": null
+        },
+        "note": "no-slip run uses friction 3 to isolate tipping; domed feet roll outward as the stand tips, so MuJoCo tips a little later",
+        "static_tip_deg": {
+          "backward": 77.34,
+          "forward": 68.29,
+          "left": 57.42,
+          "right": 57.42
+        }
+      },
+      "desk_tilt": {
+        "direction": "left",
+        "fail_angle_deg": 38.96,
+        "max_deg": 60.0,
+        "mode": "slide",
+        "no_slip_runs": {
+          "backward": {
+            "angle_at_threshold_deg": null,
+            "fail_angle_deg": null,
+            "failed": false,
+            "mode": null
+          },
+          "forward": {
+            "angle_at_threshold_deg": null,
+            "fail_angle_deg": null,
+            "failed": false,
+            "mode": null
+          },
+          "left": {
+            "angle_at_threshold_deg": null,
+            "fail_angle_deg": null,
+            "failed": false,
+            "mode": null
+          },
+          "right": {
+            "angle_at_threshold_deg": null,
+            "fail_angle_deg": null,
+            "failed": false,
+            "mode": null
+          }
+        },
+        "rate_deg_s": 20.0,
+        "runs": {
+          "backward": {
+            "angle_at_threshold_deg": 40.96,
+            "fail_angle_deg": 39.06,
+            "failed": true,
+            "mode": "slide"
+          },
+          "forward": {
+            "angle_at_threshold_deg": 40.96,
+            "fail_angle_deg": 39.01,
+            "failed": true,
+            "mode": "slide"
+          },
+          "left": {
+            "angle_at_threshold_deg": 40.5,
+            "fail_angle_deg": 38.96,
+            "failed": true,
+            "mode": "slide"
+          },
+          "right": {
+            "angle_at_threshold_deg": 40.5,
+            "fail_angle_deg": 38.96,
+            "failed": true,
+            "mode": "slide"
+          }
+        }
+      },
+      "device_id": "m5stack-stickc-plus2",
+      "engine": "hackshop_sim.cad.stability 0.1.0 / mujoco 3.9.0",
+      "model": {
+        "ballast_com_mm": [
+          0.0,
+          -30.4,
+          6.7
+        ],
+        "ballast_g": 113.4,
+        "collision_pieces": 321,
+        "com_height_mm": 13.482,
+        "com_mm": [
+          0.0,
+          -19.243,
+          11.582
+        ],
+        "desk_contact_pieces": 131,
+        "desk_friction": 0.35,
+        "device_mass_g": 16.7,
+        "device_mass_source": "catalog",
+        "feet_xy_mm": [
+          [
+            -21.1,
+            -53.1
+          ],
+          [
+            21.1,
+            -53.1
+          ],
+          [
+            -21.1,
+            40.8
+          ],
+          [
+            21.1,
+            40.8
+          ]
+        ],
+        "footprint_mm": [
+          [
+            -28.8,
+            -57.8
+          ],
+          [
+            -26.604,
+            -59.996
+          ],
+          [
+            -26.541,
+            -60.059
+          ],
+          [
+            26.541,
+            -60.059
+          ],
+          [
+            26.604,
+            -59.996
+          ],
+          [
+            26.734,
+            -59.866
+          ],
+          [
+            28.8,
+            -57.8
+          ],
+          [
+            28.8,
+            45.5
+          ],
+          [
+            26.734,
+            47.566
+          ],
+          [
+            26.541,
+            47.759
+          ],
+          [
+            -26.541,
+            47.759
+          ],
+          [
+            -26.734,
+            47.566
+          ],
+          [
+            -28.8,
+            45.5
+          ]
+        ],
+        "hull_volume_ratio": 1.151,
+        "lift_mm": 1.9,
+        "press_point_mm": [
+          0.0,
+          23.647,
+          73.37
+        ],
+        "stand_mass_g": 37.231,
+        "timestep_s": 0.001,
+        "total_mass_g": 167.331,
+        "voxel_volume_ratio": 0.992
+      },
+      "overall": "pass",
+      "remedies": {
+        "ballast_xy_mm": [
+          0.0,
+          -30.4
+        ],
+        "cable_tug": {
+          "bare_pla": {
+            "ballast_g": 237.3,
+            "case": "cable_tug.cable_direction",
+            "slide_g": 237.3,
+            "tip_g": 0.0
+          },
+          "silicone_feet": {
+            "ballast_g": 73.5,
+            "case": "cable_tug.cable_direction",
+            "slide_g": 73.5,
+            "tip_g": 0.0
+          },
+          "target_n": 1.0
+        },
+        "method": "static rigid-body estimate (not simulated): ballast at the pocket centroid needed so no target load tips or slides the stand; yaw and compliance ignored. Silicone-feet case: friction 0.8, support = the four feet.",
+        "touch_press": {
+          "bare_pla": {
+            "ballast_g": 237.3,
+            "case": "touch_press.horizontal_back",
+            "slide_g": 237.3,
+            "tip_g": 65.6
+          },
+          "silicone_feet": {
+            "ballast_g": 80.1,
+            "case": "touch_press.horizontal_back",
+            "slide_g": 73.5,
+            "tip_g": 80.1
+          },
+          "target_n": 1.0
+        }
+      },
+      "schema": "hackshop.stand-stability/1",
+      "settle": {
+        "final_slide_mm": 0.0,
+        "final_tilt_deg": 0.0009,
+        "settle_time_s": 0.025,
+        "upright": true
+      },
+      "static_estimate": {
+        "com_height_mm": 13.482,
+        "com_mm": [
+          0.0,
+          -19.243,
+          11.582
+        ],
+        "edge_distance_mm": {
+          "backward": 60.043,
+          "forward": 33.857,
+          "left": 21.1,
+          "right": 21.1
+        },
+        "min_tip_angle_deg": 57.42,
+        "support": "feet (contact under each foot centre)",
+        "tip_angle_deg": {
+          "backward": 77.34,
+          "forward": 68.29,
+          "left": 57.42,
+          "right": 57.42
+        },
+        "total_mass_g": 167.331,
+        "weakest_direction": "left"
+      },
+      "thresholds": {
+        "cable_tug_n": 1.0,
+        "desk_tilt_deg": 10.0,
+        "touch_press_n": 1.0
+      },
+      "touch_press": {
+        "direction": "horizontal_back",
+        "fail_force_n": 1.331,
+        "mode": "tip",
+        "ramp_n": [
+          0.0,
+          5.0
+        ],
+        "ramp_s": 5.0,
+        "runs": {
+          "horizontal_back": {
+            "fail_force_n": 1.331,
+            "failed": true,
+            "force_at_threshold_n": 1.436,
+            "mode": "tip"
+          },
+          "normal": {
+            "fail_force_n": 1.454,
+            "failed": true,
+            "force_at_threshold_n": 1.577,
+            "mode": "tip"
+          }
+        }
+      },
+      "verdicts": {
+        "cable_tug": "pass",
+        "desk_tilt": "pass",
+        "settle": "pass",
+        "touch_press": "pass"
+      }
+    },
+    "schema": "hackshop.stand-stability-report/1",
+    "summary": {
+      "attempts": [
+        {
+          "ballast_g": 113.4,
+          "count": 20,
+          "min_target_force_n": 1.324,
+          "overall": "pass"
+        }
+      ],
+      "ballast_alternatives": [
+        {
+          "capacity_count": 20,
+          "capacity_g": 113.4,
+          "count_for_recommended": 20,
+          "fits": true,
+          "item": "us_quarter",
+          "label": "US quarters"
+        },
+        {
+          "capacity_count": 16,
+          "capacity_g": 136.0,
+          "count_for_recommended": 14,
+          "fits": true,
+          "item": "euro_2",
+          "label": "2 euro coins"
+        },
+        {
+          "capacity_count": 16,
+          "capacity_g": 99.2,
+          "count_for_recommended": 19,
+          "fits": false,
+          "item": "m8_fender_washer",
+          "label": "M8 fender washers (DIN 9021, 24 x 2 mm)"
+        },
+        {
+          "capacity_count": 16,
+          "capacity_g": 57.6,
+          "count_for_recommended": 32,
+          "fits": false,
+          "item": "m10_washer",
+          "label": "M10 washers (DIN 125, 20 x 2 mm)"
+        },
+        {
+          "capacity_count": 30,
+          "capacity_g": 54.0,
+          "count_for_recommended": 63,
+          "fits": false,
+          "item": "m8_washer",
+          "label": "M8 washers (DIN 125, 16 x 1.6 mm)"
+        }
+      ],
+      "bare": {
+        "cable_tug_fail_n": 0.189,
+        "cable_tug_mode": "slide",
+        "cable_tug_worst_horizontal": {
+          "direction": "left",
+          "fail_force_n": 0.173,
+          "mode": "slide"
+        },
+        "desk_tilt_fail_deg": 19.44,
+        "desk_tilt_mode": "slide",
+        "overall": "fail",
+        "total_mass_g": 53.931,
+        "touch_press_fail_n": 0.189,
+        "touch_press_mode": "slide",
+        "verdicts": {
+          "cable_tug": "fail",
+          "desk_tilt": "pass",
+          "settle": "pass",
+          "touch_press": "fail"
+        }
+      },
+      "feet": {
+        "count": 4,
+        "diameter_mm": 10.0,
+        "friction_assumed": 0.8,
+        "note": "adhesive silicone bump-ons, ~10 mm x 2.5 mm; two stick to the front lid's recesses"
+      },
+      "fitted": {
+        "cable_tug_fail_n": 1.324,
+        "cable_tug_mode": "slide",
+        "cable_tug_worst_horizontal": {
+          "direction": "left",
+          "fail_force_n": 0.856,
+          "mode": "slide"
+        },
+        "desk_tilt_fail_deg": 38.96,
+        "desk_tilt_mode": "slide",
+        "overall": "pass",
+        "total_mass_g": 167.331,
+        "touch_press_fail_n": 1.331,
+        "touch_press_mode": "tip",
+        "verdicts": {
+          "cable_tug": "pass",
+          "desk_tilt": "pass",
+          "settle": "pass",
+          "touch_press": "pass"
+        }
+      },
+      "message": "Stability (MuJoCo sim): PASS with 113 g of ballast (fill the pocket: 20 US quarters in stacks of 5, or 14 two-euro coins) in the base pocket and four 10 mm silicone feet. 1 N press at the top of the screen: pass (tips at 1.3 N); 1 N cable tug: pass (slides at 1.3 N). Without ballast and feet it slides at 0.19 N at the screen. A sideways tug on the cable (left) still moves it at 0.86 N.",
+      "pocket_capacity_g": 113.4,
+      "recommended_ballast_g": 113.4,
+      "recommended_fill": {
+        "count": 20,
+        "item": "us_quarter",
+        "label": "US quarters",
+        "per_stack": 5,
+        "stacks": 4
+      },
+      "required_ballast_basis": "static estimate on silicone feet for the 1 N targets (see bare.remedies)",
+      "required_ballast_g": 80.1,
+      "verdict": "pass"
+    },
+    "target": {
+      "cable_tug_n": 1.0,
+      "configuration": "ballast in the base pocket + four silicone feet",
+      "desk_tilt_deg": 10.0,
+      "touch_press_n": 1.0
+    }
+  },
   "title": "Printable desk stand",
-  "volume_cm3": 12.874
+  "volume_cm3": 31.673
 }

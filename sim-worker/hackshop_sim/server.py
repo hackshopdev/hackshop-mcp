@@ -2,6 +2,8 @@
 
   POST /simulate            kick a job (async) or run bounded/sync inline
   GET  /simulate/{job_id}   poll status + artifact URLs
+  POST /cad/generate        printable stand/enclosure package (STEP/STL/fab.json)
+  POST /cad/verify-stability  MuJoCo tip/slide checks for a generated desk stand
   GET  /healthz             liveness + mujoco version
   GET  /artifacts/...       static artifact files (mp4/json)
 
@@ -136,6 +138,67 @@ def generate_cad(body: dict[str, Any], request: Request) -> dict:
     metadata["artifact_urls"] = _cad_urls(metadata["files"], run_id, request)
     metadata["run_id"] = f"cad/{run_id}"
     return metadata
+
+
+_STABILITY_CACHE: dict[str, dict] = {}
+_STABILITY_CACHE_MAX = 32
+
+
+@app.post("/cad/verify-stability")
+def verify_stand_stability(body: dict[str, Any]) -> dict:
+    """Simulate the generated desk stand on a desk: settle, touch press, cable tug, tilt.
+
+    Body: ``{"device_id": ...}`` or ``{"dims": {...}}``, plus optional
+    ``overrides`` (measured w/h/t), ``params`` (stand params) and
+    ``device_mass_g``. Deterministic, so results are memoised per body.
+    """
+
+    try:
+        from .cad import Build123dUnavailable, import_build123d
+
+        import_build123d()
+        from .cad.dims import can_generate
+        from .cad.generate import CadGenerationError, dims_from_request, run_hash
+        from .cad.stability import verify_stability
+    except Build123dUnavailable as exc:
+        raise HTTPException(status_code=501, detail=str(exc)) from exc
+    except ImportError as exc:
+        raise HTTPException(status_code=501, detail=f"Stability check is unavailable: {exc}") from exc
+
+    try:
+        dims = dims_from_request(body, _catalog_path())
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except CadGenerationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    ok, reason = can_generate(dims)
+    if not ok:
+        raise HTTPException(status_code=422, detail=reason)
+    mass = body.get("device_mass_g")
+    if mass is not None and (
+        isinstance(mass, bool) or not isinstance(mass, (int, float)) or not 0 < float(mass) < 5000
+    ):
+        raise HTTPException(status_code=422, detail="device_mass_g must be a positive number of grams")
+
+    key = run_hash(body)
+    cached = _STABILITY_CACHE.get(key)
+    if cached is not None:
+        return cached
+    params = body.get("params") or {}
+    if not isinstance(params, dict):
+        raise HTTPException(status_code=422, detail="params must be an object")
+    try:
+        result = verify_stability(
+            dims,
+            params=params,
+            device_mass=None if mass is None else float(mass),
+        )
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if len(_STABILITY_CACHE) >= _STABILITY_CACHE_MAX:
+        _STABILITY_CACHE.pop(next(iter(_STABILITY_CACHE)))
+    _STABILITY_CACHE[key] = result
+    return result
 
 
 @app.get("/simulate/{job_id}")
