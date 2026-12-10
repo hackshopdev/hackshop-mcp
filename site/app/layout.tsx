@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 import { GoogleAnalytics } from "../components/GoogleAnalytics";
-import { clerkEnabled } from "../lib/auth-config";
+import { AuthProvider } from "../components/auth/ClientAuth";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.hackshop.dev"),
@@ -71,7 +70,10 @@ export default function RootLayout({
 
   return (
     <html lang="en">
-      <body>{clerkEnabled ? <ClerkProvider>{content}</ClerkProvider> : content}</body>
+      <body>
+        {/* Loads Clerk only for signed-in visitors or on a Sign in click. */}
+        <AuthProvider>{content}</AuthProvider>
+      </body>
     </html>
   );
 }

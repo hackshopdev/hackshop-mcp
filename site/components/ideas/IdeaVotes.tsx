@@ -1,6 +1,6 @@
 "use client";
 
-import { useUser } from "@clerk/nextjs";
+import { useUser } from "@/components/auth/ClientAuth";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { clerkEnabled } from "@/lib/auth-config";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { SignInButton, useUser } from "@clerk/nextjs";
+import { SignInButton, useUser } from "@/components/auth/ClientAuth";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { buildPlanForDevice } from "@/lib/build-plan-data";

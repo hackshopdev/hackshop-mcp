@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { SignInButton, useUser } from "@clerk/nextjs";
+import { SignInButton, useUser } from "@/components/auth/ClientAuth";
 import { useState } from "react";
 import { ASK_AGENT_BADGE, ASK_AGENT_BLURB, ASK_AGENT_TITLE, buildWithAgentPrompt } from "@/lib/agent-prompts";
 import { clerkEnabled } from "@/lib/auth-config";
