@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import {
   applyExplode,
   attachStlGeometry,
@@ -14,6 +13,7 @@ import {
   type BuiltBoard,
   type PartState,
 } from "@/lib/models/build";
+import { STUDIO_PRESETS, createStudio, type Studio } from "@/lib/models/studio";
 import type { BoardModel, ModelPart, ModelStep } from "@/lib/models/types";
 import styles from "./exploded.module.css";
 import { KIND_LABELS, MODEL_NOTE, formatOuter } from "./labels";
@@ -35,6 +35,7 @@ interface SceneContext {
   camera: THREE.PerspectiveCamera;
   controls: OrbitControls;
   board: BuiltBoard;
+  studio: Studio;
   home: { position: THREE.Vector3; target: THREE.Vector3 };
   centers: Map<string, THREE.Vector3>;
   requestRender: () => void;
@@ -76,6 +77,14 @@ function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
 }
 
+/** Touch-first devices: cheaper pixel ratio and glass, swipe-friendly hints. */
+function hasCoarsePointer(): boolean {
+  return typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches === true;
+}
+
+const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const ZOOM_KEY = IS_MAC ? "⌘" : "Ctrl";
+
 export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "standard" }: ExplodedViewerProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -97,6 +106,10 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
   const [tab, setTab] = useState<"parts" | "steps">("parts");
   const [exporting, setExporting] = useState(false);
   const [touring, setTouring] = useState(false);
+  // The viewer is client-only (dynamic, ssr: false), so this is safe at init.
+  const [coarse] = useState(hasCoarsePointer);
+  const [wheelHint, setWheelHint] = useState(false);
+  const wheelHintTimer = useRef(0);
 
   const partsById = useMemo(() => new Map(model.parts.map((part) => [part.id, part])), [model]);
   const selected = selectedId ? partsById.get(selectedId) ?? null : null;
@@ -124,33 +137,25 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
     if (!canvas || !stage) return;
 
     let renderer: THREE.WebGLRenderer;
-    let pmrem: THREE.PMREMGenerator | null = null;
-    let envTarget: THREE.WebGLRenderTarget | null = null;
-    const scene = new THREE.Scene();
     try {
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = variant === "recipe" ? 1.18 : 1.05;
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFShadowMap;
-
-      pmrem = new THREE.PMREMGenerator(renderer);
-      const room = new RoomEnvironment();
-      envTarget = pmrem.fromScene(room, 0.04);
-      scene.environment = envTarget.texture;
-      scene.environmentIntensity = variant === "recipe" ? 0.82 : 0.55;
-      disposeObject(room);
     } catch (error) {
-      envTarget?.dispose();
-      pmrem?.dispose();
       onUnavailable?.(error instanceof Error ? error.message : "WebGL is not available");
       return;
     }
     let disposed = false;
 
+    // Cap the pixel ratio harder on touch devices: phones report 3x and the
+    // fill cost of PBR + shadows at 3x is what makes them run hot.
+    const coarsePointer = hasCoarsePointer();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarsePointer ? 1.5 : 2));
+
+    const scene = new THREE.Scene();
+
     const board = buildBoard(model, {
+      // Transmission glass costs an extra opaque pass per frame; keep the
+      // cheaper alpha-blended glass on touch devices.
+      glass: coarsePointer ? "transparent" : "transmission",
       createCanvas: (width, height) => {
         const c = document.createElement("canvas");
         c.width = width;
@@ -172,43 +177,16 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
     const center = all.getCenter(new THREE.Vector3());
     const radius = Math.max(size.length() / 2, 10);
 
-    const hemi = new THREE.HemisphereLight("#e8eeff", "#2a2118", 0.9);
-    scene.add(hemi);
-    const key = new THREE.DirectionalLight("#fff8ed", variant === "recipe" ? 3.1 : 2.4);
-    key.position.set(center.x + radius * 0.9, center.y + radius * 1.6, center.z + radius * 1.2);
-    key.target.position.copy(center);
-    key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024);
-    key.shadow.radius = 4;
-    key.shadow.bias = -0.0005;
-    const shadowCam = key.shadow.camera;
-    shadowCam.left = -radius * 1.4;
-    shadowCam.right = radius * 1.4;
-    shadowCam.top = radius * 1.4;
-    shadowCam.bottom = -radius * 1.4;
-    shadowCam.near = radius * 0.2;
-    shadowCam.far = radius * 5;
-    scene.add(key, key.target);
-    const rim = new THREE.DirectionalLight("#9fb8ff", variant === "recipe" ? 1.45 : 0.9);
-    rim.position.set(center.x - radius * 1.2, center.y + radius * 0.6, center.z - radius * 1.4);
-    scene.add(rim);
-    if (variant === "recipe") {
-      const fill = new THREE.RectAreaLight("#d8fff1", 3.2, radius * 2.2, radius * 2.2);
-      fill.position.set(center.x - radius * 1.4, center.y + radius * 0.8, center.z + radius * 1.6);
-      fill.lookAt(center);
-      scene.add(fill);
-    }
-
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(radius * 8, radius * 8),
-      new THREE.ShadowMaterial({ color: "#000000", opacity: 0.3, depthWrite: false }),
-    );
-    floor.rotation.x = -Math.PI / 2;
-    // The floor sits under the assembled board; exploded parts may pass below it.
-    floor.position.set(center.x, collapsed.min.y - 0.2, center.z);
-    floor.receiveShadow = true;
-    floor.raycast = () => {};
-    scene.add(floor);
+    // Softbox studio: PMREM environment, key/rim/fill lights, Neutral tone
+    // mapping and a soft contact shadow under the assembled board (exploded
+    // parts may pass below it).
+    const studio = createStudio(renderer, scene, {
+      ...STUDIO_PRESETS[variant],
+      center,
+      radius,
+      floorY: collapsed.min.y - 0.2,
+      subject: board.group,
+    });
 
     const camera = new THREE.PerspectiveCamera(30, 1, Math.max(0.5, radius / 50), radius * 40);
     const direction =
@@ -295,18 +273,53 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
     };
 
     let frame = 0;
+    let contextLost = false;
     const renderNow = () => {
       frame = 0;
-      if (disposed) return;
+      if (disposed || contextLost) return;
       const moving = controls.update();
+      studio.beforeRender();
       renderer.render(scene, camera);
       updateLabels();
       if (moving) requestRender();
     };
     const requestRender = () => {
-      if (!frame && !disposed) frame = requestAnimationFrame(renderNow);
+      if (!frame && !disposed && !contextLost) frame = requestAnimationFrame(renderNow);
     };
     controls.addEventListener("change", requestRender);
+
+    // GPU resets (driver updates, too many contexts, backgrounded tabs on
+    // mobile): stop drawing, let the browser restore the context, then
+    // regenerate what only lived on the GPU. three.js re-uploads geometry and
+    // textures itself.
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      contextLost = true;
+      cancelAnimationFrame(frame);
+      frame = 0;
+    };
+    const onContextRestored = () => {
+      contextLost = false;
+      studio.rebuild();
+      requestRender();
+    };
+    canvas.addEventListener("webglcontextlost", onContextLost);
+    canvas.addEventListener("webglcontextrestored", onContextRestored);
+
+    // Don't trap page scrolling. OrbitControls sets touch-action: none and
+    // zooms on every wheel event; instead a plain wheel scrolls the page
+    // (with a brief hint) and only Ctrl/⌘ + wheel or a trackpad pinch (which
+    // browsers report as ctrlKey wheel) zooms. On touch, one-finger vertical
+    // swipes scroll the page; horizontal drags orbit and two fingers zoom.
+    canvas.style.touchAction = "pan-y";
+    const onStageWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || event.metaKey) return;
+      event.stopPropagation(); // never reaches OrbitControls, so no preventDefault
+      setWheelHint(true);
+      window.clearTimeout(wheelHintTimer.current);
+      wheelHintTimer.current = window.setTimeout(() => setWheelHint(false), 1400);
+    };
+    stage.addEventListener("wheel", onStageWheel, { capture: true, passive: true });
 
     let sized = false;
     const resize = () => {
@@ -333,7 +346,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
     observer?.observe(stage);
 
-    ctxRef.current = { renderer, scene, camera, controls, board, home, centers, requestRender, frameFor };
+    ctxRef.current = { renderer, scene, camera, controls, board, studio, home, centers, requestRender, frameFor };
     setReady(true);
     requestRender();
 
@@ -369,12 +382,15 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
       disposed = true;
       cancelAnimationFrame(frame);
       observer?.disconnect();
+      window.clearTimeout(wheelHintTimer.current);
       canvas.removeEventListener("wheel", stopAutoFrame);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
+      canvas.removeEventListener("webglcontextrestored", onContextRestored);
+      stage.removeEventListener("wheel", onStageWheel, { capture: true });
       controls.removeEventListener("change", requestRender);
       controls.dispose();
+      studio.dispose();
       disposeObject(scene);
-      envTarget?.dispose();
-      pmrem?.dispose();
       renderer.dispose();
       ctxRef.current = null;
     };
@@ -607,7 +623,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
             ref={canvasRef}
             className={styles.canvas}
             data-testid="model-canvas"
-            aria-label={`Interactive 3D model of the ${model.name}. Drag to orbit, scroll or pinch to zoom, and pick a part from the list to learn what it does.`}
+            aria-label={`Interactive 3D model of the ${model.name}. Drag to orbit, pinch or hold ${ZOOM_KEY} and scroll to zoom, and pick a part from the list to learn what it does.`}
             role="img"
             onPointerDown={onPointerDown}
             onPointerUp={onPointerUp}
@@ -616,8 +632,31 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
             onPointerCancel={(event) => touches.current.delete(event.pointerId)}
           />
           <div className={styles.hint} aria-hidden="true">
-            Drag to orbit · Pinch or scroll to zoom · Tap a part
+            {coarse
+              ? "Swipe sideways to orbit · Pinch to zoom · Tap a part"
+              : `Drag to orbit · ${ZOOM_KEY} + scroll to zoom · Click a part`}
           </div>
+          {wheelHint ? (
+            <div
+              aria-hidden="true"
+              data-testid="wheel-zoom-hint"
+              style={{
+                position: "absolute",
+                left: "50%",
+                top: "50%",
+                transform: "translate(-50%, -50%)",
+                padding: "8px 12px",
+                borderRadius: 10,
+                background: "rgba(10, 10, 12, 0.78)",
+                color: "#f3f5f8",
+                fontSize: 13,
+                pointerEvents: "none",
+                whiteSpace: "nowrap",
+              }}
+            >
+              Use {ZOOM_KEY} + scroll to zoom
+            </div>
+          ) : null}
           {variant === "recipe" ? (
             <div className={styles.stageTitle} aria-hidden="true">
               <strong>{isVoiceNode ? "Complete voice-node build" : "Complete desk build"}</strong>

@@ -29,10 +29,17 @@ export type PartShape = "box" | "roundedBox" | "cylinder" | "tube";
 
 export type Vec3 = [number, number, number];
 
-/** Surface look used by the 3D builder. Defaults by kind when omitted. */
+/**
+ * Surface look used by the 3D builder. Defaults by kind when omitted.
+ * "plastic" is glossy moulded plastic (the only finish with a clearcoat),
+ * "matte-plastic" is satin/printed plastic, "metal" is bare or brushed metal
+ * (brushed when it is a case shell), "anodized" is anodized aluminium.
+ */
 export type PartFinish =
   | "plastic"
+  | "matte-plastic"
   | "metal"
+  | "anodized"
   | "glass"
   | "pcb"
   | "chip"
@@ -92,6 +99,11 @@ export interface ModelPart {
   cutouts?: Cutout[];
   /** Screen parts: what the panel shows. */
   display?: ScreenContent;
+  /**
+   * Screen parts: native panel resolution in pixels, [width, height]. When
+   * set, the screen texture is drawn at this resolution (capped at 2048).
+   */
+  displayResolution?: [number, number];
   /** Emissive glow colour for LEDs. */
   glow?: string;
   /** Stand parts loaded from a printable STL (see stand.ts). */

@@ -32,6 +32,24 @@ export const senseCapIndicator: BoardModel = {
         "Black glass with a touch layer covers the whole front. Muse runs this board as a status screen with images.",
     },
     {
+      id: "bezel",
+      name: "Black mask frame under the glass",
+      kind: "shell-front",
+      shape: "roundedBox",
+      // The black print on the underside of the touch glass: fills the case
+      // opening (93 x 97 minus the 2 mm walls) around the 72 x 72 mm LCD, so
+      // the white case and board edge do not show through the glass.
+      radius: 6,
+      size: [88.8, 92.8, 0.9],
+      position: [0, 0, 7.3],
+      cutouts: [{ shape: "rect", size: [72, 72], radius: 0.5 }],
+      color: COLORS.screenOff,
+      finish: "matte-plastic",
+      explode: [0, 0, 60],
+      approx: true,
+      lesson: "The black border printed under the glass hides the case and board around the screen.",
+    },
+    {
       id: "lcd",
       name: '4" touchscreen (LCD)',
       kind: "screen",
