@@ -14,6 +14,7 @@ import {
   requestCallerKind,
   type ServerEventProperties,
 } from "@/lib/serverAnalytics";
+import { resolveMcpCaller } from "@/lib/mcp/credits";
 
 export const runtime = "nodejs";
 // Per Vercel knowledge: default function timeout is 300s on Fluid Compute.
@@ -33,6 +34,7 @@ export const maxDuration = 60;
 // Bound that in your Anthropic console with a monthly spend cap.
 const SKIP = process.env.SKIP_RATE_LIMIT === "true";
 const RATE_LIMIT = parseInt(process.env.RATE_LIMIT_PER_HOUR ?? "200", 10);
+const PRO_RATE_LIMIT = parseInt(process.env.PRO_RATE_LIMIT_PER_HOUR ?? "1000", 10);
 const RATE_WINDOW_MS = 60 * 60 * 1000;
 const buckets = new Map<string, { count: number; resetAt: number }>();
 // Opportunistic eviction: an unbounded map leaks one entry per distinct IP
@@ -46,16 +48,16 @@ function pruneExpiredBuckets(now: number): void {
   }
 }
 
-function rateLimit(ip: string): { ok: true } | { ok: false; resetIn: number } {
+function rateLimit(key: string, maxRequests: number): { ok: true } | { ok: false; resetIn: number } {
   if (SKIP) return { ok: true };
   const now = Date.now();
   pruneExpiredBuckets(now);
-  const b = buckets.get(ip);
+  const b = buckets.get(key);
   if (!b || b.resetAt < now) {
-    buckets.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS });
+    buckets.set(key, { count: 1, resetAt: now + RATE_WINDOW_MS });
     return { ok: true };
   }
-  if (b.count >= RATE_LIMIT) {
+  if (b.count >= maxRequests) {
     return { ok: false, resetIn: Math.ceil((b.resetAt - now) / 1000) };
   }
   b.count += 1;
@@ -88,16 +90,19 @@ function trackServed(
 
 export async function POST(req: Request): Promise<Response> {
   const startedAt = Date.now();
+  const caller = resolveMcpCaller(req);
   const ip =
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
     req.headers.get("x-real-ip") ??
     "unknown";
-  const limit = rateLimit(ip);
+  const effectiveLimit = caller.tier === "free" ? RATE_LIMIT : PRO_RATE_LIMIT;
+  const limitKey = caller.keyId ?? ip;
+  const limit = rateLimit(limitKey, effectiveLimit);
   if (!limit.ok) {
-    trackServed(req, startedAt, 429);
+    trackServed(req, startedAt, 429, { tier: caller.tier });
     return NextResponse.json(
       {
-        error: `Rate limit hit. Try again in ${limit.resetIn}s. (${RATE_LIMIT} requests/hour per IP.)`,
+        error: `Rate limit hit. Try again in ${limit.resetIn}s. (${effectiveLimit} requests/hour.)`,
       },
       { status: 429 },
     );

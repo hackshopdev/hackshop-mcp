@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { track } from "@/lib/analytics";
 import { CopyButton } from "./CopyButton";
@@ -201,6 +202,19 @@ export function AgentConnect() {
             {tool.npmOnly ? <em>npm only</em> : null}
           </span>
         ))}
+      </div>
+
+      <div className={styles.tierBar} data-testid="mcp-tier-bar">
+        <span className={styles.tierSummary}>
+          <strong>Hosted MCP:</strong> 25 free tool calls/day · Pro ($19/mo) unlocks 2,500 credits/mo &amp; Bearer API keys
+        </span>
+        <Link
+          className={styles.tierLink}
+          href="/pro"
+          onClick={() => track("mcp_pro_cta_clicked", { cta_surface: "agent_connect" })}
+        >
+          MCP Pro &amp; Credits →
+        </Link>
       </div>
     </div>
   );

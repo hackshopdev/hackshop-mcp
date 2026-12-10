@@ -1,0 +1,308 @@
+.hero {
+  padding: 56px 0 36px;
+  max-width: 780px;
+}
+
+.hero h1 {
+  margin: 0 0 14px;
+  font-size: clamp(32px, 5vw, 52px);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.lede {
+  margin: 0 0 20px;
+  font-size: 18px;
+  line-height: 1.58;
+  color: #cfcfc9;
+}
+
+.statusStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 122, 0, 0.35);
+  border-radius: 12px;
+  background: rgba(255, 122, 0, 0.08);
+  font-size: 14px;
+  color: #f4f4f2;
+}
+
+.statusStrip code {
+  color: #ffb066;
+}
+
+.tierGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.tierCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.tierCardFeatured {
+  composes: tierCard;
+  border-color: rgba(255, 122, 0, 0.55);
+  background: linear-gradient(180deg, #1d140c 0%, var(--panel) 160px);
+}
+
+.tierHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tierHead h2 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.priceRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.priceAmount {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.priceUnit {
+  font-size: 14.5px;
+  color: var(--muted);
+}
+
+.creditsLine {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #ffb066;
+}
+
+.tierSummary {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #c8c8c2;
+}
+
+.featureList {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+  flex: 1;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: #d6d6d0;
+}
+
+.tierFooter {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checkoutBanner {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border: 1px solid rgba(255, 122, 0, 0.45);
+  border-radius: 12px;
+  background: #1a130c;
+  color: #f4f4f2;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.checkoutBanner strong {
+  color: #ffb066;
+}
+
+.consoleBox {
+  margin-top: 40px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.consoleHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.consoleHead h2 {
+  margin: 0;
+  font-size: 22px;
+  color: var(--text);
+}
+
+.quotaBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 122, 0, 0.45);
+  background: #24170c;
+  color: #ffb066;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.consoleControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.keyRow {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #101010;
+}
+
+.keyInputRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.keyInputRow input {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.resultBox {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #0b0b0b;
+  overflow-x: auto;
+}
+
+.resultMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: #c8c8c2;
+}
+
+.resultMeta strong {
+  color: var(--text);
+}
+
+.resultPre {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #e6e6e0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ossBand {
+  margin-top: 40px;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ossBand h2 {
+  margin: 0 0 4px;
+  font-size: 19px;
+  color: var(--text);
+}
+
+.ossBand p {
+  margin: 0;
+  font-size: 14.5px;
+  color: #c4c4be;
+}
+
+.faqGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.faqCard {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.faqCard h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.faqCard p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #c4c4be;
+}
+
+@media (max-width: 960px) {
+  .tierGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .faqGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding: 40px 0 24px;
+  }
+  .consoleBox,
+  .tierCard,
+  .tierCardFeatured {
+    padding: 18px;
+  }
+}

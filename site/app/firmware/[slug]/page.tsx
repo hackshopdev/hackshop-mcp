@@ -1,7 +1,9 @@
 import { AgentPageBar } from "@/components/AgentPageBar";
+import { HardwareKitStrip } from "@/components/HardwareKitStrip";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { TellMyAgent } from "@/components/TellMyAgent";
+import { hardwareKitForFirmwarePlaybook } from "@/lib/affiliate-kits";
 import {
   allFirmwareSlugs,
   artifactPolicyLabels,
@@ -102,6 +104,7 @@ export default async function FirmwarePlaybookDetailPage({ params }: Props) {
   const agentPrompt = buildFirmwareAgentPrompt(playbook);
   const peakRisk = highestRisk(playbook.risks);
   const primaryTarget = playbook.targets[0];
+  const firmwareKit = hardwareKitForFirmwarePlaybook(playbook);
 
   return (
     <main className={styles.page}>
@@ -334,6 +337,16 @@ export default async function FirmwarePlaybookDetailPage({ params }: Props) {
                 ))}
               </ul>
             </section>
+
+            <HardwareKitStrip
+              id="firmware-bench-kit"
+              eyebrow={firmwareKit.eyebrow}
+              heading={firmwareKit.heading}
+              intro={firmwareKit.intro}
+              items={firmwareKit.items}
+              surface={`firmware:${playbook.id}`}
+              compact
+            />
 
             <section aria-labelledby="sources-title">
               <h2 className={styles.sectionHeading} id="sources-title">

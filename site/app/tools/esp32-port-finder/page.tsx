@@ -181,9 +181,11 @@ export default function Esp32PortFinderPage() {
       extraSections={
         <>
           <HardwareKitStrip
+            eyebrow="Port fix hardware"
             heading="Hardware & cables that fix most ESP32 port issues"
             intro="If your board still won't mount a serial port, swapping to a verified data cable, CP2102 UART bridge, or native-USB ESP32-S3 board usually resolves it immediately."
             items={PORT_FIX_KIT}
+            surface="tool:esp32-port-finder"
           />
           <section className={shared.block} aria-labelledby="arduino-port-grayed-out">
             <h2 id="arduino-port-grayed-out">Arduino IDE port grayed out or ESP32 not showing up</h2>
