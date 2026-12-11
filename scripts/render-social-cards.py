@@ -117,6 +117,7 @@ def draw_card(key, lang, title, model, source, bench=False, assembly=False):
         if draw.textlength(model, font=font) <= 462:
             break
     draw.text((46, 567), model, font=font, fill=INK)
+    (directory / key).parent.mkdir(parents=True, exist_ok=True)
     card.save(directory / (key + ".jpg"), quality=85, optimize=True, progressive=True)
 
 
@@ -200,6 +201,12 @@ def main():
     ], cwd=ROOT)
     for entry in json.loads(titles):
         if entry["path"].split("/")[-1] in {"m5stack-stopwatch-bench-counter", "geekmagic-ultra-desk-signal"}:
+            continue
+        if entry["path"] == "reverse-engineering/ipad-mini-4-browser-dashboard":
+            model = CATALOG["apple-ipad-mini-4"]
+            for lang, title in [("en", "iPad mini 4\ndesk dashboard"), ("ja", "iPad mini 4\n卓上ダッシュボード")]:
+                draw_card(entry["path"], lang, title, model, PUBLIC / "renders/apple-ipad-mini-4/hero.webp")
+            manifest[entry["path"]] = model
             continue
         for lang in ["en", "ja"]:
             draw_article(entry["path"], lang, re.sub(r" [·|] Hackshop$", "", entry[lang], flags=re.I))

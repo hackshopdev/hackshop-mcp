@@ -1,0 +1,12 @@
+.project { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: center; gap: clamp(1rem,4vw,3rem); margin-block: 2rem; }
+.project figure { margin: 0; }
+.project img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; height: auto; border-radius: .75rem; }
+.project figcaption { margin-block-start: .4rem; font-size: .82rem; opacity: .78; }
+.project h2 { margin: 0 0 .65rem; font-size: clamp(1.4rem,3vw,2rem); line-height: 1.3; }
+.project p, .project ol { line-height: 1.65; margin: 0 0 .85rem; }
+.project ol { padding-inline-start: 1.4rem; }
+.project li + li { margin-block-start: .4rem; }
+.project a { text-decoration: underline; text-underline-offset: .18em; }
+.project .open { display: inline-flex; align-items: center; justify-content: center; background: #d0edd6; color: #19301f; border-radius: .5rem; padding: .65rem 1rem; min-height: 44px; text-decoration: none; font-weight: 650; }
+.device { display: block; width: fit-content; padding-block: .65rem; }
+@media (max-width: 680px) { .project { grid-template-columns: 1fr; } }

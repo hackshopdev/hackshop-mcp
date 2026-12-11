@@ -1581,5 +1581,85 @@
         "checked_at": "2026-12-11"
       }
     ]
+  },
+  {
+    "id": "ipad-mini-4-browser-dashboard",
+    "title": "An iPad mini 4 as a desk dashboard",
+    "device_name": "Apple iPad mini 4 (2015)",
+    "exact_models": [
+      "A1538 (Wi-Fi)",
+      "A1550 (Wi-Fi + Cellular)"
+    ],
+    "category": "display",
+    "summary": "Phil (@fhlcreative) used a 2015 iPad mini 4 to display time, weather, a calendar, managed website status, agent screens and client change requests. Try a smaller version in Safari with Hackshop’s clock and editable shortcuts.",
+    "outcome": "Phil says Linux replaced iPadOS on his own unit and credits Orchard Linux. Hackshop has not reproduced that installation. The separate Hackshop browser starter keeps a clock and shortcuts on the display device.",
+    "method": "repurpose",
+    "evidence": "author_demo",
+    "reproducibility": "demo_only",
+    "published_at": "2026-12-10",
+    "catalog_device_ids": [
+      "apple-ipad-mini-4"
+    ],
+    "tags": [
+      "ipad-mini-4",
+      "apple",
+      "dashboard",
+      "browser",
+      "safari",
+      "desk-display",
+      "calendar",
+      "status"
+    ],
+    "design_ideas": [
+      {
+        "title": "Desk clock and project links",
+        "description": "Open the Hackshop starter in Safari and add one calendar or read-only status page you already use. Reload and confirm that the clock and saved shortcut still work.",
+        "use_case": "info_panel"
+      }
+    ],
+    "risk_level": "low",
+    "warnings": [
+      "Apple identifies two iPad mini 4 variants. The maker did not publish the model number of the pictured unit.",
+      "Test each destination on the installed Safari version. Compatibility with newer dashboards depends on the site."
+    ],
+    "sources": [
+      {
+        "label": "Phil’s original iPad dashboard post",
+        "url": "https://x.com/fhlcreative/status/2131134259947581730",
+        "kind": "social_post",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Phil describes Linux on his own iPad",
+        "url": "https://x.com/fhlcreative/status/2131432914990895386",
+        "kind": "social_post",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Phil credits Orchard Linux",
+        "url": "https://x.com/fhlcreative/status/2131349968363417607",
+        "kind": "social_post",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Phil endorses the iPadOS webpage approach",
+        "url": "https://x.com/fhlcreative/status/2131464117848301933",
+        "kind": "social_post",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Apple model identification",
+        "url": "https://support.apple.com/en-us/108043",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Hackshop browser starter",
+        "url": "https://www.hackshop.dev/samples/ipad-mini-4/dashboard.html",
+        "kind": "guide",
+        "checked_at": "2026-12-11"
+      }
+    ],
+    "last_verified": "2026-12-11"
   }
 ]

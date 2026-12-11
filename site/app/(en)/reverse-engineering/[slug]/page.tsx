@@ -1,3 +1,4 @@
+import { IpadMiniDashboard, ipadDashboardSlug } from "@/components/editorial/IpadMiniDashboard";
 import { pageMetadata } from "@/lib/page-metadata";
 import { BenchProjectGuide } from "@/components/bench/BenchProjectGuide";
 import { benchProjects, benchResourceUri } from "@/lib/bench-projects";
@@ -133,6 +134,7 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
         </header>
 
         {project && <BenchProjectGuide project={project} />}
+        {slug === ipadDashboardSlug && <IpadMiniDashboard locale="en" />}
 
         <div style={{ margin: "0 0 28px" }}>
           <AgentPageBar

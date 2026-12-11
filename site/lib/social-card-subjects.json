@@ -234,5 +234,7 @@
   "reverse-engineering/ulanzi-tc001-awtrix-ng-designs": null,
   "reverse-engineering/sonoff-nspanel-original-local-dashboard": null,
   "reverse-engineering/m5stack-coreink-designs": null,
-  "reverse-engineering/onn-7-2024-stock-kiosk": null
+  "reverse-engineering/onn-7-2024-stock-kiosk": null,
+  "apple-ipad-mini-4": "Apple iPad mini 4 (2015)",
+  "reverse-engineering/ipad-mini-4-browser-dashboard": "Apple iPad mini 4 (2015)"
 }

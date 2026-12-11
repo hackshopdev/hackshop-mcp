@@ -442,5 +442,9 @@
   "geekmagic-smalltv-ultra": {
     "en": "Pick the SmallTV Ultra for a desk signal you can finish with a single GIF. The stock Picture Display accepts a local 240 × 240 file, making the artwork the main part of the build.",
     "ja": "GIFを1枚用意して机の状態表示を作るならSmallTV Ultraが向いています。標準のPicture Displayに240×240の画像を読み込めるので、工作の中心は絵柄作りです。"
+  },
+  "apple-ipad-mini-4": {
+    "en": "An iPad mini 4 makes a compact desk clock with room for shortcuts to a calendar or status page. Look for A1538 or A1550 on the back. Try one link in Safari on the actual tablet before choosing it for a permanent display.",
+    "ja": "2015年のiPad mini 4は、時計と予定表・稼働状況へのリンクを手元に置く卓上端末に使えます。背面のA1538またはA1550を確認し、常設する前に実機のSafariで普段見るページを一つ開いてみましょう。"
   }
 }

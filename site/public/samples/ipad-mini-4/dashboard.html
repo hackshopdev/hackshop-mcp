@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="robots" content="noindex" />
+  <title>Desk dashboard · Hackshop</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #142624;
+      color: #f1eedf;
+      font-family:
+        -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    }
+    main {
+      max-width: 68rem;
+      margin: auto;
+      padding: clamp(1.25rem, 5vw, 4rem);
+    }
+    header,
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    header {
+      border-bottom: 1px solid #657b71;
+      padding-bottom: 1rem;
+    }
+    h1 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0;
+    }
+    button,
+    summary {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+    button {
+      border: 1px solid #87a496;
+      border-radius: 0.5rem;
+      background: transparent;
+      padding: 0.65rem 1rem;
+    }
+    time {
+      display: block;
+      margin-top: 1rem;
+      font-size: clamp(4rem, 14vw, 12rem);
+      font-weight: 650;
+      letter-spacing: -0.055em;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+    #date {
+      font-size: 1.4rem;
+      color: #bfd9c7;
+    }
+    h2 {
+      font-size: 1.25rem;
+      margin-top: 2.5rem;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      gap: 0.8rem;
+    }
+    li {
+      min-width: 0;
+    }
+    a {
+      color: #cce6cd;
+    }
+    li a {
+      display: block;
+      padding: 1.2rem;
+      border: 1px solid #57786b;
+      border-radius: 0.65rem;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+    li a:after {
+      content: " ↗";
+    }
+    details {
+      margin-top: 1rem;
+      padding: 1rem 0;
+      border-top: 1px solid #47655b;
+    }
+    summary {
+      padding: 0.5rem 0;
+    }
+    form {
+      max-width: 40rem;
+    }
+    label {
+      display: block;
+      margin-top: 0.75rem;
+    }
+    input {
+      display: block;
+      width: 100%;
+      margin: 0.3rem 0 1rem;
+      background: #0c1c18;
+      color: white;
+      border: 1px solid #82978b;
+      border-radius: 5px;
+      padding: 0.7rem;
+      font: inherit;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 0.75rem;
+    }
+    .actions {
+      justify-content: flex-start;
+    }
+    .message {
+      color: #ffd5ad;
+    }
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid #dcefa1;
+      outline-offset: 3px;
+    }
+    @media (max-width: 540px) {
+      .row {
+        display: block;
+      }
+      main {
+        padding: 1.3rem;
+      }
+      h2 {
+        margin-top: 2rem;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1 id="title">Hackshop desk dashboard</h1>
+      <button id="language" type="button">日本語</button>
+    </header>
+    <time id="clock"></time>
+    <div id="date"></div>
+    <h2 id="heading">My shortcuts</h2>
+    <ul id="links"></ul>
+    <details>
+      <summary id="edit">Edit shortcuts</summary>
+      <form id="form">
+        <p id="hint"></p>
+        <div id="fields"></div>
+        <div class="actions">
+          <button id="save" type="submit">Save</button
+          ><span id="message" class="message" role="status"></span>
+        </div>
+      </form>
+    </details>
+  </main>
+  <script>
+    (function () {
+      "use strict";
+      var byId = function (id) {
+        return document.getElementById(id);
+      };
+      var texts = {
+        en: {
+          title: "Hackshop desk dashboard",
+          heading: "My shortcuts",
+          edit: "Edit shortcuts",
+          hint: "Add up to three links. Leave a row empty to remove it. This browser stores your choices.",
+          name: "Name",
+          url: "Web address",
+          save: "Save",
+          saved: "Saved on this device.",
+          temporary: "Saved for this visit. Browser storage is unavailable.",
+          invalid:
+            "Enter a name and an http or https address for each shortcut.",
+          first: "C152 project guide",
+          second: "ESP32 port finder",
+        },
+        ja: {
+          title: "Hackshop デスクダッシュボード",
+          heading: "マイリンク",
+          edit: "リンクを編集",
+          hint: "リンクを3件まで登録できます。削除する行は空欄にしてください。設定はこのブラウザーに保存されます。",
+          name: "名前",
+          url: "ウェブアドレス",
+          save: "保存",
+          saved: "この端末に保存しました。",
+          temporary:
+            "このブラウザーでは保存できないため、今回の表示のみに反映しました。",
+          invalid: "名前と http または https のアドレスを入力してください。",
+          first: "C152の作例",
+          second: "ESP32のポートを探す",
+        },
+      };
+      var key = "hackshop-ipad-mini-dashboard-v1";
+      var locale =
+          (navigator.language || "en").indexOf("ja") === 0 ? "ja" : "en",
+        custom = null;
+      function safeURL(value) {
+        try {
+          var url = new URL(value);
+          return /^(http|https):$/.test(url.protocol) ? url.href : null;
+        } catch (e) {
+          return null;
+        }
+      }
+      try {
+        var saved = JSON.parse(localStorage.getItem(key));
+        if (saved) {
+          if (saved.lang === "en" || saved.lang === "ja") locale = saved.lang;
+          if (Array.isArray(saved.links))
+            custom = saved.links.slice(0, 3).filter(function (x) {
+              return x && typeof x.name === "string" && safeURL(x.url);
+            });
+        }
+      } catch (e) {}
+      var requestedLanguage = new URLSearchParams(location.search).get("lang");
+      if (requestedLanguage === "ja" || requestedLanguage === "en") locale = requestedLanguage;
+      function list() {
+        var prefix = locale === "ja" ? "/ja" : "";
+        return (
+          custom || [
+            {
+              name: texts[locale].first,
+              url: "https://www.hackshop.dev" + prefix + "/muse/stopwatch",
+            },
+            {
+              name: texts[locale].second,
+              url:
+                "https://www.hackshop.dev" +
+                prefix +
+                "/tools/esp32-port-finder",
+            },
+          ]
+        );
+      }
+      function persist() {
+        try {
+          localStorage.setItem(
+            key,
+            JSON.stringify({ lang: locale, links: custom }),
+          );
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+      function tick() {
+        var now = new Date();
+        byId("clock").textContent = now.toLocaleTimeString(locale, {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+        byId("clock").dateTime = now.toISOString();
+        byId("date").textContent = now.toLocaleDateString(locale, {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+        });
+      }
+      function render() {
+        document.documentElement.lang = locale;
+        var t = texts[locale];
+        ["title", "heading", "edit", "hint", "save"].forEach(function (id) {
+          byId(id).textContent = t[id];
+        });
+        document.title = t.title;
+        byId("language").textContent = locale === "en" ? "日本語" : "English";
+        byId("links").textContent = "";
+        byId("fields").textContent = "";
+        var items = list();
+        items.forEach(function (x) {
+          var a = document.createElement("a"),
+            li = document.createElement("li");
+          a.href = x.url;
+          a.textContent = x.name;
+          li.appendChild(a);
+          byId("links").appendChild(li);
+        });
+        for (var i = 0; i < 3; i++) {
+          var row = document.createElement("div");
+          row.className = "row";
+          ["name", "url"].forEach(function (field) {
+            var label = document.createElement("label"),
+              input = document.createElement("input");
+            label.textContent = t[field] + " " + (i + 1);
+            input.type = field === "url" ? "url" : "text";
+            input.maxLength = field === "url" ? 2048 : 80;
+            input.id = field + i;
+            input.value = items[i] ? items[i][field] : "";
+            label.appendChild(input);
+            row.appendChild(label);
+          });
+          byId("fields").appendChild(row);
+        }
+        tick();
+      }
+      byId("language").onclick = function () {
+        locale = locale === "en" ? "ja" : "en";
+        var current = new URL(location.href);
+        current.searchParams.set("lang", locale);
+        history.replaceState(null, "", current.href);
+        byId("message").textContent = "";
+        persist();
+        render();
+      };
+      byId("form").onsubmit = function (e) {
+        e.preventDefault();
+        var items = [];
+        for (var i = 0; i < 3; i++) {
+          var name = byId("name" + i).value.trim(),
+            url = byId("url" + i).value.trim();
+          if (!name && !url) continue;
+          if (!name || !safeURL(url)) {
+            byId("message").textContent = texts[locale].invalid;
+            return;
+          }
+          items.push({ name: name, url: safeURL(url) });
+        }
+        custom = items;
+        var kept = persist();
+        render();
+        byId("message").textContent =
+          texts[locale][kept ? "saved" : "temporary"];
+      };
+      render();
+      setInterval(tick, 1000);
+    })();
+  </script>
+</html>
