@@ -37,3 +37,8 @@
 .projectLink:hover h3 { text-decoration: underline; }
 .projectLink span { color: var(--muted); font-size: .875rem; }
 @media (max-width: 650px) { .projectGrid { grid-template-columns: 1fr; } }
+.recipe{margin:1.5rem 0 2rem;padding:1.25rem clamp(1rem,3vw,2rem);border:1px solid var(--border,#45534c);border-radius:12px}
+.recipe h2{margin:0}
+.recipe p,.recipe blockquote{max-width:66ch;line-height:1.6}
+.recipe blockquote{margin:1rem 0;padding-inline-start:1rem;border-inline-start:2px solid currentColor;overflow-wrap:anywhere}
+.recipe>a{display:inline-block;margin:.5rem 1rem;text-underline-offset:.2em}

@@ -1,10 +1,17 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:03.999
-Unplug the board. List serial ports in PowerShell.
+00:00:00.000 --> 00:00:03.165
+Windows example. With the ESP32 unplugged,
+list ports in PowerShell.
 
-00:00:04.000 --> 00:00:07.999
-Paste the first list. In this example, it contains COM3.
+00:00:03.166 --> 00:00:06.330
+Paste the first list into Before connecting.
+The sample lists COM3.
 
-00:00:08.000 --> 00:00:12.000
-Reconnect the board and compare. COM14 appeared on this computer.
+00:00:06.331 --> 00:00:09.415
+Plug in the board and run the command again.
+The second sample lists COM3 and COM14.
+
+00:00:09.416 --> 00:00:15.000
+Compare the lists. COM14 appeared.
+Choose that port in Arduino IDE under Tools → Port.

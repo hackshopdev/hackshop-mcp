@@ -44,32 +44,53 @@ const CHOICES = portBoardChoices();
 const NATIVE = CHOICES.filter((choice) => choice.family === "native");
 const BRIDGE = CHOICES.filter((choice) => choice.family !== "native");
 
-function ComparePorts({ ja }: { ja: boolean }) {
+const comparisonExamples: Record<OsId, { before: string; added: string }> = {
+  windows: { before: "COM3", added: "COM14" },
+  mac: { before: "/dev/cu.Bluetooth-Incoming-Port", added: "/dev/cu.usbmodem1101" },
+  linux: { before: "/dev/ttyUSB0", added: "/dev/ttyACM0" },
+};
+
+function ComparePorts({ os, ja }: { os: OsId; ja: boolean }) {
   const [before, setBefore] = useState("");
   const [after, setAfter] = useState("");
-  const found = newSerialPorts(before, after);
+  const [result, setResult] = useState<string[] | null>(null);
+  const example = comparisonExamples[os];
 
   return (
-    <details className={styles.compare}>
-      <summary>{ja ? "接続前後の一覧から ESP32 のポートを探す" : "Which port is my ESP32? Compare two listings"}</summary>
-      <p>{ja ? "ボードを外した状態と接続した状態で、上のコマンドをそれぞれ実行します。結果を貼り付けると、このブラウザー内で差分を確認できます。" : "Run the port-list command above with the board unplugged, then run it again after connecting the board. Paste each result below. The comparison runs in your browser."}</p>
-      <div className={styles.listings}>
-        <label>{ja ? "接続前" : "Before connecting"}
-          <textarea className="ph-no-capture ph-mask" maxLength={16000} value={before} onChange={(e) => setBefore(e.target.value)} spellCheck={false} />
-        </label>
-        <label>{ja ? "接続後" : "After connecting"}
-          <textarea className="ph-no-capture ph-mask" maxLength={16000} value={after} onChange={(e) => setAfter(e.target.value)} spellCheck={false} />
-        </label>
+    <section className={styles.compare} aria-labelledby="compare-ports">
+      <h2 id="compare-ports">{ja ? "接続前後のポートを比べる" : "Compare ports before and after USB"}</h2>
+      <p>{ja ? "表示例" : "Example"} · {ja ? "接続前" : "Unplugged"} <code>{example.before}</code>
+        {" → "}{ja ? "接続後" : "Plugged in"} <code>{example.before}</code> + <strong><code>{example.added}</code></strong></p>
+      <p>{ja ? "この例では、Arduino IDE の「ツール」→「ポート」で " : "In this example, choose "}
+        <strong><code>{example.added}</code></strong>{ja ? " を選びます。" : " in Arduino IDE under Tools → Port."}</p>
+      <form onSubmit={(event) => {
+        event.preventDefault();
+        const found = newSerialPorts(before, after);
+        setResult(found);
+        track("esp32_ports_compared", { os, locale: ja ? "ja" : "en", new_port_count: found.length });
+      }}>
+        <p>{ja ? "上の一覧表示コマンドを USB の接続前と接続後に実行し、結果を貼り付けてください。空の一覧は空欄のままで比較できます。" : "Run the port-list command above twice and paste the results. Leave a field blank if its command listed no ports."}</p>
+        <div className={styles.listings}>
+          <label>{ja ? "接続前" : "Before connecting"}
+            <textarea className="ph-no-capture ph-mask" maxLength={16000} value={before} onChange={(e) => { setBefore(e.target.value); setResult(null); }} spellCheck={false} />
+          </label>
+          <label>{ja ? "接続後" : "After connecting"}
+            <textarea className="ph-no-capture ph-mask" maxLength={16000} value={after} onChange={(e) => { setAfter(e.target.value); setResult(null); }} spellCheck={false} />
+          </label>
+        </div>
+        <button type="submit" className={styles.detectButton}>{ja ? "自分のポートを比較する" : "Compare my ports"}</button>
+      </form>
+      <div role="status" className="ph-no-capture ph-mask">
+        {result && (result.length === 0
+          ? <p>{ja ? "新しく追加されたポートは見つかりませんでした。USB ハブを外し、データ通信に使えるケーブルでパソコンに直接接続して、もう一度比較してください。" : "No new port found. Connect directly to the computer using a known data cable, then compare again."}{" "}
+              <a href="#not-showing">{ja ? "確認手順を見る" : "Check a missing port"}</a></p>
+          : <p><strong>{result.join(", ")}</strong> · {result.length === 1
+            ? (ja ? "USB を抜いてこのポートが消えることを確認し、接続し直して Arduino IDE の「ツール」→「ポート」で選びます。" : "Unplug once to confirm this port disappears, then reconnect and select it under Tools → Port in Arduino IDE.")
+            : (ja ? "複数のポートが追加されました。機種の資料で書き込みに使うポートを確認してください。" : "Several ports appeared. Check your board guide for the programming interface before selecting one.")}</p>)}
       </div>
-      <div aria-live="polite" className="ph-no-capture ph-mask">
-        {after.trim() && (found.length > 0
-          ? <p>{ja ? "新しく見つかったポート " : "Newly listed ports: "}<strong>{found.join(", ")}</strong>{ja ? "。複数ある場合は機種別のガイドで照合してください。" : ". Check the board guide if more than one appeared."}</p>
-          : <p>{ja ? "新しいシリアルポートが見つかりません。USB 端子とデータ通信対応ケーブルを確認し、もう一度比較してください。" : "No new serial port found. Check the USB socket and data cable, then repeat the comparison."}</p>)}
-      </div>
-    </details>
+    </section>
   );
 }
-
 
 export function PortFinder({ locale = "en" }: { locale?: "en" | "ja" }) {
   const ja = locale === "ja";
@@ -138,7 +159,7 @@ export function PortFinder({ locale = "en" }: { locale?: "en" | "ja" }) {
       }
       setDetectState("error");
       setDetectError(
-        (ja ? "USB 機器から応答がないか、ブラウザーでアクセスが制限されています。データケーブルと下の OS 別手順を確認してください。" : "The browser blocked serial access or no device responded. Check your USB data cable and try the OS commands below."),
+        (ja ? "USB 機器から応答がないか、ブラウザーでアクセスが制限されています。データケーブルと上の OS 別手順を確認してください。" : "The browser blocked serial access or no device responded. Check your USB data cable and try the OS commands above."),
       );
     }
   };
@@ -157,6 +178,99 @@ export function PortFinder({ locale = "en" }: { locale?: "en" | "ja" }) {
 
   return (
     <div className={styles.finder} data-testid="port-finder">
+      <div className={`${shared.panel} ${styles.controls}`}>
+        <fieldset className={shared.segmented}>
+          <legend>{ja ? "パソコンの OS" : "Your computer"}</legend>
+          {OPERATING_SYSTEMS.map((option) => (
+            <button
+              type="button"
+              key={option.id}
+              className={shared.segmentButton}
+              aria-pressed={os === option.id}
+              onClick={() => update(option.id, boardId)}
+              data-os={option.id}
+            >
+              {option.label}
+            </button>
+          ))}
+        </fieldset>
+        <div>
+          <label className={shared.fieldLabel} htmlFor="port-board">
+            {ja ? "ボードの機種" : "Your board"}
+          </label>
+          <select
+            id="port-board"
+            className={shared.select}
+            value={boardId}
+            onChange={(event) => update(os, event.target.value)}
+          >
+            <option value="">{ja ? "機種が不明・一覧にない" : "Not sure, or not listed"}</option>
+            <optgroup label="Native USB (ESP32-S3, C5, C6)">
+              {NATIVE.map((choice) => (
+                <option key={choice.id} value={choice.id}>
+                  {choice.name}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label={ja ? "USB ブリッジ（CH340、CH342、CH9102）" : "USB bridge chip (CH340, CH342, CH9102)"}>
+              {BRIDGE.map((choice) => (
+                <option key={choice.id} value={choice.id}>
+                  {choice.name}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+          <p className={shared.hint}>
+            {ja ? familyNames[family] : FAMILY_LABEL[family]}
+            {!boardId && detectedChip && detectedChip.family !== "unknown" ? (ja ? "（Web Serial の検出結果）" : " (auto-filled from Web Serial)") : ""}
+          </p>
+        </div>
+      </div>
+
+      <div className={styles.answer}>
+        <section className={styles.card} aria-labelledby="port-run">
+          <h2 id="port-run">{ja ? "ポートの一覧を表示" : "List your ports"}</h2>
+          {guide.commands.map((command) => (
+            <div key={command.command} className={styles.command}>
+              <p className={styles.commandLabel}>{ja ? (command.command === "lsusb" ? "USB チップを確認" : "ポート一覧を表示") : command.label}</p>
+              <CopyCommand locale={locale} command={command.command} label={command.label.toLowerCase()} />
+            </div>
+          ))}
+          {os === "windows" ? (
+            <p className={shared.hint}>{ja ? "デバイス マネージャーの「ポート (COM と LPT)」でも確認できます。" : <>Or open Device Manager and expand Ports (COM &amp; LPT).</>}</p>
+          ) : null}
+        </section>
+
+        <ComparePorts key={os} os={os} ja={ja} />
+
+        <section className={styles.card} aria-labelledby="port-look">
+          <h2 id="port-look">{ja ? "ポート名の例" : "Expected port names"}</h2>
+          <ul className={styles.names}>
+            {guide.looksLike.map((name) => (
+              <li key={name}>
+                <code>{ja ? portExample(name) : name}</code>
+              </li>
+            ))}
+          </ul>
+          <p className={styles.summary} data-testid="port-summary">
+            {ja ? portSummary(os, family) : guide.summary}
+          </p>
+        </section>
+
+        {flash ? (
+          <section className={styles.card} aria-labelledby="port-flash">
+            <h2 id="port-flash">{ja ? "SDK の書き込みコマンド" : "Flash with that port"}</h2>
+            <CopyCommand locale={locale} command={flash} label="flash command" />
+            <p className={shared.hint}>
+              {ja ? "PORT を確認した名前に置き換えます。書き込む前に機種別の注意事項とバックアップ手順を確認し、SDK の esp32 フォルダーで実行してください。" : <>Swap PORT for the name you found. Run it in the SDK&apos;s esp32 folder.</>}{" "}
+              {entry ? (
+                <Link href={`${ja ? "/ja" : ""}/tools/does-my-board-run-muse?board=${entry.id}#check`}>{ja ? "このボードの対応状況を確認" : "More about this board"}</Link>
+              ) : null}
+            </p>
+          </section>
+        ) : null}
+      </div>
+
       <section className={`${shared.panel} ${styles.detector}`} aria-labelledby="usb-detect-title">
         <div className={styles.detectorHead}>
           <div>
@@ -170,8 +284,8 @@ export function PortFinder({ locale = "en" }: { locale?: "en" | "ja" }) {
           <div className={styles.detectorActions}>
             {webSerialSupported === false ? (
               <p className={styles.detectorFallback} role="note">
-                {ja ? "このブラウザーでは Web Serial を利用できません。下の OS 別コマンドで確認できます。" : <>Web Serial isn&apos;t available in this browser (it works in desktop Chrome, Edge, and Opera). Use the
-                OS commands and troubleshooting steps below instead.</>}
+                {ja ? "このブラウザーでは Web Serial を利用できません。上の OS 別コマンドで確認できます。" : <>Web Serial isn&apos;t available in this browser (it works in desktop Chrome, Edge, and Opera). Use the
+                OS commands above to identify your port.</>}
               </p>
             ) : (
               <button
@@ -240,99 +354,6 @@ export function PortFinder({ locale = "en" }: { locale?: "en" | "ja" }) {
           </div>
         ) : null}
       </section>
-
-      <div className={`${shared.panel} ${styles.controls}`}>
-        <fieldset className={shared.segmented}>
-          <legend>{ja ? "パソコンの OS" : "Your computer"}</legend>
-          {OPERATING_SYSTEMS.map((option) => (
-            <button
-              type="button"
-              key={option.id}
-              className={shared.segmentButton}
-              aria-pressed={os === option.id}
-              onClick={() => update(option.id, boardId)}
-              data-os={option.id}
-            >
-              {option.label}
-            </button>
-          ))}
-        </fieldset>
-        <div>
-          <label className={shared.fieldLabel} htmlFor="port-board">
-            {ja ? "ボードの機種" : "Your board"}
-          </label>
-          <select
-            id="port-board"
-            className={shared.select}
-            value={boardId}
-            onChange={(event) => update(os, event.target.value)}
-          >
-            <option value="">{ja ? "機種が不明・一覧にない" : "Not sure, or not listed"}</option>
-            <optgroup label="Native USB (ESP32-S3, C5, C6)">
-              {NATIVE.map((choice) => (
-                <option key={choice.id} value={choice.id}>
-                  {choice.name}
-                </option>
-              ))}
-            </optgroup>
-            <optgroup label={ja ? "USB ブリッジ（CH340、CH342、CH9102）" : "USB bridge chip (CH340, CH342, CH9102)"}>
-              {BRIDGE.map((choice) => (
-                <option key={choice.id} value={choice.id}>
-                  {choice.name}
-                </option>
-              ))}
-            </optgroup>
-          </select>
-          <p className={shared.hint}>
-            {ja ? familyNames[family] : FAMILY_LABEL[family]}
-            {!boardId && detectedChip && detectedChip.family !== "unknown" ? (ja ? "（Web Serial の検出結果）" : " (auto-filled from Web Serial)") : ""}
-          </p>
-        </div>
-      </div>
-
-      <div className={styles.answer} aria-live="polite">
-        <section className={styles.card} aria-labelledby="port-run">
-          <h2 id="port-run">{ja ? "1. ポートの一覧を表示" : "1. Run this"}</h2>
-          {guide.commands.map((command) => (
-            <div key={command.command} className={styles.command}>
-              <p className={styles.commandLabel}>{ja ? (command.command === "lsusb" ? "USB チップを確認" : "ポート一覧を表示") : command.label}</p>
-              <CopyCommand locale={locale} command={command.command} label={command.label.toLowerCase()} />
-            </div>
-          ))}
-          {os === "windows" ? (
-            <p className={shared.hint}>{ja ? "デバイス マネージャーの「ポート (COM と LPT)」でも確認できます。" : <>Or open Device Manager and expand Ports (COM &amp; LPT).</>}</p>
-          ) : null}
-        </section>
-
-        <ComparePorts key={os} ja={ja} />
-
-        <section className={styles.card} aria-labelledby="port-look">
-          <h2 id="port-look">{ja ? "2. ポート名を確認" : "2. Look for"}</h2>
-          <ul className={styles.names}>
-            {guide.looksLike.map((name) => (
-              <li key={name}>
-                <code>{ja ? portExample(name) : name}</code>
-              </li>
-            ))}
-          </ul>
-          <p className={styles.summary} data-testid="port-summary">
-            {ja ? portSummary(os, family) : guide.summary}
-          </p>
-        </section>
-
-        {flash ? (
-          <section className={styles.card} aria-labelledby="port-flash">
-            <h2 id="port-flash">{ja ? "3. SDK の書き込みコマンドを確認" : "3. Flash with that port"}</h2>
-            <CopyCommand locale={locale} command={flash} label="flash command" />
-            <p className={shared.hint}>
-              {ja ? "PORT を確認した名前に置き換えます。書き込む前に機種別の注意事項とバックアップ手順を確認し、SDK の esp32 フォルダーで実行してください。" : <>Swap PORT for the name you found. Run it in the SDK&apos;s esp32 folder.</>}{" "}
-              {entry ? (
-                <Link href={`${ja ? "/ja" : ""}/tools/does-my-board-run-muse?board=${entry.id}#check`}>{ja ? "このボードの対応状況を確認" : "More about this board"}</Link>
-              ) : null}
-            </p>
-          </section>
-        ) : null}
-      </div>
 
       <section className={styles.checklist} aria-labelledby="not-showing">
         <h2 id="not-showing">{ja ? "ポートが表示されないときの確認項目" : "Not showing up? Check these in order"}</h2>

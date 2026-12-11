@@ -1,6 +1,7 @@
-"""Render the M5Stack StopWatch C152 with an illustrative stopwatch face.
+"""Render the M5Stack StopWatch C152 with an illustrative screen.
 
 blender -b -P scripts/blender/stopwatch.py -- /path/to/StopWatch.stl /tmp/stopwatch.png
+Append counter, trackpad or globe after the output path for a 960x720 project WebP.
 Manufacturer geometry: M5Stack/M5_Hardware @ 58c395cc375090179de89389dbd74b2b558e4f3c,
 Products/C152_StopWatch/Structures/StopWatch.stl. See stopwatch-LICENSE.txt.
 """
@@ -10,7 +11,8 @@ from math import cos, pi, sin
 import bpy
 from mathutils import Vector
 
-stl, output = sys.argv[sys.argv.index("--") + 1:]
+stl, output, *options = sys.argv[sys.argv.index("--") + 1:]
+face = options[0] if options else "stopwatch"
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
@@ -96,14 +98,59 @@ def lettering(body, x, y, size, mat):
 
 disk("Cover glass", 24.8, .55, 15.10, glass)
 disk("Active display", 22.23, .12, 15.43, screen)
-for i in range(60):
-    a = i * pi / 30
-    inner = 19.6 if i % 5 == 0 else 20.6
-    line("Minute mark", [(r*sin(a),r*cos(a),15.52) for r in (inner,21.2)], .13 if i%5==0 else .065, mint if i%5==0 else tick)
-line("Elapsed time", [(18.6*sin(i*pi/180),18.6*cos(i*pi/180),15.52) for i in range(3, 163, 2)], .22, mint)
-lettering("S T O P W A T C H",0,8.4,1.9,mint)
-lettering("00:42",0,.75,9.0,white)
-lettering("L A P   0 1",0,-7.4,1.7,mint)
+def arc(label, x, y, r, start, end, width, mat):
+    angles = range(start, end + 1, 2)
+    line(label, [(x+r*cos(i*pi/180), y+r*sin(i*pi/180), 15.55) for i in angles], width, mat)
+
+if face == "stopwatch":
+    for i in range(60):
+        a = i * pi / 30
+        inner = 19.6 if i % 5 == 0 else 20.6
+        line("Minute mark", [(r*sin(a),r*cos(a),15.52) for r in (inner,21.2)], .13 if i%5==0 else .065, mint if i%5==0 else tick)
+    line("Elapsed time", [(18.6*sin(i*pi/180),18.6*cos(i*pi/180),15.52) for i in range(3, 163, 2)], .22, mint)
+    lettering("S T O P W A T C H",0,8.4,1.9,mint)
+    lettering("00:42",0,.75,9.0,white)
+    lettering("L A P   0 1",0,-7.4,1.7,mint)
+elif face == "counter":
+    for i in range(60):
+        a = i * pi / 30
+        major = i % 5 == 0
+        line("Graduation", [(r*sin(a), r*cos(a),15.55) for r in (19.45 if major else 20.15,20.6)], .15 if major else .08, mint if major else tick)
+    lettering("T A L L Y",0,8.2,2.9,mint)
+    lettering("12",0,.2,12,white)
+    lettering("A +1     B -1",0,-8.1,2.2,white)
+elif face == "trackpad":
+    aqua = material("Neon aqua", (.04,.80,.89), .34, glow=1)
+    pink = material("Neon magenta", (.92,.12,.55), .32, glow=.65)
+    arc("Touch rim",0,0,19.6,0,360,.21,tick)
+    arc("Scroll sector",0,0,19.65,20,98,.52,aqua)
+    arc("Feedback",0,0,19.65,194,236,.46,pink)
+    for r in [3.2,5.6,8.5]:
+        arc("Touch ripple",-2,1,r,0,360,.17,aqua)
+    line("Gesture trail",[(-2,1,15.58),(1,3,15.58),(5,4.5,15.58),(8,4.9,15.58)],.28,pink)
+elif face == "globe":
+    ocean = material("Ocean grid", (.045,.37,.64), .38, glow=.8)
+    land = material("Coast", (.20,.81,.93), .35, glow=.9)
+    amber = material("Route", (1,.47,.08), .35, glow=1)
+    R = 15.4
+    def project(lon, lat):
+        lo, la = (lon-100)*pi/180, lat*pi/180
+        tilt = 22*pi/180
+        return (R*cos(la)*sin(lo), 1.3+R*(sin(la)*cos(tilt)-cos(la)*cos(lo)*sin(tilt)), 15.58)
+    arc("Planet limb",0,1.3,R,0,360,.19,land)
+    for meridian in range(25,180,25):
+        line("Meridian",[project(meridian,v) for v in range(-54,84,3)],.07,ocean)
+    for latitude in [-35,-10,15,40,65]:
+        line("Parallel",[project(v,latitude) for v in range(20,181,3)],.07,ocean)
+    for coast in [[(60,25),(66,24),(72,20),(77,8),(80,11),(81,17),(87,22),(92,21),(97,16),(99,10),(103,2),(101,14),(105,11),(107,10),(109,15),(106,20),(110,21),(116,23),(122,30),(121,34),(118,37),(122,41),(125,39),(128,35),(130,37),(127,42),(133,43),(139,48)],[(129,32),(132,34),(136,35),(140,36),(142,40)],[(140,42),(143,45),(145,44),(143,42),(140,42)],[(113,-22),(119,-18),(123,-17),(130,-12),(137,-13),(142,-10),(147,-18),(153,-27),(150,-36),(141,-38),(133,-32),(125,-32),(116,-35),(113,-22)]]:
+        line("Illustrative coastline",[project(*pt) for pt in coast],.16,land)
+    for start,end,bend in [((139,36),(104,1),4),((104,1),(78,23),3)]:
+        x,y,_=project(*start); xx,yy,_=project(*end)
+        line("Example route",[(x+(xx-x)*t/24, y+(yy-y)*t/24+bend*sin(pi*t/24),15.68) for t in range(25)],.16,amber)
+        arc("Node",x,y,.52,0,360,.16,amber)
+    lettering("D E M O",0,-17.2,1.65,mint)
+else:
+    raise ValueError(f"Unknown screen: {face}")
 bpy.ops.mesh.primitive_plane_add(size=1400, location=(0,0,-.14))
 bpy.context.object.data.materials.append(material("Studio surface", (.080,.108,.106), .65))
 
@@ -132,6 +179,12 @@ scene.render.engine='CYCLES'
 scene.cycles.samples=32
 scene.cycles.use_denoising=True
 scene.render.resolution_x, scene.render.resolution_y, scene.render.resolution_percentage=1440,1080,100
-scene.render.image_settings.file_format = 'PNG'
+if options:
+    scene.render.resolution_x, scene.render.resolution_y = 960,720
+    scene.cycles.samples = 40
+    scene.render.image_settings.file_format = 'WEBP'
+    scene.render.image_settings.quality = 90
+else:
+    scene.render.image_settings.file_format = 'PNG'
 scene.render.filepath=output
 bpy.ops.render.render(write_still=True)

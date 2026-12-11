@@ -71,6 +71,22 @@ Read the matching record with `resources/read` and URI `hackshop://reverse-engin
 
 Both briefs are Markdown. Their videos illustrate the intended result. Physical validation is pending.
 
+### Make a parts counter with my C152
+
+With the Hackshop connector enabled, ask “Help me make a parts counter with my M5Stack StopWatch C152.” Read the board plan for hardware identification and warnings.
+
+```json
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_build_plan","arguments":{"device_id":"m5stack-stopwatch"}}}
+```
+
+Read the counter project for the Arduino sketch and its acceptance check.
+
+```json
+{"jsonrpc":"2.0","id":3,"method":"resources/read","params":{"uri":"hackshop://bench/counter/brief"}}
+```
+
+Use the project's Arduino instructions. The board plan also describes a separate Muse installation. Return the sketch link, list the parts, and explain the expected sequence 0 → 1 → 2 → 1. Leave installation to the owner. A client without resource support can read the [counter brief](https://www.hackshop.dev/reverse-engineering/m5stack-stopwatch-bench-counter/brief).
+
 ## MCP tools
 
 - `intake_gadget`: the 4 intake questions and how each answer maps to `plan_gadget`.
