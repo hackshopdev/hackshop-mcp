@@ -72,7 +72,7 @@ export default function BenchViewer({ file, folder, label }: { file: string; fol
       camera.far = radius * 60;
       controls.minDistance = radius * 1.25;
       controls.maxDistance = radius * 8;
-      camera.position.copy(sphere.center).addScaledVector(direction.normalize(), radius * 3.9);
+      camera.position.copy(sphere.center).addScaledVector(direction.normalize(), radius * 3.35);
       controls.update();
       resize();
       setMessage("");
@@ -87,7 +87,8 @@ export default function BenchViewer({ file, folder, label }: { file: string; fol
       renderer.domElement.remove();
     };
   }, [file, folder]);
-  return <div ref={container} className={styles.viewer} tabIndex={0} aria-label={`${label} 3D model. Drag to rotate, use arrow keys to turn and plus or minus to zoom.`}>
+  return <>
+    <div ref={container} className={styles.viewer} tabIndex={0} aria-label={`${label} 3D model. Drag to rotate, use arrow keys to turn and plus or minus to zoom.`} />
     {message && <span role="status" className={styles.notice}>{message}</span>}
-  </div>;
+  </>;
 }

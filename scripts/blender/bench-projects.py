@@ -1,6 +1,8 @@
 """Build the Counter and Signal bench media. Run from the repository root:
 python3 scripts/blender/bench-projects.py [counter|signal]
-Requires Pillow, NumPy, Blender CLI and FFmpeg. BENCH_STL overrides the Counter STL.
+Requires Pillow, NumPy, Blender CLI and FFmpeg. Set BENCH_STL to the official C152 case:
+https://raw.githubusercontent.com/m5stack/M5_Hardware/58c395cc375090179de89389dbd74b2b558e4f3c/Products/C152_StopWatch/Structures/StopWatch.stl
+Example: BENCH_STL=/path/to/StopWatch.stl python3 scripts/blender/bench-projects.py
 Model in mm in Blender; export in meters, glTF +Y up, front +Z.
 Counter uses M5Stack/M5_Hardware C152, revision 58c395cc375090179de89389dbd74b2b558e4f3c.
 See stopwatch-LICENSE.txt. Studio scenes and motion graphics are concept illustrations.
