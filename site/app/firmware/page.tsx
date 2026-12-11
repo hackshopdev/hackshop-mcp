@@ -1,3 +1,4 @@
+import { languageAlternates } from "@/lib/japanese/paths";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { TellMyAgent } from "@/components/TellMyAgent";
@@ -24,7 +25,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: "/firmware" },
+  alternates: { canonical: "/firmware", languages: languageAlternates("/firmware") },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,

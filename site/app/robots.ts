@@ -21,7 +21,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: ["/", "/api/plan", "/api/img"],
-      disallow: [...PRIVATE_API_PATHS, "/projects/", "/app/", "/dashboard/"],
+      disallow: [...PRIVATE_API_PATHS, "/projects/", "/ja/projects/", "/app/", "/dashboard/"],
     },
     sitemap: "https://www.hackshop.dev/sitemap.xml",
     host: "https://www.hackshop.dev",

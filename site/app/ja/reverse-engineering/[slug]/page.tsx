@@ -1,0 +1,46 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { allReverseEngineeringSlugs, getReverseEngineeringExample, getRelatedReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
+import { ContentPage, ContentSection } from "@/components/japanese/ContentPage";
+import styles from "@/components/japanese/japanese.module.css";
+import { japaneseMetadata } from "@/lib/japanese/metadata";
+import { recordTitle, recordDescription, evidence, categories } from "../ContentEvidence";
+
+type Props = { params: Promise<{ slug: string }> };
+export const dynamicParams = false;
+export const generateStaticParams = () => allReverseEngineeringSlugs().map(slug => ({ slug }));
+export async function generateMetadata({ params }: Props) {
+  const p = getReverseEngineeringExample((await params).slug);
+  if (!p) notFound();
+  return japaneseMetadata('/reverse-engineering/' + p.id, recordTitle(p), recordDescription(p));
+}
+
+// Direct reading links are limited to public interface, component and offline dataset records.
+const linkedRecords = new Set([
+  "hue-bridge-v2-local-api", "hue-bulbs-zigbee2mqtt-direct-control", "lilygo-t-display-s3-designs",
+  "waveshare-esp32-s3-touch-lcd-7-designs", "lilygo-t5-epaper-s3-designs", "m5stack-coreink-designs",
+  "onn-7-2024-stock-kiosk", "alexa-jukebox-personal-music-radio", "apartment-iot-3d-menu-demo",
+  "wii-nunchuk-i2c-capture", "max3232e-rea-uart-capture", "siri-remote-a1962-linux-events",
+]);
+const sourceKind = { repo: "リポジトリ", guide: "解説", social_post: "投稿", video: "動画", primary_docs: "一次資料", dataset: "データセット" };
+const risks = { low: "低", medium: "中", high: "高", extreme: "非常に高い" };
+export default async function Page({ params }: Props) {
+  const p = getReverseEngineeringExample((await params).slug);
+  if (!p) notFound();
+  const related = getRelatedReverseEngineeringExamples(p, 3);
+  return <ContentPage category={categories[p.category]} title={recordTitle(p)} intro={recordDescription(p)}>
+    <ContentSection title="資料が扱う機器"><p>{p.device_name}</p>
+      {p.exact_models.length ? <ul>{p.exact_models.map(model => <li key={model}>{model}</li>)}</ul> : <p>対象の詳細な型番は公表されていません。</p>}
+    </ContentSection>
+    <ContentSection title={evidence[p.evidence][0]}><p>{evidence[p.evidence][1]}</p>
+      <p>カタログのリスク評価：{risks[p.risk_level]}。機器の変更を検討する際は、所有する機種についてメーカーが案内するサポート範囲と復旧方法をご確認ください。</p>
+      <p className={styles.meta}>公開日：{p.published_at ?? "記載なし"} ／ 資料の最終確認日：{p.last_verified}</p>
+    </ContentSection>
+    <ContentSection title="出典と確認日"><ul>{p.sources.map(s => <li key={s.url}>
+      {linkedRecords.has(p.id) ? <a href={s.url}>{s.label}</a> : s.label}（原文） · {sourceKind[s.kind]} · {s.checked_at}
+    </li>)}</ul></ContentSection>
+    {related.length > 0 && <ContentSection title="関連する調査記録"><ul>{related.map(r =>
+      <li key={r.id}><Link href={'/ja/reverse-engineering/' + r.id}>{recordTitle(r)}</Link></li>)}</ul></ContentSection>}
+    <Link className={styles.secondary} href="/ja/reverse-engineering">事例集へ戻る</Link>
+  </ContentPage>;
+}

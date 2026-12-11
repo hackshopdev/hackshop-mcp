@@ -1,3 +1,4 @@
+import { languagePaths } from "../lib/japanese/paths";
 import type { MetadataRoute } from "next";
 import { allBoardSlugs } from "@/lib/board-slugs";
 import { platformBuildDeviceIds } from "@/lib/build-plan-data";
@@ -29,7 +30,7 @@ const DISPLAYS_UPDATED = new Date("2026-10-14T00:00:00Z");
 const COMMUNITY_UPDATED = new Date("2026-10-15T00:00:00Z");
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
+  const originals: MetadataRoute.Sitemap = [
     { url: site, lastModified: HOME_UPDATED, changeFrequency: "weekly", priority: 1 },
     { url: `${site}/muse`, lastModified: MUSE_UPDATED, changeFrequency: "weekly", priority: 0.9 },
     ...allBoardSlugs().map((slug) => ({
@@ -38,7 +39,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
-    { url: `${site}/ja/muse/stopwatch`, lastModified: new Date("2026-12-11"), changeFrequency: "monthly", priority: 0.8 },
     ...[...new Set(platformBuildDeviceIds())].map((deviceId) => ({
       url: `${site}/build/${deviceId}`,
       lastModified: MUSE_UPDATED,
@@ -106,4 +106,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.25,
     })),
   ];
+
+  return originals.flatMap((entry) => {
+    const paths = languagePaths(new URL(entry.url).pathname);
+    if (!paths) return [entry];
+    const alternates = { languages: { en: entry.url, ja: site + paths.ja, "x-default": entry.url } };
+    return [
+      { ...entry, alternates },
+      { ...entry, url: site + paths.ja, lastModified: new Date("2026-12-11"), alternates },
+    ];
+  });
 }

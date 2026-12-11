@@ -27,7 +27,8 @@ function numberOr(value: string, fallback: number): number {
   return value.trim() === "" || !Number.isFinite(parsed) ? fallback : parsed;
 }
 
-export function PrintCostCalculator() {
+export function PrintCostCalculator({ locale = "en" }: { locale?: "en" | "ja" }) {
+  const ja = locale === "ja";
   const [inputs, setInputs] = useState<CostInputs>(DEFAULT_INPUTS);
   // Raw text for number boxes so people can clear and retype.
   const [text, setText] = useState({
@@ -57,11 +58,11 @@ export function PrintCostCalculator() {
   return (
     <div className={styles.layout} data-testid="print-calculator">
       <form className={`${shared.panel} ${styles.inputs}`} onSubmit={(event) => event.preventDefault()}>
-        <h2 className={shared.panelTitle}>Your printing</h2>
+        <h2 className={shared.panelTitle}>{ja ? "印刷条件" : "Your printing"}</h2>
 
         <div className={styles.field}>
           <label className={shared.fieldLabel} htmlFor="calc-parts">
-            Parts a year: <output htmlFor="calc-parts" className={styles.output}>{inputs.partsPerYear}</output>
+            {ja ? "年間の部品数" : "Parts a year:"} <output htmlFor="calc-parts" className={styles.output}>{inputs.partsPerYear}</output>
           </label>
           <input
             id="calc-parts"
@@ -75,13 +76,13 @@ export function PrintCostCalculator() {
             aria-describedby="calc-parts-hint"
           />
           <p className={shared.hint} id="calc-parts-hint">
-            1 to 200. Count every print, including stands, cases and mounts.
+            {ja ? "スタンドやケースなども含め、年間 1～200 個で指定します。" : "1 to 200. Count every print, including stands, cases and mounts."}
           </p>
         </div>
 
         <div className={styles.field}>
           <label className={shared.fieldLabel} htmlFor="calc-grams">
-            Average part weight (grams)
+            {ja ? "部品 1 個の平均重量（g）" : "Average part weight (grams)"}
           </label>
           <input
             id="calc-grams"
@@ -95,12 +96,12 @@ export function PrintCostCalculator() {
             aria-describedby="calc-grams-hint"
           />
           <p className={shared.hint} id="calc-grams-hint">
-            Your slicer shows the weight of a part. 40 g is the default.
+            {ja ? "スライサーの推定重量を入力してください。初期値は 40 g です。" : "Your slicer shows the weight of a part. 40 g is the default."}
           </p>
         </div>
 
         <fieldset className={`${shared.segmented} ${styles.field}`}>
-          <legend>Material</legend>
+          <legend>{ja ? "材料" : "Material"}</legend>
           {MATERIALS.map((material) => (
             <button
               type="button"
@@ -109,13 +110,13 @@ export function PrintCostCalculator() {
               aria-pressed={inputs.material === material.id}
               onClick={() => set("material", material.id)}
             >
-              {material.label}
+              {ja && material.id === "pla" ? "PLA（一般的な部品）" : material.label}
             </button>
           ))}
         </fieldset>
 
         <fieldset className={`${shared.segmented} ${styles.field}`}>
-          <legend>How soon do you need parts?</legend>
+          <legend>{ja ? "いつまでに必要ですか？" : "How soon do you need parts?"}</legend>
           {URGENCIES.map((urgency) => (
             <button
               type="button"
@@ -124,17 +125,17 @@ export function PrintCostCalculator() {
               aria-pressed={inputs.urgency === urgency.id}
               onClick={() => set("urgency", urgency.id)}
             >
-              {urgency.label}
+              {ja ? { "same-day": "当日", "this-week": "1 週間以内", "no-rush": "急がない" }[urgency.id] : urgency.label}
             </button>
           ))}
         </fieldset>
 
         <details className={styles.more}>
-          <summary>Fine-tune prices</summary>
+          <summary>{ja ? "料金を調整する" : "Fine-tune prices"}</summary>
           <div className={styles.moreGrid}>
             <div>
               <label className={shared.fieldLabel} htmlFor="calc-filament">
-                Filament, $ per kg
+                {ja ? "フィラメントの価格（ドル/kg）" : "Filament, $ per kg"}
               </label>
               <input
                 id="calc-filament"
@@ -147,14 +148,14 @@ export function PrintCostCalculator() {
                 onChange={(event) => numberField("filamentPerKg", event.target.value)}
               />
               <p className={shared.hint}>
-                {FILAMENT_PRICES.bambuWithSpool.label}. Refill ${FILAMENT_PRICES.bambuRefill.price}. Prusa estimates
+                {ja ? "使用する材料の購入価格を入力してください。" : <>{FILAMENT_PRICES.bambuWithSpool.label}. Refill ${FILAMENT_PRICES.bambuRefill.price}. Prusa estimates
                 about ${FILAMENT_PRICES.prusaEstimate.price}.
-                {inputs.material !== "pla" ? " These are PLA prices; enter what you pay for yours." : ""}
+                {inputs.material !== "pla" ? " These are PLA prices; enter what you pay for yours." : ""}</>}
               </p>
             </div>
             <div>
               <label className={shared.fieldLabel} htmlFor="calc-quote">
-                Print service quote, $ per part
+                {ja ? "外注見積額（ドル/個）" : "Print service quote, $ per part"}
               </label>
               <input
                 id="calc-quote"
@@ -166,11 +167,11 @@ export function PrintCostCalculator() {
                 value={text.servicePricePerPart}
                 onChange={(event) => numberField("servicePricePerPart", event.target.value)}
               />
-              <p className={shared.hint}>JLC3DP FDM starts at $1.00. Upload your file for a real quote.</p>
+              <p className={shared.hint}>{ja ? "初期値は JLC3DP の最低価格です。実際の見積額を入力してください。" : "JLC3DP FDM starts at $1.00. Upload your file for a real quote."}</p>
             </div>
             <div>
               <label className={shared.fieldLabel} htmlFor="calc-shipping">
-                Shipping per order, $
+                {ja ? "1 回の送料（ドル）" : "Shipping per order, $"}
               </label>
               <input
                 id="calc-shipping"
@@ -181,11 +182,11 @@ export function PrintCostCalculator() {
                 value={text.shippingPerOrder}
                 onChange={(event) => numberField("shippingPerOrder", event.target.value)}
               />
-              <p className={shared.hint}>A placeholder. Shipping shows up in your quote.</p>
+              <p className={shared.hint}>{ja ? "見積書の送料に合わせて変更できます。" : "A placeholder. Shipping shows up in your quote."}</p>
             </div>
             <div>
               <label className={shared.fieldLabel} htmlFor="calc-orders">
-                Orders a year
+                {ja ? "年間の注文回数" : "Orders a year"}
               </label>
               <input
                 id="calc-orders"
@@ -197,11 +198,11 @@ export function PrintCostCalculator() {
                 value={text.ordersPerYear}
                 onChange={(event) => numberField("ordersPerYear", event.target.value)}
               />
-              <p className={shared.hint}>Batch parts into fewer orders to save shipping.</p>
+              <p className={shared.hint}>{ja ? "まとめて注文すると送料を抑えられます。" : "Batch parts into fewer orders to save shipping."}</p>
             </div>
             <div className={styles.wide}>
               <label className={shared.fieldLabel} htmlFor="calc-library">
-                Library example
+                {ja ? "試算に使う図書館" : "Library example"}
               </label>
               <select
                 id="calc-library"
@@ -218,7 +219,7 @@ export function PrintCostCalculator() {
             </div>
             <div className={styles.wide}>
               <label className={shared.fieldLabel} htmlFor="calc-space">
-                Makerspace example
+                {ja ? "試算に使う工作施設" : "Makerspace example"}
               </label>
               <select
                 id="calc-space"
@@ -228,14 +229,14 @@ export function PrintCostCalculator() {
               >
                 {MAKERSPACES.map((space) => (
                   <option key={space.id} value={space.id}>
-                    {space.name}, ${space.monthly}/month
+                    {space.name}, ${space.monthly}{ja ? "/月" : "/month"}
                   </option>
                 ))}
               </select>
             </div>
             <div className={styles.wide}>
               <label className={shared.fieldLabel} htmlFor="calc-months">
-                Makerspace months: <output htmlFor="calc-months" className={styles.output}>{inputs.makerspaceMonths}</output>
+                {ja ? "工作施設の利用月数" : "Makerspace months:"} <output htmlFor="calc-months" className={styles.output}>{inputs.makerspaceMonths}</output>
               </label>
               <input
                 id="calc-months"
@@ -253,8 +254,12 @@ export function PrintCostCalculator() {
 
       <div className={styles.results}>
         <div className={styles.verdict} data-testid="calc-verdict" aria-live="polite">
-          <p className={styles.verdictLabel}>Our pick for you</p>
-          <h2>{advice.headline}</h2>
+          <p className={styles.verdictLabel}>{ja ? "条件に合う選択肢" : "Our pick for you"}</p>
+          {ja ? <><h2>{advice.recommendation.winner ? optionName(advice.recommendation.winner) : "条件に合う方法がありません"}</h2>
+            <p>{advice.recommendation.winner ? `初年度の目安は ${money(advice.recommendation.winner.total)} です。` : "材料や希望納期を変えて比較してください。"}</p>
+            <p>{advice.recommendation.breakEven.parts !== null && advice.recommendation.breakEven.versusKind !== null
+              ? `購入費を回収できる目安は年間 ${advice.recommendation.breakEven.parts} 個です。`
+              : "各方法の初年度費用と利用条件を下の一覧で確認してください。"}</p></> : <><h2>{advice.headline}</h2>
           {advice.body.map((line) => (
             <p key={line}>{line}</p>
           ))}
@@ -265,13 +270,13 @@ export function PrintCostCalculator() {
             <p className={styles.tip} key={tip}>
               {tip}
             </p>
-          ))}
+          ))}</>}
         </div>
 
-        <h3 className={styles.listTitle}>One year of printing</h3>
+        <h3 className={styles.listTitle}>{ja ? "初年度の費用比較" : "One year of printing"}</h3>
         <ul className={styles.options} aria-label="Year-one cost of each option">
           {options.map((option) => (
-            <OptionRow key={option.id} option={option} max={max} best={option.id === winnerId} />
+            <OptionRow ja={ja} key={option.id} option={option} max={max} best={option.id === winnerId} />
           ))}
         </ul>
       </div>
@@ -279,7 +284,11 @@ export function PrintCostCalculator() {
   );
 }
 
-function OptionRow({ option, max, best }: { option: OptionCost; max: number; best: boolean }) {
+function optionName(option: OptionCost) {
+  return option.kind === "printer" ? option.name.replace(/^Buy the /, "") : { service: "造形サービス", library: "公共図書館", makerspace: "工作施設" }[option.kind];
+}
+
+function OptionRow({ option, max, best, ja }: { ja: boolean; option: OptionCost; max: number; best: boolean }) {
   const usable = isEligible(option);
   const flags: string[] = [];
   if (option.timing === "no") flags.push("Too slow for your deadline");
@@ -292,8 +301,8 @@ function OptionRow({ option, max, best }: { option: OptionCost; max: number; bes
     <li className={`${styles.option} ${best ? styles.optionBest : ""} ${usable ? "" : styles.optionOut}`}>
       <div className={styles.optionHead}>
         <span className={styles.optionName}>
-          {option.name}
-          {best ? <span className={styles.bestTag}>Cheapest that fits</span> : null}
+          {ja ? optionName(option) : option.name}
+          {best ? <span className={styles.bestTag}>{ja ? "条件内で最安" : "Cheapest that fits"}</span> : null}
         </span>
         <strong className={styles.optionTotal}>
           {option.isFloor ? "from " : ""}
@@ -304,10 +313,10 @@ function OptionRow({ option, max, best }: { option: OptionCost; max: number; bes
         <span style={{ width: `${width}%` }} />
       </div>
       <p className={styles.optionMeta}>
-        {option.timingNote}
+        {ja ? (usable ? "指定した条件で利用可能" : "材料・数量・納期の条件を確認してください") : option.timingNote}
         {option.yearTwo !== undefined ? ` Later years: about ${money(option.yearTwo)}.` : ""}
       </p>
-      {flags.length > 0 ? (
+      {!ja && flags.length > 0 ? (
         <ul className={styles.flags}>
           {flags.map((flag) => (
             <li key={flag}>{flag}</li>
@@ -316,7 +325,7 @@ function OptionRow({ option, max, best }: { option: OptionCost; max: number; bes
       ) : null}
       <details className={styles.breakdown}>
         <summary>
-          How we got {money(option.total)}
+          {ja ? "費用の内訳" : "How we got"} {money(option.total)}
           <span className="sr-only"> for {option.name}</span>
         </summary>
         <ul>
@@ -328,7 +337,7 @@ function OptionRow({ option, max, best }: { option: OptionCost; max: number; bes
           ))}
         </ul>
         <p>
-          Sources:{" "}
+          {ja ? "出典 " : "Sources: "}
           {option.sources.map((source, index) => (
             <span key={source.url + source.label}>
               {index > 0 ? ", " : ""}

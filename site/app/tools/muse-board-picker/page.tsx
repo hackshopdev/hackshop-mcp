@@ -1,12 +1,12 @@
+import { partsByDevice, boardPagesByDevice } from "./UtilitiesInputs";
 import Link from "next/link";
-import platformsJson from "@/platforms.json";
 import { boardPath } from "@/lib/board-slugs";
 import { pageMetadata } from "@/lib/page-metadata";
 import { BOARD_PRICES } from "@/lib/tools/board-prices";
 import { toolBySlug } from "@/lib/tools/catalog";
 import { PRICES_CHECKED_LABEL } from "@/lib/tools/sources";
 import { ToolPage, type FaqItem } from "../_components/ToolPage";
-import { BoardPicker, type PartsInfo } from "./BoardPicker";
+import { BoardPicker } from "./BoardPicker";
 import shared from "../tools.module.css";
 import styles from "./picker.module.css";
 
@@ -16,38 +16,6 @@ const TOOL = toolBySlug("muse-board-picker");
 const TITLE = "Which Muse board should I buy?";
 
 export const metadata = pageMetadata(`${TITLE} Board picker quiz · Hackshop`, TOOL.description, TOOL.path);
-
-interface PlatformFile {
-  boards: Array<{
-    device_id: string;
-    parts?: Array<{ name: string; qty: number; required: boolean; est_price_usd?: number }>;
-  }>;
-}
-
-function partsByDevice(): Record<string, PartsInfo> {
-  const out: Record<string, PartsInfo> = {};
-  for (const platform of platformsJson as unknown as PlatformFile[]) {
-    for (const board of platform.boards) {
-      const required = (board.parts ?? []).filter((part) => part.required);
-      out[board.device_id] = {
-        usd: required.reduce((sum, part) => sum + (part.est_price_usd ?? 0) * part.qty, 0),
-        names: required.map((part) => part.name),
-      };
-    }
-  }
-  return out;
-}
-
-function boardPagesByDevice(): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const platform of platformsJson as unknown as PlatformFile[]) {
-    for (const board of platform.boards) {
-      const page = boardPath(board.device_id);
-      if (page) out[board.device_id] = page;
-    }
-  }
-  return out;
-}
 
 const QUICK_PICKS: Array<{ want: string; deviceId: string; name: string; why: string }> = [
   {

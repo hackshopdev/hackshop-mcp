@@ -1,3 +1,4 @@
+import { languageAlternates } from "@/lib/japanese/paths";
 import { ArticleConversionCard } from "@/components/ArticleConversionCard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: post.title,
     description: post.description,
     keywords: post.tags,
-    alternates: { canonical: `/resources/${post.slug}` },
+    alternates: { canonical: `/resources/${post.slug}`, languages: languageAlternates(`/resources/${post.slug}`) },
     openGraph: {
       title: post.title,
       description: post.description,

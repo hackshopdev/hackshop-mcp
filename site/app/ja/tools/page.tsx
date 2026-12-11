@@ -1,0 +1,12 @@
+import Link from "next/link";
+import styles from "@/components/japanese/japanese.module.css";
+import { japaneseMetadata } from "@/lib/japanese/metadata";
+import { UtilitiesDirectory } from "./UtilitiesDirectory";
+export const metadata = japaneseMetadata("/tools", "工作ツール", "ボード選び、USB 接続の確認、ケースの造形費用の試算に使えます。");
+
+export default function Page() {
+  return <div className={styles.page}>
+    <header className={styles.hero}><h1>工作ツール</h1><p>ボード選び、USB 接続の確認、ケースの造形費用の試算に使えます。</p></header>
+    <UtilitiesDirectory /><p><Link href="/ja/inventory">手持ちの機器を登録する</Link></p>
+  </div>;
+}

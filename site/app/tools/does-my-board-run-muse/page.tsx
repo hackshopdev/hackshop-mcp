@@ -1,7 +1,6 @@
-import { boardPath } from "@/lib/board-slugs";
-import { deviceNameFor, platformBuildDeviceIds } from "@/lib/build-plan-data";
+import { resolvedLinks } from "./UtilitiesInputs";
 import { pageMetadata } from "@/lib/page-metadata";
-import { BOARDS, STATUS_LABEL, SDK_ESP32_BOARD_COUNT, resolveAllLinks } from "@/lib/tools/board-lookup";
+import { BOARDS, STATUS_LABEL, SDK_ESP32_BOARD_COUNT } from "@/lib/tools/board-lookup";
 import { BOARD_PRICES } from "@/lib/tools/board-prices";
 import { toolBySlug } from "@/lib/tools/catalog";
 import {
@@ -13,7 +12,7 @@ import {
 } from "@/lib/tools/sources";
 import { ToolPage, type FaqItem } from "../_components/ToolPage";
 import { HardwareKitStrip, type HardwareKitItem } from "../_components/HardwareKitStrip";
-import { BoardChecker, type ResolvedLink } from "./BoardChecker";
+import { BoardChecker } from "./BoardChecker";
 
 const MUSE_STARTER_KIT: HardwareKitItem[] = [
   {
@@ -61,20 +60,6 @@ const TOOL = toolBySlug("does-my-board-run-muse");
 const TITLE = "Does my board run Meta's Muse?";
 
 export const metadata = pageMetadata(`${TITLE} Muse Gadgets board checker · Hackshop`, TOOL.description, TOOL.path);
-
-function resolvedLinks(): Record<string, ResolvedLink[]> {
-  const buildDeviceIds = new Set(platformBuildDeviceIds());
-  const out: Record<string, ResolvedLink[]> = {};
-  for (const entry of BOARDS) {
-    out[entry.id] = resolveAllLinks(entry, { boardPath, buildDeviceIds }).map((link) => ({
-      deviceId: link.deviceId ?? "",
-      name: (link.deviceId && deviceNameFor(link.deviceId)) || entry.name,
-      boardPage: link.boardPage,
-      buildPage: link.buildPage,
-    }));
-  }
-  return out;
-}
 
 const SHOWS_SHORT: Record<string, string> = {
   "full-ui": "Full UI (avatar, push-to-talk, settings)",

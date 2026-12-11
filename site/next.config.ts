@@ -10,6 +10,9 @@ const config: NextConfig = {
       ".js": [".ts", ".tsx", ".js"],
     },
   },
+  async headers() {
+    return [{ source: "/ja/:path*", headers: [{ key: "Content-Language", value: "ja" }] }];
+  },
   async redirects() {
     return [
       { source: "/resources/muse", destination: "/muse", permanent: true },
