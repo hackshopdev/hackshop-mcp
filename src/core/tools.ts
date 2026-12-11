@@ -9,7 +9,13 @@ import {
   type AssessOutput,
   type DeviceSuggestion,
 } from "./assess.js";
-import { formatInputError } from "./errors.js";
+import {
+  describeInputError,
+  INPUT_KEY_ALIASES,
+  type CoreErrorKind,
+  type InputIssueCode,
+  type ToolInputShape,
+} from "./errors.js";
 import {
   INTAKE_QUESTIONS,
   NEED_VALUES,
@@ -105,6 +111,18 @@ export interface CoreTool<Input, Output> {
 export interface CoreToolError {
   isError: true;
   text: string;
+  /** Machine-readable reason. Set on every error path. */
+  error_kind: CoreErrorKind;
+  /** invalid_input only: offending top-level fields of this tool, or "input". */
+  invalid_fields?: string[];
+  /** invalid_input only: fixed codes, one per kind of problem. */
+  issue_codes?: InputIssueCode[];
+  /** invalid_input only: sent keys that are another tool's field or a common alias. */
+  misnamed_keys?: string[];
+  /** invalid_input only: the tool's required fields ([] when all are optional). */
+  required?: string[];
+  /** invalid_input only: one working set of arguments. */
+  example?: Record<string, unknown>;
   try_instead?: string;
   did_you_mean?: DeviceSuggestion[];
 }
@@ -136,6 +154,7 @@ export const CORE_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {},
+      examples: [{}],
     },
     outputSchema: OBJECT_OUTPUT_SCHEMA,
     zodSchema: intakeGadgetInput,
@@ -344,6 +363,11 @@ export const CORE_TOOLS = [
           default: 20,
         },
       },
+      examples: [
+        {},
+        { query: "echo", limit: 5 },
+        { category: "router", evidence: "documented" },
+      ],
     },
     outputSchema: OBJECT_OUTPUT_SCHEMA,
     zodSchema: findReverseEngineeringExamplesInput,
@@ -367,6 +391,10 @@ export const CORE_TOOLS = [
         limit: { type: "number", minimum: 1, maximum: 10, default: 5 },
       },
       required: ["query"],
+      examples: [
+        { query: "openwrt travel router" },
+        { query: "tasmota", device_id: "shelly-1", limit: 3 },
+      ],
     },
     outputSchema: OBJECT_OUTPUT_SCHEMA,
     zodSchema: findFirmwarePlaybooksInput,
@@ -388,6 +416,9 @@ export const CORE_TOOLS = [
         },
       },
       required: ["playbook_id", "observed"],
+      examples: [
+        { playbook_id: "openwrt-gl-mt3000", observed: { model_number: "GL-MT3000" } },
+      ],
     },
     outputSchema: OBJECT_OUTPUT_SCHEMA,
     zodSchema: checkFirmwareCompatibilityInput,
@@ -402,6 +433,7 @@ export const CORE_TOOLS = [
       type: "object",
       properties: { playbook_id: { type: "string", minLength: 1, maxLength: 200 } },
       required: ["playbook_id"],
+      examples: [{ playbook_id: "openwrt-gl-mt3000" }],
     },
     outputSchema: OBJECT_OUTPUT_SCHEMA,
     zodSchema: getFirmwarePlaybookInput,
@@ -421,6 +453,14 @@ export const CORE_TOOLS = [
         source_url: { type: "string", format: "uri" },
       },
       required: ["playbook_id", "filename", "sha256", "source_url"],
+      examples: [
+        {
+          playbook_id: "openwrt-gl-mt3000",
+          filename: "openwrt-mediatek-filogic-glinet_gl-mt3000-squashfs-sysupgrade.bin",
+          sha256: "0000000000000000000000000000000000000000000000000000000000000000",
+          source_url: "https://openwrt.org/toh/gl.inet/gl-mt3000",
+        },
+      ],
     },
     outputSchema: OBJECT_OUTPUT_SCHEMA,
     zodSchema: verifyFirmwareArtifactInput,
@@ -435,7 +475,10 @@ export const CORE_TOOLS = [
       type: "object",
       properties: {
         playbook_id: { type: "string", minLength: 1, maxLength: 200 },
-        owner_authorized: { type: "boolean" },
+        owner_authorized: {
+          type: "boolean",
+          description: "true only after the device's owner has confirmed they own it and authorize the change.",
+        },
         observed: {
           type: "object",
           properties: observedDeviceProperties(),
@@ -443,6 +486,10 @@ export const CORE_TOOLS = [
         },
       },
       required: ["playbook_id", "owner_authorized", "observed"],
+      // The example keeps owner_authorized false so nobody copies a "yes" the owner never gave.
+      examples: [
+        { playbook_id: "openwrt-gl-mt3000", owner_authorized: false, observed: { model_number: "GL-MT3000" } },
+      ],
     },
     outputSchema: OBJECT_OUTPUT_SCHEMA,
     zodSchema: prepareFirmwareJobInput,
@@ -482,6 +529,50 @@ export function coreToolDefinitions() {
   }));
 }
 
+const INPUT_VOCABULARY: ReadonlySet<string> = new Set([
+  ...CORE_TOOLS.flatMap((tool) => {
+    const fields = schemaProperties(tool.inputSchema);
+    return [
+      ...Object.keys(fields),
+      ...Object.values(fields).flatMap((field) => Object.keys(schemaProperties(field))),
+    ];
+  }),
+  ...INPUT_KEY_ALIASES,
+]);
+
+function schemaProperties(schema: unknown): Record<string, unknown> {
+  if (!schema || typeof schema !== "object") return {};
+  const properties = (schema as { properties?: unknown }).properties;
+  return properties && typeof properties === "object" ? (properties as Record<string, unknown>) : {};
+}
+
+/** Field names, required fields and a working example for a core tool, read from its JSON schema. */
+export function coreToolInputShape(toolName: CoreToolName): ToolInputShape {
+  const tool = CORE_TOOLS.find((candidate) => candidate.name === toolName)!;
+  const schema = tool.inputSchema as { required?: readonly string[]; examples?: readonly unknown[] };
+  const fields = schemaProperties(schema);
+  const required = [...(schema.required ?? [])];
+  const examples = (schema.examples ?? []).filter(
+    (example): example is Record<string, unknown> =>
+      Boolean(example) && typeof example === "object" && !Array.isArray(example),
+  );
+  // Prefer an example that shows something: every required field, and not just {}.
+  const complete = examples.filter((example) => required.every((field) => field in example));
+  const example = complete.find((candidate) => Object.keys(candidate).length > 0) ?? complete[0];
+  return {
+    name: tool.name,
+    properties: Object.keys(fields),
+    nested: Object.fromEntries(
+      Object.entries(fields)
+        .map(([field, fieldSchema]) => [field, Object.keys(schemaProperties(fieldSchema))] as const)
+        .filter(([, names]) => names.length > 0),
+    ),
+    required,
+    ...(example ? { example } : {}),
+    vocabulary: INPUT_VOCABULARY,
+  };
+}
+
 export function executeCoreTool(
   toolName: string,
   args: unknown,
@@ -495,20 +586,25 @@ export function executeCoreTool(
       return {
         isError: true,
         text: `${toolName} (${npmOnly}) isn't on the hosted MCP. It is ${tryInstead}. For Muse boards, use plan_gadget here.`,
+        error_kind: "npm_only_tool",
         try_instead: tryInstead,
       };
     }
     return {
       isError: true,
       text: `Unknown tool: ${toolName}. Available: ${CORE_TOOLS.map((candidate) => candidate.name).join(", ")}.`,
+      error_kind: "unknown_tool",
     };
   }
 
-  const parsed = tool.zodSchema.safeParse(args);
+  // MCP makes `arguments` optional, so a call without it means "no arguments".
+  const input = args === undefined || args === null ? {} : args;
+  const parsed = tool.zodSchema.safeParse(input);
   if (!parsed.success) {
     return {
       isError: true,
-      text: formatInputError(tool.name, parsed.error),
+      error_kind: "invalid_input",
+      ...describeInputError(coreToolInputShape(tool.name), parsed.error, input),
     };
   }
 
@@ -557,6 +653,7 @@ export function getBuildPlan(
     return {
       isError: true,
       text: `Ambiguous device_id "${input.device_id}". Did you mean one of: ${list}? Pass the exact device_id.`,
+      error_kind: "ambiguous_device",
       did_you_mean: resolution.candidates,
     };
   }
@@ -590,6 +687,7 @@ export function getBuildPlan(
     return {
       isError: true,
       text: `Unknown device_id "${input.device_id}".${didYouMeanText} Try one of: ${examples}, or call plan_gadget to find a board for an idea.`,
+      error_kind: "unknown_device",
       did_you_mean: suggestions,
     };
   }

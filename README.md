@@ -66,7 +66,7 @@ Or add the local npm server to your MCP client config (Claude Desktop / Claude C
 }
 ```
 
-`ANTHROPIC_API_KEY` is optional. It only improves `propose_hardware` in the local npm server when the MCP host cannot sample; the deterministic planning and firmware-playbook tools never need a key. Anonymous usage telemetry (tool names and timings only) is on by default in the npm server; set `HACKSHOP_TELEMETRY=0` to turn it off.
+`ANTHROPIC_API_KEY` is optional. It only improves `propose_hardware` in the local npm server when the MCP host cannot sample; the deterministic planning and firmware-playbook tools never need a key. Anonymous usage telemetry (tool names, timings and error categories only) is on by default in the npm server; set `HACKSHOP_TELEMETRY=0` to turn it off.
 
 ## Tools
 
@@ -231,7 +231,7 @@ Bricking unrecoverable hardware is the single failure mode that ends this produc
 
 Starting with v0.0.4 the MCP server sends an anonymous ping when it starts and after each tool call. It exists so the maintainer can tell whether anyone is actually using the server.
 
-- **Sent:** the event name, tool name, success/degraded flag, duration, `hackshop-mcp` version, MCP client name/version (e.g. `claude-code`), OS platform, Node major version, and a random install id stored in `~/.config/hackshop-mcp/telemetry.json`.
+- **Sent:** the event name, tool name, success/degraded flag, an error category when a call fails (such as `invalid_input`), duration, `hackshop-mcp` version, MCP client name/version (e.g. `claude-code`), OS platform, Node major version, and a random install id stored in `~/.config/hackshop-mcp/telemetry.json`.
 - **Never sent:** tool arguments, your idea text, device names, results, API keys, or file paths.
 - **Destination:** `https://www.hackshop.dev/api/telemetry/mcp`, which forwards to the project's PostHog.
 - **Opt out:** set `HACKSHOP_TELEMETRY=0` (or `DO_NOT_TRACK=1`) in the server's `env`. Telemetry is also off automatically in CI and under test runners. The implementation is `src/telemetry.ts`.

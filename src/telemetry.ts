@@ -2,16 +2,18 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
+import { CORE_ERROR_KINDS, type CoreErrorKind } from "./core/errors.js";
 import { CORE_TOOLS, NPM_ONLY_TOOLS } from "./core/tools.js";
 
 // Anonymous usage telemetry for the MCP server. It exists so the maintainer
 // can see that the server is being used at all: stdio servers run on users'
 // machines and are otherwise invisible.
 //
-// Sent: event name, tool name, success/degraded, duration, hackshop-mcp
-// version, MCP client name/version, OS platform, Node major version, and a
-// random install id. NEVER sent: tool arguments, ideas, device names, results,
-// API keys, file paths, or anything typed by the user.
+// Sent: event name, tool name, success/degraded, an error category on failed
+// calls, duration, hackshop-mcp version, MCP client name/version, OS platform,
+// Node major version, and a random install id. NEVER sent: tool arguments,
+// ideas, device names, results, API keys, file paths, or anything typed by the
+// user.
 //
 // Opt out with HACKSHOP_TELEMETRY=0 (or DO_NOT_TRACK=1).
 
@@ -31,7 +33,7 @@ export type TelemetryEvent =
       success: boolean;
       duration_ms: number;
       degraded?: boolean;
-      error_kind?: string;
+      error_kind?: TelemetryErrorKind;
       client_name?: string;
       client_version?: string;
     };
@@ -47,6 +49,17 @@ export const TELEMETRY_TOOL_NAMES: readonly string[] = [
   ...CORE_TOOLS.map((tool) => tool.name),
   ...Object.keys(NPM_ONLY_TOOLS),
 ];
+
+/**
+ * Error categories a tool call can report: the core tool error kinds plus the
+ * coarse buckets for thrown errors. A fixed list, so no message text can ride
+ * along. The site's /api/telemetry/mcp route accepts the same list.
+ */
+export const TELEMETRY_ERROR_KINDS = [...CORE_ERROR_KINDS, "tool_error", "timeout", "error"] as const;
+
+export type TelemetryErrorKind = CoreErrorKind | "tool_error" | "timeout" | "error";
+
+const KNOWN_ERROR_KINDS: ReadonlySet<string> = new Set(TELEMETRY_ERROR_KINDS);
 
 /** Tool names accepted as-is in telemetry; "unknown" is the bucket for the rest. */
 export const KNOWN_TOOLS: ReadonlySet<string> = new Set([...TELEMETRY_TOOL_NAMES, "unknown"]);
@@ -109,7 +122,7 @@ export function createTelemetry(
   }
   const installId = loadInstallId(env, () =>
     log(
-      "[hackshop-mcp] Anonymous usage telemetry is on (tool names and timings only; " +
+      "[hackshop-mcp] Anonymous usage telemetry is on (tool names, timings and error categories only; " +
         "never your ideas or tool inputs). Opt out with HACKSHOP_TELEMETRY=0.\n",
     ),
   );
@@ -125,8 +138,15 @@ export function createTelemetry(
     enabled: true,
     send(event) {
       const payload =
-        event.event === "mcp_tool_called" && !KNOWN_TOOLS.has(event.tool)
-          ? { ...event, tool: "unknown" }
+        event.event === "mcp_tool_called"
+          ? {
+              ...event,
+              ...(KNOWN_TOOLS.has(event.tool) ? {} : { tool: "unknown" }),
+              // Only a listed category ever leaves the machine.
+              ...(event.error_kind === undefined || KNOWN_ERROR_KINDS.has(event.error_kind)
+                ? {}
+                : { error_kind: "error" as const }),
+            }
           : event;
       // Fire and forget: never awaited, never throws, never blocks a tool call.
       void fetch(url, {
@@ -140,7 +160,7 @@ export function createTelemetry(
 }
 
 /** Coarse error bucket; the message itself is not sent. */
-export function errorKind(err: unknown): string {
+export function errorKind(err: unknown): TelemetryErrorKind {
   if (err && typeof err === "object" && "name" in err) {
     const name = String((err as { name: unknown }).name);
     if (name === "ZodError") return "invalid_input";

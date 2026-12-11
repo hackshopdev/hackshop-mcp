@@ -28,7 +28,7 @@ import { hostedMcpQaAttribution } from "./qa-attribution";
 import type { CoreContext } from "../core/types";
 
 const HOSTED_INSTRUCTIONS =
-  "hackshop maps a project idea to hardware and build steps. Use find_reverse_engineering_examples for curated real-world examples and research methods; evidence labels distinguish repeatable work from author demos and do not imply compatibility. For firmware reuse, call find_firmware_playbooks, then check_firmware_compatibility with exact observed identifiers; destructive actions are human-run only. For a Muse agent body, ask the human the intake questions from intake_gadget, then call plan_gadget with their answers; it is deterministic, instant and key-free. Use get_build_plan for the flash warnings, shopping list, machine-readable assembly and the agent brief. hackshop never buys anything: show the exact items, sellers and total, ask \"Place this order for $<total> at <seller>?\" and wait for a clear yes. Hosted MCP exposes deterministic tools only and is stateless (POST only); propose_hardware and simulate_assembly are in the npm server (npx -y hackshop-mcp) because they can cost money or need external workers. Hosted MCP logs tool names and timings only.";
+  "hackshop maps a project idea to hardware and build steps. Use find_reverse_engineering_examples for curated real-world examples and research methods; evidence labels distinguish repeatable work from author demos and do not imply compatibility. For firmware reuse, call find_firmware_playbooks, then check_firmware_compatibility with exact observed identifiers; destructive actions are human-run only. For a Muse agent body, ask the human the intake questions from intake_gadget, then call plan_gadget with their answers; it is deterministic, instant and key-free. Use get_build_plan for the flash warnings, shopping list, machine-readable assembly and the agent brief. hackshop never buys anything: show the exact items, sellers and total, ask \"Place this order for $<total> at <seller>?\" and wait for a clear yes. Hosted MCP exposes deterministic tools only and is stateless (POST only); propose_hardware and simulate_assembly are in the npm server (npx -y hackshop-mcp) because they can cost money or need external workers. Hosted MCP logs tool names, timings and error categories only.";
 
 const KNOWN_SCANNER_TOOL_PATTERNS: readonly RegExp[] = [
   /^__mcpcheckup_/i,
@@ -70,6 +70,7 @@ export function createHostedMcpServer(ctx: CoreContext, request: Request): Serve
       ctx,
     );
     const ok = !result.isError;
+    const args = toolRequest.params.arguments;
     const qaAttribution = hostedMcpQaAttribution(request);
     const knownScanner = isKnownScannerTool(toolRequest.params.name);
     await captureServerEvent({
@@ -80,6 +81,16 @@ export function createHostedMcpServer(ctx: CoreContext, request: Request): Serve
         duration_ms: Date.now() - startedAt,
         ok,
         error: !ok,
+        // Categories only: fixed codes and this server's own field names, never caller text.
+        args_empty: args === undefined || args === null || Object.keys(args).length === 0,
+        ...(result.isError
+          ? {
+              error_kind: result.error_kind,
+              ...(result.invalid_fields ? { error_fields: result.invalid_fields.join(",") } : {}),
+              ...(result.issue_codes ? { error_codes: result.issue_codes.join(",") } : {}),
+              ...(result.misnamed_keys ? { error_misnamed_keys: result.misnamed_keys.join(",") } : {}),
+            }
+          : {}),
         transport: "http",
         ...qaAttribution,
         is_known_scanner: knownScanner,
@@ -92,15 +103,18 @@ export function createHostedMcpServer(ctx: CoreContext, request: Request): Serve
     });
 
     if (result.isError) {
-      const structured: Record<string, unknown> = {};
-      if (result.try_instead) structured.try_instead = result.try_instead;
-      if (result.did_you_mean) structured.did_you_mean = result.did_you_mean;
       return {
         isError: true,
         content: [{ type: "text" as const, text: result.text }],
-        ...(Object.keys(structured).length > 0
-          ? { structuredContent: { error: result.text, ...structured } }
-          : {}),
+        structuredContent: {
+          error: result.text,
+          error_kind: result.error_kind,
+          ...(result.invalid_fields ? { invalid_fields: result.invalid_fields } : {}),
+          ...(result.required ? { required: result.required } : {}),
+          ...(result.example ? { example: result.example } : {}),
+          ...(result.try_instead ? { try_instead: result.try_instead } : {}),
+          ...(result.did_you_mean ? { did_you_mean: result.did_you_mean } : {}),
+        },
       };
     }
 

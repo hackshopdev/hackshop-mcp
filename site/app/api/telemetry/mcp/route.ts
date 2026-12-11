@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { z } from "zod";
 import { captureServerEvent } from "@/lib/serverAnalytics";
+import { CORE_ERROR_KINDS } from "@/lib/core/errors";
 import { CORE_TOOLS, NPM_ONLY_TOOLS } from "@/lib/core/tools";
 
 export const runtime = "nodejs";
@@ -8,7 +9,8 @@ export const runtime = "nodejs";
 // Receives anonymous usage pings from the hackshop-mcp npm package
 // (src/telemetry.ts). The MCP server runs on users' machines over stdio, so
 // this is the only way to see it being used. Payload is metadata only: tool
-// name, timing, success, versions. Never idea text or tool arguments.
+// name, timing, success, an error category, versions. Never idea text or tool
+// arguments.
 
 const shortText = z.string().trim().max(80);
 
@@ -19,6 +21,17 @@ const shortText = z.string().trim().max(80);
 const KNOWN_TELEMETRY_TOOLS: ReadonlySet<string> = new Set([
   ...CORE_TOOLS.map((tool) => tool.name),
   ...Object.keys(NPM_ONLY_TOOLS),
+]);
+
+// Error categories the npm server can report: the core tool error kinds plus
+// its buckets for thrown errors. Must match TELEMETRY_ERROR_KINDS in
+// src/telemetry.ts. Anything else (a newer client's category, or free text)
+// is stored as "other", so the event still counts and no text gets through.
+const KNOWN_ERROR_KINDS: ReadonlySet<string> = new Set([
+  ...CORE_ERROR_KINDS,
+  "tool_error",
+  "timeout",
+  "error",
 ]);
 
 const telemetryEvent = z.object({
@@ -35,7 +48,10 @@ const telemetryEvent = z.object({
     .optional(),
   success: z.boolean().optional(),
   degraded: z.boolean().optional(),
-  error_kind: shortText.optional(),
+  error_kind: z
+    .unknown()
+    .transform((kind) => (typeof kind === "string" && KNOWN_ERROR_KINDS.has(kind) ? kind : "other"))
+    .optional(),
   duration_ms: z.number().int().min(0).max(600_000).optional(),
   platform: shortText.optional(),
   node_version: shortText.optional(),

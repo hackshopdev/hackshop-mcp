@@ -32,7 +32,7 @@ import {
   simulateAssemblyInput,
 } from "./tools/simulate_assembly.js";
 import { siteUrlFromEnv } from "./site-url.js";
-import { createTelemetry, errorKind } from "./telemetry.js";
+import { createTelemetry, errorKind, type TelemetryErrorKind } from "./telemetry.js";
 import {
   CORE_TOOLS,
   coreToolDefinitions,
@@ -54,7 +54,7 @@ import type { CoreContext } from "./core/types.js";
 const NAME = "hackshop-mcp";
 const VERSION = "0.0.7";
 const STDIO_INSTRUCTIONS =
-  "hackshop maps a natural-language project idea to hackable, repurposable, or protocol-native hardware. Use find_reverse_engineering_examples for curated real-world examples and research methods; evidence labels distinguish repeatable work from author demos and do not imply compatibility. For firmware reuse, call find_firmware_playbooks, then check_firmware_compatibility with exact observed identifiers before get_firmware_playbook or prepare_firmware_job; destructive actions are human-run only. For Muse agent-body gadgets, ask the intake questions from intake_gadget, then call plan_gadget with the answers; it is deterministic, instant and key-free. get_build_plan returns the parts, flash warnings and assembly checks. Use propose_hardware for broader repurposing ideas and existing hardware, especially when the host can sample or ANTHROPIC_API_KEY is set. hackshop never buys anything: show the exact items, sellers and total, ask \"Place this order for $<total> at <seller>?\" and wait for a clear yes. Anonymous usage telemetry (tool names and timings only) is on by default; set HACKSHOP_TELEMETRY=0 to turn it off.";
+  "hackshop maps a natural-language project idea to hackable, repurposable, or protocol-native hardware. Use find_reverse_engineering_examples for curated real-world examples and research methods; evidence labels distinguish repeatable work from author demos and do not imply compatibility. For firmware reuse, call find_firmware_playbooks, then check_firmware_compatibility with exact observed identifiers before get_firmware_playbook or prepare_firmware_job; destructive actions are human-run only. For Muse agent-body gadgets, ask the intake questions from intake_gadget, then call plan_gadget with the answers; it is deterministic, instant and key-free. get_build_plan returns the parts, flash warnings and assembly checks. Use propose_hardware for broader repurposing ideas and existing hardware, especially when the host can sample or ANTHROPIC_API_KEY is set. hackshop never buys anything: show the exact items, sellers and total, ask \"Place this order for $<total> at <seller>?\" and wait for a clear yes. Anonymous usage telemetry (tool names, timings and error categories only) is on by default; set HACKSHOP_TELEMETRY=0 to turn it off.";
 
 const CORE_TOOL_NAMES = new Set<string>(CORE_TOOLS.map((tool) => tool.name));
 
@@ -70,6 +70,7 @@ export function createToolRunner(context: {
   degraded?: boolean;
   isError?: boolean;
   text?: string;
+  errorKind?: TelemetryErrorKind;
 }> {
   return async (name: string, args: unknown) => {
     if (name === "propose_hardware") {
@@ -126,23 +127,39 @@ function coreContext(
   };
 }
 
-function inputError(text: string): { out: unknown; isError: true; text: string } {
-  return { out: { error: text }, isError: true, text };
+function inputError(text: string): {
+  out: unknown;
+  isError: true;
+  text: string;
+  errorKind: TelemetryErrorKind;
+} {
+  return {
+    out: { error: text, error_kind: "invalid_input" },
+    isError: true,
+    text,
+    errorKind: "invalid_input",
+  };
 }
 
 function runnerResult(result: CoreToolResult): {
   out: unknown;
   isError?: boolean;
   text?: string;
+  errorKind?: TelemetryErrorKind;
 } {
   if (result.isError) {
     return {
       out: {
         error: result.text,
+        error_kind: result.error_kind,
+        ...(result.invalid_fields ? { invalid_fields: result.invalid_fields } : {}),
+        ...(result.required ? { required: result.required } : {}),
+        ...(result.example ? { example: result.example } : {}),
         ...(result.did_you_mean ? { did_you_mean: result.did_you_mean } : {}),
       },
       isError: true,
       text: result.text,
+      errorKind: result.error_kind,
     };
   }
   return { out: result.output };
@@ -286,13 +303,13 @@ async function main(): Promise<void> {
     const { name, arguments: args } = request.params;
     const startedAt = Date.now();
     try {
-      const { out, degraded, isError, text } = await runTool(name, args);
+      const { out, degraded, isError, text, errorKind: kind } = await runTool(name, args);
       telemetry.send({
         event: "mcp_tool_called",
         tool: name,
         success: !isError,
         degraded,
-        ...(isError ? { error_kind: "tool_error" } : {}),
+        ...(isError ? { error_kind: kind ?? "tool_error" } : {}),
         duration_ms: Date.now() - startedAt,
         ...clientInfo(),
       });

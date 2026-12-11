@@ -86,9 +86,10 @@ const sections: LegalSection[] = [
         <h3>The npm package</h3>
         <p>
           The open-source hackshop-mcp server that runs on your computer sends anonymous
-          usage pings: the tool name, timing, success, version, MCP client name, operating
-          system, Node version and a random install id. It never sends tool inputs, ideas,
-          results or keys. Set <code>HACKSHOP_TELEMETRY=0</code> (or{" "}
+          usage pings: the tool name, timing, success, an error category when a call fails,
+          version, MCP client name, operating system, Node version and a random install id. It
+          never sends tool inputs, ideas, results or keys. Set{" "}
+          <code>HACKSHOP_TELEMETRY=0</code> (or{" "}
           <code>DO_NOT_TRACK=1</code>) to turn this off.
         </p>
         <h3>Server logs</h3>
