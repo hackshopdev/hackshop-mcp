@@ -1,6 +1,8 @@
 "use client";
 
 import { ClerkProvider, UserButton, useClerk, useUser } from "@clerk/nextjs";
+import { jaJP } from "@clerk/localizations/ja-JP";
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import type { ClerkSnapshot } from "./ClientAuth";
@@ -16,8 +18,10 @@ export default function ClerkBridge({
   onChange: (snapshot: ClerkSnapshot) => void;
   userButtonHosts: HTMLElement[];
 }) {
+  const pathname = usePathname();
+  const japanese = pathname === "/ja" || pathname?.startsWith("/ja/");
   return (
-    <ClerkProvider>
+    <ClerkProvider localization={japanese ? jaJP : undefined}>
       <ClerkReporter onChange={onChange} />
       {userButtonHosts.map((host, index) => createPortal(<UserButton />, host, `user-button-${index}`))}
     </ClerkProvider>
