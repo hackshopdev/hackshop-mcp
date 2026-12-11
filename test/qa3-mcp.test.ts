@@ -131,7 +131,10 @@ describe("HS-MCP-005 / HS-MCP-006: input errors", () => {
   it("budget_usd: 0 says greater than 0", async () => {
     const result = await runTool("plan_gadget", { idea: "desk muse", budget_usd: 0 });
     expect(result.isError).toBe(true);
-    expect(result.text).toBe("`budget_usd` must be greater than 0.");
+    // The plain sentence comes first; what the tool needs follows it.
+    expect(result.text).toBe(
+      '`budget_usd` must be greater than 0. All plan_gadget fields are optional. Example arguments: {"idea":"desk voice assistant under $50"}',
+    );
   });
 
   it("simulate_assembly errors are plain sentences, not Zod JSON", async () => {

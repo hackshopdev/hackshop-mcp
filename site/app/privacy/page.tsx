@@ -48,6 +48,9 @@ const sections: LegalSection[] = [
           calls to the API and the MCP endpoint, are counted with a one-day anonymous id and
           a coarse client type (for example &quot;browser&quot; or &quot;script&quot;). The id
           is a hash that changes every day. The raw IP address is not stored in analytics.
+          Hosted MCP tool events include the known tool name, duration, success and whether
+          arguments were empty. When validation fails we count error categories, schema field
+          names and recognized field aliases. Argument values and unrecognized names stay private.
         </p>
         <h3>Your account (optional)</h3>
         <p>
@@ -86,9 +89,10 @@ const sections: LegalSection[] = [
         <h3>The npm package</h3>
         <p>
           The open-source hackshop-mcp server that runs on your computer sends anonymous
-          usage pings: the tool name, timing, success, version, MCP client name, operating
-          system, Node version and a random install id. It never sends tool inputs, ideas,
-          results or keys. Set <code>HACKSHOP_TELEMETRY=0</code> (or{" "}
+          usage pings: the tool name, timing, success, an error category when a call fails,
+          version, MCP client name, operating system, Node version and a random install id. It
+          never sends tool inputs, ideas, results or keys. Set{" "}
+          <code>HACKSHOP_TELEMETRY=0</code> (or{" "}
           <code>DO_NOT_TRACK=1</code>) to turn this off.
         </p>
         <h3>Server logs</h3>
