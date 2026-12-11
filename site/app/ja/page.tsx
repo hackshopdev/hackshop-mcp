@@ -9,7 +9,7 @@ import { generalPromptJa } from "@/lib/japanese/PlannerCopy";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 import { getMusePageData } from "@/lib/muse-page";
 import { difficultyMap } from "@/lib/ui/difficulty";
-import home from "../home.module.css";
+import home from "../(en)/home.module.css";
 
 export const metadata = japaneseMetadata("/", "Hackshop｜AI ガジェットを作ろう", "Muse を机やポケットで使うためのボードを探せます。欲しい機能と予算で候補を比べ、部品と組み立て手順を保存しましょう。");
 

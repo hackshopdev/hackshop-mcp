@@ -149,7 +149,7 @@ describe("Item 6: /build/[deviceId] HowTo & BreadcrumbList JSON-LD", () => {
 
 describe("Item 6: /muse, /displays, and /community SEO + typo fix", () => {
   it("tightens /muse meta description into 140-155 chars", () => {
-    const source = site("app/muse/page.tsx");
+    const source = site("app/(en)/muse/page.tsx");
     const match = source.match(/const DESCRIPTION =\s*\n?\s*"([^"]+)"/);
     expect(match).not.toBeNull();
     const desc = match![1];
@@ -158,10 +158,10 @@ describe("Item 6: /muse, /displays, and /community SEO + typo fix", () => {
   });
 
   it("unifies '· Hackshop' brand suffix on /displays and /community and builds CollectionPage JSON-LD", () => {
-    expect(site("app/displays/page.tsx")).toContain("Cheap displays and design ideas · Hackshop");
-    expect(site("app/displays/page.tsx")).not.toContain("| hackshop");
-    expect(site("app/community/page.tsx")).toContain("Community builds and ideas · Hackshop");
-    expect(site("app/community/page.tsx")).not.toContain("| Hackshop");
+    expect(site("app/(en)/displays/page.tsx")).toContain("Cheap displays and design ideas · Hackshop");
+    expect(site("app/(en)/displays/page.tsx")).not.toContain("| hackshop");
+    expect(site("app/(en)/community/page.tsx")).toContain("Community builds and ideas · Hackshop");
+    expect(site("app/(en)/community/page.tsx")).not.toContain("| Hackshop");
 
     const entries = communityEditorialEntries();
     const communityLd = collectionPageJsonLd({

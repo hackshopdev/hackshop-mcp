@@ -11,7 +11,7 @@ hackshop is an open-source MCP (Model Context Protocol) server and website that 
 - `platforms.json` — agent platforms (Muse ESP32 and Linux SDKs) and their boards: features, parts, `difficulty`, and `flash` overlays with board-specific hazards from the Muse SDK docs.
 - `test/` — Vitest test suite (`npm test`).
 - `scripts/` — `regress.ts`, `smoke.ts`, `validate-catalog.ts` (catalog validation / smoke / regression utilities).
-- `site/` — the hackshop.dev website (Next.js 16 + React 19, deployed on Vercel). App router in `site/app/`, shared components in `site/components/`, logic in `site/lib/`. Static agent-facing files live in `site/public/`.
+- `site/` — the hackshop.dev website (Next.js 16 + React 19, deployed on Vercel). App router in `site/app/` with English UI routes in `(en)/` and Japanese UI routes in `ja/`. Both use `site/components/SiteDocument.tsx` for the server-rendered document language. Shared components in `site/components/`, logic in `site/lib/`. Static agent-facing files live in `site/public/`.
 - `sim-worker/` — Python physics-simulation worker (Docker, Fly.io).
 - `examples/` — example proposal JSON payloads.
 - `docs/`, `content/` — planning docs and editorial content.

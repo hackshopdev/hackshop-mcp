@@ -1,6 +1,6 @@
 "use client";
 
-import { partNameJa } from "@/app/tools/_components/UtilitiesParts";
+import { partNameJa } from "@/app/(en)/tools/_components/UtilitiesParts";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ProductTile } from "@/components/ProductTile";

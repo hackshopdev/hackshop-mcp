@@ -5,6 +5,7 @@ const config: NextConfig = {
   reactStrictMode: true,
   // Catalog and tags are read at runtime from the project root (server-only).
   experimental: {
+    globalNotFound: true,
     // site/lib/core is mirrored from src/core, which uses ESM ".js" imports.
     extensionAlias: {
       ".js": [".ts", ".tsx", ".js"],

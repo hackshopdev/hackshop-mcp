@@ -337,11 +337,11 @@ describe("Ask my agent prompts (items 4 and 11)", () => {
 
 describe("site copy guards", () => {
   const files = [
-    "app/page.tsx",
-    "app/muse/page.tsx",
-    "app/muse/[slug]/page.tsx",
-    "app/store/page.tsx",
-    "app/templates/page.tsx",
+    "app/(en)/page.tsx",
+    "app/(en)/muse/page.tsx",
+    "app/(en)/muse/[slug]/page.tsx",
+    "app/(en)/store/page.tsx",
+    "app/(en)/templates/page.tsx",
     "components/BuildExperience.tsx",
     "components/GadgetPlanner.tsx",
     "components/GetPartsPanel.tsx",
@@ -359,14 +359,14 @@ describe("site copy guards", () => {
       expect(source, file).not.toMatch(/Buy everything|buy it all|Tell my agent to buy/i);
       expect(source, file).not.toMatch(/with spoken replies|spoken replies and|hear Muse answer|"Spoken"/i);
     }
-    expect(site("app/page.tsx")).toContain("Never buys anything without your OK");
+    expect(site("app/(en)/page.tsx")).toContain("Never buys anything without your OK");
   });
 
   it("uses one meaning for Start a build (UX-007)", () => {
     expect(site("components/StartBuildButton.tsx")).toContain('label = "Start this build"');
     expect(site("components/GadgetPlanner.tsx")).toContain('ja ? "作りたいものに合うボードを探す" : "Find your board"');
-    expect(site("app/page.tsx")).toContain('href="#start"');
-    expect(site("app/page.tsx")).toContain("Use the planner on this page");
+    expect(site("app/(en)/page.tsx")).toContain('href="#start"');
+    expect(site("app/(en)/page.tsx")).toContain("Use the planner on this page");
   });
 
   it("puts the effort line on build pages (UX-008)", () => {
@@ -382,9 +382,9 @@ describe("site copy guards", () => {
   });
 
   it("keeps the legal pages dated and free of personal names", () => {
-    for (const file of ["app/terms/page.tsx", "app/privacy/page.tsx", "app/about/page.tsx"]) {
+    for (const file of ["app/(en)/terms/page.tsx", "app/(en)/privacy/page.tsx", "app/(en)/about/page.tsx"]) {
       const source = site(file);
-      const updated = file === "app/privacy/page.tsx" ? "December 11, 2026" : "October 5, 2026";
+      const updated = file === "app/(en)/privacy/page.tsx" ? "December 11, 2026" : "October 5, 2026";
       expect(source, file).toContain(`updated="${updated}"`);
       expect(source, file).not.toMatch(/—/);
       expect(source, file).not.toMatch(/msanchez|gmail\.com/i);

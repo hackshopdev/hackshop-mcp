@@ -47,7 +47,7 @@ describe("reusable hardware guide media", () => {
   });
 
   it("integrates the media above the guides and keeps all embeds behind consent", () => {
-    const page = readFileSync(join(root, "site/app/resources/[slug]/page.tsx"), "utf8");
+    const page = readFileSync(join(root, "site/app/(en)/resources/[slug]/page.tsx"), "utf8");
     expect(page).toContain("HardwareGuideMedia");
     const component = readFileSync(join(root, "site/components/hardware/HardwareGuideMedia.tsx"), "utf8");
     expect(component).toContain("/media/hardware-guides.json");

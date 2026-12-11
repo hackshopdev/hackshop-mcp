@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
+    "postbuild": "node tests/document-language.contract.mjs",
     "start": "next start",
     "lint": "next lint",
     "sync-data": "cp ../catalog.json ./catalog.json && cp ../firmware-playbooks.json ./firmware-playbooks.json && cp ../reverse-engineering-examples.json ./reverse-engineering-examples.json && cp ../tags.md ./tags.md && cp ../platforms.json ./platforms.json && mkdir -p ./lib/build-plan ./lib/core && cp ../src/build-plan/*.ts ./lib/build-plan/ && cp ../src/core/*.ts ./lib/core/"
