@@ -13,6 +13,7 @@ import {
   identifyUsbSerialChip,
   isOsId,
   notShowingUpChecklist,
+  newSerialPorts,
   portBoardChoices,
   portGuide,
   type OsId,
@@ -42,6 +43,33 @@ interface WebSerialNavigator extends Navigator {
 const CHOICES = portBoardChoices();
 const NATIVE = CHOICES.filter((choice) => choice.family === "native");
 const BRIDGE = CHOICES.filter((choice) => choice.family !== "native");
+
+function ComparePorts({ ja }: { ja: boolean }) {
+  const [before, setBefore] = useState("");
+  const [after, setAfter] = useState("");
+  const found = newSerialPorts(before, after);
+
+  return (
+    <details className={styles.compare}>
+      <summary>{ja ? "接続前後の一覧から ESP32 のポートを探す" : "Which port is my ESP32? Compare two listings"}</summary>
+      <p>{ja ? "ボードを外した状態と接続した状態で、上のコマンドをそれぞれ実行します。結果を貼り付けると、このブラウザー内で差分を確認できます。" : "Run the port-list command above with the board unplugged, then run it again after connecting the board. Paste each result below. The comparison runs in your browser."}</p>
+      <div className={styles.listings}>
+        <label>{ja ? "接続前" : "Before connecting"}
+          <textarea className="ph-no-capture ph-mask" maxLength={16000} value={before} onChange={(e) => setBefore(e.target.value)} spellCheck={false} />
+        </label>
+        <label>{ja ? "接続後" : "After connecting"}
+          <textarea className="ph-no-capture ph-mask" maxLength={16000} value={after} onChange={(e) => setAfter(e.target.value)} spellCheck={false} />
+        </label>
+      </div>
+      <div aria-live="polite" className="ph-no-capture ph-mask">
+        {after.trim() && (found.length > 0
+          ? <p>{ja ? "新しく見つかったポート " : "Newly listed ports: "}<strong>{found.join(", ")}</strong>{ja ? "。複数ある場合は機種別のガイドで照合してください。" : ". Check the board guide if more than one appeared."}</p>
+          : <p>{ja ? "新しいシリアルポートが見つかりません。USB 端子とデータ通信対応ケーブルを確認し、もう一度比較してください。" : "No new serial port found. Check the USB socket and data cable, then repeat the comparison."}</p>)}
+      </div>
+    </details>
+  );
+}
+
 
 export function PortFinder({ locale = "en" }: { locale?: "en" | "ja" }) {
   const ja = locale === "ja";
@@ -275,6 +303,8 @@ export function PortFinder({ locale = "en" }: { locale?: "en" | "ja" }) {
             <p className={shared.hint}>{ja ? "デバイス マネージャーの「ポート (COM と LPT)」でも確認できます。" : <>Or open Device Manager and expand Ports (COM &amp; LPT).</>}</p>
           ) : null}
         </section>
+
+        <ComparePorts key={os} ja={ja} />
 
         <section className={styles.card} aria-labelledby="port-look">
           <h2 id="port-look">{ja ? "2. ポート名を確認" : "2. Look for"}</h2>

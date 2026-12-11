@@ -3,6 +3,7 @@ import { StartBuildButton } from "@/components/StartBuildButton";
 import { TellMyAgent } from "@/components/TellMyAgent";
 import { buildWithAgentPrompt } from "@/lib/agent-prompts";
 import { pageMetadata } from "@/lib/page-metadata";
+import { StopwatchLink } from "./StopwatchLink";
 import styles from "./stopwatch.module.css";
 
 const deviceId = "m5stack-stopwatch";
@@ -59,10 +60,10 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
           <h2>{ja ? "Museを、手のひらに。" : "A pocket remote for Muse."}</h2>
           <p>{ja ? "黄色いボタンを押しながら話すと、Museの返事が丸い画面に表示されます。ESP32-S3搭載の小さな開発ボードを、持ち歩ける音声リモコンに。" : "Hold the yellow button to talk. Read Muse’s reply on the round touchscreen. This little ESP32-S3 board runs on its own battery."}</p>
           <div className={styles.actions}>
-            <StartBuildButton deviceId={deviceId} source={ja ? "board_page_ja" : "board_page"} label={ja ? "このビルドを保存" : "Start this build"} busyLabel={ja ? "保存中…" : undefined} className={styles.primary} />
-            <a href="#quickstart" className={styles.secondary}>{ja ? "セットアップ手順 ↓" : "Quickstart ↓"}</a>
+            <StopwatchLink action="board_quickstart_opened" locale={locale} href="#quickstart" className={styles.primary}>{ja ? "必要なものと手順を見る ↓" : "See the parts and setup steps ↓"}</StopwatchLink>
+            <StartBuildButton deviceId={deviceId} source={ja ? "board_page_ja" : "board_page"} label={ja ? "このビルドを保存" : "Save this build"} busyLabel={ja ? "保存中…" : undefined} className={styles.secondary} />
           </div>
-          <a className={styles.shop} href={ja ? jpShop : "https://shop.m5stack.com/products/m5stack-stopwatch-dev-kit-esp32-s3"}>{ja ? "スイッチサイエンスで価格・在庫を見る" : "View the $45 board at M5Stack"} ↗</a>
+          <StopwatchLink action="part_link_clicked" locale={locale} className={styles.shop} href={ja ? jpShop : "https://shop.m5stack.com/products/m5stack-stopwatch-dev-kit-esp32-s3"}>{ja ? "スイッチサイエンスで価格・在庫を見る" : "View the $45 board at M5Stack"} ↗</StopwatchLink>
           <small>{ja ? "国内参考価格 ¥8,404（2026年12月11日確認）。在庫状況は販売店でご確認ください。" : "Board price checked Dec 11, 2026. Cable and shipping extra."}</small>
         </div>
       </section>
@@ -74,9 +75,18 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
         <ol className={styles.steps}>{steps.map(([title, copy]) => <li key={title}><h3>{title}</h3><p>{copy}</p></li>)}</ol>
         <div className={styles.resources}>
           <Link href={ja ? "/ja/store" : "/store#stopwatch"}>{ja ? "部品を探す" : "Compare prices"}</Link>
-          <Link href={ja ? `/ja${build}` : build}>{ja ? "ビルド手順を確認する" : "Open the full build & flash guide"} →</Link>
+          <StopwatchLink action="build_guide_opened" locale={locale} href={ja ? `/ja${build}` : build}>{ja ? "ビルド手順を確認する" : "Open the full build & flash guide"} →</StopwatchLink>
           <TellMyAgent locale={locale} prompt={ja ? "M5Stack StopWatchをMuse用にセットアップしたいです。https://www.hackshop.dev/build/m5stack-stopwatch/build.md を読み、必要な部品と注意事項を日本語で説明してください。書き込む前に機種と接続先を一緒に確認してください。" : buildWithAgentPrompt({name:"M5Stack StopWatch",deviceId})} surface={ja ? "board_page_ja" : "board_page"} label={ja ? "AIに渡す指示をコピー" : "Copy instructions for my agent"} />
         </div>
+        <h3 className={styles.fieldReports}>{ja ? "日本のユーザーによる実機レポート" : "From Japanese builders"}</h3>
+        <ul className={styles.reportLinks}>
+          <li><a href="https://note.com/mauekusa/n/ne8a1ee1ac1a6" hrefLang="ja">{ja ? "Museの日本語字幕を表示する" : "Getting Japanese captions working in Muse"}</a> · Manabu Uekusa</li>
+          <li><a href="https://zenn.dev/jigjp_engineer/articles/m5stack-stopwatch-watch" hrefLang="ja">{ja ? "3Dプリントしたアダプターで腕時計にする" : "Fitting a watchband with a 3D-printed adapter"}</a> · take20m</li>
+        </ul>
+        <p className={styles.credit}>
+          {ja ? "このボードを紹介してくださった下倉バイオさんの" : "The post that introduced this board to Japanese readers came from Shimokura Bio. "}
+          <a href="https://x.com/shimokura_vio/status/2130897411883294847">{ja ? "Xの投稿を読む" : "Read the original post"}</a>{ja ? "。" : "."}
+        </p>
       </section>
     </div>
   );

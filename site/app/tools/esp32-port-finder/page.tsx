@@ -58,8 +58,8 @@ import shared from "../tools.module.css";
 export const dynamic = "force-static";
 
 const TOOL = toolBySlug("esp32-port-finder");
-const META_TITLE = "ESP32 Not Showing Up? COM Port, Arduino & Drivers · Hackshop";
-const HEADING = "ESP32 not showing up? Find your serial port & USB chip";
+const META_TITLE = "Find Your ESP32 COM Port in Arduino IDE | ESP32 Port Finder";
+const HEADING = "Which port is my ESP32 on?";
 
 export const metadata = pageMetadata(META_TITLE, TOOL.description, TOOL.path);
 
@@ -117,7 +117,7 @@ const FAQ: FaqItem[] = [
   {
     question: "Why is Tools > Port grayed out in Arduino IDE for ESP32?",
     answer:
-      "Arduino IDE grays out Port whenever the operating system doesn't expose a serial device. Swap to a known USB data cable, install the board's bridge driver (CP210x or CH340/CH9102), close other serial monitors, and restart Arduino IDE after replugging.",
+      "Arduino IDE 2 can hide Tools > Port when it detects no ports. Swap to a known USB data cable, install the board's bridge driver (CP210x or CH340/CH9102), close other serial monitors, and restart Arduino IDE after replugging.",
   },
   {
     question: "What is the ESP32 port name on macOS?",
@@ -170,10 +170,8 @@ export default function Esp32PortFinderPage() {
       intro={
         <>
           <p>
-            Start with the cable: a charge-only USB cable powers the board but carries no data, so no COM port or{" "}
-            <code>/dev/cu.*</code> device appears. With a data cable, plug your board in and click{" "}
-            <strong>Detect connected ESP32</strong> to identify its USB chip (Native USB, CH340, CH342, CH9102, CP210x,
-            or FTDI) right in Chrome or Edge—or pick your OS and board below for exact Terminal/PowerShell commands.
+            Plug in your board with a USB data cable. If Arduino IDE shows no COM port, use the chip detector or compare
+            the ports your computer lists before and after connecting the board. Choose Windows, macOS, or Linux below.
           </p>
         </>
       }
@@ -182,7 +180,7 @@ export default function Esp32PortFinderPage() {
         <>
           <HardwareKitStrip
             heading="Hardware & cables that fix most ESP32 port issues"
-            intro="If your board still won't mount a serial port, swapping to a verified data cable, CP2102 UART bridge, or native-USB ESP32-S3 board usually resolves it immediately."
+            intro="Start with a data cable you already own. If you need a replacement, check the connector and bridge against your board guide."
             items={PORT_FIX_KIT}
           />
           <section className={shared.block} aria-labelledby="arduino-port-grayed-out">
@@ -308,6 +306,16 @@ export default function Esp32PortFinderPage() {
             </div>
           </section>
 
+          <section className={shared.block} aria-labelledby="find-board-socket">
+            <h2 id="find-board-socket">Find the connector on your board</h2>
+            <div className={shared.prose}>
+              <p>The SenseCAP Watcher has two USB-C sockets. Use its bottom socket for programming.
+                Inspect the <a href="/models/seeed-sensecap-watcher">Watcher connector layout in 3D</a> or open the
+                {" "}<a href="/build/seeed-sensecap-watcher">Watcher setup guide</a> before selecting a port.</p>
+              <p>For the M5StickC Plus2, find the USB-C port in the
+                {" "}<a href="/models/m5stack-stickc-plus2">M5StickC Plus2 assembly</a> and select the CH9102 entry above.</p>
+            </div>
+          </section>
           <NextStepBar
             eyebrow="Next steps"
             heading="Port detected? Ready to flash"

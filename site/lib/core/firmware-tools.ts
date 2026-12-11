@@ -300,6 +300,7 @@ function unique<T>(values: T[]): T[] {
 
 function notFound(playbookId: string) {
   return {
+    found: false as const,
     playbook_id: playbookId,
     status: "unknown" as const,
     safe_to_prepare: false,

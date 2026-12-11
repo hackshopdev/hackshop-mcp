@@ -94,7 +94,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${site}/tools`, lastModified: TOOLS_UPDATED, changeFrequency: "monthly", priority: 0.75 },
     ...TOOLS.map((tool) => ({
       url: `${site}${tool.path}`,
-      lastModified: TOOLS_UPDATED,
+      lastModified: tool.slug === "esp32-port-finder" ? new Date("2026-12-11") : TOOLS_UPDATED,
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),

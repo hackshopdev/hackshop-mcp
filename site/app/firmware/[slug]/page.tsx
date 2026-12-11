@@ -344,11 +344,16 @@ export default async function FirmwarePlaybookDetailPage({ params }: Props) {
                 {playbook.sources.map((source) => (
                   <li key={source.url}>
                     <a href={source.url} rel="noreferrer" target="_blank">
-                      {source.url} ↗
+                      {source.filename ?? source.url} ↗
                     </a>
                     <span className={styles.sourceMeta}>
                       {sourceKindLabels[source.kind]} · checked {formatIsoDate(source.checked_at)}
                     </span>
+                    {source.sha256 && (
+                      <span className={styles.sourceMeta}>
+                        SHA-256 <code style={{ overflowWrap: "anywhere" }}>{source.sha256}</code>
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>
