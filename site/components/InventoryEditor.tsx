@@ -178,8 +178,8 @@ export function InventoryEditor({ devices }: { devices: DeviceLite[] }) {
         {visible.map((d) => {
           const has = owned.has(d.id);
           return (
+            <div key={d.id} style={{ display: "grid", gap: 4 }}>
             <button
-              key={d.id}
               type="button"
               onClick={() => toggle(d.id)}
               style={{
@@ -252,13 +252,15 @@ export function InventoryEditor({ devices }: { devices: DeviceLite[] }) {
                 {has ? "−" : "+"}
               </div>
             </button>
+            <a href={`/devices/${d.id}#reviews`} aria-label={`Owner reviews for ${d.name}`}>Owner reviews</a>
+            </div>
           );
         })}
         {visible.length === 0 && (
           <div style={{ color: "var(--muted)", padding: 16 }}>
             No matches. Want to suggest a device?{" "}
-            <a href="https://github.com/hackshopdev/hackshop-mcp/issues">
-              Open an issue
+            <a href="/devices#suggest">
+              Suggest a model
             </a>
             .
           </div>

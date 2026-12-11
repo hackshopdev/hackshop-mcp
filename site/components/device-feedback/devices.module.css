@@ -1,0 +1,13 @@
+.page {max-width:1120px;margin:auto;padding:clamp(2rem,6vw,5rem) max(1rem,3vw);min-width:0;}
+.title {margin:1rem 0;font-size:clamp(2rem,5vw,3.7rem);line-height:1.09;letter-spacing:-.04em;text-wrap:balance;}
+.intro {max-width:64ch;color:#c8c8c2;}
+.panel {scroll-margin-top:2rem;border-top:1px solid #41413c;padding:2rem 0;margin-top:2rem;}
+.panel h2 {margin:0 0 1rem;font-size:clamp(1.35rem,3vw,2rem);}
+.actions,.ratings {display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;}
+.list {list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.7rem;}
+.list li {margin:0;} .list a {display:block;height:100%;padding:1rem;border:1px solid #484843;border-radius:8px;color:#f5f5f2;line-height:1.4;}
+.list a:hover {border-color:#f68c47;} .button,.actions button,.panel>button {font:inherit;min-height:44px;cursor:pointer;padding:.5rem 1rem;border-radius:6px;}
+.button {background:#ff9948;border:1px solid #ff9948;color:#1a120a;font-weight:700;justify-self:start;}
+.form {max-width:40rem;display:grid;gap:.8rem;} .form fieldset {min-width:0;margin:0;padding:0;border:0;display:grid;gap:.8rem;} .ratings label {display:flex;gap:.4rem;align-items:center;min-height:44px;}
+.form label:not(.ratings label) {display:grid;gap:.4rem;} .form textarea,.form input:not([type=radio]),.search {background:#161615;color:#fafafa;border:1px solid #66665e;border-radius:6px;padding:.65rem;font:inherit;max-width:100%;}
+.reviews {list-style:none;padding:0;max-width:65ch;} .reviews li {border-top:1px solid #343431;padding:.85rem 0;overflow-wrap:anywhere;} .reviews time {margin-inline-start:1rem;color:#bbb;font-size:.9rem;} .reviews p {margin:.5rem 0;white-space:pre-wrap;} .score strong {font-size:1.4rem;}

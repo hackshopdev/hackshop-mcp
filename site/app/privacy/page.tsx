@@ -69,6 +69,11 @@ const sections: LegalSection[] = [
           Supabase, linked to your account: the title, your idea, the board, status,
           checklist, part statuses and notes. Only you can see them.
         </p>
+        <h3>Device ratings and suggestions</h3>
+        <p>We store your account ID with your rating and optional review so you can update them.
+          Visitors see the score, review and date. We keep your account ID private.
+          Suggested models, source links and submission notes go to the editors.
+          You can request removal through our <Link href="/contact">contact page</Link>.</p>
         <h3>Ideas and votes</h3>
         <p>
           On the <Link href="/ideas">Ideas</Link> page, signed-in people can post ideas and
@@ -119,7 +124,7 @@ const sections: LegalSection[] = [
           <strong>Clerk</strong>: sign-in and accounts.
         </li>
         <li>
-          <strong>Supabase</strong>: saved builds for signed-in people, and ideas and votes.
+          <strong>Supabase</strong>: saved builds, ideas, votes, device reviews and suggestions.
         </li>
         <li>
           <strong>Resend</strong>: contact form messages and shopping-list emails.
@@ -225,7 +230,7 @@ export default function Page() {
     <LegalPage
       eyebrow="Trust and transparency"
       title="Privacy"
-      updated="October 5, 2026"
+      updated="December 11, 2026"
       intro={
         <p>
           This page explains what hackshop.dev collects, why, and who processes it. hackshop

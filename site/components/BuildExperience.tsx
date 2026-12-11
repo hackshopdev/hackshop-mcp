@@ -83,6 +83,7 @@ export function BuildExperience({
                 surface="build_page"
                 label={ASK_AGENT_TITLE}
               />
+              <Link href={`/devices/${plan.device_id}#reviews`}>Owner reviews</Link>
               <a className={styles.secondaryButton} href={plan.urls.build_md}>
                 Download build.md
               </a>

@@ -1,0 +1,56 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { SiteHeader } from "../SiteHeader";
+import { SiteFooter } from "../SiteFooter";
+import { loadCatalog } from "@/lib/catalog";
+import { boardPath } from "@/lib/board-slugs";
+import { japaneseMetadata } from "@/lib/japanese/metadata";
+import { pageMetadata } from "@/lib/page-metadata";
+import { DeviceDirectory } from "./DeviceDirectory";
+import { DeviceReviews, DeviceSuggestion } from "./FeedbackForms";
+import styles from "./devices.module.css";
+
+type Locale = "en" | "ja";
+function Shell({ locale, children }: { locale: Locale; children: React.ReactNode }) {
+  return locale === "ja" ? <div className={styles.page}>{children}</div>
+    : <><SiteHeader /><main className={styles.page}>{children}</main><SiteFooter /></>;
+}
+const titles = { en: "Hardware directory", ja: "機器カタログ" };
+const intros = { en: "Find your exact device, read owner reviews, or suggest the hardware we should cover next.", ja: "型番から機器を選び、使った人の評価や製作資料を確認できます。掲載してほしい機器も提案できます。" };
+export function directoryMetadata(locale: Locale) {
+  return locale === "ja" ? japaneseMetadata("/devices", titles.ja + " | Hackshop", intros.ja)
+    : pageMetadata(titles.en + " · Hackshop", intros.en, "/devices");
+}
+export function directoryParams() { return loadCatalog().devices.map(d => ({ id: d.id })); }
+function getDevice(id: string) { return loadCatalog().devices.find(d => d.id === id) ?? notFound(); }
+export function deviceMetadata(id: string, locale: Locale) {
+  const d = getDevice(id);
+  const path = "/devices/" + id;
+  return locale === "ja" ? japaneseMetadata(path, d.name + " の工作・評価 | Hackshop", d.name + " の製作資料、ユーザー評価、使用感を確認できます。")
+    : pageMetadata(d.name + " builds & owner reviews · Hackshop", "Build resources, owner ratings and first-hand notes for the " + d.name + ".", path);
+}
+
+export function DeviceIndex({ locale }: { locale: Locale }) {
+  const devices = loadCatalog().devices.map(({ id, name, category }) => ({ id, name, category })).sort((a,b) => a.name.localeCompare(b.name));
+  return <Shell locale={locale}><h1 className={styles.title}>{titles[locale]}</h1><p className={styles.intro}>{intros[locale]}</p>
+    <a href="#suggest">{locale === "ja" ? "機器を提案する" : "Suggest a device"}</a>
+    <DeviceDirectory locale={locale} devices={devices} /><DeviceSuggestion locale={locale} />
+  </Shell>;
+}
+
+export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
+  const device = getDevice(id);
+  const ja = locale === "ja";
+  const base = ja ? "/ja" : "";
+  const board = boardPath(id);
+  return <Shell locale={locale}>
+    <Link href={base + "/devices"}>{titles[locale]}</Link>
+    <h1 className={styles.title}>{device.name}</h1>
+    <p className={styles.intro} lang="en">{device.notes}</p>
+    <div className={styles.actions}><Link href={base + "/build/" + id}>{ja ? "製作計画・部品表" : "Build plan & parts"}</Link>
+      {board && <Link href={base + board}>{ja ? "ボードの詳細" : "Board guide"}</Link>}
+      <a href="#reviews">{ja ? "ユーザーの評価" : "Owner reviews"}</a></div>
+    <DeviceReviews id={id} locale={locale} />
+    <Link href={base + "/devices#suggest"}>{ja ? "別の機器を提案する" : "Suggest another device"}</Link>
+  </Shell>;
+}

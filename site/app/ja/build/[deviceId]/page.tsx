@@ -28,6 +28,7 @@ export default async function Page({ params }: Props) {
   const board = boardPath(deviceId);
   return <HardwarePage title={`${plan.name} の製作計画`} intro={intro}>
     <div className={styles.actions}><StartBuildButton locale="ja" deviceId={deviceId} source="ja_build" className={styles.primary} label="製作記録を作成する" busyLabel="作成中…" />
+      <Link href={`/ja/devices/${deviceId}#reviews`}>ユーザーの評価</Link>
       {board && <Link href={`/ja${board}`}>Muse 対応情報</Link>}
       {getBoardModel(deviceId) && <Link href={`/ja/models/${deviceId}`}>3D で見る</Link>}
     </div>

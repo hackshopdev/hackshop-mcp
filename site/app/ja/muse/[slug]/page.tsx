@@ -35,6 +35,7 @@ export default async function Page({ params }: Props) {
     <img src={render.hero.src} width={render.hero.width} height={render.hero.height} alt={`${device.name} の外観を示す3Dレンダリング`} />
     <figcaption>外観の3Dレンダリング</figcaption>
   </figure>}<div className={styles.actions}>
+    <Link href={`/ja/devices/${device.id}#reviews`}>ユーザーの評価</Link>
     <HardwareLink href={`/ja/build/${device.id}`}>部品表と製作計画を見る</HardwareLink>
     {getBoardModel(device.id) && <Link href={`/ja/models/${device.id}`}>3D モデルを見る</Link>}
   </div><section className={styles.section}><h2>このボードの仕様</h2><dl>

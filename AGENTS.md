@@ -33,7 +33,7 @@ Website (`site/`):
 
 ## How agents should interact
 
-- hackshop never buys anything and the site has no checkout. Purchase policy (single source: `PURCHASE_POLICY` in `src/build-plan/index.ts`): show the exact items, sellers and total, ask "Place this order for $<total> at <seller>?" and wait for a clear yes; where a site doesn't allow automated checkout, give the human the link. Optional Clerk sign-in only syncs saved builds.
+- hackshop never buys anything and the site has no checkout. Purchase policy (single source: `PURCHASE_POLICY` in `src/build-plan/index.ts`): show the exact items, sellers and total, ask "Place this order for $<total> at <seller>?" and wait for a clear yes; where a site doesn't allow automated checkout, give the human the link. Clerk sign-in enables saved-build sync, ideas, device ratings and catalog suggestions.
 - The Muse planner on `/` and `/muse` POSTs to `/api/plan` (deterministic, no LLM; OpenAPI at `/openapi.json`, accepts intake `answers`). The hardware scout POSTs to `/api/propose`, rate limited to 5 requests/hour/IP; do not loop or retry it. Agents should follow `/agents.md`.
 - Before flashing a board, read the build plan's `warnings` and `flash` block (for example the SenseCAP Watcher's `nvsfactory` backup and CH342 port ending in 3).
 - Controls tagged `data-agent-danger` (e.g. "Clear all" on `/inventory`) delete user data in browser localStorage — require explicit user confirmation.
