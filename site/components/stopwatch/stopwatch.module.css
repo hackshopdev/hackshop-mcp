@@ -58,3 +58,8 @@
 }
 .credit { color: #aeb7af; font-size: .86rem; margin-top: 22px; }
 .credit a { color: #cfebd9; text-underline-offset: .2em; }
+.actions a { display: inline-flex; align-items: center; text-decoration: none; }
+.actions button.secondary { background: transparent; }
+.fieldReports { margin: 28px 0 8px; }
+.reportLinks { padding-inline-start: 1.25rem; line-height: 1.7; }
+.reportLinks a { color: #cfebd9; text-decoration: underline; text-underline-offset: .2em; }
