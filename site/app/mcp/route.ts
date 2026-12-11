@@ -1,8 +1,8 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import { createMcpHandler, isLegacyRequest } from "@modelcontextprotocol/server";
 import { loadCoreContext } from "../../lib/mcp/context";
-import { createHostedMcpServer } from "../../lib/mcp/server";
-
-import { observeRpcRequest, recordTransportRejection } from "../../lib/mcp/transport-analytics";
+import { createHostedMcpServer, createModernMcpServer } from "../../lib/mcp/server";
+import { observeRpcRequest, recordModernDiscovery, recordTransportRejection } from "../../lib/mcp/transport-analytics";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ const ALLOW = "POST, OPTIONS";
 const CORS_HEADERS: Readonly<Record<string, string>> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, GET, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "content-type, accept, mcp-session-id, mcp-protocol-version, authorization",
+  "Access-Control-Allow-Headers": "content-type, accept, mcp-session-id, mcp-protocol-version, mcp-method, mcp-name, authorization",
   "Access-Control-Expose-Headers": "mcp-session-id",
   "Access-Control-Max-Age": "86400",
 };
@@ -37,14 +37,23 @@ export async function POST(request: Request) {
     await recordTransportRejection(request, response, "unavailable");
     return response;
   }
-  const server = createHostedMcpServer(loadCoreContext(), request);
-  const transport = new WebStandardStreamableHTTPServerTransport({
-    sessionIdGenerator: undefined,
-    enableJsonResponse: true,
-  });
-  await server.connect(transport);
   const observed = observeRpcRequest(request);
-  const response = await transport.handleRequest(observed.request);
+  let response: Response;
+  if (await isLegacyRequest(observed.request)) {
+    // Handshake-era callers receive the JSON response format advertised by this endpoint.
+    const transport = new WebStandardStreamableHTTPServerTransport({
+      sessionIdGenerator: undefined, enableJsonResponse: true,
+    });
+    await createHostedMcpServer(loadCoreContext(), request).connect(transport);
+    response = await transport.handleRequest(observed.request);
+  } else {
+    const handler = createMcpHandler(
+      () => createModernMcpServer(loadCoreContext(), request),
+      { legacy: "reject", responseMode: "json" },
+    );
+    response = await handler.fetch(observed.request);
+    if (response.ok && request.headers.get("mcp-method") === "server/discover") recordModernDiscovery(request);
+  }
   if (response.status >= 400) await recordTransportRejection(request, response, observed.method());
   return withHeaders(response);
 }

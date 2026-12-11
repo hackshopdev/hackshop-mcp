@@ -81,7 +81,7 @@ export const NPM_ONLY_TOOLS: Readonly<Record<string, string>> = {
   simulate_assembly: "physics simulation of a wheeled robot",
 };
 
-type JsonSchema = Record<string, unknown>;
+type JsonSchema = { type: "object" } & Record<string, unknown>;
 
 const OBJECT_OUTPUT_SCHEMA = {
   type: "object" as const,
@@ -215,7 +215,7 @@ export const CORE_TOOLS = [
         },
         needs: {
           type: "array",
-          items: { type: "string", enum: NEED_VALUES },
+          items: { type: "string", enum: [...NEED_VALUES] },
           description: `Optional explicit needs. Allowed: ${NEED_VALUES.join(", ")}.`,
           examples: [["voice"], ["voice", "camera"], ["air-sensors"]],
         },
@@ -497,7 +497,7 @@ export const CORE_TOOLS = [
   } satisfies CoreTool<z.infer<typeof prepareFirmwareJobInput>, unknown>,
 ] as const;
 
-function observedDeviceProperties(): Record<string, object> {
+function observedDeviceProperties() {
   const property = { type: "string", minLength: 1, maxLength: 200 };
   return {
     model_number: { ...property, description: "Model number from the physical label, not the retail family name." },

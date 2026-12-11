@@ -5,7 +5,7 @@
   "transport": "streamable-http",
   "stateless": true,
   "methods": ["POST"],
-  "transport_notes": "Stateless, POST only. No mcp-session-id is issued; GET and DELETE return 405. CORS allows any origin.",
+  "transport_notes": "Use server/discover with the 2026-07-28 per-request envelope or initialize with a handshake-era client. Stateless, POST only. No mcp-session-id is issued; GET and DELETE return 405. CORS allows any origin.",
   "tools": [
     {
       "name": "intake_gadget",

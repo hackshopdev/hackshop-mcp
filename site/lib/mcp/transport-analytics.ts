@@ -1,9 +1,18 @@
+import { SUPPORTED_PROTOCOL_VERSIONS } from "@modelcontextprotocol/sdk/types.js";
 import { after } from "next/server";
 import { anonymousRequestId, captureServerEvent, classifyUserAgent } from "../serverAnalytics";
 import { hostedMcpQaAttribution } from "./qa-attribution";
 
+const KNOWN_VERSIONS = new Set([...SUPPORTED_PROTOCOL_VERSIONS, "2026-07-28"]);
+
+function protocolVersion(request: Request) {
+  const value = request.headers.get("mcp-protocol-version");
+  if (!value) return "absent";
+  return KNOWN_VERSIONS.has(value) ? value : "other";
+}
+
 const RPC_METHODS = new Set([
-  "initialize", "ping", "tools/list", "tools/call", "resources/list", "resources/read",
+  "initialize", "server/discover", "ping", "tools/list", "tools/call", "resources/list", "resources/read",
   "resources/templates/list", "resources/subscribe", "resources/unsubscribe",
   "prompts/list", "prompts/get", "completion/complete", "logging/setLevel",
   "notifications/initialized", "notifications/cancelled", "notifications/progress",
@@ -42,14 +51,19 @@ export function observeRpcRequest(request: Request) {
   return { request: observed, method };
 }
 
-function rejectionReason(status: number, message: string) {
+function rejectionReason(status: number, message: string, code: unknown) {
+  if (code === -32020) return "rpc_header_mismatch";
+  if (code === -32021) return "missing_client_capability";
+  if (code === -32022) return "unsupported_protocol_version";
   if (status === 406) return "accept_header";
   if (status === 415) return "content_type";
   if (status === 413) return "body_too_large";
   if (status === 429) return "rate_limited";
   if (message.startsWith("Bad Request: Unsupported protocol version:")) return "unsupported_protocol_version";
   if (message === "Parse error: Invalid JSON") return "invalid_json";
-  if (message === "Parse error: Invalid JSON-RPC message") return "invalid_rpc_envelope";
+  if (message.startsWith("Invalid params: the MCP-Protocol-Version header names protocol revision") &&
+      message.includes("missing the required per-request envelope")) return "missing_rpc_envelope";
+  if (message === "Parse error: Invalid JSON-RPC message" || message === "Bad Request: the request body is not a valid JSON-RPC message") return "invalid_rpc_envelope";
   if (message.startsWith("Invalid Request: Batch must not exceed")) return "batch_limit";
   if (message === "Invalid Request: Only one initialization request is allowed") return "batched_initialize";
   if (message === "Parse error") return "sdk_parse_error";
@@ -60,9 +74,11 @@ export async function recordTransportRejection(request: Request, response: Respo
   // Only the locally generated SDK response is examined. Its error messages can
   // echo caller input (e.g. the protocol version), so emit only the fixed reason.
   let message = "";
+  let code: unknown;
   if (response.status === 400) {
     try {
       const envelope = await response.clone().json();
+      code = envelope?.error?.code;
       if (typeof envelope?.error?.message === "string") message = envelope.error.message;
     } catch { /* Non-JSON SDK error responses retain the "other" category. */ }
   }
@@ -71,8 +87,22 @@ export async function recordTransportRejection(request: Request, response: Respo
     distinctId: anonymousRequestId(request),
     properties: {
       status: response.status,
-      reason: rejectionReason(response.status, message),
+      reason: rejectionReason(response.status, message, code),
+      protocol_version: protocolVersion(request),
       rpc_method: method,
+      client_family: classifyUserAgent(request.headers.get("user-agent")),
+      ...hostedMcpQaAttribution(request),
+    },
+  };
+  after(() => captureServerEvent(event));
+}
+
+export function recordModernDiscovery(request: Request) {
+  const event = {
+    event: "mcp_protocol_discovered",
+    distinctId: anonymousRequestId(request),
+    properties: {
+      protocol_version: "2026-07-28",
       client_family: classifyUserAgent(request.headers.get("user-agent")),
       ...hostedMcpQaAttribution(request),
     },
