@@ -34,7 +34,7 @@ export const TOOLS: readonly ToolInfo[] = [
     name: "ESP32 port finder",
     blurb: "ESP32 not showing up in Arduino IDE or Device Manager? Detect your USB chip, port name & drivers.",
     description:
-      "ESP32 port not showing in Arduino IDE or Device Manager? Detect your USB chip, find COM, /dev/cu.* or ttyUSB*/ttyACM* ports & CP210x/CH340/CH9102 drivers.",
+      "No ESP32 port in Arduino IDE? Compare COM, /dev/cu.* and ttyUSB* listings, check Device Manager and find the CP210x, CH340 or CH9102 driver.",
   },
   {
     slug: "3d-print-cost-calculator",

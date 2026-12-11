@@ -14,7 +14,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { StartBuildButton } from "@/components/StartBuildButton";
 import { TellMyAgent } from "@/components/TellMyAgent";
 import ui from "@/components/ui.module.css";
-import { ASK_AGENT_TITLE, buildWithAgentPrompt } from "@/lib/agent-prompts";
+import { ASK_AGENT_TITLE, buildPlanToolHint, buildWithAgentPrompt } from "@/lib/agent-prompts";
 import { allBoardSlugs, boardPath, deviceIdForSlug } from "@/lib/board-slugs";
 import { hasImage } from "@/lib/image-sources";
 import { buildPlanForDevice } from "@/lib/build-plan-data";
@@ -351,7 +351,7 @@ export default async function BoardPage({ params }: Props) {
           <AgentPageBar
             title={row.device.name}
             pageUrl={`/muse/${slug}`}
-            mcpHint={`get_build_plan("${row.device.id}")`}
+            mcpHint={buildPlanToolHint(row.device.id)}
             prompt={buildWithAgentPrompt({ name: row.device.name, deviceId: row.device.id })}
             surface="board_page"
           />

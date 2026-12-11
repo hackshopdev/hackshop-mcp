@@ -506,3 +506,13 @@ export function identifyUsbSerialChip(
       "Make sure you are using a USB data cable, close any serial monitor, and hold BOOT while tapping RESET if flashing cannot connect.",
   };
 }
+
+/** Compare the output of a port listing before and after connecting a board. */
+export function newSerialPorts(before: string, after: string): string[] {
+  function names(listing: string) {
+    const matches = listing.match(/\bCOM\d+\b|\/dev\/(?:cu\.[\w.-]+|tty(?:ACM|USB)\d+)\b/gi) ?? [];
+    return new Set(matches.map((name) => /^com/i.test(name) ? name.toUpperCase() : name));
+  }
+  const original = names(before);
+  return [...names(after)].filter((name) => !original.has(name));
+}

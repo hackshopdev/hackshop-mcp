@@ -12,7 +12,7 @@ import { StartBuildButton } from "@/components/StartBuildButton";
 import { StoreLinkOut } from "@/components/StoreLinkOut";
 import { TellMyAgent } from "@/components/TellMyAgent";
 import ui from "@/components/ui.module.css";
-import { ASK_AGENT_TITLE, buildWithAgentPrompt } from "@/lib/agent-prompts";
+import { ASK_AGENT_TITLE, buildPlanToolHint, buildWithAgentPrompt } from "@/lib/agent-prompts";
 import { boardSlug } from "@/lib/board-slugs";
 import { buildPlanForDevice } from "@/lib/build-plan-data";
 import { getBoardModel, MODEL_DEVICE_IDS } from "@/lib/models/boards";
@@ -212,7 +212,7 @@ export default async function ModelPage({ params }: Props) {
           <AgentPageBar
             title={`${model.name} 3D model`}
             pageUrl={`/models/${deviceId}`}
-            mcpHint={`get_build_plan("${deviceId}")`}
+            mcpHint={buildPlanToolHint(deviceId)}
             prompt={buildWithAgentPrompt({ name: model.name, deviceId })}
             surface="model_page"
           />
