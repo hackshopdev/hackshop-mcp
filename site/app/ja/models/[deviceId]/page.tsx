@@ -26,6 +26,7 @@ export default async function Page({ params }: Props) {
       <table className={styles.table}><thead><tr><th>方向</th><th>寸法</th><th>参照元</th></tr></thead>
         <tbody>{(["w","h","t"] as const).map(key => <tr key={key}><th scope="row">{{w:"幅",h:"高さ",t:"厚さ"}[key]}</th><td>{dims[key].value} mm {dims[key].approx && "（推定）"}</td>
           <td><a href={dims[key].url}>寸法資料（英語）</a></td></tr>)}</tbody></table></section>}
+    <HardwareLink href={`/ja/devices/${deviceId}#reviews`}>ユーザーの評価</HardwareLink>
     <HardwareLink href={`/ja/build/${deviceId}`}>この機種の製作計画を見る</HardwareLink>
   </HardwarePage>;
 }

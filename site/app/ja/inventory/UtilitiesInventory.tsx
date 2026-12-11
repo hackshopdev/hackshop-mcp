@@ -32,7 +32,7 @@ export function UtilitiesInventory({ devices }: { devices: { id: string; name: s
       const has = owned.includes(d.id);
       return <li key={d.id}><button type="button" aria-pressed={has} data-agent-danger={has || undefined}
         disabled={!has && owned.length >= 100} onClick={() => has ? removeFromInventory(d.id) : addToInventory(d.id)}>
-        {has ? "登録済み ✓" : "追加 ＋"}　{d.name}</button></li>;
+        {has ? "登録済み ✓" : "追加 ＋"}　{d.name}</button>　<a href={`/ja/devices/${d.id}#reviews`}>{d.name} の評価</a></li>;
     })}</ul>
   </section>;
 }

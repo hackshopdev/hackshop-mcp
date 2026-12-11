@@ -104,6 +104,6 @@ Never type card numbers or passwords yourself.
 
 ## Safety
 
-hackshop has no checkout and sells nothing. Sign-in is optional; it only syncs saved builds across devices. Controls marked `data-agent-danger` delete local browser data; use them only after explicit confirmation.
+hackshop has no checkout and sells nothing. Signed-in users can sync builds, post ideas, rate devices and suggest hardware. Anyone can read owner reviews at /devices. Controls marked `data-agent-danger` delete local browser data; use them only after explicit confirmation.
 
 Firmware playbooks do not authorize remote exploitation or redistribution of proprietary files. Never generalize compatibility from a brand or retail family name. Do not automate mains-powered, HVAC, safety-critical or irreplaceable-device flashing.

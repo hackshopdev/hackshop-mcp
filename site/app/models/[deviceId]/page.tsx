@@ -91,6 +91,7 @@ export default async function ModelPage({ params }: Props) {
             Turn it, pull it apart, and tap any part to see what it does. Outer size: {formatOuter(model)}.
           </p>
           <div className={`${ui.actions} ${styles.heroActions}`}>
+            <Link href={`/devices/${deviceId}#reviews`}>Owner reviews</Link>
             <StartBuildButton className={ui.btnPrimary} deviceId={deviceId} source="model_page" />
             <TellMyAgent
               prompt={buildWithAgentPrompt({ name: model.name, deviceId })}

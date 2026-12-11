@@ -431,6 +431,7 @@ function StoreCard({
       ) : null}
 
       <div className={styles.cardActions}>
+        <Link className={styles.innerLink} href={`/devices/${board.device_id}#reviews`}>Owner reviews</Link>
         <StartBuildButton className={`${ui.btnSecondary} ${ui.btnSmall}`} deviceId={board.device_id} source="store" />
         <TellMyAgent
           prompt={buildWithAgentPrompt({ name: board.name, deviceId: board.device_id })}

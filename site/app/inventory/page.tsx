@@ -39,6 +39,7 @@ export default function InventoryPage() {
         </p>
       </header>
 
+      <p><a href="/devices">Browse all device reviews</a> · <a href="/devices#suggest">Suggest a device</a></p>
       <InventoryEditor devices={lite} />
 
       <hr />

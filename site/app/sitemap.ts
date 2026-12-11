@@ -1,7 +1,7 @@
 import { languagePaths } from "../lib/japanese/paths";
 import type { MetadataRoute } from "next";
 import { allBoardSlugs } from "@/lib/board-slugs";
-import { platformBuildDeviceIds } from "@/lib/build-plan-data";
+import { allBuildDeviceIds, platformBuildDeviceIds } from "@/lib/build-plan-data";
 import { editorialPosts } from "@/lib/editorial";
 import { TOOLS } from "@/lib/tools/catalog";
 import { MODEL_DEVICE_IDS } from "@/lib/models/boards";
@@ -34,6 +34,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const originals: MetadataRoute.Sitemap = [
     { url: site, lastModified: HOME_UPDATED, changeFrequency: "weekly", priority: 1 },
     { url: `${site}/muse`, lastModified: MUSE_UPDATED, changeFrequency: "weekly", priority: 0.9 },
+    { url: site + "/devices", changeFrequency: "weekly", priority: 0.8 },
+    ...allBuildDeviceIds().map(id => ({
+      url: site + "/devices/" + id, changeFrequency: "weekly" as const, priority: 0.65,
+    })),
     ...allBoardSlugs().map((slug) => ({
       url: `${site}/muse/${slug}`,
       lastModified: slug === "stopwatch" ? new Date("2026-12-11") : MUSE_UPDATED,
