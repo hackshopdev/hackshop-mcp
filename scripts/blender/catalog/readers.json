@@ -1,0 +1,67 @@
+{
+  "electric-objects-eo1": {
+    "source": "https://www.kickstarter.com/projects/electricobjects/electric-objects-a-computer-made-for-art/faqs",
+    "detail": "Black EO1 portrait enclosure with a matte 23-inch art display, shown in its wall-mount configuration. The landscape on screen is an original illustration.",
+    "detailJa": "黒い縦型筐体のEO1を壁掛け仕様で再現しました。23インチの非光沢画面にはオリジナルの風景画を表示しています。"
+  },
+  "tidbyt-gen1": {
+    "source": "https://tidbyt.com/pages/faq",
+    "detail": "First-generation walnut enclosure and 64 × 32 dot matrix, with an original pixel clock and weather icon. Wood grain and rear fittings are illustrative.",
+    "detailJa": "初代モデルのウォールナット筐体と64×32ドットの表示部を再現。時計と天気アイコンはオリジナルで、木目や背面の細部は簡略化しています。"
+  },
+  "barnes-noble-nook-touch": {
+    "source": "https://docs.nook.com/uk/en/support/guides/QuickStartGuide_NOOKSimpleTouch_EU.pdf",
+    "detail": "BNRV300 study with a broad rounded grip, paired page-turn ridges on each side, and a centered home key. Original trail contours appear on the recessed screen.",
+    "detailJa": "BNRV300の丸みを帯びた幅広のグリップ、左右2個ずつのページ送りボタン、中央のホームキーを再現。くぼんだ画面にはオリジナルの等高線図を表示しています。"
+  },
+  "kobo-clara-hd": {
+    "source": "https://cdn.kobo.com/downloads/magento/userguides/downloads/ClaraHD/UG/NovaUG-EN.pdf",
+    "detail": "Clara HD has a compact black shell, stippled rear cover, six-inch recessed display and lower bezel wordmark. The tidal atlas is an original sample page.",
+    "detailJa": "Clara HDの黒い筐体、背面の細かな凹凸、一段低い6インチ画面と下部のロゴを再現。潮汐図はオリジナルの作例です。"
+  },
+  "amazon-kindle-paperwhite-gen2": {
+    "source": "https://blog.the-ebook-reader.com/2015/07/01/how-to-tell-kindle-paperwhite-generations-apart/",
+    "detail": "2013 Paperwhite 2 with its light Kindle wordmark, rounded six-inch reader and inset screen. An original chapter excerpt illustrates the display.",
+    "detailJa": "2013年のPaperwhite 2。明るい色のKindleロゴ、丸みのある筐体、一段低い6インチ画面が特徴です。本文はこの作例のために書き起こしました。"
+  },
+  "kindle-paperwhite-7th-gen-koreader": {
+    "source": "https://blog.the-ebook-reader.com/2015/07/01/how-to-tell-kindle-paperwhite-generations-apart/",
+    "detail": "2015 Paperwhite 3, the seventh-generation Kindle, with its tonal black Kindle wordmark. The original reading page illustrates the display.",
+    "detailJa": "Kindle全体では第7世代にあたる2015年のPaperwhite 3。黒いベゼルに同系色のKindleロゴが入ります。画面の本文はオリジナルです。"
+  },
+  "boox-poke-3": {
+    "source": "https://onyxboox.com/files/manuals/BOOX_Poke3_User_Manual_%2820211126%29.pdf",
+    "detail": "Poke3 flat glass front, narrow black sides, BOOX chin, top wake key and USB-C opening. Original landform illustration.",
+    "detailJa": "Poke3の段差のないガラス面、細い黒縁、画面下のBOOXロゴ、上端の電源キーとUSB-C開口部を再現。地形図はオリジナルです。"
+  },
+  "remarkable-2": {
+    "source": "https://remarkable.com/blog/inside-remarkable-2-chapter-3-the-hardware",
+    "detail": "Thin second-generation tablet with a prominent aluminum binding edge, buttonless front and a representative Marker alongside an original notebook drawing.",
+    "detailJa": "第2世代の薄型筐体、左端のアルミ製の背、ボタンのない前面を再現。横にMarkerの形状を添え、画面にオリジナルの作図例を表示しています。"
+  },
+  "remarkable-1-toltec": {
+    "source": "https://support.remarkable.com/s/article/About-reMarkable-1",
+    "detail": "First-generation white tablet, aluminum rear plate, three lower navigation keys and a representative white Marker. Original pencil study on screen.",
+    "detailJa": "初代の白い筐体、アルミ製の背面、画面下に並ぶ3つの操作キーを再現。白いMarkerの形状を添え、画面にオリジナルの鉛筆スケッチを表示しています。"
+  },
+  "waveshare-7-5-epaper-hat": {
+    "source": "https://www.waveshare.com/wiki/7.5inch_e-Paper_HAT_Manual",
+    "detail": "Monochrome 800 × 480 V2 glass with an exposed flex and separate SPI driver HAT arranged behind it. The clock is an original example.",
+    "detailJa": "800×480のモノクロV2パネル。露出したフレキケーブルと別体のSPIドライバーHATを背面側に配置しました。時計画面はオリジナルです。"
+  },
+  "waveshare-10-3-epaper": {
+    "source": "https://www.waveshare.com/wiki/10.3inch_e-Paper_HAT",
+    "detail": "4:3 10.3-inch panel, amber flex and separate IT8951 controller shown together. Representative HAT layout, with an original grayscale sketch.",
+    "detailJa": "縦横比4:3の10.3インチパネル、琥珀色のフレキケーブル、別体のIT8951コントローラーを再現。HAT上の部品配置は模式的で、画面のスケッチはオリジナルです。"
+  },
+  "pimoroni-inky-impression-7-3": {
+    "source": "https://frameos.net/devices/pimoroni-inky-impression-7.3inch-eink/",
+    "detail": "Original seven-color ACeP revision with side switches, Pi GPIO socket and an original limited-palette botanical plate.",
+    "detailJa": "初期の7色ACeP版。側面スイッチとRaspberry Pi用GPIOソケットを備え、画面には表示色に合わせて描いたオリジナルの植物画を載せています。"
+  },
+  "pimoroni-hyperpixel-4": {
+    "source": "https://shop.pimoroni.com/products/hyperpixel-4",
+    "detail": "Rectangular HyperPixel 4.0 touch variant with flush cover glass, 800 × 480 IPS surface, rear GPIO socket and representative mounting hardware. The plotted trace is an original demo.",
+    "detailJa": "長方形のHyperPixel 4.0タッチ対応版。段差のないカバーガラス、800×480のIPS画面、背面のGPIOソケットと取り付け部品を再現。波形はオリジナルの表示例です。"
+  }
+}

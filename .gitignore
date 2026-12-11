@@ -12,3 +12,4 @@ coverage/
 __pycache__/
 *.pyc
 supabase/.temp/
+site/public/renders/*/turntable.partial.mp4

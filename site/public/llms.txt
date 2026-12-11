@@ -2,6 +2,8 @@
 
 hackshop helps an agent plan and build a physical body for itself. Muse gadgets are the first supported agent platform.
 
+Browse studio illustrations, device profiles and project references in the [hardware gallery](https://www.hackshop.dev/gallery) or its [Japanese edition](https://www.hackshop.dev/ja/gallery).
+
 ## Use First
 
 - Hosted MCP: `https://www.hackshop.dev/mcp` (stateless, POST only)

@@ -1,0 +1,125 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Hackshop catalog turntable renderer</title>
+<style>body { margin: 0; } canvas { display: block; }</style>
+<script type="importmap">
+{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}
+</script>
+<script type="module">
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+
+const width = 640, height = 480;
+const renderer = new T.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+renderer.setSize(width, height);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.toneMapping = T.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1;
+document.body.appendChild(renderer.domElement);
+
+const scene = new T.Scene();
+const room = new RoomEnvironment();
+const pmrem = new T.PMREMGenerator(renderer);
+const environment = pmrem.fromScene(room, .04);
+scene.environment = environment.texture;
+scene.environmentIntensity = .7;
+pmrem.dispose();
+room.dispose();
+
+const camera = new T.OrthographicCamera(-1, 1, 1, -1, .005, 120);
+const rig = new T.Group();
+scene.add(rig);
+const center = new T.Vector3();
+scene.add(new T.HemisphereLight(0xfff7ed, 0xa8bbbc, 1.0));
+const key = new T.DirectionalLight(0xfff1dd, 2.4);
+key.position.set(-3, 5, 3);
+key.castShadow = true;
+key.shadow.mapSize.set(1024,1024);
+key.shadow.normalBias = .003;
+key.shadow.bias = -.00015;
+Object.assign(key.shadow.camera, {left:-3, right:3, top:3, bottom:-3, near:.1, far:14});
+key.shadow.camera.updateProjectionMatrix();
+scene.add(key);
+const rim = new T.DirectionalLight(0xe2efff, 1.4);
+rim.position.set(3, 3, -3);
+scene.add(rim);
+
+// The source assets contain hundreds of small, static meshes. Combine by PBR
+// material after baking each world matrix to preserve details and reduce draw calls.
+function stage(model) {
+  model.updateMatrixWorld(true);
+  const buckets = new Map();
+  model.traverse(obj => {
+    if (!obj.isMesh) return;
+    if (Array.isArray(obj.material)) throw Error('Unsupported multi-material input');
+    const geom = obj.geometry.index ? obj.geometry.toNonIndexed() : obj.geometry.clone();
+    geom.applyMatrix4(obj.matrixWorld);
+    const layout = Object.keys(geom.attributes).sort().map(k => {
+      const a = geom.getAttribute(k);
+      return [k, a.itemSize, a.normalized, a.array.constructor.name].join(':');
+    }).join(',');
+    const key = obj.material.uuid + layout;
+    if (!buckets.has(key)) buckets.set(key, {material:obj.material,geometries:[]});
+    buckets.get(key).geometries.push(geom);
+  });
+  for (const {material, geometries} of buckets.values()) {
+    const merged = mergeGeometries(geometries);
+    if (!merged) throw Error('Incompatible mesh attributes for ' + material.name);
+    const mesh = new T.Mesh(merged, material);
+    mesh.castShadow = mesh.receiveShadow = true;
+    rig.add(mesh);
+    geometries.forEach(g => g.dispose());
+  }
+}
+
+window.loadModel = async ({floorColor, cameraVector}) => {
+  const {scene:model} = await new GLTFLoader().loadAsync('/model.glb');
+  stage(model);
+  const box = new T.Box3().setFromObject(rig);
+  const size = box.getSize(new T.Vector3());
+  box.getCenter(center);
+  const span = Math.max(size.x, size.y, size.z);
+  rig.children.forEach(mesh => {
+    mesh.geometry.translate(-center.x, -center.y, -center.z);
+    mesh.geometry.scale(2/span, 2/span, 2/span);
+  });
+  const floor = new T.Mesh(new T.PlaneGeometry(180,180),new T.MeshStandardMaterial({
+    color:floorColor, roughness:.92, metalness:0
+  }));
+  floor.rotation.x = -Math.PI/2;
+  floor.position.y = -size.y/span - .005;
+  floor.receiveShadow = true;
+  scene.add(floor);
+  const defaultVector = size.y < .30 * Math.max(size.x,size.z) ? [.34,-.68,1.55] : [.45,-1.48,.76];
+  const [x,y,z] = cameraVector || defaultVector;
+  camera.position.set(x,z,-y).normalize().multiplyScalar(7);
+  camera.lookAt(0,0,0);
+  camera.updateMatrixWorld();
+  // Orthographic projection of the actual vertices over a full rotation.
+  // A bounding-box diagonal would leave excessive space around slim devices.
+  const horizontalAxis = new T.Vector3().setFromMatrixColumn(camera.matrixWorld,0);
+  const verticalAxis = new T.Vector3().setFromMatrixColumn(camera.matrixWorld,1);
+  let halfX=0, halfY=0;
+  for (const mesh of rig.children) {
+    const p = mesh.geometry.getAttribute('position');
+    for (let n=0; n<p.count; n++) {
+      const radius = Math.hypot(p.getX(n), p.getZ(n));
+      const py = p.getY(n);
+      halfX = Math.max(halfX, radius * Math.hypot(horizontalAxis.x,horizontalAxis.z) + Math.abs(py*horizontalAxis.y));
+      halfY = Math.max(halfY, radius * Math.hypot(verticalAxis.x,verticalAxis.z) + Math.abs(py*verticalAxis.y));
+    }
+  }
+  const halfHeight = Math.max(halfX*height/width, halfY)*1.09;
+  Object.assign(camera, {left:-halfHeight*width/height, right:halfHeight*width/height, top:halfHeight, bottom:-halfHeight});
+  camera.updateProjectionMatrix();
+};
+window.frame = (fraction) => {
+  rig.rotation.y = -fraction * Math.PI * 2;
+  renderer.render(scene,camera);
+  return renderer.domElement.toDataURL('image/jpeg', .95).split(',')[1];
+};
+window.ready = true;
+</script>

@@ -1,3 +1,4 @@
+import { GalleryDeviceCover } from "@/components/gallery/GalleryDeviceCover";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StartBuildButton } from "@/components/StartBuildButton";
@@ -27,6 +28,7 @@ export default async function Page({ params }: Props) {
   const plan = buildPlanForDevice(deviceId) ?? notFound();
   const board = boardPath(deviceId);
   return <HardwarePage title={`${plan.name} の製作計画`} intro={intro}>
+    <GalleryDeviceCover ja deviceId={deviceId} name={plan.name} />
     <div className={styles.actions}><StartBuildButton locale="ja" deviceId={deviceId} source="ja_build" className={styles.primary} label="製作記録を作成する" busyLabel="作成中…" />
       <Link href={`/ja/devices/${deviceId}#reviews`}>ユーザーの評価</Link>
       {board && <Link href={`/ja${board}`}>Muse 対応情報</Link>}

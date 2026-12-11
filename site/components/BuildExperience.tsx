@@ -1,5 +1,6 @@
 "use client";
 
+import { GalleryDeviceCover } from "./gallery/GalleryDeviceCover";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import type { BuildPlan, BuildPlanPart, BuildPlanStep } from "@/lib/build-plan/types";
@@ -67,6 +68,7 @@ export function BuildExperience({
             </h1>
             <EffortLine plan={plan} isEsp32={isEsp32} difficulty={difficulty} />
             <p className={styles.summary}>{plan.summary}</p>
+            <GalleryDeviceCover deviceId={plan.device_id} name={plan.name} />
             <div className={styles.pillRow}>
               {tier ? <span className={styles.pill}>{tier}</span> : null}
               {price ? <span className={styles.pill}>{price}</span> : null}

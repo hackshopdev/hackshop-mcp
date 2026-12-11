@@ -6,7 +6,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import styles from "./bench.module.css";
 
-export default function BenchViewer({ file, folder, label, ja = false }: { file: string; folder: string; label: string; ja?: boolean }) {
+export default function BenchViewer({ file, folder, label, ja = false, gallery = false }: { file: string; folder: string; label: string; ja?: boolean; gallery?: boolean }) {
   const container = useRef<HTMLDivElement>(null);
   const [message, setMessage] = useState(ja ? "モデルを読み込み中…" : "Loading assembly…");
   useEffect(() => {
@@ -68,6 +68,8 @@ export default function BenchViewer({ file, folder, label, ja = false }: { file:
       radius = sphere.radius;
       controls.target.copy(sphere.center);
       const direction = folder === "counter" ? new THREE.Vector3(-.19, .32, 1) : new THREE.Vector3(.68, .38, 1);
+      const size = bounds.getSize(new THREE.Vector3());
+      if (gallery && size.y < .3 * Math.max(size.x, size.z)) direction.set(.55, 1.15, .85);
       camera.near = radius / 100;
       camera.far = radius * 60;
       controls.minDistance = radius * 1.25;
@@ -86,7 +88,7 @@ export default function BenchViewer({ file, folder, label, ja = false }: { file:
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [file, folder, ja]);
+  }, [file, folder, ja, gallery]);
   return <>
     <div ref={container} className={styles.viewer} tabIndex={0} aria-label={ja ? `${label}の3Dモデル。ドラッグか矢印キーで回転、プラスとマイナスで拡大縮小できます。` : `${label} 3D model. Drag to rotate, use arrow keys to turn and plus or minus to zoom.`} />
     {message && <span role="status" className={styles.notice}>{message}</span>}

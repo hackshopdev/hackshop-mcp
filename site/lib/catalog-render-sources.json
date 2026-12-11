@@ -1,0 +1,472 @@
+{
+  "amazfit-bip": {
+    "detail": "First-generation Bip in an orange colorway with a single round side key, transflective face and Amazfit chin.",
+    "detailJa": "初代 Amazfit Bip のオレンジモデル。右側面の丸いボタン、半透過型ディスプレイ、画面下の Amazfit ロゴを再現しています。",
+    "source": "https://amazfit.bg/pdf/manuals/Amazfit%20Bip%20User%20Manual.pdf"
+  },
+  "amazon-echo-dot-2nd-gen-echocli": {
+    "detail": "Second-generation puck with a glossy sidewall, a light ring, four top keys, micro-USB and a 3.5 mm output.",
+    "detailJa": "Echo Dot第2世代。光沢のある円筒形の側面、上縁のライトリング、天面の4つのボタン、背面のマイクロUSB端子と3.5 mm音声出力をモデル化しました。",
+    "source": "https://www.ifixit.com/Device/Amazon_Echo_Dot_2nd_Generation"
+  },
+  "amazon-echo-show-5-1st-gen-techo5": {
+    "detail": "First-generation Show 5 in charcoal, with a wedge-shaped speaker back, 5.5-inch screen and mechanical camera shutter. The landscape is original artwork.",
+    "detailJa": "チャコール色のEcho Show 5第1世代。布張りの斜めの背面、5.5インチ画面、物理式カメラシャッターを表現しました。風景は描き起こしです。",
+    "source": "https://www.digitaltrends.com/home/echo-show-5-1st-gen-vs-2nd-gen/"
+  },
+  "amazon-echo-show-5-2nd-gen-techo5": {
+    "detail": "Second-generation Show 5 in its light finish, with the shared 148 × 86 × 73 mm enclosure, a two-megapixel camera and physical shutter. The landscape is original artwork.",
+    "detailJa": "明るい色のEcho Show 5第2世代。148 × 86 × 73 mmの筐体は初代と同寸で、200万画素カメラと物理式シャッターを備えます。画面の風景は描き起こしです。",
+    "source": "https://www.techradar.com/reviews/amazon-echo-show-5-2nd-generation"
+  },
+  "amazon-echo-show-8-1st-gen-techo5": {
+    "detail": "First-generation Show 8 with an inclined 16:10 touchscreen, camera shutter and a fabric-covered speaker back. The landscape is original artwork.",
+    "detailJa": "初代Echo Show 8の外観です。傾斜した16:10のタッチ画面とカメラシャッター、布張りのスピーカー背面が特徴です。画面の風景は描き起こしです。",
+    "source": "https://www.techradar.com/reviews/amazon-echo-show-8"
+  },
+  "amazon-echo-spot-1st-gen-techo5": {
+    "detail": "The 2017 Spot has a round truncated enclosure, an inclined 2.5-inch circular display and a camera above the dial. The clock artwork is original.",
+    "detailJa": "2017年の初代Echo Spot。球体を斜めに切った形で、2.5インチの円形画面の上にカメラがあります。文字盤は作例用にデザインしました。",
+    "source": "https://www.phonearena.com/reviews/Amazon-Echo-Spot-Review_id4508"
+  },
+  "amazon-kindle-paperwhite-gen2": {
+    "detail": "2013 Paperwhite 2 with its light Kindle wordmark, rounded six-inch reader and inset screen. An original chapter excerpt illustrates the display.",
+    "detailJa": "2013年のPaperwhite 2。明るい色のKindleロゴ、丸みのある筐体、一段低い6インチ画面が特徴です。本文はこの作例のために書き起こしました。",
+    "source": "https://blog.the-ebook-reader.com/2015/07/01/how-to-tell-kindle-paperwhite-generations-apart/"
+  },
+  "anbernic-rg353v": {
+    "detail": "RG353V portrait shell with a 3.5-inch display, central function key, four face buttons and two low analogue sticks.",
+    "detailJa": "縦型のRG353V。3.5インチ画面の下に中央のファンクションボタン、右に4つのアクションボタンを備え、下段には2本のアナログスティックが並びます。",
+    "source": "https://anbernic.com/products/rg353v-rg353vs"
+  },
+  "anbernic-rg35xx": {
+    "detail": "Gray RG35XX family face with a 3.5-inch display, burgundy face buttons, start/select keys and a lower oblique speaker grille. Original-style enclosure study.",
+    "detailJa": "初代RG35XXのグレー筐体をもとにした外観モデル。3.5インチ画面、えんじ色のアクションボタン、スタート・セレクトボタン、右下の斜めのスピーカー穴が特徴です。",
+    "source": "https://anbernic.com/products/rg35xx"
+  },
+  "arduino-uno-r3": {
+    "detail": "DIP Uno Rev3 exterior with USB-B, a DC barrel, the socketed ATmega328P and four female header banks.",
+    "detailJa": "DIP版Uno Rev3の外観。USB-B端子、DCジャック、ソケットに載ったATmega328P、4組のメスピンヘッダーを再現しました。",
+    "source": "https://docs.arduino.cc/hardware/uno-rev3"
+  },
+  "atari-flashback": {
+    "detail": "Flashback 8 Gold AR3620 represents the HDMI family. Wood-look fascia, ribbed deck, front controller connections and a separate classic single-stick controller.",
+    "detailJa": "HDMI搭載シリーズの代表としてFlashback 8 Gold（AR3620）を再現。木目調の前面にコントローラー端子、上面に細いリブが並びます。付属品の例として1ボタン式ジョイスティックも配置しました。",
+    "source": "https://www.youtube.com/watch?v=xzLz32lWcHA"
+  },
+  "atom-cam-2-thingino": {
+    "detail": "ATOM Cam 2 with a rounded weather-resistant body, dark face and articulated magnetic stand.",
+    "detailJa": "ATOM Cam 2 の丸みのある防水筐体。黒い前面パネルと、角度を調節できる磁石付きの台座を描いた。",
+    "source": "https://www.atomtech.co.jp/products/atomcam2"
+  },
+  "banglejs-2": {
+    "detail": "Second-generation Bangle.js with its rounded square case, single side control and illustrative memory-LCD clock face.",
+    "detailJa": "第2世代の Bangle.js。角の丸いケースと側面のボタンを再現し、メモリー液晶には時計の表示例を載せています。",
+    "source": "https://www.espruino.com/Bangle.js2"
+  },
+  "barnes-noble-nook-touch": {
+    "detail": "BNRV300 study with a broad rounded grip, paired page-turn ridges on each side, and a centered home key. Original trail contours appear on the recessed screen.",
+    "detailJa": "BNRV300の丸みを帯びた幅広のグリップ、左右2個ずつのページ送りボタン、中央のホームキーを再現。くぼんだ画面にはオリジナルの等高線図を表示しています。",
+    "source": "https://docs.nook.com/uk/en/support/guides/QuickStartGuide_NOOKSimpleTouch_EU.pdf"
+  },
+  "boox-poke-3": {
+    "detail": "Poke3 flat glass front, narrow black sides, BOOX chin, top wake key and USB-C opening. Original landform illustration.",
+    "detailJa": "Poke3の段差のないガラス面、細い黒縁、画面下のBOOXロゴ、上端の電源キーとUSB-C開口部を再現。地形図はオリジナルです。",
+    "source": "https://onyxboox.com/files/manuals/BOOX_Poke3_User_Manual_%2820211126%29.pdf"
+  },
+  "bose-soundtouch-10-api": {
+    "detail": "The upright SoundTouch 10 has a textile front grille, four status indicators and six preset buttons. The proportions follow Bose’s enclosure dimensions.",
+    "detailJa": "縦長のSoundTouch 10は、前面の布製グリルと4つの状態表示灯、天面の6つのプリセットボタンが特徴です。筐体の縦横比と奥行きはBose公表値を参考にしています。",
+    "source": "https://www.bose.com/p/soundtouch-10-wireless-speaker/ST10-SPEAKERWIRELESS.html"
+  },
+  "chromecast-1st-gen": {
+    "detail": "Original H2G2-42 stick with exposed HDMI plug, offset rounded end, side reset key and micro-USB power input.",
+    "detailJa": "初代Chromecast（H2G2-42）。HDMIプラグが本体から突き出し、反対側は丸みを帯びています。側面にリセットボタン、後端に給電用のMicro USB端子があります。",
+    "source": "https://www.ifixit.com/Teardown/Chromecast+Teardown/16069"
+  },
+  "chumby": {
+    "detail": "Latte-colored Chumby Classic beanbag shell with side piping, speakers, rear USB sockets and an illustrative clock widget on its tilted 4:3 panel.",
+    "detailJa": "ラテ色の Chumby Classic。柔らかな革張りの筐体と縁取り、側面のスピーカー、背面の USB 端子を再現しています。傾斜した4:3画面には時計ウィジェットの表示例を載せています。",
+    "source": "https://digitan.fr/objects/chumby/"
+  },
+  "dell-wyse-5070": {
+    "detail": "Slim N11D family shell shown upright. The slim perforated chassis, front USB sockets and two audio jacks distinguish it from the wider extended model.",
+    "detailJa": "N11D系列のスリム筐体を縦置きで再現。側板の通気孔、前面のUSB端子と2つの音声端子が見えます。幅広のExtendedモデルとは筐体が異なります。",
+    "source": "https://www.parkytowers.me.uk/thin/wyse/5070/"
+  },
+  "dreame-l10-pro-valetudo": {
+    "detail": "Black L10 Pro with a raised lidar turret, front obstacle-sensor windows, three top controls and an underside main roller.",
+    "detailJa": "黒の Dreame L10 Pro。上面から突き出した LiDAR センサー、前面の障害物センサー窓、上面の3個のボタン、底面のメインブラシを再現しています。",
+    "source": "https://global.dreametech.com/products/l10-pro"
+  },
+  "electric-objects-eo1": {
+    "detail": "Black EO1 portrait enclosure with a matte 23-inch art display, shown in its wall-mount configuration. The landscape on screen is an original illustration.",
+    "detailJa": "黒い縦型筐体のEO1を壁掛け仕様で再現しました。23インチの非光沢画面にはオリジナルの風景画を表示しています。",
+    "source": "https://www.kickstarter.com/projects/electricobjects/electric-objects-a-computer-made-for-art/faqs"
+  },
+  "esp32-devkit-c": {
+    "detail": "DevKitC V4 WROOM family exterior with a single Micro-USB socket, paired 19-pin rails, reset and boot switches and exposed module antenna.",
+    "detailJa": "DevKitC V4のWROOM搭載モデルを再現。Micro-USB端子が1つあり、左右に19ピンの端子列、手前にリセットと起動用のスイッチ、奥に基板アンテナがあります。",
+    "source": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html"
+  },
+  "espressif-esp32-c6-devkitc-1": {
+    "detail": "C6 N8 board with parallel USB-C sockets, a current jumper, RGB light, two pin rails and the metal-shielded C6 module.",
+    "detailJa": "C6 N8モデルの外観。並んだ2つのUSB-C端子、電流測定用ジャンパー、RGB LED、左右のピン列、金属シールド付きのC6モジュールを再現しました。",
+    "source": "https://www.adafruit.com/product/5672"
+  },
+  "espressif-esp32-s3-box-3": {
+    "detail": "White ESP32-S3-BOX-3 seated in a cyan dock, with a tilted 2.4-inch touch display, paired microphone openings, a home touch ring and an illustrative audio meter.",
+    "detailJa": "水色のドックに載せた白いESP32-S3-BOX-3。斜めに立つ2.4インチのタッチ液晶、左右のマイク穴、リング状のホーム操作部を再現しました。音量メーターは表示例です。",
+    "source": "https://github.com/espressif/esp-box"
+  },
+  "espressif-esp32-s3-devkitc-1": {
+    "detail": "S3 N8R8 DevKitC form with twin Micro-USB sockets, two pin rails, paired switches and the WROOM shield.",
+    "detailJa": "N8R8構成のS3 DevKitC。Micro-USB端子とスイッチがそれぞれ2つあり、左右のピン列の間にWROOMモジュールのシールドが見えます。",
+    "source": "https://www.adafruit.com/product/5336"
+  },
+  "fitbit-versa": {
+    "detail": "First-generation Versa with its rounded cushion case, left back button and two right buttons.",
+    "detailJa": "初代 Fitbit Versa。丸みのある正方形のケース、左側面の戻るボタン、右側面の2個のボタンを再現しています。",
+    "source": "https://www.fitbit.com/content/assets/help/manuals/manual_versa_en_US.pdf"
+  },
+  "freenove-fnk0104b": {
+    "detail": "FNK0104B with four exposed mounting holes, a 2.8-inch capacitive LCD, rear microSD and an etched PCB antenna. The 4:3 sensor log is illustrative.",
+    "detailJa": "FNK0104Bの2.8インチ静電容量式LCD、四隅の取り付け穴、裏面のmicroSDスロットと基板アンテナを再現。4:3のセンサーログ画面は表示例です。",
+    "source": "https://docs.freenove.com/projects/fnk0104/en/latest/"
+  },
+  "garmin-forerunner-235": {
+    "detail": "Forerunner 235 sport case with five controls, lava-red perforated strap, optical sensor and illustrative pace readout.",
+    "detailJa": "Forerunner 235 の5個の操作ボタン、穴の開いた赤いバンド、背面の光学センサーを再現しています。画面はペースの表示例です。",
+    "source": "https://www8.garmin.com/fitness/pdfs/running_brochure.pdf"
+  },
+  "glinet-gl-ar750s-slate": {
+    "detail": "Dark Slate travel router with two folding side antennas, three Ethernet ports and a side card slot.",
+    "detailJa": "濃いグレーの Slate。側面に折り畳み式アンテナ2本とカードスロット、背面に Ethernet ポート3口を備える。",
+    "source": "https://www.gl-inet.com/products/gl-ar750s/"
+  },
+  "glinet-gl-mt3000-beryl-ax": {
+    "detail": "Blue Beryl AX enclosure with two side-folding panel antennas, two rear Ethernet sockets, USB-A and USB-C power.",
+    "detailJa": "水色の Beryl AX。両側面に折り畳み式アンテナがあり、背面には Ethernet ポート2口、USB-A、給電用 USB-C が並ぶ。",
+    "source": "https://www.gl-inet.com/products/gl-mt3000/"
+  },
+  "google-nexus-5x": {
+    "detail": "Ice-color LG Nexus 5X. Pronounced central camera ring, separate dual LED and laser window, circular Nexus Imprint sensor and vertical rear wordmark.",
+    "detailJa": "LG製Nexus 5Xのアイス色。中央に張り出したカメラリングと丸い背面指紋センサーがあり、カメラの脇にデュアルLEDとレーザー測距用の窓があります。背面ロゴは縦向きです。",
+    "source": "https://www.ifixit.com/Device/Nexus_5X"
+  },
+  "google-pixel-3a": {
+    "detail": "Purple-ish Pixel 3a shown rear-up with dual-finish upper band, single camera and flash, circular Pixel Imprint sensor and colored power key.",
+    "detailJa": "Pixel 3aのPurple-ishを背面から再現。仕上げの異なる上部に単眼カメラとフラッシュ、中央に丸い指紋センサーがあります。電源ボタンには差し色が入っています。",
+    "source": "https://www.ifixit.com/Device/Google_Pixel_3a"
+  },
+  "gopro-hero4": {
+    "detail": "HERO4 Silver represents the family here, with a silver face, round lens barrel, front mode key and rear touchscreen.",
+    "detailJa": "HERO4 シリーズの代表例として Silver をモデル化。銀色の前面パネル、丸いレンズ鏡筒、前面のモードボタン、背面のタッチスクリーンを再現しています。",
+    "source": "https://static.gopro.com/content/dam/help/hero4-silver/manuals/UM_H4Silver_ENG_REVA_WEB.pdf"
+  },
+  "gopro-hero567": {
+    "detail": "HERO7 Black represents this multi-generation entry, with a square lens guard, monochrome front status window and rear touchscreen.",
+    "detailJa": "HERO5〜7 の代表例として HERO7 Black をモデル化。角型のレンズカバー、前面のモノクロ表示窓、背面のタッチスクリーンを再現しています。",
+    "source": "https://static.gopro.com/content/dam/help/hero7-black/manuals/HERO7Black_UM_ENG_REVC.pdf"
+  },
+  "guition-jc3248w535": {
+    "detail": "Enclosed JC3248W535C_I_Y with a 3.5-inch capacitive display, recessed rear USB-C and rear JST sockets. The three-tile dashboard is illustrative.",
+    "detailJa": "ケース付きのJC3248W535C_I_Yを再現。3.5インチの静電容量式タッチ液晶と、背面に埋め込まれたUSB-C端子やJST端子が特徴です。3項目のダッシュボードは表示例です。",
+    "source": "https://done.land/components/microcontroller/families/esp/esp32/developmentboards/esp32-s3/guitionjc3248w535/"
+  },
+  "hp-t620-plus": {
+    "detail": "Wide t620 PLUS tower with pedestal, ribbed black bezel, four front USB sockets and dual audio jacks. Rear expansion opening represents the PLUS chassis.",
+    "detailJa": "幅広のt620 PLUSを専用スタンドに縦置きしたモデル。黒い前面パネルに通気スリット、4つのUSB端子、2つの音声端子が並びます。背面にはPLUSの拡張スロットがあります。",
+    "source": "https://www.parkytowers.me.uk/thin/hp/t620/plus.shtml"
+  },
+  "intel-nuc": {
+    "detail": "NUC5i5RYH represents the older tall NUC family. Black lid, corner power key, silver body, side vents and differently colored front USB sockets.",
+    "detailJa": "背の高い旧型Intel NUCの代表としてNUC5i5RYHを再現。角に電源ボタンがある黒い天板、銀色の筐体、側面の通気孔、色分けされた前面USB端子が見えます。",
+    "source": "https://www.intel.com/content/www/us/en/products/sku/83255/intel-nuc-kit-nuc5i5ryh/specifications.html"
+  },
+  "ipad-2": {
+    "detail": "2011 Wi-Fi iPad 2 in the white-front finish. Broad bezel, circular home key, single front camera, tapered aluminum shell and wide 30-pin opening.",
+    "detailJa": "2011年のiPad 2 Wi-Fiモデル（ホワイト）。幅広の白いベゼルと丸いホームボタン、前面カメラを備え、縁に向かって薄くなるアルミ筐体の底面に30ピン端子があります。",
+    "source": "https://support.apple.com/en-us/111990"
+  },
+  "irobot-roomba-980-dorita": {
+    "detail": "Bronze Roomba 980 with a recessed top navigation camera, circular CLEAN switch, sprung bumper, two underside rollers and a three-arm edge brush.",
+    "detailJa": "ブロンズ色のルンバ980。上面のくぼみにあるナビゲーションカメラ、丸い CLEAN ボタン、可動式バンパー、底面の2本のローラーと3本腕のエッジブラシを再現しています。",
+    "source": "https://spectrum.ieee.org/review-irobot-roomba-980"
+  },
+  "kindle-paperwhite-7th-gen-koreader": {
+    "detail": "2015 Paperwhite 3, the seventh-generation Kindle, with its tonal black Kindle wordmark. The original reading page illustrates the display.",
+    "detailJa": "Kindle全体では第7世代にあたる2015年のPaperwhite 3。黒いベゼルに同系色のKindleロゴが入ります。画面の本文はオリジナルです。",
+    "source": "https://blog.the-ebook-reader.com/2015/07/01/how-to-tell-kindle-paperwhite-generations-apart/"
+  },
+  "kobo-clara-hd": {
+    "detail": "Clara HD has a compact black shell, stippled rear cover, six-inch recessed display and lower bezel wordmark. The tidal atlas is an original sample page.",
+    "detailJa": "Clara HDの黒い筐体、背面の細かな凹凸、一段低い6インチ画面と下部のロゴを再現。潮汐図はオリジナルの作例です。",
+    "source": "https://cdn.kobo.com/downloads/magento/userguides/downloads/ClaraHD/UG/NovaUG-EN.pdf"
+  },
+  "lenovo-thinkcentre-tiny": {
+    "detail": "M720q Tiny represents the M-series family. Low one-liter chassis, grille, red badge, front USB-C, USB-A and audio jacks.",
+    "detailJa": "Mシリーズの代表としてThinkCentre M720q Tinyを再現。約1リットルの薄型筐体に通気グリルと赤いバッジが付き、前面にUSB-C、USB-A、音声端子があります。",
+    "source": "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M720_Tiny/ThinkCentre_M720_Tiny_Spec.PDF"
+  },
+  "lifx-a19-aiolifx": {
+    "detail": "Broad, flat-crowned LIFX Color A19 diffuser above the flared driver housing. E26 screw-base variant illustrated.",
+    "detailJa": "LIFX Color A19 の E26 口金仕様を描いた。胴部が上へ広がり、上面の平らな拡散カバーにつながる。",
+    "source": "https://www.lifx.com/collections/color-a19"
+  },
+  "lilygo-t-display-s3": {
+    "detail": "Uncased T-Display-S3 H569/H577 family with a narrow 1.9-inch color display, two front switches and the USB-C socket between them. The flip clock is illustrative.",
+    "detailJa": "ケースを外したT-Display-S3のH569/H577系モデル。縦長の1.9インチ液晶の手前に2つのスイッチがあり、その間にUSB-C端子があります。時計は表示例です。",
+    "source": "https://lilygo.cc/products/t-display-s3"
+  },
+  "lilygo-t5-epaper-s3": {
+    "detail": "4.7-inch ESP32-S3 T5 V2.3 reference layout, with landscape e-paper, rear expansion contacts, radio shield and microSD socket. The almanac is illustrative.",
+    "detailJa": "ESP32-S3搭載の4.7インチT5 V2.3の基板配置を再現。横長の電子ペーパーの裏に拡張用端子、無線モジュールのシールド、microSDスロットがあります。時計と室内情報は表示例です。",
+    "source": "https://github.com/Xinyuan-LilyGO/LilyGo-EPD47/tree/esp32s3"
+  },
+  "lilygo-ttgo-t5-epaper": {
+    "detail": "2.13-inch T5 V2.3 family board with slender edge pads, four mounting points, monochrome display and exposed amber display tail. The field log is illustrative.",
+    "detailJa": "2.13インチ版T5 V2.3系の基板。細長い端子列、4か所の取り付け穴、白黒の電子ペーパー、露出した琥珀色のフレキケーブルを再現しました。記録表は表示例です。",
+    "source": "https://github.com/Xinyuan-LilyGO/LilyGo-T5-Epaper-Series"
+  },
+  "linksys-wrt3200acm": {
+    "detail": "Classic blue Linksys front molding and indicator window, ventilated black upper housing and four folding antennas.",
+    "detailJa": "Linksys 特有の青い前面には表示窓があり、後方には通気孔の並んだ黒い筐体と折り畳み式アンテナ4本が見える。",
+    "source": "https://www.conetec.ru/upload/iblock/0ed/WRT3200ACM_WiFiRouter_EN.pdf"
+  },
+  "logitech-harmony-hub-aioharmony": {
+    "detail": "The hub’s low polished shell sits over a dark infrared-transmitting band with one front indicator.",
+    "detailJa": "低く丸みのある光沢仕上げの本体。下側には赤外線を通す暗色の帯が回り、正面に表示灯が1つある。",
+    "source": "https://support.myharmony.com/en-us/hub"
+  },
+  "m5stack-cardputer-adv": {
+    "detail": "Cardputer-Adv enclosure with four banks of 14 low-profile keys, the raised StampS3A module, side vents and an illustrative three-tile LCD launcher.",
+    "detailJa": "Cardputer-Advの筐体に、14キーずつ4段のキーボード、上部のStampS3Aモジュール、側面の通気口を再現。小型LCDのランチャー画面は表示例です。",
+    "source": "https://shop.m5stack.com/products/m5stack-cardputer-adv-version-esp32-s3"
+  },
+  "m5stack-core2-v1-0": {
+    "detail": "White Core2 v1.0 with three touch targets below the LCD, USB-C and Grove on the left edge and a microSD slot on the bottom edge.",
+    "detailJa": "白いCore2 v1.0。液晶の下に3つのタッチ操作部、左側面にUSB-CとGrove端子、下側面にmicroSDスロットがあります。",
+    "source": "https://docs.m5stack.com/en/core/core2"
+  },
+  "m5stack-coreink": {
+    "detail": "CoreInk K048 exterior with a shallow white case, 1.54-inch monochrome screen, four corner inserts, three-way side rocker and Grove connection.",
+    "detailJa": "CoreInk K048の薄い白い筐体に、1.54インチの白黒電子ペーパー、四隅の金具、側面の3方向スイッチ、Grove端子を再現しました。",
+    "source": "https://docs.m5stack.com/en/core/coreink"
+  },
+  "m5stack-cores3": {
+    "detail": "Graphite CoreS3 with a front camera, a DIN base, mounting lugs and left-edge USB-C and Grove ports. The microSD slot and reset button sit below the display.",
+    "detailJa": "濃いグレーのCoreS3。前面カメラ、固定用の穴が付いたDINベース、左側面のUSB-CとGrove端子を再現しました。液晶下の側面にはmicroSDスロットとリセットボタンがあります。",
+    "source": "https://docs.m5stack.com/en/core/CoreS3"
+  },
+  "mikrotik-hap-ac2": {
+    "detail": "Black hAP ac² on its upright stand, with five Ethernet jacks along the exposed edge and internal antennas.",
+    "detailJa": "アンテナ内蔵の黒い hAP ac² をスタンドで縦置きにした状態。手前の端面に Ethernet ポートが5口並ぶ。",
+    "source": "https://mikrotik.com/product/hap_ac2"
+  },
+  "netgear-r7800": {
+    "detail": "Angular Nighthawk X4S R7800 housing with four paddle antennas, front indicator row and vented shoulders.",
+    "detailJa": "角張った Nighthawk X4S R7800 の筐体外観。パドル型アンテナ4本、前方の表示灯、天面両端の通気口を描いた。",
+    "source": "https://www.downloads.netgear.com/files/GDC/datasheet/en/R7800.pdf"
+  },
+  "nintendo-3ds": {
+    "detail": "Original CTR-size Aqua Blue clamshell. A wider upper display sits over the smaller touch display, circle pad, D-pad, four action buttons and lower navigation strip. Both displays are illustrative.",
+    "detailJa": "初代ニンテンドー3DS（CTR）のアクアブルー。上画面は下のタッチスクリーンより横長です。スライドパッド、十字ボタン、4つのアクションボタン、下側のナビゲーションボタンを再現しました。画面は説明用の表示です。",
+    "source": "https://www.nintendo.co.jp/ir/pdf/2010/100929e.pdf"
+  },
+  "oculus-quest-1": {
+    "detail": "Original black Oculus Quest headset with four corner tracking cameras, a covered visor, two eyepieces and three-point head harness. Controllers are omitted.",
+    "detailJa": "初代 Oculus Quest の黒いヘッドセット本体。四隅のトラッキングカメラ、布張りの外装、左右の接眼レンズ、3点式ヘッドストラップを再現しています。コントローラーはモデルに含まれません。",
+    "source": "https://roadtovr.com/oculus-quest-teardown-disassembly/"
+  },
+  "odroid-go": {
+    "detail": "Original ESP32 ODROID-GO pocket kit with a smoke-clear case treatment, 2.4-inch screen, cross pad, two action buttons and four small function keys below the display.",
+    "detailJa": "ESP32を搭載した初代ODROID-GOキット。スモーク調の半透明ケース、2.4インチ画面、十字キーと2つのアクションボタン、画面下の4つの小さな操作ボタンを再現しました。",
+    "source": "https://github.com/hardkernel/ODROID-GO"
+  },
+  "olimex-esp32-poe": {
+    "detail": "Open-board ESP32-POE with the WROOM antenna, red PCB, Ethernet magnetics, power inductor, USB and expansion pads.",
+    "detailJa": "ケースのないESP32-POE基板。赤い基板にWROOMのアンテナ、トランス内蔵のLAN端子、電源インダクター、USB端子、拡張用パッドが並びます。",
+    "source": "https://www.olimex.com/Products/IoT/ESP32/ESP32-POE/open-source-hardware"
+  },
+  "oneplus-5t": {
+    "detail": "Midnight Black OnePlus 5T. Paired horizontal rear cameras, flash, rear fingerprint sensor, muted antenna bands and the separate alert slider.",
+    "detailJa": "OnePlus 5Tのミッドナイトブラック。横に並んだ背面デュアルカメラ、フラッシュ、指紋センサー、上下のアンテナライン、側面のアラートスライダーが特徴です。",
+    "source": "https://www.oneplus.com/global/5t"
+  },
+  "onn-7-2024-kiosk": {
+    "detail": "Blue 7-inch fourth-generation onn. Android tablet. Slim landscape dashboard illustration, rounded blue casing, camera in the frame, USB port and physical side keys.",
+    "detailJa": "onn.の第4世代7インチAndroidタブレット（ブルー）を横置きで再現。丸みのある筐体の縁にカメラがあり、USB端子と側面ボタンを備えます。画面は卓上ダッシュボードの表示例です。",
+    "source": "https://www.walmart.com/ip/5199902435"
+  },
+  "pebble-time": {
+    "detail": "First-generation Pebble Time with its stepped metal bezel, rectangular color e-paper panel and four case buttons.",
+    "detailJa": "初代 Pebble Time。段差のある金属製ベゼル、長方形のカラー電子ペーパーディスプレイ、左右合わせて4個のボタンを再現しています。",
+    "source": "https://developer.rebble.io/guides/tools-and-resources/hardware-information/"
+  },
+  "philips-hue-a19-diyhue": {
+    "detail": "Representative early silver-bodied Hue A19, with an opal dome and rolled Edison thread.",
+    "detailJa": "初期の Hue A19 の代表例。銀色の胴部の上に乳白色のドームがあり、下部にはねじ込み口金を備える。",
+    "source": "https://smarthomelineup.com/lines/philips-hue-bulbs"
+  },
+  "philips-hue-go": {
+    "detail": "First-generation Hue Go bowl in its angled resting position, with the diffuser shown in a warm rose setting.",
+    "detailJa": "初代 Hue Go を斜めに置いた姿。ボウル形の本体と拡散板を描き、発光色は温かみのあるピンクに設定した。",
+    "source": "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-go-portable-accent-light/7602031U7"
+  },
+  "philips-hue-lca003-ble": {
+    "detail": "Hue White and Color Ambiance LCA003, illustrated with the compact A19 envelope and E26 base.",
+    "detailJa": "Hue White and Color Ambiance LCA003。コンパクトな A19 形の外形と E26 口金で表現した。",
+    "source": "https://library.powercalc.nl/profiles/signify/lca003"
+  },
+  "philips-hue-lca006-hueble": {
+    "detail": "Hue White and Colour Ambiance LCA006, illustrated with the 1100-lumen A60 envelope and E27 base.",
+    "detailJa": "Hue White and Colour Ambiance LCA006。1100 ルーメンの A60 形の外形と E27 口金で表現した。",
+    "source": "https://library.powercalc.nl/profiles/signify/lca006"
+  },
+  "pimoroni-hyperpixel-4": {
+    "detail": "Rectangular HyperPixel 4.0 touch variant with flush cover glass, 800 × 480 IPS surface, rear GPIO socket and representative mounting hardware. The plotted trace is an original demo.",
+    "detailJa": "長方形のHyperPixel 4.0タッチ対応版。段差のないカバーガラス、800×480のIPS画面、背面のGPIOソケットと取り付け部品を再現。波形はオリジナルの表示例です。",
+    "source": "https://shop.pimoroni.com/products/hyperpixel-4"
+  },
+  "pimoroni-inky-impression-7-3": {
+    "detail": "Original seven-color ACeP revision with side switches, Pi GPIO socket and an original limited-palette botanical plate.",
+    "detailJa": "初期の7色ACeP版。側面スイッチとRaspberry Pi用GPIOソケットを備え、画面には表示色に合わせて描いたオリジナルの植物画を載せています。",
+    "source": "https://frameos.net/devices/pimoroni-inky-impression-7.3inch-eink/"
+  },
+  "pinetime": {
+    "detail": "PineTime's square 1.3-inch panel, single side key and rear optical sensor with an illustrative watch face.",
+    "detailJa": "PineTime の1.3インチ角型ディスプレイ、側面のボタン、背面の光学センサーを再現しています。文字盤は表示例です。",
+    "source": "https://pine64.org/devices/pinetime/"
+  },
+  "rabbit-r1": {
+    "detail": "First-generation orange r1 enclosure with separate scroll wheel, rotating camera and side push-to-talk control. The idle graphic is illustrative.",
+    "detailJa": "初代 rabbit r1 のオレンジ色の筐体、スクロールホイール、回転式カメラ、側面のプッシュ・トゥ・トークボタンを再現しています。待機画面の絵柄は表示例です。",
+    "source": "https://www.rabbit.tech/rabbit-r1"
+  },
+  "remarkable-1-toltec": {
+    "detail": "First-generation white tablet, aluminum rear plate, three lower navigation keys and a representative white Marker. Original pencil study on screen.",
+    "detailJa": "初代の白い筐体、アルミ製の背面、画面下に並ぶ3つの操作キーを再現。白いMarkerの形状を添え、画面にオリジナルの鉛筆スケッチを表示しています。",
+    "source": "https://support.remarkable.com/s/article/About-reMarkable-1"
+  },
+  "remarkable-2": {
+    "detail": "Thin second-generation tablet with a prominent aluminum binding edge, buttonless front and a representative Marker alongside an original notebook drawing.",
+    "detailJa": "第2世代の薄型筐体、左端のアルミ製の背、ボタンのない前面を再現。横にMarkerの形状を添え、画面にオリジナルの作図例を表示しています。",
+    "source": "https://remarkable.com/blog/inside-remarkable-2-chapter-3-the-hardware"
+  },
+  "ricoh-theta-sc": {
+    "detail": "Powder-blue first-generation THETA SC with opposed fisheye lenses, central shutter, status lights and a bottom tripod socket.",
+    "detailJa": "初代 THETA SC のブルー。表裏の魚眼レンズ、前面中央のシャッターボタン、状態表示ランプ、底面の三脚ねじ穴を再現しています。",
+    "source": "https://theta-archive.ricoh360.com/support.theta360.com/uk/manual/sc/content/add_info/add_info_01"
+  },
+  "samsung-galaxy-s9": {
+    "detail": "Single-camera Galaxy S9, shown in lilac-purple glass. Stacked camera and fingerprint reader share the vertical centerline, with the flash and pulse sensor beside them.",
+    "detailJa": "ライラックパープルのGalaxy S9。ガラス背面の中央に単眼カメラと指紋センサーが縦に並び、その横にフラッシュと心拍センサーがあります。",
+    "source": "https://www.ifixit.com/Device/Samsung_Galaxy_S9"
+  },
+  "seeed-respeaker-lite-xiao-esp32s3": {
+    "detail": "ReSpeaker Lite v1.1 board with an attached XIAO ESP32-S3, XMOS audio processor, two microphones, separate USB ports, speaker socket and 3.5 mm jack.",
+    "detailJa": "ReSpeaker Lite v1.1にXIAO ESP32-S3を取り付けた構成。XMOSの音声処理チップ、2つのマイク、独立したUSB端子、スピーカー端子と3.5 mmジャックを再現しました。",
+    "source": "https://wiki.seeedstudio.com/xiao_respeaker/"
+  },
+  "shelly-1": {
+    "detail": "First-generation blue Shelly 1 casing with its flat five-terminal edge.",
+    "detailJa": "初代 Shelly 1 の青い筐体。丸みのある本体の一辺が平らになり、そこに5極の端子台が収まる。",
+    "source": "https://www.shelly.com/blogs/documentation/shelly-1"
+  },
+  "sonoff-basic-r2": {
+    "detail": "White inline BASICR2 enclosure with removable wire covers, recessed terminal openings and a manual button.",
+    "detailJa": "白い SONOFF BASICR2 の外観。両端の着脱式カバーに配線用の開口があり、天面には手動操作ボタンが付く。",
+    "source": "https://itead.cc/product/sonoff-basicr2/"
+  },
+  "sonoff-nspanel-original": {
+    "detail": "The square original NSPanel EU combines a landscape touchscreen with two separate physical rockers. The room control screen is illustrative.",
+    "detailJa": "正方形の初代NSPanel EU。横向きのタッチ画面の下に、独立した物理スイッチが2つあります。温度調節画面は作例です。",
+    "source": "https://itead.cc/product/sonoff-nspanel-smart-scene-wall-switch/"
+  },
+  "sonoff-zbdongle-e": {
+    "detail": "ZBDongle-E with an aluminum sleeve, USB-A plug and swivel antenna on its end-mounted SMA fitting.",
+    "detailJa": "アルミ製の ZBDongle-E。一端には USB-A プラグ、反対側には SMA コネクターを介して角度を変えられるアンテナが付く。",
+    "source": "https://dongle.sonoff.tech/guide/zbdongle-e/introduction/"
+  },
+  "sonos-play-1-soco": {
+    "detail": "The white Play:1 has a wraparound perforated grille, rounded square footprint, physical playback controls and rear Ethernet.",
+    "detailJa": "白いPlay:1の外観です。角の丸い四角形の本体を穴あきグリルが取り囲み、天面に再生ボタン、背面にLAN端子があります。",
+    "source": "https://support.sonos.com/en-gb/products/play-1"
+  },
+  "sunton-esp32-2432s028r": {
+    "detail": "Single-Micro-USB 2.8-inch resistive CYD on a yellow carrier with four corner mounts, a rear ESP32 module and microSD. The touch targets are illustrative.",
+    "detailJa": "Micro-USB端子が1つの2.8インチ抵抗膜式CYD。黄色い基板の四隅に取り付け穴があり、裏面にはESP32モジュールとmicroSDスロットがあります。タッチテスト画面は表示例です。",
+    "source": "https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display"
+  },
+  "tidbyt-gen1": {
+    "detail": "First-generation walnut enclosure and 64 × 32 dot matrix, with an original pixel clock and weather icon. Wood grain and rear fittings are illustrative.",
+    "detailJa": "初代モデルのウォールナット筐体と64×32ドットの表示部を再現。時計と天気アイコンはオリジナルで、木目や背面の細部は簡略化しています。",
+    "source": "https://tidbyt.com/pages/faq"
+  },
+  "tp-link-archer-c2600": {
+    "detail": "Archer C2600 with four rear antenna paddles, divided gloss and vented top panels, and twin side USB ports.",
+    "detailJa": "Archer C2600。背面にパドル型アンテナ4本、側面に USB ポート2口を配置。天面は光沢のある部分と通気孔のある部分に分かれる。",
+    "source": "https://static.tp-link.com/resources/document/Archer_C2600_V1_Datasheet.pdf"
+  },
+  "tp-link-archer-c7-v5": {
+    "detail": "Archer C7 v5 with a black gloss lid, three rear antenna stalks and an inset frame.",
+    "detailJa": "Archer C7 v5。黒い光沢仕上げの天板に縁取りがあり、背面には棒状アンテナが3本並ぶ。",
+    "source": "https://www.tp-link.com/uk/support/download/archer-c7/v5/"
+  },
+  "tp-link-tl-wr841n": {
+    "detail": "Representative TL-WR841N V8 housing with concentric raised ovals, white lid, front indicator strip and two black whips.",
+    "detailJa": "TL-WR841N は V8 の筐体を代表例にした。白い天面には同心楕円の突起があり、前方に表示灯、後方に黒いアンテナが2本並ぶ。",
+    "source": "https://static.tp-link.com/resources/document/TL-WR841N_V8_User_Guide_1910011002.pdf"
+  },
+  "ulanzi-tc001-awtrix-ng": {
+    "detail": "The TC001 clock has a 32 × 8 matrix behind a smoked black face, a light-colored case and three buttons on top. The pixel arrangement illustrates an original clock face.",
+    "detailJa": "TC001は、黒い前面パネルの奥に32 × 8のLEDマトリクスを収めた時計です。明るい色の筐体に3つの天面ボタンを備えます。時刻表示のドット絵は作例です。",
+    "source": "https://www.ulanzi.com/products/ulanzi-pixel-smart-clock-2882"
+  },
+  "valve-steam-link": {
+    "detail": "2015 Steam Link hardware. Low black enclosure, asymmetric rounded corner, side USB opening and rear bank of Ethernet, HDMI, USB and DC ports.",
+    "detailJa": "2015年発売のSteam Link。ひとつの角だけ大きく丸めた薄型の黒い筐体です。側面にはUSB端子、背面にはLAN、HDMI、USB、DC電源の各端子があります。",
+    "source": "https://www.ifixit.com/Device/Steam_Link"
+  },
+  "waveshare-10-3-epaper": {
+    "detail": "4:3 10.3-inch panel, amber flex and separate IT8951 controller shown together. Representative HAT layout, with an original grayscale sketch.",
+    "detailJa": "縦横比4:3の10.3インチパネル、琥珀色のフレキケーブル、別体のIT8951コントローラーを再現。HAT上の部品配置は模式的で、画面のスケッチはオリジナルです。",
+    "source": "https://www.waveshare.com/wiki/10.3inch_e-Paper_HAT"
+  },
+  "waveshare-7-5-epaper-hat": {
+    "detail": "Monochrome 800 × 480 V2 glass with an exposed flex and separate SPI driver HAT arranged behind it. The clock is an original example.",
+    "detailJa": "800×480のモノクロV2パネル。露出したフレキケーブルと別体のSPIドライバーHATを背面側に配置しました。時計画面はオリジナルです。",
+    "source": "https://www.waveshare.com/wiki/7.5inch_e-Paper_HAT_Manual"
+  },
+  "waveshare-esp32-c6-lcd-1-47": {
+    "detail": "The LCD-only C6 has a metal-edged rectangular display stacked above the exposed carrier and GPIO lands. The signal plot is original sample content.",
+    "detailJa": "液晶のみを搭載したC6モデル。金属枠の長方形ディスプレイの下に基板が重なり、縁にGPIOの端子が並びます。信号グラフは作例用に描き起こしました。",
+    "source": "https://www.waveshare.com/img/devkit/ESP32-C6-LCD-1.47/ESP32-C6-LCD-1.47-details-1.jpg"
+  },
+  "waveshare-esp32-s3-touch-amoled-1-75": {
+    "detail": "The round 1.75-inch model has a black case and side controls. The analog dial is an original illustration.",
+    "detailJa": "黒い円形ケースと側面ボタンを備えた1.75インチモデルです。画面のアナログ時計は作例用にデザインしました。",
+    "source": "https://www.waveshare.com/img/devkit/ESP32-S3-Touch-AMOLED-1.75/ESP32-S3-Touch-AMOLED-1.75-details-1.jpg"
+  },
+  "waveshare-esp32-s3-touch-lcd-7": {
+    "detail": "The original 800 × 480 touch board has a flat black landscape face and an exposed rear carrier with wired interfaces. The screen shows a sample workshop readout.",
+    "detailJa": "初代の800 × 480タッチモデル。前面は黒い横長パネルで、背面の基板には有線接続用の端子があります。画面には作例として作業場の計器を表示しています。",
+    "source": "https://www.waveshare.com/esp32-s3-touch-lcd-7.htm?sku=27078"
+  },
+  "wyze-cam-v2": {
+    "detail": "Wyze Cam v2 exterior with a circular optical mask, folding bracket and magnetic square foot. Both firmware records use the same enclosure.",
+    "detailJa": "丸い黒の前面パネル、折り畳み式アーム、磁石付きの角形台座を備えた Wyze Cam v2。ファームウェア別の2件は同じ筐体を使う。",
+    "source": "https://cdck-file-uploads-us1.s3.dualstack.us-west-2.amazonaws.com/wyze/original/3X/e/b/eb010087210c781c1be1dc9e302b6ce8c353f0ca.pdf"
+  },
+  "wyze-cam-v2-dafang-hacks": {
+    "detail": "Wyze Cam v2 exterior with a circular optical mask, folding bracket and magnetic square foot. Both firmware records use the same enclosure.",
+    "detailJa": "Dafang Hacks 対応例の実機は Wyze Cam v2。丸い黒の前面パネルや可動式の磁石付き台座は、標準ファームウェアのモデルと共通する。",
+    "source": "https://cdck-file-uploads-us1.s3.dualstack.us-west-2.amazonaws.com/wyze/original/3X/e/b/eb010087210c781c1be1dc9e302b6ce8c353f0ca.pdf"
+  },
+  "wyze-cam-v3-wz-mini-hacks": {
+    "detail": "Weather-resistant v3 shell with a rounded dark face, recessed optics and folding foot.",
+    "detailJa": "Wyze Cam v3 の耐候性筐体。角が丸い黒の前面パネルの奥にレンズが収まり、下には折り畳み式の台座が付く。",
+    "source": "https://www.wyze.com/products/wyze-cam-v3"
+  }
+}

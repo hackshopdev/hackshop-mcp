@@ -53,7 +53,7 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
             sizes="(max-width: 760px) 100vw, (max-width: 1152px) 50vw, 560px"
             width={1440} height={1080} fetchPriority="high"
             alt={ja ? "丸い黒い筐体とカラーの側面ボタンを斜めから見たStopWatchの3Dレンダリング" : "Three-quarter Blender rendering of the round graphite StopWatch with colored side buttons"} />
-          <figcaption>{ja ? "Blenderによる3Dレンダリング。画面はイメージです。" : "Blender render with an illustrative display."} <a href={cad}>{ja ? "公式CAD" : "Source CAD"}</a> · <a href={ja ? "https://docs.m5stack.com/ja/core/StopWatch" : "https://docs.m5stack.com/en/core/StopWatch"}>{ja ? "製品写真" : "Product photos"}</a></figcaption>
+          <figcaption>{ja ? "Blenderによる3Dレンダリング。画面はイメージです。" : "Blender render with an illustrative display."} <a href={cad}>{ja ? "公式CAD" : "Source CAD"}</a> · <a href={ja ? "https://docs.m5stack.com/ja/core/StopWatch" : "https://docs.m5stack.com/en/core/StopWatch"}>{ja ? "製品写真" : "Product photos"}</a> · <a href={(ja ? "/ja" : "") + "/gallery#view=m5stack-stopwatch"}>{ja ? "ギャラリーで見る" : "Inspect in the gallery"}</a></figcaption>
         </figure>
         <div className={styles.intro}>
           <p className={styles.model}>M5Stack · C152</p>

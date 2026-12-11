@@ -1,0 +1,87 @@
+{
+  "ipad-2": {
+    "source": "https://support.apple.com/en-us/111990",
+    "detail": "2011 Wi-Fi iPad 2 in the white-front finish. Broad bezel, circular home key, single front camera, tapered aluminum shell and wide 30-pin opening.",
+    "detailJa": "2011年のiPad 2 Wi-Fiモデル（ホワイト）。幅広の白いベゼルと丸いホームボタン、前面カメラを備え、縁に向かって薄くなるアルミ筐体の底面に30ピン端子があります。"
+  },
+  "chromecast-1st-gen": {
+    "source": "https://www.ifixit.com/Teardown/Chromecast+Teardown/16069",
+    "detail": "Original H2G2-42 stick with exposed HDMI plug, offset rounded end, side reset key and micro-USB power input.",
+    "detailJa": "初代Chromecast（H2G2-42）。HDMIプラグが本体から突き出し、反対側は丸みを帯びています。側面にリセットボタン、後端に給電用のMicro USB端子があります。"
+  },
+  "dell-wyse-5070": {
+    "source": "https://www.parkytowers.me.uk/thin/wyse/5070/",
+    "detail": "Slim N11D family shell shown upright. The slim perforated chassis, front USB sockets and two audio jacks distinguish it from the wider extended model.",
+    "detailJa": "N11D系列のスリム筐体を縦置きで再現。側板の通気孔、前面のUSB端子と2つの音声端子が見えます。幅広のExtendedモデルとは筐体が異なります。"
+  },
+  "hp-t620-plus": {
+    "source": "https://www.parkytowers.me.uk/thin/hp/t620/plus.shtml",
+    "detail": "Wide t620 PLUS tower with pedestal, ribbed black bezel, four front USB sockets and dual audio jacks. Rear expansion opening represents the PLUS chassis.",
+    "detailJa": "幅広のt620 PLUSを専用スタンドに縦置きしたモデル。黒い前面パネルに通気スリット、4つのUSB端子、2つの音声端子が並びます。背面にはPLUSの拡張スロットがあります。"
+  },
+  "nintendo-3ds": {
+    "source": "https://www.nintendo.co.jp/ir/pdf/2010/100929e.pdf",
+    "detail": "Original CTR-size Aqua Blue clamshell. A wider upper display sits over the smaller touch display, circle pad, D-pad, four action buttons and lower navigation strip. Both displays are illustrative.",
+    "detailJa": "初代ニンテンドー3DS（CTR）のアクアブルー。上画面は下のタッチスクリーンより横長です。スライドパッド、十字ボタン、4つのアクションボタン、下側のナビゲーションボタンを再現しました。画面は説明用の表示です。"
+  },
+  "atari-flashback": {
+    "source": "https://www.youtube.com/watch?v=xzLz32lWcHA",
+    "detail": "Flashback 8 Gold AR3620 represents the HDMI family. Wood-look fascia, ribbed deck, front controller connections and a separate classic single-stick controller.",
+    "detailJa": "HDMI搭載シリーズの代表としてFlashback 8 Gold（AR3620）を再現。木目調の前面にコントローラー端子、上面に細いリブが並びます。付属品の例として1ボタン式ジョイスティックも配置しました。"
+  },
+  "valve-steam-link": {
+    "source": "https://www.ifixit.com/Device/Steam_Link",
+    "detail": "2015 Steam Link hardware. Low black enclosure, asymmetric rounded corner, side USB opening and rear bank of Ethernet, HDMI, USB and DC ports.",
+    "detailJa": "2015年発売のSteam Link。ひとつの角だけ大きく丸めた薄型の黒い筐体です。側面にはUSB端子、背面にはLAN、HDMI、USB、DC電源の各端子があります。"
+  },
+  "google-pixel-3a": {
+    "source": "https://www.ifixit.com/Device/Google_Pixel_3a",
+    "detail": "Purple-ish Pixel 3a shown rear-up with dual-finish upper band, single camera and flash, circular Pixel Imprint sensor and colored power key.",
+    "detailJa": "Pixel 3aのPurple-ishを背面から再現。仕上げの異なる上部に単眼カメラとフラッシュ、中央に丸い指紋センサーがあります。電源ボタンには差し色が入っています。"
+  },
+  "oneplus-5t": {
+    "source": "https://www.oneplus.com/global/5t",
+    "detail": "Midnight Black OnePlus 5T. Paired horizontal rear cameras, flash, rear fingerprint sensor, muted antenna bands and the separate alert slider.",
+    "detailJa": "OnePlus 5Tのミッドナイトブラック。横に並んだ背面デュアルカメラ、フラッシュ、指紋センサー、上下のアンテナライン、側面のアラートスライダーが特徴です。"
+  },
+  "samsung-galaxy-s9": {
+    "source": "https://www.ifixit.com/Device/Samsung_Galaxy_S9",
+    "detail": "Single-camera Galaxy S9, shown in lilac-purple glass. Stacked camera and fingerprint reader share the vertical centerline, with the flash and pulse sensor beside them.",
+    "detailJa": "ライラックパープルのGalaxy S9。ガラス背面の中央に単眼カメラと指紋センサーが縦に並び、その横にフラッシュと心拍センサーがあります。"
+  },
+  "anbernic-rg35xx": {
+    "source": "https://anbernic.com/products/rg35xx",
+    "detail": "Gray RG35XX family face with a 3.5-inch display, burgundy face buttons, start/select keys and a lower oblique speaker grille. Original-style enclosure study.",
+    "detailJa": "初代RG35XXのグレー筐体をもとにした外観モデル。3.5インチ画面、えんじ色のアクションボタン、スタート・セレクトボタン、右下の斜めのスピーカー穴が特徴です。"
+  },
+  "google-nexus-5x": {
+    "source": "https://www.ifixit.com/Device/Nexus_5X",
+    "detail": "Ice-color LG Nexus 5X. Pronounced central camera ring, separate dual LED and laser window, circular Nexus Imprint sensor and vertical rear wordmark.",
+    "detailJa": "LG製Nexus 5Xのアイス色。中央に張り出したカメラリングと丸い背面指紋センサーがあり、カメラの脇にデュアルLEDとレーザー測距用の窓があります。背面ロゴは縦向きです。"
+  },
+  "anbernic-rg353v": {
+    "source": "https://anbernic.com/products/rg353v-rg353vs",
+    "detail": "RG353V portrait shell with a 3.5-inch display, central function key, four face buttons and two low analogue sticks.",
+    "detailJa": "縦型のRG353V。3.5インチ画面の下に中央のファンクションボタン、右に4つのアクションボタンを備え、下段には2本のアナログスティックが並びます。"
+  },
+  "intel-nuc": {
+    "source": "https://www.intel.com/content/www/us/en/products/sku/83255/intel-nuc-kit-nuc5i5ryh/specifications.html",
+    "detail": "NUC5i5RYH represents the older tall NUC family. Black lid, corner power key, silver body, side vents and differently colored front USB sockets.",
+    "detailJa": "背の高い旧型Intel NUCの代表としてNUC5i5RYHを再現。角に電源ボタンがある黒い天板、銀色の筐体、側面の通気孔、色分けされた前面USB端子が見えます。"
+  },
+  "lenovo-thinkcentre-tiny": {
+    "source": "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M720_Tiny/ThinkCentre_M720_Tiny_Spec.PDF",
+    "detail": "M720q Tiny represents the M-series family. Low one-liter chassis, grille, red badge, front USB-C, USB-A and audio jacks.",
+    "detailJa": "Mシリーズの代表としてThinkCentre M720q Tinyを再現。約1リットルの薄型筐体に通気グリルと赤いバッジが付き、前面にUSB-C、USB-A、音声端子があります。"
+  },
+  "odroid-go": {
+    "source": "https://github.com/hardkernel/ODROID-GO",
+    "detail": "Original ESP32 ODROID-GO pocket kit with a smoke-clear case treatment, 2.4-inch screen, cross pad, two action buttons and four small function keys below the display.",
+    "detailJa": "ESP32を搭載した初代ODROID-GOキット。スモーク調の半透明ケース、2.4インチ画面、十字キーと2つのアクションボタン、画面下の4つの小さな操作ボタンを再現しました。"
+  },
+  "onn-7-2024-kiosk": {
+    "source": "https://www.walmart.com/ip/5199902435",
+    "detail": "Blue 7-inch fourth-generation onn. Android tablet. Slim landscape dashboard illustration, rounded blue casing, camera in the frame, USB port and physical side keys.",
+    "detailJa": "onn.の第4世代7インチAndroidタブレット（ブルー）を横置きで再現。丸みのある筐体の縁にカメラがあり、USB端子と側面ボタンを備えます。画面は卓上ダッシュボードの表示例です。"
+  }
+}

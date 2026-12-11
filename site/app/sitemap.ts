@@ -34,6 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const originals: MetadataRoute.Sitemap = [
     { url: site, lastModified: HOME_UPDATED, changeFrequency: "weekly", priority: 1 },
     { url: `${site}/muse`, lastModified: MUSE_UPDATED, changeFrequency: "weekly", priority: 0.9 },
+    { url: site + "/gallery", lastModified: LIBRARY_UPDATED, changeFrequency: "weekly", priority: 0.8 },
     { url: site + "/devices", changeFrequency: "weekly", priority: 0.8 },
     ...allBuildDeviceIds().map(id => ({
       url: site + "/devices/" + id, changeFrequency: "weekly" as const, priority: 0.65,

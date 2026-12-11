@@ -33,7 +33,7 @@ export default async function Page({ params }: Props) {
   const render = getBoardRender(device.id);
   return <HardwarePage title={device.name} intro={intro}>{render && <figure className={styles.boardFigure}>
     <img src={render.hero.src} width={render.hero.width} height={render.hero.height} alt={`${device.name} の外観を示す3Dレンダリング`} />
-    <figcaption>外観の3Dレンダリング</figcaption>
+    <figcaption><a href={`/ja/gallery#view=${device.id}`}>ギャラリーで外観を見る ↗</a></figcaption>
   </figure>}<div className={styles.actions}>
     <Link href={`/ja/devices/${device.id}#reviews`}>ユーザーの評価</Link>
     <HardwareLink href={`/ja/build/${device.id}`}>部品表と製作計画を見る</HardwareLink>

@@ -1,0 +1,62 @@
+{
+  "waveshare-esp32-c6-lcd-1-47": {
+    "source": "https://www.waveshare.com/img/devkit/ESP32-C6-LCD-1.47/ESP32-C6-LCD-1.47-details-1.jpg",
+    "detail": "The LCD-only C6 has a metal-edged rectangular display stacked above the exposed carrier and GPIO lands. The signal plot is original sample content.",
+    "detailJa": "液晶のみを搭載したC6モデル。金属枠の長方形ディスプレイの下に基板が重なり、縁にGPIOの端子が並びます。信号グラフは作例用に描き起こしました。"
+  },
+  "waveshare-esp32-s3-touch-amoled-1-75": {
+    "source": "https://www.waveshare.com/img/devkit/ESP32-S3-Touch-AMOLED-1.75/ESP32-S3-Touch-AMOLED-1.75-details-1.jpg",
+    "detail": "The round 1.75-inch model has a black case and side controls. The analog dial is an original illustration.",
+    "detailJa": "黒い円形ケースと側面ボタンを備えた1.75インチモデルです。画面のアナログ時計は作例用にデザインしました。"
+  },
+  "waveshare-esp32-s3-touch-lcd-7": {
+    "source": "https://www.waveshare.com/esp32-s3-touch-lcd-7.htm?sku=27078",
+    "detail": "The original 800 × 480 touch board has a flat black landscape face and an exposed rear carrier with wired interfaces. The screen shows a sample workshop readout.",
+    "detailJa": "初代の800 × 480タッチモデル。前面は黒い横長パネルで、背面の基板には有線接続用の端子があります。画面には作例として作業場の計器を表示しています。"
+  },
+  "amazon-echo-dot-2nd-gen-echocli": {
+    "source": "https://www.ifixit.com/Device/Amazon_Echo_Dot_2nd_Generation",
+    "detail": "Second-generation puck with a glossy sidewall, a light ring, four top keys, micro-USB and a 3.5 mm output.",
+    "detailJa": "Echo Dot第2世代。光沢のある円筒形の側面、上縁のライトリング、天面の4つのボタン、背面のマイクロUSB端子と3.5 mm音声出力をモデル化しました。"
+  },
+  "bose-soundtouch-10-api": {
+    "source": "https://www.bose.com/p/soundtouch-10-wireless-speaker/ST10-SPEAKERWIRELESS.html",
+    "detail": "The upright SoundTouch 10 has a textile front grille, four status indicators and six preset buttons. The proportions follow Bose’s enclosure dimensions.",
+    "detailJa": "縦長のSoundTouch 10は、前面の布製グリルと4つの状態表示灯、天面の6つのプリセットボタンが特徴です。筐体の縦横比と奥行きはBose公表値を参考にしています。"
+  },
+  "sonos-play-1-soco": {
+    "source": "https://support.sonos.com/en-gb/products/play-1",
+    "detail": "The white Play:1 has a wraparound perforated grille, rounded square footprint, physical playback controls and rear Ethernet.",
+    "detailJa": "白いPlay:1の外観です。角の丸い四角形の本体を穴あきグリルが取り囲み、天面に再生ボタン、背面にLAN端子があります。"
+  },
+  "amazon-echo-show-5-1st-gen-techo5": {
+    "source": "https://www.digitaltrends.com/home/echo-show-5-1st-gen-vs-2nd-gen/",
+    "detail": "First-generation Show 5 in charcoal, with a wedge-shaped speaker back, 5.5-inch screen and mechanical camera shutter. The landscape is original artwork.",
+    "detailJa": "チャコール色のEcho Show 5第1世代。布張りの斜めの背面、5.5インチ画面、物理式カメラシャッターを表現しました。風景は描き起こしです。"
+  },
+  "amazon-echo-show-5-2nd-gen-techo5": {
+    "source": "https://www.techradar.com/reviews/amazon-echo-show-5-2nd-generation",
+    "detail": "Second-generation Show 5 in its light finish, with the shared 148 × 86 × 73 mm enclosure, a two-megapixel camera and physical shutter. The landscape is original artwork.",
+    "detailJa": "明るい色のEcho Show 5第2世代。148 × 86 × 73 mmの筐体は初代と同寸で、200万画素カメラと物理式シャッターを備えます。画面の風景は描き起こしです。"
+  },
+  "amazon-echo-show-8-1st-gen-techo5": {
+    "source": "https://www.techradar.com/reviews/amazon-echo-show-8",
+    "detail": "First-generation Show 8 with an inclined 16:10 touchscreen, camera shutter and a fabric-covered speaker back. The landscape is original artwork.",
+    "detailJa": "初代Echo Show 8の外観です。傾斜した16:10のタッチ画面とカメラシャッター、布張りのスピーカー背面が特徴です。画面の風景は描き起こしです。"
+  },
+  "amazon-echo-spot-1st-gen-techo5": {
+    "source": "https://www.phonearena.com/reviews/Amazon-Echo-Spot-Review_id4508",
+    "detail": "The 2017 Spot has a round truncated enclosure, an inclined 2.5-inch circular display and a camera above the dial. The clock artwork is original.",
+    "detailJa": "2017年の初代Echo Spot。球体を斜めに切った形で、2.5インチの円形画面の上にカメラがあります。文字盤は作例用にデザインしました。"
+  },
+  "ulanzi-tc001-awtrix-ng": {
+    "source": "https://www.ulanzi.com/products/ulanzi-pixel-smart-clock-2882",
+    "detail": "The TC001 clock has a 32 × 8 matrix behind a smoked black face, a light-colored case and three buttons on top. The pixel arrangement illustrates an original clock face.",
+    "detailJa": "TC001は、黒い前面パネルの奥に32 × 8のLEDマトリクスを収めた時計です。明るい色の筐体に3つの天面ボタンを備えます。時刻表示のドット絵は作例です。"
+  },
+  "sonoff-nspanel-original": {
+    "source": "https://itead.cc/product/sonoff-nspanel-smart-scene-wall-switch/",
+    "detail": "The square original NSPanel EU combines a landscape touchscreen with two separate physical rockers. The room control screen is illustrative.",
+    "detailJa": "正方形の初代NSPanel EU。横向きのタッチ画面の下に、独立した物理スイッチが2つあります。温度調節画面は作例です。"
+  }
+}

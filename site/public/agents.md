@@ -2,6 +2,8 @@
 
 You are helping your human build a physical body for you (an AI agent). Muse is the first supported agent platform. Use hackshop to plan the body, produce a shopping list, and walk through assembly, flashing and pairing. hackshop never buys anything.
 
+Browse studio illustrations, device profiles and project references in the [hardware gallery](https://www.hackshop.dev/gallery) or its [Japanese edition](https://www.hackshop.dev/ja/gallery).
+
 ## Flow
 
 1. Intake: call `intake_gadget` (or read `questions` from `plan_gadget`) and ask the human the 4 questions: where it will live, how they'll interact with it, whether it should sense the room, and the budget. Skip any they already answered.
