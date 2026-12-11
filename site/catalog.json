@@ -2808,5 +2808,31 @@
     "community_size_bucket": "active",
     "buy_url": "https://www.walmart.com/ip/5199902435",
     "notes": "Exact2024 7in/32GB Android14Go MTKG36; newer Android16 units are separate. Stock browser kiosk, no root exploit verified. Fully Kiosk warns Go limits some features; test exact unit. Disable app-admin before uninstall. Walmart new $59 checked2026-10-14, Indigo out of stock; availability varies. Charger/mount/software/backend extra. Full HTML calendar or remote AI client."
+  },
+  {
+    "id": "geekmagic-smalltv-ultra",
+    "name": "GeekMagic SmallTV Ultra",
+    "category": "display",
+    "idea_fit_tags": [
+      "display",
+      "ambient",
+      "creative-coding",
+      "iot"
+    ],
+    "hack_difficulty": 1,
+    "brick_risk": 1,
+    "brick_provenance": "vendor-docs",
+    "last_verified": "2026-12-11",
+    "firmware_links": [
+      "https://github.com/GeekMagicClock/smalltv-ultra",
+      "https://github.com/GeekMagicClock/smalltv-ultra/blob/main/Latest%20GeekMagic%20SmallTV-Ultra%20User%20Manual%20V9.0.30.pdf"
+    ],
+    "community_size_bucket": "active",
+    "notes": "The stock Picture Display plays local 240 × 240 GIFs and JPGs uploaded through the web console. A 5 V USB-C supply powers the unit; the seller includes a cable. Match the Ultra model, distinct from Pro and SmallTV. New unit $9.90 at GeekMagic on 2026-12-11.",
+    "buy_url": "https://shop.geekmagic.cc/products/geekmagic-ultra",
+    "interfaces": [
+      "usb",
+      "wifi"
+    ]
   }
 ]

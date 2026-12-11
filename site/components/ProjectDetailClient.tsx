@@ -4,7 +4,7 @@ import Link from "next/link";
 import { SignInButton, useUser } from "@/components/auth/ClientAuth";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { buildPlanForDevice } from "@/lib/build-plan-data";
+import { buildPlanForDevice, buildPlanForProject } from "@/lib/build-plan-data";
 import { clerkEnabled } from "@/lib/auth-config";
 import type { BuildPlan } from "@/lib/build-plan/types";
 import type { Project, ProjectStatus } from "@/lib/projects/types";
@@ -63,8 +63,8 @@ export function ProjectDetailClient({ id }: { id: string }) {
   }, [id, auth.ready, auth.signedIn]);
 
   const plan = useMemo(
-    () => buildPlanForDevice(project?.device_ids[0] ?? ""),
-    [project?.device_ids],
+    () => buildPlanForProject(project?.device_ids[0] ?? "", project?.source),
+    [project?.device_ids, project?.source],
   );
 
   // The page renders after the build loads, so the browser's own jump to
@@ -169,7 +169,7 @@ export function ProjectDetailClient({ id }: { id: string }) {
           <a className={styles.secondaryButton} href="#parts">
             Review parts
           </a>
-          <Link className={styles.secondaryButton} href={`/build/${plan.device_id}`}>
+          <Link className={styles.secondaryButton} href={plan.urls.build_page}>
             Build page
           </Link>
         </div>
