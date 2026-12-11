@@ -1,3 +1,4 @@
+import { MakerLinks } from "@/components/maker-projects/MakerLinks";
 import { pageMetadata } from "@/lib/page-metadata";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -143,6 +144,7 @@ export default function ReverseEngineeringPage() {
           </div>
         </header>
 
+        <MakerLinks locale="en" />
         <section className={styles.readingKey} aria-labelledby="evidence-key">
           <div>
             <p className={styles.keyLabel} id="evidence-key">Read the evidence, not the vibe</p>

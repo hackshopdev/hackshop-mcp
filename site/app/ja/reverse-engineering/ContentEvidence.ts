@@ -1,3 +1,4 @@
+import { makerProjects } from "@/lib/maker-projects";
 import type { ReverseEngineeringExample } from "@/lib/core/reverse-engineering";
 
 const topics: Record<string, string> = {
@@ -64,8 +65,10 @@ export const categories = {
   bulb: "照明", sbc: "シングルボードコンピューター", handheld: "携帯端末", "mini-pc": "小型 PC",
   wearable: "ウェアラブル", router: "ルーター・ハブ", other: "家電・その他",
 };
-export function recordTitle(p: ReverseEngineeringExample) { return topics[p.id] ?? p.title; }
+export function recordTitle(p: ReverseEngineeringExample) { return makerProjects.find(item => item.slug === p.id)?.ja.title ?? topics[p.id] ?? p.title; }
 export function recordDescription(p: ReverseEngineeringExample) {
+  const maker = makerProjects.find(item => item.slug === p.id);
+  if (maker) return maker.ja.summary;
   if (p.id === "ipad-mini-4-browser-dashboard") return "PhilさんのiPad活用例をもとに、A1538・A1550のSafariで時計とショートカットを表示する作例を試せます。";
   return recordTitle(p) + "について、公開資料に記載された対象と裏付けを確認できます。資料の区分は「" + evidence[p.evidence][0] + "」です。";
 }

@@ -1,3 +1,5 @@
+import { MakerGuide } from "@/components/maker-projects/MakerGuide";
+import { makerProjects } from "@/lib/maker-projects";
 import { IpadMiniDashboard, ipadDashboardSlug } from "@/components/editorial/IpadMiniDashboard";
 import Link from "next/link";
 import { BenchProjectGuide } from "@/components/bench/BenchProjectGuide";
@@ -21,7 +23,7 @@ export async function generateMetadata({ params }: Props) {
   const bench = benchProjects.find(item => item.slug === p.id);
   return {
     ...meta,
-    ...(bench && { alternates: { ...meta.alternates, types: { "text/markdown": "/ja" + path + "/brief" } } }),
+    ...((bench || makerProjects.some(item => item.slug === p.id)) && { alternates: { ...meta.alternates, types: { "text/markdown": "/ja" + path + "/brief" } } }),
     openGraph: { ...meta.openGraph, type: "article" as const, modifiedTime: p.last_verified },
   };
 }
@@ -40,6 +42,8 @@ export default async function Page({ params }: Props) {
   const p = getReverseEngineeringExample((await params).slug);
   if (!p) notFound();
   const bench = benchProjects.find(project => project.slug === p.id);
+  const maker = makerProjects.find(item => item.slug === p.id);
+  if (maker) return <MakerGuide project={maker} example={p} locale="ja" />;
   const related = getRelatedReverseEngineeringExamples(p, 3);
   return <ContentPage category={categories[p.category]} title={recordTitle(p)} intro={recordDescription(p)}>
     {bench && <BenchProjectGuide project={japaneseBench(bench)} locale="ja" />}

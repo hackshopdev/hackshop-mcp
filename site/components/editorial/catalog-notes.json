@@ -446,5 +446,17 @@
   "apple-ipad-mini-4": {
     "en": "An iPad mini 4 makes a compact desk clock with room for shortcuts to a calendar or status page. Look for A1538 or A1550 on the back. Try one link in Safari on the actual tablet before choosing it for a permanent display.",
     "ja": "2015年のiPad mini 4は、時計と予定表・稼働状況へのリンクを手元に置く卓上端末に使えます。背面のA1538またはA1550を確認し、常設する前に実機のSafariで普段見るページを一つ開いてみましょう。"
+  },
+  "clockworkpi-picocalc": {
+    "en": "PicoCalc’s keyboard and square display make a short BASIC experiment easy to carry. For the stock Pico 1 H, start with PicoMite and load a program from SD. Check the core marking before choosing community firmware.",
+    "ja": "キーボードと正方形の画面が一体になった、持ち歩けるBASIC実験機です。標準のPico 1 HではPicoMiteでSDカード上のプログラムを読み込めます。別の処理系を試す際は、先にコアの型番を確認してください。"
+  },
+  "seeed-reterminal-sticky": {
+    "en": "This little e-paper panel earns its place on a fridge when one tap reliably changes a familiar light. Check the screen controller and prove the lamp works in Home Assistant before you set up the panel.",
+    "ja": "照明をひと押しで操作できる、冷蔵庫に付ける電子ペーパーです。手元の画面コントローラーを確認し、先にHome Assistant側で照明を切り替えてから設定すると、問題を切り分けやすくなります。"
+  },
+  "waveshare-esp32-s3-touch-lcd-4-3b": {
+    "en": "This wide touchscreen gives CPU load and the current track enough room to be readable on a desk. ClawPal supplies a Windows companion and a print profile for the 4.3B. Check the B on the board before committing filament.",
+    "ja": "横長の画面にCPUのグラフや再生中の曲を表示できる卓上パネルです。ClawPalにはWindows用コンパニオンと4.3B専用ケースの印刷データがあります。印刷を始める前に、基板の型番末尾のBを確認してください。"
   }
 }

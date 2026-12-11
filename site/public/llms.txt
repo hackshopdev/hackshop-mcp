@@ -23,7 +23,13 @@ hackshop helps an agent plan and build a physical body for itself. Muse gadgets 
 - [M5Stack StopWatch C152 bench counter](https://www.hackshop.dev/reverse-engineering/m5stack-stopwatch-bench-counter/brief) includes the Arduino sketch, parts, and expected button behavior.
 - [GeekMagic SmallTV Ultra desk signal](https://www.hackshop.dev/reverse-engineering/geekmagic-ultra-desk-signal/brief) includes a 240 × 240 GIF and stock-firmware picture settings.
 
-Both briefs are Markdown. Their videos illustrate the intended result. Physical validation is pending.
+The counter and desk signal videos illustrate the intended result. Physical validation is pending.
+
+- [PicoCalc pocket BASIC](https://www.hackshop.dev/reverse-engineering/picocalc-pocket-basic/brief) includes a short runnable program and its expected output.
+- [reTerminal Sticky light switch](https://www.hackshop.dev/reverse-engineering/reterminal-sticky-light-switch/brief) covers the display revision and a one-lamp Home Assistant check.
+- [Waveshare 4.3B desk dashboard](https://www.hackshop.dev/reverse-engineering/waveshare-4-3b-desk-dashboard/brief) includes the exact board, companion software and a media playback check.
+
+Each maker guide also has a Japanese Markdown brief at the same path under `/ja`.
 
 ## MCP Install
 

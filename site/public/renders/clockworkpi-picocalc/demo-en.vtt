@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:06.417
+On a PicoCalc with Pico 1 H and PicoMite BASIC, turn four numbers into a portable chart.
+
+00:00:06.417 --> 00:00:12.750
+Copy BARS.BAS to the root of the SD card. At the BASIC prompt, run the file from drive B.
+
+00:00:12.750 --> 00:00:18.583
+The chart should print three, seven, five and nine hashes. Each hash stands for one unit.
+
+00:00:18.583 --> 00:00:25.750
+Change the first value in the DATA line from three to six, save, and run again. Row A should now have six hashes.

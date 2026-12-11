@@ -1,3 +1,5 @@
+import { MakerGuide } from "@/components/maker-projects/MakerGuide";
+import { makerProjects } from "@/lib/maker-projects";
 import { IpadMiniDashboard, ipadDashboardSlug } from "@/components/editorial/IpadMiniDashboard";
 import { pageMetadata } from "@/lib/page-metadata";
 import { BenchProjectGuide } from "@/components/bench/BenchProjectGuide";
@@ -47,8 +49,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const example = getReverseEngineeringExample(slug);
   if (!example) return {};
 
-  const title = buildReverseEngineeringTitle(example);
-  const description = buildReverseEngineeringDescription(example);
+  const maker = makerProjects.find(item => item.slug === slug);
+  const title = maker?.en.title ?? buildReverseEngineeringTitle(example);
+  const description = maker?.en.summary ?? buildReverseEngineeringDescription(example);
   const path = `/reverse-engineering/${example.id}`;
 
   const project = benchProjects.find((item) => item.slug === slug);
@@ -56,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     ...meta,
     keywords: example.tags,
-    alternates: { ...meta.alternates, ...(project && { types: { "text/markdown": path + "/brief" } }) },
+    alternates: { ...meta.alternates, ...((project || maker) && { types: { "text/markdown": path + "/brief" } }) },
     openGraph: {
       ...meta.openGraph, type: "article",
       publishedTime: example.published_at ?? undefined,
@@ -71,6 +74,12 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
   if (!example) notFound();
 
   const project = benchProjects.find((item) => item.slug === slug);
+  const maker = makerProjects.find(item => item.slug === slug);
+  if (maker) return <>
+    <SiteHeader cta={{ label: "Start a build", href: "/#start" }} />
+    <main className={styles.page}><MakerGuide project={maker} example={example} locale="en" /></main>
+    <SiteFooter />
+  </>;
   const faqs = buildReverseEngineeringFaqs(example);
   const jsonLd = buildReverseEngineeringDetailJsonLd(example, faqs);
   const related = getRelatedReverseEngineeringExamples(example, 4);

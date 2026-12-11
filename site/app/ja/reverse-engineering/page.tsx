@@ -1,3 +1,4 @@
+import { MakerLinks } from "@/components/maker-projects/MakerLinks";
 import { allReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
 import { ContentPage, ContentCard } from "@/components/japanese/ContentPage";
 import styles from "@/components/japanese/japanese.module.css";
@@ -10,6 +11,7 @@ export const metadata = japaneseMetadata("/reverse-engineering", title, intro);
 export default function Page() {
   const records = allReverseEngineeringExamples();
   return <ContentPage category="資料室" title={title} intro={intro}>
+    <MakerLinks locale="ja" />
     {Object.entries(evidence).map(([key, [label, note]]) => <section key={key} className={styles.section}>
       <h2>{label}</h2><p>{note}</p><div className={styles.grid}>
         {records.filter(p => p.evidence === key).map(p => <ContentCard key={p.id} title={recordTitle(p)} href={'/ja/reverse-engineering/' + p.id}>

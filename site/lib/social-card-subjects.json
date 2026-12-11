@@ -236,5 +236,11 @@
   "reverse-engineering/m5stack-coreink-designs": null,
   "reverse-engineering/onn-7-2024-stock-kiosk": null,
   "apple-ipad-mini-4": "Apple iPad mini 4 (2015)",
-  "reverse-engineering/ipad-mini-4-browser-dashboard": "Apple iPad mini 4 (2015)"
+  "reverse-engineering/ipad-mini-4-browser-dashboard": "Apple iPad mini 4 (2015)",
+  "clockworkpi-picocalc": "ClockworkPi PicoCalc (Pico 1 H kit)",
+  "reverse-engineering/picocalc-pocket-basic": "ClockworkPi PicoCalc (Pico 1 H kit)",
+  "seeed-reterminal-sticky": "Seeed reTerminal Sticky (3.97-inch e-paper)",
+  "reverse-engineering/reterminal-sticky-light-switch": "Seeed reTerminal Sticky (3.97-inch e-paper)",
+  "waveshare-esp32-s3-touch-lcd-4-3b": "Waveshare ESP32-S3-Touch-LCD-4.3B",
+  "reverse-engineering/waveshare-4-3b-desk-dashboard": "Waveshare ESP32-S3-Touch-LCD-4.3B"
 }
