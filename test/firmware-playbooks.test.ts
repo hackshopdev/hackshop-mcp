@@ -144,6 +144,7 @@ describe("firmware playbook tools", () => {
 
     expect(out.status).toBe("unknown");
     expect(out.safe_to_use).toBe(false);
+    expect(out.reason).toMatch(/publisher.*checksum/i);
   });
 
   it("prepares a manifest but never a flash command", () => {

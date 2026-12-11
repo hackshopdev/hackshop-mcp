@@ -1,14 +1,15 @@
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+import { Server as LegacyServer } from "@modelcontextprotocol/sdk/server/index.js";
 import {
   CallToolRequestSchema,
   GetPromptRequestSchema,
-  ListResourceTemplatesRequestSchema,
   ListPromptsRequestSchema,
   ListResourcesRequestSchema,
+  ListResourceTemplatesRequestSchema,
   ListToolsRequestSchema,
   McpError,
   ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
+import { ProtocolError, Server as ModernServer } from "@modelcontextprotocol/server";
 import packageJson from "../../../package.json";
 import {
   CORE_TOOLS,
@@ -68,36 +69,27 @@ function toolOutcome(output: unknown): string | undefined {
   if ("matches" in output && Array.isArray(output.matches)) return output.matches.length ? "found" : "not_found";
 }
 
-export function createHostedMcpServer(ctx: CoreContext, request: Request): Server {
-  const server = new Server(
-    { name: "hackshop", version: packageJson.version },
-    {
-      capabilities: { tools: {}, resources: {}, prompts: {} },
-      instructions: HOSTED_INSTRUCTIONS,
-    },
-  );
+const SERVER_INFO = { name: "hackshop", version: packageJson.version };
+const SERVER_OPTIONS = { capabilities: { tools: {}, resources: {}, prompts: {} }, instructions: HOSTED_INSTRUCTIONS };
+
+function operations(ctx: CoreContext, request: Request, ResourceError: new (code: number, message: string) => Error) {
   const distinctId = anonymousRequestId(request);
-
-  server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: coreToolDefinitions(),
-  }));
-
-  server.setRequestHandler(CallToolRequestSchema, async (toolRequest) => {
+  async function callTool({ params }: { params: { name: string; arguments?: Record<string, unknown> } }) {
     const startedAt = Date.now();
     const result = executeCoreTool(
-      toolRequest.params.name,
-      toolRequest.params.arguments,
+      params.name,
+      params.arguments,
       ctx,
     );
     const ok = !result.isError;
-    const args = toolRequest.params.arguments;
+    const args = params.arguments;
     const qaAttribution = hostedMcpQaAttribution(request);
-    const knownScanner = isKnownScannerTool(toolRequest.params.name);
+    const knownScanner = isKnownScannerTool(params.name);
     await captureServerEvent({
       event: "mcp_tool_called",
       distinctId,
       properties: {
-        tool: KNOWN_TOOL_NAMES.has(toolRequest.params.name) ? toolRequest.params.name : "unknown",
+        tool: KNOWN_TOOL_NAMES.has(params.name) ? params.name : "unknown",
         duration_ms: Date.now() - startedAt,
         ok,
         error: !ok,
@@ -143,39 +135,52 @@ export function createHostedMcpServer(ctx: CoreContext, request: Request): Serve
       content: [{ type: "text" as const, text: JSON.stringify(result.output, null, 2) }],
       structuredContent: result.output as Record<string, unknown>,
     };
-  });
+  }
 
-  server.setRequestHandler(ListResourcesRequestSchema, async () => ({
-    resources: listCoreResources(),
-  }));
-
-  server.setRequestHandler(ListResourceTemplatesRequestSchema, async () => ({
-    resourceTemplates: listCoreResourceTemplates(),
-  }));
-
-  server.setRequestHandler(ReadResourceRequestSchema, async (resourceRequest) => {
-    const resource = readCoreResource(resourceRequest.params.uri, ctx);
-    if (!resource) {
-      throw new McpError(
-        RESOURCE_NOT_FOUND_CODE,
-        resourceNotFoundMessage(resourceRequest.params.uri, ctx),
-      );
-    }
+  function readResource({ params }: { params: { uri: string } }) {
+    const resource = readCoreResource(params.uri, ctx);
+    if (!resource) throw new ResourceError(RESOURCE_NOT_FOUND_CODE, resourceNotFoundMessage(params.uri, ctx));
     return { contents: [resource] };
-  });
+  }
 
-  server.setRequestHandler(ListPromptsRequestSchema, async () => ({
-    prompts: listCorePrompts(),
-  }));
-
-  server.setRequestHandler(GetPromptRequestSchema, async (promptRequest) => {
-    const prompt = getCorePrompt(
-      promptRequest.params.name,
-      promptRequest.params.arguments,
-    );
-    if (!prompt) throw new Error(`Unknown prompt: ${promptRequest.params.name}`);
+  function getPrompt({ params }: { params: { name: string; arguments?: Record<string, unknown> } }) {
+    const prompt = getCorePrompt(params.name, params.arguments);
+    if (!prompt) throw new Error(`Unknown prompt: ${params.name}`);
     return prompt;
-  });
+  }
+  return {
+    listTools: () => ({ tools: coreToolDefinitions() }),
+    callTool,
+    listResources: () => ({ resources: listCoreResources() }),
+    listResourceTemplates: () => ({ resourceTemplates: listCoreResourceTemplates() }),
+    readResource,
+    listPrompts: () => ({ prompts: listCorePrompts() }),
+    getPrompt,
+  };
+}
 
+export function createHostedMcpServer(ctx: CoreContext, request: Request) {
+  const server = new LegacyServer(SERVER_INFO, SERVER_OPTIONS);
+  const ops = operations(ctx, request, McpError);
+  server.setRequestHandler(ListToolsRequestSchema, ops.listTools);
+  server.setRequestHandler(CallToolRequestSchema, ops.callTool);
+  server.setRequestHandler(ListResourcesRequestSchema, ops.listResources);
+  server.setRequestHandler(ListResourceTemplatesRequestSchema, ops.listResourceTemplates);
+  server.setRequestHandler(ReadResourceRequestSchema, ops.readResource);
+  server.setRequestHandler(ListPromptsRequestSchema, ops.listPrompts);
+  server.setRequestHandler(GetPromptRequestSchema, ops.getPrompt);
+  return server;
+}
+
+export function createModernMcpServer(ctx: CoreContext, request: Request) {
+  const server = new ModernServer(SERVER_INFO, SERVER_OPTIONS);
+  const ops = operations(ctx, request, ProtocolError);
+  server.setRequestHandler("tools/list", ops.listTools);
+  server.setRequestHandler("tools/call", ops.callTool);
+  server.setRequestHandler("resources/list", ops.listResources);
+  server.setRequestHandler("resources/templates/list", ops.listResourceTemplates);
+  server.setRequestHandler("resources/read", ops.readResource);
+  server.setRequestHandler("prompts/list", ops.listPrompts);
+  server.setRequestHandler("prompts/get", ops.getPrompt);
   return server;
 }

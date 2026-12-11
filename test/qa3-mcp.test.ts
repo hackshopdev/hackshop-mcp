@@ -31,7 +31,7 @@ function expectCors(response: Response) {
   expect(response.headers.get("access-control-allow-origin")).toBe("*");
   expect(response.headers.get("access-control-allow-methods")).toBe("POST, GET, DELETE, OPTIONS");
   expect(response.headers.get("access-control-allow-headers")).toBe(
-    "content-type, accept, mcp-session-id, mcp-protocol-version, authorization",
+    "content-type, accept, mcp-session-id, mcp-protocol-version, mcp-method, mcp-name, authorization",
   );
   expect(response.headers.get("access-control-expose-headers")).toBe("mcp-session-id");
 }
