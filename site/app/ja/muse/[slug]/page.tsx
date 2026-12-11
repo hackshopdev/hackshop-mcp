@@ -4,6 +4,7 @@ import { HardwareLink, HardwarePage } from "@/components/japanese/HardwareUI";
 import styles from "@/components/japanese/japanese.module.css";
 import { allBoardSlugs, deviceIdForSlug } from "@/lib/board-slugs";
 import { getMusePageData } from "@/lib/muse-page";
+import { getBoardRender } from "@/lib/renders";
 import { getBoardModel } from "@/lib/models/boards";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 
@@ -24,7 +25,11 @@ export async function generateMetadata({ params }: Props) {
 export default async function Page({ params }: Props) {
   const row = board((await params).slug);
   const { device, board: b } = row;
-  return <HardwarePage title={device.name} intro={intro}><div className={styles.actions}>
+  const render = getBoardRender(device.id);
+  return <HardwarePage title={device.name} intro={intro}>{render && <figure className={styles.boardFigure}>
+    <img src={render.hero.src} width={render.hero.width} height={render.hero.height} alt={`${device.name} の外観を示す3Dレンダリング`} />
+    <figcaption>外観の3Dレンダリング</figcaption>
+  </figure>}<div className={styles.actions}>
     <HardwareLink href={`/ja/build/${device.id}`}>部品表と製作計画を見る</HardwareLink>
     {getBoardModel(device.id) && <Link href={`/ja/models/${device.id}`}>3D モデルを見る</Link>}
   </div><section className={styles.section}><h2>このボードの仕様</h2><dl>

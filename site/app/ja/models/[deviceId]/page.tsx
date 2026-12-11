@@ -10,7 +10,7 @@ import { japaneseMetadata } from "@/lib/japanese/metadata";
 type Props = { params: Promise<{ deviceId: string }> };
 export const dynamicParams = false;
 export function generateStaticParams() { return MODEL_DEVICE_IDS.map(deviceId => ({ deviceId })); }
-const intro = "ドラッグで回転し、スライダーで部品を離して配置を確認できます。部品を選ぶと説明（英語）が開きます。内部の形状や位置は模式的な表現を含みます。";
+const intro = "ドラッグで回転し、スライダーで部品を離して配置を確認できます。部品を選ぶと説明が開きます（一部英語）。内部の形状や位置は模式的な表現を含みます。";
 export async function generateMetadata({ params }: Props) {
   const { deviceId } = await params;
   const model = getBoardModel(deviceId) ?? notFound();
@@ -21,7 +21,7 @@ export default async function Page({ params }: Props) {
   const model = getBoardModel(deviceId) ?? notFound();
   const dims = DIMENSION_SOURCES[deviceId];
   return <HardwarePage title={`${model.name} の 3D モデル`} intro={intro}>
-    <div lang="en"><ExplodedViewerLazy model={model} steps={modelStepsForDevice(deviceId)} /></div>
+    <div><ExplodedViewerLazy model={model} steps={modelStepsForDevice(deviceId)} /></div>
     {dims && <section className={styles.section}><h2>モデルの外形寸法</h2>
       <table className={styles.table}><thead><tr><th>方向</th><th>寸法</th><th>参照元</th></tr></thead>
         <tbody>{(["w","h","t"] as const).map(key => <tr key={key}><th scope="row">{{w:"幅",h:"高さ",t:"厚さ"}[key]}</th><td>{dims[key].value} mm {dims[key].approx && "（推定）"}</td>

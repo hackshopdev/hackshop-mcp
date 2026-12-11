@@ -19,6 +19,24 @@ export const interventions = {
   cloud_replacement: "クラウドサービスの置き換え", stock_firmware_overlay: "純正ファームウェアへの機能追加",
   custom_userspace: "独自の Linux ユーザー環境", full_replacement: "ファームウェアの置き換え", research_only: "調査のみ",
 };
+const projectNotes: Record<string, string> = {
+  "techo5-echo-dot-2": "TECHO5 の対象は第2世代の Echo Dot です。後続世代に同じ対応を当てはめることはできません。",
+  "techo5-echo-show-5-2": "TECHO5 の作者が日常利用を報告しているのは、この2021年モデルです。世代とコードネームの両方を照合します。",
+  "techo5-echo-show-5-1": "TECHO5 の作者による実機報告の対象は2019年モデルです。2021年モデルとは別のハードウェアとして記録されています。",
+  "techo5-echo-show-8-1": "TECHO5 の資料では初代 Echo Show 8 への対応は実験段階です。確認された個体は限られています。",
+  "techo5-echo-spot-1": "TECHO5 の資料が扱うのは2017年発売の初代 Echo Spot です。後年の同名製品は対象外です。",
+  "openwrt-archer-c7-v5": "OpenWrt のこの記録は Archer C7 の v5 系に限られます。購入時の商品名に加え、本体ラベルのハードウェア版を確認してください。",
+  "openwrt-gl-mt3000": "OpenWrt の対象は GL-MT3000 です。Beryl や Slate というシリーズ名だけでは機種を特定できません。",
+  "tasmota-sonoff-basic-r2": "Tasmota の資料では SONOFF Basic R2 の基板と搭載チップが識別条件です。商用電源を扱う機器なので、電気的な安全性も選定条件に含めます。",
+  "tasmota-shelly-1": "Tasmota のこの資料は初代 Shelly 1 向けです。Shelly Plus、Pro、Gen3 は対象に含まれません。",
+  "thingino-atom-cam-2": "Thingino の対象を決めるには、型番に加えて SoC、撮像センサー、Wi-Fi モジュールの三つが一致する必要があります。",
+  "wz-mini-hacks-wyze-cam-v3": "wz_mini_hacks のこの記録は 4.36.9.139 に限られます。後続のファームウェアで同じ挙動になるかは確認されていません。",
+  "zigbee-hue-a19-gen1-2": "Zigbee2MQTT や diyHue を検討する際は電球の Zigbee 型番を確認します。ペアリング時の動作や利用できる機能は型番に依存します。",
+  "streborn-soundtouch-10": "SoundTouch Reborn のこの記録は Bose のファームウェア 27.0.6 が対象です。別のバージョンには適用できません。",
+  "dorita980-roomba-980": "dorita980 は Roomba 980 のローカル通信に関するプロジェクトです。Matter を前提とする v4 世代はこの記録の対象外です。",
+  "valetudo-dreame-l10-pro": "Valetudo の対応には製造時の版と純正ファームウェアの版が関わります。この記録では後者を特定していないため、RLS5L の表記だけでは対応を判断できません。",
+};
+export function firmwareNote(p: FirmwarePlaybook) { return projectNotes[p.id]; }
 export function firmwareTitle(p: FirmwarePlaybook) {
   return p.targets[0].marketing_name + " の対応条件";
 }

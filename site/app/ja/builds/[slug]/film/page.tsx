@@ -1,3 +1,6 @@
+import { OrbFilm } from "@/components/exploded/OrbFilm";
+import { MUSE_DESK_ORB_PACKAGE } from "@/lib/models/assemblies/muse-desk-orb";
+import { RESPEAKER_VOICE_NODE_ASSEMBLY } from "@/lib/models/assemblies/respeaker-voice-node";
 import { notFound } from "next/navigation";
 import { HardwareLink, HardwarePage } from "@/components/japanese/HardwareUI";
 import { embodimentRecipe, embodimentRecipeSlugs } from "@/lib/embodiment-recipes";
@@ -17,8 +20,11 @@ export default async function Page({ params }: Props) {
   const { slug } = await params;
   const demo = embodimentRecipe(slug)?.proof.demo_video ?? notFound();
   return <HardwarePage title={`${hardwareRecipeCopy[slug].title} の設計映像`} intro={intro}>
-    <video aria-label="組み付けの設計アニメーション（英語）" controls playsInline preload="metadata" poster={demo.poster_href ? `/${demo.poster_href}` : undefined} src={`/${demo.href}`} />
-    <p>{demo.duration_seconds} 秒 · 画面内の説明は英語です。</p>
+    {slug === "muse-respeaker-voice-node"
+      ? <OrbFilm model={RESPEAKER_VOICE_NODE_ASSEMBLY.model} variant="voice-node" />
+      : <OrbFilm model={MUSE_DESK_ORB_PACKAGE.model} variant="orb" assembly={MUSE_DESK_ORB_PACKAGE} />}
+    <details><summary>録画版（英語）を再生する</summary><video aria-label="組み付けの設計アニメーション（英語）" controls playsInline preload="metadata" poster={demo.poster_href ? `/${demo.poster_href}` : undefined} src={`/${demo.href}`} /></details>
+    <p>{demo.duration_seconds} 秒（録画版）</p>
     <HardwareLink href={`/ja/builds/${slug}#interactive-build`}>3D モデルで配置を確認する</HardwareLink>
   </HardwarePage>;
 }

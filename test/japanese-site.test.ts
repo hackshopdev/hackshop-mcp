@@ -1,9 +1,18 @@
+import { existsSync, readdirSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import sitemap from "../site/app/sitemap";
 import { languagePaths } from "../site/lib/japanese/paths";
 import { japaneseMetadata } from "../site/lib/japanese/metadata";
 
 describe("Japanese site discovery", () => {
+  it("provides a Japanese page for every public page template", () => {
+    const root = resolve(process.cwd(), "site/app");
+    const pages = readdirSync(root, { recursive: true, encoding: "utf8" })
+      .filter(path => /(?:^|\/)page\.tsx$/.test(path) && !/^(ja|admin)\//.test(path));
+    for (const path of pages) expect(existsSync(resolve(root, "ja", path)), path).toBe(true);
+  });
+
   it("pairs the homepage, hardware details, and local project routes in both directions", () => {
     expect(languagePaths("/ja")).toEqual({ en: "/", ja: "/ja" });
     expect(languagePaths("/ja/projects/local-id")).toEqual({ en: "/projects/local-id", ja: "/ja/projects/local-id" });

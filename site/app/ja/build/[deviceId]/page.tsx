@@ -6,6 +6,7 @@ import styles from "@/components/japanese/japanese.module.css";
 import { allBuildDeviceIds, buildPlanForDevice } from "@/lib/build-plan-data";
 import { boardPath } from "@/lib/board-slugs";
 import { getBoardModel } from "@/lib/models/boards";
+import { hardwareWarnings } from "@/lib/japanese/HardwareWarnings";
 import { hardwareSteps } from "@/lib/japanese/HardwareSteps";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 
@@ -31,7 +32,7 @@ export default async function Page({ params }: Props) {
       <p>本体の型番とリビジョンを部品表と照合し、手持ちの部品に印を付けてください。最初に確認したい動作を一つ決めておくと、作業結果を記録しやすくなります。</p>
       {plan.difficulty && <p>製作難易度 <strong>{{green:"初級",blue:"中級",black:"上級"}[plan.difficulty.level]}</strong></p>}
       {plan.flash && <p>書き込みの前に、対象機種の注意点、バックアップの要否、復旧方法を確認してください。 <a href={plan.flash.source}>機種別資料（英語）</a></p>}
-      {plan.warnings.map(w => <p key={w}>機種固有の注意（英語） <span lang="en">{w}</span></p>)}
+      {plan.warnings.map(w => <p key={w}>{hardwareWarnings[w] ?? <>機種固有の注意（英語） <span lang="en">{w}</span></>}</p>)}
     </section><HardwareParts plan={plan} />
     <section className={styles.section}><h2>製作の流れ</h2>
       <ol className={styles.list}>{plan.steps.map(step => {

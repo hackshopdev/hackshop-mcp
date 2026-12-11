@@ -1,3 +1,4 @@
+import { partNameJa } from "@/app/tools/_components/UtilitiesParts";
 import Link from "next/link";
 import { StoreLinkOut } from "@/components/StoreLinkOut";
 import { ProductTile } from "@/components/ProductTile";
@@ -26,9 +27,9 @@ export default async function Page() {
         <StoreLinkOut href={b.ebay.newest_url} event={{ kind: "ebay_search", seller: "eBay", device_id: b.device_id }}>eBay で中古を探す</StoreLinkOut></div>
       {listings[b.device_id]?.map(l => <p key={l.url}><StoreLinkOut href={l.url} event={{ kind: "ebay_listing", seller: "eBay", device_id: b.device_id }}>{l.title}</StoreLinkOut></p>)}
       <details><summary>部品と数量</summary><ul>{b.parts.filter(p => p.qty > 0).map(p => <li key={p.name}>{p.qty} × {p.url ?
-        <StoreLinkOut href={p.url} event={{ kind: "part", seller: p.seller ?? "seller", device_id: b.device_id }}>{p.name}</StoreLinkOut> : p.name}（{p.required ? "必須" : "任意"}）</li>)}</ul></details>
+        <StoreLinkOut href={p.url} event={{ kind: "part", seller: p.seller ?? "seller", device_id: b.device_id }}>{partNameJa(p.name)}</StoreLinkOut> : partNameJa(p.name)}（{p.required ? "必須" : "任意"}）</li>)}</ul></details>
       <div className={styles.actions}><StartBuildButton deviceId={b.device_id} source="store" label="この工作を保存" busyLabel="保存中…" className={styles.primary} /><Link href={`/ja/build/${b.device_id}`}>製作手順</Link></div>
       <TellMyAgent locale="ja" label="エージェントに相談" surface="store_card" prompt={boardPromptJa(b.name, b.device_id)} />
     </article>)}</section>
-    <section id="parts" className={styles.section}><h2>複数の工作で使う部品</h2><ul>{commonParts().map(p => <li key={p.name}>{p.name}　{p.links.map(l => <StoreLinkOut key={l.url} href={l.url} event={{ kind: "part", seller: l.label }}>{l.label}　</StoreLinkOut>)}</li>)}</ul></section></div>;
+    <section id="parts" className={styles.section}><h2>複数の工作で使う部品</h2><ul>{commonParts().map(p => <li key={p.name}>{partNameJa(p.name)}　{p.links.map(l => <StoreLinkOut key={l.url} href={l.url} event={{ kind: "part", seller: l.label }}>{l.label}　</StoreLinkOut>)}</li>)}</ul></section></div>;
 }

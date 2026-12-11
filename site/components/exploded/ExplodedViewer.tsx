@@ -1,5 +1,7 @@
 "use client";
 
+import { assemblyInstruction, assemblyLabel } from "./assembly-copy";
+import { useJapaneseViewer } from "./viewer-locale";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -16,7 +18,7 @@ import {
 import { STUDIO_PRESETS, createStudio, type Studio } from "@/lib/models/studio";
 import type { BoardModel, ModelPart, ModelStep } from "@/lib/models/types";
 import styles from "./exploded.module.css";
-import { KIND_LABELS, MODEL_NOTE, formatOuter } from "./labels";
+import { JA_KIND_LABELS, JA_MODEL_NOTE, KIND_LABELS, MODEL_NOTE, formatOuter } from "./labels";
 
 export interface ExplodedViewerProps {
   /** The board to show (from site/lib/models). */
@@ -86,6 +88,7 @@ const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(naviga
 const ZOOM_KEY = IS_MAC ? "⌘" : "Ctrl";
 
 export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "standard" }: ExplodedViewerProps) {
+  const ja = useJapaneseViewer();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const ctxRef = useRef<SceneContext | null>(null);
@@ -114,7 +117,8 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
   const partsById = useMemo(() => new Map(model.parts.map((part) => [part.id, part])), [model]);
   const selected = selectedId ? partsById.get(selectedId) ?? null : null;
   const activeStep = steps.find((step) => step.id === activeStepId) ?? null;
-  const dims = formatOuter(model);
+  const kinds = ja ? JA_KIND_LABELS : KIND_LABELS;
+  const dims = formatOuter(model, ja);
 
   const labelIds = useMemo(() => {
     const ids = new Set<string>();
@@ -609,6 +613,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
   return (
     <div
       className={`${styles.viewer} ${variant === "recipe" ? styles.viewerRecipe : ""}`}
+      lang={ja ? "ja" : undefined}
       data-testid="exploded-viewer"
       onKeyDown={(event) => {
         if (event.key === "Escape") {
@@ -623,7 +628,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
             ref={canvasRef}
             className={styles.canvas}
             data-testid="model-canvas"
-            aria-label={`Interactive 3D model of the ${model.name}. Drag to orbit, pinch or hold ${ZOOM_KEY} and scroll to zoom, and pick a part from the list to learn what it does.`}
+            aria-label={ja ? `${model.name} の3Dモデル。ドラッグで回転、ピンチまたは ${ZOOM_KEY}＋スクロールで拡大・縮小できます。一覧から部品を選ぶと説明が表示されます。` : `Interactive 3D model of the ${model.name}. Drag to orbit, pinch or hold ${ZOOM_KEY} and scroll to zoom, and pick a part from the list to learn what it does.`}
             role="img"
             onPointerDown={onPointerDown}
             onPointerUp={onPointerUp}
@@ -632,7 +637,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
             onPointerCancel={(event) => touches.current.delete(event.pointerId)}
           />
           <div className={styles.hint} aria-hidden="true">
-            {coarse
+            {ja ? (coarse ? "左右にスワイプで回転・ピンチで拡大縮小・タップで部品を選択" : `ドラッグで回転・${ZOOM_KEY}＋スクロールで拡大縮小・クリックで部品を選択`) : coarse
               ? "Swipe sideways to orbit · Pinch to zoom · Tap a part"
               : `Drag to orbit · ${ZOOM_KEY} + scroll to zoom · Click a part`}
           </div>
@@ -654,13 +659,13 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
                 whiteSpace: "nowrap",
               }}
             >
-              Use {ZOOM_KEY} + scroll to zoom
+              {ja ? `${ZOOM_KEY}＋スクロールで拡大・縮小` : `Use ${ZOOM_KEY} + scroll to zoom`}
             </div>
           ) : null}
           {variant === "recipe" ? (
             <div className={styles.stageTitle} aria-hidden="true">
-              <strong>{isVoiceNode ? "Complete voice-node build" : "Complete desk build"}</strong>
-              <span>{assemblyCount} physical assemblies · {model.parts.length} inspectable surfaces</span>
+              <strong>{ja ? (isVoiceNode ? "Voice Node の組立図" : "Desk Orb の組立図") : isVoiceNode ? "Complete voice-node build" : "Complete desk build"}</strong>
+              <span>{ja ? `構成ユニット ${assemblyCount} 個・選択できる面 ${model.parts.length} か所` : `${assemblyCount} physical assemblies · ${model.parts.length} inspectable surfaces`}</span>
             </div>
           ) : null}
           <div className={styles.dims} aria-hidden="true">
@@ -689,10 +694,10 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
           {hoverPart && hover && !hover.fromList && hover.id !== selectedId ? (
             <div className={styles.tooltip} style={{ transform: `translate(${hover.x + 14}px, ${hover.y + 12}px)` }}>
               <strong>{hoverPart.name}</strong>
-              <span>{KIND_LABELS[hoverPart.kind]}</span>
+              <span>{kinds[hoverPart.kind]}</span>
             </div>
           ) : null}
-          {!ready ? <div className={styles.loading}>Loading 3D model</div> : null}
+          {!ready ? <div className={styles.loading}>{ja ? "3Dモデルを読み込み中" : "Loading 3D model"}</div> : null}
         </div>
 
         <div className={styles.toolbar}>
@@ -703,17 +708,17 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
             onClick={() => animateTo(exploded ? 0 : 100)}
             data-testid="explode-toggle"
           >
-            {exploded ? "Collapse" : "Explode"}
+            {ja ? (exploded ? "元に戻す" : "分解表示") : exploded ? "Collapse" : "Explode"}
           </button>
           <label className={styles.slider}>
-            <span>Explode</span>
+            <span>{ja ? "分解の度合い" : "Explode"}</span>
             <input
               type="range"
               min={0}
               max={100}
               step={1}
               value={Math.round(explode)}
-              aria-valuetext={`${Math.round(explode)}% exploded`}
+              aria-valuetext={ja ? `分解度 ${Math.round(explode)}%` : `${Math.round(explode)}% exploded`}
               data-testid="explode-slider"
               onChange={(event) => {
                 cancelAnimationFrame(animRef.current);
@@ -725,11 +730,11 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
           <div className={styles.toolGroup}>
             {variant === "recipe" ? (
               <button type="button" className={styles.btn} onClick={playTour} disabled={!ready || touring}>
-                {touring ? "Playing tour" : "Play 9s teardown"}
+                {ja ? (touring ? "再生中" : "9秒の分解アニメーションを再生") : touring ? "Playing tour" : "Play 9s teardown"}
               </button>
             ) : null}
             <button type="button" className={styles.btn} onClick={resetView}>
-              Reset view
+              {ja ? "視点をリセット" : "Reset view"}
             </button>
             <button
               type="button"
@@ -737,57 +742,57 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
               aria-pressed={labelsOn}
               onClick={() => setLabelsOn((value) => !value)}
             >
-              {labelsOn ? "Hide labels" : variant === "recipe" ? "Show key labels" : "Show labels"}
+              {ja ? (labelsOn ? "ラベルを隠す" : variant === "recipe" ? "主要部品のラベルを表示" : "ラベルを表示") : labelsOn ? "Hide labels" : variant === "recipe" ? "Show key labels" : "Show labels"}
             </button>
             <button type="button" className={styles.btn} onClick={downloadGlb} disabled={!ready || exporting}>
-              {exporting ? "Preparing .glb" : "Download 3D model (.glb)"}
+              {ja ? (exporting ? ".glb を準備中" : "3Dモデルをダウンロード (.glb)") : exporting ? "Preparing .glb" : "Download 3D model (.glb)"}
             </button>
           </div>
         </div>
         <p className={styles.note}>
           {variant === "recipe"
             ? isVoiceNode
-              ? "Whole-build assembly model. The reSpeaker board uses Seeed's official CAD; the speaker, acrylic enclosure, antenna and cable are schematic."
-              : "Exterior assembly model. Orb envelope uses published dimensions; stand is generated CAD; cable routing is schematic."
-            : MODEL_NOTE}
+              ? (ja ? "組み立てた状態のモデルです。reSpeaker 基板には Seeed の公式 CAD を使用しています。スピーカー、アクリルケース、アンテナ、ケーブルは模式図です。" : "Whole-build assembly model. The reSpeaker board uses Seeed's official CAD; the speaker, acrylic enclosure, antenna and cable are schematic.")
+              : (ja ? "外観の組立モデルです。Orb 本体は公表寸法、スタンドは生成した CAD に基づきます。配線は模式図です。" : "Exterior assembly model. Orb envelope uses published dimensions; stand is generated CAD; cable routing is schematic.")
+            : (ja ? JA_MODEL_NOTE : MODEL_NOTE)}
         </p>
       </div>
 
-      <aside className={styles.side} aria-label={`${model.name} parts`}>
+      <aside className={styles.side} aria-label={ja ? `${model.name} の部品` : `${model.name} parts`}>
         <div className={styles.lessonCard} aria-live="polite" data-testid="part-lesson">
           {selected ? (
             <>
-              <p className={styles.kicker}>{KIND_LABELS[selected.kind]}</p>
+              <p className={styles.kicker}>{kinds[selected.kind]}</p>
               <h3 className={styles.lessonTitle}>{selected.name}</h3>
-              <p className={styles.lessonText}>{selected.lesson}</p>
+              <p className={styles.lessonText} lang={ja ? "en" : undefined}>{selected.lesson}</p>
               <div className={styles.tags}>
-                {selected.optional ? <span className={styles.tag}>Optional</span> : null}
-                {selected.approx ? <span className={styles.tag}>Position is approximate</span> : null}
+                {selected.optional ? <span className={styles.tag}>{ja ? "任意" : "Optional"}</span> : null}
+                {selected.approx ? <span className={styles.tag}>{ja ? "位置は概略です" : "Position is approximate"}</span> : null}
               </div>
             </>
           ) : activeStep ? (
             <>
               <p className={styles.kicker}>
-                Step {activeStep.order}: {activeStep.label}
+                {ja ? `手順 ${activeStep.order}　` : `Step ${activeStep.order}: `}{assemblyLabel(activeStep.label, ja)}
               </p>
-              <p className={styles.lessonText}>{activeStep.instruction}</p>
-              <p className={styles.muted}>Highlighted: {activeStep.partIds.map((id) => partsById.get(id)?.name).filter(Boolean).join(", ")}</p>
+              <p className={styles.lessonText} lang={ja && !isVoiceNode ? "en" : undefined}>{assemblyInstruction(activeStep, ja && isVoiceNode)}</p>
+              <p className={styles.muted}>{ja ? "強調表示中の部品：" : "Highlighted: "}{activeStep.partIds.map((id) => partsById.get(id)?.name).filter(Boolean).join(", ")}</p>
             </>
           ) : (
             <>
-              <p className={styles.kicker}>{variant === "recipe" ? "How it goes together" : "What's inside"}</p>
+              <p className={styles.kicker}>{ja ? (variant === "recipe" ? "組み立て方" : "部品の構成") : variant === "recipe" ? "How it goes together" : "What's inside"}</p>
               <p className={styles.lessonText}>
                 {variant === "recipe"
                   ? isVoiceNode
-                    ? "Tap a surface or choose a build step. Explode separates the official board CAD, XIAO antenna, speaker, acrylic enclosure and data cable."
-                    : "Tap a surface or choose a build step. Explode separates the purchased Orb, printable stand and data cable."
-                  : "Tap a part on the model or in the list to see what it does. Press Explode to pull the layers apart."}
+                    ? (ja ? "部品の表面をタップするか、組立手順を選んでください。「分解表示」で基板、XIAO のアンテナ、スピーカー、アクリルケース、データケーブルの位置を確認できます。" : "Tap a surface or choose a build step. Explode separates the official board CAD, XIAO antenna, speaker, acrylic enclosure and data cable.")
+                    : (ja ? "部品をタップするか、組立手順を選んでください。「分解表示」で Orb 本体、スタンド、データケーブルの配置を確認できます。" : "Tap a surface or choose a build step. Explode separates the purchased Orb, printable stand and data cable.")
+                  : (ja ? "モデルまたは一覧から部品を選ぶと、その役割が表示されます。「分解表示」で各層を離して見ることができます。" : "Tap a part on the model or in the list to see what it does. Press Explode to pull the layers apart.")}
               </p>
             </>
           )}
         </div>
 
-        <div className={styles.tabs} role="tablist" aria-label="Viewer panels">
+        <div className={styles.tabs} role="tablist" aria-label={ja ? "表示パネル" : "Viewer panels"}>
           <button
             type="button"
             role="tab"
@@ -797,7 +802,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
             className={styles.tab}
             onClick={() => setTab("parts")}
           >
-            Parts ({model.parts.length})
+            {ja ? "部品 (" : "Parts ("}{model.parts.length})
           </button>
           <button
             type="button"
@@ -808,7 +813,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
             className={styles.tab}
             onClick={() => setTab("steps")}
           >
-            Build steps ({steps.length})
+            {ja ? "組立手順 (" : "Build steps ("}{steps.length})
           </button>
         </div>
 
@@ -827,7 +832,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
                 >
                   <span className={styles.swatch} style={{ background: part.color }} aria-hidden="true" />
                   <span className={styles.partName}>{part.name}</span>
-                  <span className={styles.partKind}>{KIND_LABELS[part.kind]}</span>
+                  <span className={styles.partKind}>{kinds[part.kind]}</span>
                 </button>
               </li>
             ))}
@@ -835,11 +840,10 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
         ) : (
           <div id="panel-steps" role="tabpanel" aria-labelledby="tab-steps" className={styles.stepsPanel}>
             <p className={styles.stepsNote}>
-              <span className={styles.soon}>Lessons coming soon</span> Pick a step to see the parts it touches.
-              Animated step-by-step lessons are next.
+              <span className={styles.soon}>{ja ? "解説は準備中" : "Lessons coming soon"}</span>{ja ? " 手順を選ぶと、その工程に関係する部品が強調表示されます。" : " Pick a step to see the parts it touches.\n              Animated step-by-step lessons are next."}
             </p>
             {steps.length === 0 ? (
-              <p className={styles.muted}>No assembly steps for this board yet.</p>
+              <p className={styles.muted}>{ja ? "この機種の組立手順はまだ掲載されていません。" : "No assembly steps for this board yet."}</p>
             ) : (
               <ol className={styles.stepList}>
                 {steps.map((step) => (
@@ -853,10 +857,10 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
                       <span className={styles.stepNum}>{step.order}</span>
                       <span>
                         <strong>
-                          {step.label}
-                          {step.optional ? <em> (optional)</em> : null}
+                          {assemblyLabel(step.label, ja)}
+                          {step.optional ? <em>{ja ? "（任意）" : " (optional)"}</em> : null}
                         </strong>
-                        <span className={styles.stepText}>{step.instruction}</span>
+                        <span className={styles.stepText} lang={ja && !isVoiceNode ? "en" : undefined}>{assemblyInstruction(step, ja && isVoiceNode)}</span>
                       </span>
                     </button>
                   </li>
@@ -864,6 +868,9 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
               </ol>
             )}
           </div>
+        )}
+        {ja && model.deviceId === "waveshare-esp32-s3-touch-amoled-1-75c" && (
+          <p><a href="/ja/builds/muse-desk-orb#interactive-build">スタンドと組み合わせた Muse Desk Orb を見る</a></p>
         )}
       </aside>
     </div>

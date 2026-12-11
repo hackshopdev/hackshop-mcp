@@ -1,3 +1,4 @@
+import { PORT_FIX_KIT } from "../_components/UtilitiesKits";
 import { NextStepBar } from "@/components/NextStepBar";
 import { pageMetadata } from "@/lib/page-metadata";
 import { toolBySlug } from "@/lib/tools/catalog";
@@ -15,43 +16,10 @@ import {
   type SourceLink,
 } from "@/lib/tools/sources";
 import { ToolPage, type FaqItem } from "../_components/ToolPage";
-import { HardwareKitStrip, type HardwareKitItem } from "../_components/HardwareKitStrip";
+import { HardwareKitStrip } from "../_components/HardwareKitStrip";
 import { PortFinder } from "./PortFinder";
 
-const PORT_FIX_KIT: HardwareKitItem[] = [
-  {
-    name: "USB-C Data Sync Cable",
-    estPrice: "~$8",
-    why: "Fixes charge-only cables — the #1 cause of an ESP32 lighting up with no COM or /dev/cu port.",
-    amazonQuery: "USB-C data sync cable braided 3ft",
-    ebayQuery: "USB C data cable sync",
-  },
-  {
-    name: "CP2102 USB-to-TTL Adapter",
-    estPrice: "~$9",
-    why: "Reliable Silicon Labs UART bridge for classic ESP32 boards and serial recovery without CH340 driver hassles.",
-    amazonQuery: "CP2102 USB to TTL UART serial adapter 3.3V",
-    ebayQuery: "CP2102 USB TTL UART 3.3V",
-  },
-  {
-    name: "ESP32-S3 Native USB Dev Board",
-    estPrice: "~$12",
-    why: "Built-in native USB (303a:1001) with zero external bridge drivers required on macOS, Linux, or Windows.",
-    amazonQuery: "ESP32-S3 DevKitC-1 N16R8",
-    ebayQuery: "ESP32-S3 DevKitC N16R8",
-    buildHref: "/muse",
-    buildLabel: "Muse boards",
-  },
-  {
-    name: "Seeed SenseCAP Watcher",
-    estPrice: "~$69",
-    why: "All-in-one ESP32-S3 board with screen, mic, speaker, and camera — ready for full-UI Muse gadget builds.",
-    amazonQuery: "Seeed Studio SenseCAP Watcher",
-    ebayQuery: "SenseCAP Watcher Seeed",
-    buildHref: "/build/seeed-sensecap-watcher",
-    buildLabel: "Full build plan",
-  },
-];
+
 import styles from "./ports.module.css";
 import shared from "../tools.module.css";
 

@@ -27,8 +27,9 @@ function mm(n: number): string {
 }
 
 /** "85 x 56 x 19.5 mm", or "55 mm round, 15.05 mm thick". */
-export function formatOuter(model: BoardModel): string {
+export function formatOuter(model: BoardModel, ja = false): string {
   const { w, h, t, shape } = model.outer;
+  if (shape === "round" && ja) return `直径 ${mm(w)} mm、厚さ ${mm(t)} mm`;
   if (shape === "round") return `${mm(w)} mm round, ${mm(t)} mm thick`;
   return `${mm(w)} x ${mm(h)} x ${mm(t)} mm`;
 }

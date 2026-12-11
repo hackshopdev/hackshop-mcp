@@ -28,8 +28,8 @@ export default async function Page({ params }: Props) {
     <p>設計段階のレシピです。Hackshop による実機製作・動作確認はまだ行っていません。</p>
     <div className={styles.actions}><HardwareLink href={`/ja/build/${recipe.device_id}`}>製作計画を開く</HardwareLink>
       <Link href={`/ja/builds/${slug}/film`}>設計アニメーションを見る</Link></div>
-    <section className={styles.section} id="interactive-build"><h2>組み付けを 3D で見る</h2><p>ドラッグして角度を変え、部品の重なりとケーブルの位置を確認できます。操作パネルは英語です。</p>
-      <div lang="en">{slug === "muse-desk-orb" ? <AssemblyExperienceLazy pkg={MUSE_DESK_ORB_PACKAGE} /> :
+    <section className={styles.section} id="interactive-build"><h2>組み付けを 3D で見る</h2><p>ドラッグして角度を変え、部品の重なりとケーブルの位置を確認できます。</p>
+      <div>{slug === "muse-desk-orb" ? <AssemblyExperienceLazy pkg={MUSE_DESK_ORB_PACKAGE} /> :
         <ExplodedViewerLazy model={RESPEAKER_VOICE_NODE_ASSEMBLY.model} steps={RESPEAKER_VOICE_NODE_ASSEMBLY.steps} variant="recipe" />}</div></section>
     <section className={styles.section}><h2>最初の動作確認</h2><p>{copy.check}</p><p>{copy.limit}</p>
       <p>対象プロファイル <code>{recipe.software.board_profile}</code> · ESP-IDF <code>{recipe.software.esp_idf}</code></p>

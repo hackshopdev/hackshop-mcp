@@ -1,14 +1,16 @@
 "use client";
 
+import { useJapaneseViewer } from "./viewer-locale";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import type { AssemblyPackage } from "@/lib/models/assembly-package";
 import styles from "./exploded.module.css";
 
 function Skeleton() {
+  const ja = useJapaneseViewer();
   return (
-    <div className={styles.skeleton} aria-busy="true">
-      Loading 3D build
+    <div className={styles.skeleton} aria-busy="true" lang={ja ? "ja" : undefined}>
+      {ja ? "3D組立図を読み込み中" : "Loading 3D build"}
     </div>
   );
 }

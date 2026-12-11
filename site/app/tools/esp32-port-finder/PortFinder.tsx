@@ -22,7 +22,7 @@ import {
 } from "@/lib/tools/serial-ports";
 import { CopyCommand } from "../_components/CopyCommand";
 import shared from "../tools.module.css";
-import { checkCopy, familyNames, portSummary } from "../_components/UtilitiesPortCopy";
+import { checkCopy, chipAdvice, familyNames, portExample, portSummary } from "../_components/UtilitiesPortCopy";
 import styles from "./ports.module.css";
 
 interface WebSerialPortInfo {
@@ -218,23 +218,23 @@ export function PortFinder({ locale = "en" }: { locale?: "en" | "ja" }) {
               <div>
                 <dt>{ja ? "ポート名の例" : "Expected port"} ({OPERATING_SYSTEMS.find((item) => item.id === os)?.label})</dt>
                 <dd>
-                  <code>{detectedChip.portByOs[os]}</code>
+                  <code>{ja ? portExample(detectedChip.portByOs[os]) : detectedChip.portByOs[os]}</code>
                 </dd>
               </div>
               <div>
                 <dt>{ja ? "ドライバーの確認" : "Driver advice"}</dt>
                 <dd>
-                  {ja ? "必要なドライバーは USB チップと OS によって異なります。メーカーの資料を確認してください。" : detectedChip.driverAdvice}{" "}
+                  {ja ? chipAdvice[detectedChip.id][0] : detectedChip.driverAdvice}{" "}
                   {detectedChip.driverUrl && detectedChip.driverLabel ? (
                     <a href={detectedChip.driverUrl} target="_blank" rel="noopener noreferrer">
-                      {detectedChip.driverLabel} ↗
+                      {ja ? "メーカーのドライバー資料" : detectedChip.driverLabel} ↗
                     </a>
                   ) : null}
                 </dd>
               </div>
               <div>
                 <dt>{ja ? "書き込み前の確認" : "Flashing tip"}</dt>
-                <dd>{ja ? "対象機種の SDK 資料でポートとバックアップ手順を確認してください。" : detectedChip.flashAdvice}</dd>
+                <dd>{ja ? chipAdvice[detectedChip.id][1] : detectedChip.flashAdvice}</dd>
               </div>
             </dl>
           </div>
@@ -311,7 +311,7 @@ export function PortFinder({ locale = "en" }: { locale?: "en" | "ja" }) {
           <ul className={styles.names}>
             {guide.looksLike.map((name) => (
               <li key={name}>
-                <code>{ja ? name.replace(" (two of them; use the one ending in 3)", "（末尾が 3 のポート）").replace("A new /dev/cu.usbserial or /dev/cu.usbmodem name", "/dev/cu.usbserial または /dev/cu.usbmodem").replace("Two new ports. Use the second one; the first is the camera chip.", "追加された 2 番目のポート").replace("COM3, COM4 and so on. The number changes from computer to computer.", "COM3、COM4 など（番号は環境によって異なります）") : name}</code>
+                <code>{ja ? portExample(name) : name}</code>
               </li>
             ))}
           </ul>
@@ -343,7 +343,8 @@ export function PortFinder({ locale = "en" }: { locale?: "en" | "ja" }) {
               <p>{ja ? checkCopy[item.id]?.[1] : item.body}</p>
               {item.command ? <CopyCommand locale={locale} command={item.command} label={item.title.toLowerCase()} /> : null}
               <a className={styles.source} href={item.source} target="_blank" rel="noopener noreferrer">
-                {ja ? "資料\n" : "Source\n"}                <span className="sr-only">: {ja ? checkCopy[item.id]?.[0] : item.title}</span>
+                {ja ? "資料" : "Source"}
+                <span className="sr-only">: {ja ? checkCopy[item.id]?.[0] : item.title}</span>
               </a>
             </li>
           ))}

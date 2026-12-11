@@ -1,5 +1,6 @@
 "use client";
 
+import { partNameJa } from "@/app/tools/_components/UtilitiesParts";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ProductTile } from "@/components/ProductTile";
@@ -20,7 +21,7 @@ import {
   type IntakeStepId,
 } from "@/lib/tools/intake";
 import { PRICES_CHECKED_LABEL, formatUsd } from "@/lib/tools/sources";
-import { questions, choices } from "../_components/UtilitiesIntakeCopy";
+import { questionLabels as questions, optionLabels as choices, gapJa, needsJa, warningSummaryJa } from "@/lib/japanese/PlannerCopy";
 import shared from "../tools.module.css";
 import styles from "./picker.module.css";
 
@@ -159,8 +160,11 @@ export function BoardPicker({
   };
 
   const current = INTAKE_STEPS[Math.min(step, STEP_COUNT - 1)]!;
+  const displayIdea = ja
+    ? INTAKE_STEPS.map(item => choices[answers[item.id] ?? ""]).filter(Boolean).join("、")
+    : planRequestFor(answers).idea;
   const startHref = `${ja ? "/ja" : ""}/?${new URLSearchParams({
-    idea: planRequestFor(answers).idea,
+    idea: displayIdea,
     ...Object.fromEntries(Object.entries(answers).filter(([, v]) => Boolean(v))),
   }).toString()}#start`;
 
@@ -191,7 +195,7 @@ export function BoardPicker({
         <fieldset className={styles.step} key={current.id}>
           <legend ref={legendRef} tabIndex={-1} className={styles.question}>
             <span className={styles.stepCount}>
-              {ja ? "質問" : "Step"} {step + 1} / {STEP_COUNT}
+              {ja ? `質問 ${step + 1} / ${STEP_COUNT}` : `Step ${step + 1} of ${STEP_COUNT}`}
             </span>
             {ja ? questions[current.id] : current.question}
           </legend>
@@ -259,14 +263,10 @@ export function BoardPicker({
               </div>
             </div>
             {result.warnings?.map((warning) => (
-              <p className={shared.notice} key={warning}>
-                {warning}
-              </p>
+              <div className={shared.notice} key={warning}>{ja ? <details><summary>{warningSummaryJa(warning)}</summary><p lang="en">{warning}</p></details> : warning}</div>
             ))}
             {result.notes?.map((note) => (
-              <p className={styles.note} key={note}>
-                {note}
-              </p>
+              <div className={styles.note} key={note}>{ja ? <details><summary>条件に関する補足（英語）</summary><p lang="en">{note}</p></details> : note}</div>
             ))}
             <div className={styles.picks}>
               {result.picks.slice(0, 3).map((pick, index) => (
@@ -275,7 +275,7 @@ export function BoardPicker({
                   key={pick.device_id}
                   pick={pick as PickWithTotal}
                   best={index === 0}
-                  idea={planRequestFor(answers).idea}
+                  idea={displayIdea}
                   parts={parts[pick.device_id] ?? null}
                   boardPage={boardPages[pick.device_id] ?? null}
                 />
@@ -324,30 +324,30 @@ function PickCard({
         <p className={styles.price}>
           {price ? (
             <>
-              Board <strong>{price.label}</strong> at{" "}
+              {ja ? "本体" : "Board"} <strong>{price.label}</strong> {ja ? "販売店" : "at"}{" "}
               <a href={price.source} target="_blank" rel="noopener noreferrer">
                 {price.seller}
               </a>
             </>
           ) : (
-            <>Board price not checked</>
+            <>{ja ? "本体価格は未確認" : "Board price not checked"}</>
           )}
           {allIn !== null ? (
             <>
               {" "}
-              · about <strong>{formatUsd(Math.round(allIn))}</strong> all-in with {partNames}
+              · {ja ? "部品込みの目安" : "about"} <strong>{formatUsd(Math.round(allIn))}</strong> {ja ? (parts?.names.map(partNameJa).join("、") ?? "") : "all-in with " + partNames}
             </>
           ) : null}
         </p>
-        <p className={styles.why}>{pick.why}</p>
+        {ja ? <details><summary>選定理由（英語の原文）</summary><p lang="en">{pick.why}</p></details> : <p className={styles.why}>{pick.why}</p>}
         {pick.needs_met && pick.needs_met.length > 0 ? (
           <ul className={styles.met} aria-label="What it covers">
             {pick.needs_met.map((need) => (
-              <li key={need}>✓ {needLabel(need)}</li>
+              <li key={need}>✓ {ja ? needsJa[need] ?? need : needLabel(need)}</li>
             ))}
           </ul>
         ) : null}
-        {pick.gaps.length > 0 ? <p className={styles.gaps}>Missing: {pick.gaps.join("; ")}</p> : null}
+        {pick.gaps.length > 0 ? <p className={styles.gaps}>{ja ? "条件との差：" + pick.gaps.map(gapJa).join("／") : "Missing: " + pick.gaps.join("; ")}</p> : null}
         <div className={styles.pickActions}>
           <StartBuildButton
             className={ui.btnPrimary}

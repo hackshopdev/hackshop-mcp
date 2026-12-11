@@ -202,3 +202,11 @@
   .sceneCopy,
   .progress span { transition: none; }
 }
+
+.backLink {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 3;
+  color: #f5f6f8;
+}

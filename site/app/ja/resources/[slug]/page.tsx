@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { editorialPosts, getEditorialPost } from "@/lib/editorial";
 import { ContentPage, ContentSection } from "@/components/japanese/ContentPage";
 import styles from "@/components/japanese/japanese.module.css";
+import { articleSections } from "@/lib/japanese/ArticleSections";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 import { clusters, editorialCopy } from "../ContentEditorial";
 
@@ -26,6 +27,9 @@ export default async function Page({ params }: Props) {
       <p>{detail}</p><p className={styles.meta}>英語版の公開日 {post.publishedAt} ／ 更新日 {post.updatedAt}</p>
       <Link href={'/resources/' + post.slug}>全文を英語で読む</Link>
     </ContentSection>
+    {articleSections[post.slug]?.map(([heading, paragraph]) => (
+      <ContentSection key={heading} title={heading}><p>{paragraph}</p></ContentSection>
+    ))}
     <ContentSection title="記事が参照する資料"><ul>{post.sources.map(({ label, url }) =>
       <li key={url + label}><a href={url}>{label}</a>（原文）</li>)}</ul></ContentSection>
     {related.length > 0 && <ContentSection title="関連するガイド"><ul>{related.map(other =>

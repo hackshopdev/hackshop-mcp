@@ -43,3 +43,7 @@
 @media(max-width: 550px) {
   .navbar, .footer, .page { width: calc(100% - 28px); }
 }
+
+.boardFigure { margin: 0 0 20px; max-width: 580px; }
+.boardFigure img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.boardFigure figcaption { color: #b4b4ac; font-size: .82rem; }

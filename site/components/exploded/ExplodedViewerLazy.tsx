@@ -1,5 +1,6 @@
 "use client";
 
+import { useJapaneseViewer } from "./viewer-locale";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { BoardModel, ModelStep } from "@/lib/models/types";
@@ -16,9 +17,10 @@ export interface ViewerPoster {
 }
 
 function ViewerSkeleton() {
+  const ja = useJapaneseViewer();
   return (
     <div className={styles.skeleton} aria-busy="true">
-      Loading 3D model
+      {ja ? "3Dモデルを読み込み中" : "Loading 3D model"}
     </div>
   );
 }
@@ -70,6 +72,7 @@ export function ExplodedViewerLazy({
   variant?: "standard" | "recipe";
   poster?: ViewerPoster;
 }) {
+  const ja = useJapaneseViewer();
   const [support, setSupport] = useState<"checking" | "yes" | "no">("checking");
   const [reason, setReason] = useState<string | undefined>();
   const [needsTap, setNeedsTap] = useState(false);
@@ -123,6 +126,7 @@ export function ExplodedViewerLazy({
   if (support === "no") {
     return (
       <ModelFallback
+        ja={ja}
         model={model}
         reason={reason}
         image={poster ? { src: poster.src, width: poster.width, height: poster.height, alt: poster.alt } : undefined}
@@ -133,6 +137,7 @@ export function ExplodedViewerLazy({
     if (poster) {
       return (
         <div
+          lang={ja ? "ja" : undefined}
           ref={holder}
           className={`${posterStyles.poster} ${variant === "recipe" ? posterStyles.posterRecipe : ""}`}
           data-testid="viewer-poster"
@@ -152,18 +157,18 @@ export function ExplodedViewerLazy({
               type="button"
               className={posterStyles.tapButton}
               onClick={activate}
-              aria-label={`Tap to explore the ${model.name} in 3D`}
+              aria-label={ja ? `${model.name} の3Dモデルを開く` : `Tap to explore the ${model.name} in 3D`}
             >
-              <span>Tap to explore in 3D</span>
+              <span>{ja ? "タップして3Dモデルを開く" : "Tap to explore in 3D"}</span>
             </button>
           ) : loading ? (
-            <span className={posterStyles.posterStatus}>Loading 3D model</span>
+            <span className={posterStyles.posterStatus}>{ja ? "3Dモデルを読み込み中" : "Loading 3D model"}</span>
           ) : null}
         </div>
       );
     }
     return (
-      <div ref={holder}>
+      <div lang={ja ? "ja" : undefined} ref={holder}>
         <ViewerSkeleton />
       </div>
     );

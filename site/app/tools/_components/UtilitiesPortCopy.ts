@@ -29,3 +29,29 @@ export const checkCopy: Record<string, [string, string]> = {
   baud: ["機種に合った通信速度を確認する", "転送の途中で接続が切れる場合は、SDK 資料に記載された通信速度を確認してください。"],
   power: ["電源仕様を確認する", "モジュール単体では USB アダプターの供給電流が足りない場合があります。メーカーの電源仕様を確認してください。"],
 };
+
+const exampleNames: Record<string, string> = {
+  "/dev/cu.usbmodem* (two of them; use the one ending in 3)": "/dev/cu.usbmodem*（末尾が 3 のポート）",
+  "A new /dev/cu.usbserial or /dev/cu.usbmodem name": "新しく増えた /dev/cu.usbserial または /dev/cu.usbmodem",
+  "Two new ports. Use the second one; the first is the camera chip.": "追加された 2 番目のポート（1 番目はカメラ用）",
+  "COM3, COM4 and so on. The number changes from computer to computer.": "COM3、COM4 など（番号は環境によって異なります）",
+  "Two /dev/cu.usbmodem* ports — use the one ending in 3": "/dev/cu.usbmodem* のうち末尾が 3 のポート",
+  "Two /dev/ttyACM* ports — use the second one": "2 番目の /dev/ttyACM*",
+  "Two COM ports — use the second one": "2 番目の COM ポート",
+  "COM port under Ports (COM & LPT)": "「ポート (COM と LPT)」に表示される COM ポート",
+};
+
+export function portExample(name: string) {
+  return exampleNames[name] ?? name.replaceAll(" or ", " または ").replace("COM port", "COM ポート");
+}
+
+export const chipAdvice: Record<import("@/lib/tools/serial-ports").UsbChipId, [string, string]> = {
+  "espressif-native": ["OS 標準の USB CDC ドライバーを使用します。", "ボードを接続し直し、ポート一覧に新しく表示された名前を選びます。"],
+  "wch-ch340": ["Linux は ch341、最近の macOS は標準ドライバーを使用します。Windows で警告が出る場合は WCH の資料を確認してください。", "書き込み前に、同じポートを使用しているシリアルモニターを閉じます。"],
+  "wch-ch342": ["macOS は標準ドライバーに対応します。Windows で警告が出る場合は WCH の資料を確認してください。", "Watcher は 2 番目のポートが ESP32-S3 用です。書き込み前に SDK の手順で nvsfactory をバックアップしてください。"],
+  "wch-ch9102": ["Linux 5.15 以降では自動認識します。ポートが出ない場合は WCH の対応 OS とドライバーを確認します。", "SDK の推奨に従い通信速度を 230400 baud 以下にします。"],
+  "wch-other": ["Windows の「ほかのデバイス」に表示される場合は WCH のドライバー資料を確認してください。", "データ通信対応のケーブルと機種別の通信速度を確認します。"],
+  "silabs-cp210x": ["Windows でドライバーが不足する場合は Silicon Labs の CP210x Universal Windows Driver を確認してください。", "シリアルモニターを閉じ、機種の SDK 資料で通信速度を確認します。"],
+  ftdi: ["COM ポートが割り当てられない場合は FTDI の VCP ドライバー資料を確認してください。", "モジュール単体を接続する場合はメーカー指定の電源を使用してください。"],
+  unknown: ["抜き差しで変わるポートを探し、デバイス マネージャーまたは lsusb でチップ名を確認してください。", "機種の資料で USB 接続方法を確認してください。"],
+};

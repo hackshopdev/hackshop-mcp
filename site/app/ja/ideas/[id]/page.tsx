@@ -6,7 +6,7 @@ import styles from "@/components/japanese/japanese.module.css";
 import { getIdea, listIdeas } from "@/lib/ideas/store";
 import { relatedIdeas } from "@/lib/ideas/present";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
-import { CopyCommand } from "@/app/tools/_components/CopyCommand";
+import { CopyButton } from "@/components/CopyButton";
 import { UtilitiesIdeaCard } from "../UtilitiesIdeaCard";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +25,6 @@ export default async function Page({ params }: Props) {
   const { ideas } = await listIdeas({ sort: "top", limit: 50 });
   const related = relatedIdeas(idea, ideas, 3);
   return <div className={styles.page}><Link href="/ja/ideas">みんなの工作アイデアに戻る</Link><IdeaVotesProvider><UtilitiesIdeaCard detail idea={idea} /></IdeaVotesProvider>
-    <section className={styles.section}><h2>このアイデアを共有</h2><CopyCommand locale="ja" label="リンク" command={`https://www.hackshop.dev/ja/ideas/${id}`} /></section>
+    <section className={styles.section}><h2>このアイデアを共有</h2><CopyButton label="リンクをコピー" copiedLabel="コピーしました" text={`https://www.hackshop.dev/ja/ideas/${id}`} /></section>
     {related.length > 0 && <section><h2>関連するアイデア</h2><ul>{related.map(i => <li key={i.id}><Link href={`/ja/ideas/${i.id}`}>{i.title}</Link>（{i.vote_count} 票）</li>)}</ul></section>}</div>;
 }

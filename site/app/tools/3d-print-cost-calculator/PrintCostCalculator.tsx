@@ -274,7 +274,7 @@ export function PrintCostCalculator({ locale = "en" }: { locale?: "en" | "ja" })
         </div>
 
         <h3 className={styles.listTitle}>{ja ? "初年度の費用比較" : "One year of printing"}</h3>
-        <ul className={styles.options} aria-label="Year-one cost of each option">
+        <ul className={styles.options} aria-label={ja ? "各方法の初年度費用" : "Year-one cost of each option"}>
           {options.map((option) => (
             <OptionRow ja={ja} key={option.id} option={option} max={max} best={option.id === winnerId} />
           ))}
@@ -288,14 +288,24 @@ function optionName(option: OptionCost) {
   return option.kind === "printer" ? option.name.replace(/^Buy the /, "") : { service: "造形サービス", library: "公共図書館", makerspace: "工作施設" }[option.kind];
 }
 
+function costLabel(label: string) {
+  if (label.startsWith("Nozzle and build plate")) return "ノズルと造形プレート（各年 1 個）";
+  if (label.startsWith("Electricity")) return "電気代（10 時間につき約 $0.18）";
+  if (label.startsWith("Up to ")) return label.replace(/^Up to (\d+) free prints a year$/, "年間 $1 個まで無料");
+  return label.replace("Filament, if you buy your own", "持ち込み材料費").replace(/^Filament/, "材料費")
+    .replace(/^Parts/, "造形料金").replace(/^Shipping/, "送料").replace(/^Printing/, "印刷費")
+    .replace(/^Membership/, "会費").replace(/ orders? /, " 回 ").replace(/ months? /, " か月 ")
+    .replace(" at ", "、単価 ").replace(" minimum", " 以上").replaceAll(" x ", " × ");
+}
+
 function OptionRow({ option, max, best, ja }: { ja: boolean; option: OptionCost; max: number; best: boolean }) {
   const usable = isEligible(option);
   const flags: string[] = [];
-  if (option.timing === "no") flags.push("Too slow for your deadline");
-  else if (option.timing === "maybe") flags.push("Might miss your deadline");
-  if (option.material === "no") flags.push(option.materialNote ?? "Not for this material");
-  else if (option.materialNote) flags.push(option.materialNote);
-  if (!option.volumeOk && option.volumeNote) flags.push(option.volumeNote);
+  if (option.timing === "no") flags.push(ja ? "希望の納期に間に合いません" : "Too slow for your deadline");
+  else if (option.timing === "maybe") flags.push(ja ? "希望の納期に間に合わない場合があります" : "Might miss your deadline");
+  if (option.material === "no") flags.push(ja ? "指定の材料には対応していません" : option.materialNote ?? "Not for this material");
+  else if (option.materialNote) flags.push(ja ? "指定の材料を使えるか施設の設備や条件を確認してください" : option.materialNote);
+  if (!option.volumeOk && option.volumeNote) flags.push(ja ? "指定した数量が利用上限を超えます" : option.volumeNote);
   const width = Math.max(2, Math.round((option.total / max) * 100));
   return (
     <li className={`${styles.option} ${best ? styles.optionBest : ""} ${usable ? "" : styles.optionOut}`}>
@@ -305,7 +315,7 @@ function OptionRow({ option, max, best, ja }: { ja: boolean; option: OptionCost;
           {best ? <span className={styles.bestTag}>{ja ? "条件内で最安" : "Cheapest that fits"}</span> : null}
         </span>
         <strong className={styles.optionTotal}>
-          {option.isFloor ? "from " : ""}
+          {option.isFloor ? ja ? "最低 " : "from " : ""}
           {money(option.total)}
         </strong>
       </div>
@@ -314,9 +324,9 @@ function OptionRow({ option, max, best, ja }: { ja: boolean; option: OptionCost;
       </div>
       <p className={styles.optionMeta}>
         {ja ? (usable ? "指定した条件で利用可能" : "材料・数量・納期の条件を確認してください") : option.timingNote}
-        {option.yearTwo !== undefined ? ` Later years: about ${money(option.yearTwo)}.` : ""}
+        {option.yearTwo !== undefined ? ja ? `　2 年目以降は年間約 ${money(option.yearTwo)}。` : ` Later years: about ${money(option.yearTwo)}.` : ""}
       </p>
-      {!ja && flags.length > 0 ? (
+      {flags.length > 0 ? (
         <ul className={styles.flags}>
           {flags.map((flag) => (
             <li key={flag}>{flag}</li>
@@ -326,12 +336,12 @@ function OptionRow({ option, max, best, ja }: { ja: boolean; option: OptionCost;
       <details className={styles.breakdown}>
         <summary>
           {ja ? "費用の内訳" : "How we got"} {money(option.total)}
-          <span className="sr-only"> for {option.name}</span>
+          <span className="sr-only">{ja ? optionName(option) : " for " + option.name}</span>
         </summary>
         <ul>
           {option.lines.map((line) => (
             <li key={line.label}>
-              <span>{line.label}</span>
+              <span>{ja ? costLabel(line.label) : line.label}</span>
               <span>{money(line.amount)}</span>
             </li>
           ))}

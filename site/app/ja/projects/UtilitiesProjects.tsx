@@ -1,9 +1,11 @@
 "use client";
 
+import { partNameJa } from "@/app/tools/_components/UtilitiesParts";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Project, PartStatus, ProjectStatus } from "@/lib/projects/types";
-import { attachPlanToProject } from "@/lib/projects/build";
+import { CopyButton } from "@/components/CopyButton";
+import { appendProjectNotesToBrief, attachPlanToProject, shoppingListText } from "@/lib/projects/build";
 import { PROJECTS_CHANGED_EVENT } from "@/lib/projects/local";
 import { listProjectsFor, removeProjectFor, getProjectFor, saveProjectFor, useSyncAuth } from "@/lib/ui/project-sync";
 import { buildPlanForDevice, platformBuildDeviceIds, deviceNameFor } from "@/lib/build-plan-data";
@@ -74,8 +76,8 @@ export function UtilitiesProject({ id }: { id: string }) {
     <p><label>工作名 <input required maxLength={120} value={project.title} onChange={e => change({ title: e.target.value })} /></label></p>
     <p><label>作りたいもの <textarea maxLength={2000} value={project.idea} onChange={e => change({ idea: e.target.value })} /></label></p>
     <label>進行状況 <select value={project.status} onChange={e => change({ status: e.target.value as ProjectStatus })}>{Object.entries(statuses).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
-    {plan ? <><h2>{plan.name}</h2><Link href={`/ja/build/${device}`}>組み立て手順と注意事項を見る</Link><h3>部品の準備</h3>{plan.parts.map(p =>
-      <p key={p.id}><label>{p.qty} × {p.name} <select value={project.parts[p.id] ?? "need"} onChange={e => change({ parts: { ...project.parts, [p.id]: e.target.value as PartStatus } })}>{Object.entries(partStates).map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select></label></p>)}
+    {plan ? <><h2>{plan.name}</h2><Link href={`/ja/build/${device}`}>組み立て手順と注意事項を見る</Link><div className={styles.actions}><CopyButton text={shoppingListText(plan)} label="買い物リストをコピー" copiedLabel="コピーしました" /><CopyButton text={appendProjectNotesToBrief(plan, project)} label="作業メモを含む引き継ぎ資料をコピー" copiedLabel="コピーしました" /></div><h3>部品の準備</h3>{plan.parts.map(p =>
+      <p key={p.id}><label>{p.qty} × {partNameJa(p.name)} <select value={project.parts[p.id] ?? "need"} onChange={e => change({ parts: { ...project.parts, [p.id]: e.target.value as PartStatus } })}>{Object.entries(partStates).map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select></label></p>)}
       <h3>工程のチェックリスト</h3>{plan.steps.map((step, i) => <p key={step.id} id={`step-${i + 1}`}><label><input type="checkbox" checked={!!project.checklist[step.id]} onChange={e => change({ checklist: { ...project.checklist, [step.id]: e.target.checked } })} /> {steps[step.id] ?? step.title}</label></p>)}</> :
       <p><label>この工作に使うボード <select defaultValue="" onChange={e => {
         const chosen = buildPlanForDevice(e.target.value);

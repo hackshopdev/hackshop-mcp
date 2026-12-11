@@ -17,6 +17,7 @@ import { BOARD_PRICES } from "@/lib/tools/board-prices";
 import { FAMILY_LABEL } from "@/lib/tools/serial-ports";
 import { PRICES_CHECKED_LABEL, SDK_DEVICES_README_URL, SDK_REPO_URL } from "@/lib/tools/sources";
 import { CopyCommand } from "../_components/CopyCommand";
+import { japaneseFeatures } from "./UtilitiesBoardCopy";
 import shared from "../tools.module.css";
 import styles from "./checker.module.css";
 
@@ -134,7 +135,7 @@ export function BoardChecker({ links, locale = "en" }: { locale?: "en" | "ja"; l
               type="search"
               autoComplete="off"
               spellCheck={false}
-              placeholder="e.g. SenseCAP Watcher, StickS3, Raspberry Pi 4"
+              placeholder={ja ? "例：SenseCAP Watcher、StickS3、Raspberry Pi 4" : "e.g. SenseCAP Watcher, StickS3, Raspberry Pi 4"}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               aria-controls={listId}
@@ -152,7 +153,7 @@ export function BoardChecker({ links, locale = "en" }: { locale?: "en" | "ja"; l
         <div id={listId}>
           {showList ? (
             matches.length > 0 ? (
-              <ul className={styles.matches} aria-label="Matching boards">
+              <ul className={styles.matches} aria-label={ja ? "一致するボード" : "Matching boards"}>
                 {matches.map((entry) => (
                   <li key={entry.id}>
                     <button type="button" className={styles.match} onClick={() => pick(entry)}>
@@ -194,10 +195,15 @@ export function BoardChecker({ links, locale = "en" }: { locale?: "en" | "ja"; l
 
       <div aria-live="polite">
         {selection?.kind === "board" ? (
-          ja ? <article className={styles.result}>
+          ja ? <article className={styles.result} data-testid="checker-result">
             <h2 ref={headingRef} tabIndex={-1}>{selection.entry.name}</h2>
             <p>{statusNames[selection.entry.status]}</p>
             <p>{[selection.entry.chip, selection.entry.display, selection.entry.memory].filter(Boolean).join(" · ")}</p>
+            <dl className={styles.works}>{japaneseFeatures(selection.entry).map(([label, value]) =>
+              <div key={label} className={styles.workRow}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+            {selection.entry.backup && <section><h3>事前バックアップ（SDK 資料より）</h3><CopyCommand locale="ja" command={selection.entry.backup} /></section>}
+            {selection.entry.build && <section><h3>{selection.entry.family === "linux" ? "インストールコマンド" : "ビルドコマンド"}</h3><CopyCommand locale="ja" command={selection.entry.build} /></section>}
+            {selection.entry.flashNotes.length > 0 && <details><summary>機種固有の注意事項（SDK 資料の英語原文）</summary><ul lang="en">{selection.entry.flashNotes.map(note => <li key={note}>{note}</li>)}</ul></details>}
             {selection.entry.port && <p><Link href={`/ja/tools/esp32-port-finder?board=${selection.entry.id}`}>この機種の USB ポートを探す</Link></p>}
             {links[selection.entry.id]?.map(link => <p key={link.deviceId}><Link href={"/ja" + (link.buildPage ?? link.boardPage ?? "/muse")}>{link.name} の製作情報</Link></p>)}
             <a href={selection.entry.sdkUrl}>機種別の SDK 資料で対応機能と注意事項を確認</a>
