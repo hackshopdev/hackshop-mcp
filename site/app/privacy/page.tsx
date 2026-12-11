@@ -52,6 +52,8 @@ const sections: LegalSection[] = [
           arguments were empty. When validation fails we count error categories, schema field
           names and recognized field aliases. We also count lookup outcomes and rejected requests
           by HTTP status, recognized protocol method, client family and a fixed reason.
+          For the public Counter and Signal build briefs, we count successful MCP reads by
+          the published project name.
           Argument values and unrecognized names stay private.
         </p>
         <h3>Your account (optional)</h3>
