@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.999
+Unplug the board. List serial ports in PowerShell.
+
+00:00:04.000 --> 00:00:07.999
+Paste the first list. In this example, it contains COM3.
+
+00:00:08.000 --> 00:00:12.000
+Reconnect the board and compare. COM14 appeared on this computer.

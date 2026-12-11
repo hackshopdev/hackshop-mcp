@@ -178,6 +178,16 @@ export default function Esp32PortFinderPage() {
       toolLabel="ESP32 serial port finder"
       extraSections={
         <>
+          <details className={styles.compare}>
+            <summary>Watch a Windows port comparison (12 seconds)</summary>
+            <video controls playsInline preload="none" width={1080} height={900}
+              style={{ maxWidth: "100%", height: "auto", marginTop: 12 }}
+              poster="/media/esp32-port-finder/poster.webp">
+              <source src="/media/esp32-port-finder/windows-ja.mp4" type="video/mp4" />
+              <track kind="captions" src="/media/esp32-port-finder/windows-en.vtt" srcLang="en" label="English" default />
+            </video>
+            <p>In the example, Windows lists COM3 before the board is connected and adds COM14 afterward. Your port number will vary.</p>
+          </details>
           <HardwareKitStrip
             heading="Hardware & cables that fix most ESP32 port issues"
             intro="Start with a data cable you already own. If you need a replacement, check the connector and bridge against your board guide."

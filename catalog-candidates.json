@@ -63,7 +63,7 @@
       "firmware_links": [
         "https://github.com/koreader/koreader",
         "https://www.mobileread.com/forums/forumdisplay.php?f=247",
-        "https://github.com/Kobo-InkBox/inkbox"
+        "https://github.com/Quill-OS/quill"
       ],
       "community_size_bucket": "active",
       "notes": "6-inch e-ink reader, Linux underneath. Telnet/SSH via 'developer mode' file. KOReader and InkBox provide custom OSes. Less common than Kindle but more open."
