@@ -10,16 +10,19 @@ const config: NextConfig = {
       ".js": [".ts", ".tsx", ".js"],
     },
   },
+  async headers() {
+    return [{ source: "/ja/:path*", headers: [{ key: "Content-Language", value: "ja" }] }];
+  },
   async redirects() {
     return [
       { source: "/resources/muse", destination: "/muse", permanent: true },
       ...Object.entries(BOARD_SLUGS)
         .filter(([deviceId, slug]) => deviceId !== slug)
-        .map(([deviceId, slug]) => ({
-          source: `/muse/${deviceId}`,
-          destination: `/muse/${slug}`,
+        .flatMap(([deviceId, slug]) => ["", "/ja"].map(prefix => ({
+          source: `${prefix}/muse/${deviceId}`,
+          destination: `${prefix}/muse/${slug}`,
           permanent: true,
-        })),
+        }))),
     ];
   },
 };

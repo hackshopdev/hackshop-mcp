@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { languageAlternates } from "./japanese/paths";
+
 export interface ShareImage {
   url: string;
   width: number;
@@ -19,7 +21,7 @@ export function pageMetadata(title: string, description: string, path: string, i
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, languages: languageAlternates(path) },
     openGraph: {
       title,
       description,

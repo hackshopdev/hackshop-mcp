@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import { boardAgentPrompt } from "@/lib/agent-prompts";
+import { boardPromptJa, gapJa, japanesePlanFields, needsJa, optionLabels, plannerExamplesJa, questionLabels, warningSummaryJa } from "@/lib/japanese/PlannerCopy";
 import { boardPath } from "@/lib/board-slugs";
 import {
   needLabel,
@@ -51,14 +52,16 @@ export function GadgetPlanner({
   readQuery = false,
   autoRun = false,
   onUseBoard,
-  heading = "Find your board",
-  subhead = "Answer a few quick questions, describe the gadget, or both. We'll pick boards that can do it, then save it to My builds.",
+  heading,
+  subhead,
+  locale = "en",
   difficulties,
 }: {
   source: string;
   mode?: "start" | "attach";
   initialIdea?: string;
   readQuery?: boolean;
+  locale?: "en" | "ja";
   autoRun?: boolean;
   onUseBoard?: (deviceId: string) => void;
   heading?: string;
@@ -67,6 +70,7 @@ export function GadgetPlanner({
   difficulties?: Record<string, Difficulty>;
 }) {
   const router = useRouter();
+  const ja = locale === "ja";
   const idBase = useId();
   const [idea, setIdea] = useState(initialIdea);
   const [answers, setAnswers] = useState<IntakeAnswers>({});
@@ -74,19 +78,27 @@ export function GadgetPlanner({
   const [result, setResult] = useState<PlanResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const ranQuery = useRef(false);
+  const latestRequest = useRef(0);
   const resultsRef = useRef<HTMLDivElement | null>(null);
 
   const run = async (nextIdea: string = idea, nextAnswers: IntakeAnswers = answers) => {
     const text = nextIdea.trim();
     const clean = cleanAnswers(nextAnswers);
     const chips = Object.keys(clean).length;
-    if (text.length < 3 && chips === 0) return;
+    const requestId = ++latestRequest.current;
+    if (text.length < 3 && chips === 0) {
+      setStatus("idle");
+      setResult(null);
+      return;
+    }
     setStatus("loading");
     setError(null);
     const fromAnswers = planInputFromAnswers(clean);
+    const fields = ja ? japanesePlanFields(text, fromAnswers) : fromAnswers;
     track("plan_submitted", {
-      has_budget: fromAnswers.budget_usd !== undefined,
+      has_budget: fields.budget_usd !== undefined,
       has_text: text.length >= 3,
       answers: chips,
       cta_surface: source,
@@ -94,8 +106,9 @@ export function GadgetPlanner({
     try {
       const data = await requestPlan({
         idea: text.length >= 3 ? text : ideaFromAnswers(clean),
-        ...fromAnswers,
+        ...fields,
       });
+      if (requestId !== latestRequest.current) return;
       setResult(data);
       setStatus("done");
       track("plan_results_shown", {
@@ -107,6 +120,7 @@ export function GadgetPlanner({
         resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
     } catch (err) {
+      if (requestId !== latestRequest.current) return;
       setError((err as Error).message);
       setStatus("error");
     }
@@ -139,18 +153,27 @@ export function GadgetPlanner({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [readQuery]);
 
+  const selectedSummary = INTAKE_QUESTIONS.map(({ id }) => optionLabels[answers[id] ?? ""]).filter(Boolean).join("、");
+  const savedIdea = idea.trim() || (ja && selectedSummary ? `Muse ガジェット（${selectedSummary}）` : "");
+
   const saveIdea = async () => {
-    const text = idea.trim();
+    const text = savedIdea;
     if (text.length < 3 || saving) return;
     setSaving(true);
-    const [{ createIdeaProject }, { saveProjectFor, isSignedInNow }] = await Promise.all([
-      import("@/lib/projects/build"),
-      import("@/lib/ui/project-sync"),
-    ]);
-    const project = createIdeaProject({ idea: text, source: `idea_${source}` });
-    const saved = await saveProjectFor(project, isSignedInNow());
-    track("idea_saved", {});
-    router.push(`/projects/${saved.project.id}`);
+    setSaveFailed(false);
+    try {
+      const [{ createIdeaProject }, { saveProjectFor, isSignedInNow }] = await Promise.all([
+        import("@/lib/projects/build"),
+        import("@/lib/ui/project-sync"),
+      ]);
+      const project = createIdeaProject({ idea: text, source: `idea_${source}` });
+      const saved = await saveProjectFor(project, isSignedInNow());
+      track("idea_saved", {});
+      router.push(`${ja ? "/ja" : ""}/projects/${saved.project.id}`);
+    } catch {
+      setSaving(false);
+      setSaveFailed(true);
+    }
   };
 
   const choose = (questionId: IntakeQuestionId, value: string) => {
@@ -164,7 +187,7 @@ export function GadgetPlanner({
       cta_surface: source,
     });
     // Results on screen: refine them right away.
-    if (status === "done" || status === "error") void run(idea, next);
+    if (status !== "idle") void run(idea, next);
   };
 
   const chipCount = Object.keys(cleanAnswers(answers)).length;
@@ -173,8 +196,8 @@ export function GadgetPlanner({
   return (
     <div className={styles.planner}>
       <div className={styles.head}>
-        <h2>{heading}</h2>
-        <p>{subhead}</p>
+        <h2>{heading ?? (ja ? "作りたいものに合うボードを探す" : "Find your board")}</h2>
+        <p>{subhead ?? (ja ? "使う場所や欲しい機能を選んでください。すべての質問に答える必要はありません。候補を比べて、部品と手順を保存できます。" : "Answer a few quick questions, describe the gadget, or both. We'll pick boards that can do it, then save it to My builds.")}</p>
       </div>
 
       <form
@@ -185,7 +208,7 @@ export function GadgetPlanner({
         }}
       >
         <fieldset className={styles.intake}>
-          <legend className={ui.srOnly}>A few quick questions, all optional</legend>
+          <legend className={ui.srOnly}>{ja ? "用途についての質問（すべて任意）" : "A few quick questions, all optional"}</legend>
           {INTAKE_QUESTIONS.map((question) => (
             <div
               className={styles.question}
@@ -195,7 +218,7 @@ export function GadgetPlanner({
               data-intake-question={question.id}
             >
               <span className={styles.questionLabel} id={`${idBase}-${question.id}`}>
-                {question.question}
+                {ja ? questionLabels[question.id] : question.question}
               </span>
               <div className={styles.chipRow}>
                 {question.options.map((option) => {
@@ -210,7 +233,7 @@ export function GadgetPlanner({
                       onClick={() => choose(question.id, option.value)}
                     >
                       {selected ? <span aria-hidden="true">✓ </span> : null}
-                      {option.label}
+                      {ja ? optionLabels[option.value] ?? option.label : option.label}
                     </button>
                   );
                 })}
@@ -220,8 +243,8 @@ export function GadgetPlanner({
         </fieldset>
 
         <label className={styles.ideaLabel} htmlFor={`planner-idea-${source}`}>
-          Describe it in your own words{" "}
-          <span className={styles.optional}>{chipCount > 0 ? "(optional)" : "(or pick answers above)"}</span>
+          {ja ? "作りたいものを自由に書く" : "Describe it in your own words"}{" "}
+          <span className={styles.optional}>{ja ? (chipCount ? "（任意）" : "（または上から選択）") : chipCount > 0 ? "(optional)" : "(or pick answers above)"}</span>
         </label>
         <textarea
           id={`planner-idea-${source}`}
@@ -229,7 +252,7 @@ export function GadgetPlanner({
           rows={3}
           maxLength={2000}
           value={idea}
-          placeholder="e.g. A little screen on the fridge that shows the family calendar"
+          placeholder={ja ? "例：冷蔵庫に家族の予定を表示したい" : "e.g. A little screen on the fridge that shows the family calendar"}
           onChange={(event) => setIdea(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
@@ -241,31 +264,35 @@ export function GadgetPlanner({
         <div className={styles.formRow}>
           <div className={styles.buttons}>
             <button type="submit" className={ui.btnPrimary} disabled={!canSubmit}>
-              {status === "loading" ? "Finding boards…" : "Find boards"}
+              {status === "loading" ? (ja ? "候補を検索中…" : "Finding boards…") : (ja ? "ボードを探す" : "Find boards")}
             </button>
             {mode === "start" ? (
               <button
                 type="button"
                 className={ui.btnSecondary}
-                disabled={idea.trim().length < 3 || saving}
+                disabled={savedIdea.length < 3 || saving}
                 onClick={() => void saveIdea()}
               >
-                {saving ? "Saving…" : "Save idea"}
+                {saving ? (ja ? "保存中…" : "Saving…") : (ja ? "アイデアを保存" : "Save idea")}
               </button>
             ) : null}
           </div>
           {chipCount > 0 ? (
-            <button type="button" className={styles.clear} onClick={() => setAnswers({})}>
-              Clear answers
+            <button type="button" className={styles.clear} onClick={() => {
+              setAnswers({});
+              if (status !== "idle") void run(idea, {});
+            }}>
+              {ja ? "選択をリセット" : "Clear answers"}
             </button>
           ) : null}
         </div>
+        {saveFailed && <p role="alert">{ja ? "アイデアを保存できませんでした。もう一度お試しください。" : "Could not save your idea. Please try again."}</p>}
       </form>
 
       {mode === "attach" ? null : (
-        <div className={styles.examples} aria-label="Example ideas" role="group">
-          <span className={styles.examplesLabel}>Or try:</span>
-          {PLANNER_EXAMPLES.map((example) => (
+        <div className={styles.examples} aria-label={ja ? "アイデアの例" : "Example ideas"} role="group">
+          <span className={styles.examplesLabel}>{ja ? "作例から試す" : "Or try:"}</span>
+          {(ja ? plannerExamplesJa : PLANNER_EXAMPLES).map((example) => (
             <button
               type="button"
               key={example}
@@ -285,15 +312,16 @@ export function GadgetPlanner({
         {status === "loading" ? <Skeletons /> : null}
         {status === "error" ? (
           <div className={styles.notice}>
-            <strong>The planner is unavailable right now.</strong>{" "}
-            <span>{error}</span>{" "}
-            <Link href="/muse#compare">Compare the boards instead →</Link>
+            <strong>{ja ? "処理を完了できませんでした。" : "The planner is unavailable right now."}</strong>{" "}
+            <span>{ja ? (error?.includes("Rate limit") ? "少し時間をおいてからお試しください。" : "入力内容を確認して、もう一度お試しください。") : error}</span>{" "}
+            <Link href={ja ? "/ja/muse" : "/muse#compare"}>{ja ? "ボードを比較する →" : "Compare the boards instead →"}</Link>
           </div>
         ) : null}
         {status === "done" && result ? (
           <Results
+            ja={ja}
             result={result}
-            idea={idea}
+            idea={savedIdea}
             source={source}
             mode={mode}
             answered={chipCount}
@@ -311,6 +339,7 @@ function Results({
   idea,
   source,
   mode,
+  ja,
   answered,
   onUseBoard,
   difficulties,
@@ -319,6 +348,7 @@ function Results({
   idea: string;
   source: string;
   mode: "start" | "attach";
+  ja: boolean;
   answered: number;
   onUseBoard?: (deviceId: string) => void;
   difficulties?: Record<string, Difficulty>;
@@ -327,25 +357,25 @@ function Results({
   return (
     <div className={styles.results}>
       <div className={styles.summary}>
-        <span className={ui.muted}>Looking for:</span>
+        <span className={ui.muted}>{ja ? "探している機能" : "Looking for:"}</span>
         {result.inferred_needs.length > 0 ? (
           result.inferred_needs.map((need) => (
             <span className={ui.pill} key={need}>
-              {needLabel(need)}
+              {ja ? needsJa[need] ?? need : needLabel(need)}
             </span>
           ))
         ) : (
-          <span className={ui.pill}>Anything that runs Muse</span>
+          <span className={ui.pill}>{ja ? "Muse が動くボード" : "Anything that runs Muse"}</span>
         )}
       </div>
       {result.warnings?.map((warning) => (
         <div className={styles.warning} key={warning}>
-          {warning}
+          {ja ? <details><summary>{warningSummaryJa(warning)}（原文）</summary><span lang="en">{warning}</span></details> : warning}
         </div>
       ))}
       {result.notes?.map((note) => (
         <div className={styles.note} key={note}>
-          {note}
+          {ja ? <details><summary>{note.startsWith("Nothing on") ? "予算内で条件に合う候補がありません。" : "すべての機能を備えたボードはありません。"}（原文）</summary><span lang="en">{note}</span></details> : note}
         </div>
       ))}
       <div className={styles.picks}>
@@ -353,6 +383,7 @@ function Results({
           <PickCard
             key={pick.device_id}
             pick={pick}
+            ja={ja}
             best={index === 0}
             idea={idea}
             source={source}
@@ -363,7 +394,7 @@ function Results({
         ))}
       </div>
       {askMore ? (
-        <p className={styles.askMore}>Not quite right? Pick an answer above to narrow it down.</p>
+        <p className={styles.askMore}>{ja ? "上の質問で条件を追加すると、候補を絞り込めます。" : "Not quite right? Pick an answer above to narrow it down."}</p>
       ) : null}
     </div>
   );
@@ -371,6 +402,7 @@ function Results({
 
 function PickCard({
   pick,
+  ja,
   best,
   idea,
   source,
@@ -379,6 +411,7 @@ function PickCard({
   difficulty,
 }: {
   pick: PlanPick;
+  ja: boolean;
   best: boolean;
   idea: string;
   source: string;
@@ -392,29 +425,30 @@ function PickCard({
   const why = humanNote(pick.why);
   return (
     <article className={`${styles.pick} ${best ? styles.pickBest : ""}`}>
-      <ProductTile deviceId={pick.device_id} name={pick.name} className={styles.pickTile} />
+      <ProductTile deviceId={pick.device_id} name={pick.name} alt={ja ? pick.name : undefined} className={styles.pickTile} />
       <div className={styles.pickBody}>
         <div className={ui.pillRow}>
-          {best ? <span className={ui.pillAccent}>Best match</span> : null}
-          {tier ? <span className={ui.pill}>{tier}</span> : null}
-          {pick.within_budget === true ? <span className={ui.pillOk}>Within budget</span> : null}
-          {pick.within_budget === false ? <span className={ui.pillWarn}>Over budget</span> : null}
-          <DifficultyBadge difficulty={difficulty} />
+          {best ? <span className={ui.pillAccent}>{ja ? "条件に最も近い候補" : "Best match"}</span> : null}
+          {tier ? <span className={ui.pill}>{ja ? ({ "Screen and voice": "画面・音声", "Status screen": "状態表示", "Linux box": "Linux 端末", "voice-ui": "音声操作", "voice-satellite": "音声端末" }[tier] ?? tier) : tier}</span> : null}
+          {pick.within_budget === true ? <span className={ui.pillOk}>{ja ? "予算内" : "Within budget"}</span> : null}
+          {pick.within_budget === false ? <span className={ui.pillWarn}>{ja ? "予算超過" : "Over budget"}</span> : null}
+          {ja && difficulty ? <span className={ui.pill}>{{ green: "初級", blue: "中級", black: "上級" }[difficulty.level]}</span> : <DifficultyBadge difficulty={difficulty} />}
         </div>
         <h3>{pick.name}</h3>
-        {price ? <p className={styles.price}>{price}</p> : null}
-        {why ? <p className={styles.why}>{why}</p> : null}
+        {price ? <p className={styles.price}>{ja ? price.replace("Board ", "ボード本体 ").replace(/about /i, "部品込みで約 ").replace(" with cable/parts", "") : price}</p> : null}
+        {ja && pick.needs_met?.includes("voice") && pick.platform_id.startsWith("muse-") ? <p className={styles.why}>Muse の返答はテキストです。読み上げには別途、音声合成が必要です。</p> : null}
+        {why ? (ja ? <details className={styles.why}><summary>選定理由とボードの補足（英語）</summary><p lang="en">{why}</p></details> : <p className={styles.why}>{why}</p>) : null}
         {pick.needs_met && pick.needs_met.length > 0 ? (
           <div className={ui.pillRow}>
             {pick.needs_met.map((need) => (
               <span className={styles.met} key={need}>
-                ✓ {needLabel(need)}
+                ✓ {ja ? needsJa[need] ?? need : needLabel(need)}
               </span>
             ))}
           </div>
         ) : null}
         {pick.gaps.length > 0 ? (
-          <p className={styles.gaps}>Missing: {pick.gaps.join("; ")}</p>
+          <p className={styles.gaps}>{ja ? "条件との差：" : "Missing: "}{ja ? pick.gaps.map(gapJa).join("／") : pick.gaps.join("; ")}</p>
         ) : null}
         <div className={styles.pickActions}>
           {mode === "attach" ? (
@@ -423,7 +457,7 @@ function PickCard({
               className={ui.btnPrimary}
               onClick={() => onUseBoard?.(pick.device_id)}
             >
-              Use this board
+              {ja ? "このボードを使う" : "Use this board"}
             </button>
           ) : (
             <StartBuildButton
@@ -431,19 +465,23 @@ function PickCard({
               deviceId={pick.device_id}
               idea={idea.trim()}
               source={`planner_${source}`}
-              label="Start this build"
+              locale={ja ? "ja" : "en"}
+              busyLabel={ja ? "保存中…" : "Starting…"}
+              label={ja ? "この構成で製作を始める" : "Start this build"}
             />
           )}
           <TellMyAgent
-            prompt={boardAgentPrompt({ name: pick.name, deviceId: pick.device_id })}
+            locale={ja ? "ja" : "en"}
+            label={ja ? "AI に相談する" : "Ask my agent"}
+            prompt={ja ? boardPromptJa(pick.name, pick.device_id) : boardAgentPrompt({ name: pick.name, deviceId: pick.device_id })}
             surface={`planner_${source}`}
           />
-          <Link className={styles.textLink} href={pathOf(pick.build_page_url)}>
-            See the steps
+          <Link className={styles.textLink} href={`${ja ? "/ja" : ""}${pathOf(pick.build_page_url)}`}>
+              {ja ? "組み立て手順" : "See the steps"}
           </Link>
           {details ? (
-            <Link className={styles.textLink} href={details}>
-              Board details
+            <Link className={styles.textLink} href={`${ja ? "/ja" : ""}${details}`}>
+              {ja ? "ボードの詳細" : "Board details"}
             </Link>
           ) : null}
         </div>

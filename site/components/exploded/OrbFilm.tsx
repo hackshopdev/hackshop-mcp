@@ -1,5 +1,7 @@
 "use client";
 
+import { assemblyLabel } from "./assembly-copy";
+import { useJapaneseViewer } from "./viewer-locale";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -188,6 +190,7 @@ export function OrbFilm({
   /** When set, explode choreography and copy come from the assembly package. */
   assembly?: AssemblyPackage;
 }) {
+  const ja = useJapaneseViewer();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const filmRef = useRef<HTMLElement | null>(null);
   const timelineStart = useRef(0);
@@ -455,8 +458,10 @@ export function OrbFilm({
     };
   }, [assembly, model, variant]);
 
+  const Container = ja ? "section" : "main";
   return (
-    <main
+    <Container
+      lang={ja ? "ja" : undefined}
       ref={filmRef}
       className={styles.film}
       data-film-state={assembly ? sampleChoreography(assembly, 0).stateId : undefined}
@@ -465,7 +470,7 @@ export function OrbFilm({
         ref={canvasRef}
         className={styles.canvas}
         aria-label={
-          variant === "voice-node"
+          ja ? (variant === "voice-node" ? "Muse reSpeaker Voice Node の3D組立アニメーション" : "Muse Desk Orb の3D組立アニメーション") : variant === "voice-node"
             ? "Cinematic 3D assembly of the Muse reSpeaker Voice Node"
             : "Cinematic 3D teardown of the Muse Desk Orb"
         }
@@ -473,56 +478,61 @@ export function OrbFilm({
 
       <div className={styles.identity}>
         <span className={styles.buildNumber}>{variant === "voice-node" ? "002" : "001"}</span>
-        <span>hackshop / Muse body</span>
+        <span>{ja ? "hackshop / Muse のハードウェア" : "hackshop / Muse body"}</span>
       </div>
 
       <section className={`${styles.sceneCopy} ${styles.heroCopy}`}>
-        <p>{variant === "voice-node" ? "Build Muse a voice of its own." : "Give Muse a place on your desk."}</p>
+        <p>{variant === "voice-node" ? (ja ? "Muse に話しかけるための音声端末。" : "Build Muse a voice of its own.") : (ja ? "デスクに置いて使う Muse。" : "Give Muse a place on your desk.")}</p>
         <h1>{variant === "voice-node" ? "Muse Voice Node" : "Muse Desk Orb"}</h1>
-        <span>{variant === "voice-node" ? "Hear · press · connect" : "Hear · touch · show"}</span>
+        <span>{variant === "voice-node" ? (ja ? "聞く・押す・つなぐ" : "Hear · press · connect") : (ja ? "聞く・触れる・表示する" : "Hear · touch · show")}</span>
       </section>
 
       <section className={`${styles.sceneCopy} ${styles.anatomyCopy}`}>
-        <p>{variant === "voice-node" ? "Five physical assemblies." : "Three physical assemblies."}</p>
-        <h2>{variant === "voice-node" ? "Real CAD where it matters." : "Built to fit, not to pretend."}</h2>
+        <p>{variant === "voice-node" ? (ja ? "5つの構成ユニット" : "Five physical assemblies.") : (ja ? "3つの構成ユニット" : "Three physical assemblies.")}</p>
+        <h2>{variant === "voice-node" ? (ja ? "公式 CAD で見る基板の形" : "Real CAD where it matters.") : (ja ? "本体・台座・ケーブルの配置" : "Built to fit, not to pretend.")}</h2>
         <div className={styles.partRail}>
           {variant === "voice-node" ? (
             <>
-              <span>Official board CAD</span>
-              <span>Pre-soldered XIAO</span>
-              <span>5 W speaker path</span>
-              <span>Self-assembled acrylic</span>
-              <span>XIAO USB data path</span>
+              <span>{ja ? "公式の基板 CAD" : "Official board CAD"}</span>
+              <span>{ja ? "はんだ付け済みの XIAO" : "Pre-soldered XIAO"}</span>
+              <span>{ja ? "5 W スピーカーへの配線" : "5 W speaker path"}</span>
+              <span>{ja ? "組立式アクリルケース" : "Self-assembled acrylic"}</span>
+              <span>{ja ? "XIAO の USB 通信経路" : "XIAO USB data path"}</span>
             </>
           ) : assembly ? (
             assembly.components.map((component) => (
               <span key={component.id} data-film-component={component.id}>
-                {railLabel(component)}
+                {ja ? `${assemblyLabel(component.name, true)} · ${component.handling === "sealed" ? "完成品" : assemblyLabel(FIDELITY_LABELS[component.fidelity], true)}` : railLabel(component)}
               </span>
             ))
           ) : (
             <>
-              <span>Purchased 55 mm Orb</span>
-              <span>Generated stand CAD</span>
-              <span>USB-C data path</span>
-              <span>Buttons stay clear</span>
+              <span>{ja ? "直径 55 mm の Orb 本体" : "Purchased 55 mm Orb"}</span>
+              <span>{ja ? "生成したスタンド CAD" : "Generated stand CAD"}</span>
+              <span>{ja ? "USB-C のデータ経路" : "USB-C data path"}</span>
+              <span>{ja ? "ボタン周辺の空間" : "Buttons stay clear"}</span>
             </>
           )}
         </div>
       </section>
 
       <section className={`${styles.sceneCopy} ${styles.successCopy}`}>
-        <p>The first proof</p>
-        <h2>{variant === "voice-node" ? "Hold. Ask. Read the reply." : "Hold. Ask. See the answer."}</h2>
-        <span>One working loop before any extras.</span>
+        <p>{ja ? "最初の動作確認項目" : "The first proof"}</p>
+        <h2>{variant === "voice-node" ? (ja ? "押して質問し、返答を読む" : "Hold. Ask. Read the reply.") : (ja ? "押して質問し、画面で確認する" : "Hold. Ask. See the answer.")}</h2>
+        <span>{ja ? "まずは質問から返答までの動作を確認します。" : "One working loop before any extras."}</span>
       </section>
 
       <div className={styles.truth}>
-        {assembly
+        {ja ? `設計イメージ · ${assembly ? assemblyLabel(PHYSICAL_LABELS[assembly.evidence.physical], true) : "実機未検証"}` : assembly
           ? `Concept render · ${PHYSICAL_LABELS[assembly.evidence.physical]}`
           : "Concept render · physical build not yet verified"}
       </div>
+      {ja && (
+        <a className={styles.backLink} href={variant === "voice-node" ? "/ja/builds/muse-respeaker-voice-node" : "/ja/builds/muse-desk-orb"}>
+          組立ガイドに戻る
+        </a>
+      )}
       <div className={styles.progress} aria-hidden="true"><span /></div>
-    </main>
+    </Container>
   );
 }

@@ -88,6 +88,7 @@ export function TellMyAgent({
     setMenuOpen(false);
   };
 
+  const ja = locale === "ja";
   if (variant === "hero") {
     return (
       <section className={`${styles.hero} ${className ?? ""}`} aria-label={title}>
@@ -103,7 +104,7 @@ export function TellMyAgent({
         ) : null}
         <div className={styles.heroActions}>
           <button type="button" className={styles.primary} onClick={onCopy}>
-            {copied ? "Copied. Paste it into your agent." : "Copy prompt"}
+            {copied ? (ja ? "コピーしました" : "Copied. Paste it into your agent.") : (ja ? "依頼文をコピー" : "Copy prompt")}
           </button>
           <a
             className={styles.secondary}
@@ -112,7 +113,7 @@ export function TellMyAgent({
             rel="noreferrer"
             onClick={() => onOpen("claude")}
           >
-            Open in Claude
+            {ja ? "Claude で開く" : "Open in Claude"}
           </a>
           <a
             className={styles.secondary}
@@ -121,17 +122,16 @@ export function TellMyAgent({
             rel="noreferrer"
             onClick={() => onOpen("chatgpt")}
           >
-            Open in ChatGPT
+            {ja ? "ChatGPT で開く" : "Open in ChatGPT"}
           </a>
         </div>
-        <a className={styles.mcpLink} href="/#use-with-your-agent">
-          Use the MCP connector instead →
+        <a className={styles.mcpLink} href={ja ? "/ja#use-with-your-agent" : "/#use-with-your-agent"}>
+          {ja ? "MCP で接続する →" : "Use the MCP connector instead →"}
         </a>
       </section>
     );
   }
 
-  const ja = locale === "ja";
   const copiedMessage = ja ? "コピーしました" : "Copied. Paste it into your agent.";
   return (
     <div className={`${styles.split} ${className ?? ""}`} ref={menuRef}>
@@ -173,8 +173,8 @@ export function TellMyAgent({
           >
             {ja ? "ChatGPTで開く" : "Open in ChatGPT"}
           </a>
-          <a role="menuitem" href="/#use-with-your-agent" onClick={() => setMenuOpen(false)}>
-            {ja ? "MCPの接続方法（英語）" : "Use the MCP connector"}
+          <a role="menuitem" href={ja ? "/ja#use-with-your-agent" : "/#use-with-your-agent"} onClick={() => setMenuOpen(false)}>
+            {ja ? "MCP の接続方法" : "Use the MCP connector"}
           </a>
         </div>
       ) : null}

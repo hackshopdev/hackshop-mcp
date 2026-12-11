@@ -215,7 +215,7 @@ export default async function BoardPage({ params }: Props) {
           </section>
         </div>
 
-        <section className={ui.section} aria-label="Email parts list and flash checklist">
+        <section className={ui.section} id="email-checklist" aria-label="Email parts list and flash checklist">
           <EmailBuildChecklist
             deviceId={row.device.id}
             deviceName={row.device.name}

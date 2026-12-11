@@ -1,5 +1,6 @@
 "use client";
 
+import { partNameJa } from "@/app/tools/_components/UtilitiesParts";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ProductTile } from "@/components/ProductTile";
@@ -20,6 +21,7 @@ import {
   type IntakeStepId,
 } from "@/lib/tools/intake";
 import { PRICES_CHECKED_LABEL, formatUsd } from "@/lib/tools/sources";
+import { questionLabels as questions, optionLabels as choices, gapJa, needsJa, warningSummaryJa } from "@/lib/japanese/PlannerCopy";
 import shared from "../tools.module.css";
 import styles from "./picker.module.css";
 
@@ -36,12 +38,15 @@ const STEP_COUNT = INTAKE_STEPS.length;
 export function BoardPicker({
   parts,
   boardPages,
+  locale = "en",
 }: {
+  locale?: "en" | "ja";
   /** Required parts per device id, from the build plans. */
   parts: Record<string, PartsInfo>;
   /** /muse/<slug> per device id, when hackshop has a board page. */
   boardPages: Record<string, string>;
 }) {
+  const ja = locale === "ja";
   const [answers, setAnswers] = useState<IntakeAnswers>({});
   const [step, setStep] = useState(0);
   const [status, setStatus] = useState<Status>("quiz");
@@ -155,14 +160,17 @@ export function BoardPicker({
   };
 
   const current = INTAKE_STEPS[Math.min(step, STEP_COUNT - 1)]!;
-  const startHref = `/?${new URLSearchParams({
-    idea: planRequestFor(answers).idea,
+  const displayIdea = ja
+    ? INTAKE_STEPS.map(item => choices[answers[item.id] ?? ""]).filter(Boolean).join("、")
+    : planRequestFor(answers).idea;
+  const startHref = `${ja ? "/ja" : ""}/?${new URLSearchParams({
+    idea: displayIdea,
     ...Object.fromEntries(Object.entries(answers).filter(([, v]) => Boolean(v))),
   }).toString()}#start`;
 
   return (
     <div className={`${shared.panel} ${styles.picker}`} data-testid="board-picker">
-      <ol className={styles.progress} aria-label="Your answers">
+      <ol className={styles.progress} aria-label={ja ? "回答内容" : "Your answers"}>
         {INTAKE_STEPS.map((s, index) => {
           const chosen = optionFor(s.id, answers[s.id]);
           const active = status === "quiz" && index === step;
@@ -173,10 +181,10 @@ export function BoardPicker({
                 className={`${styles.progressItem} ${active ? styles.progressActive : ""} ${chosen ? styles.progressDone : ""}`}
                 onClick={() => edit(index)}
                 aria-current={active ? "step" : undefined}
-                aria-label={`Step ${index + 1}: ${s.question} ${chosen ? `Answer: ${chosen.label}. Change it.` : "Not answered yet."}`}
+                aria-label={ja ? `${index + 1}. ${questions[s.id]} ${chosen ? choices[chosen.value] : "未回答"}` : `Step ${index + 1}: ${s.question} ${chosen ? `Answer: ${chosen.label}. Change it.` : "Not answered yet."}`}
               >
                 <span className={styles.progressNum}>{index + 1}</span>
-                <span className={styles.progressText}>{chosen ? chosen.label : s.question}</span>
+                <span className={styles.progressText}>{ja ? (chosen ? choices[chosen.value] : questions[s.id]) : chosen ? chosen.label : s.question}</span>
               </button>
             </li>
           );
@@ -187,9 +195,9 @@ export function BoardPicker({
         <fieldset className={styles.step} key={current.id}>
           <legend ref={legendRef} tabIndex={-1} className={styles.question}>
             <span className={styles.stepCount}>
-              Step {Math.min(step, STEP_COUNT - 1) + 1} of {STEP_COUNT}
+              {ja ? `質問 ${step + 1} / ${STEP_COUNT}` : `Step ${step + 1} of ${STEP_COUNT}`}
             </span>
-            {current.question}
+            {ja ? questions[current.id] : current.question}
           </legend>
           <div className={styles.options}>
             {current.options.map((option) => {
@@ -203,8 +211,8 @@ export function BoardPicker({
                   onClick={() => choose(current.id, option.value)}
                   data-option={`${current.id}:${option.value}`}
                 >
-                  <strong>{option.label}</strong>
-                  <span>{option.hint}</span>
+                  <strong>{ja ? choices[option.value] : option.label}</strong>
+                  {!ja && <span>{option.hint}</span>}
                 </button>
               );
             })}
@@ -212,7 +220,7 @@ export function BoardPicker({
           <div className={styles.stepNav}>
             {step > 0 ? (
               <button type="button" className={ui.btnSecondary} onClick={() => edit(step - 1)}>
-                Back
+                {ja ? "戻る" : "Back"}
               </button>
             ) : null}
             {isComplete(answers) ? (
@@ -224,7 +232,7 @@ export function BoardPicker({
                   void runPlan(answers);
                 }}
               >
-                Show my boards
+                {ja ? "候補を見る" : "Show my boards"}
               </button>
             ) : null}
           </div>
@@ -232,53 +240,50 @@ export function BoardPicker({
       ) : null}
 
       <div aria-live="polite" aria-busy={status === "loading"}>
-        {status === "loading" ? <p className={styles.loading}>Finding the boards that fit…</p> : null}
+        {status === "loading" ? <p className={styles.loading}>{ja ? "条件に合うボードを検索中…" : "Finding the boards that fit…"}</p> : null}
         {status === "error" ? (
           <div className={shared.notice} role="alert">
-            <strong>The planner is unavailable right now.</strong> {error}{" "}
-            <Link href="/muse#compare">Compare the boards instead</Link>
+            <strong>{ja ? "候補を取得できませんでした。" : "The planner is unavailable right now."}</strong> {error}{" "}
+            <Link href={ja ? "/ja/muse#compare" : "/muse#compare"}>{ja ? "ボード一覧で比較する" : "Compare the boards instead"}</Link>
           </div>
         ) : null}
         {status === "done" && result ? (
           <div className={styles.results}>
             <div className={styles.resultsHead}>
               <h2 ref={resultsRef} tabIndex={-1}>
-                {result.picks.length > 0 ? "Your top picks" : "No board fits all of that"}
+                {result.picks.length > 0 ? (ja ? "おすすめのボード" : "Your top picks") : (ja ? "すべての条件に合うボードはありません" : "No board fits all of that")}
               </h2>
               <div className={ui.actions}>
                 <button type="button" className={`${ui.btnSecondary} ${ui.btnSmall}`} onClick={() => void copyLink()}>
-                  {copied ? "Link copied" : "Copy link to these results"}
+                  {copied ? (ja ? "コピーしました" : "Link copied") : (ja ? "結果のリンクをコピー" : "Copy link to these results")}
                 </button>
                 <button type="button" className={`${ui.btnSecondary} ${ui.btnSmall}`} onClick={startOver}>
-                  Start over
+                  {ja ? "最初から選び直す" : "Start over"}
                 </button>
               </div>
             </div>
             {result.warnings?.map((warning) => (
-              <p className={shared.notice} key={warning}>
-                {warning}
-              </p>
+              <div className={shared.notice} key={warning}>{ja ? <details><summary>{warningSummaryJa(warning)}</summary><p lang="en">{warning}</p></details> : warning}</div>
             ))}
             {result.notes?.map((note) => (
-              <p className={styles.note} key={note}>
-                {note}
-              </p>
+              <div className={styles.note} key={note}>{ja ? <details><summary>条件に関する補足（英語）</summary><p lang="en">{note}</p></details> : note}</div>
             ))}
             <div className={styles.picks}>
               {result.picks.slice(0, 3).map((pick, index) => (
                 <PickCard
+                  ja={ja}
                   key={pick.device_id}
                   pick={pick as PickWithTotal}
                   best={index === 0}
-                  idea={planRequestFor(answers).idea}
+                  idea={displayIdea}
                   parts={parts[pick.device_id] ?? null}
                   boardPage={boardPages[pick.device_id] ?? null}
                 />
               ))}
             </div>
             <p className={styles.fine}>
-              {PRICES_CHECKED_LABEL}. Board prices link to the seller. Totals add hackshop&apos;s estimate
-              for the cable and parts each build needs. <Link href={startHref}>Refine this in the planner</Link>
+              {ja ? "価格は米ドル表示です。合計には必要な部品の概算を含みます。" : <>{PRICES_CHECKED_LABEL}. Board prices link to the seller. Totals add hackshop&apos;s estimate
+              for the cable and parts each build needs.</>} <Link href={startHref}>{ja ? "プランナーで条件を調整" : "Refine this in the planner"}</Link>
             </p>
           </div>
         ) : null}
@@ -288,12 +293,14 @@ export function BoardPicker({
 }
 
 function PickCard({
+  ja,
   pick,
   best,
   idea,
   parts,
   boardPage,
 }: {
+  ja: boolean;
   pick: PickWithTotal;
   best: boolean;
   idea: string;
@@ -308,53 +315,54 @@ function PickCard({
       <ProductTile deviceId={pick.device_id} name={pick.name} className={styles.pickTile} />
       <div className={styles.pickBody}>
         <div className={ui.pillRow}>
-          {best ? <span className={ui.pillAccent}>Best match</span> : null}
+          {best ? <span className={ui.pillAccent}>{ja ? "最も条件に合う候補" : "Best match"}</span> : null}
           {pick.tier_label ? <span className={ui.pill}>{pick.tier_label}</span> : null}
-          {pick.within_budget === true ? <span className={ui.pillOk}>Within budget</span> : null}
-          {pick.within_budget === false ? <span className={ui.pillWarn}>Over budget</span> : null}
+          {pick.within_budget === true ? <span className={ui.pillOk}>{ja ? "予算内" : "Within budget"}</span> : null}
+          {pick.within_budget === false ? <span className={ui.pillWarn}>{ja ? "予算超過" : "Over budget"}</span> : null}
         </div>
         <h3>{pick.name}</h3>
         <p className={styles.price}>
           {price ? (
             <>
-              Board <strong>{price.label}</strong> at{" "}
+              {ja ? "本体" : "Board"} <strong>{price.label}</strong> {ja ? "販売店" : "at"}{" "}
               <a href={price.source} target="_blank" rel="noopener noreferrer">
                 {price.seller}
               </a>
             </>
           ) : (
-            <>Board price not checked</>
+            <>{ja ? "本体価格は未確認" : "Board price not checked"}</>
           )}
           {allIn !== null ? (
             <>
               {" "}
-              · about <strong>{formatUsd(Math.round(allIn))}</strong> all-in with {partNames}
+              · {ja ? "部品込みの目安" : "about"} <strong>{formatUsd(Math.round(allIn))}</strong> {ja ? (parts?.names.map(partNameJa).join("、") ?? "") : "all-in with " + partNames}
             </>
           ) : null}
         </p>
-        <p className={styles.why}>{pick.why}</p>
+        {ja ? <details><summary>選定理由（英語の原文）</summary><p lang="en">{pick.why}</p></details> : <p className={styles.why}>{pick.why}</p>}
         {pick.needs_met && pick.needs_met.length > 0 ? (
           <ul className={styles.met} aria-label="What it covers">
             {pick.needs_met.map((need) => (
-              <li key={need}>✓ {needLabel(need)}</li>
+              <li key={need}>✓ {ja ? needsJa[need] ?? need : needLabel(need)}</li>
             ))}
           </ul>
         ) : null}
-        {pick.gaps.length > 0 ? <p className={styles.gaps}>Missing: {pick.gaps.join("; ")}</p> : null}
+        {pick.gaps.length > 0 ? <p className={styles.gaps}>{ja ? "条件との差：" + pick.gaps.map(gapJa).join("／") : "Missing: " + pick.gaps.join("; ")}</p> : null}
         <div className={styles.pickActions}>
           <StartBuildButton
             className={ui.btnPrimary}
             deviceId={pick.device_id}
             idea={idea}
             source="tool_board_picker"
-            label="Start this build"
+            label={ja ? "この工作を保存" : "Start this build"}
+            busyLabel={ja ? "保存中…" : "Starting…"}
           />
-          <Link className={ui.btnSecondary} href={pathOf(pick.build_page_url)}>
-            See the steps
+          <Link className={ui.btnSecondary} href={(ja ? "/ja" : "") + pathOf(pick.build_page_url)}>
+            {ja ? "組み立て手順を見る" : "See the steps"}
           </Link>
           {boardPage ? (
-            <Link className={styles.textLink} href={boardPage}>
-              Board details
+            <Link className={styles.textLink} href={ja ? "/ja" + boardPage : boardPage}>
+              {ja ? "ボードの詳細" : "Board details"}
             </Link>
           ) : null}
         </div>

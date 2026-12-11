@@ -1,3 +1,4 @@
+import { languageAlternates } from "@/lib/japanese/paths";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import type { Metadata } from "next";
@@ -11,7 +12,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: "Field guides | hackshop",
   description: DESCRIPTION,
-  alternates: { canonical: "/resources" },
+  alternates: { canonical: "/resources", languages: languageAlternates("/resources") },
   openGraph: { title: "Field guides | hackshop", description: DESCRIPTION, url: "/resources", images: ["/opengraph-image"] },
   twitter: { card: "summary_large_image", images: ["/opengraph-image"] },
 };

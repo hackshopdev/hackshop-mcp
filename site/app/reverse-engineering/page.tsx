@@ -1,3 +1,4 @@
+import { languageAlternates } from "@/lib/japanese/paths";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import {
@@ -19,7 +20,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: "Reverse engineering library | hackshop",
   description: DESCRIPTION,
-  alternates: { canonical: "/reverse-engineering" },
+  alternates: { canonical: "/reverse-engineering", languages: languageAlternates("/reverse-engineering") },
   openGraph: {
     title: "Reverse engineering library | hackshop",
     description: DESCRIPTION,

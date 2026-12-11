@@ -1,0 +1,45 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { HardwareLink, HardwarePage } from "@/components/japanese/HardwareUI";
+import styles from "@/components/japanese/japanese.module.css";
+import { allBoardSlugs, deviceIdForSlug } from "@/lib/board-slugs";
+import { getMusePageData } from "@/lib/muse-page";
+import { getBoardRender } from "@/lib/renders";
+import { getBoardModel } from "@/lib/models/boards";
+import { japaneseMetadata } from "@/lib/japanese/metadata";
+
+type Props = { params: Promise<{ slug: string }> };
+export const dynamicParams = false;
+export function generateStaticParams() { return allBoardSlugs().filter(slug => slug !== "stopwatch").map(slug => ({ slug })); }
+
+function board(slug: string) {
+  const data = getMusePageData();
+  const id = deviceIdForSlug(slug);
+  return [...data.esp32.boards, ...data.linux.officialBoards, ...data.linux.possibleBoards].find(row => row.device.id === id) ?? notFound();
+}
+const intro = "Muse SDK での対応状況と入出力を確認し、このボードの部品表と製作計画を開けます。";
+export async function generateMetadata({ params }: Props) {
+  const { slug } = await params;
+  return japaneseMetadata(`/muse/${slug}`, `${board(slug).device.name} の Muse 対応情報`, intro);
+}
+export default async function Page({ params }: Props) {
+  const row = board((await params).slug);
+  const { device, board: b } = row;
+  const render = getBoardRender(device.id);
+  return <HardwarePage title={device.name} intro={intro}>{render && <figure className={styles.boardFigure}>
+    <img src={render.hero.src} width={render.hero.width} height={render.hero.height} alt={`${device.name} の外観を示す3Dレンダリング`} />
+    <figcaption>外観の3Dレンダリング</figcaption>
+  </figure>}<div className={styles.actions}>
+    <HardwareLink href={`/ja/build/${device.id}`}>部品表と製作計画を見る</HardwareLink>
+    {getBoardModel(device.id) && <Link href={`/ja/models/${device.id}`}>3D モデルを見る</Link>}
+  </div><section className={styles.section}><h2>このボードの仕様</h2><dl>
+    <dt>SDK の対応状況</dt><dd>{b.support === "official" ? "公式対応" : "対応候補（要確認）"}</dd>
+    <dt>機種 ID</dt><dd>{device.id}</dd><dt>ボード区分</dt><dd>{row.tier}</dd>
+    {b.chip && <><dt>チップ</dt><dd>{b.chip}</dd></>}
+    {row.imageLabel && <><dt>画像表示</dt><dd>{row.imageLabel === "Color" ? "カラー" : "白黒"}</dd></>}
+    {row.voiceLabel && <><dt>対話</dt><dd>{{ "Text replies": "テキスト応答", "Voice in, text replies": "音声入力・テキスト応答", "Voice in, no speaker": "音声入力・スピーカーなし" }[row.voiceLabel]}</dd></>}
+    {row.priceLabel !== "Price unknown" && <><dt>ボード参考価格（米ドル）</dt><dd>{row.priceLabel}</dd></>}
+  </dl>{row.docsUrl && <a href={row.docsUrl}>機種別の技術資料（英語）</a>}</section>
+  {row.printables.length > 0 && <section className={styles.section}><h2>造形用データ</h2><p>印刷前にお手元の機種と寸法を照合してください。</p><ul>{row.printables.map(p => <li key={p.part}>{p.part === "enclosure" ? "ケース" : "卓上スタンド"} · <a href={p.urls.stl}>STL</a> / <a href={p.urls.step}>STEP</a></li>)}</ul></section>}
+  <Link href="/ja/muse">他のボードと比較する</Link></HardwarePage>;
+}

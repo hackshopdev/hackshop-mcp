@@ -364,7 +364,7 @@ describe("site copy guards", () => {
 
   it("uses one meaning for Start a build (UX-007)", () => {
     expect(site("components/StartBuildButton.tsx")).toContain('label = "Start this build"');
-    expect(site("components/GadgetPlanner.tsx")).toContain('heading = "Find your board"');
+    expect(site("components/GadgetPlanner.tsx")).toContain('ja ? "作りたいものに合うボードを探す" : "Find your board"');
     expect(site("app/page.tsx")).toContain('href="#start"');
     expect(site("app/page.tsx")).toContain("Use the planner on this page");
   });

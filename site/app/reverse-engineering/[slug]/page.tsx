@@ -1,3 +1,4 @@
+import { languageAlternates } from "@/lib/japanese/paths";
 import { BenchProjectGuide } from "@/components/bench/BenchProjectGuide";
 import { benchProjects } from "@/lib/bench-projects";
 import { AgentPageBar } from "@/components/AgentPageBar";
@@ -55,7 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     keywords: example.tags,
-    alternates: { canonical: path },
+    alternates: { canonical: path, languages: languageAlternates(path), ...(project && { types: { "text/markdown": path + "/brief" } }) },
     openGraph: {
       title,
       description,

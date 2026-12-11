@@ -7,7 +7,8 @@ import styles from "./bench.module.css";
 
 const Viewer = dynamic(() => import("./BenchViewer"), { ssr: false, loading: () => <p className={styles.notice}>Loading the model…</p> });
 
-export function BenchMedia({ folder, title, device, slug }: { folder: string; title: string; device: string; slug: string }) {
+export function BenchMedia({ folder, title, device, slug, locale = "en" }: { folder: string; title: string; device: string; slug: string; locale?: "en" | "ja" }) {
+  const ja = locale === "ja";
   const [model, setModel] = useState(false);
   const base = `/bench/${folder}`;
   function selectModel() {
@@ -17,23 +18,23 @@ export function BenchMedia({ folder, title, device, slug }: { folder: string; ti
   return (
     <div id="assembly" className={styles.media}>
       <div className={styles.mediaPanel}>
-        {model ? <Viewer file={`${base}/model.glb`} folder={folder} label={title} /> : (
-          <video controls playsInline preload="none" poster={`${base}/poster.webp`} aria-label={`${title} concept animation`}
+        {model ? <Viewer file={`${base}/model.glb`} folder={folder} label={title} ja={ja} /> : (
+          <video controls playsInline preload="none" poster={`${base}/poster.webp`} aria-label={ja ? `${title} の設計アニメーション` : `${title} concept animation`}
             onPlay={() => track("bench_demo_played", { device_id: device, cta_surface: slug })}>
             <source src={`${base}/demo.mp4`} type="video/mp4" />
-            <a href={`${base}/demo.mp4`}>Download the video</a>
+            <a href={`${base}/demo.mp4`}>{ja ? "動画をダウンロード" : "Download the video"}</a>
           </video>
         )}
       </div>
-      <div className={styles.switcher} aria-label="Project media">
-        <button type="button" aria-pressed={!model} onClick={() => setModel(false)}>Demo video</button>
-        <button type="button" aria-pressed={model} onClick={selectModel}>Inspect in 3D</button>
-        <a href={`${base}/model.glb`} download>Download model</a>
+      <div className={styles.switcher} aria-label={ja ? "作例の動画とモデル" : "Project media"}>
+        <button type="button" aria-pressed={!model} onClick={() => setModel(false)}>{ja ? "デモ動画" : "Demo video"}</button>
+        <button type="button" aria-pressed={model} onClick={selectModel}>{ja ? "3Dで見る" : "Inspect in 3D"}</button>
+        <a href={`${base}/model.glb`} download>{ja ? "3Dモデルをダウンロード" : "Download model"}</a>
       </div>
     </div>
   );
 }
 
-export function BenchPartLink({ href, device, slug, label }: { href: string; device: string; slug: string; label: string }) {
-  return <a href={href} target="_blank" rel="noreferrer" onClick={() => track("part_link_clicked", { device_id: device, cta_surface: slug, kind: label === "Check seller" ? "board" : "part" })}>{label} ↗</a>;
+export function BenchPartLink({ href, device, slug, label, kind }: { href: string; device: string; slug: string; label: string; kind?: "board" | "part" }) {
+  return <a href={href} target="_blank" rel="noreferrer" onClick={() => track("part_link_clicked", { device_id: device, cta_surface: slug, kind: kind ?? (label === "Check seller" ? "board" : "part") })}>{label} ↗</a>;
 }

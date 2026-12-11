@@ -29,7 +29,7 @@ async function copyText(text: string): Promise<boolean> {
 }
 
 /** A command in a code box with a Copy button. */
-export function CopyCommand({ command, label }: { command: string; label?: string }) {
+export function CopyCommand({ command, label, locale = "en" }: { command: string; label?: string; locale?: "en" | "ja" }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   return (
     <div className={styles.codeRow}>
@@ -39,14 +39,14 @@ export function CopyCommand({ command, label }: { command: string; label?: strin
       <button
         type="button"
         className={styles.copyButton}
-        aria-label={`Copy ${label ?? "command"}: ${command}`}
+        aria-label={locale === "ja" ? `コマンドをコピー：${command}` : `Copy ${label ?? "command"}: ${command}`}
         onClick={async () => {
           const ok = await copyText(command);
           setState(ok ? "copied" : "failed");
           window.setTimeout(() => setState("idle"), 1600);
         }}
       >
-        <span aria-live="polite">{state === "copied" ? "Copied" : state === "failed" ? "Select it" : "Copy"}</span>
+        <span aria-live="polite">{locale === "ja" ? ({ copied: "コピーしました", failed: "選択してコピー", idle: "コピー" })[state] : state === "copied" ? "Copied" : state === "failed" ? "Select it" : "Copy"}</span>
       </button>
     </div>
   );

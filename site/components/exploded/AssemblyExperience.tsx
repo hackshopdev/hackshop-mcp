@@ -1,5 +1,7 @@
 "use client";
 
+import { assemblyInstruction, assemblyLabel } from "./assembly-copy";
+import { useJapaneseViewer } from "./viewer-locale";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -81,6 +83,7 @@ function prefersReducedMotion(): boolean {
 }
 
 export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
+  const ja = useJapaneseViewer();
   const [state, dispatch] = useReducer(
     (current: ExperienceState, action: Parameters<typeof experienceReducer>[2]) =>
       experienceReducer(pkg, current, action),
@@ -535,22 +538,27 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
   const sources = [
     ...new Map(pkg.components.flatMap((component) => component.sources).map((source) => [source.url, source])).values(),
   ];
+  const label = (value: string) => assemblyLabel(value, ja);
+  const position = ja && view.mode.id === "build"
+    ? (view.step ? `手順 ${view.step.order} / ${pkg.steps.length}` : "全体図")
+    : label(view.position);
   const modeHint =
     view.mode.id === "build"
       ? view.step
-        ? `${view.position} · ${view.step.label}`
-        : "Overview · all three assemblies"
+        ? `${position} · ${label(view.step.label)}`
+        : (ja ? "全体図・3つの構成部品" : "Overview · all three assemblies")
       : view.mode.id === "connections"
         ? view.system
-          ? `${SYSTEM_KIND_LABELS[view.system.kind]} · ${view.system.label}`
-          : "Every physical connection"
-        : "Finished build";
+          ? `${label(SYSTEM_KIND_LABELS[view.system.kind])} · ${label(view.system.label)}`
+          : (ja ? "部品同士の接続" : "Every physical connection")
+        : (ja ? "完成図" : "Finished build");
 
   return (
     <section
       className={styles.experience}
+      lang={ja ? "ja" : undefined}
       data-testid="assembly-experience"
-      aria-label={`${pkg.title} interactive build`}
+      aria-label={ja ? `${pkg.title} の3D組立図` : `${pkg.title} interactive build`}
       onKeyDown={(event) => {
         if (event.key === "Escape") dispatch({ type: "select-component", componentId: null });
         if (event.target instanceof HTMLButtonElement || event.target === canvasRef.current) {
@@ -560,7 +568,7 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
       }}
     >
       <div className={styles.bar}>
-        <div className={styles.modes} role="group" aria-label="View">
+        <div className={styles.modes} role="group" aria-label={ja ? "表示モード" : "View"}>
           {pkg.modes.map((mode) => (
             <button
               key={mode.id}
@@ -570,12 +578,12 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
               aria-pressed={view.mode.id === mode.id}
               onClick={() => dispatch({ type: "mode", modeId: mode.id })}
             >
-              {mode.label}
+              {label(mode.label)}
             </button>
           ))}
         </div>
         <span className={styles.evidencePill}>
-          Concept render · {PHYSICAL_LABELS[pkg.evidence.physical]}
+          {ja ? "設計イメージ · " : "Concept render · "}{label(PHYSICAL_LABELS[pkg.evidence.physical])}
         </span>
       </div>
 
@@ -587,7 +595,7 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
             data-testid="assembly-canvas"
             role="img"
             tabIndex={0}
-            aria-label={`Interactive 3D model of the ${pkg.title} build. Drag to orbit, scroll or pinch to zoom, and tap a component to select it.`}
+            aria-label={ja ? `${pkg.title} の3D組立図。ドラッグで回転、スクロールまたはピンチで拡大・縮小できます。部品をタップして選択してください。` : `Interactive 3D model of the ${pkg.title} build. Drag to orbit, scroll or pinch to zoom, and tap a component to select it.`}
             onPointerDown={(event) => {
               pointerDown.current = { x: event.clientX, y: event.clientY };
               if (event.button === 2 || event.ctrlKey || event.metaKey || event.shiftKey) autoFrame.current = false;
@@ -619,18 +627,18 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
                   else labelEls.current.delete(label.id);
                 }}
               >
-                {label.text}
+                {assemblyLabel(label.text, ja)}
               </div>
             ))}
           </div>
           <p className={styles.stageHint} aria-live="polite">
             <strong>{modeHint}</strong>
-            <span>Drag to orbit · scroll or pinch to zoom · tap a part</span>
+            <span>{ja ? "ドラッグで回転、スクロールまたはピンチで拡大・縮小。部品をタップすると詳細が開きます。" : "Drag to orbit · scroll or pinch to zoom · tap a part"}</span>
           </p>
           {!webgl ? (
-            <p className={styles.stageMessage}>3D needs WebGL in this browser. The steps and connections still work.</p>
+            <p className={styles.stageMessage}>{ja ? "3D表示には WebGL が必要です。組立手順と接続図は引き続き確認できます。" : "3D needs WebGL in this browser. The steps and connections still work."}</p>
           ) : !ready ? (
-            <p className={styles.stageMessage}>Loading 3D model</p>
+            <p className={styles.stageMessage}>{ja ? "3Dモデルを読み込み中" : "Loading 3D model"}</p>
           ) : null}
           <div className={styles.stageControls}>
             {view.mode.id === "build" ? (
@@ -638,17 +646,17 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
                 <button
                   type="button"
                   className={styles.iconButton}
-                  aria-label="Previous step"
+                  aria-label={ja ? "前の手順" : "Previous step"}
                   disabled={!view.canPrev}
                   onClick={() => dispatch({ type: "prev" })}
                 >
                   ←
                 </button>
-                <span className={styles.pagerPosition}>{view.position}</span>
+                <span className={styles.pagerPosition}>{position}</span>
                 <button
                   type="button"
                   className={`${styles.iconButton} ${styles.iconAccent}`}
-                  aria-label="Next step"
+                  aria-label={ja ? "次の手順" : "Next step"}
                   disabled={!view.canNext}
                   onClick={() => dispatch({ type: "next" })}
                 >
@@ -659,29 +667,29 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
               <span />
             )}
             <div className={styles.viewButtons}>
-              <button type="button" className={styles.iconButton} aria-label="Zoom in" onClick={() => zoom(0.8)}>
+              <button type="button" className={styles.iconButton} aria-label={ja ? "拡大" : "Zoom in"} onClick={() => zoom(0.8)}>
                 +
               </button>
-              <button type="button" className={styles.iconButton} aria-label="Zoom out" onClick={() => zoom(1.25)}>
+              <button type="button" className={styles.iconButton} aria-label={ja ? "縮小" : "Zoom out"} onClick={() => zoom(1.25)}>
                 −
               </button>
-              <button type="button" className={styles.iconButton} aria-label="Reset view" onClick={resetView}>
+              <button type="button" className={styles.iconButton} aria-label={ja ? "視点をリセット" : "Reset view"} onClick={resetView}>
                 ⟲
               </button>
             </div>
           </div>
         </div>
 
-        <aside className={styles.panel} data-testid="assembly-panel" aria-label={`${pkg.title} build details`}>
+        <aside className={styles.panel} data-testid="assembly-panel" aria-label={ja ? `${pkg.title} の組立詳細` : `${pkg.title} build details`}>
           <div className={styles.card} aria-live="polite">
             {selected ? (
               <>
-                <p className={styles.kicker}>{selected.handling}</p>
-                <h3>{selected.component.name}</h3>
+                <p className={styles.kicker}>{label(selected.handling)}</p>
+                <h3>{label(selected.component.name)}</h3>
                 <span className={styles.badge} data-fidelity={selected.component.fidelity}>
-                  {selected.fidelity}
+                  {label(selected.fidelity)}
                 </span>
-                <p>{selected.component.summary}</p>
+                <p lang={ja ? "en" : undefined}>{selected.component.summary}</p>
                 {selected.component.facts?.length ? (
                   <dl className={styles.facts}>
                     {selected.component.facts.map((fact) => (
@@ -694,7 +702,7 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
                 ) : null}
                 {selected.exteriorFeatures.length > 0 ? (
                   <>
-                    <p className={styles.subhead}>Exterior features</p>
+                    <p className={styles.subhead}>{ja ? "外から確認できる部品" : "Exterior features"}</p>
                     <ul className={styles.chips}>
                       {selected.exteriorFeatures.map((feature) => (
                         <li key={feature}>{feature}</li>
@@ -714,20 +722,20 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
                   className={styles.textButton}
                   onClick={() => dispatch({ type: "select-component", componentId: null })}
                 >
-                  Clear selection
+                  {ja ? "選択を解除" : "Clear selection"}
                 </button>
               </>
             ) : view.step ? (
               <>
-                <p className={styles.kicker}>{view.position}</p>
-                <h3>{view.step.label}</h3>
-                <p>{view.step.instruction}</p>
+                <p className={styles.kicker}>{position}</p>
+                <h3>{label(view.step.label)}</h3>
+                <p>{assemblyInstruction(view.step, ja && pkg.id === "muse-desk-orb")}</p>
                 {view.step.checks.length > 0 ? (
                   <>
-                    <p className={styles.subhead}>Check before moving on</p>
+                    <p className={styles.subhead}>{ja ? "次へ進む前に確認" : "Check before moving on"}</p>
                     <ul className={styles.checks}>
                       {view.step.checks.map((check) => (
-                        <li key={check}>{check}</li>
+                        <li key={check}>{label(check)}</li>
                       ))}
                     </ul>
                   </>
@@ -736,40 +744,40 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
               </>
             ) : view.system ? (
               <>
-                <p className={styles.kicker}>{SYSTEM_KIND_LABELS[view.system.kind]}</p>
-                <h3>{view.system.label}</h3>
+                <p className={styles.kicker}>{label(SYSTEM_KIND_LABELS[view.system.kind])}</p>
+                <h3>{label(view.system.label)}</h3>
                 <span className={styles.badge} data-support={view.system.support}>
-                  {view.system.support === "supported" ? "Works in this build" : "Needs integration"}
+                  {view.system.support === "supported" ? (ja ? "この構成で対応" : "Works in this build") : (ja ? "追加の連携が必要" : "Needs integration")}
                 </span>
-                <p>{view.system.note}</p>
+                <p>{label(view.system.note)}</p>
                 <ol className={styles.flow} data-testid="flow-path">
                   {view.flow.map((node) => (
                     <li key={node.id} data-flow-node={node.id} data-kind={node.kind}>
-                      {node.label}
+                      {label(node.label)}
                     </li>
                   ))}
                 </ol>
               </>
             ) : view.mode.id === "build" ? (
               <>
-                <p className={styles.kicker}>Guided build</p>
-                <h3>{view.presentation.state.label}</h3>
-                <p>Three steps take you from a printed stand to a powered Orb. The purchased Orb is seated whole; it is never opened.</p>
+                <p className={styles.kicker}>{ja ? "組立手順" : "Guided build"}</p>
+                <h3>{label(view.presentation.state.label)}</h3>
+                <p>{ja ? "スタンドの製作から給電までを3つの手順で確認します。Orb はケースを開けず、完成品のまま台座に載せます。" : "Three steps take you from a printed stand to a powered Orb. The purchased Orb is seated whole; it is never opened."}</p>
               </>
             ) : view.mode.id === "connections" ? (
               <>
-                <p className={styles.kicker}>Connections & agent flow</p>
-                <h3>How power, data and Muse move</h3>
-                <p>Pick a flow to trace it. Lines show the physical fits and the cable path you assemble.</p>
+                <p className={styles.kicker}>{ja ? "接続と信号の流れ" : "Connections & agent flow"}</p>
+                <h3>{ja ? "電源・データ・Muse の入出力" : "How power, data and Muse move"}</h3>
+                <p>{ja ? "経路を選ぶと信号の流れを確認できます。図中の線は部品の接合部とケーブルの通り道を示します。" : "Pick a flow to trace it. Lines show the physical fits and the cable path you assemble."}</p>
                 <EdgeList edges={view.activeEdgeIds.map((id) => edgesById.get(id)!)} />
               </>
             ) : (
               <>
-                <p className={styles.kicker}>Finished build</p>
+                <p className={styles.kicker}>{ja ? "完成図" : "Finished build"}</p>
                 <h3>{pkg.title}</h3>
                 <p>
-                  {pkg.components.length} components: one sealed device you buy and keep closed, and the parts you make
-                  and connect. Tap one to see where its geometry comes from.
+                  {ja ? `構成部品は ${pkg.components.length} 個です。部品を選ぶと、購入した完成品か、自分で製作・接続する部品かを確認でき、形状の出典も参照できます。` : <>{pkg.components.length} components: one sealed device you buy and keep closed, and the parts you make
+                  and connect. Tap one to see where its geometry comes from.</>}
                 </p>
               </>
             )}
@@ -787,7 +795,7 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
                   >
                     <span className={styles.num}>{step.order}</span>
                     <span className={styles.rowText}>
-                      <strong>{step.label}</strong>
+                      <strong>{label(step.label)}</strong>
                     </span>
                   </button>
                 </li>
@@ -805,11 +813,11 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
                     onClick={() => dispatch({ type: "system", systemId: view.system?.id === system.id ? null : system.id })}
                   >
                     <span className={styles.flowKind} data-kind={system.kind}>
-                      {SYSTEM_KIND_LABELS[system.kind]}
+                      {label(SYSTEM_KIND_LABELS[system.kind])}
                     </span>
                     <span className={styles.rowText}>
-                      <strong>{system.label}</strong>
-                      {system.support === "requires-integration" ? <small>Needs integration</small> : null}
+                      <strong>{label(system.label)}</strong>
+                      {system.support === "requires-integration" ? <small>{ja ? "追加の連携が必要" : "Needs integration"}</small> : null}
                     </span>
                   </button>
                 </li>
@@ -821,7 +829,7 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
           <div className={styles.components}>
             {pkg.groups.map((group) => (
               <div key={group.id} className={styles.group}>
-                <p className={styles.subhead}>{group.label}</p>
+                <p className={styles.subhead}>{label(group.label)}</p>
                 <ul className={styles.list}>
                   {group.componentIds.map((id) => {
                     const component = pkg.components.find((candidate) => candidate.id === id)!;
@@ -838,11 +846,11 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
                           onMouseLeave={() => setHoverComponentId(null)}
                         >
                           <span className={styles.rowText}>
-                            <strong>{component.name}</strong>
-                            <small>{HANDLING_LABELS[component.handling]}</small>
+                            <strong>{label(component.name)}</strong>
+                            <small>{label(HANDLING_LABELS[component.handling])}</small>
                           </span>
                           <span className={styles.badge} data-fidelity={component.fidelity}>
-                            {FIDELITY_LABELS[component.fidelity]}
+                            {label(FIDELITY_LABELS[component.fidelity])}
                           </span>
                         </button>
                       </li>
@@ -857,11 +865,14 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
       </div>
 
       <div className={styles.proof}>
+        {ja && pkg.id === "muse-desk-orb" && (
+          <p><a href="/ja/models/waveshare-esp32-s3-touch-amoled-1-75c">Orb 本体の部品を3Dで見る</a></p>
+        )}
         <p>
-          <strong>Concept render.</strong> {pkg.evidence.statement}
+          <strong>{ja ? "設計イメージ。" : "Concept render."}</strong> {ja && pkg.id === "muse-desk-orb" && pkg.evidence.physical === "not-built" ? "スタンドのはめ合い、ケーブルの余裕、Muse の応答は実機で未確認です。" : pkg.evidence.statement}
         </p>
         <p>
-          <span>Physical build: {PHYSICAL_LABELS[pkg.evidence.physical]}</span>
+          <span>{ja ? "実機の状態：" : "Physical build: "}{label(PHYSICAL_LABELS[pkg.evidence.physical])}</span>
           {sources.map((source) => (
             <a key={source.url} href={source.url} target="_blank" rel="noreferrer">
               {source.label} ↗
@@ -874,13 +885,14 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
 }
 
 function EdgeList({ edges }: { edges: ConnectionEdge[] }) {
+  const ja = useJapaneseViewer();
   return (
     <ul className={styles.edges}>
       {edges.map((edge) => (
         <li key={edge.id} data-kind={edge.kind}>
-          <strong>{edge.label}</strong>
-          <span>{edge.detail}</span>
-          <small>{FIDELITY_LABELS[edge.fidelity]}</small>
+          <strong>{assemblyLabel(edge.label, ja)}</strong>
+          <span lang={ja ? "en" : undefined}>{edge.detail}</span>
+          <small>{assemblyLabel(FIDELITY_LABELS[edge.fidelity], ja)}</small>
         </li>
       ))}
     </ul>

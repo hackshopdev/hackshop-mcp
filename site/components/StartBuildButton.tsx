@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { CSSProperties } from "react";
 import { useState } from "react";
 import { track } from "@/lib/analytics";
@@ -8,21 +8,27 @@ import { track } from "@/lib/analytics";
 export function StartBuildButton({
   deviceId,
   idea,
+  projectName,
   source,
   className,
   style,
   label = "Start this build",
+  locale = "en",
   busyLabel = "Starting…",
 }: {
   deviceId: string;
   idea?: string;
+  projectName?: string;
   source: string;
   className?: string;
   style?: CSSProperties;
   label?: string;
+  locale?: "en" | "ja";
   busyLabel?: string;
 }) {
   const router = useRouter();
+  const onJapanesePage = /^\/ja(?:\/|$)/.test(usePathname() ?? "");
+  const japanese = locale === "ja" || onJapanesePage;
   const [busy, setBusy] = useState(false);
 
   return (
@@ -48,12 +54,13 @@ export function StartBuildButton({
           }
           track("build_started", { device_id: deviceId, cta_surface: source });
           const project = createProjectFromPlan({ plan, idea, source });
+          if (japanese) project.title = `製作：${projectName ?? plan.name}`.slice(0, 120);
           const result = await saveProjectFor(project, isSignedInNow());
           track("project_saved", { synced: result.synced, device_id: deviceId, cta_surface: source });
-          router.push(`/projects/${result.project.id}`);
+          router.push(`${japanese ? "/ja" : ""}/projects/${result.project.id}`);
         } catch {
           setBusy(false);
-          router.push(`/build/${deviceId}`);
+          router.push(`${japanese ? "/ja" : ""}/build/${deviceId}`);
         }
       }}
     >

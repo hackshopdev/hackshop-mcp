@@ -18,22 +18,24 @@ export function ProjectNav({
   className,
   variant = "inline",
   onNavigate,
+  locale = "en",
 }: {
   className?: string;
   variant?: Variant;
   onNavigate?: () => void;
+  locale?: "en" | "ja";
 }) {
   const count = useLocalProjectCount();
 
   return (
     <div className={`${variant === "panel" ? styles.projectPanel : styles.projectInline} ${className ?? ""}`}>
-      <Link href="/projects" onClick={onNavigate} prefetch={variant === "panel" ? false : undefined}>
-        {MY_BUILDS_LABEL}
+      <Link href={locale === "ja" ? "/ja/projects" : "/projects"} onClick={onNavigate} prefetch={variant === "panel" ? false : undefined}>
+        {locale === "ja" ? "マイプロジェクト" : MY_BUILDS_LABEL}
         {count > 0 ? (
-          <span aria-label={`, ${count} saved build${count === 1 ? "" : "s"}`}>&nbsp;· {count}</span>
+          <span aria-label={locale === "ja" ? `保存済み ${count} 件` : `, ${count} saved build${count === 1 ? "" : "s"}`}>&nbsp;· {count}</span>
         ) : null}
       </Link>
-      {clerkEnabled ? <AuthControls variant={variant} /> : null}
+      {clerkEnabled ? <AuthControls variant={variant} locale={locale} /> : null}
     </div>
   );
 }
@@ -53,13 +55,13 @@ function useLocalProjectCount(): number {
   return count;
 }
 
-function AuthControls({ variant }: { variant: Variant }) {
+function AuthControls({ variant, locale }: { variant: Variant; locale: "en" | "ja" }) {
   const { isLoaded, isSignedIn } = useUser();
 
   if (isLoaded && isSignedIn) {
     return (
       <>
-        <ImportPrompt />
+        <ImportPrompt locale={locale} />
         <UserButton />
       </>
     );
@@ -72,13 +74,13 @@ function AuthControls({ variant }: { variant: Variant }) {
         className={variant === "panel" ? styles.panelSignIn : styles.signIn}
         onClick={() => track("sign_in_clicked", {})}
       >
-        {SIGN_IN_LABEL}
+        {locale === "ja" ? "ログイン" : SIGN_IN_LABEL}
       </button>
     </SignInButton>
   );
 }
 
-function ImportPrompt() {
+function ImportPrompt({ locale }: { locale: "en" | "ja" }) {
   const [unsynced, setUnsynced] = useState(0);
   const [busy, setBusy] = useState(false);
 
@@ -102,7 +104,7 @@ function ImportPrompt() {
         setBusy(false);
       }}
     >
-      Save {unsynced} local build{unsynced === 1 ? "" : "s"}
+      {locale === "ja" ? `この端末の ${unsynced} 件を同期` : `Save ${unsynced} local build${unsynced === 1 ? "" : "s"}`}
     </button>
   );
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NAV_LINKS } from "@/lib/ui/nav";
+import { LanguageLink } from "./japanese/LanguageLink";
 import { ProjectNav } from "./ProjectNav";
 import styles from "./SiteHeader.module.css";
 
@@ -107,6 +108,7 @@ export function SiteHeaderBar({ cta }: { cta: HeaderCta }) {
               {link.label}
             </Link>
           ))}
+          <LanguageLink to="ja" />
           <ProjectNav className={styles.projectNav} />
         </nav>
         {cta ? (
@@ -146,6 +148,7 @@ export function SiteHeaderBar({ cta }: { cta: HeaderCta }) {
               {link.label}
             </Link>
           ))}
+          <LanguageLink to="ja" />
           <ProjectNav variant="panel" className={styles.panelProjects} onNavigate={() => setOpen(false)} />
         </nav>
       </div>

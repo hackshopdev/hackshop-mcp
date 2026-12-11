@@ -1,0 +1,13 @@
+// Exact source copy is the key so a changed safety warning is immediately
+// shown in its original English until its translation has been reviewed.
+export const hardwareWarnings: Record<string, string> = {
+  "Seeed SenseCAP Indicator: keep Seeed's stock RP2040 firmware. Muse reads the D1S and D1Pro sensors through the RP2040; the Muse build flashes only the ESP32-S3.": "SenseCAP Indicator では RP2040 の純正ファームウェアを保持してください。Muse は RP2040 経由で D1S・D1Pro のセンサーを読み取ります。書き込み先は ESP32-S3 だけです。",
+  "Home Assistant Voice PE: flashing replaces the firmware on the ESP32-S3 only. Never reflash the XMOS audio chip; it keeps its own firmware.": "Home Assistant Voice PE で書き換えるのは ESP32-S3 のファームウェアだけです。XMOS オーディオチップのファームウェアは書き換えず、そのまま使用してください。",
+  "SenseCAP Watcher: back up the nvsfactory partition (read-flash 0x9000 0x32000) before the first flash, use the CH342 port ending in 3, and flash only with tools/muse/board.sh flash watcher. It shows nothing for about 3 minutes; don't interrupt it.": "SenseCAP Watcher は初回の書き込み前に nvsfactory パーティション（read-flash 0x9000 0x32000）をバックアップします。末尾が 3 の CH342 ポートを選び、書き込みには tools/muse/board.sh flash watcher だけを使用してください。約 3 分間表示がなくても中断しないでください。",
+  "M5Stack StickS3 first flash: it ships with UiFlow2, which turns off USB serial, and it has no BOOT button. Turn USB serial on from the UiFlow2 REPL, back up the 8 MB flash, and pass --after no-reset to esptool until Muse is on.": "StickS3 には BOOT ボタンがなく、出荷時の UiFlow2 では USB シリアルが無効です。初回は UiFlow2 の REPL から USB シリアルを有効化し、8 MB のフラッシュをバックアップしてください。Muse の導入が終わるまで esptool に --after no-reset を指定します。",
+  "M5Stack StickC Plus2: back up the 8 MB flash before the first flash. Its CH9102 USB bridge drops out above 230400 baud.": "StickC Plus2 は初回書き込み前に 8 MB のフラッシュをバックアップしてください。CH9102 USB ブリッジでは 230400 baud を超えると接続が途切れます。",
+  "Seeed reSpeaker Lite (experimental): the XMOS must run Seeed's 16 kHz I2S firmware v1.0.9. The ESP32 flash command doesn't update the XMOS.": "reSpeaker Lite の対応は実験段階です。XMOS には Seeed の 16 kHz I2S ファームウェア v1.0.9 が必要です。ESP32 用の書き込みコマンドでは XMOS は更新されません。",
+  "M5Stack Cardputer ADV (experimental): back up the original 8 MB firmware before the first flash.": "Cardputer ADV の対応は実験段階です。初回書き込み前に出荷時の 8 MB のファームウェアをバックアップしてください。",
+  "Guition JC3248W535: back up the stock firmware before the first flash. It has no microphone, so push-to-talk records silence until you add an I2S mic.": "Guition JC3248W535 は初回書き込み前に純正ファームウェアをバックアップしてください。マイクは非搭載で、I2S マイクを接続するまではボタンを押しても無音で録音されます。",
+  "M5Stack Core2: only v1.0 (AXP192) is supported; v1.1 (AXP2101) isn't. Check the back sticker or PCB, and back up the 16 MB flash before the first flash.": "M5Stack Core2 の対応機種は v1.0（AXP192）です。v1.1（AXP2101）は非対応です。背面ラベルまたは基板を確認し、初回書き込み前に 16 MB のフラッシュをバックアップしてください。",
+};

@@ -17,6 +17,7 @@ import { BOARD_PRICES } from "@/lib/tools/board-prices";
 import { FAMILY_LABEL } from "@/lib/tools/serial-ports";
 import { PRICES_CHECKED_LABEL, SDK_DEVICES_README_URL, SDK_REPO_URL } from "@/lib/tools/sources";
 import { CopyCommand } from "../_components/CopyCommand";
+import { japaneseFeatures } from "./UtilitiesBoardCopy";
 import shared from "../tools.module.css";
 import styles from "./checker.module.css";
 
@@ -42,7 +43,9 @@ const STATUS_CLASS: Record<SupportStatus, string> = {
   "not-listed": styles.statusNotListed ?? "",
 };
 
-export function BoardChecker({ links }: { links: Record<string, ResolvedLink[]> }) {
+export function BoardChecker({ links, locale = "en" }: { locale?: "en" | "ja"; links: Record<string, ResolvedLink[]> }) {
+  const ja = locale === "ja";
+  const statusNames = { supported: "対応", experimental: "試験対応", "not-listed": "SDK 一覧に記載なし" };
   const [query, setQuery] = useState("");
   const [selection, setSelection] = useState<Selection>(null);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
@@ -123,7 +126,7 @@ export function BoardChecker({ links }: { links: Record<string, ResolvedLink[]> 
           }}
         >
           <label className={shared.fieldLabel} htmlFor={inputId}>
-            Which board do you have?
+            {ja ? "お使いのボードはどれですか？" : "Which board do you have?"}
           </label>
           <div className={styles.searchRow}>
             <input
@@ -132,48 +135,48 @@ export function BoardChecker({ links }: { links: Record<string, ResolvedLink[]> 
               type="search"
               autoComplete="off"
               spellCheck={false}
-              placeholder="e.g. SenseCAP Watcher, StickS3, Raspberry Pi 4"
+              placeholder={ja ? "例：SenseCAP Watcher、StickS3、Raspberry Pi 4" : "e.g. SenseCAP Watcher, StickS3, Raspberry Pi 4"}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               aria-controls={listId}
               aria-describedby={`${inputId}-hint`}
             />
             <button type="submit" className={styles.checkButton}>
-              Check
+              {ja ? "対応を調べる" : "Check"}
             </button>
           </div>
           <p className={shared.hint} id={`${inputId}-hint`}>
-            Type a name, model or chip. Press Enter or pick from the list.
+            {ja ? "機種名やチップ名を入力し、Enter キーを押すか候補を選んでください。" : "Type a name, model or chip. Press Enter or pick from the list."}
           </p>
         </form>
 
         <div id={listId}>
           {showList ? (
             matches.length > 0 ? (
-              <ul className={styles.matches} aria-label="Matching boards">
+              <ul className={styles.matches} aria-label={ja ? "一致するボード" : "Matching boards"}>
                 {matches.map((entry) => (
                   <li key={entry.id}>
                     <button type="button" className={styles.match} onClick={() => pick(entry)}>
                       <span>{entry.name}</span>
-                      <span className={`${styles.status} ${STATUS_CLASS[entry.status]}`}>{STATUS_LABEL[entry.status]}</span>
+                      <span className={`${styles.status} ${STATUS_CLASS[entry.status]}`}>{ja ? statusNames[entry.status] : STATUS_LABEL[entry.status]}</span>
                     </button>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className={styles.noMatch}>No board by that name on the SDK lists. Press Check for what to look for.</p>
+              <p className={styles.noMatch}>{ja ? "SDK 一覧に一致する機種がありません。型番と表記を確認してください。" : "No board by that name on the SDK lists. Press Check for what to look for."}</p>
             )
           ) : null}
         </div>
 
         <details className={styles.browse}>
-          <summary>Browse all {BOARDS.length} boards</summary>
-          {GROUPS.map((group) => {
+          <summary>{ja ? `全 ${BOARDS.length} 機種を見る` : `Browse all ${BOARDS.length} boards`}</summary>
+          {GROUPS.map((group, index) => {
             const entries = BOARDS.filter(group.test);
             return (
               <div key={group.title} className={styles.group}>
                 <h3>
-                  {group.title} <span>({entries.length})</span>
+                  {ja ? ["SDK 対応 ESP32", "試験対応 ESP32", "Raspberry Pi と Linux", "SDK 未掲載"][index] : group.title} <span>({entries.length})</span>
                 </h3>
                 <ul>
                   {entries.map((entry) => (
@@ -192,9 +195,21 @@ export function BoardChecker({ links }: { links: Record<string, ResolvedLink[]> 
 
       <div aria-live="polite">
         {selection?.kind === "board" ? (
-          <BoardResult entry={selection.entry} links={links[selection.entry.id] ?? []} headingRef={headingRef} />
+          ja ? <article className={styles.result} data-testid="checker-result">
+            <h2 ref={headingRef} tabIndex={-1}>{selection.entry.name}</h2>
+            <p>{statusNames[selection.entry.status]}</p>
+            <p>{[selection.entry.chip, selection.entry.display, selection.entry.memory].filter(Boolean).join(" · ")}</p>
+            <dl className={styles.works}>{japaneseFeatures(selection.entry).map(([label, value]) =>
+              <div key={label} className={styles.workRow}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+            {selection.entry.backup && <section><h3>事前バックアップ（SDK 資料より）</h3><CopyCommand locale="ja" command={selection.entry.backup} /></section>}
+            {selection.entry.build && <section><h3>{selection.entry.family === "linux" ? "インストールコマンド" : "ビルドコマンド"}</h3><CopyCommand locale="ja" command={selection.entry.build} /></section>}
+            {selection.entry.flashNotes.length > 0 && <details><summary>機種固有の注意事項（SDK 資料の英語原文）</summary><ul lang="en">{selection.entry.flashNotes.map(note => <li key={note}>{note}</li>)}</ul></details>}
+            {selection.entry.port && <p><Link href={`/ja/tools/esp32-port-finder?board=${selection.entry.id}`}>この機種の USB ポートを探す</Link></p>}
+            {links[selection.entry.id]?.map(link => <p key={link.deviceId}><Link href={"/ja" + (link.buildPage ?? link.boardPage ?? "/muse")}>{link.name} の製作情報</Link></p>)}
+            <a href={selection.entry.sdkUrl}>機種別の SDK 資料で対応機能と注意事項を確認</a>
+          </article> : <BoardResult entry={selection.entry} links={links[selection.entry.id] ?? []} headingRef={headingRef} />
         ) : null}
-        {selection?.kind === "unknown" ? <UnknownResult query={selection.query} headingRef={headingRef} /> : null}
+        {selection?.kind === "unknown" ? ja ? <p role="status">「{selection.query}」は一覧にありません。メーカー名、チップ名、基板に印刷された型番でも検索できます。</p> : <UnknownResult query={selection.query} headingRef={headingRef} /> : null}
       </div>
     </div>
   );

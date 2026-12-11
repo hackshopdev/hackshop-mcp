@@ -1,0 +1,22 @@
+import Link from "next/link";
+import { EDITORIAL_CLUSTERS, postsInCluster } from "@/lib/editorial";
+import { japaneseMetadata } from "@/lib/japanese/metadata";
+import { ContentCard, ContentPage } from "@/components/japanese/ContentPage";
+import styles from "@/components/japanese/japanese.module.css";
+import { clusters, editorialCopy } from "./ContentEditorial";
+
+const title = "ハードウェア製作ガイド";
+const intro = "ボードの選び方から、部品の調達、設置、サポート終了後の判断まで。日本語で各記事の要点を読み、英語の全文と出典をたどれます。";
+export const metadata = japaneseMetadata("/resources", title, intro);
+
+export default function Page() {
+  return <ContentPage category="資料室" title={title} intro={intro}>
+    <p className={styles.actions}><Link className={styles.primary} href="/ja/muse">Muse のボードを選ぶ</Link></p>
+    {EDITORIAL_CLUSTERS.map(({ id }) => <section key={id} className={styles.section}>
+      <h2>{clusters[id]}</h2><div className={styles.grid}>{postsInCluster(id).map(post => {
+        const { title, summary } = editorialCopy(post);
+        return <ContentCard key={post.slug} href={'/ja/resources/' + post.slug} title={title}>{summary}</ContentCard>;
+      })}</div>
+    </section>)}
+  </ContentPage>;
+}

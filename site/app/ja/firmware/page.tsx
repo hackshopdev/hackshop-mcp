@@ -1,0 +1,19 @@
+import { firmwarePlaybooksByFamily } from "@/lib/firmware-pages";
+import { ContentPage, ContentCard } from "@/components/japanese/ContentPage";
+import styles from "@/components/japanese/japanese.module.css";
+import { japaneseMetadata } from "@/lib/japanese/metadata";
+import { families, firmwareTitle, interventions, compatibility } from "./ContentFirmware";
+
+const title = "ファームウェアとローカル制御の対応表";
+const intro = "メーカーのクラウドを使わずに操作できる機器や、別のファームウェアが記録されている機器を調べられます。お持ちの製品と同じ型番・基板の版が資料に載っているかをご確認ください。";
+export const metadata = japaneseMetadata("/firmware", title, intro);
+
+export default function Page() {
+  return <ContentPage category="機種別資料" title={title} intro={intro}>
+    {firmwarePlaybooksByFamily().map(group => <section key={group.family} className={styles.section}>
+      <h2>{families[group.family] ?? group.label}</h2><div className={styles.grid}>{group.playbooks.map(p =>
+        <ContentCard key={p.id} title={firmwareTitle(p)} href={'/ja/firmware/' + p.id}>
+          {interventions[p.intervention]} ／ {compatibility[p.compatibility]}
+        </ContentCard>)}</div></section>)}
+  </ContentPage>;
+}

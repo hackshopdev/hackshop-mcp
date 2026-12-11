@@ -40,7 +40,7 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
   return (
     <div lang={locale} className={styles.guide}>
       <div className={styles.toolbar}>
-        <Link href="/muse">{ja ? "Muse対応ボード" : "Muse boards"}</Link>
+        <Link href={ja ? "/ja/muse" : "/muse"}>{ja ? "Muse対応ボード" : "Muse boards"}</Link>
         <nav aria-label={ja ? "表示言語" : "Page language"} className={styles.languages}>
           <Link href={paths.en} hrefLang="en" lang="en" aria-current={!ja ? "page" : undefined}>English</Link>
           <Link href={paths.ja} hrefLang="ja" lang="ja" aria-current={ja ? "page" : undefined}>日本語</Link>
@@ -52,7 +52,7 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
             sizes="(max-width: 760px) 100vw, (max-width: 1152px) 50vw, 560px"
             width={1440} height={1080} fetchPriority="high"
             alt={ja ? "丸い黒い筐体とカラーの側面ボタンを斜めから見たStopWatchの3Dレンダリング" : "Three-quarter Blender rendering of the round graphite StopWatch with colored side buttons"} />
-          <figcaption>{ja ? "Blenderによる3Dレンダリング。画面はイメージです。" : "Blender render with an illustrative display."} <a href={cad}>{ja ? "公式CAD" : "Source CAD"}</a> · <a href="https://docs.m5stack.com/en/core/StopWatch">{ja ? "製品写真" : "Product photos"}</a></figcaption>
+          <figcaption>{ja ? "Blenderによる3Dレンダリング。画面はイメージです。" : "Blender render with an illustrative display."} <a href={cad}>{ja ? "公式CAD" : "Source CAD"}</a> · <a href={ja ? "https://docs.m5stack.com/ja/core/StopWatch" : "https://docs.m5stack.com/en/core/StopWatch"}>{ja ? "製品写真" : "Product photos"}</a></figcaption>
         </figure>
         <div className={styles.intro}>
           <p className={styles.model}>M5Stack · C152</p>
@@ -74,8 +74,9 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
         <h2>{ja ? "Museを使い始める" : "Set up your StopWatch"}</h2>
         <ol className={styles.steps}>{steps.map(([title, copy]) => <li key={title}><h3>{title}</h3><p>{copy}</p></li>)}</ol>
         <div className={styles.resources}>
-          <Link href="/store#stopwatch">{ja ? "価格を比較（英語）" : "Compare prices"}</Link>
-          <StopwatchLink action="build_guide_opened" locale={locale} href={build}>{ja ? "詳しいビルド・書き込み手順（英語）" : "Open the full build & flash guide"} →</StopwatchLink>
+          <a href="#email-checklist">{ja ? "パソコンで続ける：チェックリストをメールで受け取る" : "Continue on your computer: email me the checklist"}</a>
+          <Link href={ja ? "/ja/store" : "/store#stopwatch"}>{ja ? "部品を探す" : "Compare prices"}</Link>
+          <StopwatchLink action="build_guide_opened" locale={locale} href={ja ? `/ja${build}` : build}>{ja ? "ビルド手順を確認する" : "Open the full build & flash guide"} →</StopwatchLink>
           <TellMyAgent locale={locale} prompt={ja ? "M5Stack StopWatchをMuse用にセットアップしたいです。https://www.hackshop.dev/build/m5stack-stopwatch/build.md を読み、必要な部品と注意事項を日本語で説明してください。書き込む前に機種と接続先を一緒に確認してください。" : buildWithAgentPrompt({name:"M5Stack StopWatch",deviceId})} surface={ja ? "board_page_ja" : "board_page"} label={ja ? "AIに渡す指示をコピー" : "Copy instructions for my agent"} />
         </div>
         <h3 className={styles.fieldReports}>{ja ? "日本のユーザーによる実機レポート" : "From Japanese builders"}</h3>
@@ -84,8 +85,8 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
           <li><a href="https://zenn.dev/jigjp_engineer/articles/m5stack-stopwatch-watch" hrefLang="ja">{ja ? "3Dプリントしたアダプターで腕時計にする" : "Fitting a watchband with a 3D-printed adapter"}</a> · take20m</li>
         </ul>
         <p>
-          <Link href="/reverse-engineering/m5stack-stopwatch-bench-counter">
-            {ja ? "StopWatchで作る部品カウンター：配布スケッチと16秒のデモ（英語）" : "Build a two-button parts counter with the C152 sketch and 16-second demo →"}
+          <Link href={ja ? "/ja/reverse-engineering/m5stack-stopwatch-bench-counter" : "/reverse-engineering/m5stack-stopwatch-bench-counter"}>
+            {ja ? "StopWatchで作る部品カウンター：配布スケッチと16秒のデモ" : "Build a two-button parts counter with the C152 sketch and 16-second demo →"}
           </Link>
         </p>
         <p className={styles.credit}>
