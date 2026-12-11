@@ -6,7 +6,7 @@ import styles from "@/components/japanese/japanese.module.css";
 import { clusters, editorialCopy } from "./ContentEditorial";
 
 const title = "ハードウェア製作ガイド";
-const intro = "ボードの選び方から、部品の調達、設置、サポート終了後の判断まで。日本語で各記事の要点を読み、英語の全文と出典をたどれます。";
+const intro = "ボードの選び方から、部品の調達、設置、サポート終了後の判断まで。日本語の解説、比較表、よくある質問から、作りたいものに合うガイドを選べます。";
 export const metadata = japaneseMetadata("/resources", title, intro);
 
 export default function Page() {

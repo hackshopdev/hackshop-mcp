@@ -1,0 +1,16 @@
+.dateline { color: #b8b8b1; font-size: .88rem; margin: 0 0 1.75rem; }
+.body { max-width: 52rem; color: #deded7; line-height: 1.95; }
+.body :is(h2,h3,th,strong) { color: #f6f6ef; }
+.body h2 { margin: 2.6rem 0 .8rem; font-size: clamp(1.35rem,3.3vw,1.85rem); line-height: 1.45; }
+.body h3 { margin: 1.4rem 0 .65rem; line-height: 1.6; font-size: 1.13rem; }
+.body aside { margin: 1.4rem 0; padding: 1rem 1.25rem; background: #171716; border-inline-start: 3px solid #ef893d; }
+.body aside > :first-child { margin-top: 0; }
+.body :is(ul,ol) { padding-inline-start: 1.55em; }
+.body li { margin-block: .45rem; }
+.body table { display: block; overflow-x: auto; border-collapse: collapse; max-width: 100%; margin: 1rem 0 1.5rem; }
+.body :is(td,th) { min-width: 8rem; padding: .65rem .85rem; text-align: left; vertical-align: top; border: 1px solid #40403b; }
+.body th { background: #20201e; }
+.body a { text-decoration: underline; text-underline-offset: .2em; }
+.body figure { margin: 1.25rem 0; }
+.body img { display: block; width: auto; height: auto; max-width: 100%; border-radius: .5rem; }
+.body figcaption { margin-top: .35rem; color: #b8b8b1; font-size: .87rem; }

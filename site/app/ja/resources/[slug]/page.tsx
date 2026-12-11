@@ -1,39 +1,54 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { editorialPosts, getEditorialPost } from "@/lib/editorial";
 import { ContentPage, ContentSection } from "@/components/japanese/ContentPage";
-import styles from "@/components/japanese/japanese.module.css";
-import { articleSections } from "@/lib/japanese/ArticleSections";
+import { editorialPosts, getEditorialPost } from "@/lib/editorial";
+import bodies from "@/lib/japanese/editorial-bodies.json";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 import { clusters, editorialCopy } from "../ContentEditorial";
+import styles from "./article.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
+type Translation = { bodyHtml: string; faq: { q: string; a: string }[] };
+const translations: Record<string, Translation> = bodies;
+const japanesePublicationDate = "2026-12-11";
 export const dynamicParams = false;
-export const generateStaticParams = () => editorialPosts.map(({ slug }) => ({ slug }));
+export const generateStaticParams = () => editorialPosts.flatMap(({ slug }) => translations[slug] ? [{ slug }] : []);
+
 export async function generateMetadata({ params }: Props) {
   const post = getEditorialPost((await params).slug);
-  if (!post) notFound();
+  if (!post || !translations[post.slug]) notFound();
   const { title, summary } = editorialCopy(post);
-  return japaneseMetadata('/resources/' + post.slug, title, summary);
+  const path = "/resources/" + post.slug;
+  const meta = japaneseMetadata(path, title, summary);
+  return { ...meta, openGraph: { ...meta.openGraph, type: "article", publishedTime: japanesePublicationDate, modifiedTime: japanesePublicationDate } } as const;
 }
 
 export default async function Page({ params }: Props) {
   const post = getEditorialPost((await params).slug);
-  if (!post) notFound();
-  const { title, summary, detail } = editorialCopy(post);
-  const related = post.relatedSlugs.flatMap(slug => getEditorialPost(slug) ?? []);
+  if (!post || !translations[post.slug]) notFound();
+  const { title, summary } = editorialCopy(post);
+  const translation = translations[post.slug];
+  const path = "/resources/" + post.slug;
+  const related = post.relatedSlugs.flatMap(slug => translations[slug] ? getEditorialPost(slug) ?? [] : []);
+  const url = "https://www.hackshop.dev/ja" + path;
+  const graph = [
+    { "@type": "Article", headline: title, description: summary, inLanguage: "ja", mainEntityOfPage: url,
+      datePublished: japanesePublicationDate, dateModified: japanesePublicationDate,
+      author: { "@type": "Organization", name: "Hackshop" },
+      translationOfWork: { "@type": "Article", url: "https://www.hackshop.dev" + path, inLanguage: "en", datePublished: post.publishedAt, dateModified: post.updatedAt } },
+    ...(translation.faq.length > 0 ? [{ "@type": "FAQPage", inLanguage: "ja", mainEntity: translation.faq.map(item => ({
+      "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a },
+    })) }] : []),
+  ];
   return <ContentPage category={clusters[post.cluster ?? "field-guides"]} title={title} intro={summary}>
-    <ContentSection title="検討のポイント">
-      <p>{detail}</p><p className={styles.meta}>英語版の公開日 {post.publishedAt} ／ 更新日 {post.updatedAt}</p>
-      <Link href={'/resources/' + post.slug}>全文を英語で読む</Link>
-    </ContentSection>
-    {articleSections[post.slug]?.map(([heading, paragraph]) => (
-      <ContentSection key={heading} title={heading}><p>{paragraph}</p></ContentSection>
-    ))}
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c") }} />
+    <p className={styles.dateline}>原文更新 <time dateTime={post.updatedAt}>{post.updatedAt}</time> · <Link href={path} hrefLang="en">English</Link></p>
+    {/* Only checked-in editorial HTML. The translation process escapes text and retains the source document markup. */}
+    <div className={styles.body} dangerouslySetInnerHTML={{ __html: translation.bodyHtml }} />
     <ContentSection title="記事が参照する資料"><ul>{post.sources.map(({ label, url }) =>
       <li key={url + label}><a href={url}>{label}</a>（原文）</li>)}</ul></ContentSection>
     {related.length > 0 && <ContentSection title="関連するガイド"><ul>{related.map(other =>
       <li key={other.slug}><Link href={'/ja/resources/' + other.slug}>{editorialCopy(other).title}</Link></li>)}</ul></ContentSection>}
-    <Link className={styles.secondary} href="/ja/resources">ガイド一覧へ</Link>
+    <Link href="/ja/resources">ガイド一覧に戻る</Link>
   </ContentPage>;
 }

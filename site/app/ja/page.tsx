@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { BenchProjectLinks } from "@/components/bench/BenchProjectLinks";
 import { GadgetPlanner } from "@/components/GadgetPlanner";
 import { TellMyAgent } from "@/components/TellMyAgent";
 import styles from "@/components/japanese/japanese.module.css";
@@ -44,6 +45,7 @@ export default function JapaneseHome() {
       <section className={`${styles.section} ${home.plannerSection}`} id="start">
         <GadgetPlanner locale="ja" source="home_ja" readQuery difficulties={difficultyMap()} />
       </section>
+      <BenchProjectLinks locale="ja" />
       <section className={styles.section} id="boards">
         <h2>作りたいものからボードを見る</h2>
         <div className={styles.grid}>
