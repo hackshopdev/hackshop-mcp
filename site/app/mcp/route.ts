@@ -7,6 +7,11 @@ import { observeRpcRequest, recordModernDiscovery, recordTransportRejection } fr
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const modernHandler = createMcpHandler(({ requestInfo }) => {
+  if (!requestInfo) throw new Error("Hosted MCP requires an HTTP request.");
+  return createModernMcpServer(loadCoreContext(), requestInfo);
+}, { legacy: "reject" });
+
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS = 300;
 const hits = new Map<string, { count: number; resetAt: number }>();
@@ -47,11 +52,7 @@ export async function POST(request: Request) {
     await createHostedMcpServer(loadCoreContext(), request).connect(transport);
     response = await transport.handleRequest(observed.request);
   } else {
-    const handler = createMcpHandler(
-      () => createModernMcpServer(loadCoreContext(), request),
-      { legacy: "reject", responseMode: "json" },
-    );
-    response = await handler.fetch(observed.request);
+    response = await modernHandler.fetch(observed.request);
     if (response.ok && request.headers.get("mcp-method") === "server/discover") recordModernDiscovery(request);
   }
   if (response.status >= 400) await recordTransportRejection(request, response, observed.method());
