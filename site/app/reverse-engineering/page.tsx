@@ -1,4 +1,4 @@
-import { languageAlternates } from "@/lib/japanese/paths";
+import { pageMetadata } from "@/lib/page-metadata";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import {
@@ -17,18 +17,7 @@ import styles from "./reverse-engineering.module.css";
 const DESCRIPTION =
   "A source-linked library of current hardware reverse-engineering projects, exact device targets, recovery warnings, author demos and reusable analysis methods.";
 
-export const metadata: Metadata = {
-  title: "Reverse engineering library | hackshop",
-  description: DESCRIPTION,
-  alternates: { canonical: "/reverse-engineering", languages: languageAlternates("/reverse-engineering") },
-  openGraph: {
-    title: "Reverse engineering library | hackshop",
-    description: DESCRIPTION,
-    url: "/reverse-engineering",
-    images: ["/opengraph-image"],
-  },
-  twitter: { card: "summary_large_image", images: ["/opengraph-image"] },
-};
+export const metadata: Metadata = pageMetadata("Reverse engineering library | Hackshop", DESCRIPTION, "/reverse-engineering");
 
 const examples = allReverseEngineeringExamples();
 type Example = ReverseEngineeringExample;

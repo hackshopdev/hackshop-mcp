@@ -17,13 +17,11 @@ type Locale = keyof typeof paths;
 
 export function stopwatchMetadata(locale: Locale) {
   const ja = locale === "ja";
-  const meta = pageMetadata(
+  return pageMetadata(
     ja ? "M5Stack StopWatchをMuseの音声リモコンにする方法 | Hackshop" : "M5Stack StopWatch for Muse | Parts, controls and setup",
     ja ? "必要な部品、USB接続、Museとのペアリングを日本語で解説。M5Stack公式CADを使った3Dレンダリングで本体を確認できます。" : "Turn the M5Stack StopWatch into a pocket push-to-talk remote for Muse. Explore the 3D render, check the parts and follow the setup guide.",
     paths[locale],
-    { url: image, width: 1440, height: 1080, type: "image/webp", alt: ja ? "M5Stack StopWatchの3Dレンダリング" : "Blender rendering of the M5Stack StopWatch" },
   );
-  return { ...meta, alternates: { canonical: paths[locale], languages: { ...paths, "x-default": paths.en } }, openGraph: { ...meta.openGraph, locale: ja ? "ja_JP" : "en_US" } };
 }
 
 export function StopwatchGuide({ locale }: { locale: Locale }) {

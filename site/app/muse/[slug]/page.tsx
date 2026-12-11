@@ -49,14 +49,10 @@ export async function generateMetadata({ params }: Props) {
   if (!found) return {};
   const { row } = found;
   const difficulty = difficultyFor(row.device.id);
-  const render = getBoardRender(row.device.id);
   return pageMetadata(
     museBoardTitle(row.device.name),
     museBoardDescription(row, difficulty),
     `/muse/${slug}`,
-    render
-      ? { url: `/og/muse/${slug}`, width: 1200, height: 630, alt: renderAlt(row.device.name, render), type: "image/png" }
-      : undefined,
   );
 }
 

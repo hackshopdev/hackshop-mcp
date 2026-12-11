@@ -13,7 +13,7 @@ export function generateStaticParams() { return communityEditorialEntries().map(
 
 export async function generateMetadata({ params }: Props) {
   const entry = communityEditorialEntry((await params).slug);
-  return entry ? pageMetadata(`${entry.title} · team concept | Hackshop`, entry.summary, `/community/${entry.slug}`) : {};
+  return entry ? pageMetadata(`${entry.title} · team concept | Hackshop`, `Explore the concept animation and 3D model for ${entry.title}, with the team’s design notes and a link to its parts list.`, `/community/${entry.slug}`) : {};
 }
 
 export default async function CommunityDetailPage({ params }: Props) {

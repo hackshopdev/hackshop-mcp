@@ -18,13 +18,10 @@ export async function generateMetadata({ params }: Props) {
   const path = "/reverse-engineering/" + p.id;
   const meta = japaneseMetadata(path, recordTitle(p), recordDescription(p));
   const bench = benchProjects.find(item => item.slug === p.id);
-  if (!bench) return meta;
-  const poster = `/bench/${bench.key}/poster.webp`;
   return {
     ...meta,
-    alternates: { ...meta.alternates, types: { "text/markdown": "/ja" + path + "/brief" } },
-    openGraph: { ...meta.openGraph, images: [{ url: poster, alt: japaneseBench(bench).title }] },
-    twitter: { ...meta.twitter, images: [poster] },
+    ...(bench && { alternates: { ...meta.alternates, types: { "text/markdown": "/ja" + path + "/brief" } } }),
+    openGraph: { ...meta.openGraph, type: "article" as const, modifiedTime: p.last_verified },
   };
 }
 

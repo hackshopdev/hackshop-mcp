@@ -20,7 +20,12 @@ function board(slug: string) {
 const intro = "Muse SDK での対応状況と入出力を確認し、このボードの部品表と製作計画を開けます。";
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
-  return japaneseMetadata(`/muse/${slug}`, `${board(slug).device.name} の Muse 対応情報`, intro);
+  const { device, board: spec } = board(slug);
+  const support = spec.support === "official" ? "公式対応ボード" : "対応候補のボード";
+  return japaneseMetadata(
+    `/muse/${slug}`, `${device.name} の Muse 対応情報`,
+    `Muse SDK の${support}、${device.name} の仕様と入出力を確認。${spec.chip ? `搭載チップは ${spec.chip}。` : ""}機種専用の部品表と製作計画を掲載しています。`,
+  );
 }
 export default async function Page({ params }: Props) {
   const row = board((await params).slug);

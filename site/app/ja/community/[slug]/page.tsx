@@ -12,7 +12,7 @@ export function generateStaticParams() { return communityEditorialEntries().map(
 export async function generateMetadata({ params }: Props) {
   const entry = communityEditorialEntry((await params).slug) ?? notFound();
   const copy = hardwareRecipeCopy[entry.slug];
-  return japaneseMetadata(`/community/${entry.slug}`, `${copy.title} の設計案`, copy.intro);
+  return japaneseMetadata(`/community/${entry.slug}`, `${copy.title} の設計案`, `${copy.title} の設計映像と 3D モデルを公開しています。${copy.limit}`);
 }
 export default async function Page({ params }: Props) {
   const entry = communityEditorialEntry((await params).slug) ?? notFound();
