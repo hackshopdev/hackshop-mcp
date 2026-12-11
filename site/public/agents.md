@@ -56,6 +56,21 @@ Muse replies are text. Boards with screens show them as captions; others show th
 - Agent guide: `/agents.md`
 - Discovery: `/.well-known/mcp.json`, `/.well-known/mcp/server-card.json`, `/.well-known/agent-card.json`, `/.well-known/agent.json`, `/.well-known/ai-agent.json`, `/.well-known/glama.json`, `/.well-known/security.txt`
 
+## Worked example
+
+To find a project for an owner of the M5Stack StopWatch, send this request through your connected MCP client.
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"find_reverse_engineering_examples","arguments":{"query":"bench counter","limit":3}}}
+```
+
+Read the matching record with `resources/read` and URI `hackshop://reverse-engineering/m5stack-stopwatch-bench-counter`. For the step-by-step project, use one of these briefs.
+
+- [M5Stack StopWatch C152 bench counter](https://www.hackshop.dev/reverse-engineering/m5stack-stopwatch-bench-counter/brief) includes the Arduino sketch, parts, and expected button behavior.
+- [GeekMagic SmallTV Ultra desk signal](https://www.hackshop.dev/reverse-engineering/geekmagic-ultra-desk-signal/brief) includes a 240 × 240 GIF and stock-firmware picture settings.
+
+Both briefs are Markdown. Their videos illustrate the intended result. Physical validation is pending.
+
 ## MCP tools
 
 - `intake_gadget`: the 4 intake questions and how each answer maps to `plan_gadget`.

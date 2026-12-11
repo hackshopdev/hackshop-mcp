@@ -18,6 +18,13 @@ hackshop helps an agent plan and build a physical body for itself. Muse gadgets 
 - Agent guide: `https://www.hackshop.dev/agents.md`
 - Source: `https://github.com/hackshopdev/hackshop-mcp`
 
+## Buildable projects
+
+- [M5Stack StopWatch C152 bench counter](https://www.hackshop.dev/reverse-engineering/m5stack-stopwatch-bench-counter/brief) includes the Arduino sketch, parts, and expected button behavior.
+- [GeekMagic SmallTV Ultra desk signal](https://www.hackshop.dev/reverse-engineering/geekmagic-ultra-desk-signal/brief) includes a 240 × 240 GIF and stock-firmware picture settings.
+
+Both briefs are Markdown. Their videos illustrate the intended result. Physical validation is pending.
+
 ## MCP Install
 
 Hosted connector:
