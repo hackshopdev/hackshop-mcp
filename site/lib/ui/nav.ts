@@ -15,6 +15,7 @@ export const NAV_LINKS: NavLink[] = [
   { href: "/community", label: "Community" },
   { href: "/learn", label: "Learn" },
   { href: "/store", label: "Hardware" },
+  { href: "/devices", label: "Devices" },
 ];
 
 export const MY_BUILDS_LABEL = "My builds";

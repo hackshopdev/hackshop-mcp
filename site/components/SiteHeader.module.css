@@ -5,7 +5,7 @@
   margin: 0;
   padding: 0;
   border-bottom: 1px solid #242424;
-  background: rgba(10, 10, 10, 0.92);
+  background: rgba(13, 17, 14, 0.95);
   backdrop-filter: saturate(160%) blur(12px);
   -webkit-backdrop-filter: saturate(160%) blur(12px);
 }
@@ -43,7 +43,7 @@
   height: 10px;
   border-radius: 3px;
   background: #ff7a00;
-  box-shadow: 0 0 14px rgba(255, 122, 0, 0.55);
+
 }
 
 .nav {
@@ -281,3 +281,5 @@
     padding: 0;
   }
 }
+
+.nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: .42em; text-decoration-color: #ff8830; }

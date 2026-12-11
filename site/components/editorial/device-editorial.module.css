@@ -1,0 +1,8 @@
+.editorial { margin-block: clamp(2rem,5vw,4rem); padding-block-start: 1.5rem; border-block-start: 1px solid #435047; }
+.editorial h2 { margin: 0 0 .65rem; font-size: clamp(1.5rem,3.5vw,2.3rem); line-height: 1.15; }
+.editorial h3 { margin: .65rem 0 .4rem; font-size: 1.15rem; }
+.editorial p { max-width: 68ch; margin: .4rem 0 .8rem; color: #d5dfd5; line-height: 1.7; }
+.dispatch { margin-top: 1.5rem; max-width: 74ch; background: #18211a; border-inline-start: 3px solid #a7ceb3; padding: 1.1rem clamp(1rem,3vw,1.65rem); }
+.dateline, .sources { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .8rem; font-size: .84rem; color: #b1bfb3; }
+.dateline { justify-content: space-between; }
+.sources a { overflow-wrap: anywhere; color: #c7e6cc; text-underline-offset: .21em; text-decoration: underline; }

@@ -1,0 +1,446 @@
+{
+  "electric-objects-eo1": {
+    "en": "Choose the EO1 for a wall-sized slideshow. The replacement Android app handles stills and MP4s, so an EO1 model label matters more than the seller calling it an Electric Objects frame.",
+    "ja": "写真や短いMP4を壁に飾る用途ならEO1が候補です。交換用Androidアプリが対応するのはEO1なので、中古品は背面の型番まで確認しましょう。"
+  },
+  "raspberry-pi-4b": {
+    "en": "Use the 4B as the reference machine when trying software for a new build. It is an easier starting point than adapting the software and a salvaged device at the same time.",
+    "ja": "新しい工作では、まず4Bでソフトの動作を確かめると切り分けが楽です。あとで再利用したい機器に移す際にも比較対象ができます。"
+  },
+  "raspberry-pi-zero-2w": {
+    "en": "Pick the Zero 2 W when the computer has to disappear inside the enclosure. Its compact size and modest power use suit an embedded Wi-Fi project with a light workload.",
+    "ja": "筐体の内側に収めたいならZero 2 W。小型で消費電力も控えめなので、Wi-Fiを使う軽い処理の組み込み工作に向いています。"
+  },
+  "tidbyt-gen1": {
+    "en": "A Gen 1 Tidbyt makes sense for a few bold icons or a short message. Sketch the layout at 64 × 32 first, then use Tronbyt if you want to host the apps yourself.",
+    "ja": "初代Tidbytは、大きなアイコンや短いメッセージを見せるのが得意です。まず64×32ドットで下絵を描き、自分でアプリを配信したければTronbytを検討しましょう。"
+  },
+  "barnes-noble-nook-touch": {
+    "en": "Choose the Nook Simple Touch for a slowly changing wall dashboard. Design for its 2011-era Android environment before buying one for a modern web app.",
+    "ja": "Nook Simple Touchは、表示がたまに変わる壁掛けの情報板向きです。2011年世代のAndroid端末なので、使いたいWebアプリが表示できるかを購入前に確かめましょう。"
+  },
+  "amazon-kindle-paperwhite-gen2": {
+    "en": "A Paperwhite 2 is a good candidate for a weather or calendar screen you already own. Match the firmware to the project's supported versions before budgeting time for the conversion.",
+    "ja": "手元のPaperwhite 2なら、天気や予定を表示する端末への再利用が候補です。作業時間を見積もる前に、本体のファームウェア版とプロジェクトの対応表を照合してください。"
+  },
+  "kobo-clara-hd": {
+    "en": "The Clara HD suits an offline reading project built around KOReader. Its six-inch panel is a good size for a page of text or a bedside reading list.",
+    "ja": "Clara HDはKOReaderでオフラインの読書環境を作りたい人向けです。6インチの画面なら、本文を1ページ読んだり、枕元に読書リストを置いたりできます。"
+  },
+  "ipad-2": {
+    "en": "For an iPad 2 calendar kiosk, test the actual calendar on its old iOS installation first. If it renders there, Guided Access can keep the tablet on that one app.",
+    "ja": "iPad 2を予定表にするなら、使うカレンダーを古いiOSで実際に開くのが先です。表示できれば、アクセスガイドでそのアプリに固定できます。"
+  },
+  "philips-hue-go": {
+    "en": "For a visual timer you can carry between rooms, the Hue Go's battery is the useful part. Pick the colors first, then map the timer states in Home Assistant.",
+    "ja": "部屋を移動しながら使うタイマーなら、電池で持ち運べるHue Goが便利です。残り時間を示す色を決めてから、Home Assistantで各状態に割り当てましょう。"
+  },
+  "esp32-devkit-c": {
+    "en": "This plain ESP32 board is a practical first choice for a wireless sensor. It lets you try either MicroPython or Arduino before committing to a board with an integrated display.",
+    "ja": "無線センサーの試作には素のESP32 DevKitが使いやすいです。画面付き基板を買う前に、MicroPythonとArduinoの好きな方で入出力を試せます。"
+  },
+  "olimex-esp32-poe": {
+    "en": "If the sensor belongs high on a wall, the Olimex board solves the awkward part of the installation. A PoE Ethernet run carries data and power to the same spot.",
+    "ja": "壁の高い位置にセンサーを置くならOlimexのPoE対応が役立ちます。LANケーブル1本で通信と給電をまとめられ、設置場所に電源を引く手間が減ります。"
+  },
+  "tp-link-tl-wr841n": {
+    "en": "Treat the hardware revision as part of the WR841N's model name. Limited builds can suit a small Wi-Fi experiment, but check the exact OpenWrt row before buying a used router.",
+    "ja": "WR841Nは型番の後のハードウェア版までが選定条件です。小さなWi-Fi実験には使えても、できることは版によって違うため、中古購入前にOpenWrtの対応表を確認しましょう。"
+  },
+  "wyze-cam-v2": {
+    "en": "The openmiko route is worth considering for a Wyze Cam v2 you want to watch on your own network. Verify that the camera is a v2 before choosing it for an RTSP viewer.",
+    "ja": "Wyze Cam v2を宅内で映像確認に使うならopenmikoが候補です。RTSPビューアー用に買う場合は、出品名だけで判断せず本体がv2であることを確認してください。"
+  },
+  "pebble-time": {
+    "en": "A Pebble Time is still an interesting canvas for a custom watchface through Rebble. Ask the seller to show it holding a charge before designing around all-day wear.",
+    "ja": "Rebbleで文字盤を作る題材としてPebble Timeは今も面白い端末です。終日身に着ける前提なら、中古品を選ぶ際に充電後の電池持ちも聞いておきましょう。"
+  },
+  "chromecast-1st-gen": {
+    "en": "The original Chromecast is an inexpensive HDMI display experiment if you already have a spare TV. Match the first-generation stick to the historical project before counting on custom software.",
+    "ja": "余ったテレビを情報表示に生かす実験なら初代Chromecastが候補です。旧プロジェクトに合わせる場合は、UltraやAudioではなく対象の初代スティックかを確かめましょう。"
+  },
+  "dell-wyse-5070": {
+    "en": "For a quiet desk-side Linux host, the fanless Wyse 5070 is worth a look. A USB boot lets you check the actual second-hand unit before installing anything on its internal storage.",
+    "ja": "静かなLinux機を机の脇に置きたいなら、ファンレスのWyse 5070が候補です。USB起動で中古個体の動作を確認してから、内蔵ストレージに導入できます。"
+  },
+  "hp-t620-plus": {
+    "en": "The t620 Plus is most interesting as a small wired firewall. On a surplus unit, verify the network interfaces actually fitted before committing to a two-port layout.",
+    "ja": "t620 Plusは小型の有線ファイアウォール向けです。中古機では増設構成に差があるため、2ポートを前提にするなら現物のネットワーク端子を確認しましょう。"
+  },
+  "nintendo-3ds": {
+    "en": "The 3DS is a good homebrew target when the two-screen form factor is central to the idea. Before choosing a used unit, match its exact model to the community guide and read the recovery notes.",
+    "ja": "2画面を生かす自作ソフトなら3DSを選ぶ理由があります。中古品を決める前に、機種をコミュニティーのガイドと照合し、復旧に関する注意事項も読んでおきましょう。"
+  },
+  "atari-flashback": {
+    "en": "Treat an Atari Flashback as a research purchase. Get the revision number and find a matching documented build before paying for a console you intend to modify.",
+    "ja": "Atari Flashbackは調査から始めたい機種です。改造目的で買うなら、先に実機のリビジョンを聞き、それと一致する作例が見つかるかを確認してください。"
+  },
+  "arduino-uno-r3": {
+    "en": "Choose the Uno R3 for a first wired sensor or motor-control prototype. You can develop the inputs and outputs on their own, then decide whether the finished device needs a radio.",
+    "ja": "有線のセンサーやモーター制御を初めて試すならUno R3が向いています。まず入出力を組み、実用段階で無線が要るかを決められます。"
+  },
+  "waveshare-7-5-epaper-hat": {
+    "en": "Pair this 7.5-inch monochrome HAT with a Pi Zero W for a kitchen calendar. Design one readable daily view around the panel's multi-second refresh.",
+    "ja": "台所の予定表には7.5インチの白黒HATとPi Zero Wの組み合わせが候補です。更新に数秒かかるため、1日分をひと目で読める配置にすると使いやすくなります。"
+  },
+  "waveshare-10-3-epaper": {
+    "en": "This 10.3-inch panel earns its space on a wall where small calendar text has to stay readable. Include the IT8951 controller in your parts estimate.",
+    "ja": "細かな予定まで読みたい壁掛けカレンダーには、10.3インチの広さが役立ちます。部品代を比べるときはIT8951コントローラーも見積もりに入れてください。"
+  },
+  "pimoroni-inky-impression-7-3": {
+    "en": "Pick the seven-color Inky Impression for art that stays up for a while. For a photo rotation, let each image linger long enough to justify a refresh that takes roughly half a minute.",
+    "ja": "7色のInky Impressionは、同じ絵をしばらく飾る用途で映えます。写真を切り替えるなら、約30秒の更新時間に見合うよう、1枚ずつゆっくり見せましょう。"
+  },
+  "remarkable-2": {
+    "en": "A reMarkable 2 is worth the investment when the pen is part of the project. Check whether the software version on the tablet is supported by your chosen community tools before changing it.",
+    "ja": "ペン入力が企画の中心ならreMarkable 2を選ぶ価値があります。高価な端末なので、変更を加える前に使いたいコミュニティーツールの対応版と本体のバージョンを照合しましょう。"
+  },
+  "pimoroni-hyperpixel-4": {
+    "en": "A HyperPixel 4 keeps a Pi dashboard compact because the screen mounts directly on the board. Select the touch variant explicitly if the dashboard doubles as a controller.",
+    "ja": "HyperPixel 4はPiに直接載るため、小さな卓上ダッシュボードをまとめやすい画面です。操作盤も兼ねるなら、購入時にタッチ対応版を指定してください。"
+  },
+  "lilygo-ttgo-t5-epaper": {
+    "en": "Choose the 2.13-inch TTGO T5 for a badge or a single status value. The larger 4.7-inch T5 is a different layout, so use the panel size when selecting examples.",
+    "ja": "名札や状態を一つ見せる表示器には2.13インチのTTGO T5が合います。4.7インチのT5とは画面構成が違うので、作例はパネル寸法まで合わせて選びましょう。"
+  },
+  "boox-poke-3": {
+    "en": "The Poke 3 is a good e-paper starting point for a project that already has an Android app. Test that app on the six-inch monochrome display before adapting the interface.",
+    "ja": "手元にAndroidアプリがあるなら、電子ペーパー化の出発点にPoke 3が使えます。画面を作り直す前に、6インチの白黒表示で文字と操作性を確かめましょう。"
+  },
+  "valve-steam-link": {
+    "en": "Valve's Steam Link SDK makes this box a better fit for a small TV launcher than a general desktop. Keep the build within its 256 MB of RAM and 1 GB of flash.",
+    "ja": "テレビ用の小さなランチャーなら、公式SDKがあるSteam Linkを生かせます。メモリー256 MB、フラッシュ1 GBに収まる画面と素材で設計しましょう。"
+  },
+  "google-pixel-3a": {
+    "en": "A spare Pixel 3a makes a compact Android dashboard with an OLED panel. If the project needs cellular service, check the LineageOS device notes on eSIM enrollment before migrating.",
+    "ja": "余ったPixel 3aは、有機ELを生かした小型Android表示器にできます。モバイル回線も使うなら、移行前にLineageOSの機種別資料でeSIM登録の制約を確認してください。"
+  },
+  "oneplus-5t": {
+    "en": "The 5T's AMOLED and generous RAM make it appealing for a second-hand Android display. Check battery condition and whether the seller includes the Dash Charge adapter if fast charging matters.",
+    "ja": "OnePlus 5Tは有機ELと余裕のあるメモリーを備え、中古のAndroid表示器として魅力があります。電池の状態と、急速充電を使うなら専用のDash Chargeアダプターの有無も確認しましょう。"
+  },
+  "samsung-galaxy-s9": {
+    "en": "Ask for the Galaxy S9 model code before making an offer. The LineageOS route documented here is for the Exynos starlte, and modifying it can permanently affect Samsung Pay and Secure Folder.",
+    "ja": "Galaxy S9は購入前に型番を聞いてください。ここで扱うLineageOSの対象はExynos版のstarlteで、システム変更によりSamsung Payやセキュリティフォルダに元に戻せない影響が出ます。"
+  },
+  "anbernic-rg35xx": {
+    "en": "For a small retro handheld, the original RG35XX has several community software choices. Identify the hardware generation before picking a GarlicOS image or buying a prepared card.",
+    "ja": "初代RG35XXには携帯ゲーム機向けのコミュニティー製OSが複数あります。GarlicOSのイメージやセットアップ済みカードを選ぶ前に、実機の世代を特定しましょう。"
+  },
+  "kindle-paperwhite-7th-gen-koreader": {
+    "en": "The seventh-generation Paperwhite is a candidate for a dedicated KOReader library, especially if PDF reflow matters. Verify support for the specific installed firmware before purchasing for this purpose.",
+    "ja": "PDFの文字を画面幅に合わせて読みたいなら、第7世代PaperwhiteをKOReader専用機にする案があります。この用途で買う前に、搭載ファームウェアの版が対応対象かを確認してください。"
+  },
+  "wyze-cam-v2-dafang-hacks": {
+    "en": "Consider the Dafang software on a v2 when local video and MQTT motion events are the goal. Test audio separately before relying on an RTSP stream that must include sound.",
+    "ja": "Wyze Cam v2で宅内映像とMQTTの動体通知を組み合わせたい場合はDafang系の作例が参考になります。音声も必要なら、RTSP映像とは別に音が取れるかを確かめてください。"
+  },
+  "wyze-cam-v3-wz-mini-hacks": {
+    "en": "For a Wyze Cam v3 viewer, establish the stock firmware version first. The local streaming features documented by wz_mini_hacks vary with that version.",
+    "ja": "Wyze Cam v3をローカルの映像表示に使うなら、まず純正ファームウェアの版を確認しましょう。wz_mini_hacksで使える配信機能は、その版によって変わります。"
+  },
+  "philips-hue-a19-diyhue": {
+    "en": "Budget for a Zigbee coordinator when planning a local Hue A19 setup with diyHue. The project replaces the bridge side of the system, so the existing bulb can keep its firmware.",
+    "ja": "diyHueでHue A19をローカル制御するなら、Zigbeeコーディネーターも予算に入れましょう。置き換えるのはブリッジ側で、電球は既存のファームウェアを使えます。"
+  },
+  "lifx-a19-aiolifx": {
+    "en": "A LIFX A19 is a convenient color signal for a Python project. Use aiolifx on the local network to map a job's state to brightness and color.",
+    "ja": "Pythonの処理状況を色で知らせたいならLIFX A19が使いやすいです。宅内ネットワークからaiolifxで明るさと色を変え、実行中や完了を見分けられます。"
+  },
+  "amazon-echo-dot-2nd-gen-echocli": {
+    "en": "For an Echo Dot Linux project, look specifically for the second-generation RS03QR, called biscuit by TECHO5. Use the current project notes rather than planning a new build around archived EchoCLI.",
+    "ja": "Echo DotでLinux工作をするなら、TECHO5でbiscuitと呼ばれる第2世代のRS03QRが対象です。アーカイブ済みのEchoCLIを前提にせず、TECHO5の機種別資料で判断してください。"
+  },
+  "bose-soundtouch-10-api": {
+    "en": "The SoundTouch 10 is a useful speaker for a local volume or source controller. Build around the documented SoundTouch LAN API and check any cloud music service separately.",
+    "ja": "SoundTouch 10は、音量や入力を宅内で操作する工作に向きます。公開されているSoundTouchのLAN APIを使い、利用したいクラウド音楽サービスの対応は個別に確認しましょう。"
+  },
+  "sonos-play-1-soco": {
+    "en": "Choose a used Play:1 for room grouping or queue control from Python. SoCo works with the speaker's existing local protocol, which keeps the project focused on playback behavior.",
+    "ja": "部屋ごとのグループ再生や再生待ちリストをPythonで扱いたいなら、中古のPlay:1が候補です。SoCoはスピーカー既存の通信方式を使うので、再生動作の設計に集中できます。"
+  },
+  "logitech-harmony-hub-aioharmony": {
+    "en": "For a one-button movie-night scene, a Harmony Hub can switch an entire activity through aioharmony. Check that initial hub setup is possible before planning around local control.",
+    "ja": "ボタン一つで映画鑑賞の設定を呼び出すなら、Harmony Hubとaioharmonyでアクティビティーを切り替えられます。ローカル操作を前提にする前に、ハブの初期設定が可能か確かめましょう。"
+  },
+  "remarkable-1-toltec": {
+    "en": "A first-generation reMarkable suits someone who wants a pen tablet with community reading software. Check Toltec's supported system version before choosing a launcher or reader.",
+    "ja": "初代reMarkableは、ペン入力とコミュニティー製の読書ソフトを両立したい人向けです。ランチャーやリーダーを選ぶ前に、Toltecが対応するシステム版を確認しましょう。"
+  },
+  "tp-link-archer-c7-v5": {
+    "en": "The Archer C7 v5 is a sensible first OpenWrt router for a small package set. Its 16 MB of flash makes the list of extras worth planning before you buy.",
+    "ja": "Archer C7 v5は、少数のパッケージで始めるOpenWrtの入門機に向きます。フラッシュは16 MBなので、追加したい機能を書き出してから購入を決めましょう。"
+  },
+  "netgear-r7800": {
+    "en": "The R7800 is worth considering for queue management on a busy home connection. Its dual-core processor and larger flash give SQM experiments more room than a basic travel router.",
+    "ja": "家庭の回線が混み合う時間帯の通信を整える実験にはR7800が候補です。デュアルコアCPUと比較的大きなフラッシュを備え、SQMの設定を試しやすい機種です。"
+  },
+  "linksys-wrt3200acm": {
+    "en": "The WRT3200ACM's dual firmware partitions are attractive for testing releases. Check the wireless driver's behavior with your own clients before making it the household access point.",
+    "ja": "WRT3200ACMはファームウェア領域が二つあり、リリースを試す用途に魅力があります。家のアクセスポイントにする前に、無線ドライバーと普段の端末の相性を確かめましょう。"
+  },
+  "glinet-gl-ar750s-slate": {
+    "en": "The original Slate is a compact USB-powered gateway for travel sensors. Ask for the GL-AR750S model number so the ports, storage and software you plan around match the unit.",
+    "ja": "出先のセンサーをまとめるなら、USB給電で小型の初代Slateが便利です。端子やストレージ、対応ソフトを取り違えないよう、本体の型番がGL-AR750Sか確認しましょう。"
+  },
+  "glinet-gl-mt3000-beryl-ax": {
+    "en": "For a portable Wi-Fi 6 router, Beryl AX lets you choose GL.iNet's interface or upstream OpenWrt. Decide which interface you want before choosing a GL-MT3000 image.",
+    "ja": "携帯用Wi-Fi 6ルーターのBeryl AXは、GL.iNet独自の操作画面と本家OpenWrtを選べます。どちらを使いたいか決めてから、GL-MT3000用のイメージを選びましょう。"
+  },
+  "mikrotik-hap-ac2": {
+    "en": "The hAP ac² is useful when five wired gigabit ports fit the project. Check the installed RouterOS and bootloader versions as well as storage before budgeting for an OpenWrt migration.",
+    "ja": "有線ギガビット端子を5個使う構成ならhAP ac²が候補です。OpenWrtへの移行を見積もる際は、空き容量と現在のRouterOS、ブートローダーの版を確認しましょう。"
+  },
+  "tp-link-archer-c2600": {
+    "en": "An Archer C2600 offers two USB 3.0 ports for a home-router project. Check recent reports for the OpenWrt release you plan to run, particularly around WAN reliability.",
+    "ja": "Archer C2600にはUSB 3.0端子が二つあり、周辺機器を使う自宅ルーター工作に向きます。使う予定のOpenWrt版について、特にWAN接続の安定性に関する報告を確認してください。"
+  },
+  "sonoff-basic-r2": {
+    "en": "Choose a BASICR2 for an on/off automation project with Tasmota and MQTT. Since it switches mains power, include a qualified installer in the plan for the finished device.",
+    "ja": "BASICR2はTasmotaとMQTTでオン・オフを自動化したい場合の候補です。商用電源を扱うため、実際の設置は有資格者に依頼する前提で計画してください。"
+  },
+  "shelly-1": {
+    "en": "The original Shelly 1 is useful when the circuit calls for a dry contact. Verify the exact model before following a Tasmota or ESPHome guide, since later Shelly generations use different hardware.",
+    "ja": "無電圧接点が必要な回路には初代Shelly 1が候補です。後継世代は内部構成が異なるので、TasmotaやESPHomeの資料を選ぶ前に型番を確かめましょう。"
+  },
+  "sonoff-zbdongle-e": {
+    "en": "For a first Zigbee network, the ZBDongle-E comes set up to act as the coordinator. Decide whether you need that role or a router before considering a different firmware image.",
+    "ja": "Zigbeeネットワークを初めて組むなら、ZBDongle-Eは出荷時のコーディネーター機能で始められます。別のファームウェアを選ぶ前に、親機と中継器のどちらが必要か決めましょう。"
+  },
+  "pinetime": {
+    "en": "PineTime suits a watch project in which you want to work on the firmware itself. Start with an InfiniTime feature such as a watch face and choose a companion app that fits your phone.",
+    "ja": "時計のファームウェアそのものに手を入れたいならPineTimeが候補です。InfiniTimeの文字盤など小さな機能から始め、手元のスマートフォンに合う連携アプリを選びましょう。"
+  },
+  "banglejs-2": {
+    "en": "Choose Bangle.js 2 when you want to write the watch app in JavaScript and iterate from a browser. Try the interface at 176 × 176 pixels before designing detailed graphics.",
+    "ja": "JavaScriptで腕時計アプリを書き、ブラウザーから試作を重ねたいならBangle.js 2が向きます。細かい絵を描く前に、176×176ピクセルで操作画面を組んでみましょう。"
+  },
+  "amazfit-bip": {
+    "en": "If notifications are the goal, try the original Amazfit Bip with Gadgetbridge first. A custom BipOS app is a different commitment because its firmware, fonts and resources have to match.",
+    "ja": "通知を手首で受けたいだけなら、初代Amazfit BipとGadgetbridgeから試せます。BipOSで自作アプリを動かす場合は、ファームウェア、フォント、リソースの組み合わせ確認が必要です。"
+  },
+  "garmin-forerunner-235": {
+    "en": "The Forerunner 235 is a good target for a running data field you can test in Garmin's simulator. Stay within Connect IQ 1.x when selecting example code.",
+    "ja": "ランニング中に表示する項目を自作するなら、Forerunner 235とGarminのシミュレーターが使えます。サンプルコードはこの機種に合うConnect IQ 1.x向けを選びましょう。"
+  },
+  "fitbit-versa": {
+    "en": "An original Versa makes a useful clock-face project if the Fitbit toolchain and simulator still support your setup. Test that workflow before purchasing a watch for development.",
+    "ja": "初代Versaは文字盤を自作する題材になります。開発目的で買う前に、Fitbitのツールチェーンとシミュレーターが手元の環境で動くかを先に確かめましょう。"
+  },
+  "gopro-hero4": {
+    "en": "For a HERO4 camera-control project, start with the documented Wi-Fi controls and test the capture mode you need on the exact camera. Instructions for earlier GoPros describe different behavior.",
+    "ja": "HERO4の撮影を外部から操作したいなら、公開されているWi-Fi制御から試し、必要な撮影モードを実機で確認しましょう。旧世代GoProの作例とは動作が異なります。"
+  },
+  "gopro-hero567": {
+    "en": "For a remote shutter or preview on a HERO5, 6 or 7, use the community compatibility notes for that generation. Check each camera before designing a multi-camera controller.",
+    "ja": "HERO5・6・7でリモート撮影やプレビューを使うなら、該当世代のコミュニティー資料が出発点です。複数台をまとめる前に、各機種で必要な操作ができるか確認しましょう。"
+  },
+  "oculus-quest-1": {
+    "en": "A first-generation Quest is most useful as a test headset for an existing Android VR build. Check that the app still targets this generation before buying one for a SideQuest project.",
+    "ja": "初代Questは、手元のAndroid向けVRアプリの試験機として生かせます。SideQuest用に購入する前に、使いたいアプリが今も初代を対象にしているか確かめましょう。"
+  },
+  "rabbit-r1": {
+    "en": "The r1's scroll wheel and rotating camera give a handheld interface project a reason to use this hardware. Check the community restoration notes before setting aside a unit for experiments.",
+    "ja": "スクロールホイールと回転式カメラを操作に生かすなら、rabbit r1を選ぶ理由があります。実験用にする前に、コミュニティー資料で元の状態に戻せる条件を確認しましょう。"
+  },
+  "chumby": {
+    "en": "A Chumby is a good restoration project for a small bedside dashboard. Identify whether you have a Chumby 8 or a Hackers Board before choosing a Linux build.",
+    "ja": "Chumbyは枕元の小さな情報端末を復元する題材になります。Linuxのビルドを選ぶ前に、Chumby 8かHackers Boardかを特定してください。"
+  },
+  "ricoh-theta-sc": {
+    "en": "The Theta SC is a fit for triggering 360-degree stills from another device. Plan around the camera's Web API and confirm the SC entry before choosing an on-camera plugin example.",
+    "ja": "THETA SCは、別の端末から全天球写真のシャッターを切る工作に向きます。カメラのWeb APIを軸にし、本体内で動くプラグインの作例はSCが対象か先に確かめましょう。"
+  },
+  "google-nexus-5x": {
+    "en": "The Nexus 5X makes sense as a spare Android test handset only after you see it boot reliably. This model has a documented hardware boot-loop problem that a different ROM may leave unresolved.",
+    "ja": "Nexus 5XをAndroidの試験機にするなら、まず実機が安定して起動するかを確認してください。この機種にはハードウェア由来の起動ループがあり、ROMを替えても解消しない場合があります。"
+  },
+  "anbernic-rg353v": {
+    "en": "An RG353V suits a handheld build that also goes on the TV. Choose software with support for its RK3566 board, then test both the touch display and HDMI output your setup will use.",
+    "ja": "RG353Vは、手持ちとテレビ画面の両方で遊ぶ構成に向きます。RK3566搭載機に対応するソフトを選び、使いたいタッチ画面とHDMI出力をそれぞれ試しましょう。"
+  },
+  "intel-nuc": {
+    "en": "Choose a used Intel NUC by its full model number. For a small Linux server, the fitted RAM and the storage bay matter more than the NUC name printed on the case.",
+    "ja": "中古のIntel NUCは完全な型番で選びましょう。小型Linuxサーバーを作るなら、筐体のNUCロゴよりも、搭載メモリーの量と使えるストレージの形状が重要です。"
+  },
+  "lenovo-thinkcentre-tiny": {
+    "en": "A ThinkCentre Tiny is an attractive one-litre home server. If a second network card is part of the plan, verify the exact model and riser before ordering a surplus unit.",
+    "ja": "ThinkCentre Tinyは、約1リットルの筐体に収める自宅サーバーの候補です。ネットワークカードを増設したい場合は、中古購入前に型番とライザーカードの対応を照合してください。"
+  },
+  "odroid-go": {
+    "en": "The original ODROID-GO brings an ESP32, buttons, LCD and battery together for a game you can carry. Check Retro-Go's supported systems if the build depends on one particular emulator.",
+    "ja": "初代ODROID-GOはESP32、ボタン、液晶、電池を一体化しており、持ち歩けるゲームの工作に向きます。特定の機種をエミュレートしたい場合はRetro-Goの対応表を確認しましょう。"
+  },
+  "espressif-esp32-c5-devkitc-1": {
+    "en": "For a first Muse gadget, choose the C5 DevKit when one status light and one button are enough. Its home-network tunnel gives the board a purpose even without a screen.",
+    "ja": "ランプ一つとボタン一つで足りる最初のMuse工作にはC5 DevKitが候補です。画面を付けなくても、ホームネットワークへのトンネルを生かせます。"
+  },
+  "ideaspark-esp32-1-9-lcd": {
+    "en": "The Ideaspark board suits a narrow, image-based status screen. Check the ESP32 chip revision before buying for signed Muse apps, and include an enclosure if the bare board will live on a desk.",
+    "ja": "Ideasparkは細長い画面に画像や状態を出す用途に向きます。Museの署名付きアプリ用に買うならESP32のリビジョンを確認し、机に置く場合はケースも用意しましょう。"
+  },
+  "seeed-sensecap-indicator": {
+    "en": "If the SenseCAP Indicator is for room measurements, look at D1S or D1Pro. A D1 can serve as the same style of touchscreen dashboard, but it lacks the integrated environmental sensors.",
+    "ja": "室内の環境測定に使うなら、SenseCAP IndicatorはD1SかD1Proを選びましょう。D1も同じ形のタッチ表示器として使えますが、環境センサーは内蔵していません。"
+  },
+  "seeed-reterminal-e1001": {
+    "en": "A reTerminal E1001 can stand on a desk as a monochrome weather or room-status board. The supplied stand, battery and temperature/humidity sensor save three separate parts decisions.",
+    "ja": "reTerminal E1001は、机に置く白黒の天気・室内表示板に向きます。スタンド、電池、温湿度センサーがそろっているので、別々に選ばずに組めます。"
+  },
+  "seeed-reterminal-e1002": {
+    "en": "Choose the E1002 when the briefing calls for color categories or illustrations. Prepare images for its six-color e-paper palette before deciding whether the artwork reads from across the room.",
+    "ja": "予定を色分けしたりイラストを載せたりするならE1002が候補です。6色の電子ペーパーに合わせて画像を用意し、少し離れても内容が読めるか確かめましょう。"
+  },
+  "home-assistant-voice-pe": {
+    "en": "The hardware mute and rotary dial make Voice Preview Edition appealing for a shared room. A center button lets you decide when to talk, and the LED ring shows the device's status.",
+    "ja": "共用の部屋には、物理ミュートと回転ダイヤルを備えたVoice Preview Editionが便利です。中央ボタンで話すタイミングを選び、端末の状態はLEDリングで確認できます。"
+  },
+  "waveshare-esp32-s3-touch-amoled-1-75c": {
+    "en": "Pick the 1.75C for a finished round Muse desk companion with a metal enclosure, microphones and a speaker. Verify whether the bundle includes a battery if it will travel off the desk.",
+    "ja": "丸いMuse端末を完成度の高い卓上機にしたいなら、金属ケース、マイク、スピーカー付きの1.75Cが候補です。持ち運ぶ場合は電池がセットに含まれるかも確認してください。"
+  },
+  "aipi-lite": {
+    "en": "The AIPI Lite fits a handheld voice project where two buttons and a small square display are enough. Check that the snap-on battery is included if you want to use it untethered.",
+    "ja": "小さな正方形の画面と二つのボタンで操作する携帯音声端末にはAIPI Liteが合います。ケーブルを外して使うなら、着脱式電池が付属するかも確認しましょう。"
+  },
+  "waveshare-esp32-c6-touch-amoled-1-8": {
+    "en": "Choose the 1.8-inch C6 AMOLED for touch controls and short text replies. Muse scrolls the answer on-screen, which suits menus and conversations you can read at a glance.",
+    "ja": "タッチ操作と短い文字の返答が中心なら1.8インチのC6 AMOLEDが向きます。Museの返答は画面にスクロール表示されるため、画像中心の企画には別の基板を選びましょう。"
+  },
+  "seeed-sensecap-watcher": {
+    "en": "The SenseCAP Watcher earns its place when the project needs a camera, such as checking a 3D printer. Choose the mounting angle with care so the frame contains the workbench you intend to capture.",
+    "ja": "3Dプリンターの様子を確認するなど、カメラを使う企画ならSenseCAP Watcherが候補です。必要な作業台だけが画角に入るよう、設置位置と向きを決めましょう。"
+  },
+  "m5stack-sticks3": {
+    "en": "A StickS3 is useful as a pocket controller you can park on a metal surface. Its battery, magnetic back, microphone and speaker make that design possible without a separate enclosure.",
+    "ja": "StickS3は、使わないときに金属面に留められるポケット型リモコンに向きます。電池、磁石、マイク、スピーカーが一体になっており、専用筐体を作らずに試せます。"
+  },
+  "m5stack-stickc-plus2": {
+    "en": "An existing StickC Plus2 can make a good text-first Muse remote. Its tiny passive buzzer makes spoken replies quiet, a useful distinction when comparing it with a StickS3.",
+    "ja": "手元のStickC Plus2は、文字表示を中心に使うMuseリモコンに生かせます。音声を鳴らすのは小さな圧電ブザーで、返答の音量は控えめです。StickS3と比べるときの違いです。"
+  },
+  "raspberry-pi-5": {
+    "en": "Use a Pi 5 for a Muse Linux bridge when the project needs services and files as well as physical hardware. Choose the service account deliberately because the SDK acts with that user's permissions.",
+    "ja": "物理デバイスに加えてサービスやファイルも扱うMuseブリッジにはPi 5が候補です。Linux SDKは実行ユーザーの権限で動くため、サービス用アカウントを意識して選びましょう。"
+  },
+  "espressif-esp32-c6-devkitc-1": {
+    "en": "The C6 DevKitC-1 is enough for a Muse status light with a physical button. This version has no PSRAM, so check that your plan can work without the home-network tunnel.",
+    "ja": "光で状態を示し、ボタンで操作するMuse端末ならC6 DevKitC-1で始められます。この版にはPSRAMがなく、ホームネットワークへのトンネルを使わない構成になります。"
+  },
+  "espressif-esp32-s3-devkitc-1": {
+    "en": "For a screenless Muse network bridge, look for the S3 DevKitC-1 configuration with 8 MB of PSRAM. Plan for its Micro-USB connectors when laying out the enclosure.",
+    "ja": "画面のないMuseネットワークブリッジには、PSRAMを8 MB搭載したS3 DevKitC-1が候補です。ケースを設計するときはMicro-USB端子の位置も考慮してください。"
+  },
+  "waveshare-esp32-c6-lcd-1-47": {
+    "en": "The 1.47-inch C6 board suits a slim shelf display for text and simple images. Draw an initial layout at 172 × 320 and check what remains legible on that narrow panel.",
+    "ja": "棚のすき間で短い文字や画像を見せたいなら、1.47インチのC6基板が向きます。まず172×320ピクセルで配置を描き、細い画面でも読める量を確かめましょう。"
+  },
+  "seeed-respeaker-lite-xiao-esp32s3": {
+    "en": "Pick reSpeaker Lite with the XIAO ESP32-S3 for an experimental two-microphone build. Budget time to confirm the XMOS runs the documented 16 kHz I²S firmware before debugging Muse audio.",
+    "ja": "2マイクで実験するなら、XIAO ESP32-S3付きのreSpeaker Liteが候補です。Museの音声を調べ始める前に、XMOSが指定の16 kHz I²Sファームウェアか確認する時間を見込んでください。"
+  },
+  "waveshare-esp32-s3-touch-amoled-1-75": {
+    "en": "The 1.75-inch S3 AMOLED works for a round touch avatar with images and push-to-talk. Match the non-C model's 16 MB flash configuration when choosing the Muse board target.",
+    "ja": "丸いタッチ画面でアバターや画像を表示し、押して話す端末には1.75インチS3 AMOLEDが向きます。Museの対象基板は、末尾にCが付かない16 MBフラッシュ版に合わせてください。"
+  },
+  "espressif-esp32-s3-box-3": {
+    "en": "The S3-BOX-3 is a tidy voice-and-touch prototype with a 2.4-inch display. Its dock sensors are outside the documented Muse integration, so base the first build on the screen and microphones.",
+    "ja": "S3-BOX-3は、2.4インチ画面でタッチと音声を一緒に試せる端末です。ドックのセンサーはMuseの対応範囲外なので、初めの作例は画面とマイクを中心に組みましょう。"
+  },
+  "m5stack-cardputer-adv": {
+    "en": "The Cardputer-Adv makes an interesting voice-note terminal with a physical keyboard. Muse uses Space/GO for recording and the small display for scrolling replies. The SDK marks this board experimental.",
+    "ja": "物理キーボードを備えた音声メモ端末にはCardputer-Advが面白い候補です。MuseではSpace/GOで録音し、返答を小画面で読みます。SDK上は実験的な対応です。"
+  },
+  "m5stack-stopwatch": {
+    "en": "The C152 StopWatch is compelling when a build needs tactile controls you can find by feel. The bench-counter project assigns one button to add and one to subtract, with a sketch you can inspect first.",
+    "ja": "C152 StopWatchの魅力は、指先で探せる物理ボタンです。作業台カウンターの作例では二つのボタンを加算と減算に割り当てており、購入前にスケッチの中身を確認できます。"
+  },
+  "m5stack-cores3": {
+    "en": "CoreS3 is a good compact Muse touchscreen with built-in audio. Choose it for those features first, since the camera, IMU and SD slot are outside the documented Muse integration.",
+    "ja": "CoreS3は音声機能を備えた小型のMuseタッチ端末として選べます。内蔵カメラ、IMU、SDスロットはMuseの対応範囲外なので、購入理由は画面と音声を中心に考えましょう。"
+  },
+  "guition-jc3248w535": {
+    "en": "The Guition panel suits a 3.5-inch touch interface with speaker output. For push-to-talk, include an external I²S microphone such as an INMP441 in the parts list.",
+    "ja": "3.5インチのタッチ操作と音声出力が必要ならGuitionのパネルが候補です。押して話す機能も使うなら、INMP441などの外付けI²Sマイクを部品表に加えましょう。"
+  },
+  "m5stack-core2-v1-0": {
+    "en": "The Core2 Muse build is tied to the original v1.0 power hardware. Check for AXP192 on the board or documentation before buying a unit sold simply as Core2.",
+    "ja": "Core2のMuse対応は初期のv1.0の電源回路が前提です。単にCore2とだけ書かれた中古品は、基板または資料にAXP192の記載があるかを購入前に確認しましょう。"
+  },
+  "freenove-fnk0104b": {
+    "en": "Freenove's FNK0104B combines touch and audio for a small Muse terminal. Ask for the B-suffix touch model and plan to show battery voltage if you need a power indicator.",
+    "ja": "FreenoveのFNK0104Bは、タッチと音声を備えた小型Muse端末に向きます。末尾Bのタッチ対応版を選び、電池表示には取得できる電圧値を使いましょう。"
+  },
+  "amazon-echo-show-5-2nd-gen-techo5": {
+    "en": "Amazon identifies the 2021 Echo Show 5 as C76N8S. Ask for a photo of that label when buying a used screen for a project documented for the second generation.",
+    "ja": "Amazonの資料では、2021年発売の第2世代Echo Show 5の型番はC76N8Sです。第2世代向けの作例に使うなら、中古購入前にラベルの写真を確認しましょう。"
+  },
+  "amazon-echo-show-5-1st-gen-techo5": {
+    "en": "For a small bedside display, look for H23K37 on the original Show 5. The TECHO5 maintainers report daily use on this generation and publish hardware notes specifically for it.",
+    "ja": "小型の枕元ディスプレイとして初代Show 5を選ぶなら、型番はH23K37です。TECHO5の開発者はこの世代での日常利用を報告し、機種専用の資料も公開しています。"
+  },
+  "amazon-echo-show-8-1st-gen-techo5": {
+    "en": "Choose the first-generation Show 8 if its larger screen fits the project. TECHO5 identifies this model as C7H6N3 and reports daily use. Check the label since the second generation has a different model code.",
+    "ja": "大きめの画面を使いたいなら初代Show 8が候補です。TECHO5の開発者はC7H6N3での日常利用を報告しています。第2世代は型番が異なるので、現物のラベルも確認しましょう。"
+  },
+  "amazon-echo-spot-1st-gen-techo5": {
+    "en": "A first-generation Echo Spot is an interesting round-screen Linux reuse project. TECHO5's daily-use reports refer to the 2017 VN94DQ, so ask for the model label when buying used.",
+    "ja": "丸いLinux表示器の再利用例として、初代Echo Spotが候補です。TECHO5の日常利用報告は2017年のVN94DQに関するものなので、中古購入時には型番ラベルを確認してください。"
+  },
+  "irobot-roomba-980-dorita": {
+    "en": "For a local cleaning dashboard, the Roomba 980 can use dorita980 with the robot's stock software. Check current upstream compatibility and that you own the local credentials before choosing it.",
+    "ja": "ルンバ980で宅内の清掃ダッシュボードを作るなら、純正ソフトのままdorita980を使う方法があります。現行の対応表と、所有者としてローカル認証情報を用意できるかを確認しましょう。"
+  },
+  "dreame-l10-pro-valetudo": {
+    "en": "A Dreame L10 Pro is a Valetudo candidate only after you identify the manufacturing revision and installed firmware. Match both to the supported-device entry before buying one for local control.",
+    "ja": "Dreame L10 ProでValetudoを使うには、製造リビジョンと搭載ファームウェアの特定が先です。ローカル制御用に買う前に、その両方が対応機種の条件と一致するかを確認しましょう。"
+  },
+  "atom-cam-2-thingino": {
+    "en": "For an ATOM Cam 2 project, match the T31X processor, GC2053 sensor and ATBM6031 Wi-Fi chip to Thingino's documented combination. Ask for the component markings before choosing a unit.",
+    "ja": "ATOM Cam 2をThinginoで使う際は、T31Xプロセッサー、GC2053センサー、ATBM6031無線チップの三つを照合しましょう。外箱の製品名だけでは内部の組み合わせを特定できません。"
+  },
+  "philips-hue-lca003-ble": {
+    "en": "The LCA003 is a candidate for a desk lamp that signals the next meeting. The documented OpenHue schedule is one-shot on the tested firmware, so plan for the host to re-arm it each day.",
+    "ja": "LCA003は、次の会議を光で知らせる卓上灯の候補です。検証済みファームウェアでOpenHueの予定は1回限りなので、毎日の繰り返しはホスト側で再設定する構成にしましょう。"
+  },
+  "philips-hue-lca006-hueble": {
+    "en": "Choose the LCA006 for a Python BLE experiment if your host can poll the bulb. The documented test confirms discovery, so validate each desired lighting effect on your own lamp.",
+    "ja": "ホストから電球の状態を取得できるなら、LCA006でPythonのBLE制御を試せます。記録で確認できるのは機器の検出までなので、必要な点灯効果は手元の電球で一つずつ試しましょう。"
+  },
+  "lilygo-t-display-s3": {
+    "en": "The T-Display-S3 makes a narrow, bright agenda strip. Start with the manufacturer's display example and verify the H587 or H589 variant if a finger-operated interface is essential.",
+    "ja": "T-Display-S3は縦長の予定表示に向きます。まずメーカーの表示サンプルで試し、指で操作する設計なら、タッチ対応のH587かH589であることを確認してください。"
+  },
+  "waveshare-esp32-s3-touch-lcd-7": {
+    "en": "For a seven-inch touch calendar, select Waveshare SKU 27078 and design at 800 × 480. The 7B and non-touch boards need different layouts or controls, so the seller's SKU matters.",
+    "ja": "7インチのタッチ予定表ならWaveshareのSKU 27078を選び、800×480で設計しましょう。7Bや非タッチ版では配置や操作が変わるため、販売ページのSKUまで確認してください。"
+  },
+  "lilygo-t5-epaper-s3": {
+    "en": "The S3 T5 is well suited to a daily grayscale briefing prepared by a host. Select the ESP32-S3 examples for its 960 × 540 panel and build around occasional full refreshes.",
+    "ja": "S3版T5は、ホストで作成した1日分の情報をグレースケールで表示する用途に向きます。960×540のパネルに合うESP32-S3向け作例を選び、適宜全画面を更新する構成にしましょう。"
+  },
+  "m5stack-coreink": {
+    "en": "CoreInk's magnet and battery make it a neat one-appointment display on a metal cabinet. Keep the layout within 200 × 200 pixels and leave at least 15 seconds between refreshes.",
+    "ja": "マグネットと電池を内蔵するCoreInkは、金属棚に貼る「次の予定」表示に便利です。200×200ピクセルに内容を絞り、更新間隔は15秒以上空けましょう。"
+  },
+  "ulanzi-tc001-awtrix-ng": {
+    "en": "A TC001 works well as a countdown or a short status ticker over local MQTT. Its grid is only 32 × 8, and AWTRIX NG's noncommercial license deserves a look before a commercial deployment.",
+    "ja": "TC001はローカルMQTTで動くカウントダウンや短い状態表示に向きます。画面は32×8ドットです。業務で展開する場合は、AWTRIX NGの非商用ライセンス条件も確認してください。"
+  },
+  "sunton-esp32-2432s028r": {
+    "en": "A 2432S028R can make an affordable touch panel for room status. Ask for a PCB photo before choosing an example, since similar-looking boards can have different display controllers or USB layouts.",
+    "ja": "部屋の状態を操作する小型パネルには2432S028Rが候補です。似た外観でも表示コントローラーやUSB端子の構成が違うため、作例を選ぶ前に基板写真を確認しましょう。"
+  },
+  "sonoff-nspanel-original": {
+    "en": "For a wall-mounted Home Assistant controller, match the original NSPanel's EU or US version to its Nextion screen files. Budget for installation by a qualified professional when planning the wall location.",
+    "ja": "壁付けのHome Assistant操作盤にするなら、初代NSPanelのEU版・US版に合うNextion画面ファイルを選びましょう。設置場所と費用には、有資格者による電気工事も織り込んでください。"
+  },
+  "onn-7-2024-kiosk": {
+    "en": "The 2024 onn. 7-inch tablet can be a simple stock-browser calendar. Test the exact Android 14 Go unit with the chosen kiosk app before buying several, since some kiosk features are limited on Go.",
+    "ja": "2024年版のonn. 7インチは、標準ブラウザーで予定表を開く端末にできます。Android 14 Goにはキオスクアプリの機能制限があるため、複数台買う前に同じ型番の1台で試しましょう。"
+  },
+  "geekmagic-smalltv-ultra": {
+    "en": "Pick the SmallTV Ultra for a desk signal you can finish with a single GIF. The stock Picture Display accepts a local 240 × 240 file, making the artwork the main part of the build.",
+    "ja": "GIFを1枚用意して机の状態表示を作るならSmallTV Ultraが向いています。標準のPicture Displayに240×240の画像を読み込めるので、工作の中心は絵柄作りです。"
+  }
+}

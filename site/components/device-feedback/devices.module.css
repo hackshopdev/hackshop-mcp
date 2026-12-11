@@ -11,3 +11,14 @@
 .form {max-width:40rem;display:grid;gap:.8rem;} .form fieldset {min-width:0;margin:0;padding:0;border:0;display:grid;gap:.8rem;} .ratings label {display:flex;gap:.4rem;align-items:center;min-height:44px;}
 .form label:not(.ratings label) {display:grid;gap:.4rem;} .form textarea,.form input:not([type=radio]),.search {background:#161615;color:#fafafa;border:1px solid #66665e;border-radius:6px;padding:.65rem;font:inherit;max-width:100%;}
 .reviews {list-style:none;padding:0;max-width:65ch;} .reviews li {border-top:1px solid #343431;padding:.85rem 0;overflow-wrap:anywhere;} .reviews time {margin-inline-start:1rem;color:#bbb;font-size:.9rem;} .reviews p {margin:.5rem 0;white-space:pre-wrap;} .score strong {font-size:1.4rem;}
+
+.deviceHero {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem 4rem;
+  margin: 1.5rem 0; padding: 0; border: 0;
+}
+.deviceHero > :first-child { flex: 1 1 22rem; min-width: 0; }
+.deviceHero .actions { margin-top: 1.25rem; }
+.deviceVisual { flex: 1 1 15rem; max-width: 25rem; min-width: 0; }
+.notes { max-width: 70ch; margin: 1rem 0; }
+.notes summary { cursor: pointer; color: #bbc9bf; padding-block: .5rem; }
+.notes p { line-height: 1.75; color: #c8d1ca; margin-top: .6rem; }

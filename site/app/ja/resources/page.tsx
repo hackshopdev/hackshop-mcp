@@ -10,7 +10,7 @@ const intro = "ボードの選び方から、部品の調達、設置、サポ�
 export const metadata = japaneseMetadata("/resources", title, intro);
 
 export default function Page() {
-  return <ContentPage category="資料室" title={title} intro={intro}>
+  return <ContentPage cover="resources" category="資料室" title={title} intro={intro}>
     <p className={styles.actions}><Link className={styles.primary} href="/ja/muse">Muse のボードを選ぶ</Link></p>
     {EDITORIAL_CLUSTERS.map(({ id }) => <section key={id} className={styles.section}>
       <h2>{clusters[id]}</h2><div className={styles.grid}>{postsInCluster(id).map(post => {

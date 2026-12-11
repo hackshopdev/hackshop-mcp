@@ -1,14 +1,16 @@
+import { CollectionCover } from "@/components/editorial/CollectionCover";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import styles from "./japanese.module.css";
 
-export function ContentPage({ category, title, intro, children }: {
-  category: string; title: string; intro: string; children: ReactNode;
+export function ContentPage({ category, title, intro, children, cover }: {
+  category: string; title: string; intro: string; cover?: "resources"; children: ReactNode;
 }) {
-  return <article className={styles.page}>
-    <header className={styles.hero}>
+  const hero = <header className={styles.hero}>
       <p className={styles.eyebrow}>{category}</p><h1>{title}</h1><p>{intro}</p>
-    </header>
+    </header>;
+  return <article className={styles.page}>
+    {cover ? <CollectionCover kind={cover} locale="ja">{hero}</CollectionCover> : hero}
     {children}
   </article>;
 }

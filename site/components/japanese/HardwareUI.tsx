@@ -1,11 +1,13 @@
+import { CollectionCover } from "@/components/editorial/CollectionCover";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import styles from "@/components/japanese/japanese.module.css";
 import type { BuildPlan } from "@/lib/build-plan/types";
 
-export function HardwarePage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
+export function HardwarePage({ title, intro, children, cover }: { title: string; intro: string; cover?: "models"; children: ReactNode }) {
+  const hero = <header className={styles.hero}><h1>{title}</h1><p>{intro}</p></header>;
   return <div className={styles.page}>
-    <header className={styles.hero}><h1>{title}</h1><p>{intro}</p></header>
+    {cover ? <CollectionCover kind={cover} locale="ja">{hero}</CollectionCover> : hero}
     {children}
   </div>;
 }
