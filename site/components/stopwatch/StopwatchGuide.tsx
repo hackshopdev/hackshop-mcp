@@ -84,6 +84,11 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
           <li><a href="https://note.com/mauekusa/n/ne8a1ee1ac1a6" hrefLang="ja">{ja ? "Museの日本語字幕を表示する" : "Getting Japanese captions working in Muse"}</a> · Manabu Uekusa</li>
           <li><a href="https://zenn.dev/jigjp_engineer/articles/m5stack-stopwatch-watch" hrefLang="ja">{ja ? "3Dプリントしたアダプターで腕時計にする" : "Fitting a watchband with a 3D-printed adapter"}</a> · take20m</li>
         </ul>
+        <p>
+          <Link href="/reverse-engineering/m5stack-stopwatch-bench-counter">
+            {ja ? "StopWatchで作る部品カウンター：配布スケッチと16秒のデモ（英語）" : "Build a two-button parts counter with the C152 sketch and 16-second demo →"}
+          </Link>
+        </p>
         <p className={styles.credit}>
           {ja ? "このボードを紹介してくださった下倉バイオさんの" : "The post that introduced this board to Japanese readers came from Shimokura Bio. "}
           <a href="https://x.com/shimokura_vio/status/2130897411883294847">{ja ? "Xの投稿を読む" : "Read the original post"}</a>{ja ? "。" : "."}

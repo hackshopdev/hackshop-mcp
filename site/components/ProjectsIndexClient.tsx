@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { buildPlanForDevice, deviceNameFor } from "@/lib/build-plan-data";
+import { buildPlanForProject, deviceNameFor } from "@/lib/build-plan-data";
 import type { Project } from "@/lib/projects/types";
 import { PROJECTS_CHANGED_EVENT } from "@/lib/projects/local";
 import { difficultyFor } from "@/lib/ui/difficulty";
@@ -94,7 +94,7 @@ function ProjectCard({
   onDelete: () => void;
 }) {
   const deviceId = project.device_ids[0] ?? null;
-  const plan = deviceId ? buildPlanForDevice(deviceId) : null;
+  const plan = deviceId ? buildPlanForProject(deviceId, project.source) : null;
   const boardName = deviceId ? (deviceNameFor(deviceId) ?? plan?.name ?? "Unknown board") : null;
   const summary = summarizeProject(project, plan?.steps ?? []);
   const percent = Math.round(summary.progress * 100);

@@ -12,9 +12,11 @@ type Tab = "brief" | "chat" | "mcp" | "muse";
 export function AgentHandoff({
   plan,
   brief,
+  mcpResource,
 }: {
   plan: BuildPlan;
   brief?: string;
+  mcpResource?: string;
 }) {
   const [tab, setTab] = useState<Tab>("brief");
   const effectiveBrief = brief ?? plan.agent_brief_md;
@@ -74,7 +76,7 @@ export function AgentHandoff({
         ) : null}
 
         {tab === "chat" ? <ChatPanel plan={plan} /> : null}
-        {tab === "mcp" ? <McpPanel plan={plan} /> : null}
+        {tab === "mcp" ? <McpPanel plan={plan} resource={mcpResource} /> : null}
         {tab === "muse" ? <MuseCodePanel plan={plan} /> : null}
       </div>
     </section>
@@ -104,7 +106,7 @@ function ChatPanel({ plan }: { plan: BuildPlan }) {
   );
 }
 
-function McpPanel({ plan }: { plan: BuildPlan }) {
+function McpPanel({ plan, resource }: { plan: BuildPlan; resource?: string }) {
   const snippets = useMemo(
     () => [
       {
@@ -148,7 +150,7 @@ function McpPanel({ plan }: { plan: BuildPlan }) {
         </div>
       ))}
       <p className={styles.muted}>
-        Then ask: <code>Use hackshop get_build_plan for {plan.device_id} and walk me through it.</code>
+        Then ask: <code>{resource ? `Read ${resource} and the linked project brief. Walk me through its acceptance check.` : `Use hackshop get_build_plan for ${plan.device_id} and walk me through it.`}</code>
       </p>
     </div>
   );

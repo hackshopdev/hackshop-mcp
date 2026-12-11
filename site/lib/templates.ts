@@ -199,7 +199,7 @@ export const TEMPLATES: Template[] = [
     est_setup_hours_max: 8,
     viability: "verified",
     viability_note:
-      "Electric Objects EO1 has a public revival project (dasl-/electric-objects-revival). The hackshop team did this hack in about 6 hours with help from Claude.",
+      "The spalt/EO1 project documents a replacement Android slideshow app for the Electric Objects EO1. The Hackshop team previously revived one EO1 in about six hours.",
     category: "display",
   },
   {

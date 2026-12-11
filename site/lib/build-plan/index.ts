@@ -229,7 +229,7 @@ function partToBuildPlanPart(part: PlatformBoardPart, index: number): BuildPlanP
   };
 }
 
-function buildShoppingList(args: {
+export function buildShoppingList(args: {
   device: DeviceEntry;
   board: PlatformBoard | null;
   parts: BuildPlanPart[];

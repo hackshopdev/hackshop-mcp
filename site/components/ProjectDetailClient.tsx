@@ -4,7 +4,8 @@ import Link from "next/link";
 import { SignInButton, useUser } from "@/components/auth/ClientAuth";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { buildPlanForDevice } from "@/lib/build-plan-data";
+import { benchProjects } from "@/lib/bench-projects";
+import { buildPlanForDevice, buildPlanForProject } from "@/lib/build-plan-data";
 import { clerkEnabled } from "@/lib/auth-config";
 import type { BuildPlan } from "@/lib/build-plan/types";
 import type { Project, ProjectStatus } from "@/lib/projects/types";
@@ -63,8 +64,8 @@ export function ProjectDetailClient({ id }: { id: string }) {
   }, [id, auth.ready, auth.signedIn]);
 
   const plan = useMemo(
-    () => buildPlanForDevice(project?.device_ids[0] ?? ""),
-    [project?.device_ids],
+    () => buildPlanForProject(project?.device_ids[0] ?? "", project?.source),
+    [project?.device_ids, project?.source],
   );
 
   // The page renders after the build loads, so the browser's own jump to
@@ -135,6 +136,8 @@ export function ProjectDetailClient({ id }: { id: string }) {
   const update = (patch: Partial<Project>) => {
     setProject((current) => (current ? { ...current, ...patch } : current));
   };
+  const bench = benchProjects.find((item) => item.slug === project.source && item.device === plan.device_id);
+  const benchPrompt = bench ? `Walk me through ${bench.title} using ${plan.urls.build_md}. Check the exact model and parts with me, then follow this project's acceptance check. Ask before purchasing or flashing.` : undefined;
   const stillNeeded = stillNeededPartIds(project);
   const brief = appendProjectNotesToBrief(plan, {
     idea: project.idea,
@@ -158,7 +161,7 @@ export function ProjectDetailClient({ id }: { id: string }) {
         </p>
         <div className={styles.actions} style={{ marginTop: 14 }}>
           <TellMyAgent
-            prompt={projectAgentPrompt({
+            prompt={benchPrompt ?? projectAgentPrompt({
               name: plan.name,
               deviceId: plan.device_id,
               idea: project.idea,
@@ -169,7 +172,7 @@ export function ProjectDetailClient({ id }: { id: string }) {
           <a className={styles.secondaryButton} href="#parts">
             Review parts
           </a>
-          <Link className={styles.secondaryButton} href={`/build/${plan.device_id}`}>
+          <Link className={styles.secondaryButton} href={plan.urls.build_page}>
             Build page
           </Link>
         </div>
@@ -212,6 +215,7 @@ export function ProjectDetailClient({ id }: { id: string }) {
           </section>
 
           <GetPartsPanel
+            guidePrompt={benchPrompt}
             plan={plan}
             projectId={project.id}
             projectTitle={project.title}
@@ -298,7 +302,7 @@ export function ProjectDetailClient({ id }: { id: string }) {
             />
           </section>
 
-          <AgentHandoff plan={plan} brief={brief} />
+          <AgentHandoff plan={plan} brief={brief} mcpResource={bench ? `hackshop://reverse-engineering/${bench.slug}` : undefined} />
         </div>
       </div>
     </ProjectShell>

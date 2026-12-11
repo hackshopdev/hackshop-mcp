@@ -39,13 +39,13 @@ export function StartBuildButton({
         setBusy(true);
         try {
           // Loaded on click so pages with this button don't ship the catalog up front.
-          const [{ buildPlanForDevice }, { createProjectFromPlan }, { saveProjectFor, isSignedInNow }] =
+          const [{ buildPlanForProject }, { createProjectFromPlan }, { saveProjectFor, isSignedInNow }] =
             await Promise.all([
               import("@/lib/build-plan-data"),
               import("@/lib/projects/build"),
               import("@/lib/ui/project-sync"),
             ]);
-          const plan = buildPlanForDevice(deviceId);
+          const plan = buildPlanForProject(deviceId, source);
           if (!plan) {
             setBusy(false);
             return;
