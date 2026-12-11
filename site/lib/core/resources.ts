@@ -1,3 +1,4 @@
+import { benchBrief, benchProjectForResource, benchProjects, benchResourceUri } from "./bench-projects.js";
 import { buildUrls } from "../build-plan/index.js";
 import { difficultySummary } from "./difficulty.js";
 import { getBuildPlan } from "./tools.js";
@@ -69,6 +70,13 @@ export const CORE_RESOURCES: CoreResource[] = [
     description: "Curated hardware reverse-engineering examples, repurposing projects, author demos and analysis methods with explicit evidence and reproducibility labels.",
     mimeType: "application/json",
   },
+  ...benchProjects.map((project) => ({
+    uri: benchResourceUri(project),
+    name: `bench-${project.key}-brief`,
+    title: project.title,
+    description: project.summary,
+    mimeType: "text/markdown",
+  })),
 ];
 
 export const CORE_RESOURCE_TEMPLATES: CoreResourceTemplate[] = [
@@ -128,6 +136,9 @@ export function readCoreResource(
   uri: string,
   ctx: CoreContext,
 ): { uri: string; mimeType: string; text: string } | null {
+  const bench = benchProjectForResource(uri);
+  if (bench) return { uri, mimeType: "text/markdown", text: benchBrief(bench) };
+
   if (uri === "hackshop://reverse-engineering/examples") {
     return {
       uri,

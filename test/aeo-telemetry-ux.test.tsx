@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { createElement } from "../site/node_modules/react";
 import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { listCoreResources } from "../src/core/resources.js";
 import { PURCHASE_POLICY } from "../src/build-plan/index.js";
 import { createTelemetry, KNOWN_TOOLS } from "../src/telemetry.js";
 import { sanitizeGtagProperties, track } from "../site/lib/analytics";
@@ -217,7 +218,7 @@ describe("Item 4: AEO .well-known discovery and /llms-full.txt", () => {
     );
 
     expect(expectedTools).toHaveLength(10);
-    expect(mcp.resources).toHaveLength(5);
+    expect(mcp.resources).toEqual(listCoreResources().map(({ uri }) => uri));
     expect(mcp.resource_templates).toHaveLength(3);
 
     for (const [label, doc] of [

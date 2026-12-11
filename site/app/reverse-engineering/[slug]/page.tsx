@@ -1,6 +1,6 @@
 import { languageAlternates } from "@/lib/japanese/paths";
 import { BenchProjectGuide } from "@/components/bench/BenchProjectGuide";
-import { benchProjects } from "@/lib/bench-projects";
+import { benchProjects, benchResourceUri } from "@/lib/bench-projects";
 import { AgentPageBar } from "@/components/AgentPageBar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -149,7 +149,7 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
           <AgentPageBar
             title={example.title}
             pageUrl={`/reverse-engineering/${example.id}`}
-            mcpHint={`hackshop://reverse-engineering/${example.id}`}
+            mcpHint={project ? benchResourceUri(project) : `hackshop://reverse-engineering/${example.id}`}
             prompt={agentPrompt}
             surface="reverse_engineering_detail"
           />

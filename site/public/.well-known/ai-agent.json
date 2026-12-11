@@ -29,7 +29,9 @@
       "hackshop://muse/sdk-terms",
       "hackshop://catalog/tags",
       "hackshop://firmware/playbooks",
-      "hackshop://reverse-engineering/examples"
+      "hackshop://reverse-engineering/examples",
+      "hackshop://bench/counter/brief",
+      "hackshop://bench/signal/brief"
     ],
     "resource_templates": [
       "hackshop://build/{device_id}",

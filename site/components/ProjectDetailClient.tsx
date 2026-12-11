@@ -4,7 +4,7 @@ import Link from "next/link";
 import { SignInButton, useUser } from "@/components/auth/ClientAuth";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { benchProjects } from "@/lib/bench-projects";
+import { benchProjects, benchResourceUri } from "@/lib/bench-projects";
 import { buildPlanForDevice, buildPlanForProject } from "@/lib/build-plan-data";
 import { clerkEnabled } from "@/lib/auth-config";
 import type { BuildPlan } from "@/lib/build-plan/types";
@@ -302,7 +302,7 @@ export function ProjectDetailClient({ id }: { id: string }) {
             />
           </section>
 
-          <AgentHandoff plan={plan} brief={brief} mcpResource={bench ? `hackshop://reverse-engineering/${bench.slug}` : undefined} />
+          <AgentHandoff plan={plan} brief={brief} mcpResource={bench ? benchResourceUri(bench) : undefined} />
         </div>
       </div>
     </ProjectShell>

@@ -46,3 +46,21 @@ it("records discovery with fixed client metadata", async () => {
     expect(JSON.stringify(events)).not.toContain("hackshop-sdk-qa");
   } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
 });
+
+
+it("returns the full Markdown Signal brief and marks its hosted read as QA", async () => {
+  const events: { event: string; properties: Record<string, unknown> }[] = [];
+  vi.stubEnv("POSTHOG_PROJECT_TOKEN", "phc_test");
+  vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+    events.push(JSON.parse(String(init.body)));
+    return Response.json({});
+  });
+  try {
+    const uri = "hackshop://bench/signal/brief";
+    const content = (await call("resources/read", { uri }, uri)).contents[0];
+    expect(content).toMatchObject({ uri, mimeType: "text/markdown" });
+    expect(content.text).toContain("## Acceptance check");
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({ event: "mcp_bench_brief_read", properties: { bench_project: "signal", qa_traffic: true } });
+  } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
+});

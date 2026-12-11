@@ -239,3 +239,32 @@ it("handles fault-tolerant plan_gadget and get_build_plan calls over hosted MCP"
     expect.arrayContaining(["seeed-sensecap-indicator", "seeed-sensecap-watcher"]),
   );
 });
+
+
+it("lists both fixed Markdown project resources and counts only successful reads of those briefs", async () => {
+  const { benchProjects, planForBench } = await import("../site/lib/bench-projects");
+  const captured: { event?: string; properties: Record<string, unknown> }[] = [];
+  vi.stubEnv("POSTHOG_PROJECT_TOKEN", "phc_qa_test");
+  vi.stubGlobal("fetch", async (_url: unknown, init: RequestInit) => {
+    captured.push(JSON.parse(String(init.body)));
+    return new Response("{}", { status: 200 });
+  });
+  try {
+    const list = await rpc("resources/list");
+    for (const project of benchProjects) {
+      const uri = `hackshop://bench/${project.key}/brief`;
+      expect(list.result.resources).toContainEqual(expect.objectContaining({ uri, mimeType: "text/markdown" }));
+      const reply = await rpc("resources/read", { uri });
+      expect(reply.result.contents).toEqual([{ uri, mimeType: "text/markdown", text: planForBench(project).agent_brief_md }]);
+    }
+    await rpc("resources/read", { uri: "hackshop://catalog/tags" });
+    await rpc("resources/read", { uri: "hackshop://bench/private-caller-value/brief" });
+    const reads = captured.filter((entry) => entry.event === "mcp_bench_brief_read");
+    expect(reads.map((entry) => entry.properties.bench_project)).toEqual(["counter", "signal"]);
+    expect(JSON.stringify(reads)).not.toContain("private-caller-value");
+    expect(JSON.stringify(reads)).not.toContain("hackshop://");
+  } finally {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  }
+});
