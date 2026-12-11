@@ -66,7 +66,7 @@ Or add the local npm server to your MCP client config (Claude Desktop / Claude C
 }
 ```
 
-`ANTHROPIC_API_KEY` is optional. It only improves `propose_hardware` in the local npm server when the MCP host cannot sample; the deterministic planning and firmware-playbook tools never need a key. Anonymous usage telemetry (tool names, timings and error categories only) is on by default in the npm server; set `HACKSHOP_TELEMETRY=0` to turn it off.
+`ANTHROPIC_API_KEY` is optional. It only improves `propose_hardware` in the local npm server when the MCP host cannot sample; the deterministic planning and firmware-playbook tools never need a key. Anonymous usage telemetry (including tool names, timings and error categories) is on by default in the npm server; set `HACKSHOP_TELEMETRY=0` to turn it off.
 
 ## Tools
 

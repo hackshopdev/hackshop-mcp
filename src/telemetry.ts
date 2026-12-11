@@ -122,7 +122,7 @@ export function createTelemetry(
   }
   const installId = loadInstallId(env, () =>
     log(
-      "[hackshop-mcp] Anonymous usage telemetry is on (tool names, timings and error categories only; " +
+      "[hackshop-mcp] Anonymous usage telemetry is on (metrics include tool names, timings and error categories; " +
         "never your ideas or tool inputs). Opt out with HACKSHOP_TELEMETRY=0.\n",
     ),
   );

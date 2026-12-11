@@ -580,7 +580,7 @@ export function executeCoreTool(
 ): CoreToolResult {
   const tool = CORE_TOOLS.find((candidate) => candidate.name === toolName);
   if (!tool) {
-    const npmOnly = NPM_ONLY_TOOLS[toolName];
+    const npmOnly = Object.hasOwn(NPM_ONLY_TOOLS, toolName) ? NPM_ONLY_TOOLS[toolName] : undefined;
     if (npmOnly) {
       const tryInstead = "available in the npm server: npx -y hackshop-mcp";
       return {
@@ -598,7 +598,7 @@ export function executeCoreTool(
   }
 
   // MCP makes `arguments` optional, so a call without it means "no arguments".
-  const input = args === undefined || args === null ? {} : args;
+  const input = args === undefined ? {} : args;
   const parsed = tool.zodSchema.safeParse(input);
   if (!parsed.success) {
     return {

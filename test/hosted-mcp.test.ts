@@ -187,7 +187,7 @@ it("tags known MCP directory scanner probes on mcp_tool_called events", async ()
         properties: Record<string, unknown>;
       };
       expect(ph.properties, name).toMatchObject({
-        tool: name,
+        tool: "unknown",
         ok: false,
         error: true,
         is_known_scanner: true,

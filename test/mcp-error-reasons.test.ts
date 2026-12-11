@@ -106,10 +106,10 @@ describe("invalid_input: what the tool needs", () => {
   it("treats a call without arguments as empty arguments", () => {
     // MCP makes `arguments` optional: tools that need no input must still run.
     for (const tool of ["intake_gadget", "find_reverse_engineering_examples", "plan_gadget"]) {
-      for (const args of [undefined, null]) {
-        expect(executeCoreTool(tool, args, ctx).isError, tool).toBeFalsy();
-      }
+      expect(executeCoreTool(tool, undefined, ctx).isError, tool).toBeFalsy();
     }
+    expect(fail("intake_gadget", null).issue_codes).toContain("null_value");
+    expect(executeCoreTool("plan_gadget", null, ctx).isError).toBeFalsy();
     const noArgs = fail("get_build_plan", undefined);
     expect(noArgs.text).toMatch(/^`device_id` is required\. Example arguments: /);
     expect(noArgs.invalid_fields).toEqual(["device_id"]);
@@ -404,6 +404,12 @@ describe("hosted MCP: error responses and telemetry", () => {
     expect(events[3]).toMatchObject({ error_kind: "npm_only_tool" });
     // No argument value, free text, device name or arbitrary key name leaves the server.
     expect(JSON.stringify(events)).not.toMatch(/secret|sensecap|nope/);
+  });
+
+  it("buckets arbitrary caller-supplied tool names before sending analytics", async () => {
+    const events = await captured(() => call("secret-device-project", {}));
+    expect(events[0]).toMatchObject({ tool: "unknown", error_kind: "unknown_tool" });
+    expect(JSON.stringify(events)).not.toContain("secret-device-project");
   });
 
   it("records args_empty on every call and error fields only on failures", async () => {
