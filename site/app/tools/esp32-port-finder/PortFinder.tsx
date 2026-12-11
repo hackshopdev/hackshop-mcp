@@ -13,6 +13,7 @@ import {
   identifyUsbSerialChip,
   isOsId,
   notShowingUpChecklist,
+  newSerialPorts,
   portBoardChoices,
   portGuide,
   type OsId,
@@ -41,6 +42,32 @@ interface WebSerialNavigator extends Navigator {
 const CHOICES = portBoardChoices();
 const NATIVE = CHOICES.filter((choice) => choice.family === "native");
 const BRIDGE = CHOICES.filter((choice) => choice.family !== "native");
+
+function ComparePorts() {
+  const [before, setBefore] = useState("");
+  const [after, setAfter] = useState("");
+  const found = newSerialPorts(before, after);
+
+  return (
+    <details className={styles.compare}>
+      <summary>Which port is my ESP32? Compare two listings</summary>
+      <p>Run the port-list command above with the board unplugged, then run it again after connecting the board. Paste each result below. The comparison runs in your browser.</p>
+      <div className={styles.listings}>
+        <label>Before connecting
+          <textarea className="ph-no-capture ph-mask" maxLength={16000} value={before} onChange={(e) => setBefore(e.target.value)} spellCheck={false} />
+        </label>
+        <label>After connecting
+          <textarea className="ph-no-capture ph-mask" maxLength={16000} value={after} onChange={(e) => setAfter(e.target.value)} spellCheck={false} />
+        </label>
+      </div>
+      <div aria-live="polite" className="ph-no-capture ph-mask">
+        {after.trim() && (found.length > 0
+          ? <p>Newly listed ports: <strong>{found.join(", ")}</strong>. Check the board guide if more than one appeared.</p>
+          : <p>No new serial port found. Check the USB socket and data cable, then repeat the comparison.</p>)}
+      </div>
+    </details>
+  );
+}
 
 export function PortFinder() {
   const [os, setOs] = useState<OsId>("mac");
@@ -273,6 +300,8 @@ export function PortFinder() {
             <p className={shared.hint}>Or open Device Manager and expand Ports (COM &amp; LPT).</p>
           ) : null}
         </section>
+
+        <ComparePorts key={os} />
 
         <section className={styles.card} aria-labelledby="port-look">
           <h2 id="port-look">2. Look for</h2>

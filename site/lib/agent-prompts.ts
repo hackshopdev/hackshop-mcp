@@ -109,3 +109,7 @@ function clampForUrl(prompt: string): string {
   }
   return `${out.trimEnd()}…`;
 }
+
+export function buildPlanToolHint(deviceId: string): string {
+  return `get_build_plan(${JSON.stringify({ device_id: deviceId })})`;
+}

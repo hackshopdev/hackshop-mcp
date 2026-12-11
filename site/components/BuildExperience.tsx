@@ -8,7 +8,7 @@ import { shoppingListText } from "@/lib/projects/build";
 import { AgentHandoff } from "./AgentHandoff";
 import { AgentPageBar } from "./AgentPageBar";
 import { CopyButton } from "./CopyButton";
-import { ASK_AGENT_TITLE, buildWithAgentPrompt } from "@/lib/agent-prompts";
+import { ASK_AGENT_TITLE, buildPlanToolHint, buildWithAgentPrompt } from "@/lib/agent-prompts";
 import type { Difficulty } from "@/lib/ui/difficulty";
 import { plainTierLabel } from "@/lib/ui/labels";
 import { boardAndTotalLabel } from "@/lib/ui/price";
@@ -116,7 +116,7 @@ export function BuildExperience({
           <AgentPageBar
             title={plan.name}
             pageUrl={`/build/${plan.device_id}`}
-            mcpHint={`get_build_plan("${plan.device_id}")`}
+            mcpHint={buildPlanToolHint(plan.device_id)}
             prompt={buildWithAgentPrompt({ name: plan.name, deviceId: plan.device_id })}
             surface="build_page"
           />

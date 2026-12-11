@@ -56,3 +56,5 @@
   .steps p { grid-column: 2; }
   .quickstart, .detail { padding: 26px 0; }
 }
+.credit { color: #aeb7af; font-size: .86rem; margin-top: 22px; }
+.credit a { color: #cfebd9; text-underline-offset: .2em; }
