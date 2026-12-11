@@ -58,7 +58,7 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
           <a href="#reviews">{ja ? "ユーザーの評価" : "Owner reviews"}</a>
         </div>
       </div>
-      {(getBoardRender(id) || hasImage(id)) && <div className={styles.deviceVisual}><ModelTile deviceId={id} name={device.name} /></div>}
+      {(getBoardRender(id) || hasImage(id)) && <div className={styles.deviceVisual}><ModelTile priority deviceId={id} name={device.name} /></div>}
     </header>
     <DeviceEditorial deviceId={id} locale={locale} />
     <details className={styles.notes}>
