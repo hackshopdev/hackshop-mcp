@@ -23,6 +23,7 @@ export function GetPartsPanel({
   plan,
   projectId,
   projectTitle,
+  guidePrompt,
   idea,
   parts,
   onPartStatus,
@@ -31,6 +32,7 @@ export function GetPartsPanel({
   plan: BuildPlan;
   projectId: string;
   projectTitle: string;
+  guidePrompt?: string;
   idea?: string;
   parts: Record<string, PartStatus>;
   onPartStatus: (partId: string, status: PartStatus) => void;
@@ -52,7 +54,7 @@ export function GetPartsPanel({
   const partCount = Object.keys(parts).length || plan.parts.length;
   const inHand = Object.values(parts).filter((status) => status === "have").length;
   const needCount = Object.keys(parts).length > 0 ? stillNeeded.size : plan.parts.length;
-  const prompt = buildWithAgentPrompt({
+  const prompt = guidePrompt ?? buildWithAgentPrompt({
     name: plan.name,
     deviceId: plan.device_id,
     items: allHave ? [] : items.map((item) => ({ qty: item.qty, name: item.name })),
@@ -122,20 +124,20 @@ export function GetPartsPanel({
           prompt={prompt}
           surface="project_get_parts"
           badge={ASK_AGENT_BADGE}
-          title={ASK_AGENT_TITLE}
-          blurb={ASK_AGENT_BLURB}
+          title={guidePrompt ? "Ask your agent about these parts" : ASK_AGENT_TITLE}
+          blurb={guidePrompt ? "Share the project brief, exact model and parts with your agent." : ASK_AGENT_BLURB}
           showPrompt={false}
           headingLevel={3}
         />
       )}
 
       <div className={styles.actions}>
-        <EmailListButton
+        {!guidePrompt && <EmailListButton
           deviceId={plan.device_id}
           projectId={projectId}
           projectTitle={projectTitle}
           partIds={[...stillNeeded]}
-        />
+        />}
         <CopyButton
           className={styles.secondary}
           label="Copy the list"
@@ -144,10 +146,10 @@ export function GetPartsPanel({
         />
         <Link
           className={styles.textLink}
-          href={`/store#${slug ?? plan.device_id}`}
-          onClick={() => track("store_opened", { surface: "project_get_parts" })}
+          href={guidePrompt ? plan.urls.build_page : `/store#${slug ?? plan.device_id}`}
+          onClick={() => { if (!guidePrompt) track("store_opened", { surface: "project_get_parts" }); }}
         >
-          Compare prices
+          {guidePrompt ? "Project guide" : "Compare prices"}
         </Link>
       </div>
     </section>
