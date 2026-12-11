@@ -115,6 +115,21 @@ describe("firmware playbook tools", () => {
     expect(out.playbook?.backup.required).toBe(true);
   });
 
+  it("matches independently hashed OpenWrt artifacts only by exact filename, source URL, and digest", () => {
+    const ctx = fixture();
+    for (const id of ["openwrt-archer-c7-v5", "openwrt-gl-mt3000"]) {
+      const sources = ctx.firmwarePlaybooks.find(p => p.id === id)!.sources;
+      const artifacts = sources.filter(s => s.sha256 && s.filename);
+      expect(artifacts.length).toBeGreaterThan(0);
+      for (const source of artifacts) {
+        const args = { playbook_id: id, filename: source.filename!, source_url: source.url, sha256: source.sha256! };
+        expect(verifyFirmwareArtifact(args, ctx)).toMatchObject({ status: "verified", safe_to_use: true });
+        expect(verifyFirmwareArtifact({ ...args, sha256: "0".repeat(64) }, ctx)).toMatchObject({ status: "rejected", safe_to_use: false });
+        expect(verifyFirmwareArtifact({ ...args, source_url: "https://example.com/file" }, ctx).status).toBe("unknown");
+      }
+    }
+  });
+
   it("does not claim an artifact is verified when no matching hash is curated", () => {
     const ctx = fixture();
     const out = verifyFirmwareArtifact(

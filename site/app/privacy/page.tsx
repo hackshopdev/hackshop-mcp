@@ -50,7 +50,9 @@ const sections: LegalSection[] = [
           is a hash that changes every day. The raw IP address is not stored in analytics.
           Hosted MCP tool events include the known tool name, duration, success and whether
           arguments were empty. When validation fails we count error categories, schema field
-          names and recognized field aliases. Argument values and unrecognized names stay private.
+          names and recognized field aliases. We also count lookup outcomes and rejected requests
+          by HTTP status, recognized protocol method, client family and a fixed reason.
+          Argument values and unrecognized names stay private.
         </p>
         <h3>Your account (optional)</h3>
         <p>

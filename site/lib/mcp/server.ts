@@ -55,6 +55,19 @@ export function isKnownScannerTool(toolName: string): boolean {
   return KNOWN_SCANNER_TOOL_PATTERNS.some((pattern) => pattern.test(toolName));
 }
 
+// A tool can execute successfully while reporting that a requested record is
+// missing or a supplied checksum is unknown. These are catalog outcomes.
+function toolOutcome(output: unknown): string | undefined {
+  if (typeof output !== "object" || !output) return;
+  if ("found" in output && typeof output.found === "boolean") return output.found ? "found" : "not_found";
+  if ("status" in output && typeof output.status === "string" &&
+      ["unknown", "verified", "rejected", "unsupported", "experimental", "community_confirmed"].includes(output.status))
+    return output.status;
+  if ("ready_to_prepare" in output && typeof output.ready_to_prepare === "boolean")
+    return output.ready_to_prepare ? "ready" : "blocked";
+  if ("matches" in output && Array.isArray(output.matches)) return output.matches.length ? "found" : "not_found";
+}
+
 export function createHostedMcpServer(ctx: CoreContext, request: Request): Server {
   const server = new Server(
     { name: "hackshop", version: packageJson.version },
@@ -88,6 +101,7 @@ export function createHostedMcpServer(ctx: CoreContext, request: Request): Serve
         duration_ms: Date.now() - startedAt,
         ok,
         error: !ok,
+        tool_outcome: result.isError ? undefined : toolOutcome(result.output),
         // Categories only: fixed codes and this server's own field names, never caller text.
         args_empty: args === undefined || args === null || Object.keys(args).length === 0,
         ...(result.isError

@@ -449,16 +449,16 @@ export const CORE_TOOLS = [
       properties: {
         playbook_id: { type: "string", minLength: 1, maxLength: 200 },
         filename: { type: "string", minLength: 1, maxLength: 500 },
-        sha256: { type: "string", pattern: "^[a-fA-F0-9]{64}$" },
-        source_url: { type: "string", format: "uri" },
+        sha256: { type: "string", pattern: "^[a-fA-F0-9]{64}$", description: "Compute this SHA-256 from your local file. The example contains a placeholder digest." },
+        source_url: { type: "string", format: "uri", description: "Exact upstream download URL for the file." },
       },
       required: ["playbook_id", "filename", "sha256", "source_url"],
       examples: [
         {
           playbook_id: "openwrt-gl-mt3000",
-          filename: "openwrt-mediatek-filogic-glinet_gl-mt3000-squashfs-sysupgrade.bin",
+          filename: "openwrt-25.12.6-mediatek-filogic-glinet_gl-mt3000-squashfs-sysupgrade.bin",
           sha256: "0000000000000000000000000000000000000000000000000000000000000000",
-          source_url: "https://openwrt.org/toh/gl.inet/gl-mt3000",
+          source_url: "https://downloads.openwrt.org/releases/25.12.6/targets/mediatek/filogic/openwrt-25.12.6-mediatek-filogic-glinet_gl-mt3000-squashfs-sysupgrade.bin",
         },
       ],
     },

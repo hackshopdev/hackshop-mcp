@@ -2,6 +2,8 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { loadCoreContext } from "../../lib/mcp/context";
 import { createHostedMcpServer } from "../../lib/mcp/server";
 
+import { observeRpcRequest, recordTransportRejection } from "../../lib/mcp/transport-analytics";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -30,14 +32,21 @@ export async function OPTIONS() {
 }
 
 export async function POST(request: Request) {
-  if (!allowRequest(request)) return rateLimitResponse();
+  if (!allowRequest(request)) {
+    const response = rateLimitResponse();
+    await recordTransportRejection(request, response, "unavailable");
+    return response;
+  }
   const server = createHostedMcpServer(loadCoreContext(), request);
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
   });
   await server.connect(transport);
-  return withHeaders(await transport.handleRequest(request));
+  const observed = observeRpcRequest(request);
+  const response = await transport.handleRequest(observed.request);
+  if (response.status >= 400) await recordTransportRejection(request, response, observed.method());
+  return withHeaders(response);
 }
 
 export async function DELETE() {
