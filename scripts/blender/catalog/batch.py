@@ -5,6 +5,7 @@ those models. Without IDs the render order follows the site's popularity list.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from filecmp import cmp
 import json
 from pathlib import Path
 import shutil
@@ -48,7 +49,10 @@ def process(device, group, threads, logdir):
             im.resize((720,540), Image.Resampling.LANCZOS).save(stage / "poster.webp", quality=88)
         dest.mkdir(parents=True, exist_ok=True)
         for name in ("model.glb", "poster.webp", "hero.webp"):
-            shutil.move(stage/name, dest/name)
+            target = dest / name
+            if target.exists() and cmp(stage / name, target, shallow=False):
+                continue
+            shutil.move(stage/name, target)
     print(f"Rendered {device}", flush=True)
 
 
