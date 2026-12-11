@@ -12,6 +12,7 @@ export function StartBuildButton({
   className,
   style,
   label = "Start this build",
+  busyLabel = "Starting…",
 }: {
   deviceId: string;
   idea?: string;
@@ -19,6 +20,7 @@ export function StartBuildButton({
   className?: string;
   style?: CSSProperties;
   label?: string;
+  busyLabel?: string;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -55,7 +57,7 @@ export function StartBuildButton({
         }
       }}
     >
-      {busy ? "Starting…" : label}
+      {busy ? busyLabel : label}
     </button>
   );
 }

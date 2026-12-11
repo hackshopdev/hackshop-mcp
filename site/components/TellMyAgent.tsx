@@ -31,6 +31,7 @@ export function TellMyAgent({
   prompt,
   surface,
   variant = "button",
+  locale = "en",
   title = "Or point your agent at hackshop.dev",
   blurb = "Paste this into Claude, ChatGPT or your coding agent. It will ask you a few questions, pick the board, make the shopping list and walk you through the build.",
   label = "Ask my agent",
@@ -42,6 +43,7 @@ export function TellMyAgent({
   prompt: string;
   surface: string;
   variant?: "hero" | "button";
+  locale?: "en" | "ja";
   title?: string;
   blurb?: string;
   label?: string;
@@ -129,16 +131,18 @@ export function TellMyAgent({
     );
   }
 
+  const ja = locale === "ja";
+  const copiedMessage = ja ? "コピーしました" : "Copied. Paste it into your agent.";
   return (
     <div className={`${styles.split} ${className ?? ""}`} ref={menuRef}>
       <button type="button" className={styles.splitMain} onClick={onCopy}>
         <AgentIcon />
-        {copied ? "Copied. Paste it into your agent." : label}
+        {copied ? copiedMessage : label}
       </button>
       <button
         type="button"
         className={styles.splitCaret}
-        aria-label="More ways to tell your agent"
+        aria-label={ja ? "AIへの渡し方を選ぶ" : "More ways to tell your agent"}
         aria-expanded={menuOpen}
         onClick={() => setMenuOpen((open) => !open)}
       >
@@ -149,7 +153,7 @@ export function TellMyAgent({
       {menuOpen ? (
         <div className={styles.menu} role="menu">
           <button type="button" role="menuitem" onClick={() => { void onCopy(); setMenuOpen(false); }}>
-            Copy prompt
+            {ja ? "指示をコピー" : "Copy prompt"}
           </button>
           <a
             role="menuitem"
@@ -158,7 +162,7 @@ export function TellMyAgent({
             rel="noreferrer"
             onClick={() => onOpen("claude")}
           >
-            Open in Claude
+            {ja ? "Claudeで開く" : "Open in Claude"}
           </a>
           <a
             role="menuitem"
@@ -167,10 +171,10 @@ export function TellMyAgent({
             rel="noreferrer"
             onClick={() => onOpen("chatgpt")}
           >
-            Open in ChatGPT
+            {ja ? "ChatGPTで開く" : "Open in ChatGPT"}
           </a>
           <a role="menuitem" href="/#use-with-your-agent" onClick={() => setMenuOpen(false)}>
-            Use the MCP connector
+            {ja ? "MCPの接続方法（英語）" : "Use the MCP connector"}
           </a>
         </div>
       ) : null}

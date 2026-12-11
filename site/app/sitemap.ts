@@ -34,11 +34,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${site}/muse`, lastModified: MUSE_UPDATED, changeFrequency: "weekly", priority: 0.9 },
     ...allBoardSlugs().map((slug) => ({
       url: `${site}/muse/${slug}`,
-      lastModified: MUSE_UPDATED,
+      lastModified: slug === "stopwatch" ? new Date("2026-12-11") : MUSE_UPDATED,
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
-    ...platformBuildDeviceIds().map((deviceId) => ({
+    { url: `${site}/ja/muse/stopwatch`, lastModified: new Date("2026-12-11"), changeFrequency: "monthly", priority: 0.8 },
+    ...[...new Set(platformBuildDeviceIds())].map((deviceId) => ({
       url: `${site}/build/${deviceId}`,
       lastModified: MUSE_UPDATED,
       changeFrequency: "monthly" as const,

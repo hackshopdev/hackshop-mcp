@@ -1,0 +1,83 @@
+import Link from "next/link";
+import { StartBuildButton } from "@/components/StartBuildButton";
+import { TellMyAgent } from "@/components/TellMyAgent";
+import { buildWithAgentPrompt } from "@/lib/agent-prompts";
+import { pageMetadata } from "@/lib/page-metadata";
+import styles from "./stopwatch.module.css";
+
+const deviceId = "m5stack-stopwatch";
+const paths = { en: "/muse/stopwatch", ja: "/ja/muse/stopwatch" };
+const image = "/renders/m5stack-stopwatch/hero.webp";
+const build = "/build/m5stack-stopwatch";
+const jpShop = "https://www.switch-science.com/products/11200";
+const cad = "https://github.com/m5stack/M5_Hardware/tree/58c395cc375090179de89389dbd74b2b558e4f3c/Products/C152_StopWatch/Structures";
+
+type Locale = keyof typeof paths;
+
+export function stopwatchMetadata(locale: Locale) {
+  const ja = locale === "ja";
+  const meta = pageMetadata(
+    ja ? "M5Stack StopWatchをMuseの音声リモコンにする方法 | Hackshop" : "M5Stack StopWatch for Muse | Parts, controls and setup",
+    ja ? "必要な部品、USB接続、Museとのペアリングを日本語で解説。M5Stack公式CADを使った3Dレンダリングで本体を確認できます。" : "Turn the M5Stack StopWatch into a pocket push-to-talk remote for Muse. Explore the 3D render, check the parts and follow the setup guide.",
+    paths[locale],
+    { url: image, width: 1440, height: 1080, type: "image/webp", alt: ja ? "M5Stack StopWatchの3Dレンダリング" : "Blender rendering of the M5Stack StopWatch" },
+  );
+  return { ...meta, alternates: { canonical: paths[locale], languages: { ...paths, "x-default": paths.en } }, openGraph: { ...meta.openGraph, locale: ja ? "ja_JP" : "en_US" } };
+}
+
+export function StopwatchGuide({ locale }: { locale: Locale }) {
+  const ja = locale === "ja";
+  const steps = ja ? [
+    ["必要なものをそろえる", "StopWatch本体、パソコン、データ通信対応のUSB-Cケーブルを用意します。充電専用ケーブルでは、パソコンが本体を認識できません。"],
+    ["接続と機種を確認する", "USBで接続し、書き込み先がStopWatchであることを確認します。ファームウェアの書き込みは現在のソフトウェアを置き換えます。先にビルドガイドの注意事項を確認してください。"],
+    ["Museとペアリングする", "Muse用ファームウェアを書き込んだら、Museアプリの「Settings → Devices」で開発者モードを有効にし、「Add Device」で端末を選びます。本体の黄色ボタンで確認します。"],
+  ] : [
+    ["Gather the parts", "You need the StopWatch, a computer and a USB-C data cable. A charge-only cable powers the board but won’t expose a serial port."],
+    ["Check the connection", "Connect over USB and identify the StopWatch port. Read the build guide before writing firmware. Flashing replaces the software currently on the device."],
+    ["Pair with Muse", "After installing the Muse firmware, enable developer mode in the Muse app under Settings → Devices. Choose Add Device, select the gadget and confirm with the yellow button."],
+  ];
+  return (
+    <div lang={locale} className={styles.guide}>
+      <div className={styles.toolbar}>
+        <Link href="/muse">{ja ? "Muse対応ボード" : "Muse boards"}</Link>
+        <nav aria-label={ja ? "表示言語" : "Page language"} className={styles.languages}>
+          <Link href={paths.en} hrefLang="en" lang="en" aria-current={!ja ? "page" : undefined}>English</Link>
+          <Link href={paths.ja} hrefLang="ja" lang="ja" aria-current={ja ? "page" : undefined}>日本語</Link>
+        </nav>
+      </div>
+      <section className={styles.hero}>
+        <figure className={styles.figure}>
+          <img src={image} srcSet={`/renders/m5stack-stopwatch/poster.webp 680w, ${image} 1440w`}
+            sizes="(max-width: 760px) 100vw, (max-width: 1152px) 50vw, 560px"
+            width={1440} height={1080} fetchPriority="high"
+            alt={ja ? "丸い黒い筐体とカラーの側面ボタンを斜めから見たStopWatchの3Dレンダリング" : "Three-quarter Blender rendering of the round graphite StopWatch with colored side buttons"} />
+          <figcaption>{ja ? "Blenderによる3Dレンダリング。画面はイメージです。" : "Blender render with an illustrative display."} <a href={cad}>{ja ? "公式CAD" : "Source CAD"}</a> · <a href="https://docs.m5stack.com/en/core/StopWatch">{ja ? "製品写真" : "Product photos"}</a></figcaption>
+        </figure>
+        <div className={styles.intro}>
+          <p className={styles.model}>M5Stack · C152</p>
+          <h1><span className={styles.sr}>M5Stack </span>StopWatch</h1>
+          <h2>{ja ? "Museを、手のひらに。" : "A pocket remote for Muse."}</h2>
+          <p>{ja ? "黄色いボタンを押しながら話すと、Museの返事が丸い画面に表示されます。ESP32-S3搭載の小さな開発ボードを、持ち歩ける音声リモコンに。" : "Hold the yellow button to talk. Read Muse’s reply on the round touchscreen. This little ESP32-S3 board runs on its own battery."}</p>
+          <div className={styles.actions}>
+            <StartBuildButton deviceId={deviceId} source={ja ? "board_page_ja" : "board_page"} label={ja ? "このビルドを保存" : "Start this build"} busyLabel={ja ? "保存中…" : undefined} className={styles.primary} />
+            <a href="#quickstart" className={styles.secondary}>{ja ? "セットアップ手順 ↓" : "Quickstart ↓"}</a>
+          </div>
+          <a className={styles.shop} href={ja ? jpShop : "https://shop.m5stack.com/products/m5stack-stopwatch-dev-kit-esp32-s3"}>{ja ? "スイッチサイエンスで価格・在庫を見る" : "View the $45 board at M5Stack"} ↗</a>
+          <small>{ja ? "国内参考価格 ¥8,404（2026年12月11日確認）。在庫状況は販売店でご確認ください。" : "Board price checked Dec 11, 2026. Cable and shipping extra."}</small>
+        </div>
+      </section>
+      <dl className={styles.specs}>
+        {[[ja ? "タッチディスプレイ" : "Touch display", "1.75″ AMOLED"], [ja ? "解像度" : "Resolution", "466 × 466"], [ja ? "プロセッサー" : "Processor", "ESP32-S3"], [ja ? "内蔵バッテリー" : "Battery", "450 mAh"]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl>
+      <section id="quickstart" className={styles.quickstart}>
+        <h2>{ja ? "Museを使い始める" : "Set up your StopWatch"}</h2>
+        <ol className={styles.steps}>{steps.map(([title, copy]) => <li key={title}><h3>{title}</h3><p>{copy}</p></li>)}</ol>
+        <div className={styles.resources}>
+          <Link href="/store#stopwatch">{ja ? "価格を比較（英語）" : "Compare prices"}</Link>
+          <Link href={build}>{ja ? "詳しいビルド・書き込み手順（英語）" : "Open the full build & flash guide"} →</Link>
+          <TellMyAgent locale={locale} prompt={ja ? "M5Stack StopWatchをMuse用にセットアップしたいです。https://www.hackshop.dev/build/m5stack-stopwatch/build.md を読み、必要な部品と注意事項を日本語で説明してください。書き込む前に機種と接続先を一緒に確認してください。" : buildWithAgentPrompt({name:"M5Stack StopWatch",deviceId})} surface={ja ? "board_page_ja" : "board_page"} label={ja ? "AIに渡す指示をコピー" : "Copy instructions for my agent"} />
+        </div>
+      </section>
+    </div>
+  );
+}
