@@ -141,7 +141,7 @@
     "id": "echo-show-5-2nd-gen-hey-muse",
     "title": "Replace Alexa with Muse on an Echo Show 5",
     "device_name": "Amazon Echo Show 5 (2nd generation)",
-    "exact_models": ["C76N82", "cronos", "Echo Show 5 2nd gen"],
+    "exact_models": ["cronos", "Echo Show 5 2nd gen"],
     "category": "display",
     "summary": "Hey Muse builds on TECHO5 to pair an unlocked Echo Show with Meta's Muse app, run a local Hey Muse wake word and speak answers through a built-in or cloud voice.",
     "outcome": "A repurposed smart display that boots a small Linux image and acts as a Muse voice-and-screen body without Alexa or Amazon cloud services.",
@@ -153,16 +153,17 @@
     "tags": ["echo", "muse", "voice", "display", "linux", "mit"],
     "risk_level": "high",
     "warnings": [
-      "The public release image and physical test cover one Echo Show 5 2nd gen only. The Dot shown in the social clip is explicitly untested by this repository.",
+      "The author identifies one second-generation cronos unit. Amazon lists C76N8S as the model number for that generation. The Dot shown in the social clip is explicitly untested by this repository.",
       "Unlocking and flashing can brick the device; preserve TECHO5 backups, TWRP and restore material.",
       "Wake-word detection is local, but up to 60 seconds of post-wake audio is uploaded to and retained by Muse; cloud TTS also receives answer text."
     ],
     "sources": [
-      { "label": "Hey Muse repository", "url": "https://github.com/wobsoriano/hey-muse", "kind": "repo", "checked_at": "2026-10-14" },
-      { "label": "Hey Muse setup guide", "url": "https://github.com/wobsoriano/hey-muse/blob/muse/docs/muse.md", "kind": "guide", "checked_at": "2026-10-14" },
+      { "label": "Amazon model identification", "url": "https://digprjsurvey.amazon.com/csad/help/node/GLGF4Y4CJ8WLURVF", "kind": "guide", "checked_at": "2026-12-11" },
+      { "label": "Hey Muse repository", "url": "https://github.com/wobsoriano/hey-muse", "kind": "repo", "checked_at": "2026-12-11" },
+      { "label": "Hey Muse setup guide", "url": "https://github.com/wobsoriano/hey-muse/blob/muse/docs/muse.md", "kind": "guide", "checked_at": "2026-12-11" },
       { "label": "Author demonstration", "url": "https://x.com/wobsoriano/status/2110259185799864695", "kind": "social_post", "checked_at": "2026-10-14" }
     ],
-    "last_verified": "2026-10-14"
+    "last_verified": "2026-12-11"
   },
   {
     "id": "echo-dot-and-echo-2-local-assist",

@@ -683,7 +683,7 @@ function boardButtonName(board: PlatformBoard): string {
     case "espressif-esp32-s3-box-3":
       return "BOOT/CONFIG";
     case "m5stack-stopwatch":
-      return "the yellow button";
+      return "the blue top-right button on the standard Wi-Fi build (yellow on live-call and BLE builds)";
     case "m5stack-cores3":
       return "PWR";
     case "m5stack-core2-v1-0":

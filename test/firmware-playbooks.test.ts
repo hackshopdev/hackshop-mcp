@@ -91,6 +91,15 @@ describe("firmware playbook tools", () => {
     expect(out.safe_to_prepare).toBe(false);
   });
 
+  it("rejects the old Show 5 label and keeps the corrected hardware match separate from job eligibility", () => {
+    const ctx = fixture();
+    const identify = (model_number: string) =>
+      checkFirmwareCompatibility({ playbook_id: "techo5-echo-show-5-2", observed: { model_number, codename: "cronos" } }, ctx);
+
+    expect(identify("C76N82")).toMatchObject({ status: "unsupported", safe_to_prepare: false });
+    expect(identify("C76N8S")).toMatchObject({ safe_to_prepare: false, matched_target: { model_numbers: ["C76N8S"] } });
+  });
+
   it("recognizes the exact supported Echo Dot 2 target", () => {
     const ctx = fixture();
     const out = checkFirmwareCompatibility(
