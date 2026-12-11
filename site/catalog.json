@@ -14,11 +14,11 @@
     "brick_provenance": "founder-verified",
     "last_verified": "2026-05-04",
     "firmware_links": [
-      "https://github.com/dasl-/electric-objects-revival",
+      "https://github.com/spalt/EO1",
       "https://hackaday.com/tag/electric-objects/"
     ],
     "community_size_bucket": "small",
-    "notes": "23-inch wall-mount picture frame, abandoned by manufacturer. Linux-based, SSH access via stock firmware bug. One was revived in about 6 hours with an AI coding agent.",
+    "notes": "23-inch wall-mounted art frame. The spalt/EO1 replacement Android app displays still images and MP4s. Check that you have the EO1 before choosing the app. The Hackshop team previously revived one frame in about six hours.",
     "est_used_price_usd_min": 80,
     "est_used_price_usd_max": 200,
     "est_setup_hours_min": 4,
@@ -177,7 +177,7 @@
     "firmware_links": [
       "https://github.com/koreader/koreader",
       "https://www.mobileread.com/forums/forumdisplay.php?f=247",
-      "https://github.com/Kobo-InkBox/inkbox"
+      "https://github.com/Quill-OS/quill"
     ],
     "community_size_bucket": "active",
     "notes": "6-inch e-ink reader, Linux underneath. Telnet/SSH via 'developer mode' file. KOReader and InkBox provide custom OSes. More open than Kindle.",
@@ -527,7 +527,7 @@
     "last_verified": "2026-05-04",
     "firmware_links": [
       "https://www.waveshare.com/wiki/7.5inch_e-Paper_HAT",
-      "https://github.com/waveshare/e-Paper",
+      "https://github.com/waveshareteam/e-Paper",
       "https://github.com/speedyg0nz/MagInkCal"
     ],
     "community_size_bucket": "thriving",
@@ -554,7 +554,7 @@
     "last_verified": "2026-05-04",
     "firmware_links": [
       "https://www.waveshare.com/wiki/10.3inch_e-Paper",
-      "https://github.com/waveshare/e-Paper"
+      "https://github.com/waveshareteam/e-Paper"
     ],
     "community_size_bucket": "active",
     "notes": "1872x1404 mono e-ink. Larger than 7.5\" so suits a kitchen wall calendar or magazine-style display. Needs IT8951 driver board. More expensive (~$200+) but gorgeous.",
@@ -1382,7 +1382,7 @@
     "brick_provenance": "community-reported",
     "last_verified": "2026-05-06",
     "firmware_links": [
-      "https://github.com/Fitbit/fitbit-sdk-toolchain"
+      "https://github.com/Google-Health-API/fitbit-sdk-toolchain"
     ],
     "community_size_bucket": "small",
     "notes": "Fitbit's SDK toolchain is open source (TypeScript/Node.js) and enables custom clock faces and apps for Versa 1. The SDK includes a CLI, simulator, and build toolchain. Apps written in JavaScript with a custom SVG-based UI framework. APIs include heart rate, accelerometer, GPS (via phone), exercise tracking, and file storage. Fitbit/ossapps repo catalogs 50+ open-source community apps and modules. After Google's Fitbit acquisition, the developer platform has seen reduced investment.",
