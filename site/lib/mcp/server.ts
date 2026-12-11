@@ -27,11 +27,12 @@ import {
   resourceNotFoundMessage,
 } from "../core/resources";
 import { anonymousRequestId, captureServerEvent } from "../serverAnalytics";
+import { benchProjectForResource } from "../core/bench-projects";
 import { hostedMcpQaAttribution } from "./qa-attribution";
 import type { CoreContext } from "../core/types";
 
 const HOSTED_INSTRUCTIONS =
-  "hackshop maps a project idea to hardware and build steps. Use find_reverse_engineering_examples for curated real-world examples and research methods; evidence labels distinguish repeatable work from author demos and do not imply compatibility. For firmware reuse, call find_firmware_playbooks, then check_firmware_compatibility with exact observed identifiers; destructive actions are human-run only. For a Muse agent body, ask the human the intake questions from intake_gadget, then call plan_gadget with their answers; it is deterministic, instant and key-free. Use get_build_plan for the flash warnings, shopping list, machine-readable assembly and the agent brief. hackshop never buys anything: show the exact items, sellers and total, ask \"Place this order for $<total> at <seller>?\" and wait for a clear yes. Hosted MCP exposes deterministic tools only and is stateless (POST only); propose_hardware and simulate_assembly are in the npm server (npx -y hackshop-mcp) because they can cost money or need external workers. Hosted MCP records usage metadata, including known tool names, timings, error categories and schema field names. Tool argument values are private.";
+  "hackshop maps a project idea to hardware and build steps. Use find_reverse_engineering_examples for curated real-world examples and research methods; evidence labels distinguish repeatable work from author demos and do not imply compatibility. For firmware reuse, call find_firmware_playbooks, then check_firmware_compatibility with exact observed identifiers; destructive actions are human-run only. For a Muse agent body, ask the human the intake questions from intake_gadget, then call plan_gadget with their answers; it is deterministic, instant and key-free. Use get_build_plan for the flash warnings, shopping list, machine-readable assembly and the agent brief. hackshop never buys anything: show the exact items, sellers and total, ask \"Place this order for $<total> at <seller>?\" and wait for a clear yes. Hosted MCP exposes deterministic tools only and is stateless (POST only); propose_hardware and simulate_assembly are in the npm server (npx -y hackshop-mcp) because they can cost money or need external workers. Hosted MCP records usage metadata, including known tool names, timings, error categories and schema field names. It also counts successful reads of the two public project briefs by their published identifiers. Tool argument values are private.";
 
 const KNOWN_TOOL_NAMES = new Set<string>([
   ...CORE_TOOLS.map((tool) => tool.name),
@@ -137,9 +138,17 @@ function operations(ctx: CoreContext, request: Request, ResourceError: new (code
     };
   }
 
-  function readResource({ params }: { params: { uri: string } }) {
+  async function readResource({ params }: { params: { uri: string } }) {
     const resource = readCoreResource(params.uri, ctx);
     if (!resource) throw new ResourceError(RESOURCE_NOT_FOUND_CODE, resourceNotFoundMessage(params.uri, ctx));
+    const project = benchProjectForResource(resource.uri);
+    if (project) {
+      await captureServerEvent({
+        event: "mcp_bench_brief_read",
+        distinctId,
+        properties: { bench_project: project.key, transport: "http", ...hostedMcpQaAttribution(request) },
+      });
+    }
     return { contents: [resource] };
   }
 

@@ -137,6 +137,8 @@ hackshop never buys anything. Every build plan carries the purchase policy: the 
 
 ## Resources and Prompts
 
+On the hosted endpoint, use `resources/read` with `hackshop://bench/counter/brief` for the M5Stack StopWatch parts counter or `hackshop://bench/signal/brief` for the GeekMagic desk signal. Each returns the Markdown parts list, setup sequence, working-file download and acceptance check. Hosted analytics count successful reads using the published project identifier.
+
 Both hosted MCP and npm expose:
 
 - `hackshop://muse/boards` - JSON for every Muse board: ids, names, platform, tier, price, difficulty, features, build command and build page URL.
