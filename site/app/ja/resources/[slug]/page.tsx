@@ -10,6 +10,7 @@ import styles from "./article.module.css";
 type Props = { params: Promise<{ slug: string }> };
 type Translation = { bodyHtml: string; faq: { q: string; a: string }[] };
 const translations: Record<string, Translation> = bodies;
+const japanesePublicationDate = "2026-12-11";
 export const dynamicParams = false;
 export const generateStaticParams = () => editorialPosts.flatMap(({ slug }) => translations[slug] ? [{ slug }] : []);
 
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: Props) {
   const { title, summary } = editorialCopy(post);
   const path = "/resources/" + post.slug;
   const meta = japaneseMetadata(path, title, summary);
-  return { ...meta, openGraph: { ...meta.openGraph, type: "article", publishedTime: post.publishedAt, modifiedTime: post.updatedAt } } as const;
+  return { ...meta, openGraph: { ...meta.openGraph, type: "article", publishedTime: japanesePublicationDate, modifiedTime: japanesePublicationDate } } as const;
 }
 
 export default async function Page({ params }: Props) {
@@ -32,7 +33,9 @@ export default async function Page({ params }: Props) {
   const url = "https://www.hackshop.dev/ja" + path;
   const graph = [
     { "@type": "Article", headline: title, description: summary, inLanguage: "ja", mainEntityOfPage: url,
-      author: { "@type": "Organization", name: "Hackshop" }, translationOfWork: "https://www.hackshop.dev" + path },
+      datePublished: japanesePublicationDate, dateModified: japanesePublicationDate,
+      author: { "@type": "Organization", name: "Hackshop" },
+      translationOfWork: { "@type": "Article", url: "https://www.hackshop.dev" + path, inLanguage: "en", datePublished: post.publishedAt, dateModified: post.updatedAt } },
     ...(translation.faq.length > 0 ? [{ "@type": "FAQPage", inLanguage: "ja", mainEntity: translation.faq.map(item => ({
       "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a },
     })) }] : []),
