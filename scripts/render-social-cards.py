@@ -1,0 +1,212 @@
+"""Rebuild Hackshop's public JPEG share cards with Pillow.
+
+Run from any directory. Supply LATIN_FONT, JAPANESE_FONT and MONO_FONT to
+override the default macOS fonts on another system. No network access needed.
+"""
+import json
+import os
+import re
+import subprocess
+import unicodedata
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+ROOT = Path(__file__).resolve().parents[1]
+PUBLIC = ROOT / "site/public"
+OUT = PUBLIC / "social"
+FONTS = Path("/System/Library/Fonts")
+LATIN = os.environ.get("LATIN_FONT", str(FONTS / "Supplemental/Arial Bold.ttf"))
+JA = os.environ.get("JAPANESE_FONT", str(FONTS / unicodedata.normalize("NFD", "ヒラギノ角ゴシック W6.ttc")))
+MONO = os.environ.get("MONO_FONT", str(FONTS / "Menlo.ttc"))
+INK = "#17201e"
+PAPER = "#f2efe7"
+ACCENT = "#fa6b30"
+
+# Each library cover identifies its example render. Detail cards for the
+# featured projects and known board models instead show that exact model.
+COVERS = {
+    "home": ("Hardware for\nyour AI agent", "AI エージェントの\nハードウェア", "m5stack-stopwatch"),
+    "muse": ("Muse boards", "Muse 対応ボード", "m5stack-sticks3"),
+    "devices": ("Device catalog", "デバイス図鑑", "raspberry-pi-5"),
+    "models": ("The 3D\nworkbench", "3D モデル集", "waveshare-esp32-s3-touch-amoled-1-75c"),
+    "resources": ("Field guides", "工作ガイド", "raspberry-pi-zero-2w"),
+    "reverse-engineering": ("Reverse\nengineering", "解析事例集", "espressif-esp32-c5-devkitc-1"),
+    "firmware": ("Firmware\nplaybooks", "ファームウェア\n手引き", "espressif-esp32-c5-devkitc-1"),
+    "tools": ("Workshop tools", "工作ツール", "m5stack-stickc-plus2"),
+    "builds": ("Project plans", "製作プラン", "seeed-sensecap-watcher"),
+    "community": ("Community\nworkshop", "みんなの工作", "aipi-lite"),
+    "store": ("Hardware\nand parts", "ボードと部品", "raspberry-pi-4b"),
+    "displays": ("Hackable\ndisplays", "改造できる\nディスプレイ", "seeed-reterminal-e1002"),
+    "about": ("About Hackshop", "Hackshop について", "m5stack-stopwatch"),
+    "contact": ("Contact\nHackshop", "お問い合わせ", "home-assistant-voice-pe"),
+    "privacy": ("Privacy", "プライバシー", "home-assistant-voice-pe"),
+    "terms": ("Terms of use", "利用規約", "home-assistant-voice-pe"),
+    "learn": ("Your first\nhardware build", "はじめての工作", "aipi-lite"),
+    "projects": ("Saved builds", "保存した工作", "m5stack-sticks3"),
+    "templates": ("Build templates", "製作テンプレート", "seeed-sensecap-indicator"),
+    "inventory": ("Your hardware\ninventory", "持っている機材", "raspberry-pi-zero-2w"),
+    "ideas": ("Project ideas", "工作アイデア", "seeed-sensecap-watcher"),
+}
+TOOLS = {
+    "esp32-port-finder": ("ESP32 USB port finder", "ESP32 の USB ポートを探す"),
+    "does-my-board-run-muse": ("Does my board run Muse?", "手持ちのボードは Muse に対応？"),
+    "muse-board-picker": ("Muse board picker", "用途から Muse ボードを選ぶ"),
+    "3d-print-cost-calculator": ("3D print cost calculator", "3D プリントの費用を比較"),
+}
+ASSEMBLIES = {
+    "muse-desk-orb": ("Muse desk orb", "Muse 卓上オーブ", "Muse Desk Orb"),
+    "muse-respeaker-voice-node": ("Muse voice node", "Muse 音声端末", "ReSpeaker Voice Node"),
+}
+BENCH = {
+    "counter": ("StopWatch\nbench counter", "StopWatch\n部品カウンター", "M5Stack StopWatch"),
+    "signal": ("SmallTV\ndesk signal", "SmallTV\nデスクサイン", "GeekMagic SmallTV Ultra"),
+}
+CATALOG = {row["id"]: row["name"] for row in json.loads((ROOT / "catalog.json").read_text())}
+
+
+def label(size, kind):
+    return ImageFont.truetype({"en": LATIN, "ja": JA, "mono": MONO}[kind], size)
+
+
+def lines_for(draw, title, lang):
+    for point in range(72 if lang == "en" else 62, 26, -2):
+        font = label(point, lang)
+        lines = []
+        for paragraph in title.splitlines():
+            line = ""
+            for token in re.findall(r"[^\s-]+-?|\s+|-", paragraph):
+                if line and draw.textlength((line + token).rstrip(), font=font) > 470:
+                    lines.append(line.rstrip())
+                    line = token.lstrip()
+                else:
+                    line += token
+            lines.append(line)
+        if len(lines) <= 4 and all(draw.textlength(line, font=font) <= 470 for line in lines):
+            return font, lines, point + 8
+    raise ValueError(f"Title does not fit: {title}")
+
+
+def draw_card(key, lang, title, model, source, bench=False, assembly=False):
+    directory = OUT / lang
+    directory.mkdir(parents=True, exist_ok=True)
+    card = Image.new("RGB", (1200, 630), PAPER)
+    draw = ImageDraw.Draw(card)
+    photo = Image.open(source).convert("RGB")
+    if bench:
+        # Existing film posters have an English typesetting panel on the left.
+        photo = photo.crop((round(photo.width * .37), 0, photo.width, photo.height))
+    if assembly:
+        # The original concept film frame places its type on the right.
+        photo = photo.crop((0, 0, round(photo.width * .59), photo.height))
+    photo = ImageOps.fit(photo, (646, 630), method=Image.Resampling.LANCZOS)
+    card.paste(photo, (554, 0))
+    draw.rounded_rectangle((46, 45, 67, 66), radius=5, fill=ACCENT)
+    draw.text((80, 32), "hackshop", font=label(40, "en"), fill=INK)
+    draw.line((47, 106, 507, 106), fill="#c6c8bf", width=2)
+
+    font, lines, spacing = lines_for(draw, title, lang)
+    top = 311 - len(lines) * spacing / 2
+    for i, line in enumerate(lines):
+        draw.text((44, top + spacing * i), line, font=font, fill=INK, anchor="lt")
+    draw.line((47, 517, 507, 517), fill="#c6c8bf", width=2)
+    text = ("Concept render" if lang == "en" else "コンセプトレンダー") if bench or assembly else ("Studio render" if lang == "en" else "スタジオレンダー")
+    draw.text((46, 540), text, font=label(18, lang), fill="#47534f")
+    for size in range(20, 11, -1):
+        font = label(size, "mono")
+        if draw.textlength(model, font=font) <= 462:
+            break
+    draw.text((46, 567), model, font=font, fill=INK)
+    card.save(directory / (key + ".jpg"), quality=85, optimize=True, progressive=True)
+
+
+def draw_article(path, lang, title):
+    section, slug = path.split("/")
+    ink, background = {
+        "resources": (INK, PAPER),
+        "devices": (INK, "#e9eee5"),
+        "tools": (INK, "#edf1e9"),
+        "firmware": ("#e8ede5", "#182923"),
+        "reverse-engineering": ("#26201c", "#e8dcca"),
+    }[section]
+    card = Image.new("RGB", (1200, 630), background)
+    draw = ImageDraw.Draw(card)
+    draw.rounded_rectangle((64, 62, 86, 84), radius=4, fill=ACCENT)
+    draw.text((99, 49), "hackshop", font=label(40, "en"), fill=ink)
+    category = COVERS[section][0 if lang == "en" else 1].replace("\n", " ")
+    draw.text((1136, 75), category, font=label(25, lang), fill=ink, anchor="rm")
+    draw.line((64, 119, 1136, 119), fill=ink, width=2)
+    # Preserve Japanese character breaks and keep Latin words together.
+    tokens = re.findall(r"[A-Za-z0-9]+(?:[’'./-][A-Za-z0-9]+)*|\s+|.", title)
+    for point in range(83, 35, -2):
+        font = label(point, lang)
+        lines, line = [], ""
+        for token in tokens:
+            if line and draw.textlength(line + token, font=font) > 1054:
+                lines.append(line.rstrip())
+                line = token.lstrip()
+            else:
+                line += token
+        lines.append(line.rstrip())
+        if len(lines) <= 3 and all(draw.textlength(line, font=font) <= 1054 for line in lines):
+            break
+    top = 320 - len(lines) * (point + 13) / 2
+    for i, line in enumerate(lines):
+        draw.text((62, top + i * (point + 13)), line, font=font, fill=ink, anchor="lt")
+    draw.line((64, 517, 1136, 517), fill=ink, width=2)
+    draw.text((64, 547), "hackshop.dev", font=label(23, "mono"), fill=ink)
+    draw.text((1136, 561), "English" if lang == "en" else "日本語", font=label(21, lang), fill=ink, anchor="rm")
+    directory = OUT / lang / section
+    directory.mkdir(parents=True, exist_ok=True)
+    card.save(directory / (slug + ".jpg"), quality=85, optimize=True, progressive=True)
+
+
+def main():
+    manifest = {}
+    for key, (en, ja, device) in COVERS.items():
+        source = PUBLIC / "renders" / device / "hero.webp"
+        model = CATALOG[device]
+        for lang, title in [("en", en), ("ja", ja)]:
+            draw_card(key, lang, title, model, source)
+        manifest[key] = model
+    for source in sorted((PUBLIC / "renders").glob("*/hero.webp")):
+        key = source.parent.name
+        model = CATALOG[key]
+        for lang in ["en", "ja"]:
+            draw_card(key, lang, model, model, source)
+        manifest[key] = model
+    for key, (en, ja, model) in BENCH.items():
+        for lang, title in [("en", en), ("ja", ja)]:
+            draw_card(key, lang, title, model, PUBLIC / "bench" / key / "poster.webp", bench=True)
+        manifest[key] = model
+    for key, (en, ja, model) in ASSEMBLIES.items():
+        for lang, title in [("en", en), ("ja", ja)]:
+            draw_card(key, lang, title, model, PUBLIC / "builds" / key / "concept-poster.webp", assembly=True)
+        manifest[key] = model
+    for slug, (en, ja) in TOOLS.items():
+        path = "tools/" + slug
+        for lang, title in [("en", en), ("ja", ja)]:
+            draw_article(path, lang, title)
+        manifest[path] = None
+    for key, model in CATALOG.items():
+        if key in manifest:
+            continue
+        path = "devices/" + key
+        for lang in ["en", "ja"]:
+            draw_article(path, lang, model)
+        manifest[path] = None
+    titles = subprocess.check_output([
+        str(ROOT / "node_modules/.bin/tsx"), "--tsconfig", "site/tsconfig.json", "scripts/social-editorial-titles.cts"
+    ], cwd=ROOT)
+    for entry in json.loads(titles):
+        if entry["path"].split("/")[-1] in {"m5stack-stopwatch-bench-counter", "geekmagic-ultra-desk-signal"}:
+            continue
+        for lang in ["en", "ja"]:
+            draw_article(entry["path"], lang, re.sub(r" [·|] Hackshop$", "", entry[lang], flags=re.I))
+        # Article cards carry the localized headline instead of a studio subject.
+        manifest[entry["path"]] = None
+    (ROOT / "site/lib/social-card-subjects.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+
+
+if __name__ == "__main__":
+    main()

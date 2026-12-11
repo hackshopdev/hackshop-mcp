@@ -1,4 +1,4 @@
-import { languageAlternates } from "@/lib/japanese/paths";
+import { pageMetadata } from "@/lib/page-metadata";
 import { ArticleConversionCard } from "@/components/ArticleConversionCard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -30,21 +30,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = getEditorialPost((await params).slug);
   if (!post) return {};
+  const meta = pageMetadata(post.title, post.description, `/resources/${post.slug}`);
   return {
-    title: post.title,
-    description: post.description,
-    keywords: post.tags,
-    alternates: { canonical: `/resources/${post.slug}`, languages: languageAlternates(`/resources/${post.slug}`) },
-    openGraph: {
-      title: post.title,
-      description: post.description,
-      type: "article",
-      url: `/resources/${post.slug}`,
-      publishedTime: post.publishedAt,
-      modifiedTime: post.updatedAt,
-      images: ["/opengraph-image"],
-    },
-    twitter: { card: "summary_large_image", title: post.title, description: post.description, images: ["/opengraph-image"] },
+    ...meta, keywords: post.tags,
+    openGraph: { ...meta.openGraph, type: "article", publishedTime: post.publishedAt, modifiedTime: post.updatedAt },
   };
 }
 

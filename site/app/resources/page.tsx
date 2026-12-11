@@ -1,4 +1,4 @@
-import { languageAlternates } from "@/lib/japanese/paths";
+import { pageMetadata } from "@/lib/page-metadata";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import type { Metadata } from "next";
@@ -9,13 +9,7 @@ import styles from "./editorial.module.css";
 const DESCRIPTION =
   "Guides for giving your AI agent a body: the best Muse setups, build versus buy, your first hardware project, 3D printing options, and hardware field guides.";
 
-export const metadata: Metadata = {
-  title: "Field guides | hackshop",
-  description: DESCRIPTION,
-  alternates: { canonical: "/resources", languages: languageAlternates("/resources") },
-  openGraph: { title: "Field guides | hackshop", description: DESCRIPTION, url: "/resources", images: ["/opengraph-image"] },
-  twitter: { card: "summary_large_image", images: ["/opengraph-image"] },
-};
+export const metadata: Metadata = pageMetadata("Field guides | Hackshop", DESCRIPTION, "/resources");
 
 export default function ResourcesPage() {
   return (

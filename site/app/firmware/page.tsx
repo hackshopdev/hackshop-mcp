@@ -1,4 +1,4 @@
-import { languageAlternates } from "@/lib/japanese/paths";
+import { pageMetadata } from "@/lib/page-metadata";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { TellMyAgent } from "@/components/TellMyAgent";
@@ -22,24 +22,7 @@ const TITLE = "Firmware playbooks & local control · Hackshop";
 const DESCRIPTION =
   "Curated local-control, cloud-replacement, and firmware playbooks with fail-closed hardware checks, required backups, recovery paths, and human-run gates.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/firmware", languages: languageAlternates("/firmware") },
-  openGraph: {
-    title: TITLE,
-    description: DESCRIPTION,
-    url: "/firmware",
-    type: "website",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: TITLE }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-    images: ["/opengraph-image"],
-  },
-};
+export const metadata: Metadata = pageMetadata(TITLE, DESCRIPTION, "/firmware");
 
 export default function FirmwareHubPage() {
   const playbooks = allFirmwarePlaybooks();

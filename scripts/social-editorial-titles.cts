@@ -1,0 +1,13 @@
+import { editorialPosts } from "../site/lib/editorial";
+import { editorialCopy } from "../site/app/ja/resources/ContentEditorial";
+import { allFirmwarePlaybooks, buildFirmwareTitle } from "../site/lib/firmware-pages";
+import { firmwareTitle } from "../site/app/ja/firmware/ContentFirmware";
+import { allReverseEngineeringExamples, buildReverseEngineeringTitle } from "../site/lib/reverse-engineering-pages";
+import { recordTitle } from "../site/app/ja/reverse-engineering/ContentEvidence";
+
+const entries = [
+  ...editorialPosts.map(post => ({ path: "resources/" + post.slug, en: post.title, ja: editorialCopy(post).title })),
+  ...allFirmwarePlaybooks().map(record => ({ path: "firmware/" + record.id, en: buildFirmwareTitle(record), ja: firmwareTitle(record) })),
+  ...allReverseEngineeringExamples().map(record => ({ path: "reverse-engineering/" + record.id, en: buildReverseEngineeringTitle(record), ja: recordTitle(record) })),
+];
+process.stdout.write(JSON.stringify(entries));

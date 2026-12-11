@@ -12,7 +12,8 @@ export const generateStaticParams = () => allFirmwareSlugs().map(slug => ({ slug
 export async function generateMetadata({ params }: Props) {
   const p = getFirmwarePlaybookBySlug((await params).slug);
   if (!p) notFound();
-  return japaneseMetadata('/firmware/' + p.id, firmwareTitle(p), firmwareDescription(p));
+  const meta = japaneseMetadata("/firmware/" + p.id, firmwareTitle(p), firmwareDescription(p));
+  return { ...meta, openGraph: { ...meta.openGraph, type: "article" as const, modifiedTime: p.last_verified } };
 }
 
 const cloud = { none: "不要", optional: "任意", required: "必要", unknown: "未確認" };

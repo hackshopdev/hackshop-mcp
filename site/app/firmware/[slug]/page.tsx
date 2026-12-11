@@ -1,4 +1,4 @@
-import { languageAlternates } from "@/lib/japanese/paths";
+import { pageMetadata } from "@/lib/page-metadata";
 import { AgentPageBar } from "@/components/AgentPageBar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -51,25 +51,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = buildFirmwareDescription(playbook);
   const path = `/firmware/${playbook.id}`;
 
+  const meta = pageMetadata(title, description, path);
   return {
-    title,
-    description,
-    keywords: playbook.tags,
-    alternates: { canonical: path, languages: languageAlternates(path) },
-    openGraph: {
-      title,
-      description,
-      type: "article",
-      url: path,
-      modifiedTime: playbook.last_verified,
-      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: title }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: ["/opengraph-image"],
-    },
+    ...meta, keywords: playbook.tags,
+    openGraph: { ...meta.openGraph, type: "article", modifiedTime: playbook.last_verified },
   };
 }
 

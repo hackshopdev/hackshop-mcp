@@ -116,10 +116,20 @@ describe("getBoardRender", () => {
 });
 
 describe("pageMetadata share image", () => {
-  it("keeps the site-wide card by default", () => {
-    const meta = pageMetadata("T", "D", "/p");
-    expect(meta.openGraph?.images).toEqual([{ url: "/opengraph-image", width: 1200, height: 630, alt: "Hackshop" }]);
-    expect(meta.twitter?.images).toEqual(["/opengraph-image"]);
+  it("uses the localized card for an exact device on each surface", () => {
+    for (const path of ["/ja/muse/stopwatch", "/ja/devices/m5stack-stopwatch", "/ja/models/m5stack-stopwatch"]) {
+      const meta = pageMetadata("StopWatch のガイド", "製作手順", path);
+      const image = { url: "/social/ja/m5stack-stopwatch.jpg", width: 1200, height: 630 };
+      expect(meta.openGraph).toMatchObject({ locale: "ja_JP", siteName: "Hackshop", images: [image] });
+      expect(meta.twitter).toMatchObject({ site: "@hackshopdev", images: [image] });
+    }
+  });
+
+  it("uses distinct cards for published field guides and a library cover for new entries", () => {
+    const known = "/resources/pf1007l-linux-dashboard";
+    expect(pageMetadata("Calendar", "Field guide", known).openGraph?.images).toMatchObject([{ url: "/social/en" + known + ".jpg" }]);
+    expect(pageMetadata("New project", "Field guide", "/ja/resources/future").openGraph?.images).toMatchObject([{ url: "/social/ja/resources.jpg" }]);
+    expect(pageMetadata("Home", "Field guide", "/").openGraph?.images).toMatchObject([{ url: "/social/en/home.jpg" }]);
   });
 
   it("uses an override when given", () => {

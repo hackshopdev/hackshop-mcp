@@ -1,4 +1,4 @@
-import { languageAlternates } from "@/lib/japanese/paths";
+import { pageMetadata } from "@/lib/page-metadata";
 import { BenchProjectGuide } from "@/components/bench/BenchProjectGuide";
 import { benchProjects, benchResourceUri } from "@/lib/bench-projects";
 import { AgentPageBar } from "@/components/AgentPageBar";
@@ -51,26 +51,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const path = `/reverse-engineering/${example.id}`;
 
   const project = benchProjects.find((item) => item.slug === slug);
-  const socialImage = project ? `/bench/${project.key}/poster.webp` : "/opengraph-image";
+  const meta = pageMetadata(title, description, path);
   return {
-    title,
-    description,
+    ...meta,
     keywords: example.tags,
-    alternates: { canonical: path, languages: languageAlternates(path), ...(project && { types: { "text/markdown": path + "/brief" } }) },
+    alternates: { ...meta.alternates, ...(project && { types: { "text/markdown": path + "/brief" } }) },
     openGraph: {
-      title,
-      description,
-      type: "article",
-      url: path,
-      ...(example.published_at ? { publishedTime: example.published_at } : {}),
+      ...meta.openGraph, type: "article",
+      publishedTime: example.published_at ?? undefined,
       modifiedTime: example.last_verified,
-      images: [{ url: socialImage, ...(project ? {} : { width: 1200, height: 630 }), alt: title }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [socialImage],
     },
   };
 }

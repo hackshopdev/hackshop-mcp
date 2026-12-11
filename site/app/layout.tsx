@@ -1,23 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { pageMetadata } from "@/lib/page-metadata";
 import { GoogleAnalytics } from "../components/GoogleAnalytics";
 import { AuthProvider } from "../components/auth/ClientAuth";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.hackshop.dev"),
-  title: "hackshop: give your AI agent a body",
-  description:
-    "Build a small gadget for your AI agent. Pick a Muse-supported board, get the parts with store links, and start a build with steps your agent can follow.",
-  openGraph: {
-    title: "hackshop: give your AI agent a body",
-    description:
-      "Pick a board, get the parts and build steps, or point your agent at hackshop.dev. Starts with Meta's Muse Gadgets.",
-    type: "website",
-    url: "https://www.hackshop.dev",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Hackshop" }],
-  },
-  twitter: { card: "summary_large_image", images: ["/opengraph-image"] },
-  alternates: { canonical: "/", languages: { en: "/", ja: "/ja", "x-default": "/" } },
+  ...pageMetadata(
+    "Hackshop | Hardware projects for people and AI agents",
+    "Explore hackable devices, compare Muse boards and build a gadget with exact-model guides, 3D models, sourced parts and downloadable project files.",
+    "/",
+  ),
 };
 
 export const viewport: Viewport = {
@@ -34,6 +27,11 @@ const jsonLd = {
       url: "https://www.hackshop.dev",
       description:
         "Helps people and their AI agents build physical gadgets: board picks, parts, build and assembly steps. Starts with Meta's Muse Gadgets.",
+      sameAs: [
+        "https://x.com/hackshopdev",
+        "https://www.facebook.com/profile.php?id=61597458300658",
+        "https://github.com/hackshopdev/hackshop-mcp",
+      ],
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",
