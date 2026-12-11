@@ -2,13 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextResponse } from "../test/fixtures/next-server";
 import { reviewSchema, suggestionSchema } from "../site/lib/device-feedback/validation";
 
-const { user, upsert, rpc } = vi.hoisted(() => ({ user: vi.fn(), upsert: vi.fn(), rpc: vi.fn() }));
+const { user, upsert, rpc, eq } = vi.hoisted(() => ({ user: vi.fn(), upsert: vi.fn(), rpc: vi.fn(), eq: vi.fn() }));
 vi.mock("../site/lib/ideas/auth", async importActual => ({
   ...await importActual<typeof import("../site/lib/ideas/auth")>(), requireIdeasUser: user,
 }));
-vi.mock("../site/lib/device-feedback/store", () => ({ feedbackWriter: () => ({ from: () => ({ upsert }) }) }));
+vi.mock("../site/lib/device-feedback/store", () => ({ feedbackWriter: () => ({ from: () => ({ upsert, delete: () => ({ eq }) }) }) }));
 vi.mock("../site/lib/ideas/store", () => ({ anonIdeasClient: () => ({ rpc }) }));
-import { GET, POST } from "../site/app/api/devices/[id]/reviews/route";
+import { DELETE, GET, POST } from "../site/app/api/devices/[id]/reviews/route";
 import { POST as suggest } from "../site/app/api/devices/suggestions/route";
 
 const request = (body: unknown) => new Request("https://test.local", { method: "POST", body: JSON.stringify(body) });
@@ -36,6 +36,7 @@ describe("device reviews and suggestions", () => {
     user.mockImplementation(() => NextResponse.json({ error: "sign_in_required" }, { status: 401 }));
     expect((await POST(request(review), ctx)).status).toBe(401);
     expect((await suggest(request(suggestion))).status).toBe(401);
+    expect((await DELETE(new Request("https://test.local"), ctx)).status).toBe(401);
     expect((await GET(new Request("https://test.local?mine=1"), ctx)).status).toBe(401);
     expect(upsert).not.toHaveBeenCalled();
   });
@@ -44,6 +45,11 @@ describe("device reviews and suggestions", () => {
     expect((await POST(request(review), { params: Promise.resolve({ id: "missing" }) })).status).toBe(404);
     expect((await POST(request(review), ctx)).status).toBe(200);
     expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ author_id: "owner-one", device_id: "m5stack-stopwatch", rating: 4 }), expect.objectContaining({ onConflict: "device_id,author_id" }));
+  });
+  it("removes only the current account’s rating on the selected device", async () => {
+    eq.mockReturnValueOnce({ eq }).mockResolvedValueOnce({ error: null });
+    expect((await DELETE(new Request("https://test.local"), ctx)).status).toBe(200);
+    expect(eq.mock.calls).toEqual([["device_id", "m5stack-stopwatch"], ["author_id", "owner-one"]]);
   });
   it("stores suggestions privately and deduplicates the model per account", async () => {
     expect((await suggest(request(suggestion))).status).toBe(200);

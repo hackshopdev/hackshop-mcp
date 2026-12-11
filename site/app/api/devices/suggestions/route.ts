@@ -15,8 +15,9 @@ export async function POST(req: Request) {
   try {
     const { error } = await feedbackWriter().from("device_suggestions").upsert({
       author_id: user.userId, model_key: model.normalize("NFKC").toLowerCase().replace(/\s+/g, " "),
-      model, reason, source_url: source || null,
+      model, reason, status: "pending", source_url: source ? new URL(source).href : null,
     }, { onConflict: "author_id,model_key" });
+    if (error?.message.includes("suggestion_daily_limit")) return ideasJson({ error: "rate_limited" }, 429);
     if (error) throw error;
     return ideasJson({ received: true });
   } catch { return ideasJson({ error: "unavailable" }, 503); }

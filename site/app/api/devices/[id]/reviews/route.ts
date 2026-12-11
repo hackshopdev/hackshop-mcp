@@ -48,3 +48,16 @@ export async function POST(req: Request, ctx: Context) {
     return ideasJson({ saved: true });
   } catch { return ideasJson({ error: "unavailable" }, 503); }
 }
+
+export async function DELETE(_req: Request, ctx: Context) {
+  const user = await requireIdeasUser();
+  if (user instanceof NextResponse) return user;
+  const { id } = await ctx.params;
+  if (!knownDevice(id)) return ideasJson({ error: "unknown_device" }, 404);
+  try {
+    const { error } = await feedbackWriter().from("device_reviews").delete()
+      .eq("device_id", id).eq("author_id", user.userId);
+    if (error) throw error;
+    return ideasJson({ removed: true });
+  } catch { return ideasJson({ error: "unavailable" }, 503); }
+}

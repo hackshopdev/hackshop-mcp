@@ -37,6 +37,7 @@ export function DeviceReviews({ id, locale }: { id: string; locale: Locale }) {
   const [body, setBody] = useState("");
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
+  const [hasReview, setHasReview] = useState(false);
   const [mineRevision, retryMine] = useState(0);
   const [mineReady, setMineReady] = useState(false);
 
@@ -53,12 +54,12 @@ export function DeviceReviews({ id, locale }: { id: string; locale: Locale }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    setMineReady(false); setRating(""); setBody(""); setMessage("");
+    setMineReady(false); setHasReview(false); setRating(""); setBody(""); setMessage("");
     if (isSignedIn) fetch(url + "?mine=1", { signal: controller.signal }).then(async res => {
       if (!res.ok) throw new Error();
       const { review } = await res.json();
       if (controller.signal.aborted) return;
-      if (review) { setRating(String(review.rating)); setBody(review.body); }
+      if (review) { setHasReview(true); setRating(String(review.rating)); setBody(review.body); }
       setMineReady(true);
     }).catch(() => { if (!controller.signal.aborted) setMessage(ja ? "自分の評価を読み込めませんでした。" : "Could not load your existing rating."); });
     return () => controller.abort();
@@ -68,8 +69,19 @@ export function DeviceReviews({ id, locale }: { id: string; locale: Locale }) {
     e.preventDefault(); setSaving(true); setMessage("");
     try {
       await save(url, { rating: Number(rating), body }, locale);
-      setMessage(ja ? "評価を保存しました。" : "Rating saved.");
+      setHasReview(true); setMessage(ja ? "評価を保存しました。" : "Rating saved.");
       setPage(0); reload(v => v + 1);
+    } catch (err) { setMessage(failure(err, ja)); }
+    finally { setSaving(false); }
+  }
+  async function remove() {
+    if (!window.confirm(ja ? "自分の評価とレビューを削除しますか？" : "Remove your rating and review?")) return;
+    setSaving(true);
+    try {
+      const result = await fetch(url, { method: "DELETE" });
+      if (!result.ok) throw new Error(ja ? "削除できませんでした。" : "Could not remove your review.");
+      setRating(""); setBody(""); setHasReview(false); setPage(0); reload(v => v + 1);
+      setMessage(ja ? "評価を削除しました。" : "Rating removed.");
     } catch (err) { setMessage(failure(err, ja)); }
     finally { setSaving(false); }
   }
@@ -88,7 +100,8 @@ export function DeviceReviews({ id, locale }: { id: string; locale: Locale }) {
     {isSignedIn ? <form onSubmit={submit} className={styles.form}><fieldset disabled={!mineReady || saving}><legend>{ja ? "あなたの評価" : "Your rating"}</legend><div className={styles.ratings}>
       {[1,2,3,4,5].map(value => <label key={value}><input type="radio" name="rating" required value={value} checked={rating === String(value)} onChange={e => setRating(e.target.value)} />{value}</label>)}</div>
       <label>{ja ? "使用した感想（任意・公開）" : "Your experience (optional, public)"}<textarea rows={3} maxLength={1200} value={body} onChange={e => setBody(e.target.value)} /></label>
-      <button className={styles.button}>{ja ? "評価を保存" : "Save rating"}</button></fieldset></form>
+      <div className={styles.actions}><button className={styles.button}>{ja ? "評価を保存" : "Save rating"}</button>
+        {hasReview && <button type="button" data-agent-danger="true" onClick={remove}>{ja ? "自分の評価を削除" : "Remove my rating"}</button>}</div></fieldset></form>
       : <Gate locale={locale} label={ja ? "ログインして評価する" : "Sign in to rate this device"} />}
     <p role="status">{message}</p>
     {isSignedIn && !mineReady && message && <button onClick={() => retryMine(v => v + 1)}>{ja ? "再読み込み" : "Try again"}</button>}
