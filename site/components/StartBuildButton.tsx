@@ -25,7 +25,8 @@ export function StartBuildButton({
   busyLabel?: string;
 }) {
   const router = useRouter();
-  const japanese = /^\/ja(?:\/|$)/.test(usePathname() ?? "");
+  const onJapanesePage = /^\/ja(?:\/|$)/.test(usePathname() ?? "");
+  const japanese = locale === "ja" || onJapanesePage;
   const [busy, setBusy] = useState(false);
 
   return (

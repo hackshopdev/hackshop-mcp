@@ -26,7 +26,7 @@ export default function JapaneseStopwatchPage() {
             <li><Link href="/build/m5stack-stopwatch/build.md">AIに渡せるビルド手順（Markdown・英語） →</Link></li>
           </ul>
         </section>
-        <section className={styles.detail} aria-label="部品リストをメールで受け取る">
+        <section className={styles.detail} id="email-checklist" aria-label="部品リストをメールで受け取る">
           <EmailBuildChecklist deviceId="m5stack-stopwatch" deviceName="M5Stack StopWatch" uiSurface="board_page_ja" locale="ja" />
         </section>
       </div>

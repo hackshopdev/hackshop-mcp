@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
-import * as guides from "./[slug]/page";
-import * as firmware from "../firmware/[slug]/page";
-import * as hardware from "../reverse-engineering/[slug]/page";
+import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
+import * as guides from "../site/app/ja/resources/[slug]/page";
+import * as firmware from "../site/app/ja/firmware/[slug]/page";
+import * as hardware from "../site/app/ja/reverse-engineering/[slug]/page";
 import { editorialPosts } from "@/lib/editorial";
 import { allFirmwarePlaybooks } from "@/lib/firmware-pages";
 import { allReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
