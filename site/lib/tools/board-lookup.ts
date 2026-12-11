@@ -499,7 +499,7 @@ export const BOARDS: readonly BoardEntry[] = [
     aliases: ["stopwatch", "m5 stopwatch"],
     family: "esp32",
     status: "supported",
-    verdict: "Yes. Full UI on a round touch AMOLED, with push-to-talk on the yellow button.",
+    verdict: "Yes. The round touch AMOLED supports the full Muse UI. Hold blue to talk on the standard Wi-Fi build, or yellow on a live-call or BLE build.",
     chip: "ESP32-S3",
     display: "1.75\" 466x466 round AMOLED, touch",
     memory: "16 MB flash, 8 MB PSRAM",

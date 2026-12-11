@@ -29,11 +29,11 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
   const steps = ja ? [
     ["必要なものをそろえる", "StopWatch本体、パソコン、データ通信対応のUSB-Cケーブルを用意します。充電専用ケーブルでは、パソコンが本体を認識できません。"],
     ["接続と機種を確認する", "USBで接続し、書き込み先がStopWatchであることを確認します。ファームウェアの書き込みは現在のソフトウェアを置き換えます。先にビルドガイドの注意事項を確認してください。"],
-    ["Museとペアリングする", "Muse用ファームウェアを書き込んだら、Museアプリの「Settings → Devices」で開発者モードを有効にし、「Add Device」で端末を選びます。本体の黄色ボタンで確認します。"],
+    ["Museとペアリングする", "Muse用ファームウェアを書き込んだら、Museアプリの「Settings → Devices」で開発者モードを有効にし、「Add Device」で端末を選びます。標準のWi-Fi版では、USB端子を下にして右上の青ボタンで確認します。"],
   ] : [
     ["Gather the parts", "You need the StopWatch, a computer and a USB-C data cable. A charge-only cable powers the board but won’t expose a serial port."],
     ["Check the connection", "Connect over USB and identify the StopWatch port. Read the build guide before writing firmware. Flashing replaces the software currently on the device."],
-    ["Pair with Muse", "After installing the Muse firmware, enable developer mode in the Muse app under Settings → Devices. Choose Add Device, select the gadget and confirm with the yellow button."],
+    ["Pair with Muse", "After installing the Muse firmware, enable developer mode in the Muse app under Settings → Devices. Choose Add Device, select the gadget and confirm with the blue top-right button on the standard Wi-Fi build (USB at the bottom)."],
   ];
   return (
     <div lang={locale} className={styles.guide}>
@@ -56,7 +56,7 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
           <p className={styles.model}>M5Stack · C152</p>
           <h1><span className={styles.sr}>M5Stack </span>StopWatch</h1>
           <h2>{ja ? "Museを、手のひらに。" : "A pocket remote for Muse."}</h2>
-          <p>{ja ? "黄色いボタンを押しながら話すと、Museの返事が丸い画面に表示されます。ESP32-S3搭載の小さな開発ボードを、持ち歩ける音声リモコンに。" : "Hold the yellow button to talk. Read Muse’s reply on the round touchscreen. This little ESP32-S3 board runs on its own battery."}</p>
+          <p>{ja ? "標準のWi-Fi版では右上の青ボタンを押して話し、丸い画面でMuseの返事を読めます。通話版やBLE版では左上の黄ボタンで話します。" : "Hold blue at the top right to talk on the standard Wi-Fi build, or yellow at the top left on live-call and BLE builds. Read Muse’s reply on the round touchscreen."}</p>
           <div className={styles.actions}>
             <StopwatchLink action="board_quickstart_opened" locale={locale} href="#quickstart" className={styles.primary}>{ja ? "必要なものと手順を見る ↓" : "See the parts and setup steps ↓"}</StopwatchLink>
             <StartBuildButton deviceId={deviceId} source={ja ? "board_page_ja" : "board_page"} label={ja ? "このビルドを保存" : "Save this build"} busyLabel={ja ? "保存中…" : undefined} className={styles.secondary} />

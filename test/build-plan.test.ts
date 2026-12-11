@@ -49,6 +49,12 @@ function planFor(deviceId: string): BuildPlan {
 }
 
 describe("buildPlan", () => {
+  it("uses the Wi-Fi build's talk button in the C152 pairing and voice checks", () => {
+    const plan = planFor("m5stack-stopwatch");
+    expect(plan.agent_brief_md).toContain("the blue top-right button");
+    expect(plan.try_saying[0]).toContain("blue");
+  });
+
   it("creates the ESP32 Muse plan for StickS3", () => {
     const plan = planFor("m5stack-sticks3");
 

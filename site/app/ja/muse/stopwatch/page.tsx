@@ -13,7 +13,7 @@ export default function JapaneseStopwatchPage() {
         <StopwatchGuide locale="ja" />
         <section className={styles.detail}>
           <h2>ボタンの使い方</h2>
-          <p>Muse用ファームウェアでは、黄色いボタンを押しながら話します。「今日の予定は？」と聞いて、画面の返事を確認してみましょう。青いボタンはスリープ、設定の操作はタッチスクリーンで行います。</p>
+          <p>USB端子を下に持つと、標準のWi-Fi版では右上の青ボタンで話し、左上の黄ボタンでスピーカーを切り替えます。通話版とBLE版では青と黄の役割が逆です。左下の赤ボタンを短く押すと画面がスリープまたは復帰します。設定はタッチ画面で操作できます。</p>
         </section>
         <section className={styles.detail}>
           <h2>書き込みの前に</h2>

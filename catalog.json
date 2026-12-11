@@ -2477,14 +2477,14 @@
     "hack_difficulty": 2,
     "brick_risk": 1,
     "brick_provenance": "vendor-docs",
-    "last_verified": "2026-10-05",
+    "last_verified": "2026-12-11",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/README.md",
+      "https://github.com/facebookincubator/muse-gadget-sdk/blob/25ca6534d8669629223b98c7df13b6860ceda063/esp32/devices/README.md",
       "https://docs.m5stack.com/en/core/StopWatch",
       "https://github.com/m5stack/M5StopWatch-UserDemo"
     ],
     "community_size_bucket": "small",
-    "notes": "ESP32-S3 with a round 1.75\" 466x466 touch AMOLED, 16 MB flash, 8 MB PSRAM and the StickS3's ES8311 audio. Full Muse UI: yellow button for push-to-talk, blue for sleep, settings on the touch screen, battery status. M5Stack listed it at $45 on 2026-10-05.",
+    "notes": "ESP32-S3 with a round 1.75\" 466x466 touch AMOLED, 16 MB flash, 8 MB PSRAM and the StickS3's ES8311 audio. The standard Muse Wi-Fi build uses the blue top-right button to talk and yellow to toggle the speaker. Live-call and BLE builds swap those two controls. Red at bottom left controls sleep and power. M5Stack listed it at $45 on 2026-10-05.",
     "est_used_price_usd_min": 45,
     "est_used_price_usd_max": 45,
     "buy_url": "https://shop.m5stack.com/products/m5stack-stopwatch-dev-kit-esp32-s3"
@@ -2588,10 +2588,10 @@
     "hack_difficulty": 5,
     "brick_risk": 4,
     "brick_provenance": "community-reported",
-    "last_verified": "2026-10-07",
-    "firmware_links": ["https://github.com/HuskerMinion/techo5", "https://github.com/HuskerMinion/techo5/blob/main/docs/install.md"],
+    "last_verified": "2026-12-11",
+    "firmware_links": ["https://digprjsurvey.amazon.com/csad/help/node/GLGF4Y4CJ8WLURVF", "https://github.com/HuskerMinion/techo5", "https://github.com/HuskerMinion/techo5/blob/main/docs/install.md"],
     "community_size_bucket": "small",
-    "notes": "TECHO5 exact target cronos, model C76N82. Community reports daily-use support for Alpine Linux, local voice-assistant and Home Assistant workloads. Unlock and partition work are high risk; retain the documented backups and TWRP recovery. This does not cover the 3rd-generation Show 5."
+    "notes": "TECHO5 exact target cronos, model C76N8S. Community reports daily-use support for Alpine Linux, local voice-assistant and Home Assistant workloads. Unlock and partition work are high risk; retain the documented backups and TWRP recovery. This does not cover the 3rd-generation Show 5."
   },
   {
     "id": "amazon-echo-show-5-1st-gen-techo5",
@@ -2601,10 +2601,10 @@
     "hack_difficulty": 5,
     "brick_risk": 4,
     "brick_provenance": "community-reported",
-    "last_verified": "2026-10-07",
+    "last_verified": "2026-12-11",
     "firmware_links": ["https://github.com/HuskerMinion/techo5", "https://github.com/HuskerMinion/techo5/blob/main/docs/install.md"],
     "community_size_bucket": "small",
-    "notes": "TECHO5 target checkers, model H23K37. The project reports hardware-tested support, with a smaller evidence base than cronos. Confirm the label and codename, preserve the documented backups, and keep TWRP recovery available. Later Show 5 generations are not compatible by implication."
+    "notes": "TECHO5 target checkers, model H23K37. The project reports daily use on this generation and publishes separate first-generation hardware notes. Confirm the label and codename, preserve the documented backups, and keep TWRP recovery available. Later Show 5 generations are not compatible by implication."
   },
   {
     "id": "amazon-echo-show-8-1st-gen-techo5",
@@ -2614,10 +2614,10 @@
     "hack_difficulty": 5,
     "brick_risk": 4,
     "brick_provenance": "community-reported",
-    "last_verified": "2026-10-07",
+    "last_verified": "2026-12-11",
     "firmware_links": ["https://github.com/HuskerMinion/techo5", "https://github.com/HuskerMinion/techo5/blob/main/docs/install.md"],
     "community_size_bucket": "tiny",
-    "notes": "TECHO5 target crown, model C7H6N3. The project describes this as its newest port with limited hardware coverage, so Hackshop marks it experimental. Unlock and partition changes can brick the device; confirm the exact label and retain the documented backups and TWRP recovery."
+    "notes": "TECHO5 target crown, model C7H6N3. The maintainer reports daily use on this generation. Hackshop retains its experimental playbook rating pending independent verification. Unlock and partition changes can brick the device; confirm the exact label and retain the documented backups and TWRP recovery."
   },
   {
     "id": "amazon-echo-spot-1st-gen-techo5",

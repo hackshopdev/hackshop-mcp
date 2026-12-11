@@ -1402,7 +1402,7 @@
         "build": "tools/muse/board.sh build stopwatch",
         "chip": "esp32s3",
         "fits": ["desk", "pocket"],
-        "note": "Round AMOLED with the yellow button for push-to-talk, the blue one for sleep and settings on the touch screen.",
+        "note": "With USB at the bottom, the standard Wi-Fi build uses blue at top right to talk and yellow at top left for the speaker. Live-call and BLE builds swap blue and yellow. Red at bottom left controls sleep and power.",
         "difficulty": {
           "level": "green",
           "why": "It flashes over its own USB with one command; nothing special."
@@ -1453,7 +1453,7 @@
           }
         ],
         "try_saying": [
-          "(Hold the yellow button) What's next today?",
+          "(Hold the blue top-right button on the standard Wi-Fi build) What's next today?",
           "Show me the image you just found."
         ]
       },
