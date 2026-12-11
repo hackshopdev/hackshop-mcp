@@ -2,7 +2,7 @@ import Link from "next/link";
 import styles from "@/components/japanese/japanese.module.css";
 import { identifyUsbSerialChip } from "@/lib/tools/serial-ports";
 import { FTDI_VCP_DRIVER_URL, SILABS_CP210X_DRIVER_URL, WCH_CH340_WINDOWS_DRIVER_URL, WCH_CH340_MAC_DRIVER_URL } from "@/lib/tools/sources";
-import { portExample } from "@/app/tools/_components/UtilitiesPortCopy";
+import { portExample } from "@/app/(en)/tools/_components/UtilitiesPortCopy";
 
 const chips = [
   ["ESP32 ネイティブ USB", 0x303a, 0x1001], ["CH340", 0x1a86, 0x7523], ["CH342", 0x1a86, 0x55d3],

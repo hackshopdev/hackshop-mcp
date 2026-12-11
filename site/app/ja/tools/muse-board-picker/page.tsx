@@ -2,8 +2,8 @@ import Link from "next/link";
 import styles from "@/components/japanese/japanese.module.css";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 import { toolCopy, UtilitiesDirectory } from "../UtilitiesDirectory";
-import { BoardPicker } from "@/app/tools/muse-board-picker/BoardPicker";
-import { partsByDevice, boardPagesByDevice } from "@/app/tools/muse-board-picker/UtilitiesInputs";
+import { BoardPicker } from "@/app/(en)/tools/muse-board-picker/BoardPicker";
+import { partsByDevice, boardPagesByDevice } from "@/app/(en)/tools/muse-board-picker/UtilitiesInputs";
 
 const slug = "muse-board-picker";
 const [title, description] = toolCopy[slug]!;

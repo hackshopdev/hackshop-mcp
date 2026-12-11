@@ -2,7 +2,7 @@ import Link from "next/link";
 import styles from "@/components/japanese/japanese.module.css";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 import { toolCopy, UtilitiesDirectory } from "../UtilitiesDirectory";
-import { PrintCostCalculator } from "@/app/tools/3d-print-cost-calculator/PrintCostCalculator";
+import { PrintCostCalculator } from "@/app/(en)/tools/3d-print-cost-calculator/PrintCostCalculator";
 
 const slug = "3d-print-cost-calculator";
 const [title, description] = toolCopy[slug]!;

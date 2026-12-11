@@ -109,7 +109,7 @@ describe("editorial contextual conversion card selection", () => {
   });
 
   it("wires ArticleConversionCard into desktop sidebar and mobile article footer on /resources/[slug]", () => {
-    const page = readFileSync(join(root, "site/app/resources/[slug]/page.tsx"), "utf8");
+    const page = readFileSync(join(root, "site/app/(en)/resources/[slug]/page.tsx"), "utf8");
     expect(page).toContain("ArticleConversionCard");
     expect(page).toContain('variant="sidebar"');
     expect(page).toContain('variant="mobile"');

@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import "./globals.css";
+import "@/app/globals.css";
 import { pageMetadata } from "@/lib/page-metadata";
-import { GoogleAnalytics } from "../components/GoogleAnalytics";
-import { AuthProvider } from "../components/auth/ClientAuth";
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { AuthProvider } from "@/components/auth/ClientAuth";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.hackshop.dev"),
@@ -50,9 +50,10 @@ const jsonLd = {
   ],
 };
 
-export default function RootLayout({
-  children,
+export function SiteDocument({
+  lang, children,
 }: {
+  lang: "en" | "ja";
   children: React.ReactNode;
 }) {
   const content = (
@@ -67,7 +68,7 @@ export default function RootLayout({
   );
 
   return (
-    <html lang="en">
+    <html lang={lang}>
       <body>
         {/* Loads Clerk only for signed-in visitors or on a Sign in click. */}
         <AuthProvider>{content}</AuthProvider>

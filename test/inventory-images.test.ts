@@ -1,7 +1,7 @@
 import { Children, createElement, isValidElement, type ReactNode } from "../site/node_modules/react";
 import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
 import { describe, expect, it } from "vitest";
-import InventoryPage from "../site/app/inventory/page";
+import InventoryPage from "../site/app/(en)/inventory/page";
 import { InventoryEditor } from "../site/components/InventoryEditor";
 import { hasImage } from "../site/lib/image-sources";
 

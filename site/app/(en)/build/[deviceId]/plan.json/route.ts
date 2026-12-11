@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import {
   allBuildDeviceIds,
   buildPlanForDevice,
-} from "../../../../lib/build-plan-data";
+} from "../../../../../lib/build-plan-data";
 
 export const dynamic = "force-static";
 

@@ -1,11 +1,11 @@
-import { MUSE_STARTER_KIT } from "@/app/tools/_components/UtilitiesKits";
-import { HardwareKitStrip } from "@/app/tools/_components/HardwareKitStrip";
+import { MUSE_STARTER_KIT } from "@/app/(en)/tools/_components/UtilitiesKits";
+import { HardwareKitStrip } from "@/app/(en)/tools/_components/HardwareKitStrip";
 import Link from "next/link";
 import styles from "@/components/japanese/japanese.module.css";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 import { toolCopy, UtilitiesDirectory } from "../UtilitiesDirectory";
-import { BoardChecker } from "@/app/tools/does-my-board-run-muse/BoardChecker";
-import { resolvedLinks } from "@/app/tools/does-my-board-run-muse/UtilitiesInputs";
+import { BoardChecker } from "@/app/(en)/tools/does-my-board-run-muse/BoardChecker";
+import { resolvedLinks } from "@/app/(en)/tools/does-my-board-run-muse/UtilitiesInputs";
 
 const slug = "does-my-board-run-muse";
 const [title, description] = toolCopy[slug]!;

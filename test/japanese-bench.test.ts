@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { benchProjects } from "../site/lib/bench-projects";
 import { japaneseBench, japaneseBenchBrief } from "../site/lib/japanese/BenchJapanese";
 import { generateMetadata as japaneseMeta } from "../site/app/ja/reverse-engineering/[slug]/page";
-import { generateMetadata as englishMeta } from "../site/app/reverse-engineering/[slug]/page";
+import { generateMetadata as englishMeta } from "../site/app/(en)/reverse-engineering/[slug]/page";
 
 describe.each(benchProjects)("Japanese bench guide for $key", project => {
   it("covers every step, supplier, and source link in Japanese", () => {

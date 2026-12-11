@@ -1,4 +1,4 @@
-import { partNameJa } from "@/app/tools/_components/UtilitiesParts";
+import { partNameJa } from "@/app/(en)/tools/_components/UtilitiesParts";
 import Link from "next/link";
 import { StoreLinkOut } from "@/components/StoreLinkOut";
 import { ProductTile } from "@/components/ProductTile";

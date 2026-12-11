@@ -3,7 +3,7 @@
 import { benchProjects } from "@/lib/bench-projects";
 import { japaneseBench, japaneseBenchBrief } from "@/lib/japanese/BenchJapanese";
 
-import { partNameJa } from "@/app/tools/_components/UtilitiesParts";
+import { partNameJa } from "@/app/(en)/tools/_components/UtilitiesParts";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Project, PartStatus, ProjectStatus } from "@/lib/projects/types";

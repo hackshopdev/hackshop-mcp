@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { StartBuildButton } from "@/components/StartBuildButton";
 import type { ArticleConversionKind, ConversionBoardCard } from "@/lib/editorial-conversion";
-import styles from "@/app/resources/editorial.module.css";
+import styles from "@/app/(en)/resources/editorial.module.css";
 
 export function ArticleConversionCard({
   kind,

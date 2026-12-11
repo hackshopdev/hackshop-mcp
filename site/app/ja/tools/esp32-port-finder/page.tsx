@@ -1,11 +1,11 @@
-import { PORT_FIX_KIT } from "@/app/tools/_components/UtilitiesKits";
-import { HardwareKitStrip } from "@/app/tools/_components/HardwareKitStrip";
+import { PORT_FIX_KIT } from "@/app/(en)/tools/_components/UtilitiesKits";
+import { HardwareKitStrip } from "@/app/(en)/tools/_components/HardwareKitStrip";
 import { UtilitiesPortReference } from "./UtilitiesPortReference";
 import Link from "next/link";
 import styles from "@/components/japanese/japanese.module.css";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 import { toolCopy, UtilitiesDirectory } from "../UtilitiesDirectory";
-import { PortFinder } from "@/app/tools/esp32-port-finder/PortFinder";
+import { PortFinder } from "@/app/(en)/tools/esp32-port-finder/PortFinder";
 
 const slug = "esp32-port-finder";
 const [title, description] = toolCopy[slug]!;

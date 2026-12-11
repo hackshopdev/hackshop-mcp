@@ -4,7 +4,7 @@ import { ReverseEngineeringExampleCatalog } from "@/lib/core/reverse-engineering
 import { pageMetadata } from "@/lib/page-metadata";
 import { collectionPageJsonLd, jsonForScript } from "@/lib/seo-schema";
 import Link from "next/link";
-import examplesJson from "../../reverse-engineering-examples.json";
+import examplesJson from "../../../reverse-engineering-examples.json";
 import styles from "./displays.module.css";
 
 const TITLE = "Cheap displays and design ideas · Hackshop";
