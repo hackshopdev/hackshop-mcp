@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/lib/page-metadata";
+import { CollectionCover } from "@/components/editorial/CollectionCover";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import type { Metadata } from "next";
@@ -16,14 +17,12 @@ export default function ResourcesPage() {
     <main className={styles.page}>
       <SiteHeader />
       <div className={styles.shell}>
-        <header className={styles.hero}>
-          <p className={styles.eyebrow}>Practical, source-linked guides</p>
-          <h1>Give your agent a body. Know what you&apos;re getting into.</h1>
+        <CollectionCover kind="resources"><header className={styles.hero}>
+          <h1>Hardware field guides</h1>
           <p>
-            Plain guides for picking, building and placing a small device for your AI agent, plus field guides for
-            hackable hardware. Every guide links its sources and ends with a real next step.
+            Pick a board, price the parts and find a first project for hardware you already own. Each guide links to the sources behind its recommendations.
           </p>
-        </header>
+        </header></CollectionCover>
         <Link
           className={`${styles.card} ${styles.pillar}`}
           href="/muse"

@@ -1,11 +1,11 @@
+import { CollectionCover } from "@/components/editorial/CollectionCover";
 import Link from "next/link";
-import { ProductTile } from "@/components/ProductTile";
+import { ModelTile } from "@/components/renders/ModelTile";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ExplodedViewerLazy } from "@/components/exploded/ExplodedViewerLazy";
 import { formatOuter } from "@/components/exploded/labels";
 import ui from "@/components/ui.module.css";
-import { hasImage } from "@/lib/image-sources";
 import { BOARD_MODELS, getBoardModel } from "@/lib/models/boards";
 import { modelStepsForDevice } from "@/lib/models/plan-steps";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -28,7 +28,7 @@ export default function ModelsPage() {
         <p className={styles.crumbs}>
           <Link href="/muse">Muse gadgets</Link> / 3D models
         </p>
-        <section className={styles.hero}>
+        <CollectionCover kind="models"><section className={styles.hero}>
           <p className={ui.eyebrow}>3D models</p>
           <h1>See inside every Muse board</h1>
           <p className={styles.intro}>
@@ -36,13 +36,13 @@ export default function ModelsPage() {
             see what it does: the chip that runs Muse, the screen, the battery, the buttons. The outer size is to
             scale, so you know how big it is before you buy.
           </p>
-        </section>
+        </section></CollectionCover>
 
         <ul className={styles.grid}>
           {BOARD_MODELS.map((model) => (
             <li key={model.deviceId}>
               <Link className={styles.card} href={`/models/${model.deviceId}`}>
-                <ProductTile deviceId={model.deviceId} name={model.name} hasPhoto={hasImage(model.deviceId)} />
+                <ModelTile deviceId={model.deviceId} name={model.name} />
                 <div className={styles.cardBody}>
                   <h2>{model.name}</h2>
                   <p className={styles.meta}>

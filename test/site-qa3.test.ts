@@ -402,6 +402,7 @@ describe("header nav (item 14)", () => {
       ["Community", "/community"],
       ["Learn", "/learn"],
       ["Hardware", "/store"],
+      ["Devices", "/devices"],
     ]);
     const header = site("components/SiteHeaderBar.tsx");
     expect(header).toContain("aria-expanded={open}");

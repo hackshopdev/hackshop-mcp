@@ -1,3 +1,4 @@
+import { CollectionCover } from "@/components/editorial/CollectionCover";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -96,6 +97,18 @@ export function ToolPage({
     });
   }
 
+  const hero = (
+    <div className={styles.hero}>
+          <p className={ui.eyebrow}>{eyebrow}</p>
+          <h1>{title}</h1>
+          <div className={styles.intro}>{intro}</div>
+          {showPricesChecked ? (
+            <p className={styles.checked}>
+              {PRICES_CHECKED_LABEL}. <a href="#sources">Sources</a>
+            </p>
+          ) : null}
+        </div>
+  );
   return (
     <main className={ui.page}>
       <script
@@ -118,16 +131,7 @@ export function ToolPage({
           </ol>
         </nav>
 
-        <div className={styles.hero}>
-          <p className={ui.eyebrow}>{eyebrow}</p>
-          <h1>{title}</h1>
-          <div className={styles.intro}>{intro}</div>
-          {showPricesChecked ? (
-            <p className={styles.checked}>
-              {PRICES_CHECKED_LABEL}. <a href="#sources">Sources</a>
-            </p>
-          ) : null}
-        </div>
+        {isIndex ? <CollectionCover kind="tools">{hero}</CollectionCover> : hero}
 
         <section className={styles.toolArea} aria-label={toolLabel}>
           {children}

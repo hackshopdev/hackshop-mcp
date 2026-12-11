@@ -2,12 +2,12 @@
    pages). Tokens match the /muse page. */
 
 .page {
-  --bg: #0a0a0a;
-  --panel: #151515;
-  --panel2: #1d1d1d;
-  --line: #2a2a2a;
+  --bg: #0b0e0c;
+  --panel: #161b17;
+  --panel2: #20271f;
+  --line: #343d34;
   --text: #f4f4f2;
-  --muted: #9a9a95;
+  --muted: #afb8af;
   --accent: #ff7a00;
   --accentSoft: #2a190b;
   --tile: #f1f1ee;
@@ -31,7 +31,7 @@
 }
 
 .section {
-  padding: 88px 0 0;
+  padding: clamp(48px, 7vw, 88px) 0 0;
 }
 
 .sectionHead {
@@ -86,7 +86,7 @@
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
-  white-space: nowrap;
+  white-space: normal;
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
@@ -362,3 +362,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.modelTile { background: #151917; border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 3; }
+.modelTile img { display: block; width: 100%; height: 100%; object-fit: contain; }

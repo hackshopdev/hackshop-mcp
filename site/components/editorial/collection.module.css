@@ -1,0 +1,18 @@
+.cover {
+  display: grid; grid-template-columns: minmax(0,1.18fr) minmax(0,1fr);
+  gap: clamp(1rem,4vw,4.5rem); align-items: center;
+  padding-block: clamp(1.5rem,4vw,3.75rem);
+  border-block-end: 1px solid #394039; margin-block-end: clamp(1.5rem,4vw,3rem);
+}
+.intro { min-width: 0; }
+.intro > :first-child { max-width: none; margin: 0; padding: 0; border: 0; }
+.intro h1 { text-wrap: balance; }
+.visual { display: block; overflow: hidden; border: 1px solid #414a40; border-radius: 14px; background: #141a16; color: #e5ece4; text-decoration: none; }
+.visual img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; background: #151817; }
+.caption { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .4rem 1rem; padding: .8rem 1rem; font-size: .82rem; line-height: 1.4; }
+.caption > span { color: #b7d6c0; }
+.visual:hover, .visual:focus-visible { border-color: #9dbaa5; text-decoration: none; }
+@media (max-width: 720px) {
+  .cover { grid-template-columns: 1fr; }
+  .visual img { aspect-ratio: 16 / 9; }
+}
