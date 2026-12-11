@@ -9,12 +9,15 @@ export function EmailBuildChecklist({
   deviceName,
   uiSurface = "model_page",
   className,
+  locale = "en",
 }: {
   deviceId: string;
   deviceName?: string;
   uiSurface?: string;
   className?: string;
+  locale?: "en" | "ja";
 }) {
+  const ja = locale === "ja";
   const inputId = useId();
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
@@ -26,7 +29,7 @@ export function EmailBuildChecklist({
     const trimmed = email.trim();
     if (!trimmed) {
       setStatus("error");
-      setMessage("Enter an email address first.");
+      setMessage(ja ? "メールアドレスを入力してください。" : "Enter an email address first.");
       return;
     }
 
@@ -49,17 +52,17 @@ export function EmailBuildChecklist({
         throw new Error(data.error ?? "email_failed");
       }
       setStatus("sent");
-      setMessage(`Sent to ${data.to ?? "your email"}. Check your inbox for the parts list and flash checklist.`);
+      setMessage(ja ? "送信しました。受信トレイをご確認ください。" : `Sent to ${data.to ?? "your email"}. Check your inbox for the parts list and flash checklist.`);
       track("checklist_emailed", { device_id: deviceId, ui_surface: uiSurface });
     } catch (err) {
       setStatus("error");
       const code = err instanceof Error ? err.message : "email_failed";
       if (code === "invalid_email") {
-        setMessage("That doesn't look like a valid email address.");
+        setMessage(ja ? "メールアドレスの形式を確認してください。" : "That doesn't look like a valid email address.");
       } else if (code === "rate_limited") {
-        setMessage("Too many checklist emails right now. Try again in an hour, or download build.md below.");
+        setMessage(ja ? "送信回数の上限に達しました。1時間後に再度お試しいただくか、下のリンクから手順を開いてください。" : "Too many checklist emails right now. Try again in an hour, or download build.md below.");
       } else {
-        setMessage("Couldn't send the email right now. You can download build.md below instead.");
+        setMessage(ja ? "送信できませんでした。下のリンクから手順を開けます。" : "Couldn't send the email right now. You can download build.md below instead.");
       }
     }
   };
@@ -72,11 +75,10 @@ export function EmailBuildChecklist({
     >
       <div className={styles.head}>
         <h2 id={`${inputId}-title`} className={styles.title}>
-          Email me this parts list &amp; flash checklist
+          {ja ? "部品と書き込み手順をメールで受け取る" : "Email me this parts list & flash checklist"}
         </h2>
         <p className={styles.sub}>
-          Get the seller links, preflight warnings, and flash steps for {deviceName ?? "this board"} in one email. No
-          account needed.
+          {ja ? "購入先と書き込み前のチェックリストを英語でお送りします。アカウント登録は不要です。" : <>Get the seller links, preflight warnings, and flash steps for {deviceName ?? "this board"} in one email. No account needed.</>}
         </p>
       </div>
 
@@ -99,14 +101,14 @@ export function EmailBuildChecklist({
           required
           autoComplete="email"
           placeholder="you@example.com"
-          aria-label="Email address for parts list and flash checklist"
+          aria-label={ja ? "送信先メールアドレス" : "Email address for parts list and flash checklist"}
           className={styles.input}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           disabled={status === "sending"}
         />
         <button type="submit" className={styles.button} disabled={status === "sending"}>
-          {status === "sending" ? "Sending…" : status === "sent" ? "Send again" : "Email checklist"}
+          {status === "sending" ? (ja ? "送信中…" : "Sending…") : status === "sent" ? (ja ? "もう一度送る" : "Send again") : (ja ? "メールで受け取る" : "Email checklist")}
         </button>
       </form>
 
@@ -117,7 +119,7 @@ export function EmailBuildChecklist({
           </p>
         ) : null}
         <a className={styles.altLink} href={`/build/${deviceId}/build.md`}>
-          Or open build.md directly
+          {ja ? "ビルド手順を直接開く（英語）" : "Or open build.md directly"}
         </a>
       </div>
     </section>

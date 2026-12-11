@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StopwatchGuide, stopwatchMetadata } from "@/components/stopwatch/StopwatchGuide";
 import { notFound } from "next/navigation";
 import { AgentPageBar } from "@/components/AgentPageBar";
 import { CopyButton } from "@/components/CopyButton";
@@ -43,6 +44,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
+  if (slug === "stopwatch") return stopwatchMetadata("en");
   const found = findRow(slug);
   if (!found) return {};
   const { row } = found;
@@ -94,6 +96,7 @@ export default async function BoardPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }} />
       <SiteHeader />
       <div className={ui.shell}>
+        {slug === "stopwatch" ? <StopwatchGuide locale="en" /> : <>
         <p className={styles.crumbs}>
           <Link href="/muse">Muse gadgets</Link> / {row.device.name} · Specs &amp; review
         </p>
@@ -151,6 +154,8 @@ export default async function BoardPage({ params }: Props) {
             </div>
           </div>
         </section>
+
+        </>}
 
         <div className={styles.columns}>
           <section className={ui.card} aria-labelledby="can-do">
