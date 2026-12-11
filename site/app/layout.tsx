@@ -30,7 +30,7 @@ const jsonLd = {
       sameAs: [
         "https://x.com/hackshopdev",
         "https://www.facebook.com/profile.php?id=61597458300658",
-        "https://github.com/hackshopdev/hackshop-mcp",
+        "https://github.com/hackshopdev",
       ],
       contactPoint: {
         "@type": "ContactPoint",

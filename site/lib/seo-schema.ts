@@ -322,7 +322,7 @@ function buildProductOffers(
  * Step-by-step build & flash guide title for `/build/[deviceId]`, distinct from `/muse/[slug]`.
  */
 export function buildGuideTitle(plan: BuildPlan): string {
-  const verb = plan.platform_id === "muse-linux" ? "Build & Set Up" : "Build & Flash";
+  const verb = plan.platform_id === "muse-esp32" ? "Build & Flash" : "Build & Set Up";
   const full = `How to ${verb} ${plan.name} ${TITLE_SUFFIX}`;
   if (full.length <= 68) return full;
   const short = shortBoardName(plan.name);
@@ -333,8 +333,7 @@ export function buildGuideTitle(plan: BuildPlan): string {
  * Step-by-step build & flash guide meta description with est time, total cost, and key flash warning if any.
  */
 export function buildGuideDescription(plan: BuildPlan): string {
-  const isLinux = plan.platform_id === "muse-linux";
-  const action = isLinux ? "build & setup" : "build & flash";
+  const action = plan.platform_id === "muse-esp32" ? "build & flash" : "build & setup";
   const time =
     plan.platform_id === "muse-esp32"
       ? "30-45 min"
@@ -347,7 +346,7 @@ export function buildGuideDescription(plan: BuildPlan): string {
         ? `board ${plan.est_cost_label}`
         : null;
   const stats = [time, total].filter(Boolean).join(", ");
-  const short = shortBoardName(plan.name);
+  const short = plan.platform_id ? shortBoardName(plan.name) : plan.name;
   const prefix = `Step-by-step ${action} guide for ${short}${stats ? ` (${stats})` : ""}.`;
   const warning = plan.warnings[0]?.trim();
   if (warning) {
@@ -379,7 +378,7 @@ export function buildGuideJsonLd(input: {
 }): Record<string, unknown> {
   const { plan, boardHref, description } = input;
   const pageUrl = `${SEO_SITE_URL}/build/${plan.device_id}`;
-  const isLinux = plan.platform_id === "muse-linux";
+  const flash = plan.platform_id === "muse-esp32";
   const totalTime = isoDurationForPlan(plan);
   const totalCost =
     typeof plan.shopping_list.est_total_usd === "number" &&
@@ -390,9 +389,7 @@ export function buildGuideJsonLd(input: {
   const howTo: Record<string, unknown> = {
     "@type": "HowTo",
     "@id": `${pageUrl}#howto`,
-    name: isLinux
-      ? `How to build and set up ${plan.name}`
-      : `How to build and flash ${plan.name}`,
+    name: flash ? `How to build and flash ${plan.name}` : `How to build and set up ${plan.name}`,
     description,
     url: pageUrl,
     supply: plan.parts.map((part) => {
@@ -432,7 +429,7 @@ export function buildGuideJsonLd(input: {
         {
           "@type": "ListItem",
           position: 4,
-          name: isLinux ? "Build & setup guide" : "Build & flash guide",
+          name: flash ? "Build & flash guide" : "Build & setup guide",
           item: pageUrl,
         },
       ]

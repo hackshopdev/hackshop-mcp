@@ -17,7 +17,10 @@ const intro = "部品と予算を確認し、自分の製作記録を始めま�
 export async function generateMetadata({ params }: Props) {
   const { deviceId } = await params;
   const plan = buildPlanForDevice(deviceId) ?? notFound();
-  return japaneseMetadata(`/build/${deviceId}`, `${plan.name} の製作計画`, intro);
+  return japaneseMetadata(
+    `/build/${deviceId}`, `${plan.name} の製作計画`,
+    `${plan.name} の部品表と作業手順。${plan.parts.length} 種類の部品を確認し、手持ちの機材や製作の進み具合を記録できます。`,
+  );
 }
 export default async function Page({ params }: Props) {
   const { deviceId } = await params;

@@ -14,7 +14,10 @@ const intro = "ドラッグで回転し、スライダーで部品を離して�
 export async function generateMetadata({ params }: Props) {
   const { deviceId } = await params;
   const model = getBoardModel(deviceId) ?? notFound();
-  return japaneseMetadata(`/models/${deviceId}`, `${model.name} の 3D モデル`, intro);
+  return japaneseMetadata(
+    `/models/${deviceId}`, `${model.name} の 3D モデル`,
+    `${model.name} を 3D で回転・分解し、${model.parts.length} 個の部品の位置と役割を確認できます。内部形状には模式的な表現を含みます。`,
+  );
 }
 export default async function Page({ params }: Props) {
   const { deviceId } = await params;
