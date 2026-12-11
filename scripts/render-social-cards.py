@@ -62,6 +62,14 @@ BENCH = {
     "counter": ("StopWatch\nbench counter", "StopWatch\n部品カウンター", "M5Stack StopWatch"),
     "signal": ("SmallTV\ndesk signal", "SmallTV\nデスクサイン", "GeekMagic SmallTV Ultra"),
 }
+PROJECT_CARDS = {
+    "ipad-mini-4-browser-dashboard": ("apple-ipad-mini-4", "iPad mini 4\ndesk dashboard", "iPad mini 4\n卓上ダッシュボード"),
+    "picocalc-pocket-basic": ("clockworkpi-picocalc", "Pocket BASIC\non PicoCalc", "PicoCalcで\nポケットBASIC"),
+    "reterminal-sticky-light-switch": ("seeed-reterminal-sticky", "An e-paper\nlight switch", "電子ペーパーで\n照明を操作"),
+    "waveshare-4-3b-desk-dashboard": ("waveshare-esp32-s3-touch-lcd-4-3b", "A desktop\nmedia panel", "卓上メディア\nパネルを作る"),
+}
+
+
 CATALOG = {row["id"]: row["name"] for row in json.loads((ROOT / "catalog.json").read_text())}
 
 
@@ -202,10 +210,12 @@ def main():
     for entry in json.loads(titles):
         if entry["path"].split("/")[-1] in {"m5stack-stopwatch-bench-counter", "geekmagic-ultra-desk-signal"}:
             continue
-        if entry["path"] == "reverse-engineering/ipad-mini-4-browser-dashboard":
-            model = CATALOG["apple-ipad-mini-4"]
-            for lang, title in [("en", "iPad mini 4\ndesk dashboard"), ("ja", "iPad mini 4\n卓上ダッシュボード")]:
-                draw_card(entry["path"], lang, title, model, PUBLIC / "renders/apple-ipad-mini-4/hero.webp")
+        project = PROJECT_CARDS.get(entry["path"].removeprefix("reverse-engineering/"))
+        if project:
+            device, en, ja = project
+            model = CATALOG[device]
+            for lang, title in [("en", en), ("ja", ja)]:
+                draw_card(entry["path"], lang, title, model, PUBLIC / "renders" / device / "hero.webp")
             manifest[entry["path"]] = model
             continue
         for lang in ["en", "ja"]:

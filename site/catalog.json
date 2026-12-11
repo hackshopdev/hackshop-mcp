@@ -2854,5 +2854,95 @@
     ],
     "community_size_bucket": "active",
     "notes": "Use the existing Safari browser as a desk display. Apple identifies A1538 as Wi-Fi and A1550 as Wi-Fi + Cellular. Open the Hackshop clock and shortcut dashboard and try one of your own links. This entry covers the browser workflow."
+  },
+  {
+    "id": "clockworkpi-picocalc",
+    "name": "ClockworkPi PicoCalc (Pico 1 H kit)",
+    "category": "handheld",
+    "idea_fit_tags": [
+      "handheld",
+      "input",
+      "display",
+      "educational",
+      "creative-coding",
+      "audio-out"
+    ],
+    "hack_difficulty": 1,
+    "brick_risk": 1,
+    "brick_provenance": "vendor-docs",
+    "last_verified": "2026-12-11",
+    "firmware_links": [
+      "https://github.com/clockworkpi/PicoCalc/tree/master/Bin/PicoMite"
+    ],
+    "community_size_bucket": "active",
+    "notes": "The v2.0 kit includes a Raspberry Pi Pico 1 H, 320 × 320 IPS display, QWERTY keyboard and SD card. Run BASIC programs with PicoMite. Match the core before choosing interpreter firmware. Cala’s Pokecom BASIC v1.00 needs a Pico 2 W.",
+    "buy_url": "https://www.clockworkpi.com/product-page/picocalc"
+  },
+  {
+    "id": "seeed-reterminal-sticky",
+    "name": "Seeed reTerminal Sticky (3.97-inch e-paper)",
+    "category": "display",
+    "idea_fit_tags": [
+      "e-ink",
+      "display",
+      "input",
+      "iot",
+      "low-power",
+      "ambient"
+    ],
+    "hack_difficulty": 3,
+    "brick_risk": 2,
+    "brick_provenance": "community-reported",
+    "last_verified": "2026-12-11",
+    "firmware_links": [
+      "https://github.com/jahirfiquitiva/sticky-crossnext/releases/tag/v2.1.0-sticky.2",
+      "https://github.com/jahirfiquitiva/sticky-crossnext/blob/v2.1.0-sticky.2/docs/flashing-sticky.md"
+    ],
+    "community_size_bucket": "small",
+    "notes": "Magnetic 3.97-inch, 800 × 480 monochrome touchscreen with ESP32-S3, 2.4 GHz Wi-Fi, microSD and a 750 mAh battery. Match the SSD1677 or SSD2677 panel revision before selecting community firmware. Sticky CrossNext adds local Home Assistant light and switch control.",
+    "buy_url": "https://www.seeedstudio.com/reTerminal-Sticky-p-6861.html",
+    "physical": {
+      "orientation": "upright",
+      "shape": "box",
+      "size_mm": {
+        "w": 106,
+        "h": 65.5,
+        "t": 7.3
+      },
+      "size_confidence": "published",
+      "comes_in_case": true,
+      "mass_g": 70,
+      "usb": {
+        "type": "usb-c",
+        "count": 1,
+        "faces": []
+      },
+      "mounting": "Built-in magnet for a compatible metal surface; an adhesive magnetic ring is included.",
+      "printables": [],
+      "source_url": "https://www.seeedstudio.com/reTerminal-Sticky-p-6861.html"
+    }
+  },
+  {
+    "id": "waveshare-esp32-s3-touch-lcd-4-3b",
+    "name": "Waveshare ESP32-S3-Touch-LCD-4.3B",
+    "category": "display",
+    "idea_fit_tags": [
+      "display",
+      "input",
+      "ambient",
+      "iot",
+      "peripheral"
+    ],
+    "hack_difficulty": 2,
+    "brick_risk": 2,
+    "brick_provenance": "community-reported",
+    "last_verified": "2026-12-11",
+    "firmware_links": [
+      "https://github.com/Kaayoos/ClawPal/releases/tag/v0.16.0",
+      "https://docs.waveshare.com/ESP32-S3-Touch-LCD-4.3B"
+    ],
+    "community_size_bucket": "active",
+    "buy_url": "https://www.waveshare.com/esp32-s3-touch-lcd-4.3b.htm?sku=27848",
+    "notes": "Standard 4.3B SKU 27848, 800 × 480 capacitive touch, 16 MB flash and 8 MB PSRAM. The ClawPal maintainer reports hardware testing on this panel. Its Windows x64 companion supplies PC load and local media controls. The Slim enclosure fits only the 4.3B without a battery. Waveshare listed the open board at US$36.99 before shipping and tax on Dec 11, 2026."
   }
 ]

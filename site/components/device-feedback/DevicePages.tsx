@@ -1,3 +1,4 @@
+import { makerProjects, makerProjectPath } from "@/lib/maker-projects";
 import { DeviceEditorial } from "../editorial/DeviceEditorial";
 import { ModelTile } from "../renders/ModelTile";
 import { getBoardRender } from "@/lib/renders";
@@ -47,6 +48,7 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
   const ja = locale === "ja";
   const base = ja ? "/ja" : "";
   const board = boardPath(id);
+  const maker = makerProjects.find(item => item.deviceId === id);
   return <Shell locale={locale}>
     <Link href={base + "/devices"}>{titles[locale]}</Link>
     <header className={styles.deviceHero}>
@@ -54,6 +56,7 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
         <h1 className={styles.title}>{device.name}</h1>
         <div className={styles.actions}>
           <Link href={base + "/build/" + id}>{ja ? "製作計画・部品表" : "Build plan & parts"}</Link>
+          {maker && <Link href={makerProjectPath(maker, locale)}>{maker[locale].title}</Link>}
           {board && <Link href={base + board}>{ja ? "ボードの詳細" : "Board guide"}</Link>}
           {id === "apple-ipad-mini-4" && <Link href={base + "/reverse-engineering/ipad-mini-4-browser-dashboard"}>{ja ? "卓上ダッシュボードを作る" : "Make a desk dashboard"}</Link>}
           <a href="#reviews">{ja ? "ユーザーの評価" : "Owner reviews"}</a>

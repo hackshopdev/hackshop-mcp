@@ -1661,5 +1661,292 @@
       }
     ],
     "last_verified": "2026-12-11"
+  },
+  {
+    "id": "picocalc-pocket-basic",
+    "title": "Draw a pocket bar chart in PicoCalc BASIC",
+    "device_name": "ClockworkPi PicoCalc",
+    "exact_models": [
+      "ClockworkPi PicoCalc v2.0 mainboard and Raspberry Pi Pico 1 H (RP2040)"
+    ],
+    "category": "handheld",
+    "summary": "Run a small BASIC file from the PicoCalc SD card. Four readings become labeled text bars. Change the first reading to see the chart update.",
+    "outcome": "Hackshop ran the published BARS.BAS in a PicoMite interpreter port and observed bars of 3, 7, 5 and 9 marks. On-device verification is pending.",
+    "method": "repurpose",
+    "evidence": "documented",
+    "reproducibility": "limited",
+    "published_at": "2026-12-11",
+    "catalog_device_ids": [
+      "clockworkpi-picocalc"
+    ],
+    "tags": [
+      "picocalc",
+      "pico-1-h",
+      "rp2040",
+      "picomite",
+      "mmbasic",
+      "bar-chart",
+      "pocket-computer",
+      "keyboard"
+    ],
+    "design_ideas": [
+      {
+        "title": "Pocket bar chart",
+        "description": "Use four whole-number observations as DATA and compare their lengths in the terminal.",
+        "use_case": "info_panel"
+      }
+    ],
+    "price": {
+      "min_usd": 89,
+      "max_usd": 89,
+      "condition": "new",
+      "availability": "unknown",
+      "scope": "device_only",
+      "checked_at": "2026-12-11",
+      "source_url": "https://www.clockworkpi.com/product-page/picocalc",
+      "note": "ClockworkPi kit listing. The seller estimates around 60 days for supply and logistics. Batteries and shipping are extra."
+    },
+    "risk_level": "low",
+    "warnings": [
+      "This project starts at a functioning PicoMite prompt. Save existing work before loading the BASIC file.",
+      "Cala’s Pokecom BASIC v1.00 targets Pico 2 W; use the PicoMite build for the installed core."
+    ],
+    "sources": [
+      {
+        "label": "ClockworkPi kit contents and price",
+        "url": "https://www.clockworkpi.com/product-page/picocalc",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "ClockworkPi PicoMite builds for Pico 1 and Pico 2",
+        "url": "https://github.com/clockworkpi/PicoCalc/tree/master/Bin/PicoMite",
+        "kind": "repo",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "PicoMite user manual",
+        "url": "https://github.com/clockworkpi/PicoCalc/blob/master/PicoMite_User_Manual.pdf",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Cala Maclir’s Japanese BASIC release announcement",
+        "url": "https://x.com/WriterSetagaya/status/2129899905259053301",
+        "kind": "social_post",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Cala’s Pokecom BASIC v1.00 target and documentation",
+        "url": "https://github.com/CalaMaclir/Cala-s-Pokecom-BASIC/releases/tag/v1.0.0",
+        "kind": "repo",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Hackshop BASIC chart source",
+        "url": "https://www.hackshop.dev/samples/picocalc/BARS.BAS",
+        "kind": "guide",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Hackshop step-by-step project brief",
+        "url": "https://www.hackshop.dev/reverse-engineering/picocalc-pocket-basic/brief",
+        "kind": "guide",
+        "checked_at": "2026-12-11"
+      }
+    ],
+    "last_verified": "2026-12-11"
+  },
+  {
+    "id": "reterminal-sticky-light-switch",
+    "title": "Control a lamp from a magnetic e-paper panel",
+    "device_name": "Seeed reTerminal Sticky (3.97-inch e-paper)",
+    "exact_models": [
+      "Seeed reTerminal Sticky, SKU 100056818 (SSD1677 or SSD2677 controller)"
+    ],
+    "category": "display",
+    "summary": "Use Jahir Fiquitiva’s Sticky CrossNext firmware to select a Home Assistant lamp and control it from a magnetic touch panel. The maker documents the local config file, supported entities and return path.",
+    "outcome": "The author reports running the firmware on a personal Sticky. Hackshop ran all 38 upstream host checks for the Home Assistant logic. A physical reproduction by Hackshop is pending.",
+    "method": "firmware",
+    "evidence": "documented",
+    "reproducibility": "limited",
+    "published_at": "2026-12-05",
+    "catalog_device_ids": [
+      "seeed-reterminal-sticky"
+    ],
+    "tags": [
+      "reterminal-sticky",
+      "seeed",
+      "100056818",
+      "home-assistant",
+      "home-automation",
+      "light",
+      "e-paper",
+      "touchscreen",
+      "sticky-crossnext"
+    ],
+    "design_ideas": [
+      {
+        "title": "One-lamp fridge panel",
+        "description": "Select one existing light, tap its tile twice and use REFRESH to confirm an external change before mounting the panel.",
+        "use_case": "smart_home"
+      }
+    ],
+    "price": {
+      "min_usd": 49.9,
+      "max_usd": 49.9,
+      "condition": "new",
+      "availability": "unknown",
+      "scope": "device_only",
+      "checked_at": "2026-12-11",
+      "source_url": "https://www.seeedstudio.com/reTerminal-Sticky-p-6861.html",
+      "note": "Manufacturer listing for SKU 100056818 on December 11, 2026. A microSD card and Home Assistant installation are separate."
+    },
+    "risk_level": "medium",
+    "warnings": [
+      "Check panel-controller compatibility and use the Sticky-specific release artifact. Copy the microSD card and back up the complete flash before first installation.",
+      "The microSD configuration contains a Home Assistant access token. Keep the configured file private and revoke the token when removing the panel."
+    ],
+    "sources": [
+      {
+        "label": "Seeed hardware and controller change notice",
+        "url": "https://www.seeedstudio.com/reTerminal-Sticky-p-6861.html",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Jahir Fiquitiva’s Sticky demonstration",
+        "url": "https://x.com/jahirfiquitiva/status/2129101469068730849",
+        "kind": "social_post",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Sticky CrossNext release",
+        "url": "https://github.com/jahirfiquitiva/sticky-crossnext/releases/tag/v2.1.0-sticky.2",
+        "kind": "repo",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Sticky backup, installation and recovery",
+        "url": "https://github.com/jahirfiquitiva/sticky-crossnext/blob/v2.1.0-sticky.2/docs/flashing-sticky.md",
+        "kind": "guide",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Configure Home Assistant and operate tiles",
+        "url": "https://github.com/jahirfiquitiva/sticky-crossnext/blob/v2.1.0-sticky.2/docs/apps/homeassistant.md",
+        "kind": "guide",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Home Assistant logic test",
+        "url": "https://github.com/jahirfiquitiva/sticky-crossnext/blob/v2.1.0-sticky.2/host-tests/homeassistant/test_homeassistant.cpp",
+        "kind": "repo",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Hackshop step-by-step project brief",
+        "url": "https://www.hackshop.dev/reverse-engineering/reterminal-sticky-light-switch/brief",
+        "kind": "guide",
+        "checked_at": "2026-12-11"
+      }
+    ],
+    "last_verified": "2026-12-11"
+  },
+  {
+    "id": "waveshare-4-3b-desk-dashboard",
+    "title": "Build a ClawPal desk dashboard on the Waveshare 4.3B",
+    "device_name": "Waveshare ESP32-S3-Touch-LCD-4.3B",
+    "exact_models": [
+      "ESP32-S3-Touch-LCD-4.3B (Waveshare SKU 27848, standard board without case)"
+    ],
+    "category": "display",
+    "summary": "A Windows x64 companion sends PC load and media playback state to the Waveshare 800 × 480 touchscreen over a local network. Use a short local MP3 to check play and pause, then fit the optional printed stand.",
+    "outcome": "MinimalPulse lists this exact board as hardware-tested for ClawPal v0.16.0 and links two matching enclosures. Hackshop checked the board profile and release assets and provides a local test track.",
+    "method": "firmware",
+    "evidence": "documented",
+    "reproducibility": "repeatable",
+    "published_at": "2026-11-30",
+    "catalog_device_ids": [
+      "waveshare-esp32-s3-touch-lcd-4-3b"
+    ],
+    "tags": [
+      "clawpal",
+      "esp32-s3",
+      "waveshare",
+      "sku-27848",
+      "pc-monitor",
+      "media-controls",
+      "desk-dashboard",
+      "3d-print"
+    ],
+    "design_ideas": [
+      {
+        "title": "PC load and playback at a glance",
+        "description": "Monitor the chart on the PC Monitor screen, then use the Media screen to pause and resume the locally playing test track.",
+        "use_case": "info_panel"
+      }
+    ],
+    "price": {
+      "min_usd": 36.99,
+      "max_usd": 36.99,
+      "condition": "new",
+      "availability": "in_stock",
+      "scope": "device_only",
+      "checked_at": "2026-12-11",
+      "source_url": "https://www.waveshare.com/esp32-s3-touch-lcd-4.3b.htm?sku=27848",
+      "note": "Standard board without case, sold by Waveshare. Cable, Windows host, print materials, shipping and tax are additional."
+    },
+    "risk_level": "medium",
+    "warnings": [
+      "Confirm the physical 4.3B marking. The USB identity identifies the chip and flash capacity but cannot establish screen wiring.",
+      "Installation replaces the board's application. Keep full device backup enabled and connect USB throughout backup, writing and verification.",
+      "The Slim case fits the 4.3B without a battery. ClawPal also supports other boards with different enclosure dimensions."
+    ],
+    "sources": [
+      {
+        "label": "MinimalPulse ClawPal v0.16.0 and Windows installer",
+        "url": "https://github.com/Kaayoos/ClawPal/releases/tag/v0.16.0",
+        "kind": "repo",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Physical board support and recovery",
+        "url": "https://github.com/Kaayoos/ClawPal/blob/v0.16.0/boards/README.md",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "ClawPal PC Monitor, Media and USB setup",
+        "url": "https://github.com/Kaayoos/ClawPal/blob/v0.16.0/README.md",
+        "kind": "guide",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Waveshare board specifications and SKU",
+        "url": "https://docs.waveshare.com/ESP32-S3-Touch-LCD-4.3B",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "4.3B Slim case print profile",
+        "url": "https://makerworld.com/en/models/3546648-esp32-s3-pc-monitor-spotify-weather-desk-buddy#profileId-4057099",
+        "kind": "guide",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "ClawPal project on X",
+        "url": "https://x.com/ahm3dhub/status/2129797081317408977",
+        "kind": "social_post",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Hackshop step-by-step project brief",
+        "url": "https://www.hackshop.dev/reverse-engineering/waveshare-4-3b-desk-dashboard/brief",
+        "kind": "guide",
+        "checked_at": "2026-12-11"
+      }
+    ],
+    "last_verified": "2026-12-11"
   }
 ]

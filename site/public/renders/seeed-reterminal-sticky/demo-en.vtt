@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:06.333
+Jahir Fiquitiva’s Sticky CrossNext turns a magnetic reTerminal Sticky into a Home Assistant control.
+
+00:00:06.333 --> 00:00:13.833
+With compatible firmware installed, put your local Home Assistant address and token in the private configuration file on the card.
+
+00:00:13.833 --> 00:00:20.833
+On the Sticky, open Apps, then Home Assistant. Select one lamp in the picker and tap the check at the upper right.
+
+00:00:20.833 --> 00:00:29.000
+Tap the outlined lamp tile. It fills when on. Turn the lamp off in Home Assistant and tap Refresh on the Sticky to check both sides.

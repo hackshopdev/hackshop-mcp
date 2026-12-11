@@ -1,3 +1,4 @@
+import { MakerLinks } from "@/components/maker-projects/MakerLinks";
 import Link from "next/link";
 import { HardwarePage } from "@/components/japanese/HardwareUI";
 import styles from "@/components/japanese/japanese.module.css";
@@ -21,7 +22,9 @@ const applications: Record<string, string> = {
 export default function Page() {
   const displays = ReverseEngineeringExampleCatalog.parse(catalog).filter(e => applications[e.id])
     .sort((a,b) => (a.price?.min_usd ?? Infinity) - (b.price?.min_usd ?? Infinity));
-  return <HardwarePage title={title} intro={intro}><section className={styles.section}><h2>型番別の表示アイデア</h2>
+  return <HardwarePage title={title} intro={intro}>
+    <MakerLinks locale="ja" />
+    <section className={styles.section}><h2>型番別の表示アイデア</h2>
     <p>価格は米ドル建ての確認時点の記録です。購入前に型番とタッチ対応の有無を販売ページで確認してください。</p>
     <div className={styles.grid}>{displays.map(e => <article id={e.id} key={e.id} className={styles.card}>
       <h3>{e.device_name}</h3><p>{applications[e.id]}</p><ul>{e.exact_models.map(m => <li key={m} lang="en">{m}</li>)}</ul>

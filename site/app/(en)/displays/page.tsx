@@ -1,3 +1,4 @@
+import { MakerLinks } from "@/components/maker-projects/MakerLinks";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ReverseEngineeringExampleCatalog } from "@/lib/core/reverse-engineering";
@@ -198,6 +199,7 @@ export default function DisplaysPage() {
           </div>
         </header>
 
+        <MakerLinks locale="en" />
         <section className={styles.useCases} aria-labelledby="use-cases-title">
           <h2 id="use-cases-title">What would you like to see?</h2>
           <div className={styles.useCaseList}>
