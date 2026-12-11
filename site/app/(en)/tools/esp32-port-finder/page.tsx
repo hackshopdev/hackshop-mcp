@@ -26,8 +26,8 @@ import shared from "../tools.module.css";
 export const dynamic = "force-static";
 
 const TOOL = toolBySlug("esp32-port-finder");
-const META_TITLE = "Find Your ESP32 COM Port in Arduino IDE | ESP32 Port Finder";
-const HEADING = "Which port is my ESP32 on?";
+const META_TITLE = "Which Port Is My ESP32 Connected To? | Arduino IDE Port Finder";
+const HEADING = "Which port is my ESP32 connected to?";
 
 export const metadata = pageMetadata(META_TITLE, TOOL.description, TOOL.path);
 
@@ -80,7 +80,7 @@ const FAQ: FaqItem[] = [
   {
     question: "Why is my ESP32 not showing up in Arduino IDE or Device Manager?",
     answer:
-      "Start with the cable: a charge-only USB cable powers the LEDs but carries no data, so no COM or /dev/cu.* port appears. With a data cable, Windows still hides the COM port under Other devices if the CP210x, CH340, or CH9102 driver isn't installed yet.",
+      "Start with the cable. A charge-only USB cable powers the LEDs but carries no data, so no COM or /dev/cu.* port appears. With a data cable, Windows still hides the COM port under Other devices if the CP210x, CH340, or CH9102 driver isn't installed yet.",
   },
   {
     question: "Why is Tools > Port grayed out in Arduino IDE for ESP32?",
@@ -138,8 +138,9 @@ export default function Esp32PortFinderPage() {
       intro={
         <>
           <p>
-            Plug in your board with a USB data cable. If Arduino IDE shows no COM port, use the chip detector or compare
-            the ports your computer lists before and after connecting the board. Choose Windows, macOS, or Linux below.
+            List the ports with your ESP32 unplugged. Connect it with a USB data cable, then list them again.
+            The port that appears is the one to check in Arduino IDE under <strong>Tools → Port</strong>.
+            Choose your computer below to see the command and a worked example.
           </p>
         </>
       }
@@ -147,12 +148,13 @@ export default function Esp32PortFinderPage() {
       extraSections={
         <>
           <details className={styles.compare}>
-            <summary>Watch a Windows port comparison (12 seconds)</summary>
-            <video controls playsInline preload="none" width={1080} height={900}
+            <summary>Watch a Windows port comparison with sample data (15 seconds)</summary>
+            <video controls playsInline preload="none" width={900} height={720} aria-label="Compare sample Windows ports in the ESP32 port finder"
               style={{ maxWidth: "100%", height: "auto", marginTop: 12 }}
-              poster="/media/esp32-port-finder/poster.webp">
-              <source src="/media/esp32-port-finder/windows-ja.mp4" type="video/mp4" />
+              poster="/media/esp32-port-finder/poster-en.webp">
+              <source src="/media/esp32-port-finder/windows-en.mp4" type="video/mp4" />
               <track kind="captions" src="/media/esp32-port-finder/windows-en.vtt" srcLang="en" label="English" default />
+              <track kind="captions" src="/media/esp32-port-finder/windows-ja.vtt" srcLang="ja" label="日本語" />
             </video>
             <p>In the example, Windows lists COM3 before the board is connected and adds COM14 afterward. Your port number will vary.</p>
           </details>
@@ -166,8 +168,8 @@ export default function Esp32PortFinderPage() {
             <div className={shared.prose}>
               <p>
                 When <strong>Tools &gt; Port</strong> is grayed out in Arduino IDE (or only lists Bluetooth / COM1), the
-                OS hasn&apos;t mounted a USB serial port for the board yet. Run through these four checks before touching
-                IDE settings:
+                OS listing above will tell you where to start. If a port appeared there, close and reopen the
+                <strong> Tools &gt; Port</strong> menu to refresh it. If the OS list stayed the same, check the USB connection.
               </p>
               <ol>
                 <li>

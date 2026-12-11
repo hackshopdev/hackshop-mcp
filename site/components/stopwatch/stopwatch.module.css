@@ -63,3 +63,29 @@
 .fieldReports { margin: 28px 0 8px; }
 .reportLinks { padding-inline-start: 1.25rem; line-height: 1.7; }
 .reportLinks a { color: #cfebd9; text-decoration: underline; text-underline-offset: .2em; }
+.projects { padding-top: clamp(30px, 5vw, 60px); scroll-margin-top: 5rem; }
+.projects h2 { font-size: clamp(1.55rem, 3vw, 2.3rem); line-height: 1.35; margin: 0 0 .45em; }
+.projectIntro { margin: 0 0 1.25rem; color: #c4cbc5; }
+.projectIntro a, .projectLinks a { color: #cfebd9; text-decoration: underline; text-underline-offset: .23em; }
+.projectIntro a { display: inline-block; }
+.projectGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+.projectCard { scroll-margin-top: 5rem; border: 1px solid #414b43; border-radius: 14px; overflow: hidden; background: #151a16; display: flex; flex-direction: column; }
+.projectCard:target { outline: 2px solid #b8d6c5; outline-offset: 2px; }
+.projectCard > img { width: 100%; height: auto; aspect-ratio: 4 / 3; display: block; }
+.projectBody { padding: 18px; display: flex; flex: 1; flex-direction: column; align-items: flex-start; }
+.projectBody h3 { font-size: 1.3rem; line-height: 1.4; margin: 5px 0 8px; }
+.projectBody p { margin: 0 0 12px; }
+.projectBody .maker { color: #bdd8c6; font-size: .82rem; font-weight: 650; margin: 0; }
+.projectBody .hardware { color: #bdc8bf; font-size: .9rem; }
+.projectLinks { margin-top: auto; width: 100%; }
+.projectLinks a { display: flex; align-items: center; min-height: 44px; font-size: .94rem; }
+.saveCounter { width: 100%; min-height: 44px; margin-top: 8px; padding: 7px; background: #cef1d9; border: 0; color: #13261b; font: inherit; font-weight: 650; border-radius: 8px; cursor: pointer; }
+.handoff { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin-top: 8px; }
+.handoff button:first-child { flex: 1 1 auto; }
+.handoff button { min-height: 44px; min-width: 44px; background: transparent; border: 1px solid #65776a; color: #e5f2e8; border-radius: 8px; padding: 7px; font: inherit; cursor: pointer; }
+.manualLink { width: 100%; color: #cfebd9; font-size: .85rem; margin-top: .5rem; }
+.manualLink input { display: block; width: 100%; font: inherit; }
+@media (max-width: 760px) {
+  .projectGrid { grid-template-columns: 1fr; }
+  .projectBody { padding: 16px; }
+}

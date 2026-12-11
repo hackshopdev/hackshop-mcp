@@ -343,3 +343,8 @@
 .compare p { margin: .8rem 0; }
 .listings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1rem; }
 .listings textarea { display: block; width: 100%; margin-top: .35rem; min-height: 5rem; color: inherit; background: transparent; border: 1px solid #777; border-radius: 6px; padding: .5rem; font: .9rem ui-monospace, monospace; }
+
+.compare h2 { margin: 0; font-size: 1.25rem; }
+.compare code { overflow-wrap: anywhere; }
+.compare strong code { color: var(--accent); }
+.compare form button { margin-top: .75rem; }

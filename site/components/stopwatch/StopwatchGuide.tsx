@@ -4,6 +4,8 @@ import { TellMyAgent } from "@/components/TellMyAgent";
 import { buildWithAgentPrompt } from "@/lib/agent-prompts";
 import { pageMetadata } from "@/lib/page-metadata";
 import { StopwatchLink } from "./StopwatchLink";
+import { StopwatchProjects } from "./StopwatchProjects";
+import { StopwatchProjectsVideo } from "./StopwatchProjectsVideo";
 import styles from "./stopwatch.module.css";
 
 const deviceId = "m5stack-stopwatch";
@@ -18,9 +20,10 @@ type Locale = keyof typeof paths;
 export function stopwatchMetadata(locale: Locale) {
   const ja = locale === "ja";
   return pageMetadata(
-    ja ? "M5Stack StopWatchをMuseの音声リモコンにする方法 | Hackshop" : "M5Stack StopWatch for Muse | Parts, controls and setup",
-    ja ? "必要な部品、USB接続、Museとのペアリングを日本語で解説。M5Stack公式CADを使った3Dレンダリングで本体を確認できます。" : "Turn the M5Stack StopWatch into a pocket push-to-talk remote for Muse. Explore the 3D render, check the parts and follow the setup guide.",
+    ja ? "M5Stack StopWatch C152の作例3選とMuseの始め方 | Hackshop" : "M5Stack StopWatch for Muse | Parts, controls and setup",
+    ja ? "部品カウンター、Mac用トラックパッド、地球儀を実機の確認状況と配布ファイルで比較。Muse用リモコンの設定手順も日本語で紹介します。" : "Turn the M5Stack StopWatch into a pocket push-to-talk remote for Muse. Explore the 3D render, check the parts and follow the setup guide.",
     paths[locale],
+    ja ? { url: "/renders/m5stack-stopwatch/projects/share-ja.jpg", width: 1200, height: 630, type: "image/jpeg", alt: "部品カウンター、トラックパッド、地球儀を表示するC152の3Dレンダリング" } : undefined,
   );
 }
 
@@ -58,13 +61,18 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
           <h2>{ja ? "Museを、手のひらに。" : "A pocket remote for Muse."}</h2>
           <p>{ja ? "標準のWi-Fi版では右上の青ボタンを押して話し、丸い画面でMuseの返事を読めます。通話版やBLE版では左上の黄ボタンで話します。" : "Hold blue at the top right to talk on the standard Wi-Fi build, or yellow at the top left on live-call and BLE builds. Read Muse’s reply on the round touchscreen."}</p>
           <div className={styles.actions}>
-            <StopwatchLink action="board_quickstart_opened" locale={locale} href="#quickstart" className={styles.primary}>{ja ? "必要なものと手順を見る ↓" : "See the parts and setup steps ↓"}</StopwatchLink>
+            {ja && <a href="#projects" className={styles.primary}>作れるものを比較する ↓</a>}
+            <StopwatchLink action="board_quickstart_opened" locale={locale} href="#quickstart" className={ja ? styles.secondary : styles.primary}>{ja ? "必要なものと手順を見る ↓" : "See the parts and setup steps ↓"}</StopwatchLink>
             <StartBuildButton deviceId={deviceId} source={ja ? "board_page_ja" : "board_page"} label={ja ? "このビルドを保存" : "Save this build"} busyLabel={ja ? "保存中…" : undefined} className={styles.secondary} />
           </div>
           <StopwatchLink action="part_link_clicked" locale={locale} className={styles.shop} href={ja ? jpShop : "https://shop.m5stack.com/products/m5stack-stopwatch-dev-kit-esp32-s3"}>{ja ? "スイッチサイエンスで価格・在庫を見る" : "View the $45 board at M5Stack"} ↗</StopwatchLink>
           <small>{ja ? "国内参考価格 ¥8,404（2026年12月11日確認）。在庫状況は販売店でご確認ください。" : "Board price checked Dec 11, 2026. Cable and shipping extra."}</small>
         </div>
       </section>
+      {ja && <>
+        <StopwatchProjects />
+        <StopwatchProjectsVideo />
+      </>}
       <dl className={styles.specs}>
         {[[ja ? "タッチディスプレイ" : "Touch display", "1.75″ AMOLED"], [ja ? "解像度" : "Resolution", "466 × 466"], [ja ? "プロセッサー" : "Processor", "ESP32-S3"], [ja ? "内蔵バッテリー" : "Battery", "450 mAh"]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>

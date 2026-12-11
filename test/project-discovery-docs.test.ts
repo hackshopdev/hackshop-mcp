@@ -31,3 +31,19 @@ it("makes both proof-backed projects reachable from their homepage cards", async
     }
   }
 });
+
+it("gets the C152 board checks and counter sketch with the published two-call recipe", async () => {
+  const { readCoreResource } = await import("../src/core/resources.js");
+  const doc = readFileSync("site/public/agents.md", "utf8");
+  const requests = [...doc.matchAll(/```json\n([^`]+)\n```/g)].map(match => JSON.parse(match[1]));
+  const board = requests.find(call => call.params?.name === "get_build_plan");
+  const brief = requests.find(call => call.params?.uri === "hackshop://bench/counter/brief");
+  expect(board?.params.arguments).toEqual({ device_id: "m5stack-stopwatch" });
+  expect(brief?.method).toBe("resources/read");
+  const ctx = loadCoreContext();
+  const plan = executeCoreTool(board.params.name, board.params.arguments, ctx);
+  expect(plan).toHaveProperty("output.device_id", "m5stack-stopwatch");
+  const project = readCoreResource(brief.params.uri, ctx);
+  expect(project?.text).toContain("/bench/counter/BenchCounter.ino");
+  expect(project?.text).toContain("0 → 1 → 2 → 1");
+});
