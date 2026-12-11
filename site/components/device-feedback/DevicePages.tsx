@@ -1,3 +1,7 @@
+import { DeviceEditorial } from "../editorial/DeviceEditorial";
+import { ModelTile } from "../renders/ModelTile";
+import { getBoardRender } from "@/lib/renders";
+import { hasImage } from "@/lib/image-sources";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "../SiteHeader";
@@ -45,11 +49,22 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
   const board = boardPath(id);
   return <Shell locale={locale}>
     <Link href={base + "/devices"}>{titles[locale]}</Link>
-    <h1 className={styles.title}>{device.name}</h1>
-    <p className={styles.intro} lang="en">{device.notes}</p>
-    <div className={styles.actions}><Link href={base + "/build/" + id}>{ja ? "製作計画・部品表" : "Build plan & parts"}</Link>
-      {board && <Link href={base + board}>{ja ? "ボードの詳細" : "Board guide"}</Link>}
-      <a href="#reviews">{ja ? "ユーザーの評価" : "Owner reviews"}</a></div>
+    <header className={styles.deviceHero}>
+      <div>
+        <h1 className={styles.title}>{device.name}</h1>
+        <div className={styles.actions}>
+          <Link href={base + "/build/" + id}>{ja ? "製作計画・部品表" : "Build plan & parts"}</Link>
+          {board && <Link href={base + board}>{ja ? "ボードの詳細" : "Board guide"}</Link>}
+          <a href="#reviews">{ja ? "ユーザーの評価" : "Owner reviews"}</a>
+        </div>
+      </div>
+      {(getBoardRender(id) || hasImage(id)) && <div className={styles.deviceVisual}><ModelTile deviceId={id} name={device.name} /></div>}
+    </header>
+    <DeviceEditorial deviceId={id} locale={locale} />
+    <details className={styles.notes}>
+      <summary>{ja ? "カタログの原文（英語）" : "Original catalog notes"}</summary>
+      <p lang="en">{device.notes}</p>
+    </details>
     <DeviceReviews id={id} locale={locale} />
     <Link href={base + "/devices#suggest"}>{ja ? "別の機器を提案する" : "Suggest another device"}</Link>
   </Shell>;
