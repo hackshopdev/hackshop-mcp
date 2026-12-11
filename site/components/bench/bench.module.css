@@ -26,3 +26,14 @@
 @media(max-width:700px){.columns{grid-template-columns:1fr}.switcher a{margin-left:0}.switcher{gap:.3rem}.switcher button,.switcher a{padding:.45rem .55rem;font-size:.8rem}}
 
 .guide a:not(.primary){color:#b9ebd1}.guide button:focus-visible,.guide a:focus-visible{outline:2px solid #ffb674;outline-offset:3px}
+
+.projectShelf { margin: 3rem 0; }
+.projectShelf h2 { margin: 0 0 1rem; font-size: clamp(1.5rem, 3vw, 2.2rem); }
+.projectGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.projectLink { display:block; color: inherit; text-decoration: none; }
+.projectLink:focus-visible { outline: 2px solid #b9ebd1; outline-offset: 4px; }
+.projectLink img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.projectLink h3 { margin: .65rem 0 .18rem; font-size: 1.16rem; }
+.projectLink:hover h3 { text-decoration: underline; }
+.projectLink span { color: var(--muted); font-size: .875rem; }
+@media (max-width: 650px) { .projectGrid { grid-template-columns: 1fr; } }

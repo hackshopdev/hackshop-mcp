@@ -20,3 +20,14 @@ it("runs the exact project search example published in agents.md", () => {
   expect(result).toHaveProperty("output");
   expect(JSON.stringify(result)).toContain("m5stack-stopwatch-bench-counter");
 });
+
+it("makes both proof-backed projects reachable from their homepage cards", async () => {
+  const { BenchProjectLinks } = await import("../site/components/bench/BenchProjectLinks");
+  const { renderToStaticMarkup } = await import("../site/node_modules/react-dom/server");
+  for (const locale of ["en", "ja"] as const) {
+    const html = renderToStaticMarkup(BenchProjectLinks({ locale }));
+    for (const { slug } of benchProjects) {
+      expect(html).toContain('href="' + (locale === "ja" ? "/ja" : "") + "/reverse-engineering/" + slug + '"');
+    }
+  }
+});

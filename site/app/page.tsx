@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BenchProjectLinks } from "@/components/bench/BenchProjectLinks";
 import { AgentConnect } from "@/components/AgentConnect";
 import { DemoForm } from "@/components/DemoForm";
 import { GadgetPlanner } from "@/components/GadgetPlanner";
@@ -154,6 +155,8 @@ export default function Home() {
             <GadgetPlanner source="home" readQuery difficulties={difficultyMap()} />
           </div>
         </section>
+
+        <BenchProjectLinks />
 
         {/* Templates */}
         <section className={ui.section} aria-labelledby="gadgets">
