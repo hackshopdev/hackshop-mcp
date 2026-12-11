@@ -6,15 +6,15 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import styles from "./bench.module.css";
 
-export default function BenchViewer({ file, folder, label }: { file: string; folder: string; label: string }) {
+export default function BenchViewer({ file, folder, label, ja = false }: { file: string; folder: string; label: string; ja?: boolean }) {
   const container = useRef<HTMLDivElement>(null);
-  const [message, setMessage] = useState("Loading assembly…");
+  const [message, setMessage] = useState(ja ? "モデルを読み込み中…" : "Loading assembly…");
   useEffect(() => {
     const host = container.current;
     if (!host) return;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
-    catch { setMessage("3D is unavailable in this browser. Use the video or download the model."); return; }
+    catch { setMessage(ja ? "このブラウザーは3D表示に対応していません。動画を再生するか、モデルをダウンロードしてください。" : "3D is unavailable in this browser. Use the video or download the model."); return; }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x233330);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -76,7 +76,7 @@ export default function BenchViewer({ file, folder, label }: { file: string; fol
       controls.update();
       resize();
       setMessage("");
-    }, undefined, () => { if (!disposed) setMessage("The model could not load. Use the video or download the model."); });
+    }, undefined, () => { if (!disposed) setMessage(ja ? "3Dモデルを読み込めませんでした。動画を再生するか、モデルをダウンロードしてください。" : "The model could not load. Use the video or download the model."); });
     return () => {
       disposed = true;
       observer.disconnect();
@@ -86,9 +86,9 @@ export default function BenchViewer({ file, folder, label }: { file: string; fol
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [file, folder]);
+  }, [file, folder, ja]);
   return <>
-    <div ref={container} className={styles.viewer} tabIndex={0} aria-label={`${label} 3D model. Drag to rotate, use arrow keys to turn and plus or minus to zoom.`} />
+    <div ref={container} className={styles.viewer} tabIndex={0} aria-label={ja ? `${label}の3Dモデル。ドラッグか矢印キーで回転、プラスとマイナスで拡大縮小できます。` : `${label} 3D model. Drag to rotate, use arrow keys to turn and plus or minus to zoom.`} />
     {message && <span role="status" className={styles.notice}>{message}</span>}
   </>;
 }

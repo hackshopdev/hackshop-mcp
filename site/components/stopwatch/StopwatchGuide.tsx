@@ -85,8 +85,8 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
           <li><a href="https://zenn.dev/jigjp_engineer/articles/m5stack-stopwatch-watch" hrefLang="ja">{ja ? "3Dプリントしたアダプターで腕時計にする" : "Fitting a watchband with a 3D-printed adapter"}</a> · take20m</li>
         </ul>
         <p>
-          <Link href="/reverse-engineering/m5stack-stopwatch-bench-counter">
-            {ja ? "StopWatchで作る部品カウンター：配布スケッチと16秒のデモ（英語）" : "Build a two-button parts counter with the C152 sketch and 16-second demo →"}
+          <Link href={ja ? "/ja/reverse-engineering/m5stack-stopwatch-bench-counter" : "/reverse-engineering/m5stack-stopwatch-bench-counter"}>
+            {ja ? "StopWatchで作る部品カウンター：配布スケッチと16秒のデモ" : "Build a two-button parts counter with the C152 sketch and 16-second demo →"}
           </Link>
         </p>
         <p className={styles.credit}>

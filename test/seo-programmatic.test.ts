@@ -155,7 +155,7 @@ describe("programmatic firmware playbook SEO pages", () => {
 });
 
 describe("sitemap and footer coverage for programmatic SEO routes", () => {
-  it("indexes all reverse-engineering and firmware routes with 2026-12-07 lastModified", () => {
+  it("uses the launch or last verification date for each hardware record", () => {
     const entries = sitemap();
     const byUrl = new Map(entries.map((entry) => [entry.url, entry]));
     const expectedIso = "2026-12-07T00:00:00.000Z";
@@ -164,13 +164,13 @@ describe("sitemap and footer coverage for programmatic SEO routes", () => {
       new Date(expectedIso),
     );
     expect(byUrl.get("https://www.hackshop.dev/reverse-engineering")?.lastModified).toEqual(
-      new Date(expectedIso),
+      new Date("2026-12-11"),
     );
 
-    for (const slug of allReverseEngineeringSlugs()) {
-      const entry = byUrl.get(`https://www.hackshop.dev/reverse-engineering/${slug}`);
-      expect(entry, `missing sitemap entry for /reverse-engineering/${slug}`).toBeDefined();
-      expect(entry?.lastModified).toEqual(new Date(expectedIso));
+    for (const record of allReverseEngineeringExamples()) {
+      const entry = byUrl.get(`https://www.hackshop.dev/reverse-engineering/${record.id}`);
+      expect(entry, `missing sitemap entry for /reverse-engineering/${record.id}`).toBeDefined();
+      expect(entry?.lastModified).toEqual(new Date(Math.max(Date.parse(expectedIso), Date.parse(record.last_verified))));
     }
 
     for (const slug of allFirmwareSlugs()) {

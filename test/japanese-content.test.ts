@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
 import * as guides from "../site/app/ja/resources/[slug]/page";
 import * as firmware from "../site/app/ja/firmware/[slug]/page";
@@ -6,6 +6,9 @@ import * as hardware from "../site/app/ja/reverse-engineering/[slug]/page";
 import { editorialPosts } from "@/lib/editorial";
 import { allFirmwarePlaybooks } from "@/lib/firmware-pages";
 import { allReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
+
+// The build button needs a mounted App Router and is covered through the browser journey.
+vi.mock("@/components/StartBuildButton", () => ({ StartBuildButton: () => null }));
 
 const groups = [
   { prefix: "resources", pages: guides, slugs: editorialPosts.map(p => p.slug) },

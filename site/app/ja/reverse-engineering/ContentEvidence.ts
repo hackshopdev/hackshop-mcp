@@ -1,6 +1,8 @@
 import type { ReverseEngineeringExample } from "@/lib/core/reverse-engineering";
 
 const topics: Record<string, string> = {
+  "m5stack-stopwatch-bench-counter": "M5Stack StopWatch で作る卓上カウンター",
+  "geekmagic-ultra-desk-signal": "GeekMagic SmallTV Ultra で作る集中サイン",
   "biuframe-synergy-10x1-dashboard": "BIUFRAME Synergy 10X1 の家庭用ダッシュボード",
   "aimor-pf1007l-photo-frame": "PF1007L 写真フレームの機種差と Linux 表示環境",
   "echo-show-5-2nd-gen-hey-muse": "Echo Show 5 第2世代での Muse 表示の記録",

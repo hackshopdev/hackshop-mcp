@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     keywords: example.tags,
-    alternates: { canonical: path, languages: languageAlternates(path) },
+    alternates: { canonical: path, languages: languageAlternates(path), ...(project && { types: { "text/markdown": path + "/brief" } }) },
     openGraph: {
       title,
       description,

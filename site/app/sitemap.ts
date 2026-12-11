@@ -7,7 +7,7 @@ import { TOOLS } from "@/lib/tools/catalog";
 import { MODEL_DEVICE_IDS } from "@/lib/models/boards";
 import { embodimentRecipeSlugs } from "@/lib/embodiment-recipes";
 import { communityEditorialEntries } from "@/lib/community/editorial";
-import { allReverseEngineeringSlugs } from "@/lib/reverse-engineering-pages";
+import { allReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
 import { allFirmwareSlugs } from "@/lib/firmware-pages";
 
 const site = "https://www.hackshop.dev";
@@ -24,7 +24,8 @@ const LEGAL_UPDATED = new Date("2026-10-05T00:00:00Z");
 const TOOLS_UPDATED = new Date("2026-10-05T00:00:00Z");
 const MODELS_UPDATED = new Date("2026-10-05T00:00:00Z");
 const RECIPES_UPDATED = new Date("2026-10-07T00:00:00Z");
-const REVERSE_ENGINEERING_UPDATED = new Date("2026-12-07T00:00:00Z");
+const LIBRARY_LAUNCH = new Date("2026-12-07T00:00:00Z");
+const LIBRARY_UPDATED = new Date("2026-12-11T00:00:00Z");
 const FIRMWARE_UPDATED = new Date("2026-12-07T00:00:00Z");
 const DISPLAYS_UPDATED = new Date("2026-10-14T00:00:00Z");
 const COMMUNITY_UPDATED = new Date("2026-10-15T00:00:00Z");
@@ -70,10 +71,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     })),
     { url: `${site}/resources`, lastModified: RESOURCES_INDEX_UPDATED, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${site}/reverse-engineering`, lastModified: REVERSE_ENGINEERING_UPDATED, changeFrequency: "weekly", priority: 0.82 },
-    ...allReverseEngineeringSlugs().map((slug) => ({
-      url: `${site}/reverse-engineering/${slug}`,
-      lastModified: REVERSE_ENGINEERING_UPDATED,
+    { url: `${site}/reverse-engineering`, lastModified: LIBRARY_UPDATED, changeFrequency: "weekly", priority: 0.82 },
+    ...allReverseEngineeringExamples().map((record) => ({
+      url: `${site}/reverse-engineering/${record.id}`,
+      lastModified: new Date(Math.max(LIBRARY_LAUNCH.getTime(), Date.parse(record.last_verified))),
       changeFrequency: "monthly" as const,
       priority: 0.72,
     })),

@@ -8,6 +8,7 @@ import { track } from "@/lib/analytics";
 export function StartBuildButton({
   deviceId,
   idea,
+  projectName,
   source,
   className,
   style,
@@ -17,6 +18,7 @@ export function StartBuildButton({
 }: {
   deviceId: string;
   idea?: string;
+  projectName?: string;
   source: string;
   className?: string;
   style?: CSSProperties;
@@ -52,6 +54,7 @@ export function StartBuildButton({
           }
           track("build_started", { device_id: deviceId, cta_surface: source });
           const project = createProjectFromPlan({ plan, idea, source });
+          if (japanese) project.title = `製作：${projectName ?? plan.name}`.slice(0, 120);
           const result = await saveProjectFor(project, isSignedInNow());
           track("project_saved", { synced: result.synced, device_id: deviceId, cta_surface: source });
           router.push(`${japanese ? "/ja" : ""}/projects/${result.project.id}`);

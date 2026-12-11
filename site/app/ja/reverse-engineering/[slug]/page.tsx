@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { BenchProjectGuide } from "@/components/bench/BenchProjectGuide";
+import { benchProjects } from "@/lib/bench-projects";
+import { japaneseBench } from "@/lib/japanese/BenchJapanese";
 import { notFound } from "next/navigation";
 import { allReverseEngineeringSlugs, getReverseEngineeringExample, getRelatedReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
 import { ContentPage, ContentSection } from "@/components/japanese/ContentPage";
@@ -12,7 +15,17 @@ export const generateStaticParams = () => allReverseEngineeringSlugs().map(slug 
 export async function generateMetadata({ params }: Props) {
   const p = getReverseEngineeringExample((await params).slug);
   if (!p) notFound();
-  return japaneseMetadata('/reverse-engineering/' + p.id, recordTitle(p), recordDescription(p));
+  const path = "/reverse-engineering/" + p.id;
+  const meta = japaneseMetadata(path, recordTitle(p), recordDescription(p));
+  const bench = benchProjects.find(item => item.slug === p.id);
+  if (!bench) return meta;
+  const poster = `/bench/${bench.key}/poster.webp`;
+  return {
+    ...meta,
+    alternates: { ...meta.alternates, types: { "text/markdown": "/ja" + path + "/brief" } },
+    openGraph: { ...meta.openGraph, images: [{ url: poster, alt: japaneseBench(bench).title }] },
+    twitter: { ...meta.twitter, images: [poster] },
+  };
 }
 
 // Direct reading links are limited to public interface, component and offline dataset records.
@@ -27,8 +40,10 @@ const risks = { low: "低", medium: "中", high: "高", extreme: "非常に高�
 export default async function Page({ params }: Props) {
   const p = getReverseEngineeringExample((await params).slug);
   if (!p) notFound();
+  const bench = benchProjects.find(project => project.slug === p.id);
   const related = getRelatedReverseEngineeringExamples(p, 3);
   return <ContentPage category={categories[p.category]} title={recordTitle(p)} intro={recordDescription(p)}>
+    {bench && <BenchProjectGuide project={japaneseBench(bench)} locale="ja" />}
     <ContentSection title="資料が扱う機器"><p>{p.device_name}</p>
       {p.exact_models.length ? <ul>{p.exact_models.map(model => <li key={model}>{model}</li>)}</ul> : <p>対象の詳細な型番は公表されていません。</p>}
     </ContentSection>
