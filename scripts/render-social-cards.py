@@ -170,6 +170,36 @@ def draw_article(path, lang, title):
     card.save(directory / (slug + ".jpg"), quality=85, optimize=True, progressive=True)
 
 
+def draw_gallery(lang):
+    card = Image.new("RGB", (1200, 630), PAPER)
+    draw = ImageDraw.Draw(card)
+    draw.rounded_rectangle((40, 40, 60, 60), radius=4, fill=ACCENT)
+    draw.text((76, 27), "hackshop", font=label(36, "en"), fill=INK)
+    draw.text((1160, 43), "hackshop.dev/gallery", anchor="rt", font=label(21, "mono"), fill=INK)
+    title = "Hardware gallery" if lang == "en" else "ハードウェアギャラリー"
+    draw.text((40, 104), title, font=label(76 if lang == "en" else 67, lang), anchor="lt", fill=INK)
+    for i, (device, caption) in enumerate([
+            ("m5stack-cardputer-adv", "Cardputer-Adv"),
+            ("m5stack-stopwatch", "StopWatch"),
+            ("waveshare-esp32-s3-touch-amoled-1-75", "Waveshare AMOLED 1.75")]):
+        x = 40 + 380 * i
+        with Image.open(PUBLIC / "renders" / device / "hero.webp") as im:
+            card.paste(ImageOps.fit(im.convert("RGB"), (360, 300), method=Image.Resampling.LANCZOS), (x, 209))
+        draw.text((x, 526), caption, font=label(21, "mono"), fill=INK)
+    draw.line((40, 580, 1160, 580), fill="#abafa6", width=2)
+    card.save(OUT / lang / "gallery.jpg", quality=88, optimize=True, progressive=True)
+
+
+def draw_device(device, source, manifest, bench=False):
+    # Preserve the public URL of existing device share images.
+    legacy = OUT / "en" / "devices" / (device + ".jpg")
+    key = "devices/" + device if legacy.is_file() else device
+    model = CATALOG[device]
+    for lang in ("en", "ja"):
+        draw_card(key, lang, model, model, source, bench=bench)
+    manifest[key] = model
+
+
 def main():
     manifest = {}
     for key, (en, ja, device) in COVERS.items():
@@ -179,11 +209,11 @@ def main():
             draw_card(key, lang, title, model, source)
         manifest[key] = model
     for source in sorted((PUBLIC / "renders").glob("*/hero.webp")):
-        key = source.parent.name
-        model = CATALOG[key]
-        for lang in ["en", "ja"]:
-            draw_card(key, lang, model, model, source)
-        manifest[key] = model
+        draw_device(source.parent.name, source, manifest)
+    draw_device("geekmagic-smalltv-ultra", PUBLIC / "bench/signal/poster.webp", manifest, bench=True)
+    for lang in ("en", "ja"):
+        draw_gallery(lang)
+    manifest["gallery"] = None
     for key, (en, ja, model) in BENCH.items():
         for lang, title in [("en", en), ("ja", ja)]:
             draw_card(key, lang, title, model, PUBLIC / "bench" / key / "poster.webp", bench=True)
@@ -198,7 +228,7 @@ def main():
             draw_article(path, lang, title)
         manifest[path] = None
     for key, model in CATALOG.items():
-        if key in manifest:
+        if key in manifest or "devices/" + key in manifest:
             continue
         path = "devices/" + key
         for lang in ["en", "ja"]:

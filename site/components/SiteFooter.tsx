@@ -25,6 +25,7 @@ export function SiteFooter({ locale = "en" }: { locale?: "en" | "ja" }) {
         </div>
         <nav className={styles.cols} aria-label={ja ? "サイトマップ" : "Footer"}>
           <FooterGroup title={ja ? "機器を探す" : "Hardware"}>
+            <Link href={local("/gallery")}>{ja ? "機器ギャラリー" : "Hardware gallery"}</Link>
             <Link href={local("/devices")}>{ja ? "機器とレビュー" : "Devices & reviews"}</Link>
             <Link href={local("/muse")}>{ja ? "Muse ボード" : "Muse boards"}</Link>
             <Link href={local("/store")}>{ja ? "部品と販売店" : "Parts & sellers"}</Link>

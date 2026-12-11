@@ -1,0 +1,72 @@
+{
+  "pebble-time": {
+    "source": "https://developer.rebble.io/guides/tools-and-resources/hardware-information/",
+    "detail": "First-generation Pebble Time with its stepped metal bezel, rectangular color e-paper panel and four case buttons.",
+    "detailJa": "初代 Pebble Time。段差のある金属製ベゼル、長方形のカラー電子ペーパーディスプレイ、左右合わせて4個のボタンを再現しています。"
+  },
+  "pinetime": {
+    "source": "https://pine64.org/devices/pinetime/",
+    "detail": "PineTime's square 1.3-inch panel, single side key and rear optical sensor with an illustrative watch face.",
+    "detailJa": "PineTime の1.3インチ角型ディスプレイ、側面のボタン、背面の光学センサーを再現しています。文字盤は表示例です。"
+  },
+  "banglejs-2": {
+    "source": "https://www.espruino.com/Bangle.js2",
+    "detail": "Second-generation Bangle.js with its rounded square case, single side control and illustrative memory-LCD clock face.",
+    "detailJa": "第2世代の Bangle.js。角の丸いケースと側面のボタンを再現し、メモリー液晶には時計の表示例を載せています。"
+  },
+  "amazfit-bip": {
+    "source": "https://amazfit.bg/pdf/manuals/Amazfit%20Bip%20User%20Manual.pdf",
+    "detail": "First-generation Bip in an orange colorway with a single round side key, transflective face and Amazfit chin.",
+    "detailJa": "初代 Amazfit Bip のオレンジモデル。右側面の丸いボタン、半透過型ディスプレイ、画面下の Amazfit ロゴを再現しています。"
+  },
+  "garmin-forerunner-235": {
+    "source": "https://www8.garmin.com/fitness/pdfs/running_brochure.pdf",
+    "detail": "Forerunner 235 sport case with five controls, lava-red perforated strap, optical sensor and illustrative pace readout.",
+    "detailJa": "Forerunner 235 の5個の操作ボタン、穴の開いた赤いバンド、背面の光学センサーを再現しています。画面はペースの表示例です。"
+  },
+  "fitbit-versa": {
+    "source": "https://www.fitbit.com/content/assets/help/manuals/manual_versa_en_US.pdf",
+    "detail": "First-generation Versa with its rounded cushion case, left back button and two right buttons.",
+    "detailJa": "初代 Fitbit Versa。丸みのある正方形のケース、左側面の戻るボタン、右側面の2個のボタンを再現しています。"
+  },
+  "gopro-hero4": {
+    "source": "https://static.gopro.com/content/dam/help/hero4-silver/manuals/UM_H4Silver_ENG_REVA_WEB.pdf",
+    "detail": "HERO4 Silver represents the family here, with a silver face, round lens barrel, front mode key and rear touchscreen.",
+    "detailJa": "HERO4 シリーズの代表例として Silver をモデル化。銀色の前面パネル、丸いレンズ鏡筒、前面のモードボタン、背面のタッチスクリーンを再現しています。"
+  },
+  "gopro-hero567": {
+    "source": "https://static.gopro.com/content/dam/help/hero7-black/manuals/HERO7Black_UM_ENG_REVC.pdf",
+    "detail": "HERO7 Black represents this multi-generation entry, with a square lens guard, monochrome front status window and rear touchscreen.",
+    "detailJa": "HERO5〜7 の代表例として HERO7 Black をモデル化。角型のレンズカバー、前面のモノクロ表示窓、背面のタッチスクリーンを再現しています。"
+  },
+  "ricoh-theta-sc": {
+    "source": "https://theta-archive.ricoh360.com/support.theta360.com/uk/manual/sc/content/add_info/add_info_01",
+    "detail": "Powder-blue first-generation THETA SC with opposed fisheye lenses, central shutter, status lights and a bottom tripod socket.",
+    "detailJa": "初代 THETA SC のブルー。表裏の魚眼レンズ、前面中央のシャッターボタン、状態表示ランプ、底面の三脚ねじ穴を再現しています。"
+  },
+  "rabbit-r1": {
+    "source": "https://www.rabbit.tech/rabbit-r1",
+    "detail": "First-generation orange r1 enclosure with separate scroll wheel, rotating camera and side push-to-talk control. The idle graphic is illustrative.",
+    "detailJa": "初代 rabbit r1 のオレンジ色の筐体、スクロールホイール、回転式カメラ、側面のプッシュ・トゥ・トークボタンを再現しています。待機画面の絵柄は表示例です。"
+  },
+  "oculus-quest-1": {
+    "source": "https://roadtovr.com/oculus-quest-teardown-disassembly/",
+    "detail": "Original black Oculus Quest headset with four corner tracking cameras, a covered visor, two eyepieces and three-point head harness. Controllers are omitted.",
+    "detailJa": "初代 Oculus Quest の黒いヘッドセット本体。四隅のトラッキングカメラ、布張りの外装、左右の接眼レンズ、3点式ヘッドストラップを再現しています。コントローラーはモデルに含まれません。"
+  },
+  "chumby": {
+    "source": "https://digitan.fr/objects/chumby/",
+    "detail": "Latte-colored Chumby Classic beanbag shell with side piping, speakers, rear USB sockets and an illustrative clock widget on its tilted 4:3 panel.",
+    "detailJa": "ラテ色の Chumby Classic。柔らかな革張りの筐体と縁取り、側面のスピーカー、背面の USB 端子を再現しています。傾斜した4:3画面には時計ウィジェットの表示例を載せています。"
+  },
+  "irobot-roomba-980-dorita": {
+    "source": "https://spectrum.ieee.org/review-irobot-roomba-980",
+    "detail": "Bronze Roomba 980 with a recessed top navigation camera, circular CLEAN switch, sprung bumper, two underside rollers and a three-arm edge brush.",
+    "detailJa": "ブロンズ色のルンバ980。上面のくぼみにあるナビゲーションカメラ、丸い CLEAN ボタン、可動式バンパー、底面の2本のローラーと3本腕のエッジブラシを再現しています。"
+  },
+  "dreame-l10-pro-valetudo": {
+    "source": "https://global.dreametech.com/products/l10-pro",
+    "detail": "Black L10 Pro with a raised lidar turret, front obstacle-sensor windows, three top controls and an underside main roller.",
+    "detailJa": "黒の Dreame L10 Pro。上面から突き出した LiDAR センサー、前面の障害物センサー窓、上面の3個のボタン、底面のメインブラシを再現しています。"
+  }
+}

@@ -1,6 +1,7 @@
 """Render an illustrative iPad mini 4 with a screenshot of Hackshop's dashboard.
 
-Run Blender in background with -P <this script> -- <screen.png> <hero.webp>.
+Run Blender in background with -P <this script> -- <screen.png> <hero.webp|model.glb>.
+For the screen, capture site/public/samples/ipad-mini-4/dashboard.html in a 4:3 viewport.
 Enclosure proportions: https://support.apple.com/en-us/112002 (203.2 × 134.8 × 6.1 mm).
 """
 import math
@@ -77,6 +78,17 @@ shader.inputs["Specular IOR Level"].default_value = .09
 bpy.ops.mesh.primitive_plane_add(size=1,location=(0,0,6.13))
 bpy.context.object.dimensions = (160.5,120.4,0)
 bpy.context.object.data.materials.append(display)
+
+if output.lower().endswith(".glb"):
+    from mathutils import Matrix
+    bpy.context.object.name = "Sample dashboard"
+    # Model dimensions above are in mm. glTF uses metres.
+    bpy.context.view_layer.update()
+    for obj in scene.objects:
+        obj.matrix_world = Matrix.Scale(.001, 4) @ obj.matrix_world
+    bpy.ops.export_scene.gltf(filepath=output, export_format="GLB", export_apply=True,
+                              export_yup=True, export_animations=False)
+    sys.exit(0)
 
 bpy.ops.mesh.primitive_plane_add(size=1400,location=(0,0,-.08))
 bpy.context.object.data.materials.append(finish("Sage work surface",(.11,.16,.145),.66))

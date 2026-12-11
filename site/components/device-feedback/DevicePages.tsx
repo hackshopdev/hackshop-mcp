@@ -1,8 +1,6 @@
 import { makerProjects, makerProjectPath } from "@/lib/maker-projects";
 import { DeviceEditorial } from "../editorial/DeviceEditorial";
 import { ModelTile } from "../renders/ModelTile";
-import { getBoardRender } from "@/lib/renders";
-import { hasImage } from "@/lib/image-sources";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "../SiteHeader";
@@ -38,7 +36,10 @@ export function deviceMetadata(id: string, locale: Locale) {
 export function DeviceIndex({ locale }: { locale: Locale }) {
   const devices = loadCatalog().devices.map(({ id, name, category }) => ({ id, name, category })).sort((a,b) => a.name.localeCompare(b.name));
   return <Shell locale={locale}><h1 className={styles.title}>{titles[locale]}</h1><p className={styles.intro}>{intros[locale]}</p>
-    <a href="#suggest">{locale === "ja" ? "機器を提案する" : "Suggest a device"}</a>
+    <div className={styles.actions}>
+      <Link href={locale === "ja" ? "/ja/gallery" : "/gallery"}>{locale === "ja" ? "3Dギャラリーを見る" : "Browse the 3D gallery"}</Link>
+      <a href="#suggest">{locale === "ja" ? "機器を提案する" : "Suggest a device"}</a>
+    </div>
     <DeviceDirectory locale={locale} devices={devices} /><DeviceSuggestion locale={locale} />
   </Shell>;
 }
@@ -62,7 +63,12 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
           <a href="#reviews">{ja ? "ユーザーの評価" : "Owner reviews"}</a>
         </div>
       </div>
-      {(getBoardRender(id) || hasImage(id)) && <div className={styles.deviceVisual}><ModelTile priority deviceId={id} name={device.name} /></div>}
+      <a className={styles.deviceVisual} href={base + "/gallery#view=" + id}>
+        {id === "geekmagic-smalltv-ultra"
+          ? <img src="/bench/signal/poster.webp" width={1920} height={1080} alt="" />
+          : <ModelTile priority deviceId={id} name={device.name} />}
+        <span>{ja ? "ギャラリーでこの機種を見る" : "Inspect this device in the gallery"} ↗</span>
+      </a>
     </header>
     <DeviceEditorial deviceId={id} locale={locale} />
     <details className={styles.notes}>

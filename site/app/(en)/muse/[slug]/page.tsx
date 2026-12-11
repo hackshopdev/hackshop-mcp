@@ -136,6 +136,7 @@ export default async function BoardPage({ params }: Props) {
               />
             </div>
             <div className={styles.secondaryLinks}>
+              <a href={`/gallery#view=${row.device.id}`}>Inspect the hardware render</a>
               <Link href={`/devices/${row.device.id}#reviews`}>Owner reviews</Link>
               <Link className={ui.linkArrow} href={`/build/${row.device.id}`}>
                 {isLinux ? "Open the build & setup guide" : "Open the build & flash guide"}

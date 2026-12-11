@@ -1,0 +1,87 @@
+{
+  "esp32-devkit-c": {
+    "source": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html",
+    "detail": "DevKitC V4 WROOM family exterior with a single Micro-USB socket, paired 19-pin rails, reset and boot switches and exposed module antenna.",
+    "detailJa": "DevKitC V4のWROOM搭載モデルを再現。Micro-USB端子が1つあり、左右に19ピンの端子列、手前にリセットと起動用のスイッチ、奥に基板アンテナがあります。"
+  },
+  "espressif-esp32-c6-devkitc-1": {
+    "source": "https://www.adafruit.com/product/5672",
+    "detail": "C6 N8 board with parallel USB-C sockets, a current jumper, RGB light, two pin rails and the metal-shielded C6 module.",
+    "detailJa": "C6 N8モデルの外観。並んだ2つのUSB-C端子、電流測定用ジャンパー、RGB LED、左右のピン列、金属シールド付きのC6モジュールを再現しました。"
+  },
+  "espressif-esp32-s3-devkitc-1": {
+    "source": "https://www.adafruit.com/product/5336",
+    "detail": "S3 N8R8 DevKitC form with twin Micro-USB sockets, two pin rails, paired switches and the WROOM shield.",
+    "detailJa": "N8R8構成のS3 DevKitC。Micro-USB端子とスイッチがそれぞれ2つあり、左右のピン列の間にWROOMモジュールのシールドが見えます。"
+  },
+  "arduino-uno-r3": {
+    "source": "https://docs.arduino.cc/hardware/uno-rev3",
+    "detail": "DIP Uno Rev3 exterior with USB-B, a DC barrel, the socketed ATmega328P and four female header banks.",
+    "detailJa": "DIP版Uno Rev3の外観。USB-B端子、DCジャック、ソケットに載ったATmega328P、4組のメスピンヘッダーを再現しました。"
+  },
+  "olimex-esp32-poe": {
+    "source": "https://www.olimex.com/Products/IoT/ESP32/ESP32-POE/open-source-hardware",
+    "detail": "Open-board ESP32-POE with the WROOM antenna, red PCB, Ethernet magnetics, power inductor, USB and expansion pads.",
+    "detailJa": "ケースのないESP32-POE基板。赤い基板にWROOMのアンテナ、トランス内蔵のLAN端子、電源インダクター、USB端子、拡張用パッドが並びます。"
+  },
+  "m5stack-cardputer-adv": {
+    "source": "https://shop.m5stack.com/products/m5stack-cardputer-adv-version-esp32-s3",
+    "detail": "Cardputer-Adv enclosure with four banks of 14 low-profile keys, the raised StampS3A module, side vents and an illustrative three-tile LCD launcher.",
+    "detailJa": "Cardputer-Advの筐体に、14キーずつ4段のキーボード、上部のStampS3Aモジュール、側面の通気口を再現。小型LCDのランチャー画面は表示例です。"
+  },
+  "freenove-fnk0104b": {
+    "source": "https://docs.freenove.com/projects/fnk0104/en/latest/",
+    "detail": "FNK0104B with four exposed mounting holes, a 2.8-inch capacitive LCD, rear microSD and an etched PCB antenna. The 4:3 sensor log is illustrative.",
+    "detailJa": "FNK0104Bの2.8インチ静電容量式LCD、四隅の取り付け穴、裏面のmicroSDスロットと基板アンテナを再現。4:3のセンサーログ画面は表示例です。"
+  },
+  "m5stack-core2-v1-0": {
+    "source": "https://docs.m5stack.com/en/core/core2",
+    "detail": "White Core2 v1.0 with three touch targets below the LCD, USB-C and Grove on the left edge and a microSD slot on the bottom edge.",
+    "detailJa": "白いCore2 v1.0。液晶の下に3つのタッチ操作部、左側面にUSB-CとGrove端子、下側面にmicroSDスロットがあります。"
+  },
+  "m5stack-cores3": {
+    "source": "https://docs.m5stack.com/en/core/CoreS3",
+    "detail": "Graphite CoreS3 with a front camera, a DIN base, mounting lugs and left-edge USB-C and Grove ports. The microSD slot and reset button sit below the display.",
+    "detailJa": "濃いグレーのCoreS3。前面カメラ、固定用の穴が付いたDINベース、左側面のUSB-CとGrove端子を再現しました。液晶下の側面にはmicroSDスロットとリセットボタンがあります。"
+  },
+  "lilygo-t-display-s3": {
+    "source": "https://lilygo.cc/products/t-display-s3",
+    "detail": "Uncased T-Display-S3 H569/H577 family with a narrow 1.9-inch color display, two front switches and the USB-C socket between them. The flip clock is illustrative.",
+    "detailJa": "ケースを外したT-Display-S3のH569/H577系モデル。縦長の1.9インチ液晶の手前に2つのスイッチがあり、その間にUSB-C端子があります。時計は表示例です。"
+  },
+  "lilygo-ttgo-t5-epaper": {
+    "source": "https://github.com/Xinyuan-LilyGO/LilyGo-T5-Epaper-Series",
+    "detail": "2.13-inch T5 V2.3 family board with slender edge pads, four mounting points, monochrome display and exposed amber display tail. The field log is illustrative.",
+    "detailJa": "2.13インチ版T5 V2.3系の基板。細長い端子列、4か所の取り付け穴、白黒の電子ペーパー、露出した琥珀色のフレキケーブルを再現しました。記録表は表示例です。"
+  },
+  "lilygo-t5-epaper-s3": {
+    "source": "https://github.com/Xinyuan-LilyGO/LilyGo-EPD47/tree/esp32s3",
+    "detail": "4.7-inch ESP32-S3 T5 V2.3 reference layout, with landscape e-paper, rear expansion contacts, radio shield and microSD socket. The almanac is illustrative.",
+    "detailJa": "ESP32-S3搭載の4.7インチT5 V2.3の基板配置を再現。横長の電子ペーパーの裏に拡張用端子、無線モジュールのシールド、microSDスロットがあります。時計と室内情報は表示例です。"
+  },
+  "m5stack-coreink": {
+    "source": "https://docs.m5stack.com/en/core/coreink",
+    "detail": "CoreInk K048 exterior with a shallow white case, 1.54-inch monochrome screen, four corner inserts, three-way side rocker and Grove connection.",
+    "detailJa": "CoreInk K048の薄い白い筐体に、1.54インチの白黒電子ペーパー、四隅の金具、側面の3方向スイッチ、Grove端子を再現しました。"
+  },
+  "seeed-respeaker-lite-xiao-esp32s3": {
+    "source": "https://wiki.seeedstudio.com/xiao_respeaker/",
+    "detail": "ReSpeaker Lite v1.1 board with an attached XIAO ESP32-S3, XMOS audio processor, two microphones, separate USB ports, speaker socket and 3.5 mm jack.",
+    "detailJa": "ReSpeaker Lite v1.1にXIAO ESP32-S3を取り付けた構成。XMOSの音声処理チップ、2つのマイク、独立したUSB端子、スピーカー端子と3.5 mmジャックを再現しました。"
+  },
+  "espressif-esp32-s3-box-3": {
+    "source": "https://github.com/espressif/esp-box",
+    "detail": "White ESP32-S3-BOX-3 seated in a cyan dock, with a tilted 2.4-inch touch display, paired microphone openings, a home touch ring and an illustrative audio meter.",
+    "detailJa": "水色のドックに載せた白いESP32-S3-BOX-3。斜めに立つ2.4インチのタッチ液晶、左右のマイク穴、リング状のホーム操作部を再現しました。音量メーターは表示例です。"
+  },
+  "guition-jc3248w535": {
+    "source": "https://done.land/components/microcontroller/families/esp/esp32/developmentboards/esp32-s3/guitionjc3248w535/",
+    "detail": "Enclosed JC3248W535C_I_Y with a 3.5-inch capacitive display, recessed rear USB-C and rear JST sockets. The three-tile dashboard is illustrative.",
+    "detailJa": "ケース付きのJC3248W535C_I_Yを再現。3.5インチの静電容量式タッチ液晶と、背面に埋め込まれたUSB-C端子やJST端子が特徴です。3項目のダッシュボードは表示例です。"
+  },
+  "sunton-esp32-2432s028r": {
+    "source": "https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display",
+    "detail": "Single-Micro-USB 2.8-inch resistive CYD on a yellow carrier with four corner mounts, a rear ESP32 module and microSD. The touch targets are illustrative.",
+    "detailJa": "Micro-USB端子が1つの2.8インチ抵抗膜式CYD。黄色い基板の四隅に取り付け穴があり、裏面にはESP32モジュールとmicroSDスロットがあります。タッチテスト画面は表示例です。"
+  }
+}
