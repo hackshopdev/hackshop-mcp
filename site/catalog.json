@@ -2834,5 +2834,25 @@
       "usb",
       "wifi"
     ]
+  },
+  {
+    "id": "apple-ipad-mini-4",
+    "name": "Apple iPad mini 4 (2015)",
+    "category": "display",
+    "idea_fit_tags": [
+      "display",
+      "handheld",
+      "ambient",
+      "kiosk"
+    ],
+    "hack_difficulty": 1,
+    "brick_risk": 1,
+    "brick_provenance": "vendor-docs",
+    "last_verified": "2026-12-11",
+    "firmware_links": [
+      "https://support.apple.com/en-us/108043"
+    ],
+    "community_size_bucket": "active",
+    "notes": "Use the existing Safari browser as a desk display. Apple identifies A1538 as Wi-Fi and A1550 as Wi-Fi + Cellular. Open the Hackshop clock and shortcut dashboard and try one of your own links. This entry covers the browser workflow."
   }
 ]

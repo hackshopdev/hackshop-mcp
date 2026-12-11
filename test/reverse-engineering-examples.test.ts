@@ -173,6 +173,21 @@ describe("reverse-engineering MCP surface", () => {
     expect(JSON.parse(item?.text ?? "{}")).toEqual(first);
   });
 
+  it("finds the iPad mini 4 browser project by either exact Apple model and preserves the maker's evidence", () => {
+    const ctx = loadCoreContext();
+    const id = "ipad-mini-4-browser-dashboard";
+    for (const query of ["A1538", "A1550"]) {
+      const result = findReverseEngineeringExamples({ query, limit: 5 }, ctx);
+      expect(result.matches).toContainEqual(expect.objectContaining({ id, evidence: "author_demo" }));
+    }
+    const record = JSON.parse(readCoreResource("hackshop://reverse-engineering/" + id, ctx)?.text ?? "{}");
+    expect(record.catalog_device_ids).toContain("apple-ipad-mini-4");
+    expect(record.sources).toEqual(expect.arrayContaining([
+      expect.objectContaining({ url: "https://x.com/fhlcreative/status/2131134259947581730" }),
+      expect.objectContaining({ url: "https://www.hackshop.dev/samples/ipad-mini-4/dashboard.html" }),
+    ]));
+  });
+
   it("gives actionable errors for template and unknown example URIs", () => {
     const ctx = loadCoreContext();
     expect(resourceNotFoundMessage(

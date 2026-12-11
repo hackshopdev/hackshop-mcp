@@ -1,6 +1,7 @@
 import type { ReverseEngineeringExample } from "@/lib/core/reverse-engineering";
 
 const topics: Record<string, string> = {
+  "ipad-mini-4-browser-dashboard": "iPad mini 4 を卓上ダッシュボードにする",
   "m5stack-stopwatch-bench-counter": "M5Stack StopWatch で作る卓上カウンター",
   "geekmagic-ultra-desk-signal": "GeekMagic SmallTV Ultra で作る集中サイン",
   "biuframe-synergy-10x1-dashboard": "BIUFRAME Synergy 10X1 の家庭用ダッシュボード",
@@ -65,5 +66,6 @@ export const categories = {
 };
 export function recordTitle(p: ReverseEngineeringExample) { return topics[p.id] ?? p.title; }
 export function recordDescription(p: ReverseEngineeringExample) {
+  if (p.id === "ipad-mini-4-browser-dashboard") return "PhilさんのiPad活用例をもとに、A1538・A1550のSafariで時計とショートカットを表示する作例を試せます。";
   return recordTitle(p) + "について、公開資料に記載された対象と裏付けを確認できます。資料の区分は「" + evidence[p.evidence][0] + "」です。";
 }

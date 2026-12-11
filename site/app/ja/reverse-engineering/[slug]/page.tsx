@@ -1,3 +1,4 @@
+import { IpadMiniDashboard, ipadDashboardSlug } from "@/components/editorial/IpadMiniDashboard";
 import Link from "next/link";
 import { BenchProjectGuide } from "@/components/bench/BenchProjectGuide";
 import { benchProjects } from "@/lib/bench-projects";
@@ -27,6 +28,7 @@ export async function generateMetadata({ params }: Props) {
 
 // Direct reading links are limited to public interface, component and offline dataset records.
 const linkedRecords = new Set([
+  ipadDashboardSlug,
   "hue-bridge-v2-local-api", "hue-bulbs-zigbee2mqtt-direct-control", "lilygo-t-display-s3-designs",
   "waveshare-esp32-s3-touch-lcd-7-designs", "lilygo-t5-epaper-s3-designs", "m5stack-coreink-designs",
   "onn-7-2024-stock-kiosk", "alexa-jukebox-personal-music-radio", "apartment-iot-3d-menu-demo",
@@ -41,6 +43,7 @@ export default async function Page({ params }: Props) {
   const related = getRelatedReverseEngineeringExamples(p, 3);
   return <ContentPage category={categories[p.category]} title={recordTitle(p)} intro={recordDescription(p)}>
     {bench && <BenchProjectGuide project={japaneseBench(bench)} locale="ja" />}
+    {p.id === ipadDashboardSlug && <IpadMiniDashboard locale="ja" />}
     <ContentSection title="資料が扱う機器"><p>{p.device_name}</p>
       {p.exact_models.length ? <ul>{p.exact_models.map(model => <li key={model}>{model}</li>)}</ul> : <p>対象の詳細な型番は公表されていません。</p>}
     </ContentSection>

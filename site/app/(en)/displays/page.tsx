@@ -138,7 +138,7 @@ function DisplayEntry({ example }: { example: Example }) {
               {source.label}
             </a>
           ))}
-          <Link href={`/reverse-engineering#${example.id}`}>Library evidence</Link>
+          <Link href={`/reverse-engineering/${example.id}`}>Library evidence</Link>
         </div>
       </div>
       <aside className={styles.deviceFacts} aria-label={`${example.device_name} price and compatibility`}>

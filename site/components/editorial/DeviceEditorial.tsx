@@ -8,6 +8,15 @@ type Source = { label: string; url: string };
 type Dispatch = { date: string; title: Copy; copy: Copy; sources: Source[] };
 
 const dispatches: Record<string, Dispatch> = {
+  "apple-ipad-mini-4": {
+    date: "2026-12-10",
+    title: { en: "Phil’s desk dashboard", ja: "Philさんの卓上ダッシュボード" },
+    copy: {
+      en: "Phil (@fhlcreative) brought a 2015 iPad mini 4 back to his desk to show the time, weather, calendar, website status, agent screens and client requests.",
+      ja: "Philさん（@fhlcreative）は2015年のiPad mini 4を再利用。時計・天気・予定表に加え、運営サイトの状況やエージェントの画面、顧客からの変更依頼を一覧にしました。",
+    },
+    sources: [{ label: "Phil · X", url: "https://x.com/fhlcreative/status/2131134259947581730" }],
+  },
   "m5stack-stopwatch": {
     date: "2026-12-11",
     title: { en: "A watch face becomes a trackpad", ja: "文字盤が小さなトラックパッドに" },

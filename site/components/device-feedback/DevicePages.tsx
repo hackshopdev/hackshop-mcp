@@ -55,6 +55,7 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
         <div className={styles.actions}>
           <Link href={base + "/build/" + id}>{ja ? "製作計画・部品表" : "Build plan & parts"}</Link>
           {board && <Link href={base + board}>{ja ? "ボードの詳細" : "Board guide"}</Link>}
+          {id === "apple-ipad-mini-4" && <Link href={base + "/reverse-engineering/ipad-mini-4-browser-dashboard"}>{ja ? "卓上ダッシュボードを作る" : "Make a desk dashboard"}</Link>}
           <a href="#reviews">{ja ? "ユーザーの評価" : "Owner reviews"}</a>
         </div>
       </div>
