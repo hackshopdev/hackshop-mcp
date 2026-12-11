@@ -1,0 +1,28 @@
+.guide{margin:1.5rem 0 3.5rem;color:var(--text)}
+.media{overflow:hidden;border-radius:16px;background:#192924;color:#f6f7ed}
+.mediaPanel{position:relative;aspect-ratio:16/9;background:#21302d}
+.mediaPanel video,.viewer,.viewer canvas{display:block;width:100%;height:100%}
+.viewer:focus-visible{outline:3px solid #ffbb70;outline-offset:-3px}
+.notice{position:absolute;inset:0;display:grid;align-content:center;text-align:center;padding:1.5rem;color:white;pointer-events:none}
+.switcher,.actions{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap}
+.switcher{padding:.65rem .9rem}
+.switcher button,.switcher a,.actions a,.actions button{font:inherit;font-size:.9rem;min-height:44px;display:inline-flex;align-items:center;padding:.5rem .9rem;border-radius:8px;text-decoration:none;cursor:pointer;font-weight:650}
+.switcher button{background:transparent;color:white;border:1px solid #6e8178}
+.switcher button[aria-pressed=true]{background:#c6eed7;border-color:#c6eed7;color:#162a22}
+.switcher a{margin-left:auto;color:#e4eee3;text-decoration:underline}
+.caption{color:#b0b9ae;font-size:.9rem;line-height:1.55;margin:.65rem 0 1rem}
+.guide a:not(.primary){text-underline-offset:3px}
+.primary{background:#b8efd2;color:#153827;border:1px solid #b8efd2}
+.secondary{border:1px solid #819287;color:#e3f2e5;background:transparent}
+.columns{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(230px,.85fr);gap:clamp(1.2rem,4vw,3rem);margin:2rem 0 0}
+.columns h2{font-size:clamp(1.25rem,2.3vw,1.8rem);letter-spacing:-.035em;margin:0 0 1rem}
+.columns h3{font-size:1.04rem;line-height:1.4;margin:0}
+.columns p{line-height:1.65;margin:.35rem 0 .65rem}
+.steps{padding-left:1.6rem;margin:0}
+.steps li{padding:0 0 .85rem .25rem}
+.steps li::marker{font-weight:700;color:#9dcfb6}
+.columns aside{background:#17221d;border-radius:12px;padding:1.35rem;align-self:start}
+.part{border-bottom:1px solid #3a493e;margin-bottom:1.1rem;padding-bottom:1rem}
+@media(max-width:700px){.columns{grid-template-columns:1fr}.switcher a{margin-left:0}.switcher{gap:.3rem}.switcher button,.switcher a{padding:.45rem .55rem;font-size:.8rem}}
+
+.guide a:not(.primary){color:#b9ebd1}.guide button:focus-visible,.guide a:focus-visible{outline:2px solid #ffb674;outline-offset:3px}

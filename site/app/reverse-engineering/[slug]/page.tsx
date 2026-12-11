@@ -1,3 +1,5 @@
+import { BenchProjectGuide } from "@/components/bench/BenchProjectGuide";
+import { benchProjects } from "@/lib/bench-projects";
 import { AgentPageBar } from "@/components/AgentPageBar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -47,6 +49,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = buildReverseEngineeringDescription(example);
   const path = `/reverse-engineering/${example.id}`;
 
+  const project = benchProjects.find((item) => item.slug === slug);
+  const socialImage = project ? `/bench/${project.key}/poster.webp` : "/opengraph-image";
   return {
     title,
     description,
@@ -59,13 +63,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: path,
       ...(example.published_at ? { publishedTime: example.published_at } : {}),
       modifiedTime: example.last_verified,
-      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: title }],
+      images: [{ url: socialImage, ...(project ? {} : { width: 1200, height: 630 }), alt: title }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: ["/opengraph-image"],
+      images: [socialImage],
     },
   };
 }
@@ -75,6 +79,7 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
   const example = getReverseEngineeringExample(slug);
   if (!example) notFound();
 
+  const project = benchProjects.find((item) => item.slug === slug);
   const faqs = buildReverseEngineeringFaqs(example);
   const jsonLd = buildReverseEngineeringDetailJsonLd(example, faqs);
   const related = getRelatedReverseEngineeringExamples(example, 4);
@@ -136,6 +141,8 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
             <p>{evidenceBoundarySummary[example.evidence]}</p>
           </aside>
         </header>
+
+        {project && <BenchProjectGuide project={project} />}
 
         <div style={{ margin: "0 0 28px" }}>
           <AgentPageBar

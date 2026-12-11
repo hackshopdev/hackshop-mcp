@@ -1450,5 +1450,135 @@
     "last_verified": "2026-10-20",
     "reproducibility": "limited",
     "catalog_device_ids": []
+  },
+  {
+    "method": "repurpose",
+    "evidence": "documented",
+    "reproducibility": "limited",
+    "published_at": "2026-12-11",
+    "last_verified": "2026-12-11",
+    "id": "m5stack-stopwatch-bench-counter",
+    "title": "Turn an M5Stack StopWatch into a parts counter",
+    "device_name": "M5Stack StopWatch C152",
+    "exact_models": [
+      "M5Stack StopWatch C152",
+      "Arduino board profile M5StopWatch"
+    ],
+    "category": "handheld",
+    "summary": "Sorting screws or counting test passes? Tap A for each item and B to undo the last count. This offline Arduino project uses the two built-in buttons and the round AMOLED. Download the sketch and inspect the manufacturer-derived case in 3D.",
+    "outcome": "A downloadable two-button tally sketch, a model and a concept animation. The manufacturer documents button events on the C152. Hackshop has not tested this sketch on a physical unit.",
+    "catalog_device_ids": [
+      "m5stack-stopwatch"
+    ],
+    "tags": [
+      "m5stack",
+      "stopwatch",
+      "button-input",
+      "arduino",
+      "bench-counter",
+      "digital-prototype"
+    ],
+    "risk_level": "medium",
+    "warnings": [
+      "Uploading replaces the current application, including Muse or the factory demo. Save your current project and confirm the official restoration procedure for C152 before uploading.",
+      "The count is held in RAM and clears when the board restarts."
+    ],
+    "sources": [
+      {
+        "label": "M5Stack C152 identity and hardware",
+        "url": "https://docs.m5stack.com/en/core/StopWatch",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "M5Unified button example for StopWatch",
+        "url": "https://docs.m5stack.com/en/arduino/stopwatch/button",
+        "kind": "guide",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "C152 compile and upload instructions",
+        "url": "https://docs.m5stack.com/en/arduino/stopwatch/program",
+        "kind": "guide",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Restore the StopWatch factory demo",
+        "url": "https://docs.m5stack.com/en/guide/stopwatch/restore_factory",
+        "kind": "guide",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "C152 board at the manufacturer",
+        "url": "https://shop.m5stack.com/products/m5stack-stopwatch-dev-kit-esp32-s3",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Bench counter steps, parts and checks",
+        "url": "https://www.hackshop.dev/reverse-engineering/m5stack-stopwatch-bench-counter/brief",
+        "kind": "guide",
+        "checked_at": "2026-12-11"
+      }
+    ]
+  },
+  {
+    "method": "repurpose",
+    "evidence": "documented",
+    "reproducibility": "limited",
+    "published_at": "2026-12-11",
+    "last_verified": "2026-12-11",
+    "id": "geekmagic-ultra-desk-signal",
+    "title": "Make a focus signal for a GeekMagic SmallTV Ultra",
+    "device_name": "GeekMagic SmallTV Ultra",
+    "exact_models": [
+      "SmallTV Ultra",
+      "Stock Picture Display mode; manual V9.0.30"
+    ],
+    "category": "display",
+    "summary": "Let your desk signal a focus session. The stock SmallTV Ultra plays a small looping GIF from local storage. Download the artwork, identify the right upload screen and check the result without opening the case.",
+    "outcome": "A 240 × 240 animated focus sign and a concept demo of its use. The maker documents personal GIF playback on the Ultra. Hackshop has not verified this animation on physical hardware.",
+    "catalog_device_ids": [
+      "geekmagic-smalltv-ultra"
+    ],
+    "tags": [
+      "geekmagic",
+      "pixel-art",
+      "desk-display",
+      "animated-gif",
+      "stock-firmware",
+      "digital-prototype"
+    ],
+    "risk_level": "low",
+    "warnings": [
+      "Check for the Ultra model. The stock web console has a separate firmware updater. Upload this GIF only through the picture or image controls.",
+      "The weather widget uses an 80 × 80 image. Select the full-screen picture mode for the supplied file."
+    ],
+    "sources": [
+      {
+        "label": "GeekMagic Ultra hardware, box contents and seller",
+        "url": "https://shop.geekmagic.cc/products/geekmagic-ultra",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "SmallTV Ultra picture display manual",
+        "url": "https://github.com/GeekMagicClock/smalltv-ultra/blob/main/Latest%20GeekMagic%20SmallTV-Ultra%20User%20Manual%20V9.0.30.pdf",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Manufacturer model and firmware notes",
+        "url": "https://github.com/GeekMagicClock/smalltv-ultra",
+        "kind": "repo",
+        "checked_at": "2026-12-11"
+      },
+      {
+        "label": "Desk signal steps, parts and checks",
+        "url": "https://www.hackshop.dev/reverse-engineering/geekmagic-ultra-desk-signal/brief",
+        "kind": "guide",
+        "checked_at": "2026-12-11"
+      }
+    ]
   }
 ]

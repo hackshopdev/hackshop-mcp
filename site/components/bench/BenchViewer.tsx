@@ -1,0 +1,94 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import styles from "./bench.module.css";
+
+export default function BenchViewer({ file, folder, label }: { file: string; folder: string; label: string }) {
+  const container = useRef<HTMLDivElement>(null);
+  const [message, setMessage] = useState("Loading assembly…");
+  useEffect(() => {
+    const host = container.current;
+    if (!host) return;
+    let renderer: THREE.WebGLRenderer;
+    try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
+    catch { setMessage("3D is unavailable in this browser. Use the video or download the model."); return; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x233330);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    host.appendChild(renderer.domElement);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 1000);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enablePan = false;
+    const light = new THREE.DirectionalLight(0xffedd5, 3.1);
+    light.position.set(3, 6, 4);
+    const fill = new THREE.DirectionalLight(0xc6e5ee, 2.3);
+    fill.position.set(-4, 4, -3);
+    scene.add(light, fill, new THREE.HemisphereLight(0xffffff, 0x667b75, 2));
+    let radius = 1;
+    let disposed = false;
+    function draw() { renderer.render(scene, camera); }
+    function resize() {
+      if (!host) return;
+      const { width, height } = host.getBoundingClientRect();
+      renderer.setSize(width, height);
+      camera.aspect = width / Math.max(height, 1);
+      camera.updateProjectionMatrix();
+      draw();
+    }
+    const observer = new ResizeObserver(resize);
+    observer.observe(host);
+    controls.addEventListener("change", draw);
+    function onKey(e: KeyboardEvent) {
+      if (!["ArrowLeft", "ArrowRight", "+", "=", "-"].includes(e.key)) return;
+      e.preventDefault();
+      const offset = camera.position.clone().sub(controls.target);
+      if (e.key.startsWith("Arrow")) offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), e.key === "ArrowLeft" ? -.2 : .2);
+      else offset.setLength(THREE.MathUtils.clamp(offset.length() * (e.key === "-" ? 1.12 : .89), radius * 1.25, radius * 8));
+      camera.position.copy(controls.target).add(offset);
+      controls.update();
+    }
+    host.addEventListener("keydown", onKey);
+    const release = (model: THREE.Object3D) => model.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      obj.geometry.dispose();
+      for (const mat of ([] as THREE.Material[]).concat(obj.material)) {
+        for (const prop of Object.values(mat)) if (prop instanceof THREE.Texture) prop.dispose();
+        mat.dispose();
+      }
+    });
+    new GLTFLoader().load(file, ({ scene: model }) => {
+      if (disposed) { release(model); return; }
+      scene.add(model);
+      const bounds = new THREE.Box3().setFromObject(model);
+      const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+      radius = sphere.radius;
+      controls.target.copy(sphere.center);
+      const direction = folder === "counter" ? new THREE.Vector3(-.19, .32, 1) : new THREE.Vector3(.68, .38, 1);
+      camera.near = radius / 100;
+      camera.far = radius * 60;
+      controls.minDistance = radius * 1.25;
+      controls.maxDistance = radius * 8;
+      camera.position.copy(sphere.center).addScaledVector(direction.normalize(), radius * 3.35);
+      controls.update();
+      resize();
+      setMessage("");
+    }, undefined, () => { if (!disposed) setMessage("The model could not load. Use the video or download the model."); });
+    return () => {
+      disposed = true;
+      observer.disconnect();
+      host.removeEventListener("keydown", onKey);
+      controls.dispose();
+      release(scene);
+      renderer.dispose();
+      renderer.domElement.remove();
+    };
+  }, [file, folder]);
+  return <>
+    <div ref={container} className={styles.viewer} tabIndex={0} aria-label={`${label} 3D model. Drag to rotate, use arrow keys to turn and plus or minus to zoom.`} />
+    {message && <span role="status" className={styles.notice}>{message}</span>}
+  </>;
+}

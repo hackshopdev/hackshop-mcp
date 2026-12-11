@@ -1,3 +1,4 @@
+import { benchProjects, planForBench } from "./bench-projects";
 import catalogJson from "../catalog.json";
 import platformsJson from "../platforms.json";
 import cadManifestJson from "../public/cad/manifest.json";
@@ -46,6 +47,11 @@ export function buildPlanForDevice(
       ebayCampaignId: process.env.EBAY_CAMPAIGN_ID,
     },
   });
+}
+
+export function buildPlanForProject(deviceId: string, source?: string | null): BuildPlan | null {
+  const bench = benchProjects.find((item) => item.slug === source && item.device === deviceId);
+  return bench ? planForBench(bench) : buildPlanForDevice(deviceId);
 }
 
 export function allBuildDeviceIds(): string[] {
