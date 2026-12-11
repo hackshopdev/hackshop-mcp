@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import { makerProjects, makerBrief, makerProjectPath } from "../site/lib/maker-projects";
 import { loadCoreContext } from "../site/lib/mcp/context";
+import { findReverseEngineeringExamples } from "../src/core/reverse-engineering-tools";
 import { readCoreResource } from "../src/core/resources";
 
 describe("published maker projects", () => {
@@ -10,7 +11,10 @@ describe("published maker projects", () => {
       const base = "site/public/renders/" + project.deviceId;
       expect(readFileSync(base + "/model.glb").subarray(0, 4).toString()).toBe("glTF");
       expect(readFileSync(base + "/hero.webp").subarray(8, 12).toString()).toBe("WEBP");
-      const resource = readCoreResource("hackshop://reverse-engineering/" + project.slug, loadCoreContext());
+      const context = loadCoreContext();
+      const matches = findReverseEngineeringExamples({ query: project.slug, limit: 3 }, context).matches;
+      expect(matches.map(example => example.id)).toContain(project.slug);
+      const resource = readCoreResource("hackshop://reverse-engineering/" + project.slug, context);
       expect(resource?.text).toContain(project.deviceId);
       expect(resource?.text).toContain(makerProjectPath(project, "en") + "/brief");
       expect(project.en.title).not.toBe(project.ja.title);

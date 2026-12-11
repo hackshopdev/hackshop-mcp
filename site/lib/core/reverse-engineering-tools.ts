@@ -79,6 +79,8 @@ function matchesQuery(
 ): boolean {
   if (!normalizedQuery) return true;
   const searchable = normalize([
+    example.id,
+    example.catalog_device_ids.join(" "),
     example.title,
     example.device_name,
     example.exact_models.join(" "),
