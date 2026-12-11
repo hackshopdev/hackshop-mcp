@@ -23,6 +23,7 @@ async function post(body: string, extraHeaders: Record<string, string> = {}) {
 
 it("classifies transport rejections with bounded method and client metadata", async () => {
   const events = capture();
+  vi.stubEnv("VERCEL_GIT_COMMIT_SHA", "123456789abcdef0123456789abcdef012345678");
   const body = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" });
   const response = await post(body, { "mcp-protocol-version": "2000-01-01", "user-agent": "Claude-User/private-value" });
   expect(response.status).toBe(400);
@@ -30,6 +31,7 @@ it("classifies transport rejections with bounded method and client metadata", as
   expect(events).toHaveLength(1);
   expect(events[0]).toMatchObject({ event: "mcp_transport_rejected", properties: {
     status: 400, reason: "unsupported_protocol_version", rpc_method: "tools/list",
+    rpc_code: -32000, release: "123456789abc",
     client_family: "anthropic", qa_traffic: true,
   } });
   expect(JSON.stringify(events)).not.toContain("private-value");

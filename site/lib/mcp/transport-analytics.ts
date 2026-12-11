@@ -3,6 +3,13 @@ import { after } from "next/server";
 import { anonymousRequestId, captureServerEvent, classifyUserAgent } from "../serverAnalytics";
 import { hostedMcpQaAttribution } from "./qa-attribution";
 
+const TRANSPORT_CODES = new Set([-32700, -32600, -32601, -32602, -32603, -32000, -32001, -32020, -32021, -32022]);
+
+function releaseId() {
+  const sha = process.env.VERCEL_GIT_COMMIT_SHA;
+  return sha && /^[0-9a-f]{40}$/i.test(sha) ? sha.slice(0, 12) : undefined;
+}
+
 const KNOWN_VERSIONS = new Set([...SUPPORTED_PROTOCOL_VERSIONS, "2026-07-28"]);
 
 function protocolVersion(request: Request) {
@@ -75,7 +82,7 @@ export async function recordTransportRejection(request: Request, response: Respo
   // echo caller input (e.g. the protocol version), so emit only the fixed reason.
   let message = "";
   let code: unknown;
-  if (response.status === 400) {
+  if (response.headers.get("content-type")?.includes("application/json")) {
     try {
       const envelope = await response.clone().json();
       code = envelope?.error?.code;
@@ -89,6 +96,8 @@ export async function recordTransportRejection(request: Request, response: Respo
       status: response.status,
       reason: rejectionReason(response.status, message, code),
       protocol_version: protocolVersion(request),
+      rpc_code: typeof code === "number" && TRANSPORT_CODES.has(code) ? code : undefined,
+      release: releaseId(),
       rpc_method: method,
       client_family: classifyUserAgent(request.headers.get("user-agent")),
       ...hostedMcpQaAttribution(request),
@@ -103,6 +112,7 @@ export function recordModernDiscovery(request: Request) {
     distinctId: anonymousRequestId(request),
     properties: {
       protocol_version: "2026-07-28",
+      release: releaseId(),
       client_family: classifyUserAgent(request.headers.get("user-agent")),
       ...hostedMcpQaAttribution(request),
     },

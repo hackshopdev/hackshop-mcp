@@ -189,7 +189,7 @@ export function verifyFirmwareArtifact(
       playbook_id: playbook.id,
       status: "unknown" as const,
       safe_to_use: false,
-      reason: "No curated filename, source URL, and SHA-256 tuple matches this artifact. Hackshop did not fetch or inspect the file.",
+      reason: "No curated filename, source URL, and SHA-256 tuple matches this artifact. Compare the SHA-256 of your local file against the publisher's checksum manifest for this exact version and model. If the publisher provides no trusted checksum, leave this file unverified.",
     };
   }
   const matches = source.sha256 === input.sha256.toLowerCase();
