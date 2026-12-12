@@ -1,3 +1,4 @@
+import { guides, guidePath, guideVideo, published as guideDate } from "../lib/robot-guides";
 import { languagePaths } from "../lib/japanese/paths";
 import type { MetadataRoute } from "next";
 import { allBoardSlugs } from "@/lib/board-slugs";
@@ -15,7 +16,7 @@ const site = "https://www.hackshop.dev";
 
 // Real last-modified dates per area. Bump the matching constant when a page
 // group actually changes.
-const HOME_UPDATED = new Date("2026-10-05T00:00:00Z");
+const HOME_UPDATED = new Date(guideDate);
 const MUSE_UPDATED = new Date("2026-10-05T00:00:00Z");
 const STORE_UPDATED = new Date("2026-10-05T00:00:00Z");
 const TEMPLATES_UPDATED = new Date("2026-10-05T00:00:00Z");
@@ -44,6 +45,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const originals: MetadataRoute.Sitemap = [
     { url: site, lastModified: HOME_UPDATED, changeFrequency: "weekly", priority: 1 },
     { url: `${site}/muse`, lastModified: MUSE_UPDATED, changeFrequency: "weekly", priority: 0.9 },
+    { url: site + "/guides", lastModified: HOME_UPDATED, changeFrequency: "weekly", priority: 0.86 },
+    ...guides.map((project) => ({
+      url: site + guidePath(project, "en"),
+      lastModified: new Date(guideDate),
+      changeFrequency: "monthly" as const,
+      priority: 0.88,
+      images: [site + project.proof.demo_video.poster_href],
+      videos: [guideVideo(project, "en")],
+    })),
     { url: site + "/gallery", lastModified: LIBRARY_UPDATED, changeFrequency: "weekly", priority: 0.8 },
     { url: site + "/devices", changeFrequency: "weekly", priority: 0.8 },
     ...allBuildDeviceIds().map(id => ({
@@ -78,7 +88,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${site}/templates`, lastModified: TEMPLATES_UPDATED, changeFrequency: "monthly", priority: 0.7 },
     { url: `${site}/ideas`, lastModified: new Date("2026-10-05T00:00:00Z"), changeFrequency: "daily", priority: 0.75 },
     { url: `${site}/community`, lastModified: COMMUNITY_UPDATED, changeFrequency: "weekly", priority: 0.75 },
-    { url: `${site}/learn`, lastModified: COMMUNITY_UPDATED, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${site}/learn`, lastModified: HOME_UPDATED, changeFrequency: "monthly", priority: 0.8 },
     ...communityEditorialEntries().map((entry) => ({
       url: `${site}/community/${entry.slug}`,
       lastModified: COMMUNITY_UPDATED,
@@ -128,12 +138,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return originals.flatMap((entry) => {
     const paths = languagePaths(new URL(entry.url).pathname);
     if (!paths) return [entry];
+    const project = guides.find((g) => guidePath(g, "en") === paths.en);
+    const onGuideLaunch = project || ["/", "/learn", "/guides"].includes(paths.en);
+    const displayPage = paths.en === guide || paths.en === "/displays";
     const alternates = { languages: { en: entry.url, ja: site + paths.ja, "x-default": entry.url } };
     return [
       { ...entry, alternates },
       { ...entry, url: site + paths.ja, alternates,
-        lastModified: paths.en === guide || paths.en === "/displays" ? DISPLAYS_UPDATED : new Date("2026-12-11"),
+        lastModified: onGuideLaunch ? HOME_UPDATED : displayPage ? DISPLAYS_UPDATED : new Date("2026-12-11"),
         ...(paths.en === guide ? { videos: [calendarVideo("ja")] } : {}),
+        ...(project ? { videos: [guideVideo(project, "ja")] } : {}),
       },
     ];
   });

@@ -1,3 +1,4 @@
+import { GuideShelf } from "@/components/robot-guides/Guides";
 import Image from "next/image";
 import Link from "next/link";
 import { BenchProjectLinks } from "@/components/bench/BenchProjectLinks";
@@ -45,7 +46,8 @@ export default function JapaneseHome() {
       <section className={`${styles.section} ${home.plannerSection}`} id="start">
         <GadgetPlanner locale="ja" source="home_ja" readQuery difficulties={difficultyMap()} />
       </section>
-      <BenchProjectLinks locale="ja" />
+      <GuideShelf locale="ja" />
+        <BenchProjectLinks locale="ja" />
       <p><Link href="/ja/displays/kitchen-calendar">古いiPad mini 4でキッチン用の家族カレンダーを作る →</Link></p>
       <section className={styles.section} id="boards">
         <h2>作りたいものからボードを見る</h2>

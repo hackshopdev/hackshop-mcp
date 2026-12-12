@@ -1,3 +1,4 @@
+import { GuideShelf } from "@/components/robot-guides/Guides";
 import Link from "next/link";
 import { BenchProjectLinks } from "@/components/bench/BenchProjectLinks";
 import { AgentConnect } from "@/components/AgentConnect";
@@ -108,6 +109,7 @@ export default function Home() {
         </section>
 
         {/* How it works */}
+        <GuideShelf locale="en" />
         <section className={ui.section} aria-labelledby="how">
           <div className={ui.sectionHead}>
             <p className={ui.eyebrow}>How it works</p>

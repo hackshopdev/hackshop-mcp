@@ -1,0 +1,395 @@
+{
+  "number": "01",
+  "intro": "Turn a spare phone into a low rolling camera. One printed cradle and four ties connect it to a programmable education robot.",
+  "note": "Best for someone with access to a Create 3. Confirm the removable plate and working charger before you spend money on a print.",
+  "sources": [
+    [
+      "OEM mechanics",
+      "https://iroboteducation.github.io/create3_docs/hw/mechanical/"
+    ],
+    [
+      "OEM CAD",
+      "https://iroboteducation.github.io/create3_docs/hw/data/iRobot_Create_3_Public_Model.step"
+    ],
+    [
+      "Base availability",
+      "https://www.adafruit.com/product/5424"
+    ],
+    [
+      "Find a used base",
+      "https://www.ebay.com/sch/i.html?_nkw=irobot+create+3+educational+robot"
+    ],
+    [
+      "Pixel 3a",
+      "https://support.google.com/pixelphone/answer/16043605?hl=en"
+    ],
+    [
+      "Ties",
+      "https://www.digikey.com/en/products/detail/hellermanntyton/T18R0C2/4290441"
+    ],
+    [
+      "Bluetooth SDK",
+      "https://github.com/iRobotEducation/irobot-edu-python-sdk"
+    ]
+  ],
+  "parts": {
+    "R1": [
+      "1 base",
+      "iRobot Create 3",
+      "Confirm working BLE, battery, charger and original removable faceplate. Ask for photos of the plate, pins and latch. Adafruit lists this model as discontinued stock. Prefer a loan or a working used unit.",
+      "https://iroboteducation.github.io/create3_docs/hw/mechanical/"
+    ],
+    "R2": [
+      "1 phone",
+      "Standard Pixel 3a",
+      "Uncased, 151.3 × 70.1 × 8.2 mm and 147 g. The 3a XL and other Android phones need a different model. Check for swelling or damage before use.",
+      "https://support.google.com/pixelphone/answer/16043605?hl=en"
+    ],
+    "P1": [
+      "1 print",
+      "Landscape cradle",
+      "Use the supplied STL or give it to a print service. Allow 73 g of PLA plus waste. Keep the paired tie holes open.",
+      null
+    ],
+    "F1": [
+      "4 ties",
+      "HellermannTyton T18R0C2",
+      "Use four 2.5 × 100 mm nylon ties. A pack can contain many more. Check the width and test one bend before tightening.",
+      "https://www.digikey.com/en/products/detail/hellermanntyton/T18R0C2/4290441"
+    ],
+    "D1": [
+      "1 dummy",
+      "Inert phone dummy",
+      "Use a 147 g non-powered test piece measuring 151.3 × 70.1 × 8.2 mm. Keep any ballast fixed inside and verify the size and weight before testing.",
+      null
+    ],
+    "C1": [
+      "1 host",
+      "Bluetooth laptop",
+      "Python and the iRobot Education SDK for one supervised 20 cm trial. Record with the phone’s own camera app. Neither device supplies power to the other.",
+      "https://github.com/iRobotEducation/irobot-edu-python-sdk"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Confirm the base",
+      "view": "side",
+      "plate": "control",
+      "parts": [
+        "R1",
+        "R2",
+        "C1"
+      ],
+      "files": [
+        "connections.csv"
+      ],
+      "actions": [
+        "Look for the Create 3 name and removable perforated faceplate. Check the charger, buttons, battery, Bluetooth and physical stop before adding anything.",
+        "Verify the phone model in Settings. Remove the case and measure all three dimensions. Use an inert dummy until the final step."
+      ],
+      "check": "This build requires the educational Create 3. Do not attach a load to a vacuum or substitute a different phone without redesigning the holder.",
+      "link": [
+        "Create 3 hardware",
+        "https://iroboteducation.github.io/create3_docs/hw/mechanical/"
+      ],
+      "tools": [
+        "measure",
+        "host"
+      ]
+    },
+    {
+      "title": "Remove the faceplate",
+      "view": "plate",
+      "plate": "grid",
+      "parts": [
+        "R1"
+      ],
+      "files": [],
+      "actions": [
+        "Remove the robot from its dock, shut it down and check for a locking pin or screw. Follow the manufacturer’s release instructions at the thumb marks.",
+        "Lift the plate clear. Inspect the four locating pins, latch and hole pattern on both sides. Identify the front by the controls."
+      ],
+      "check": "Place the loose plate on a protected surface. No drilling, glue or modification to the robot is needed.",
+      "link": [
+        "Faceplate release",
+        "https://iroboteducation.github.io/create3_docs/hw/mechanical/"
+      ],
+      "tools": [
+        "mark"
+      ]
+    },
+    {
+      "title": "Print the cradle",
+      "view": "foot",
+      "plate": "foot",
+      "parts": [
+        "P1"
+      ],
+      "files": [
+        "cradle.stl",
+        "cradle.step",
+        "Rover-fit.step"
+      ],
+      "actions": [
+        "Import the STL in millimetres. Verify 162 × 60 × 24 mm overall. Place the broad foot on the bed, with the open pocket upward.",
+        "Start with a 0.4 mm nozzle, 0.2 mm layers, four walls and solid PLA. The reference slice used 120 layers. Cool, remove and deburr without enlarging the bores."
+      ],
+      "check": "The base must lie flat. Check the 152.5 × 9.4 mm slot, eight 3.6 mm holes and 20 mm rail height above the foot.",
+      "link": null,
+      "tools": [
+        "measure",
+        "print",
+        "file",
+        "ppe"
+      ]
+    },
+    {
+      "title": "Check the pocket",
+      "view": "dummy",
+      "plate": "section",
+      "parts": [
+        "P1",
+        "D1"
+      ],
+      "files": [
+        "cradle.step",
+        "Rover-fit.step"
+      ],
+      "actions": [
+        "Measure a 151.3 × 70.1 × 8.2 mm dummy and confirm 147 g. With the print on the bench, lower the dummy into the slot in landscape.",
+        "The design allows 0.6 mm at each side and each end. Test removal by hand. Remove the dummy before working on the plate."
+      ],
+      "check": "Reject a tight, cracked or loose fit. The holder has no top latch. The simulated square corners omit the camera bump and buttons.",
+      "link": null,
+      "tools": [
+        "measure",
+        "scale"
+      ]
+    },
+    {
+      "title": "Find the eight holes",
+      "view": "grid",
+      "plate": "grid",
+      "parts": [
+        "R1",
+        "P1",
+        "F1"
+      ],
+      "files": [
+        "fit.json",
+        "Rover-fit.step"
+      ],
+      "actions": [
+        "Keep the controls toward the front. Centre the long slot left to right and place its centre 48 mm behind the plate centre.",
+        "Count two and six 12 mm grid intervals toward the rear. On both rows, locate pairs four and five intervals to each side. Check the printed template at 100% first."
+      ],
+      "check": "Sight through all eight bores. Each 3.6 mm opening must line up with an existing 3 mm deck hole. If any is blocked, stop.",
+      "link": [
+        "OEM mounting pattern",
+        "https://iroboteducation.github.io/create3_docs/hw/mechanical/"
+      ],
+      "tools": [
+        "rule",
+        "mark"
+      ]
+    },
+    {
+      "title": "Thread four loops",
+      "view": "loops",
+      "plate": "tie",
+      "parts": [
+        "P1",
+        "R1",
+        "F1"
+      ],
+      "files": [
+        "fit.json",
+        "Rover-fit.step"
+      ],
+      "actions": [
+        "Keep the plate off the robot. For each pair, start at the outer hole, feed the tail down through both layers and bring it up through the inner hole on the same row.",
+        "Leave the lock on top toward the outer edge. Start all four ties loosely and snug opposite corners in turn. Trim flush with the lock.",
+        "Check the underside for sharp edges, interference with the locating pins and trapped loops. Check the top for warping."
+      ],
+      "check": "Every return span crosses one 12 mm interval. The CAD check covers the straight runs. Bends, lock height and tension need a hand check.",
+      "link": [
+        "Tie dimensions",
+        "https://www.digikey.com/en/products/detail/hellermanntyton/T18R0C2/4290441"
+      ],
+      "tools": [
+        "cut",
+        "ppe"
+      ]
+    },
+    {
+      "title": "Lock the deck",
+      "view": "refit",
+      "plate": "tie",
+      "parts": [
+        "R1",
+        "P1",
+        "F1"
+      ],
+      "files": [
+        "Rover-fit.step"
+      ],
+      "actions": [
+        "Align all locating pins. Seat and turn the plate using the manufacturer’s method. Stop if it needs extra force. Check each loop remains clear of the latch.",
+        "Gently pull the empty holder in all directions. Check bumper travel and verify that buttons, optics and thumb grips are accessible."
+      ],
+      "check": "The plate must lock normally and the cradle must remain fixed. Replace damaged or loose ties before proceeding.",
+      "link": [
+        "Refit the plate",
+        "https://iroboteducation.github.io/create3_docs/hw/mechanical/"
+      ],
+      "tools": [
+        "rule"
+      ]
+    },
+    {
+      "title": "Measure the full height",
+      "view": "trial",
+      "plate": "section",
+      "parts": [
+        "D1",
+        "P1",
+        "R1"
+      ],
+      "files": [
+        "Rover-fit.step"
+      ],
+      "actions": [
+        "Seat the dummy. Measure from the floor to the faceplate. Add 4 mm for the foot and 70.1 mm for the dummy. Check that sum directly against the highest point.",
+        "Clear the route and leave generous headroom above that measured height. In Simulation only, compare a 135 mm shelf with a 190 mm shelf."
+      ],
+      "check": "The simulated assembly is 164.1 mm high. Your wheels, deck and print can change that number. Keep real trials on an open floor.",
+      "link": null,
+      "tools": [
+        "rule",
+        "scale"
+      ]
+    },
+    {
+      "title": "Run the dummy trial",
+      "view": "trial",
+      "plate": "control",
+      "parts": [
+        "C1",
+        "D1",
+        "R1"
+      ],
+      "files": [
+        "bench.py",
+        "connections.csv"
+      ],
+      "actions": [
+        "Use a clear, level floor with a metre of free space around the robot, well away from stairs, pets and people. Keep the dummy installed. Stay within reach of the stop.",
+        "Enable Bluetooth on the base and verify its unique name. Review bench.py. In a Python virtual environment install irobot_edu_sdk. Keep the wheels still until you are ready.",
+        "Only for a supervised trial, run python3 bench.py --name \"YOUR_NAME\" --arm with the actual name. This sends one 20 cm move. Stop immediately for shift, tilt or binding."
+      ],
+      "check": "Power down and inspect every loop. Stop if anything moved. The simulated braking and obstacle trials are separate from this short hardware command.",
+      "link": [
+        "iRobot Python SDK",
+        "https://github.com/iRobotEducation/irobot-edu-python-sdk"
+      ],
+      "tools": [
+        "host",
+        "rule"
+      ]
+    },
+    {
+      "title": "Record one short clip",
+      "view": "side",
+      "plate": "control",
+      "parts": [
+        "R2",
+        "R1",
+        "C1"
+      ],
+      "files": [
+        "runs.json"
+      ],
+      "actions": [
+        "After a successful dummy trial, switch the base off. Lower the bare phone with the buttons up and the rear lens forward. Verify the camera, controls and clearance.",
+        "Use the phone battery and local storage. With consent from everyone present, record a short clip during a supervised repeat on the same open route.",
+        "Stop, review the clip for wobble and check all ties again. Remove the phone and mounted assembly before docking."
+      ],
+      "check": "There is no automatic tracking, live stream or fall restraint. Never reproduce a shelf collision on hardware.",
+      "link": [
+        "Phone specifications",
+        "https://support.google.com/pixelphone/answer/16043605?hl=en"
+      ],
+      "tools": [
+        "rule"
+      ]
+    }
+  ],
+  "results": [
+    [
+      "Hard stop",
+      "Pass",
+      "3.64° peak tilt  /  1.58 mm peak shift"
+    ],
+    [
+      "Flat support",
+      "Fail",
+      "95.76° peak tilt  /  54.17 mm peak shift"
+    ],
+    [
+      "Door strip",
+      "Pass",
+      "4.09° peak tilt  /  1.73 mm peak shift"
+    ],
+    [
+      "Low shelf",
+      "Fail",
+      "4.67° peak tilt  /  2.09 mm peak shift"
+    ],
+    [
+      "Left turn",
+      "Pass",
+      "3.62° peak tilt  /  1.68 mm peak shift"
+    ]
+  ],
+  "limits": "The plate sits on a simplified 90 mm simulated chassis. The actual phone has buttons and a camera bump. Tie flex, print errors and sensor response are unmodeled. Use a dummy first.",
+  "tools": {
+    "measure": [
+      "Calipers",
+      "Verify the bare phone and cradle slot. Use a 200 mm range for the long dimension."
+    ],
+    "rule": [
+      "Metric ruler or tape",
+      "Check the template scale and mark workpiece centres."
+    ],
+    "scale": [
+      "Scale",
+      "Weigh the test pieces in grams. Use a scale that resolves at least 1 g."
+    ],
+    "print": [
+      "3D printer or print service",
+      "Open the STL in millimetres. A service can supply the finished parts instead."
+    ],
+    "host": [
+      "Computer",
+      "Use the C1 laptop. Confirm Bluetooth LE and Python support."
+    ],
+    "mark": [
+      "Removable tape and marker",
+      "Mark the front and centre without covering any openings."
+    ],
+    "cut": [
+      "Flush cutters",
+      "Trim the four tails level with their locks."
+    ],
+    "ppe": [
+      "Eye protection",
+      "Wear when trimming or deburring."
+    ],
+    "file": [
+      "Small file or deburring tool",
+      "Remove stray material without widening the slot."
+    ]
+  },
+  "match": "All eight bores match the iRobot STEP. The cradle clears the phone envelope by 0.60 mm on each side and end. Tie bends, buttons, camera bump and actual clearance still need a hand check.",
+  "scope": "Static public iRobot Create 3 assembly including simplified body, faceplate, pins and cargo bay. Cradle and rectangular uncased phone envelope included. No tie loops, switches, camera bump or dynamic deflection. Measure actual height."
+}

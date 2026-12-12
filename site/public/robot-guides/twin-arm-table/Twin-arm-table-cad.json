@@ -1,0 +1,36 @@
+{
+  "source": "https://raw.githubusercontent.com/TheRobotStudio/SO-ARM100/141aea7bcac2744d92998e30268c413202a56f96/STEP/SO101/SO101%20Assembly.step",
+  "source_sha256": "f754be35708382b05ce65768ae33c612f91dca11ad19d14807dc637eb944ba3d",
+  "comparisons": {
+    "Base_SO101": {
+      "label": "Base_SO101_v12",
+      "volume_difference_mm3": 0.4057089,
+      "bounds_difference_mm": 0.0
+    },
+    "Wrist_Roll_Follower_SO101": {
+      "label": "Wrist_Roll_Follower_SO101_v10",
+      "volume_difference_mm3": 0.0,
+      "bounds_difference_mm": 0.0,
+      "matching_vertices": 428
+    },
+    "Moving_Jaw_SO101": {
+      "label": "Moving_Jaw_SO101_v3",
+      "volume_difference_mm3": 0.0,
+      "bounds_difference_mm": 0.0,
+      "matching_vertices": 322
+    }
+  },
+  "base_edge_margin_mm": 1.635,
+  "rear_overhang_mm": 37.3234,
+  "scope": "Static SO101 Assembly v4 followers from TheRobotStudio, registered to the model base transforms. Bench and practice blocks included. Separate Jaw-fit STEP shows the proposed pads at grip. No clamps, external cabling, leaders or motion sweep. Check actual base support, jaw profile and hardware revision. Assembly and standalone base exports differ slightly in volume.",
+  "solids": {
+    "Bench": 9,
+    "Block_A": 1,
+    "Block_B": 1,
+    "Follower_A": 266,
+    "Follower_B": 266
+  },
+  "sha256": "93ac74a17ecc74b4a6c70ef66e502b07d3e2887e5eae88b35be210e612e2db97",
+  "max_bounds_shift_mm": 0.0,
+  "units": "mm"
+}

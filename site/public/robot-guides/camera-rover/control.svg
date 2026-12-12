@@ -1,0 +1,48 @@
+<svg width="1040" height="650" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1040 650" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1040" height="650"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-650)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="1040" height="650" style="stroke: none; stroke-linecap: butt; stroke-width: 1.8; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="0" y="605" width="9" height="45" style="stroke: none; stroke-linecap: butt; stroke-width: 1.8; fill: rgb(83%,25%,3%); fill-rule: evenodd;"/>
+			<text x="26" y="620" style="font-family: Helvetica-Bold; font-size: 22px;fill: rgb(83%,25%,3%); stroke:none;" transform="translate(0,1240) scale(1,-1)">R.05</text>
+			<text x="118" y="620" style="font-family: Helvetica-Bold; font-size: 23px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,1240) scale(1,-1)">Bluetooth control and recording</text>
+			<text x="789.44" y="621" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(34%,43%,47%); stroke:none;" transform="translate(0,1242) scale(1,-1)">DIMENSIONS IN MM    /    REV 01</text>
+			<path d="M 0,600 L 1040,600 Z" style="stroke: rgb(87%,90%,92%); stroke-linecap: butt; stroke-width: 1.8;"/>
+			<path d="M 0,48 L 1040,48 Z" style="stroke: rgb(87%,90%,92%); stroke-linecap: butt; stroke-width: 1.8;"/>
+			<text x="15" y="17" style="font-family: Helvetica; font-size: 18px;fill: rgb(34%,43%,47%); stroke:none;" transform="translate(0,34) scale(1,-1)">The smartphone is an independent recorder. There is no electrical connection between it and the robot.</text>
+			<text x="54" y="545" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(8%,34%,80%); stroke:none;" transform="translate(0,1090) scale(1,-1)">01    MOTION</text>
+			<rect x="54" y="399" width="242" height="115" rx="10" ry="10" style="stroke: rgb(8%,34%,80%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<text x="136.6705" y="466" style="font-family: Helvetica-Bold; font-size: 23px;fill: rgb(8%,34%,80%); stroke:none;" transform="translate(0,932) scale(1,-1)">Laptop</text>
+			<text x="125.977" y="430" style="font-family: Helvetica; font-size: 18px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,860) scale(1,-1)">Python SDK</text>
+			<path d="M 306,457 L 388,457 Z" style="stroke: rgb(8%,34%,80%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="388 457, 377.4284 460.0399, 377.4284 453.9601" style="stroke: rgb(8%,34%,80%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,34%,80%); fill-rule: evenodd;"/>
+			<rect x="399" y="399" width="242" height="115" rx="10" ry="10" style="stroke: rgb(8%,34%,80%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<text x="448.447" y="466" style="font-family: Helvetica-Bold; font-size: 23px;fill: rgb(8%,34%,80%); stroke:none;" transform="translate(0,932) scale(1,-1)">Bluetooth LE</text>
+			<text x="466.477" y="430" style="font-family: Helvetica; font-size: 18px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,860) scale(1,-1)">Unique name</text>
+			<path d="M 651,457 L 733,457 Z" style="stroke: rgb(8%,34%,80%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="733 457, 722.4284 460.0399, 722.4284 453.9601" style="stroke: rgb(8%,34%,80%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,34%,80%); fill-rule: evenodd;"/>
+			<rect x="744" y="399" width="242" height="115" rx="10" ry="10" style="stroke: rgb(8%,34%,80%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<text x="819.621" y="466" style="font-family: Helvetica-Bold; font-size: 23px;fill: rgb(8%,34%,80%); stroke:none;" transform="translate(0,932) scale(1,-1)">Create 3</text>
+			<text x="799.966" y="430" style="font-family: Helvetica; font-size: 18px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,860) scale(1,-1)">Onboard battery</text>
+			<text x="54" y="299" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(0%,47%,39%); stroke:none;" transform="translate(0,598) scale(1,-1)">02    VIDEO</text>
+			<rect x="54" y="153" width="242" height="115" rx="10" ry="10" style="stroke: rgb(0%,47%,39%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<text x="132.1625" y="220" style="font-family: Helvetica-Bold; font-size: 23px;fill: rgb(0%,47%,39%); stroke:none;" transform="translate(0,440) scale(1,-1)">Pixel 3a</text>
+			<text x="118.96600000000001" y="184" style="font-family: Helvetica; font-size: 18px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,368) scale(1,-1)">Phone battery</text>
+			<path d="M 306,211 L 388,211 Z" style="stroke: rgb(0%,47%,39%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="388 211, 377.4284 214.0399, 377.4284 207.9601" style="stroke: rgb(0%,47%,39%); stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,47%,39%); fill-rule: evenodd;"/>
+			<rect x="399" y="153" width="242" height="115" rx="10" ry="10" style="stroke: rgb(0%,47%,39%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<text x="454.174" y="220" style="font-family: Helvetica-Bold; font-size: 23px;fill: rgb(0%,47%,39%); stroke:none;" transform="translate(0,440) scale(1,-1)">Camera app</text>
+			<text x="436.48" y="184" style="font-family: Helvetica; font-size: 18px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,368) scale(1,-1)">User starts recording</text>
+			<path d="M 651,211 L 733,211 Z" style="stroke: rgb(0%,47%,39%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="733 211, 722.4284 214.0399, 722.4284 207.9601" style="stroke: rgb(0%,47%,39%); stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,47%,39%); fill-rule: evenodd;"/>
+			<rect x="744" y="153" width="242" height="115" rx="10" ry="10" style="stroke: rgb(0%,47%,39%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<text x="811.9505" y="220" style="font-family: Helvetica-Bold; font-size: 23px;fill: rgb(0%,47%,39%); stroke:none;" transform="translate(0,440) scale(1,-1)">Local clip</text>
+			<text x="778.465" y="184" style="font-family: Helvetica; font-size: 18px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,368) scale(1,-1)">Review after stopping</text>
+			<text x="217.47249999999997" y="89" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,178) scale(1,-1)">Bench trial   /   20 cm with a dummy first. Keep the stop accessible.</text>
+		</g>
+	</g>
+</svg>

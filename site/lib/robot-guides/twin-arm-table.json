@@ -1,0 +1,414 @@
+{
+  "number": "02",
+  "intro": "Use two kit arms to pick up and place a pair of blocks. Start with one follower and its hand control, then repeat on the other side.",
+  "note": "One bundle supplies all four arms. Already own a standard pair? Try one station first. An existing table can replace the optional raised bench.",
+  "sources": [
+    [
+      "Seeed bimanual kit",
+      "https://www.seeedstudio.com/SO-ARM101-Bimanual-Robot-Arm-Kit.html"
+    ],
+    [
+      "One station only",
+      "https://www.seeedstudio.com/SO-101-Assembled-Kit-Pro-p-6691.html"
+    ],
+    [
+      "Seeed inventory",
+      "https://wiki.seeedstudio.com/sensecraft_robotics_so_arm101/"
+    ],
+    [
+      "SO-101 setup",
+      "https://huggingface.co/docs/lerobot/main/so101"
+    ],
+    [
+      "Teaching by hand",
+      "https://huggingface.co/docs/lerobot/main/il_robots"
+    ],
+    [
+      "DIY frame files",
+      "https://github.com/TheRobotStudio/SO-ARM100/tree/141aea7bcac2744d92998e30268c413202a56f96/STL/SO101/Follower"
+    ],
+    [
+      "Physics model",
+      "https://github.com/google-deepmind/mujoco_menagerie/tree/526cc497b73413ecd990200b926be9357c6e6b26/robotstudio_so101"
+    ],
+    [
+      "Reference jaw STEP files",
+      "https://github.com/TheRobotStudio/SO-ARM100/tree/141aea7bcac2744d92998e30268c413202a56f96/STEP/SO101/Follower_Specific"
+    ]
+  ],
+  "parts": {
+    "K1": [
+      "1 kit",
+      "Seeed SO-ARM101 Bimanual",
+      "E26102702. Select two assembled pairs in one bundle. $656.80 shown on 12 Dec 2026, before shipping and tax. Check current selections, availability and mains leads.",
+      "https://www.seeedstudio.com/SO-ARM101-Bimanual-Robot-Arm-Kit.html"
+    ],
+    "K2": [
+      "In K1",
+      "Two follower stations",
+      "Each needs its own controller, matched power kit, USB data cable and two clamps. Confirm the exact jaws and inventory before printing or sourcing any extras.",
+      "https://wiki.seeedstudio.com/sensecraft_robotics_so_arm101/"
+    ],
+    "K3": [
+      "In K1",
+      "Two teaching arms",
+      "The leaders let you guide the followers by hand. Keep these on a separate, secured work surface. The extra camera gear and positioning mat are optional here.",
+      "https://wiki.seeedstudio.com/sensecraft_robotics_so_arm101/"
+    ],
+    "B1": [
+      "1 top",
+      "Use an existing worktop",
+      "The drawing uses 660 × 380 × 24 mm. The short ends must be free for clamps. A larger desk changes the reach unless you maintain the same spacing and support.",
+      null
+    ],
+    "B2": [
+      "Optional",
+      "Build a raised bench",
+      "Four 44 × 44 × 100 mm feet, four 6 mm nonslip pads and eight 4 × 50 mm pan-head wood screws. Use only for the raised version. Check head diameter and pilot requirements.",
+      null
+    ],
+    "P1": [
+      "2 pairs",
+      "Flexible jaw pads",
+      "One fixed and one moving TPU insert per follower, plus a compatible thin bonding film. Print one pair first. Only for a matching rigid jaw profile.",
+      "https://github.com/TheRobotStudio/SO-ARM100/tree/141aea7bcac2744d92998e30268c413202a56f96/STL/SO101/Individual"
+    ],
+    "P2": [
+      "2 cubes",
+      "34 mm practice blocks",
+      "Two light square blocks, one per side. Print the supplied blank or use measured blocks. Add removable tape for two 70 mm landing squares.",
+      null
+    ],
+    "T1": [
+      "Borrow",
+      "Tools and computer",
+      "Calipers, ruler, scale, printer or print service and a computer running LeRobot. Allow two data ports per active teaching pair. Add drill and driver for the optional feet.",
+      "https://huggingface.co/docs/lerobot/main/so101"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Identify the four arms",
+      "view": "both",
+      "plate": "power",
+      "parts": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "files": [
+        "parts.csv"
+      ],
+      "actions": [
+        "Open the kit checklist. Identify two grippers and two hand controls. Pair each arm with its own supply and USB cable using the labels on the hardware.",
+        "Label the followers A and B. Put each leader with its matching follower. Set the cameras and mat aside. Orange and blue identify stations in the model only."
+      ],
+      "check": "A standard Seeed box contains one gripper and one leader. You need two grippers for this layout. Check all four follower clamps are present.",
+      "link": [
+        "Seeed inventory",
+        "https://wiki.seeedstudio.com/sensecraft_robotics_so_arm101/"
+      ],
+      "tools": [
+        "mark"
+      ]
+    },
+    {
+      "title": "Choose the work surface",
+      "view": "bench",
+      "plate": "layout",
+      "parts": [
+        "B1",
+        "B2",
+        "T1"
+      ],
+      "files": [
+        "top.step",
+        "bench.step"
+      ],
+      "actions": [
+        "Start with a rigid table if the clamps can reach both ends. Mark the centre and a front edge. The model uses a 660 × 380 mm top.",
+        "For the optional raised version, cut and deburr 24 mm plywood. Mark foot centres 258 mm left and right of centre and 135 mm front and back."
+      ],
+      "check": "The swivel centres must be 534.33 mm apart. Test the clamp positions before making any holes.",
+      "link": null,
+      "tools": [
+        "rule",
+        "mark",
+        "saw",
+        "ppe"
+      ]
+    },
+    {
+      "title": "Fit the optional feet",
+      "view": "bench",
+      "plate": "feet",
+      "parts": [
+        "B2",
+        "T1"
+      ],
+      "files": [
+        "bench.step",
+        "top.step"
+      ],
+      "actions": [
+        "Skip this step on an existing desk. On a loose top, mark each pair of screw centres 10 mm to either side of the foot centre, parallel to the long edge.",
+        "Drill eight 4.5 mm clearance holes. Recess the heads flush after checking their size. Pilot the feet, secure with two screws each, then add the nonslip pads.",
+        "Secure the raised platform to the work surface. Leave room below the short edges for clamp handles."
+      ],
+      "check": "The top must sit level without rocking. These eight holes attach feet only. Never drill the servo bases.",
+      "link": null,
+      "tools": [
+        "drill",
+        "driver",
+        "rule",
+        "ppe"
+      ]
+    },
+    {
+      "title": "Clamp the followers",
+      "view": "clamp",
+      "plate": "layout",
+      "parts": [
+        "K2",
+        "B1"
+      ],
+      "files": [
+        "top.step"
+      ],
+      "actions": [
+        "Disconnect power. Face the grippers inward. Set the swivel axes on the centreline, 62.84 mm in from each short end. Use the swivel centre as the reference.",
+        "The reference base sits just 1.64 mm inside the edge. The folded elbow extends 37.32 mm beyond it. Leave extra room for the full sweep and cables.",
+        "Support the entire base and fit two clamps per follower. Secure each leader on a separate work surface."
+      ],
+      "check": "Press each base gently. Stop if it overhangs, shifts or pinches a cable. Check actual clamp reach. The rendered clamps are illustrative.",
+      "link": [
+        "Mounting guide",
+        "https://wiki.seeedstudio.com/sensecraft_robotics_so_arm101/"
+      ],
+      "tools": [
+        "rule",
+        "measure"
+      ]
+    },
+    {
+      "title": "Match the jaw profile",
+      "view": "jaw",
+      "plate": "pads",
+      "parts": [
+        "P1",
+        "T1"
+      ],
+      "files": [
+        "fixed.stl",
+        "moving.stl",
+        "fixed.step",
+        "moving.step",
+        "Jaw-fit.step"
+      ],
+      "actions": [
+        "Compare both bare jaws with the full-size template. If the gripper is compliant or the teeth differ, leave it unchanged and redesign the pads.",
+        "For rigid matching jaws, print one of each in flexible TPU. Use the supplied orientation, 0.15 mm layers and solid infill as a starting point. The 9 mm extrusion runs across the jaw."
+      ],
+      "check": "Measure both prints. Each is 18 mm long and 9 mm wide. The moving insert tapers. Reject warped pieces and keep support material off both grip faces.",
+      "link": [
+        "Compare jaw variants",
+        "https://github.com/TheRobotStudio/SO-ARM100/tree/141aea7bcac2744d92998e30268c413202a56f96"
+      ],
+      "tools": [
+        "measure",
+        "print"
+      ]
+    },
+    {
+      "title": "Dry-fit a single pair",
+      "view": "pads",
+      "plate": "pads",
+      "parts": [
+        "K2",
+        "P1",
+        "P2"
+      ],
+      "files": [
+        "block.stl",
+        "fixed.stl",
+        "moving.stl",
+        "Jaw-fit.step"
+      ],
+      "actions": [
+        "With power off, register the stepped faces against their matching jaws. Point the flat faces inward. Put the thick end of the tapered pad toward the tip.",
+        "Use a measured 34 mm block as a gauge at the parallel opening. Check seating and travel without forcing the gearbox. Only then test a compatible removable bonding film and repeat on the other side."
+      ],
+      "check": "Check the inserts cannot shift or catch. The model leaves roughly 0.3 mm for the bond at its tightest point. Real adhesion and compression are unknown.",
+      "link": null,
+      "tools": [
+        "measure"
+      ]
+    },
+    {
+      "title": "Label power and USB",
+      "view": "both",
+      "plate": "power",
+      "parts": [
+        "K2",
+        "K3",
+        "T1"
+      ],
+      "files": [
+        "connections.csv"
+      ],
+      "actions": [
+        "Work on station A alone. Identify the actual voltage on each controller and its own supply. Seeed lists 5 V leaders and either 5 V standard or 12 V Pro followers. Stop on any ambiguity.",
+        "With power off, connect each controller to its assigned data port. Keep leads clear of every moving joint. Follow Seeed’s power sequence and keep the disconnect accessible."
+      ],
+      "check": "Each arm has an independent power path. Do not swap supplies or assume USB powers the motors. Repeat the label check for B.",
+      "link": [
+        "Variant and power guide",
+        "https://wiki.seeedstudio.com/sensecraft_robotics_so_arm101/"
+      ],
+      "tools": [
+        "mark",
+        "host"
+      ]
+    },
+    {
+      "title": "Calibrate one pair",
+      "view": "clamp",
+      "plate": "power",
+      "parts": [
+        "K2",
+        "K3",
+        "T1"
+      ],
+      "files": [
+        "connections.csv"
+      ],
+      "actions": [
+        "Install LeRobot using the SO-101 guide. Identify each port with lerobot-find-port. Record its path alongside its arm label. Confirm the assembled kit is already configured before changing any servo ID.",
+        "Use lerobot-calibrate for the SO-101 follower and then the leader. Assign unique names such as follow_a and lead_a. Follow the centre and travel prompts. Repeat separately for B.",
+        "Clear the workspace. With a stop within reach, use the official teleoperation example for just one matched pair. Start with a small empty movement."
+      ],
+      "check": "A small leader motion should move only its intended follower in the expected direction. Stop for binding, reversed response, heat or unexpected movement.",
+      "link": [
+        "Calibrate SO-101",
+        "https://huggingface.co/docs/lerobot/main/so101"
+      ],
+      "tools": [
+        "host"
+      ]
+    },
+    {
+      "title": "Place blocks and targets",
+      "view": "stations",
+      "plate": "layout",
+      "parts": [
+        "P2",
+        "T1"
+      ],
+      "files": [
+        "block.stl"
+      ],
+      "actions": [
+        "Use the included 34 mm cube or a measured equivalent. A test slice at 37% rectilinear PLA infill estimated 24.14 g. Weigh both finished pieces. Adjust the simulated mass if needed.",
+        "Set the blocks 111 mm either side of centre and 64 mm toward the front. Keep faces aligned with the edges. Tape 70 mm landing squares centred 92 mm either side and 68 mm toward the back."
+      ],
+      "check": "The cubes should stand flat. Measure from the centre of each block or target, never from an outside corner.",
+      "link": null,
+      "tools": [
+        "print",
+        "rule",
+        "mark",
+        "scale"
+      ]
+    },
+    {
+      "title": "Move one cube",
+      "view": "both",
+      "plate": "motion",
+      "parts": [
+        "K2",
+        "K3",
+        "P2"
+      ],
+      "files": [
+        "results.json"
+      ],
+      "actions": [
+        "In Simulation, run the demo once with standard grip and once with low friction. Select a cube, then its square to try your own transfer. Use Top view to see through the wrists.",
+        "For a supervised physical test, clear all hands and loose items. Start with one calibrated pair and a light practice block. Approach open, close gently, lift just clear, carry slowly, lower and release.",
+        "Measure the shift after release. Repeat on B only after A behaves predictably. Stop for slip, base movement or contact with the bench."
+      ],
+      "check": "The browser uses known block positions. Physical operation here uses a person and a leader. No autonomous hardware controller is supplied.",
+      "link": [
+        "LeRobot teleoperation",
+        "https://huggingface.co/docs/lerobot/main/il_robots"
+      ],
+      "tools": [
+        "host",
+        "scale",
+        "rule"
+      ]
+    }
+  ],
+  "results": [
+    [
+      "Standard pads",
+      "55.0 mm lift",
+      "Both placed. Centre error 0.41 mm on the left and 0.41 mm on the right."
+    ],
+    [
+      "Slippery pads",
+      "0 placed",
+      "Same motion at friction 0.01. Both fingers touched but neither block rose 1 mm."
+    ],
+    [
+      "Shuffled starts",
+      "24 placed",
+      "12 pairs of starts. This tests known poses and excludes vision error."
+    ]
+  ],
+  "limits": "The pads match the rigid reference jaws at one aperture. Check actual teeth and travel before bonding. The fixed bench, friction and motor settings are model assumptions. No payload rating follows from this test.",
+  "tools": {
+    "measure": [
+      "Calipers",
+      "Measure the 34 mm block, the jaw opening and each insert."
+    ],
+    "rule": [
+      "Metric ruler or tape",
+      "Check the template scale and mark workpiece centres."
+    ],
+    "scale": [
+      "Scale",
+      "Weigh the test pieces in grams. Use a scale that resolves at least 1 g."
+    ],
+    "print": [
+      "3D printer or print service",
+      "Open the STL in millimetres. A service can supply the finished parts instead."
+    ],
+    "host": [
+      "Computer",
+      "Install LeRobot and check available USB data ports."
+    ],
+    "mark": [
+      "Removable tape and marker",
+      "Mark stations and label the power leads."
+    ],
+    "drill": [
+      "Drill and bits",
+      "Optional bench only. 4.5 mm clearance bit, flat 9.5 mm counterbore and a pilot bit suited to the screws."
+    ],
+    "driver": [
+      "Driver and work clamps",
+      "Optional bench only. Match the screw head and secure the stock."
+    ],
+    "saw": [
+      "Saw or cut-to-size service",
+      "Optional bench only. Ask for finished edges or deburr them."
+    ],
+    "ppe": [
+      "Eye protection",
+      "Use when cutting, drilling or trimming."
+    ]
+  },
+  "match": "Five CAD solids confirm the 34 mm opening. Both pads clear the rigid jaws by about 0.30 mm. Both jaw profiles match the upstream assembly. The base volumes differ by 0.406 mm³. Check Seeed hardware and clamp support by hand.",
+  "scope": "Static SO101 Assembly v4 followers from TheRobotStudio, registered to the model base transforms. Bench and practice blocks included. Separate Jaw-fit STEP shows the proposed pads at grip. No clamps, external cabling, leaders or motion sweep. Check actual base support, jaw profile and hardware revision. Assembly and standalone base exports differ slightly in volume."
+}

@@ -4,6 +4,15 @@ You are helping your human build a physical body for you (an AI agent). Muse is 
 
 Browse studio illustrations, device profiles and project references in the [hardware gallery](https://www.hackshop.dev/gallery) or its [Japanese edition](https://www.hackshop.dev/ja/gallery).
 
+## Robot build guides
+
+[Guide library](https://www.hackshop.dev/guides) · [日本語](https://www.hackshop.dev/ja/guides)
+
+- [Twin-arm table](https://www.hackshop.dev/guides/twin-arm-table) uses the Seeed SO-ARM101 bimanual kit and printed jaw pads.
+- [Camera rover](https://www.hackshop.dev/guides/camera-rover) uses an iRobot Create 3, a Pixel 3a and a printable cradle.
+
+Each includes a parts and tools checklist, drawings, downloadable CAD and a simulation. These are digital prototypes. Physical assembly and operation are unverified.
+
 ## Flow
 
 1. Intake: call `intake_gadget` (or read `questions` from `plan_gadget`) and ask the human the 4 questions: where it will live, how they'll interact with it, whether it should sense the room, and the budget. Skip any they already answered.

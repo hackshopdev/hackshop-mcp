@@ -1,0 +1,14 @@
+{
+  "source": "https://iroboteducation.github.io/create3_docs/hw/data/iRobot_Create_3_Public_Model.step",
+  "source_sha256": "3fb9431d99b3769cc319e24e6518992306d9f209d072aab8ea7c983605235309",
+  "height_mm": 167.43,
+  "scope": "Static public iRobot Create 3 assembly including simplified body, faceplate, pins and cargo bay. Cradle and rectangular uncased phone envelope included. No tie loops, switches, camera bump or dynamic deflection. Measure actual height.",
+  "solids": {
+    "Cradle": 1,
+    "Phone_envelope": 1,
+    "Create_3": 12
+  },
+  "sha256": "0a60ccc099c636ac7ef290741661c30a6d0bca6149832161c1f0d21c868bd564",
+  "max_bounds_shift_mm": 0.0,
+  "units": "mm"
+}

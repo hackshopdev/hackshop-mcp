@@ -1,0 +1,18 @@
+Ready,Type,Group,Item,Quantity,Steps,Check,Source
+,Component,K1,Seeed SO-ARM101 Bimanual,1 kit,1,"E26102702. Select two assembled pairs in one bundle. $656.80 shown on 12 Dec 2026, before shipping and tax. Check current selections, availability and mains leads.",https://www.seeedstudio.com/SO-ARM101-Bimanual-Robot-Arm-Kit.html
+,Component,K2,Two follower stations,In K1,"1, 4, 6, 7, 8, 10","Each needs its own controller, matched power kit, USB data cable and two clamps. Confirm the exact jaws and inventory before printing or sourcing any extras.",https://wiki.seeedstudio.com/sensecraft_robotics_so_arm101/
+,Component,K3,Two teaching arms,In K1,"1, 7, 8, 10","The leaders let you guide the followers by hand. Keep these on a separate, secured work surface. The extra camera gear and positioning mat are optional here.",https://wiki.seeedstudio.com/sensecraft_robotics_so_arm101/
+,Component,B1,Use an existing worktop,1 top,"2, 4",The drawing uses 660 × 380 × 24 mm. The short ends must be free for clamps. A larger desk changes the reach unless you maintain the same spacing and support.,
+,Component,B2,Build a raised bench,Optional,"2, 3","Four 44 × 44 × 100 mm feet, four 6 mm nonslip pads and eight 4 × 50 mm pan-head wood screws. Use only for the raised version. Check head diameter and pilot requirements.",
+,Component,P1,Flexible jaw pads,2 pairs,"5, 6","One fixed and one moving TPU insert per follower, plus a compatible thin bonding film. Print one pair first. Only for a matching rigid jaw profile.",https://github.com/TheRobotStudio/SO-ARM100/tree/141aea7bcac2744d92998e30268c413202a56f96/STL/SO101/Individual
+,Component,P2,34 mm practice blocks,2 cubes,"6, 9, 10","Two light square blocks, one per side. Print the supplied blank or use measured blocks. Add removable tape for two 70 mm landing squares.",
+,Tool,measure,Calipers,1,"4, 5, 6","Measure the 34 mm block, the jaw opening and each insert.",
+,Tool,rule,Metric ruler or tape,1,"2, 3, 4, 9, 10",Check the template scale and mark workpiece centres.,
+,Tool,scale,Scale,1,"9, 10",Weigh the test pieces in grams. Use a scale that resolves at least 1 g.,
+,Tool,print,3D printer or print service,1,"5, 9",Open the STL in millimetres. A service can supply the finished parts instead.,
+,Tool,host,Computer,1,"7, 8, 10",Install LeRobot and check available USB data ports.,
+,Tool,mark,Removable tape and marker,1,"1, 2, 7, 9",Mark stations and label the power leads.,
+,Tool,drill,Drill and bits,1,3,"Optional bench only. 4.5 mm clearance bit, flat 9.5 mm counterbore and a pilot bit suited to the screws.",
+,Tool,driver,Driver and work clamps,1,3,Optional bench only. Match the screw head and secure the stock.,
+,Tool,saw,Saw or cut-to-size service,1,2,Optional bench only. Ask for finished edges or deburr them.,
+,Tool,ppe,Eye protection,1,"2, 3","Use when cutting, drilling or trimming.",

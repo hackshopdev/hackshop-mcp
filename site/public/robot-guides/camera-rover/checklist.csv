@@ -1,0 +1,16 @@
+Ready,Type,Group,Item,Quantity,Steps,Check,Source
+,Component,R1,iRobot Create 3,1 base,"1, 2, 5, 6, 7, 8, 9, 10","Confirm working BLE, battery, charger and original removable faceplate. Ask for photos of the plate, pins and latch. Adafruit lists this model as discontinued stock. Prefer a loan or a working used unit.",https://iroboteducation.github.io/create3_docs/hw/mechanical/
+,Component,R2,Standard Pixel 3a,1 phone,"1, 10","Uncased, 151.3 × 70.1 × 8.2 mm and 147 g. The 3a XL and other Android phones need a different model. Check for swelling or damage before use.",https://support.google.com/pixelphone/answer/16043605?hl=en
+,Component,P1,Landscape cradle,1 print,"3, 4, 5, 6, 7, 8",Use the supplied STL or give it to a print service. Allow 73 g of PLA plus waste. Keep the paired tie holes open.,
+,Component,F1,HellermannTyton T18R0C2,4 ties,"5, 6, 7",Use four 2.5 × 100 mm nylon ties. A pack can contain many more. Check the width and test one bend before tightening.,https://www.digikey.com/en/products/detail/hellermanntyton/T18R0C2/4290441
+,Component,D1,Inert phone dummy,1 dummy,"4, 8, 9",Use a 147 g non-powered test piece measuring 151.3 × 70.1 × 8.2 mm. Keep any ballast fixed inside and verify the size and weight before testing.,
+,Component,C1,Bluetooth laptop,1 host,"1, 9, 10",Python and the iRobot Education SDK for one supervised 20 cm trial. Record with the phone’s own camera app. Neither device supplies power to the other.,https://github.com/iRobotEducation/irobot-edu-python-sdk
+,Tool,measure,Calipers,1,"1, 3, 4",Verify the bare phone and cradle slot. Use a 200 mm range for the long dimension.,
+,Tool,rule,Metric ruler or tape,1,"5, 7, 8, 9, 10",Check the template scale and mark workpiece centres.,
+,Tool,scale,Scale,1,"4, 8",Weigh the test pieces in grams. Use a scale that resolves at least 1 g.,
+,Tool,print,3D printer or print service,1,3,Open the STL in millimetres. A service can supply the finished parts instead.,
+,Tool,host,Computer,1,"1, 9",Use the C1 laptop. Confirm Bluetooth LE and Python support.,
+,Tool,mark,Removable tape and marker,1,"2, 5",Mark the front and centre without covering any openings.,
+,Tool,cut,Flush cutters,1,6,Trim the four tails level with their locks.,
+,Tool,ppe,Eye protection,1,"3, 6",Wear when trimming or deburring.,
+,Tool,file,Small file or deburring tool,1,3,Remove stray material without widening the slot.,

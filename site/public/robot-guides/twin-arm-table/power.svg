@@ -1,0 +1,63 @@
+<svg width="1040" height="650" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1040 650" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1040" height="650"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-650)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="1040" height="650" style="stroke: none; stroke-linecap: butt; stroke-width: 1.8; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="0" y="605" width="9" height="45" style="stroke: none; stroke-linecap: butt; stroke-width: 1.8; fill: rgb(83%,25%,3%); fill-rule: evenodd;"/>
+			<text x="26" y="620" style="font-family: Helvetica-Bold; font-size: 22px;fill: rgb(83%,25%,3%); stroke:none;" transform="translate(0,1240) scale(1,-1)">A.04</text>
+			<text x="118" y="620" style="font-family: Helvetica-Bold; font-size: 23px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,1240) scale(1,-1)">Independent power and data paths</text>
+			<text x="789.44" y="621" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(34%,43%,47%); stroke:none;" transform="translate(0,1242) scale(1,-1)">DIMENSIONS IN MM    /    REV 01</text>
+			<path d="M 0,600 L 1040,600 Z" style="stroke: rgb(87%,90%,92%); stroke-linecap: butt; stroke-width: 1.8;"/>
+			<path d="M 0,48 L 1040,48 Z" style="stroke: rgb(87%,90%,92%); stroke-linecap: butt; stroke-width: 1.8;"/>
+			<text x="15" y="17" style="font-family: Helvetica; font-size: 18px;fill: rgb(34%,43%,47%); stroke:none;" transform="translate(0,34) scale(1,-1)">Each line is a cable. USB carries data. Read every supply label. The table simulation has no motor connection.</text>
+			<rect x="391" y="182" width="258" height="326" rx="9" ry="9" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(96%,97%,97%); fill-rule: evenodd;"/>
+			<text x="435.328" y="383" style="font-family: Helvetica-Bold; font-size: 24px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,766) scale(1,-1)">Host computer</text>
+			<text x="480.31" y="341" style="font-family: Helvetica; font-size: 21px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,682) scale(1,-1)">LeRobot</text>
+			<text x="457.699" y="299" style="font-family: Helvetica; font-size: 19px;fill: rgb(34%,43%,47%); stroke:none;" transform="translate(0,598) scale(1,-1)">2 USB per pair</text>
+			<text x="456.635" y="272" style="font-family: Helvetica; font-size: 19px;fill: rgb(34%,43%,47%); stroke:none;" transform="translate(0,544) scale(1,-1)">4 for both pairs</text>
+			<text x="91.11" y="555" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(83%,25%,3%); stroke:none;" transform="translate(0,1110) scale(1,-1)">STATION A</text>
+			<rect x="34" y="418" width="222" height="70" rx="7" ry="7" style="stroke: rgb(83%,25%,3%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="71.185" y="446" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(83%,25%,3%); stroke:none;" transform="translate(0,892) scale(1,-1)">Follower + bus</text>
+			<path d="M 256,453 L 391,453 Z" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<circle cx="256" cy="453" r="4" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(7%,16%,23%); fill-rule: evenodd;"/>
+			<circle cx="391" cy="453" r="4" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(7%,16%,23%); fill-rule: evenodd;"/>
+			<text x="287.12" y="465" style="font-family: Helvetica; font-size: 17px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,930) scale(1,-1)">USB data</text>
+			<path d="M 145,365 L 145,416 Z" style="stroke: rgb(0%,47%,39%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="145 416, 141.9601 405.4284, 148.0399 405.4284" style="stroke: rgb(0%,47%,39%); stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,47%,39%); fill-rule: evenodd;"/>
+			<text x="76.987" y="337" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(0%,47%,39%); stroke:none;" transform="translate(0,674) scale(1,-1)">Matched supply</text>
+			<rect x="34" y="204" width="222" height="70" rx="7" ry="7" style="stroke: rgb(83%,25%,3%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="79.9315" y="232" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(83%,25%,3%); stroke:none;" transform="translate(0,464) scale(1,-1)">Leader + bus</text>
+			<path d="M 256,239 L 391,239 Z" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<circle cx="256" cy="239" r="4" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(7%,16%,23%); fill-rule: evenodd;"/>
+			<circle cx="391" cy="239" r="4" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(7%,16%,23%); fill-rule: evenodd;"/>
+			<text x="287.12" y="251" style="font-family: Helvetica; font-size: 17px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,502) scale(1,-1)">USB data</text>
+			<path d="M 145,151 L 145,202 Z" style="stroke: rgb(0%,47%,39%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="145 202, 141.9601 191.4284, 148.0399 191.4284" style="stroke: rgb(0%,47%,39%); stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,47%,39%); fill-rule: evenodd;"/>
+			<text x="76.987" y="123" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(0%,47%,39%); stroke:none;" transform="translate(0,246) scale(1,-1)">Matched supply</text>
+			<text x="841.11" y="555" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(8%,34%,80%); stroke:none;" transform="translate(0,1110) scale(1,-1)">STATION B</text>
+			<rect x="784" y="418" width="222" height="70" rx="7" ry="7" style="stroke: rgb(8%,34%,80%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="821.185" y="446" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(8%,34%,80%); stroke:none;" transform="translate(0,892) scale(1,-1)">Follower + bus</text>
+			<path d="M 649,453 L 784,453 Z" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<circle cx="649" cy="453" r="4" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(7%,16%,23%); fill-rule: evenodd;"/>
+			<circle cx="784" cy="453" r="4" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(7%,16%,23%); fill-rule: evenodd;"/>
+			<text x="680.12" y="465" style="font-family: Helvetica; font-size: 17px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,930) scale(1,-1)">USB data</text>
+			<path d="M 895,365 L 895,416 Z" style="stroke: rgb(0%,47%,39%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="895 416, 891.9601 405.4284, 898.0399 405.4284" style="stroke: rgb(0%,47%,39%); stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,47%,39%); fill-rule: evenodd;"/>
+			<text x="826.987" y="337" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(0%,47%,39%); stroke:none;" transform="translate(0,674) scale(1,-1)">Matched supply</text>
+			<rect x="784" y="204" width="222" height="70" rx="7" ry="7" style="stroke: rgb(8%,34%,80%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="829.9315" y="232" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(8%,34%,80%); stroke:none;" transform="translate(0,464) scale(1,-1)">Leader + bus</text>
+			<path d="M 649,239 L 784,239 Z" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<circle cx="649" cy="239" r="4" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(7%,16%,23%); fill-rule: evenodd;"/>
+			<circle cx="784" cy="239" r="4" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(7%,16%,23%); fill-rule: evenodd;"/>
+			<text x="680.12" y="251" style="font-family: Helvetica; font-size: 17px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,502) scale(1,-1)">USB data</text>
+			<path d="M 895,151 L 895,202 Z" style="stroke: rgb(0%,47%,39%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="895 202, 891.9601 191.4284, 898.0399 191.4284" style="stroke: rgb(0%,47%,39%); stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,47%,39%); fill-rule: evenodd;"/>
+			<text x="826.987" y="123" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(0%,47%,39%); stroke:none;" transform="translate(0,246) scale(1,-1)">Matched supply</text>
+			<text x="151.438" y="85" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,170) scale(1,-1)">Seeed versions   /   Leader 5 V     ·     Standard follower 5 V     ·     Pro follower 12 V</text>
+		</g>
+	</g>
+</svg>

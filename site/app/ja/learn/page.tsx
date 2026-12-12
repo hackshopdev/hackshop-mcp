@@ -1,3 +1,4 @@
+import { GuideShelf } from "@/components/robot-guides/Guides";
 import { CopyButton } from "@/components/CopyButton";
 import Link from "next/link";
 import { HardwarePage } from "@/components/japanese/HardwareUI";
@@ -21,5 +22,5 @@ export default function Page() {
     <li className={styles.section} key={heading}><h2>{heading}</h2><p>{body}</p><Link href={href}>{label}</Link></li>)}</ol>
     <section className={styles.section}><h2>AI に相談するための文例</h2><p>{prompt}</p>
       <CopyButton className={styles.secondary} text={prompt} label="文例をコピー" copiedLabel="コピーしました" />
-    </section></HardwarePage>;
+    </section><GuideShelf locale="ja" /></HardwarePage>;
 }

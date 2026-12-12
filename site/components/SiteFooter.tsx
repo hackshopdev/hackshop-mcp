@@ -34,6 +34,7 @@ export function SiteFooter({ locale = "en" }: { locale?: "en" | "ja" }) {
             <Link href={local("/inventory")}>{ja ? "手持ちの部品" : "My inventory"}</Link>
           </FooterGroup>
           <FooterGroup title={ja ? "工作する" : "Build"}>
+            <Link href={local("/guides")}>{ja ? "ロボット製作ガイド" : "Robot build guides"}</Link>
             <Link href={local("/learn")}>{ja ? "工作を始める" : "Learn to build"}</Link>
             <Link href={local("/reverse-engineering")}>{ja ? "解析事例" : "Reverse engineering"}</Link>
             {ja ? <Link href="/ja/firmware">ファームウェア資料</Link> : <Link href="/firmware">Firmware playbooks</Link>}

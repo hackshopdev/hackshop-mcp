@@ -1,0 +1,64 @@
+<svg width="1040" height="650" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1040 650" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1040" height="650"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-650)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="1040" height="650" style="stroke: none; stroke-linecap: butt; stroke-width: 1.8; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="0" y="605" width="9" height="45" style="stroke: none; stroke-linecap: butt; stroke-width: 1.8; fill: rgb(83%,25%,3%); fill-rule: evenodd;"/>
+			<text x="26" y="620" style="font-family: Helvetica-Bold; font-size: 22px;fill: rgb(83%,25%,3%); stroke:none;" transform="translate(0,1240) scale(1,-1)">A.05</text>
+			<text x="118" y="620" style="font-family: Helvetica-Bold; font-size: 23px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,1240) scale(1,-1)">Transfer   /   simulated tool path</text>
+			<text x="789.44" y="621" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(34%,43%,47%); stroke:none;" transform="translate(0,1242) scale(1,-1)">DIMENSIONS IN MM    /    REV 01</text>
+			<path d="M 0,600 L 1040,600 Z" style="stroke: rgb(87%,90%,92%); stroke-linecap: butt; stroke-width: 1.8;"/>
+			<path d="M 0,48 L 1040,48 Z" style="stroke: rgb(87%,90%,92%); stroke-linecap: butt; stroke-width: 1.8;"/>
+			<text x="15" y="17" style="font-family: Helvetica; font-size: 18px;fill: rgb(34%,43%,47%); stroke:none;" transform="translate(0,34) scale(1,-1)">Simulation coordinates only. A physical test starts with one empty gripper and a person at the controls.</text>
+			<rect x="80" y="146" width="880" height="34" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(87%,90%,92%); fill-rule: evenodd;"/>
+			<path d="M 236,400 L 236,233 Z" style="stroke: rgb(83%,25%,3%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="236 233, 239.0399 243.5716, 232.9601 243.5716" style="stroke: rgb(83%,25%,3%); stroke-linecap: butt; stroke-width: 1; fill: rgb(83%,25%,3%); fill-rule: evenodd;"/>
+			<path d="M 236,233 L 286,400 Z" style="stroke: rgb(83%,25%,3%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="286 400, 280.0556 390.7445, 285.88 389.0007" style="stroke: rgb(83%,25%,3%); stroke-linecap: butt; stroke-width: 1; fill: rgb(83%,25%,3%); fill-rule: evenodd;"/>
+			<path d="M 286,400 L 730,400 Z" style="stroke: rgb(83%,25%,3%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="730 400, 719.4284 403.0399, 719.4284 396.9601" style="stroke: rgb(83%,25%,3%); stroke-linecap: butt; stroke-width: 1; fill: rgb(83%,25%,3%); fill-rule: evenodd;"/>
+			<path d="M 730,400 L 730,233 Z" style="stroke: rgb(83%,25%,3%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="730 233, 733.0399 243.5716, 726.9601 243.5716" style="stroke: rgb(83%,25%,3%); stroke-linecap: butt; stroke-width: 1; fill: rgb(83%,25%,3%); fill-rule: evenodd;"/>
+			<path d="M 730,233 L 821,400 Z" style="stroke: rgb(83%,25%,3%); stroke-linecap: butt; stroke-width: 2;"/>
+			<polygon points="821 400, 813.2723 392.1717, 818.611 389.2626" style="stroke: rgb(83%,25%,3%); stroke-linecap: butt; stroke-width: 1; fill: rgb(83%,25%,3%); fill-rule: evenodd;"/>
+			<rect x="185" y="180" width="102" height="102" rx="3" ry="3" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="172" y="207" width="12" height="115" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(7%,16%,23%); fill-rule: evenodd;"/>
+			<rect x="288" y="207" width="12" height="115" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(7%,16%,23%); fill-rule: evenodd;"/>
+			<path d="M 224,237 L 248,237 Z" style="stroke: rgb(34%,43%,47%); stroke-linecap: butt; stroke-width: 1.1;"/>
+			<path d="M 236,249 L 236,225 Z" style="stroke: rgb(34%,43%,47%); stroke-linecap: butt; stroke-width: 1.1;"/>
+			<text x="214.4015" y="102" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,204) scale(1,-1)">Pick</text>
+			<rect x="679" y="180" width="102" height="102" rx="3" ry="3" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="666" y="207" width="12" height="115" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(7%,16%,23%); fill-rule: evenodd;"/>
+			<rect x="782" y="207" width="12" height="115" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(7%,16%,23%); fill-rule: evenodd;"/>
+			<path d="M 718,237 L 742,237 Z" style="stroke: rgb(34%,43%,47%); stroke-linecap: butt; stroke-width: 1.1;"/>
+			<path d="M 730,249 L 730,225 Z" style="stroke: rgb(34%,43%,47%); stroke-linecap: butt; stroke-width: 1.1;"/>
+			<text x="702.5635" y="102" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,204) scale(1,-1)">Place</text>
+			<rect x="462" y="343" width="102" height="102" style="stroke: rgb(83%,25%,3%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(99%,88%,82%); fill-rule: evenodd;"/>
+			<rect x="449" y="375" width="12" height="130" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(7%,16%,23%); fill-rule: evenodd;"/>
+			<rect x="565" y="375" width="12" height="130" style="stroke: rgb(7%,16%,23%); stroke-linecap: butt; stroke-width: 1.8; fill: rgb(7%,16%,23%); fill-rule: evenodd;"/>
+			<path d="M 120,400 L 120,237 Z" style="stroke: rgb(34%,43%,47%); stroke-linecap: butt; stroke-width: 1.25;"/>
+			<polygon points="120 400, 116.9601 389.4284, 123.0399 389.4284" style="stroke: rgb(34%,43%,47%); stroke-linecap: butt; stroke-width: 1; fill: rgb(34%,43%,47%); fill-rule: evenodd;"/>
+			<path d="M 110,400 L 130,400 Z" style="stroke: rgb(34%,43%,47%); stroke-linecap: butt; stroke-width: 1.3;"/>
+			<polygon points="120 237, 123.0399 247.5716, 116.9601 247.5716" style="stroke: rgb(34%,43%,47%); stroke-linecap: butt; stroke-width: 1; fill: rgb(34%,43%,47%); fill-rule: evenodd;"/>
+			<path d="M 110,237 L 130,237 Z" style="stroke: rgb(34%,43%,47%); stroke-linecap: butt; stroke-width: 1.3;"/>
+			<rect x="90.49199999999999" y="305.5" width="59.01599999999999" height="26.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1.8; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="96.49199999999999" y="312.5" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,625) scale(1,-1)">55 lift</text>
+			<path d="M 876,400 L 876,180 Z" style="stroke: rgb(34%,43%,47%); stroke-linecap: butt; stroke-width: 1.25;"/>
+			<polygon points="876 400, 872.9601 389.4284, 879.0399 389.4284" style="stroke: rgb(34%,43%,47%); stroke-linecap: butt; stroke-width: 1; fill: rgb(34%,43%,47%); fill-rule: evenodd;"/>
+			<path d="M 866,400 L 886,400 Z" style="stroke: rgb(34%,43%,47%); stroke-linecap: butt; stroke-width: 1.3;"/>
+			<polygon points="876 180, 879.0399 190.5716, 872.9601 190.5716" style="stroke: rgb(34%,43%,47%); stroke-linecap: butt; stroke-width: 1; fill: rgb(34%,43%,47%); fill-rule: evenodd;"/>
+			<path d="M 866,180 L 886,180 Z" style="stroke: rgb(34%,43%,47%); stroke-linecap: butt; stroke-width: 1.3;"/>
+			<rect x="838.491" y="277.0" width="75.01800000000003" height="26.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1.8; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="844.491" y="284.0" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,568) scale(1,-1)">74 high</text>
+			<text x="175.808" y="480" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(83%,25%,3%); stroke:none;" transform="translate(0,960) scale(1,-1)">01  Close low</text>
+			<text x="472.34" y="538" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(83%,25%,3%); stroke:none;" transform="translate(0,1076) scale(1,-1)">02  Carry</text>
+			<text x="747.244" y="480" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(83%,25%,3%); stroke:none;" transform="translate(0,960) scale(1,-1)">03  Release</text>
+			<text x="408.40999999999997" y="245" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,23%); stroke:none;" transform="translate(0,490) scale(1,-1)">19 mm low grip centre</text>
+			<text x="464.48199999999997" y="213" style="font-family: Helvetica; font-size: 18px;fill: rgb(34%,43%,47%); stroke:none;" transform="translate(0,426) scale(1,-1)">34 mm cube</text>
+		</g>
+	</g>
+</svg>

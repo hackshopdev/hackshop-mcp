@@ -1,0 +1,469 @@
+{
+  "source": "MuJoCo WASM 3.9.0, simulated only",
+  "dt": 0.002,
+  "poses": 14076,
+  "runs": [
+    {
+      "kind": "demo",
+      "grams": 24,
+      "friction": 1,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 54.992,
+          "peakNm": 0.832,
+          "placed": true,
+          "errorMm": 0.409
+        },
+        {
+          "grip": true,
+          "peakLiftMm": 54.993,
+          "peakNm": 0.832,
+          "placed": true,
+          "errorMm": 0.409
+        }
+      ]
+    },
+    {
+      "kind": "demo",
+      "grams": 24,
+      "friction": 0.01,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 0.084,
+          "peakNm": 0.821,
+          "placed": false,
+          "errorMm": 133.376
+        },
+        {
+          "grip": true,
+          "peakLiftMm": 0.084,
+          "peakNm": 0.821,
+          "placed": false,
+          "errorMm": 133.376
+        }
+      ]
+    },
+    {
+      "kind": "load",
+      "grams": 10,
+      "friction": 1,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 55.035,
+          "peakNm": 0.813,
+          "placed": true,
+          "errorMm": 0.473
+        },
+        {
+          "grip": true,
+          "peakLiftMm": 55.035,
+          "peakNm": 0.813,
+          "placed": true,
+          "errorMm": 0.472
+        }
+      ]
+    },
+    {
+      "kind": "load",
+      "grams": 60,
+      "friction": 1,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 54.953,
+          "peakNm": 0.882,
+          "placed": true,
+          "errorMm": 0.372
+        },
+        {
+          "grip": true,
+          "peakLiftMm": 54.954,
+          "peakNm": 0.882,
+          "placed": true,
+          "errorMm": 0.373
+        }
+      ]
+    },
+    {
+      "kind": "load",
+      "grams": 90,
+      "friction": 1,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 54.924,
+          "peakNm": 0.924,
+          "placed": true,
+          "errorMm": 0.334
+        },
+        {
+          "grip": true,
+          "peakLiftMm": 54.924,
+          "peakNm": 0.923,
+          "placed": true,
+          "errorMm": 0.334
+        }
+      ]
+    },
+    {
+      "kind": "load",
+      "grams": 120,
+      "friction": 1,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 54.91,
+          "peakNm": 0.965,
+          "placed": true,
+          "errorMm": 0.313
+        },
+        {
+          "grip": true,
+          "peakLiftMm": 54.91,
+          "peakNm": 0.965,
+          "placed": true,
+          "errorMm": 0.31
+        }
+      ]
+    },
+    {
+      "kind": "load",
+      "grams": 24,
+      "friction": 1,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 54.992,
+          "peakNm": 0.832,
+          "placed": true,
+          "errorMm": 0.409
+        },
+        {
+          "grip": true,
+          "peakLiftMm": 54.993,
+          "peakNm": 0.832,
+          "placed": true,
+          "errorMm": 0.409
+        }
+      ]
+    },
+    {
+      "kind": "shuffle",
+      "grams": 24,
+      "friction": 1,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 54.957,
+          "peakNm": 1.046,
+          "placed": true,
+          "errorMm": 0.375
+        },
+        {
+          "grip": true,
+          "peakLiftMm": 54.958,
+          "peakNm": 0.826,
+          "placed": true,
+          "errorMm": 0.378
+        }
+      ]
+    },
+    {
+      "kind": "shuffle",
+      "grams": 24,
+      "friction": 1,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 54.948,
+          "peakNm": 0.828,
+          "placed": true,
+          "errorMm": 0.373
+        },
+        {
+          "grip": true,
+          "peakLiftMm": 54.999,
+          "peakNm": 0.83,
+          "placed": true,
+          "errorMm": 0.408
+        }
+      ]
+    },
+    {
+      "kind": "shuffle",
+      "grams": 24,
+      "friction": 1,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 54.952,
+          "peakNm": 0.847,
+          "placed": true,
+          "errorMm": 0.385
+        },
+        {
+          "grip": true,
+          "peakLiftMm": 54.952,
+          "peakNm": 0.85,
+          "placed": true,
+          "errorMm": 0.388
+        }
+      ]
+    },
+    {
+      "kind": "shuffle",
+      "grams": 24,
+      "friction": 1,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 54.948,
+          "peakNm": 0.831,
+          "placed": true,
+          "errorMm": 0.374
+        },
+        {
+          "grip": true,
+          "peakLiftMm": 54.949,
+          "peakNm": 0.822,
+          "placed": true,
+          "errorMm": 0.379
+        }
+      ]
+    },
+    {
+      "kind": "shuffle",
+      "grams": 24,
+      "friction": 1,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 54.952,
+          "peakNm": 0.844,
+          "placed": true,
+          "errorMm": 0.409
+        },
+        {
+          "grip": true,
+          "peakLiftMm": 54.952,
+          "peakNm": 0.841,
+          "placed": true,
+          "errorMm": 0.408
+        }
+      ]
+    },
+    {
+      "kind": "shuffle",
+      "grams": 24,
+      "friction": 1,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 54.98,
+          "peakNm": 0.989,
+          "placed": true,
+          "errorMm": 0.387
+        },
+        {
+          "grip": true,
+          "peakLiftMm": 55.035,
+          "peakNm": 0.831,
+          "placed": true,
+          "errorMm": 0.464
+        }
+      ]
+    },
+    {
+      "kind": "shuffle",
+      "grams": 24,
+      "friction": 1,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 54.96,
+          "peakNm": 0.825,
+          "placed": true,
+          "errorMm": 0.388
+        },
+        {
+          "grip": true,
+          "peakLiftMm": 54.948,
+          "peakNm": 0.829,
+          "placed": true,
+          "errorMm": 0.374
+        }
+      ]
+    },
+    {
+      "kind": "shuffle",
+      "grams": 24,
+      "friction": 1,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 54.96,
+          "peakNm": 0.848,
+          "placed": true,
+          "errorMm": 0.391
+        },
+        {
+          "grip": true,
+          "peakLiftMm": 55.035,
+          "peakNm": 0.83,
+          "placed": true,
+          "errorMm": 0.472
+        }
+      ]
+    },
+    {
+      "kind": "shuffle",
+      "grams": 24,
+      "friction": 1,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 54.947,
+          "peakNm": 0.828,
+          "placed": true,
+          "errorMm": 0.373
+        },
+        {
+          "grip": true,
+          "peakLiftMm": 54.95,
+          "peakNm": 0.845,
+          "placed": true,
+          "errorMm": 0.377
+        }
+      ]
+    },
+    {
+      "kind": "shuffle",
+      "grams": 24,
+      "friction": 1,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 54.969,
+          "peakNm": 1.092,
+          "placed": true,
+          "errorMm": 0.381
+        },
+        {
+          "grip": true,
+          "peakLiftMm": 54.948,
+          "peakNm": 0.83,
+          "placed": true,
+          "errorMm": 0.373
+        }
+      ]
+    },
+    {
+      "kind": "shuffle",
+      "grams": 24,
+      "friction": 1,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 54.994,
+          "peakNm": 0.987,
+          "placed": true,
+          "errorMm": 0.419
+        },
+        {
+          "grip": true,
+          "peakLiftMm": 54.966,
+          "peakNm": 1.348,
+          "placed": true,
+          "errorMm": 0.41
+        }
+      ]
+    },
+    {
+      "kind": "shuffle",
+      "grams": 24,
+      "friction": 1,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 54.953,
+          "peakNm": 0.851,
+          "placed": true,
+          "errorMm": 0.392
+        },
+        {
+          "grip": true,
+          "peakLiftMm": 54.959,
+          "peakNm": 0.839,
+          "placed": true,
+          "errorMm": 0.389
+        }
+      ]
+    },
+    {
+      "kind": "queued target",
+      "grams": 24,
+      "friction": 1,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 54.992,
+          "peakNm": 0.832,
+          "placed": true,
+          "errorMm": 0.409
+        },
+        {
+          "grip": false,
+          "peakLiftMm": 0.05,
+          "peakNm": 0.401,
+          "placed": false,
+          "errorMm": 133.36
+        }
+      ]
+    },
+    {
+      "kind": "queued target",
+      "grams": 24,
+      "friction": 0.01,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 0.084,
+          "peakNm": 0.821,
+          "placed": false,
+          "errorMm": 133.376
+        },
+        {
+          "grip": false,
+          "peakLiftMm": 0.05,
+          "peakNm": 0.401,
+          "placed": false,
+          "errorMm": 133.36
+        }
+      ]
+    },
+    {
+      "kind": "manual release away from target",
+      "grams": 24,
+      "friction": 1,
+      "arms": [
+        {
+          "grip": true,
+          "peakLiftMm": 55.072,
+          "peakNm": 1.732,
+          "placed": false,
+          "errorMm": 143.315
+        },
+        {
+          "grip": false,
+          "peakLiftMm": 0.05,
+          "peakNm": 0.401,
+          "placed": false,
+          "errorMm": 133.36
+        }
+      ]
+    }
+  ]
+}

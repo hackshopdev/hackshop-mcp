@@ -1,0 +1,5 @@
+Device,Data,Supply,Record port here
+A follower,USB to computer,Match label (5 V standard or 12 V Pro),
+A leader,USB to computer,Match label (Seeed lists 5 V),
+B follower,USB to computer,Match label (5 V standard or 12 V Pro),
+B leader,USB to computer,Match label (Seeed lists 5 V),

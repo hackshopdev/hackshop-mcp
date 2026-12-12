@@ -1,0 +1,6 @@
+# Keep generated CAD, print documents and the bundled player byte-for-byte.
+# Readable player source lives in site/scripts/robot-guides/player.js.
+site/public/robot-guides/**/*.step binary
+site/public/robot-guides/**/*.pdf binary
+site/public/robot-guides/**/*.csv -text whitespace=cr-at-eol
+site/public/robot-guides/player.js binary
