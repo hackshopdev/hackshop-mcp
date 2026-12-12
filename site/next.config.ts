@@ -3,6 +3,11 @@ import { BOARD_SLUGS } from "./lib/board-slugs";
 
 const config: NextConfig = {
   reactStrictMode: true,
+  // Asset discovery for gallery and social cards can trace all of public/.
+  // Browsers fetch the guide downloads directly from Vercel's static host.
+  outputFileTracingExcludes: {
+    "/*": ["./public/robot-guides/**/*"],
+  },
   // Catalog and tags are read at runtime from the project root (server-only).
   experimental: {
     globalNotFound: true,
