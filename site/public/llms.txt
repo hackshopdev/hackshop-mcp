@@ -15,6 +15,7 @@ Browse studio illustrations, device profiles and project references in the [hard
 - Firmware playbooks: `https://www.hackshop.dev/firmware`
 - Reverse-engineering library: `https://www.hackshop.dev/reverse-engineering`
 - Cheap display design starters: `https://www.hackshop.dev/displays`
+- [Kitchen Calendar](https://www.hackshop.dev/displays/kitchen-calendar) repurposes an iPad mini 4 (A1538 or A1550) with Safari and a Mac. [Build brief](https://www.hackshop.dev/kitchen-calendar/Build-brief.md) · [A4 plans](https://www.hackshop.dev/kitchen-calendar/Kitchen-Calendar-Plans.pdf) · [Kit](https://www.hackshop.dev/kitchen-calendar/Kitchen-Calendar.zip). Digital prototype only. Keep private iCal addresses out of tool inputs.
 - Field-guide media ledger: `https://www.hackshop.dev/media/hardware-guides.json` (per-image source, license, attribution, hash and evidence scope; videos marked `native-embed-only` are not licensed downloads; Three.js previews are renders, not hardware proof)
 - Full-context reference (boards, warnings, firmware playbooks, RE examples, catalog): `https://www.hackshop.dev/llms-full.txt`
 - Agent guide: `https://www.hackshop.dev/agents.md`

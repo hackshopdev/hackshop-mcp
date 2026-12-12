@@ -54,6 +54,7 @@ Muse replies are text. Boards with screens show them as captions; others show th
 - Firmware playbooks: `/firmware`
 - Reverse-engineering library: `/reverse-engineering`
 - Cheap display design starters: `/displays`
+- [Kitchen Calendar](/displays/kitchen-calendar) repurposes an iPad mini 4 (A1538 or A1550) with Safari and a Mac. [Build brief](/kitchen-calendar/Build-brief.md) · [A4 plans](/kitchen-calendar/Kitchen-Calendar-Plans.pdf) · [Kit](/kitchen-calendar/Kitchen-Calendar.zip). Digital prototype only. Keep private iCal addresses out of tool inputs.
 - Full-context reference: `/llms-full.txt` (concise summary: `/llms.txt`)
 - Agent guide: `/agents.md`
 - Discovery: `/.well-known/mcp.json`, `/.well-known/mcp/server-card.json`, `/.well-known/agent-card.json`, `/.well-known/agent.json`, `/.well-known/ai-agent.json`, `/.well-known/glama.json`, `/.well-known/security.txt`

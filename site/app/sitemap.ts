@@ -9,6 +9,7 @@ import { embodimentRecipeSlugs } from "@/lib/embodiment-recipes";
 import { communityEditorialEntries } from "@/lib/community/editorial";
 import { allReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
 import { allFirmwareSlugs } from "@/lib/firmware-pages";
+import { film, guide, metadataCopy, published } from "@/lib/kitchen-calendar";
 
 const site = "https://www.hackshop.dev";
 
@@ -27,8 +28,17 @@ const RECIPES_UPDATED = new Date("2026-10-07T00:00:00Z");
 const LIBRARY_LAUNCH = new Date("2026-12-07T00:00:00Z");
 const LIBRARY_UPDATED = new Date("2026-12-11T00:00:00Z");
 const FIRMWARE_UPDATED = new Date("2026-12-07T00:00:00Z");
-const DISPLAYS_UPDATED = new Date("2026-10-14T00:00:00Z");
+const DISPLAYS_UPDATED = new Date(published);
 const COMMUNITY_UPDATED = new Date("2026-10-15T00:00:00Z");
+
+function calendarVideo(locale: "en" | "ja") {
+  const copy = metadataCopy[locale];
+  return {
+    title: copy.video, description: copy.summary, duration: Math.round(film.duration_seconds),
+    thumbnail_loc: site + film.poster_href, content_loc: site + film.href,
+    publication_date: published + "T00:00:00-06:00",
+  };
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const originals: MetadataRoute.Sitemap = [
@@ -90,6 +100,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.76,
     })),
+    { url: site + guide, lastModified: DISPLAYS_UPDATED, changeFrequency: "monthly", priority: 0.8,
+      images: [site + film.poster_href], videos: [calendarVideo("en")] },
     { url: `${site}/displays`, lastModified: DISPLAYS_UPDATED, changeFrequency: "weekly", priority: 0.8 },
     ...editorialPosts.map((post) => ({
       url: `${site}/resources/${post.slug}`,
@@ -119,7 +131,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const alternates = { languages: { en: entry.url, ja: site + paths.ja, "x-default": entry.url } };
     return [
       { ...entry, alternates },
-      { ...entry, url: site + paths.ja, lastModified: new Date("2026-12-11"), alternates },
+      { ...entry, url: site + paths.ja, alternates,
+        lastModified: paths.en === guide || paths.en === "/displays" ? DISPLAYS_UPDATED : new Date("2026-12-11"),
+        ...(paths.en === guide ? { videos: [calendarVideo("ja")] } : {}),
+      },
     ];
   });
 }

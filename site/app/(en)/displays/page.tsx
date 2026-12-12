@@ -193,6 +193,7 @@ export default function DisplaysPage() {
             Choose the screen, then start with a design that fits what it can actually do.
           </p>
           <div className={styles.heroLinks}>
+            <Link href="/displays/kitchen-calendar">Make an iPad kitchen calendar →</Link>
             <a href="#comparison">Compare device prices</a>
             <a href="#designs">Explore design starters</a>
             <Link href="/reverse-engineering">Browse all hardware hacks</Link>

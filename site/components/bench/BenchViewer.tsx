@@ -74,7 +74,10 @@ export default function BenchViewer({ file, folder, label, ja = false, gallery =
       camera.far = radius * 60;
       controls.minDistance = radius * 1.25;
       controls.maxDistance = radius * 8;
-      camera.position.copy(sphere.center).addScaledVector(direction.normalize(), radius * 3.35);
+      // The calendar has a small cable extending beyond the tablet on the right.
+      if (folder === "kitchen-calendar") direction.set(.38, .24, 1);
+      const distance = folder === "kitchen-calendar" ? 2.65 : 3.35;
+      camera.position.copy(sphere.center).addScaledVector(direction.normalize(), radius * distance);
       controls.update();
       resize();
       setMessage("");

@@ -257,6 +257,9 @@ export default function Home() {
               scout which ones are hackable and what they could become.{" "}
               <Link className={ui.linkArrow} href="/templates">
                 Browse templates →
+              </Link>{" "}
+              <Link className={ui.linkArrow} href="/displays/kitchen-calendar">
+                Turn an old iPad into a kitchen calendar →
               </Link>
             </p>
           </div>

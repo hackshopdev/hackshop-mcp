@@ -46,6 +46,7 @@ export default function JapaneseHome() {
         <GadgetPlanner locale="ja" source="home_ja" readQuery difficulties={difficultyMap()} />
       </section>
       <BenchProjectLinks locale="ja" />
+      <p><Link href="/ja/displays/kitchen-calendar">古いiPad mini 4でキッチン用の家族カレンダーを作る →</Link></p>
       <section className={styles.section} id="boards">
         <h2>作りたいものからボードを見る</h2>
         <div className={styles.grid}>

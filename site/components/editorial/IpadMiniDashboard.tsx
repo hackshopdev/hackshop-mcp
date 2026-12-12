@@ -26,6 +26,7 @@ export function IpadMiniDashboard({ locale }: { locale: "en" | "ja" }) {
       <p>{ja ? "Philさんは、iPadOSでウェブページを開く方法でも十分だと補足しています。Hackshopの作例では、時計を表示して自分で登録したリンクをこのブラウザーに保存します。" : "Phil agreed that a web page on iPadOS would also work for this purpose. Hackshop’s browser starter shows a clock and stores your own shortcuts on this device."} <a href="https://x.com/fhlcreative/status/2131464117848301933">{ja ? "ブラウザー版についての本人のコメント" : "Read Phil’s comment on the browser approach"}</a></p>
       <ol>{steps.map(step => <li key={step}>{step}</li>)}</ol>
       <a className={styles.open} href={"/samples/ipad-mini-4/dashboard.html" + (ja ? "?lang=ja" : "")}>{ja ? "卓上ダッシュボードを開く" : "Open the desk dashboard"} →</a>
+      <Link className={styles.device} href={(ja ? "/ja" : "") + "/displays/kitchen-calendar"}>{ja ? "家族用カレンダーの作り方とスタンドの図面" : "Build a family calendar with this iPad and print a stand"} →</Link>
       <Link className={styles.device} href={(ja ? "/ja" : "") + "/devices/apple-ipad-mini-4"}>{ja ? "機種情報とユーザーの評価" : "See device details and owner reviews"}</Link>
     </div>
   </section>;

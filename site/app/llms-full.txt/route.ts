@@ -66,6 +66,9 @@ function buildLlmsFullText(): string {
   lines.push(`- Firmware playbooks: ${SITE_URL}/firmware`);
   lines.push(`- Reverse-engineering library: ${SITE_URL}/reverse-engineering`);
   lines.push(`- Cheap display design starters: ${SITE_URL}/displays`);
+  lines.push(`- Kitchen Calendar guide for iPad mini 4 A1538 or A1550: ${SITE_URL}/displays/kitchen-calendar`);
+  lines.push(`  Safari shows the next three events from a private Google Calendar via an awake Mac. No flashing or reset required. Concept animation, simulated feed tests only. Physical fit and live sync unverified. Never request a secret iCal URL in chat.`);
+  lines.push(`  Brief: ${SITE_URL}/kitchen-calendar/Build-brief.md · A4 plans: ${SITE_URL}/kitchen-calendar/Kitchen-Calendar-Plans.pdf · Python helper, STL pair and Blender scene: ${SITE_URL}/kitchen-calendar/Kitchen-Calendar.zip`);
   lines.push(`- Concise agent summary: ${SITE_URL}/llms.txt`);
   lines.push(`- Agent operating manual: ${SITE_URL}/agents.md`);
   lines.push(
