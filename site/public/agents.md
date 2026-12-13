@@ -8,10 +8,12 @@ Browse studio illustrations, device profiles and project references in the [hard
 
 [Guide library](https://www.hackshop.dev/guides) · [日本語](https://www.hackshop.dev/ja/guides)
 
+- [Desktop voice assistant](https://www.hackshop.dev/guides/voice-assistant) uses the Seeed reSpeaker Lite kit with a printable plinth.
+- [Color-tracking camera](https://www.hackshop.dev/guides/tracking-camera) pairs a Waveshare camera module with a printed target and stand.
 - [Twin-arm table](https://www.hackshop.dev/guides/twin-arm-table) uses the Seeed SO-ARM101 bimanual kit and printed jaw pads.
 - [Camera rover](https://www.hackshop.dev/guides/camera-rover) uses an iRobot Create 3, a Pixel 3a and a printable cradle.
 
-Each includes a parts and tools checklist, drawings, downloadable CAD and a simulation. These are digital prototypes. Physical assembly and operation are unverified.
+Each guide includes a 3D print library at #printing with 3MF, STL, STEP, quantities, orientation, slicer settings, fit checks and hashes, plus a parts and tools checklist, drawings and a simulation. These are digital prototypes. Physical assembly and operation are unverified.
 
 ## Flow
 

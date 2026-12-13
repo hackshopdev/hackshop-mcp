@@ -1,0 +1,38 @@
+{
+  "project": "voice-assistant",
+  "slicer": "PrusaSlicer-2.9.8 based on Slic3r (with GUI support)",
+  "units": "mm",
+  "nozzle": 0.4,
+  "support": false,
+  "fillPattern": "rectilinear",
+  "firstLayer": "same as layer",
+  "filamentDiameter": 1.75,
+  "assumedDensity": {
+    "PLA": 1.24,
+    "TPU": 1.2
+  },
+  "physicalTest": false,
+  "parts": [
+    {
+      "id": "plinth",
+      "quantity": 1,
+      "material": "PLA",
+      "layer": 0.2,
+      "walls": 4,
+      "infill": 20,
+      "bounds": [
+        124.0,
+        86.0,
+        10.0
+      ],
+      "triangles": 2132,
+      "layers": 50,
+      "grams": 32.59,
+      "sha256": {
+        "stl": "12134bd4cbc2bce922e4132b61c42bbdd2522eef8b4712a022f71a800948f9cc",
+        "3mf": "01c174813e18d7ac6950d735ca5463ff313ac73fd156d0f999a9790ed6ec5641",
+        "step": "04d3f53db49af936bb69786cd2781b8f04ff39b63996305f04e8e8b53043fccb"
+      }
+    }
+  ]
+}

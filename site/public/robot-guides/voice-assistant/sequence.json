@@ -1,0 +1,336 @@
+{
+  "title": "Desktop voice assistant",
+  "subject": "reSpeaker Lite + XIAO ESP32S3",
+  "description": "Build a push-to-talk Muse desk assistant with Seeed’s reSpeaker Lite kit. Print a wide base, inspect the board in 3D and test stability on a virtual incline.",
+  "alt": "Dark acrylic speaker with a microphone board on a wide orange printed base",
+  "activity": "Hold a button to ask Muse a question and read the reply on your phone. Test how far the printed base can tilt.",
+  "note": "Choose the pre-soldered XIAO version, speaker and acrylic enclosure together. The printed tray is the only custom piece. Check your Muse developer access before ordering.",
+  "scope": "Seeed’s STEP covers the v1.1 microphone board. The XIAO, feet, spacers and speaker enclosure illustrate placement. The printable tray has its own dimensioned STEP file.",
+  "match": "The assembly drawing gives 91.1 × 42.4 × 88.4 mm. The kit page gives 92 × 42 × 95 mm. The 94 × 44 mm seat leaves at least 1.0 mm per side across the width and 0.8 mm front and back for those two footprints. Measure your feet too.",
+  "limits": "The tilt test treats the stack and tray as one rigid body with a centered mass. A loose speaker may slide inside its tray first. Cable pull, audio and the Muse service are outside the model.",
+  "sources": [
+    [
+      "Seeed full kit",
+      "https://www.seeedstudio.com/ReSpeaker-Lite-Voice-Assistant-Kit-Full-Kit-of-2-Mic-Array-pre-soldered-XIAO-ESP32S3-Mono-Enclosed-Speaker-and-Enclosure.html"
+    ],
+    [
+      "Seeed assembly PDF",
+      "https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf"
+    ],
+    [
+      "Seeed v1.1 STEP",
+      "https://files.seeedstudio.com/wiki/respeakerv3/ReSpeakerLitev1.1.step"
+    ],
+    [
+      "Muse board instructions",
+      "https://github.com/facebookincubator/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
+    ],
+    [
+      "Identify and back up the board",
+      "https://github.com/facebookincubator/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/AGENTS.md#flash"
+    ],
+    [
+      "Seeed firmware guide",
+      "https://wiki.seeedstudio.com/xiao_respeaker/"
+    ],
+    [
+      "Hackshop voice node",
+      "https://www.hackshop.dev/builds/muse-respeaker-voice-node"
+    ]
+  ],
+  "tools": {
+    "measure": [
+      "Calipers",
+      "Check the print and the hardware before assembly."
+    ],
+    "print": [
+      "FDM printer or print service",
+      "Use a 0.4 mm nozzle and the files below. A local print shop can do this step."
+    ],
+    "computer": [
+      "Computer and browser",
+      "Open the manufacturer instructions before disconnecting anything."
+    ],
+    "driver": [
+      "Small Phillips driver",
+      "Choose a bit that fits the screw head without play."
+    ],
+    "sdk": [
+      "ESP-IDF v6.0.1 and Muse SDK",
+      "Use the revision linked in step 8 with the board-specific profile."
+    ]
+  },
+  "parts": {
+    "kit": [
+      "1 set",
+      "Seeed reSpeaker Lite kit",
+      "Select the pre-soldered XIAO ESP32S3, mono enclosed speaker and acrylic kit with all fixings. Skip duplicate purchases below.",
+      "https://www.seeedstudio.com/ReSpeaker-Lite-Voice-Assistant-Kit-Full-Kit-of-2-Mic-Array-pre-soldered-XIAO-ESP32S3-Mono-Enclosed-Speaker-and-Enclosure.html"
+    ],
+    "shell": [
+      "Included",
+      "Panels and spacers",
+      "Check for panels, screws, spacers, adhesive and four feet against the drawing.",
+      "https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf"
+    ],
+    "usb": [
+      "1",
+      "USB-C data cable",
+      "Check that the cable supports data and fits the small XIAO port.",
+      null
+    ],
+    "phone": [
+      "1",
+      "Phone with Muse",
+      "Confirm developer mode, private SDK token access and Wi-Fi. Keep the token private.",
+      "https://github.com/facebookincubator/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
+    ],
+    "base": [
+      "1 print",
+      "Wide plinth",
+      "PLA, 124 × 86 × 10 mm. The slots go to the rear.",
+      null
+    ]
+  },
+  "steps": [
+    {
+      "title": "Check the kit options",
+      "actions": [
+        "Find the small XIAO soldered to the microphone board. Confirm the matching speaker plug, speaker housing and acrylic fixings.",
+        "Open Muse and check that developer setup is available."
+      ],
+      "check": "A bare USB microphone board alone cannot run this profile.",
+      "view": "poster",
+      "plate": "stack",
+      "tools": [
+        "computer"
+      ],
+      "parts": [
+        "kit",
+        "shell",
+        "phone"
+      ],
+      "link": [
+        "Seeed full kit",
+        "https://www.seeedstudio.com/ReSpeaker-Lite-Voice-Assistant-Kit-Full-Kit-of-2-Mic-Array-pre-soldered-XIAO-ESP32S3-Mono-Enclosed-Speaker-and-Enclosure.html"
+      ],
+      "files": []
+    },
+    {
+      "title": "Print the wide base",
+      "actions": [
+        "Use plinth.3mf at 100% with the flat underside down. Print in PLA at 0.2 mm with four walls and 20% rectilinear infill.",
+        "Let it cool. Remove any lip on the inside edge."
+      ],
+      "check": "Check the 94 × 44 mm seat and both rear slots.",
+      "view": "tray",
+      "plate": "seat",
+      "tools": [
+        "print",
+        "measure"
+      ],
+      "parts": [
+        "base"
+      ],
+      "link": null,
+      "files": [
+        "plinth.3mf",
+        "plinth.stl",
+        "plinth.step"
+      ]
+    },
+    {
+      "title": "Build the speaker shell",
+      "actions": [
+        "With all cables unplugged, compare the panels with page 1 of the enclosure drawing. Attach the upper and lower panels to the speaker with the supplied screws.",
+        "Fit the vented sides and front with the supplied adhesive. Keep the driver and vents clear."
+      ],
+      "check": "The cone has room to move. No panel bends when the screws are snug.",
+      "view": "speaker",
+      "plate": "stack",
+      "tools": [
+        "driver"
+      ],
+      "parts": [
+        "kit",
+        "shell"
+      ],
+      "link": [
+        "Seeed assembly PDF",
+        "https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf"
+      ],
+      "files": []
+    },
+    {
+      "title": "Fit feet and spacers",
+      "actions": [
+        "Fit the four feet underneath. On the top deck, use the spacer and washer order on page 2 of the drawing. Start each screw by hand.",
+        "Leave the speaker lead accessible."
+      ],
+      "check": "All four feet touch a level table and the deck sits square.",
+      "view": "speaker",
+      "plate": "stack",
+      "tools": [
+        "driver"
+      ],
+      "parts": [
+        "shell"
+      ],
+      "link": [
+        "Seeed assembly PDF",
+        "https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf"
+      ],
+      "files": []
+    },
+    {
+      "title": "Seat the microphone array",
+      "actions": [
+        "Orient the microphone openings upward. Align the actual mounting holes with the spacers and secure the board gently. Follow Seeed’s drawing if your revision differs from the illustration."
+      ],
+      "check": "Both microphones, the tiny BOOT button and USB ports remain accessible.",
+      "view": "board",
+      "plate": "ports",
+      "tools": [
+        "driver"
+      ],
+      "parts": [
+        "kit",
+        "shell"
+      ],
+      "link": [
+        "Seeed v1.1 STEP",
+        "https://files.seeedstudio.com/wiki/respeakerv3/ReSpeakerLitev1.1.step"
+      ],
+      "files": []
+    },
+    {
+      "title": "Connect the speaker and antenna",
+      "actions": [
+        "With the board unplugged, match the keyed speaker lead to the speaker socket. Attach the supplied antenna to the XIAO as shown by Seeed. Leave the microphones clear and keep wires away from the feet."
+      ],
+      "check": "No cable is trapped under a panel. Both USB ports are still empty.",
+      "view": "ports",
+      "plate": "ports",
+      "tools": [
+        "computer"
+      ],
+      "parts": [
+        "kit"
+      ],
+      "link": [
+        "Seeed firmware guide",
+        "https://wiki.seeedstudio.com/xiao_respeaker/"
+      ],
+      "files": []
+    },
+    {
+      "title": "Check the audio firmware",
+      "actions": [
+        "Identify the existing XMOS image using Seeed’s instructions. This Muse revision requires 16 kHz I2S v1.0.9. If needed, follow the board-specific update and recovery instructions before changing it.",
+        "Use only the port specified for the current operation. Disconnect before switching ports."
+      ],
+      "check": "Stop if you cannot confirm the exact image. USB audio and 48 kHz images are incompatible here.",
+      "view": "board",
+      "plate": "ports",
+      "tools": [
+        "computer",
+        "sdk"
+      ],
+      "parts": [
+        "kit",
+        "usb"
+      ],
+      "link": [
+        "Muse board instructions",
+        "https://github.com/facebookincubator/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
+      ],
+      "files": []
+    },
+    {
+      "title": "Flash the small XIAO",
+      "actions": [
+        "Use the linked Muse SDK revision and ESP-IDF v6.0.1. Connect the data cable to the XIAO. Identify and back up that board with the SDK guide.",
+        "From esp32/ run tools/board.sh seeed-respeaker-lite build and then idf.py -B build-seeed-respeaker-lite menuconfig. Set your private SDK token under ESP32 Device SDK. Rebuild and follow the linked flash command with your actual serial port."
+      ],
+      "check": "Check the serial log for “Muse Gadget starting”. Keep firmware containing your token private.",
+      "view": "ports",
+      "plate": "flow",
+      "tools": [
+        "computer",
+        "sdk"
+      ],
+      "parts": [
+        "kit",
+        "usb",
+        "phone"
+      ],
+      "link": [
+        "Identify and back up the board",
+        "https://github.com/facebookincubator/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/AGENTS.md#flash"
+      ],
+      "files": []
+    },
+    {
+      "title": "Pair and test a question",
+      "actions": [
+        "In Muse, enable Settings → Devices → Developer mode. Add MuseGadget-respeaker-XXXXXX, tap XIAO BOOT when prompted and finish Wi-Fi setup.",
+        "Once paired, hold BOOT, ask a short question and release. Before pairing, a five-second hold can clear setup."
+      ],
+      "check": "Look for the text reply on the phone. This test does not establish speaker playback.",
+      "view": "board",
+      "plate": "flow",
+      "tools": [
+        "computer"
+      ],
+      "parts": [
+        "kit",
+        "phone",
+        "usb"
+      ],
+      "link": [
+        "Muse board instructions",
+        "https://github.com/facebookincubator/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
+      ],
+      "files": []
+    },
+    {
+      "title": "Check the seating and cable slack",
+      "actions": [
+        "Unplug the board and measure the complete footprint, including the feet. Lower the stack into the tray with the slots behind it. Stop if the feet ride on the rim.",
+        "Reconnect with slack. Compare the two bases in the virtual tilt test. Keep the real unit on a level surface."
+      ],
+      "check": "The unit sits flat, the cable is loose and the question test still works.",
+      "view": "level",
+      "plate": "balance",
+      "tools": [
+        "measure"
+      ],
+      "parts": [
+        "base",
+        "kit",
+        "usb"
+      ],
+      "link": null,
+      "files": [
+        "plinth.step"
+      ]
+    }
+  ],
+  "results": [
+    [
+      "Bare footprint",
+      "23.0°",
+      "Ideal tip angle with 42.4 mm depth and a 50 mm center of mass."
+    ],
+    [
+      "Wide tray",
+      "40.7°",
+      "Same assumed mass center with an 86 mm support depth."
+    ],
+    [
+      "Sliding",
+      "26.6°",
+      "At friction 0.50, the wider assembly slides before it tips."
+    ]
+  ]
+}

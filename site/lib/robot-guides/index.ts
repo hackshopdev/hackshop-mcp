@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { isFeaturedBuildReady, type BuildProofBundle } from "../build-proof";
 import { pageMetadata } from "../page-metadata";
 import { SEO_SITE_URL as origin } from "../seo-schema";
+import voice from "./voice-assistant.json";
+import camera from "./tracking-camera.json";
 import table from "./twin-arm-table.json";
 import rover from "./camera-rover.json";
 import { japanese } from "./ja";
@@ -38,8 +40,8 @@ export type GuideCopy = {
 export const published = "2026-12-12";
 export const indexTitle = { en: "Robot build guides", ja: "ロボット製作ガイド" };
 const indexDescription = {
-  en: "Build a twin-arm table or a phone camera rover. Explore the 3D assemblies, try a physics simulation and get printable parts, tools and drawings.",
-  ja: "双腕ロボットテーブルとカメラローバーの製作ガイドです。必要な部品と工具、10段階の組み立て、3Dモデル、物理シミュレーション、印刷用データをまとめました。",
+  en: "Build a desktop voice assistant, tracking camera, twin-arm table or rover. Get printable 3MF, STL and STEP files with instructions, drawings and interactive 3D.",
+  ja: "音声端末、追跡カメラ、双腕ロボットテーブルとカメラローバーの製作ガイドです。必要な部品と工具、10段階の組み立て、3Dモデル、物理シミュレーション、印刷用データをまとめました。",
 };
 
 function project(slug: string, seconds: number, en: GuideCopy) {
@@ -65,7 +67,10 @@ function project(slug: string, seconds: number, en: GuideCopy) {
   return { slug, root, proof, en };
 }
 
+const translations: Record<string, GuideCopy> = { "voice-assistant": voice.ja, "tracking-camera": camera.ja };
 export const guides = [
+  project("voice-assistant", 12, voice.en),
+  project("tracking-camera", 12, camera.en),
   project("twin-arm-table", 26, {
     ...table,
     title: "Twin-arm table",
@@ -88,7 +93,8 @@ export const guides = [
 ];
 export type Guide = (typeof guides)[number];
 export const featured = guides.filter((g) => isFeaturedBuildReady(g.proof));
-export const copyFor = (g: Guide, l: Locale): GuideCopy => (l === "en" ? g.en : japanese(g));
+export const copyFor = (g: Guide, l: Locale): GuideCopy =>
+  l === "en" ? g.en : (translations[g.slug] ?? japanese(g));
 export const indexPath = (l: Locale) => (l === "ja" ? "/ja/guides" : "/guides");
 export const guidePath = (g: Guide, l: Locale) => indexPath(l) + "/" + g.slug;
 export const staticGuides = () => guides.map((g) => ({ slug: g.slug }));

@@ -587,3 +587,39 @@
     margin: 18px 0 8px;
   }
 }
+.printPart {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.62fr) 1.38fr;
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+  border-top: 1px solid var(--rule);
+  padding: 32px 0;
+  scroll-margin-top: 80px;
+}
+.printPart img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.printPart .links {
+  justify-content: space-around;
+  margin: 14px 0 0;
+}
+.page .printPart h3 {
+  font-size: clamp(23px, 2.3vw, 31px);
+  margin: 4px 0;
+}
+.printPart .recipe {
+  font:
+    600 14px/1.6 ui-monospace,
+    monospace;
+  color: var(--green);
+  margin: 8px 0;
+}
+@media (max-width: 700px) {
+  .printPart {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}

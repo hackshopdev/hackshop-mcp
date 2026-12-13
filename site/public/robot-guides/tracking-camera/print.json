@@ -1,0 +1,59 @@
+{
+  "project": "tracking-camera",
+  "slicer": "PrusaSlicer-2.9.8 based on Slic3r (with GUI support)",
+  "units": "mm",
+  "nozzle": 0.4,
+  "support": false,
+  "fillPattern": "rectilinear",
+  "firstLayer": "same as layer",
+  "filamentDiameter": 1.75,
+  "assumedDensity": {
+    "PLA": 1.24,
+    "TPU": 1.2
+  },
+  "physicalTest": false,
+  "parts": [
+    {
+      "id": "tower",
+      "quantity": 1,
+      "material": "PLA",
+      "layer": 0.2,
+      "walls": 3,
+      "infill": 15,
+      "bounds": [
+        74.0,
+        74.0,
+        121.2
+      ],
+      "triangles": 1088,
+      "layers": 606,
+      "grams": 85.85,
+      "sha256": {
+        "stl": "bd4b3f166b4904c6d47423de7fdaef536e26fb5e01416065b5a312302e2f59a4",
+        "3mf": "2e74979a90fcef42c3843e5a972f4eb0e5429d5815daa6866e5fcb601ec67ee5",
+        "step": "6fb0f63ce28437bfb590c5c94c668bc77ecd4b3563f097106d3f14545a274f2b"
+      }
+    },
+    {
+      "id": "target",
+      "quantity": 1,
+      "material": "PLA",
+      "layer": 0.2,
+      "walls": 3,
+      "infill": 12,
+      "bounds": [
+        40.0,
+        40.0,
+        40.0
+      ],
+      "triangles": 12,
+      "layers": 200,
+      "grams": 21.04,
+      "sha256": {
+        "stl": "77716a6d3228abb51a8dc25d3731c2316d5a94a929413ae99066634090016c7f",
+        "3mf": "5606dd21c350f56f6a8750626e46d5eb3d4ebff96744c3ac24afdf5b3e10399c",
+        "step": "d1a7033d6d77fd9ee3bcd7d25c415e64a8875524c33325bd8aabcc58da889870"
+      }
+    }
+  ]
+}

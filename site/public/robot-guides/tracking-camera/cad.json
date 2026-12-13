@@ -1,0 +1,13 @@
+{
+  "url": "https://www.waveshare.net/w/upload/8/87/2-Axis_Pan-Tilt_Camera_Module_STEP.zip",
+  "step_sha256": "fd724ab8fb017635f793d6db7c763ad034b6f719931f8bf7df30a94da55e4f33",
+  "assembly": "PT_v5",
+  "units": "mm",
+  "size": [
+    84.2,
+    122.312,
+    166.473
+  ],
+  "scope": "PT v6.step, internal PT v5 label. The 33 top-level components are tessellated for viewing. The pan and tilt groupings and pivot positions approximate motion. Printed stand and target are independent. Two driver-board faces (each 0.178 mm²) could not be tessellated. No cable or vision model.",
+  "physicalVerification": false
+}

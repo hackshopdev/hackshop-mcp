@@ -1,0 +1,5 @@
+From,To,Check
+USB data,XIAO,SDK build and flash
+Audio processor,XIAO,16 kHz I2S v1.0.9
+Enclosed speaker,Keyed speaker socket,Power disconnected
+XIAO,Muse app,Wi-Fi and pairing

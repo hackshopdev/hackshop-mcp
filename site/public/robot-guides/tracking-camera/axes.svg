@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1040" height="620" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1040" height="620"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-620)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="1" y="1" width="1038" height="618" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="40" y="562" style="font-family: Helvetica-Bold; font-size: 31px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,1124) scale(1,-1)">C.01    Pan and tilt reference</text>
+			<text x="776" y="564" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,1128) scale(1,-1)">HACKSHOP    /    MM</text>
+			<path d="M 40,532 L 1000,532 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 40,80 L 1000,80 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="40" y="40" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,80) scale(1,-1)">Front layout, simplified from PT v6.step. Verify your brackets and servo IDs before motion.</text>
+			<rect x="227" y="109" width="286" height="12" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(7%,16%,19%); fill-rule: evenodd;"/>
+			<rect x="253" y="139" width="235" height="18" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<rect x="253" y="197" width="235" height="19" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<rect x="282" y="216" width="10" height="81" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(25%,36%,40%); fill-rule: evenodd;"/>
+			<rect x="440" y="216" width="10" height="81" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(25%,36%,40%); fill-rule: evenodd;"/>
+			<rect x="326" y="224" width="87" height="75" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(7%,16%,19%); fill-rule: evenodd;"/>
+			<rect x="300" y="299" width="137" height="21" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<rect x="352" y="320" width="32" height="99" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(25%,36%,40%); fill-rule: evenodd;"/>
+			<rect x="300" y="399" width="132" height="100" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(7%,16%,19%); fill-rule: evenodd;"/>
+			<circle cx="366" cy="430" r="24" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(9%,40%,86%); fill-rule: evenodd;"/>
+			<circle cx="366" cy="430" r="14" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(7%,16%,19%); fill-rule: evenodd;"/>
+			<path d="M 368,90 L 368,519 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 169,430 L 555,430 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 185,109 L 185,430 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 179,103 L 191,115 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 179,424 L 191,436 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="197.0" y="262.5" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,525) scale(1,-1)">~134</text>
+			<path d="M 520,430 L 650,430 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="661" y="423" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,846) scale(1,-1)">Tilt axis   /   ID 1</text>
+			<path d="M 520,309 L 650,309 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="661" y="302" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,604) scale(1,-1)">Pan axis   /   ID 2</text>
+			<path d="M 520,204 L 650,204 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="661" y="197" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,394) scale(1,-1)">Driver and host stack</text>
+			<path d="M 520,115 L 650,115 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="661" y="108" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,216) scale(1,-1)">Base on level desk</text>
+		</g>
+	</g>
+</svg>

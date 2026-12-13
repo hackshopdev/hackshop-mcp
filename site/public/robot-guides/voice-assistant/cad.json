@@ -1,0 +1,13 @@
+{
+  "url": "https://files.seeedstudio.com/wiki/respeakerv3/ReSpeakerLitev1.1.step",
+  "step_sha256": "4a9585d0177dbcfc0efa7d740c8731d0848484c89ee47e4a0cc919afd65d1528",
+  "assembly": "ReSpeaker_Lite_v1_1_1",
+  "units": "mm",
+  "size": [
+    83.602,
+    34.007,
+    10.93
+  ],
+  "scope": "The v1.1 board comes from Seeed STEP. The XIAO, speaker stack, feet and spacers illustrate placement. The plinth is the printable solid. Wiring, fastener fit, actual weight and acoustic response require a bench check.",
+  "physicalVerification": false
+}

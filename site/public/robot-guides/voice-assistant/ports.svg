@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1040" height="620" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1040" height="620"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-620)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="1" y="1" width="1038" height="618" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="40" y="562" style="font-family: Helvetica-Bold; font-size: 31px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,1124) scale(1,-1)">V.03    Connecting the board</text>
+			<text x="776" y="564" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,1128) scale(1,-1)">HACKSHOP    /    MM</text>
+			<path d="M 40,532 L 1000,532 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 40,80 L 1000,80 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="40" y="40" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,80) scale(1,-1)">Connection map only. Connect one USB port at a time for the indicated operation.</text>
+			<rect x="47" y="394" width="231" height="70" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="114.78" y="422" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,844) scale(1,-1)">Computer</text>
+			<path d="M 278,429 L 508,429 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 3;"/>
+			<circle cx="278" cy="429" r="4" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<circle cx="508" cy="429" r="4" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<text x="348.55" y="443" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,886) scale(1,-1)">USB data</text>
+			<rect x="508" y="394" width="224" height="70" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="566.09" y="422" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,844) scale(1,-1)">Small XIAO</text>
+			<text x="754" y="422" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,844) scale(1,-1)">Muse firmware</text>
+			<rect x="47" y="262" width="231" height="70" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="114.78" y="290" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,580) scale(1,-1)">Computer</text>
+			<path d="M 278,297 L 508,297 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 3;"/>
+			<circle cx="278" cy="297" r="4" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<circle cx="508" cy="297" r="4" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<text x="327.98" y="311" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,622) scale(1,-1)">Seeed update</text>
+			<rect x="508" y="262" width="224" height="70" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="568.33" y="290" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,580) scale(1,-1)">XMOS port</text>
+			<text x="754" y="290" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,580) scale(1,-1)">Audio firmware</text>
+			<rect x="47" y="130" width="231" height="70" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="123.09" y="158" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,316) scale(1,-1)">Speaker</text>
+			<path d="M 278,165 L 508,165 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 3;"/>
+			<circle cx="278" cy="165" r="4" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<circle cx="508" cy="165" r="4" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<text x="340.2" y="179" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,358) scale(1,-1)">Keyed lead</text>
+			<rect x="508" y="130" width="224" height="70" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="546.63" y="158" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,316) scale(1,-1)">Speaker socket</text>
+			<text x="754" y="158" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,316) scale(1,-1)">Unplug first</text>
+		</g>
+	</g>
+</svg>

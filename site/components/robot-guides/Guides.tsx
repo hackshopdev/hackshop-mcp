@@ -1,3 +1,4 @@
+import { PrintLibrary } from "./PrintLibrary";
 import {
   copyFor,
   featured,
@@ -82,7 +83,7 @@ export function Index({ locale: l }: { locale: Locale }) {
         <p className={s.fine}>
           {ja
             ? "いずれも実機未検証のデジタル試作です。"
-            : "Both builds are digital prototypes. Physical assembly and testing are still pending."}
+            : "These builds are digital prototypes. Physical assembly and testing are still pending."}
         </p>
       </div>
     </div>
@@ -91,6 +92,16 @@ export function Index({ locale: l }: { locale: Locale }) {
 
 const drawings: Record<string, [string, string]> = {
   layout: ["A.01 Bench layout", "A.01 作業台の配置"],
+  stack: ["V.01 Speaker assembly", "V.01 スピーカーの組立"],
+  seat: ["V.02 Plinth dimensions", "V.02 台座寸法"],
+  ports: ["V.03 Port identification", "V.03 端子の識別"],
+  flow: ["V.04 Pairing and audio", "V.04 接続と音声"],
+  balance: ["V.05 Stability", "V.05 安定性"],
+  axes: ["C.01 Rotation axes", "C.01 回転軸"],
+  marker: ["C.02 Target and stand", "C.02 台と立方体"],
+  host: ["C.03 Connections", "C.03 配線"],
+  detect: ["C.04 Color detection", "C.04 色検出"],
+  sweep: ["C.05 Sweep geometry", "C.05 旋回範囲"],
   feet: ["A.02 Foot hardware", "A.02 脚の取り付け"],
   pads: ["A.03 Jaw inserts", "A.03 グリッパーのパッド"],
   power: ["A.04 USB and power", "A.04 USBと電源の配線"],
@@ -108,7 +119,8 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
     c = copyFor(g, l),
     v = g.proof.demo_video,
     viewer = g.proof.interactive_3d.href;
-  const sibling = featured.find((other) => other.slug !== g.slug);
+  const sibling = featured[(featured.indexOf(g) + 1) % featured.length];
+  const desk = g.slug === "voice-assistant" || g.slug === "tracking-camera";
   const partRows = Object.entries(c.parts)
     .filter(([id]) => id !== "T1")
     .map(([id, [qty, label, description, link]]) => ({
@@ -135,7 +147,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
     [ja ? "実寸確認用紙" : "Full-size template", "template.pdf", "PDF · A4"],
     [ja ? "準備リスト" : "Tools and parts", "checklist.csv", "CSV"],
     [ja ? "配線と接続" : "Connections", "connections.csv", "CSV"],
-    [ja ? "製作ファイル一式" : "CAD, STL and Blender", "kit.zip", arm ? "ZIP · 36 MB" : "ZIP · 13 MB"],
+    [ja ? "製作ファイル一式" : "CAD, STL and Blender", "kit.zip", "ZIP"],
   ];
   return (
     <div className={s.page}>
@@ -175,6 +187,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
           </div>
           <nav className={s.jump} aria-label={ja ? "目次" : "Guide sections"}>
             <a href="#checklist">{ja ? "部品と工具" : "Parts & tools"}</a>
+            <a href="#printing">{ja ? "3Dプリント" : "3D printing"}</a>
             <a href="#assembly">{ja ? "組み立て" : "Assembly"}</a>
             <a href="#drawings">{ja ? "図面" : "Drawings"}</a>
             <a href="#simulation">{ja ? "動作試験" : "Simulation"}</a>
@@ -189,19 +202,22 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
               <div>
                 <p>{c.note}</p>
                 <a href={c.sources[0][1]} target="_blank" rel="noopener noreferrer">
-                  {arm
-                    ? ja
-                      ? "Seeedの双腕キットを見る"
-                      : "View the Seeed bimanual kit"
-                    : ja
-                      ? "Create 3の取り付け仕様"
-                      : "Check the Create 3 mounting plate"}{" "}
+                  {desk
+                    ? c.sources[0][0]
+                    : arm
+                      ? ja
+                        ? "Seeedの双腕キットを見る"
+                        : "View the Seeed bimanual kit"
+                      : ja
+                        ? "Create 3の取り付け仕様"
+                        : "Check the Create 3 mounting plate"}{" "}
                   ↗
                 </a>
               </div>
             </div>
-            <Checklist name={arm ? "Twin-arm-table" : "Camera-rover"} groups={groups} ja={ja} />
+            <Checklist name={g.slug.charAt(0).toUpperCase() + g.slug.slice(1)} groups={groups} ja={ja} />
           </section>
+          <PrintLibrary g={g} ja={ja} />
           <section id="assembly" className={s.section}>
             <div className={s.heading}>
               <div>
@@ -263,9 +279,35 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
               <div>
                 <p>{c.match}</p>
                 <p>{c.scope}</p>
+                {desk && (
+                  <p>
+                    <a href={c.sources[2][1]}>
+                      {ja ? "メーカーのSTEPを入手" : "Download manufacturer STEP"} ↗
+                    </a>{" "}
+                    · <a href={g.root + "/cad.json"}>{ja ? "照合記録" : "CAD report"}</a>
+                  </p>
+                )}
                 <div className={s.links}>
-                  <a href={viewer + "#layout"}>{ja ? "全体のCAD" : "View full CAD"} ↗</a>
-                  <a href={viewer + "#fit"}>{ja ? "はめ合いを確認" : "Inspect the fit"} ↗</a>
+                  <a href={viewer + "#layout"}>
+                    {desk
+                      ? ja
+                        ? "組み立てを3Dで確認"
+                        : "View assembly"
+                      : ja
+                        ? "全体のCAD"
+                        : "View full CAD"}{" "}
+                    ↗
+                  </a>
+                  <a href={viewer + "#fit"}>
+                    {desk
+                      ? ja
+                        ? "造形品を3Dで確認"
+                        : "Inspect prints"
+                      : ja
+                        ? "はめ合いを確認"
+                        : "Inspect the fit"}{" "}
+                    ↗
+                  </a>
                 </div>
               </div>
             </div>
@@ -341,7 +383,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
             <p className={s.fine}>
               {ja
                 ? "ファイルと映像は英語です。ZIPにはSTEP、STL、SVG、Blenderと試験記録が入っています。"
-                : "The ZIP includes STEP assemblies, printable STL files, SVG drawings, a Blender scene and test records."}
+                : "The ZIP includes STEP, print files, SVG drawings, a Blender scene and test records."}
             </p>
             <h3>{ja ? "資料と出典" : "Sources and credits"}</h3>
             <div className={s.links}>

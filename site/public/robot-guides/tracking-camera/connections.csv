@@ -1,0 +1,6 @@
+From,To,Check
+Kit supply,Driver board,Check 12 V / 5 A variant and board label
+Driver,Pan,ID 2
+Driver,Tilt,ID 1
+Camera,Pi 4B CSI,Ribbon orientation per vendor
+Pi 4B,Browser,Local address port 5000

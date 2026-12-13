@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1040" height="620" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1040" height="620"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-620)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="1" y="1" width="1038" height="618" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="40" y="562" style="font-family: Helvetica-Bold; font-size: 31px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,1124) scale(1,-1)">V.05    Stability threshold</text>
+			<text x="776" y="564" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,1128) scale(1,-1)">HACKSHOP    /    MM</text>
+			<path d="M 40,532 L 1000,532 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 40,80 L 1000,80 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="40" y="40" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,80) scale(1,-1)">Centered rigid body. Tip angle = atan(half depth / center height). Sliding can happen first.</text>
+			<rect x="198" y="179" width="148" height="289" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<path d="M 87,165 L 457,165 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="272" cy="341" r="9" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<path d="M 272,341 L 272,166 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 272,341 L 346,166 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 4;"/>
+			<text x="290" y="342" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,684) scale(1,-1)">h = 50</text>
+			<path d="M 198,143 L 346,143 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 192,137 L 204,149 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 340,137 L 352,149 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="252.54" y="152.0" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,304) scale(1,-1)">42.4</text>
+			<text x="216.4445" y="490" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,980) scale(1,-1)">Tip at 23.0°</text>
+			<rect x="676" y="179" width="148" height="289" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<rect x="599.5" y="166" width="301.0" height="13" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<path d="M 565,165 L 935,165 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<circle cx="750" cy="341" r="9" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<path d="M 750,341 L 750,166 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 750,341 L 900.5,166 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 4;"/>
+			<text x="768" y="342" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,684) scale(1,-1)">h = 50</text>
+			<path d="M 599.5,143 L 900.5,143 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 593.5,137 L 605.5,149 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 894.5,137 L 906.5,149 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="738.88" y="152.0" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,304) scale(1,-1)">86</text>
+			<text x="694.4445" y="490" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,980) scale(1,-1)">Tip at 40.7°</text>
+		</g>
+	</g>
+</svg>

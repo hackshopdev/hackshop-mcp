@@ -1,0 +1,722 @@
+{
+  "en": {
+    "title": "Color-tracking camera",
+    "subject": "Waveshare 2-Axis PT + Raspberry Pi 4B",
+    "description": "Build a desk camera that follows a blue cube. Print the target and stand, assemble the Waveshare pan-tilt kit and test motion in 3D.",
+    "alt": "Two-axis camera beside a printed orange stand with a blue target",
+    "activity": "Move a blue cube across the desk. See when the camera keeps up and when the target slips out of frame.",
+    "note": "The camera, two servos and driver come in one kit. This version uses a separate Raspberry Pi 4B and microSD. Check the power supply option. The stand stays on the desk, away from the mechanism.",
+    "match": "Waveshare’s archive contains PT v6.step with the internal label PT v5. The model spans 84.2 × 122.31 × 166.47 mm in its supplied pose. Check your revision. The target stands independently and needs no mounting holes.",
+    "scope": "The web model groups all 33 top-level CAD components for motion. Two small driver-board faces (0.178 mm² each) did not tessellate. The linked STEP is the reference. The printed solids are separate, closed meshes.",
+    "limits": "The simulator follows a known target with a speed limit and a configurable field of view. It models no image recognition, cable loads or collisions. Angles and speed settings are for the screen only.",
+    "sources": [
+      [
+        "Waveshare camera kit",
+        "https://www.waveshare.com/product/2-axis-pan-tilt-camera-module.htm"
+      ],
+      [
+        "Waveshare assembly and calibration",
+        "https://www.waveshare.com/wiki/2-Axis_Pan-Tilt_Camera_Module_Assembly_and_Configuration_Guide"
+      ],
+      [
+        "Waveshare PT STEP archive",
+        "https://www.waveshare.net/w/upload/8/87/2-Axis_Pan-Tilt_Camera_Module_STEP.zip"
+      ],
+      [
+        "Waveshare module manual",
+        "https://www.waveshare.com/wiki/2-Axis_Pan-Tilt_Camera_Module"
+      ],
+      [
+        "Host installation and camera mode",
+        "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/README.md"
+      ],
+      [
+        "Color tracking logic",
+        "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/cv_ctrl.py"
+      ],
+      [
+        "Color and radius settings",
+        "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/config.yaml"
+      ],
+      [
+        "Camera controls",
+        "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/templates/index.html"
+      ]
+    ],
+    "tools": {
+      "measure": [
+        "Calipers",
+        "Check the print and the hardware before assembly."
+      ],
+      "print": [
+        "FDM printer or print service",
+        "Use a 0.4 mm nozzle and the files below. A local print shop can do this step."
+      ],
+      "computer": [
+        "Computer and browser",
+        "Open the manufacturer instructions before disconnecting anything."
+      ],
+      "driver": [
+        "Small Phillips driver",
+        "Choose a bit that fits the screw head without play."
+      ],
+      "reader": [
+        "microSD reader",
+        "Check the card label and capacity before imaging."
+      ],
+      "spanner": [
+        "Kit wrench and hex tools",
+        "Match each tool to the supplied hardware. Use the correct screw length in each bracket."
+      ]
+    },
+    "parts": {
+      "kit": [
+        "1 set",
+        "Waveshare 2-Axis Pan-Tilt Camera Module",
+        "Check for camera and ribbon, two bus servos, driver board, LED, antenna, bearing, plates, cables and fixings.",
+        "https://www.waveshare.com/product/2-axis-pan-tilt-camera-module.htm"
+      ],
+      "pi": [
+        "1",
+        "Raspberry Pi 4B",
+        "Use a Pi 4B and its matching camera ribbon for this CAD revision.",
+        "https://www.waveshare.com/wiki/2-Axis_Pan-Tilt_Camera_Module_Assembly_and_Configuration_Guide"
+      ],
+      "card": [
+        "1",
+        "Spare microSD card",
+        "Use a spare card compatible with the selected host image. Imaging erases its contents.",
+        "https://www.waveshare.com/wiki/2-Axis_Pan-Tilt_Camera_Module_Assembly_and_Configuration_Guide"
+      ],
+      "power": [
+        "1",
+        "Matching Waveshare supply",
+        "Select the vendor’s 12 V, 5 A supply option for this kit. Verify your board labels and local plug.",
+        "https://www.waveshare.com/product/2-axis-pan-tilt-camera-module.htm"
+      ],
+      "tower": [
+        "1 print",
+        "Freestanding marker stand",
+        "Print in a neutral or orange PLA. Keep it distinct from the blue cube.",
+        null
+      ],
+      "cube": [
+        "1 print",
+        "Blue tracking cube",
+        "Matte blue PLA, 40 mm on each edge. Avoid shiny filament.",
+        null
+      ]
+    },
+    "steps": [
+      {
+        "title": "Sort the kit by stage",
+        "actions": [
+          "Open the Waveshare parts diagram. Lay out the lower plates, driver, Pi, camera, bearing, servos and labeled screw groups. Compare the ribbon connector with the Pi 4B.",
+          "Keep power disconnected while fitting hardware."
+        ],
+        "check": "Compare the actual brackets to the model before using the screw chart.",
+        "view": "poster",
+        "plate": "axes",
+        "tools": [
+          "computer"
+        ],
+        "parts": [
+          "kit",
+          "pi",
+          "power"
+        ],
+        "link": [
+          "Waveshare camera kit",
+          "https://www.waveshare.com/product/2-axis-pan-tilt-camera-module.htm"
+        ],
+        "files": []
+      },
+      {
+        "title": "Print the two target parts",
+        "actions": [
+          "Print tower.3mf upright on its 74 mm foot. Print target.3mf separately in matte blue. Use the individual settings below and cool both parts before measuring.",
+          "Seat the cube in the square rim without force. Its center sits 134.2 mm above the table."
+        ],
+        "check": "A 40 mm cube in the 41.2 mm pocket has 0.6 mm clearance on each side.",
+        "view": "prints",
+        "plate": "marker",
+        "tools": [
+          "print",
+          "measure"
+        ],
+        "parts": [
+          "tower",
+          "cube"
+        ],
+        "link": null,
+        "files": [
+          "tower.3mf",
+          "target.3mf"
+        ]
+      },
+      {
+        "title": "Prepare the Pi and lower plates",
+        "actions": [
+          "Use a spare microSD. Confirm the device name and capacity, then follow the vendor’s Pi 4B imaging instructions for a supported OS. Insert the card with power off.",
+          "Match the host, driver and standoff positions to the Waveshare exploded diagram. Leave access for the camera cable."
+        ],
+        "check": "No exposed solder joint touches metal. The card and connectors remain accessible.",
+        "view": "lower",
+        "plate": "host",
+        "tools": [
+          "computer",
+          "reader",
+          "driver"
+        ],
+        "parts": [
+          "pi",
+          "card",
+          "kit"
+        ],
+        "link": [
+          "Waveshare assembly and calibration",
+          "https://www.waveshare.com/wiki/2-Axis_Pan-Tilt_Camera_Module_Assembly_and_Configuration_Guide"
+        ],
+        "files": []
+      },
+      {
+        "title": "Assemble the rotating base",
+        "actions": [
+          "Fit the lower servo, retainer and thrust bearing in the order on the official drawing. Fasten the upright bracket with the matching screw group.",
+          "Identify the lower servo lead as PAN and the upper one as TILT. Keep them separate until ID setup."
+        ],
+        "check": "The bearing sits flat and no cable crosses the mating surfaces.",
+        "view": "drive",
+        "plate": "axes",
+        "tools": [
+          "driver",
+          "spanner"
+        ],
+        "parts": [
+          "kit"
+        ],
+        "link": [
+          "Waveshare assembly and calibration",
+          "https://www.waveshare.com/wiki/2-Axis_Pan-Tilt_Camera_Module_Assembly_and_Configuration_Guide"
+        ],
+        "files": []
+      },
+      {
+        "title": "Mount the camera head",
+        "actions": [
+          "Attach the tilt servo and camera bracket in the orientation shown by Waveshare. Mount the camera and light with the lens facing the open side.",
+          "With power disconnected, open the Pi camera latch, align the contacts with the manufacturer photo, insert the ribbon squarely and close the latch."
+        ],
+        "check": "The lens is unobstructed and the ribbon has a loose bend at both axes.",
+        "view": "optic",
+        "plate": "host",
+        "tools": [
+          "driver",
+          "spanner"
+        ],
+        "parts": [
+          "kit",
+          "pi"
+        ],
+        "link": [
+          "Waveshare assembly and calibration",
+          "https://www.waveshare.com/wiki/2-Axis_Pan-Tilt_Camera_Module_Assembly_and_Configuration_Guide"
+        ],
+        "files": []
+      },
+      {
+        "title": "Identify the pan servo",
+        "actions": [
+          "For a preconfigured unit, verify the IDs before changing anything. For two factory-ID servos, connect only PAN to the driver as shown in the vendor’s ID procedure.",
+          "Secure the base, clear the mechanism, check the board label and use the matched supply. In the PT controller interface follow BUS_SERVO_ID_SET to change only the pan servo from 1 to 2."
+        ],
+        "check": "Power off before reconnecting TILT. Pan is ID 2 and tilt is ID 1.",
+        "view": "wire",
+        "plate": "host",
+        "tools": [
+          "computer"
+        ],
+        "parts": [
+          "kit",
+          "power"
+        ],
+        "link": [
+          "Waveshare assembly and calibration",
+          "https://www.waveshare.com/wiki/2-Axis_Pan-Tilt_Camera_Module_Assembly_and_Configuration_Guide"
+        ],
+        "files": []
+      },
+      {
+        "title": "Center both axes",
+        "actions": [
+          "Follow the official midpoint procedure with both servo IDs verified. Keep hands away during motion. Check the front-facing reference in the vendor photos.",
+          "Try a small manual movement in each direction and return to center. Cut power if a lead pulls taut or the motor stalls."
+        ],
+        "check": "Both axes return to the reference without binding or twisting a cable.",
+        "view": "drive",
+        "plate": "sweep",
+        "tools": [
+          "computer"
+        ],
+        "parts": [
+          "kit",
+          "power"
+        ],
+        "link": [
+          "Waveshare assembly and calibration",
+          "https://www.waveshare.com/wiki/2-Axis_Pan-Tilt_Camera_Module_Assembly_and_Configuration_Guide"
+        ],
+        "files": []
+      },
+      {
+        "title": "Open the local camera feed",
+        "actions": [
+          "Follow the Waveshare host setup for the installed OS and camera. Select Camera PT for the module as described in the linked README. Leave automatic movement locked.",
+          "On the same trusted network open the Pi address on port 5000. Check the live view against an empty desk."
+        ],
+        "check": "A clear feed responds when the cube moves. Keep the interface on the local network.",
+        "view": "wire",
+        "plate": "host",
+        "tools": [
+          "computer"
+        ],
+        "parts": [
+          "pi",
+          "card",
+          "kit"
+        ],
+        "link": [
+          "Host installation and camera mode",
+          "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/README.md"
+        ],
+        "files": []
+      },
+      {
+        "title": "Find the blue cube while locked",
+        "actions": [
+          "Select LOCK, then COLOR. Center the stand about 400 mm in front of the camera on an uncluttered desk. Remove other blue objects.",
+          "Check the overlay. The linked configuration uses blue with a minimum radius of 12 pixels. Move closer within the clear area or improve lighting if detection drops."
+        ],
+        "check": "The overlay follows only the cube. The camera remains stationary.",
+        "view": "prints",
+        "plate": "detect",
+        "tools": [
+          "computer",
+          "measure"
+        ],
+        "parts": [
+          "kit",
+          "pi",
+          "tower",
+          "cube"
+        ],
+        "link": [
+          "Color and radius settings",
+          "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/config.yaml"
+        ],
+        "files": []
+      },
+      {
+        "title": "Try one slow pass",
+        "actions": [
+          "Test a short sweep in the simulator first. On the real desk clear the motion area and keep the supply switch accessible. Select UNLOCK only after stable detection.",
+          "Move the stand a few centimeters sideways and back. Select LOCK, exit COLOR and shut down the Pi before disconnecting power."
+        ],
+        "check": "Stop on unexpected movement. Record the lighting and distance that worked for your cube.",
+        "view": "poster",
+        "plate": "sweep",
+        "tools": [
+          "computer"
+        ],
+        "parts": [
+          "kit",
+          "pi",
+          "tower",
+          "cube"
+        ],
+        "link": [
+          "Camera controls",
+          "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/templates/index.html"
+        ],
+        "files": []
+      }
+    ],
+    "results": [
+      [
+        "Marker center",
+        "134.2 mm",
+        "114.2 mm ledge plus half the cube height."
+      ],
+      [
+        "Horizontal aim",
+        "26.6°",
+        "200 mm sideways at 400 mm forward from the pan axis."
+      ],
+      [
+        "Time to turn",
+        "0.59 s",
+        "Ideal minimum at an assumed 45 degrees per second, from center."
+      ]
+    ]
+  },
+  "ja": {
+    "title": "色を追うカメラ",
+    "subject": "Waveshare 2-Axis PT + Raspberry Pi 4B",
+    "description": "青い立方体を追う卓上カメラを製作。ターゲットと台を造形し、Waveshareキットを組み立て、動きを3Dで試せます。",
+    "alt": "2軸カメラとオレンジの台に載った青い立方体",
+    "activity": "青い立方体を左右に動かし、どの速さまでカメラが追えるか試します。",
+    "note": "カメラ、サーボ2台、ドライバーはキット品。別途Pi 4BとmicroSDが必要です。電源の選択も確認。造形する台はカメラから離して置きます。",
+    "match": "公開ファイルPT v6.stepの内部名はPT v5です。初期姿勢の外寸は84.2 × 122.31 × 166.47 mm。版を確認してください。台は独立式で取り付け穴は不要です。",
+    "scope": "33個の上位部品を可動グループに分けました。ドライバーの微小面2枚は表示されないためメーカーSTEPで確認します。造形部品は独立した閉じたメッシュです。",
+    "limits": "既知の位置、速度制限と画角によるシミュレーションです。画像処理、配線の負荷、衝突は計算しません。設定値は画面専用です。",
+    "sources": [
+      [
+        "カメラキット",
+        "https://www.waveshare.com/product/2-axis-pan-tilt-camera-module.htm"
+      ],
+      [
+        "公式組立・校正手順",
+        "https://www.waveshare.com/wiki/2-Axis_Pan-Tilt_Camera_Module_Assembly_and_Configuration_Guide"
+      ],
+      [
+        "公式STEP一式",
+        "https://www.waveshare.net/w/upload/8/87/2-Axis_Pan-Tilt_Camera_Module_STEP.zip"
+      ],
+      [
+        "モジュール説明書",
+        "https://www.waveshare.com/wiki/2-Axis_Pan-Tilt_Camera_Module"
+      ],
+      [
+        "ホスト設定",
+        "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/README.md"
+      ],
+      [
+        "追跡プログラム",
+        "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/cv_ctrl.py"
+      ],
+      [
+        "色と半径の設定",
+        "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/config.yaml"
+      ],
+      [
+        "操作画面",
+        "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/templates/index.html"
+      ]
+    ],
+    "tools": {
+      "measure": [
+        "ノギス",
+        "実物と造形品を組み立て前に測ります。"
+      ],
+      "print": [
+        "FDMプリンターまたは印刷サービス",
+        "ノズル径0.4 mm。下のファイルを印刷サービスに渡すこともできます。"
+      ],
+      "computer": [
+        "パソコンとブラウザー",
+        "作業前にメーカーの説明書を開きます。"
+      ],
+      "driver": [
+        "精密プラスドライバー",
+        "ねじの頭に合うビットを選びます。"
+      ],
+      "reader": [
+        "microSDリーダー",
+        "書き込み先の容量と名前を確認。"
+      ],
+      "spanner": [
+        "付属レンチ類",
+        "金具ごとに工具とねじの長さを合わせます。"
+      ]
+    },
+    "parts": {
+      "kit": [
+        "1組",
+        "Waveshare 2軸カメラ",
+        "カメラとフレキ、サーボ2台、基板、LED、アンテナ、軸受、プレート、ケーブル、ねじを照合。",
+        "https://www.waveshare.com/product/2-axis-pan-tilt-camera-module.htm"
+      ],
+      "pi": [
+        "1",
+        "Raspberry Pi 4B",
+        "このCADに合わせてPi 4Bと対応ケーブルを使用。",
+        "https://www.waveshare.com/wiki/2-Axis_Pan-Tilt_Camera_Module_Assembly_and_Configuration_Guide"
+      ],
+      "card": [
+        "1",
+        "予備のmicroSD",
+        "選択したOSに対応する空のカード。書き込みで内容は消去されます。",
+        "https://www.waveshare.com/wiki/2-Axis_Pan-Tilt_Camera_Module_Assembly_and_Configuration_Guide"
+      ],
+      "power": [
+        "1",
+        "指定電源",
+        "キット用の指定品12 V、5 Aと地域に合うプラグを確認。",
+        "https://www.waveshare.com/product/2-axis-pan-tilt-camera-module.htm"
+      ],
+      "tower": [
+        "1個造形",
+        "自立式の台",
+        "無彩色かオレンジのPLAを使い、青と区別します。",
+        null
+      ],
+      "cube": [
+        "1個造形",
+        "青い立方体",
+        "つや消しの青いPLA。一辺40 mm。",
+        null
+      ]
+    },
+    "steps": [
+      {
+        "title": "部品を仕分ける",
+        "actions": [
+          "公式図を見てプレート、基板、カメラ、軸受、サーボ、ねじを分類。フレキ端子をPi 4Bと照合。",
+          "組立中は電源を外します。"
+        ],
+        "check": "実物の金具と図面の版を照合します。",
+        "view": "poster",
+        "plate": "axes",
+        "tools": [
+          "computer"
+        ],
+        "parts": [
+          "kit",
+          "pi",
+          "power"
+        ],
+        "link": [
+          "カメラキット",
+          "https://www.waveshare.com/product/2-axis-pan-tilt-camera-module.htm"
+        ],
+        "files": []
+      },
+      {
+        "title": "台と立方体を造形",
+        "actions": [
+          "tower.3mfは74 mm角の底を下に。target.3mfは別に青で造形。各設定で印刷してから冷却。",
+          "無理なく台に載せ、中心高134.2 mmを確認します。"
+        ],
+        "check": "40 mm角に対し内寸41.2 mm、片側0.6 mmの余裕。",
+        "view": "prints",
+        "plate": "marker",
+        "tools": [
+          "print",
+          "measure"
+        ],
+        "parts": [
+          "tower",
+          "cube"
+        ],
+        "link": null,
+        "files": [
+          "tower.3mf",
+          "target.3mf"
+        ]
+      },
+      {
+        "title": "Piと下部プレートを準備",
+        "actions": [
+          "空のmicroSDの名前と容量を確認し、メーカー指定のPi 4B用OSを書き込みます。電源を切って挿入。",
+          "分解図通りに基板と支柱を並べ、フレキを通す余裕を残します。"
+        ],
+        "check": "はんだ面が金属に触れず、カードと端子に届きます。",
+        "view": "lower",
+        "plate": "host",
+        "tools": [
+          "computer",
+          "reader",
+          "driver"
+        ],
+        "parts": [
+          "pi",
+          "card",
+          "kit"
+        ],
+        "link": [
+          "公式組立・校正手順",
+          "https://www.waveshare.com/wiki/2-Axis_Pan-Tilt_Camera_Module_Assembly_and_Configuration_Guide"
+        ],
+        "files": []
+      },
+      {
+        "title": "旋回台を組む",
+        "actions": [
+          "下側サーボ、押さえ、スラスト軸受を公式図の順で組み、支柱を指定ねじで固定。",
+          "下側にPAN、上側にTILTと印を付け、ID設定まで別々にします。"
+        ],
+        "check": "軸受が水平で配線の挟み込みがありません。",
+        "view": "drive",
+        "plate": "axes",
+        "tools": [
+          "driver",
+          "spanner"
+        ],
+        "parts": [
+          "kit"
+        ],
+        "link": [
+          "公式組立・校正手順",
+          "https://www.waveshare.com/wiki/2-Axis_Pan-Tilt_Camera_Module_Assembly_and_Configuration_Guide"
+        ],
+        "files": []
+      },
+      {
+        "title": "カメラヘッドを組む",
+        "actions": [
+          "チルトサーボと金具の向きを公式図に合わせ、レンズが開口側を向くようカメラとライトを固定。",
+          "電源を外し、公式写真に合わせフレキをまっすぐ差してラッチを閉じます。"
+        ],
+        "check": "レンズが隠れず、両軸でフレキに余裕があります。",
+        "view": "optic",
+        "plate": "host",
+        "tools": [
+          "driver",
+          "spanner"
+        ],
+        "parts": [
+          "kit",
+          "pi"
+        ],
+        "link": [
+          "公式組立・校正手順",
+          "https://www.waveshare.com/wiki/2-Axis_Pan-Tilt_Camera_Module_Assembly_and_Configuration_Guide"
+        ],
+        "files": []
+      },
+      {
+        "title": "パンのIDを確認",
+        "actions": [
+          "設定済みなら先にIDを確認。初期IDが同じ場合は公式手順に従いPANだけを接続。",
+          "台を固定し周囲を空け、表示を確認して指定電源を使用。公式のBUS_SERVO_ID_SET手順でPANのみ1から2へ変更。"
+        ],
+        "check": "電源を切ってTILTを接続。PANは2、TILTは1です。",
+        "view": "wire",
+        "plate": "host",
+        "tools": [
+          "computer"
+        ],
+        "parts": [
+          "kit",
+          "power"
+        ],
+        "link": [
+          "公式組立・校正手順",
+          "https://www.waveshare.com/wiki/2-Axis_Pan-Tilt_Camera_Module_Assembly_and_Configuration_Guide"
+        ],
+        "files": []
+      },
+      {
+        "title": "両軸を中立にする",
+        "actions": [
+          "IDを確認し公式の中立設定を実施。動作中は手を離します。",
+          "少しずつ各方向を試し中央へ戻します。線が張る、または失速したら停止し電源を切ります。"
+        ],
+        "check": "線をねじらず基準位置に戻ります。",
+        "view": "drive",
+        "plate": "sweep",
+        "tools": [
+          "computer"
+        ],
+        "parts": [
+          "kit",
+          "power"
+        ],
+        "link": [
+          "公式組立・校正手順",
+          "https://www.waveshare.com/wiki/2-Axis_Pan-Tilt_Camera_Module_Assembly_and_Configuration_Guide"
+        ],
+        "files": []
+      },
+      {
+        "title": "ローカル映像を確認",
+        "actions": [
+          "OSとカメラに合わせ公式ホスト手順を完了し、READMEでCamera PTを選択。自動動作はロック。",
+          "同じ信頼できるネットワークからPiの5000番ポートに接続し机の映像を確認。"
+        ],
+        "check": "立方体が映ることを確認。操作画面は外部公開しません。",
+        "view": "wire",
+        "plate": "host",
+        "tools": [
+          "computer"
+        ],
+        "parts": [
+          "pi",
+          "card",
+          "kit"
+        ],
+        "link": [
+          "ホスト設定",
+          "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/README.md"
+        ],
+        "files": []
+      },
+      {
+        "title": "ロック中に青を検出",
+        "actions": [
+          "LOCK、続けてCOLORを選択。カメラ前方約400 mmに台を置き、周囲から青い物を除きます。",
+          "青の検出円を確認。指定版のしきい値は半径12画素です。見失う場合は安全な範囲で近づけるか照明を調整。"
+        ],
+        "check": "カメラが動かず、検出表示だけが立方体を追います。",
+        "view": "prints",
+        "plate": "detect",
+        "tools": [
+          "computer",
+          "measure"
+        ],
+        "parts": [
+          "kit",
+          "pi",
+          "tower",
+          "cube"
+        ],
+        "link": [
+          "色と半径の設定",
+          "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/config.yaml"
+        ],
+        "files": []
+      },
+      {
+        "title": "ゆっくり一往復する",
+        "actions": [
+          "先に画面で短い往復を試します。実機は周囲を空けスイッチに届く状態で、安定検出を確認してUNLOCK。",
+          "台を数cm横へ動かして戻し、LOCK、COLOR終了、Piのシャットダウン後に電源を外します。"
+        ],
+        "check": "予期しない動きで停止。照明と距離を記録します。",
+        "view": "poster",
+        "plate": "sweep",
+        "tools": [
+          "computer"
+        ],
+        "parts": [
+          "kit",
+          "pi",
+          "tower",
+          "cube"
+        ],
+        "link": [
+          "操作画面",
+          "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/templates/index.html"
+        ],
+        "files": []
+      }
+    ],
+    "results": [
+      [
+        "中心高",
+        "134.2 mm",
+        "台の座面114.2 mmと立方体の半分の合計。"
+      ],
+      [
+        "水平角",
+        "26.6°",
+        "旋回軸から前方400 mm、横200 mmの場合。"
+      ],
+      [
+        "旋回時間",
+        "0.59 s",
+        "中央から毎秒45度と仮定した最短時間。"
+      ]
+    ]
+  }
+}

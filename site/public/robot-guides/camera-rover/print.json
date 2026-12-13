@@ -1,0 +1,38 @@
+{
+  "project": "camera-rover",
+  "slicer": "PrusaSlicer-2.9.8 based on Slic3r (with GUI support)",
+  "units": "mm",
+  "nozzle": 0.4,
+  "support": false,
+  "fillPattern": "rectilinear",
+  "firstLayer": "same as layer",
+  "filamentDiameter": 1.75,
+  "assumedDensity": {
+    "PLA": 1.24,
+    "TPU": 1.2
+  },
+  "physicalTest": false,
+  "parts": [
+    {
+      "id": "cradle",
+      "quantity": 1,
+      "material": "PLA",
+      "layer": 0.2,
+      "walls": 4,
+      "infill": 100,
+      "bounds": [
+        60.0,
+        162.0,
+        24.0
+      ],
+      "triangles": 5236,
+      "layers": 120,
+      "grams": 72.43,
+      "sha256": {
+        "stl": "37eda84de22d884d3c9855546a4910915832f33b2d705993bc98efce6399f740",
+        "3mf": "c0cdeb4a9527e3e9c3f5a491b311e0d2aa3d62ababae9d0ee3023e4960033805",
+        "step": "71ea091e16bba8fd0326b5dcbcc4b1c58c84f755f3d58f2d7ba7390da957f792"
+      }
+    }
+  ]
+}

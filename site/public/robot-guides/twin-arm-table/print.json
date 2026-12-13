@@ -1,0 +1,80 @@
+{
+  "project": "twin-arm-table",
+  "slicer": "PrusaSlicer-2.9.8 based on Slic3r (with GUI support)",
+  "units": "mm",
+  "nozzle": 0.4,
+  "support": false,
+  "fillPattern": "rectilinear",
+  "firstLayer": "same as layer",
+  "filamentDiameter": 1.75,
+  "assumedDensity": {
+    "PLA": 1.24,
+    "TPU": 1.2
+  },
+  "physicalTest": false,
+  "parts": [
+    {
+      "id": "fixed",
+      "quantity": 2,
+      "material": "TPU",
+      "layer": 0.15,
+      "walls": 3,
+      "infill": 100,
+      "bounds": [
+        6.8,
+        18.0,
+        9.0
+      ],
+      "triangles": 28,
+      "layers": 60,
+      "grams": 0.95,
+      "sha256": {
+        "stl": "7ecfb3293d3f38f8af296a09e7c0e51fb9b84719a6fd4acd91d60c658a161d97",
+        "3mf": "54156a3d35f445cf773271fe9cc229b770520e23f6538d9e7f92bba8f385ae07",
+        "step": "09d689e42a2f31293386ea886d200a786982ce91d404c62fa69bcc4ac6152174"
+      }
+    },
+    {
+      "id": "moving",
+      "quantity": 2,
+      "material": "TPU",
+      "layer": 0.15,
+      "walls": 3,
+      "infill": 100,
+      "bounds": [
+        5.97,
+        18.0,
+        9.0
+      ],
+      "triangles": 28,
+      "layers": 60,
+      "grams": 0.85,
+      "sha256": {
+        "stl": "931219fa5cd39e985a47e7ce6b448f56082ae7fc2bed7a34ece2585d3d656302",
+        "3mf": "dd24ced6a14ee16e448508b60969efe8736f26b2dbf004d276a0b79528d3eccc",
+        "step": "30fade2e9a64c27b0c0ae23baf65e2f81a0c5b5912b8455793f6558f1807121a"
+      }
+    },
+    {
+      "id": "block",
+      "quantity": 2,
+      "material": "PLA",
+      "layer": 0.2,
+      "walls": 3,
+      "infill": 37,
+      "bounds": [
+        34.0,
+        34.0,
+        34.0
+      ],
+      "triangles": 12,
+      "layers": 170,
+      "grams": 24.14,
+      "sha256": {
+        "stl": "5c69713e46d8f822d8736d282f60d0b5cc3211fcd491c4b56f08cfadbb94edec",
+        "3mf": "f4f2e7116e22241eea25ddc36bec0ed4c11b9b3e237568e697a4367fbfb1c712",
+        "step": "41c0595fb76d196fbdddc4bdfa66b64cc9065f22d75536d2c195a3f5f2361752"
+      }
+    }
+  ]
+}

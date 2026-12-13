@@ -1,0 +1,13 @@
+Ready,Item,Count,Check
+,Waveshare 2-Axis Pan-Tilt Camera Module,1 set,"Check for camera and ribbon, two bus servos, driver board, LED, antenna, bearing, plates, cables and fixings."
+,Raspberry Pi 4B,1,Use a Pi 4B and its matching camera ribbon for this CAD revision.
+,Spare microSD card,1,Use a spare card compatible with the selected host image. Imaging erases its contents.
+,Matching Waveshare supply,1,"Select the vendor’s 12 V, 5 A supply option for this kit. Verify your board labels and local plug."
+,Freestanding marker stand,1 print,Print in a neutral or orange PLA. Keep it distinct from the blue cube.
+,Blue tracking cube,1 print,"Matte blue PLA, 40 mm on each edge. Avoid shiny filament."
+,Calipers,1,Check the print and the hardware before assembly.
+,FDM printer or print service,1,Use a 0.4 mm nozzle and the files below. A local print shop can do this step.
+,Computer and browser,1,Open the manufacturer instructions before disconnecting anything.
+,Small Phillips driver,1,Choose a bit that fits the screw head without play.
+,microSD reader,1,Check the card label and capacity before imaging.
+,Kit wrench and hex tools,1,Match each tool to the supplied hardware. Use the correct screw length in each bracket.

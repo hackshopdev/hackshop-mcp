@@ -4,3 +4,5 @@ site/public/robot-guides/**/*.step binary
 site/public/robot-guides/**/*.pdf binary
 site/public/robot-guides/**/*.csv -text whitespace=cr-at-eol
 site/public/robot-guides/player.js binary
+site/public/robot-guides/lab.js binary
+site/public/robot-guides/**/*.3mf binary

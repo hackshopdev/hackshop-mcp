@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1040" height="620" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1040" height="620"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-620)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="1" y="1" width="1038" height="618" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="40" y="562" style="font-family: Helvetica-Bold; font-size: 31px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,1124) scale(1,-1)">C.05    Tracking angle</text>
+			<text x="776" y="564" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,1128) scale(1,-1)">HACKSHOP    /    MM</text>
+			<path d="M 40,532 L 1000,532 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 40,80 L 1000,80 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="40" y="40" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,80) scale(1,-1)">Geometric example only. The simulator uses a rate limit and known marker position.</text>
+			<circle cx="337" cy="138" r="31" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(7%,16%,19%); fill-rule: evenodd;"/>
+			<path d="M 337,138 L 337,462 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 337,138 L 499,462 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 4;"/>
+			<rect x="482" y="445" width="34" height="34" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(9%,40%,86%); fill-rule: evenodd;"/>
+			<path d="M 337,485 L 499,485 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 331,479 L 343,491 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 493,479 L 505,491 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="401.32" y="494.0" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,988) scale(1,-1)">200</text>
+			<path d="M 271,138 L 271,462 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 265,132 L 277,144 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 265,456 L 277,468 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="283.0" y="293.0" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,586) scale(1,-1)">400</text>
+			<text x="355" y="250" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,500) scale(1,-1)">26.6°</text>
+			<text x="550" y="450" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(9%,40%,86%); stroke:none;" transform="translate(0,900) scale(1,-1)">Cube center</text>
+			<text x="615" y="332" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,664) scale(1,-1)">TOP VIEW</text>
+			<text x="615" y="280" style="font-family: Helvetica-Bold; font-size: 22px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,560) scale(1,-1)">Angle = atan(200 / 400)</text>
+			<text x="615" y="227" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,454) scale(1,-1)">Start at the pan axis.</text>
+			<text x="615" y="190" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,380) scale(1,-1)">Leave room for cables.</text>
+			<text x="380" y="111" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,222) scale(1,-1)">Camera</text>
+		</g>
+	</g>
+</svg>

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
@@ -7,8 +8,13 @@ import { guides, guidePath, copyFor, guideSchema } from "../site/lib/robot-guide
 
 const origin = "https://www.hackshop.dev";
 describe("robot build guide publishing", () => {
-  it("publishes each language and both projects exactly once", () => {
-    expect(guides.map((g) => g.slug).sort()).toEqual(["camera-rover", "twin-arm-table"]);
+  it("publishes each language and all projects exactly once", () => {
+    expect(guides.map((g) => g.slug).sort()).toEqual([
+      "camera-rover",
+      "tracking-camera",
+      "twin-arm-table",
+      "voice-assistant",
+    ]);
     const list = sitemap();
     for (const prefix of ["", "/ja"]) {
       for (const suffix of ["", ...guides.map((g) => "/" + g.slug)]) {
@@ -58,6 +64,30 @@ describe("robot build guide publishing", () => {
       }
       const base = "site/public" + g.root + "/";
       expect(readFileSync(base + "viewer.html", "utf8")).toContain('content="noindex');
+      const print = JSON.parse(readFileSync(base + "print.json", "utf8"));
+      expect(print.project).toBe(g.slug);
+      expect(print.physicalTest).toBe(false);
+      expect(existsSync(base + "print.zip")).toBe(true);
+      for (const p of print.parts) {
+        expect(p.quantity).toBeGreaterThan(0);
+        expect(p.layer * p.layers).toBeCloseTo(p.bounds[2]);
+        expect(existsSync(base + "print-" + p.id + ".jpg")).toBe(true);
+        for (const ext of ["stl", "step", "3mf"]) {
+          expect(
+            createHash("sha256")
+              .update(readFileSync(base + p.id + "." + ext))
+              .digest("hex"),
+          ).toBe(p.sha256[ext]);
+        }
+      }
+      if (["voice-assistant", "tracking-camera"].includes(g.slug)) {
+        const meshes = JSON.parse(gunzipSync(readFileSync(base + "model.bin")).toString());
+        expect(meshes.filter((m: string[]) => m[4] === "print").map((m: string[]) => m[0])).toEqual(
+          print.parts.map((p: { id: string }) => "print-" + p.id),
+        );
+        expect(JSON.parse(readFileSync(base + "sequence.json", "utf8")).steps).toEqual(g.en.steps);
+        return;
+      }
       expect(
         gunzipSync(readFileSync(base + "model.bin"))
           .subarray(0, 4)
