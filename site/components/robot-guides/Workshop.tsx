@@ -148,3 +148,47 @@ export function Checklist({
     </>
   );
 }
+
+export function StudioView({
+  viewer,
+  poster,
+  detail,
+  alt,
+  ja,
+}: {
+  viewer: string;
+  poster: string;
+  detail: string;
+  alt: string;
+  ja: boolean;
+}) {
+  const [close, setClose] = useState(false);
+  const labels = ja ? ["全体", "拡大"] : ["Full build", "Close-up"];
+  return (
+    <div className={styles.studio}>
+      <a className={styles.visual} href={viewer}>
+        <img
+          src={close ? detail : poster}
+          width={close ? 1664 : 2048}
+          height={close ? 936 : 1152}
+          fetchPriority="high"
+          alt={close ? labels[1] + " · " + alt : alt}
+        />
+        <span>{ja ? "モデルを見る" : "Explore model"} ↗</span>
+      </a>
+      <div role="group" aria-label={ja ? "レンダー表示" : "Render views"}>
+        {labels.map((label, i) => (
+          <button
+            type="button"
+            key={label}
+            aria-pressed={close === Boolean(i)}
+            onClick={() => setClose(Boolean(i))}
+          >
+            {label}
+          </button>
+        ))}
+        <a href={close ? detail : poster}>{ja ? "原寸画像" : "Full resolution"} ↗</a>
+      </div>
+    </div>
+  );
+}

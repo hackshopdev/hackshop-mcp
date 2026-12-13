@@ -113,8 +113,8 @@ export function guideMetadata(l: Locale, g?: Guide): Metadata {
     g ? guidePath(g, l) : indexPath(l),
     {
       url: (g ?? guides[0]).proof.demo_video.poster_href,
-      width: 1440,
-      height: 810,
+      width: 2048,
+      height: 1152,
       alt: c.alt,
       type: "image/jpeg",
     },

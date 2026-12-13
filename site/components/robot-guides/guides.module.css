@@ -151,7 +151,7 @@
   display: block;
 }
 .visual img {
-  aspect-ratio: 1.52;
+  aspect-ratio: 16/9;
   object-fit: cover;
 }
 .visual span {
@@ -622,4 +622,33 @@
     grid-template-columns: 1fr;
     gap: 18px;
   }
+}
+
+.studio {
+  min-width: 0;
+}
+.studio > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.studio button {
+  border: 1px solid var(--rule);
+  border-radius: 24px;
+  cursor: pointer;
+  padding: 7px 12px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+}
+.studio button[aria-pressed="true"] {
+  color: white;
+  background: var(--green);
+  border-color: var(--green);
+}
+.studio > div a {
+  margin-left: auto;
 }

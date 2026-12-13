@@ -10,7 +10,7 @@ import {
   type Locale,
 } from "@/lib/robot-guides";
 import { jsonForScript, SEO_SITE_URL } from "@/lib/seo-schema";
-import { Checklist, Workshop } from "./Workshop";
+import { Checklist, Workshop, StudioView } from "./Workshop";
 import s from "./guides.module.css";
 
 export function GuideShelf({ locale, index = false }: { locale: Locale; index?: boolean }) {
@@ -31,8 +31,8 @@ export function GuideShelf({ locale, index = false }: { locale: Locale; index?: 
               <img
                 src={g.proof.demo_video.poster_href}
                 alt={c.alt}
-                width="1440"
-                height="810"
+                width="2048"
+                height="1152"
                 loading={index ? "eager" : "lazy"}
               />
               <div>
@@ -180,10 +180,13 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
                   : "10 steps · 5 drawings · 21-page PDF"}
               </small>
             </div>
-            <a className={s.visual} href={viewer}>
-              <img src={v.poster_href} width="1440" height="810" fetchPriority="high" alt={c.alt} />
-              <span>{ja ? "モデルを見る" : "Explore model"} ↗</span>
-            </a>
+            <StudioView
+              viewer={viewer}
+              poster={v.poster_href}
+              detail={g.root + "/detail.jpg"}
+              alt={c.alt}
+              ja={ja}
+            />
           </div>
           <nav className={s.jump} aria-label={ja ? "目次" : "Guide sections"}>
             <a href="#checklist">{ja ? "部品と工具" : "Parts & tools"}</a>
