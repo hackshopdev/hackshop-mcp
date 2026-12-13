@@ -1,3 +1,5 @@
+import scanner from "./3d-scanner.json";
+import plant from "./plant-caretaker.json";
 import type { Metadata } from "next";
 import { isFeaturedBuildReady, type BuildProofBundle } from "../build-proof";
 import { pageMetadata } from "../page-metadata";
@@ -38,10 +40,10 @@ export type GuideCopy = {
 };
 
 export const published = "2026-12-12";
-export const indexTitle = { en: "Robot build guides", ja: "ロボット製作ガイド" };
+export const indexTitle = { en: "Interactive build guides", ja: "3D製作ガイド" };
 const indexDescription = {
-  en: "Build a desktop voice assistant, tracking camera, twin-arm table or rover. Get printable 3MF, STL and STEP files with instructions, drawings and interactive 3D.",
-  ja: "音声端末、追跡カメラ、双腕ロボットテーブルとカメラローバーの製作ガイドです。必要な部品と工具、10段階の組み立て、3Dモデル、物理シミュレーション、印刷用データをまとめました。",
+  en: "Build a 3D scanner, plant caretaker, voice assistant, tracking camera, twin-arm table or rover. Explore 3D simulations, print files and step-by-step plans.",
+  ja: "3Dスキャナー、給水端末、音声端末、追跡カメラ、双腕ロボットテーブルとカメラローバーの製作ガイドです。必要な部品と工具、10段階の組み立て、3Dモデル、物理シミュレーション、印刷用データをまとめました。",
 };
 
 function project(slug: string, seconds: number, en: GuideCopy) {
@@ -67,8 +69,15 @@ function project(slug: string, seconds: number, en: GuideCopy) {
   return { slug, root, proof, en };
 }
 
-const translations: Record<string, GuideCopy> = { "voice-assistant": voice.ja, "tracking-camera": camera.ja };
+const translations: Record<string, GuideCopy> = {
+  "3d-scanner": scanner.ja,
+  "plant-caretaker": plant.ja,
+  "voice-assistant": voice.ja,
+  "tracking-camera": camera.ja,
+};
 export const guides = [
+  project("3d-scanner", 12, scanner.en),
+  project("plant-caretaker", 12, plant.en),
   project("voice-assistant", 12, voice.en),
   project("tracking-camera", 12, camera.en),
   project("twin-arm-table", 26, {

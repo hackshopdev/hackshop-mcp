@@ -1,0 +1,38 @@
+{
+  "project": "3d-scanner",
+  "slicer": "PrusaSlicer 2.9.8",
+  "units": "mm",
+  "nozzle": 0.4,
+  "support": false,
+  "fillPattern": "rectilinear",
+  "firstLayer": "same as layer",
+  "filamentDiameter": 1.75,
+  "assumedDensity": {
+    "PLA": 1.24,
+    "PETG": 1.27
+  },
+  "physicalTest": false,
+  "parts": [
+    {
+      "id": "gauge",
+      "quantity": 1,
+      "material": "PLA",
+      "layer": 0.2,
+      "walls": 3,
+      "infill": 20,
+      "bounds": [
+        24.0,
+        16.0,
+        22.0
+      ],
+      "triangles": 548,
+      "sha256": {
+        "stl": "538bdea2a8d1cdc489defb8af5a0fe7ecf9aca66461865729eb9a4ef3b0ee0ab",
+        "3mf": "c9baece2d44a503cfc210c1466528614459f386aa8a84514dc36b82c0b770771",
+        "step": "23d0e09637d7637cd6c4e3bfc3c169eb0b48c4b71f3905e84c224d788abb750f"
+      },
+      "layers": 110,
+      "grams": 4.08
+    }
+  ]
+}

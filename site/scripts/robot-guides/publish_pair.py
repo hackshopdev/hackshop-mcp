@@ -36,7 +36,110 @@ def diagram(code,title,note):
     line(40,532,1000,532,sub,1)
     line(40,80,1000,80,sub,1)
     text(40,40,note,18,sub)
-    if code=='seat':
+    if code=='specimen':
+        rect(85,195,360,240,fog)
+        rect(115,225,120,180,orange)
+        dot(340,345,60,orange)
+        rect(302.5,232.5,105,45,orange)
+        dim(85,465,445,465,'24');dim(53,195,53,435,'16')
+        rect(570,122,360,60,fog)
+        rect(600,182,120,270,orange)
+        rect(765,182,120,150,fog)
+        rect(787.5,182,105,60,orange)
+        dim(552,122,552,452,'22');dim(948,122,948,332,'14')
+        text(267,135,'PLAN    /    Ø8 boss',18,green,True)
+        text(808,389,'4 base',19,green);text(808,357,'8 step',19,green)
+    elif code=='drive':
+        from math import sin,cos,radians
+        for j in range(140,341,2):
+            a,b=radians(j),radians(j+2)
+            line(283+173*cos(a),359+173*sin(a),283+173*cos(b),359+173*sin(b),blue,24)
+        rect(183,103,208,67,blue)
+        rect(275,155,16,164,sub)
+        rect(253,318,60,8,blue)
+        rect(259,327,48,44,orange)
+        dot(386,269,22,fog);dot(386,269,6,sub)
+        rect(426,301,28,122,fog)
+        for y,x,label in [(445,438,'01    Swing ring and light'),(355,294,'05b  Turntable and gauge'),(263,388,'06    Pinion on large motor'),(141,390,'02    Base and guide')]:
+            line(x,y,527,y,sub);dot(x,y,4,green);text(550,y-6,label,21)
+    elif code in ('shield','portb'):
+        rows=([('Turntable','13 Ncm','Small motor','Vertical shaft'),('Rotor','40 Ncm','Large motor','Pinion 06'),('Lamp','50 cm / 3P','Ring light','Guide slot'),('Pi CSI','50 cm ribbon','IMX519','Check contacts'),('V1 input','12 V / 2.5 A','Kit supply','Power last')] if code=='shield' else [('Black','GND','Ground','Common return'),('Red','5 V','VCC','Kit cable'),('White','G8','Sensor output','Analog input'),('Yellow','G9','PUMP_EN','LOW is off')])
+        text(54,479,'PI / SHIELD' if code=='shield' else 'PORT.B WIRE',17,green)
+        text(572,479,'DESTINATION' if code=='shield' else 'U101',17,green)
+        for i,(a,b,c,d) in enumerate(rows):
+            y=420-i*(71 if code=='shield' else 91)
+            rect(50,y-25,207,50);text(153,y-6,a,19,ink,True)
+            line(257,y,535,y,green,3);dot(258,y,4,green);dot(535,y,4,green)
+            text(398,y+10,b,18,green,True)
+            rect(535,y-25,206,50);text(638,y-6,c,19,ink,True);text(760,y-6,d,18,sub)
+    elif code=='rays':
+        from math import cos,sin,pi
+        for i in range(12):
+            a=i*pi/6
+            x,y=264+152*cos(a),300+152*sin(a)
+            line(264,300,x,y,sub,1);dot(x,y,10,green)
+        rect(239,282,50,36,orange)
+        text(264,492,'PLAN    /    30° intervals',18,green,True)
+        text(728,492,'SIDE    /    2 passes',18,green,True)
+        line(548,216,927,216,sub,2);rect(568,178,22,38,blue)
+        rect(554,211,50,34,orange)
+        line(580,228,945,228,green,3);line(580,228,875,435,green,3)
+        for x,y,lab in [(945,228,'0°'),(875,435,'35°')]:
+            dot(x,y,16,blue);text(x-11,y-48,lab)
+        text(690,271,'35° rise',19,green)
+        text(554,120,'Remount to see the underside.',19,sub)
+    elif code=='scalecheck':
+        rect(76,196,384,256,fog);dim(76,473,460,473,'24 nominal');dim(53,196,53,452,'16')
+        rect(108,228,128,192,orange);dot(348,356,64,orange);rect(308,236,112,48,orange)
+        text(80,129,'Measure both edges before scanning.',18,sub)
+        for i,(a,b) in enumerate([('01    Record caliper spans','Example     24.0 × 16.0'),('02    Set uniform scale','24.0 / 30.0 = 0.800'),('03    Check other edge','20.2 × 0.800 = 16.16'),('04    Keep the residual','16.16 - 16.0 = +0.16 mm')]):
+            text(543,466-i*98,a,21,green);text(543,432-i*98,b,20)
+    elif code=='plumbing':
+        rect(69,132,210,124,white);rect(75,138,198,79,fog,blue)
+        rect(421,134,308,156,fog);rect(427,140,296,118,sub)
+        rect(600,300,92,131,white);rect(635,189,20,111,green)
+        for x,y,a,b in [(140,154,140,470),(140,470,612,470),(612,470,612,432)]:line(x,y,a,b,blue,8)
+        for x,y,a,b in [(673,432,673,498),(673,498,497,498),(497,498,497,308)]:line(x,y,a,b,orange,8)
+        text(228,435,'IN  /  submerged',20,blue)
+        text(449,335,'OUT',18,orange);text(618,354,'U101',18)
+        rect(819,151,146,72,white);text(892,181,'K128',20,ink,True)
+        line(693,361,889,361);line(889,361,889,223)
+        text(764,380,'20 cm lead',18,green)
+        text(71,99,'Lower reservoir',18,green);text(423,99,'Pot in spill tray',18,green);text(814,99,'Dry side',18,green)
+    elif code=='stake':
+        dr.add(Polygon([170,489,250,489,250,176,217,96,203,96,170,176],fillColor=fog,strokeColor=ink,strokeWidth=2))
+        for x in (180,226.666):
+            for y in (372.33,442.33):rect(x,y,13.33,20,white)
+        dim(142,96,142,489,'118');dim(170,505,250,505,'24')
+        text(273,439,'4 × 6 slots',18,green);text(273,409,'14 centers',18)
+        text(273,372,'21 pitch',18)
+        text(280,213,'4 thick',18,green)
+        rect(531,146,380,350,fog);rect(566,181,310,280,white,white)
+        for x in [566,821]:
+            for y in [166,421]:rect(x,y,55,55,orange,orange)
+        rect(581,181,280,280,white)
+        dim(531,121,911,121,'76');dim(938,146,938,496,'70')
+        dim(581,317,861,317,'56 clear')
+        text(721,260,'4 floor + 5 lip',18,green,True)
+    elif code=='pulse':
+        for i in range(3):
+            x=76+i*151
+            rect(x,210,104,206,white);rect(x+4,214,96,94,blue,blue)
+            for n in range(1,10):line(x,210+20*n,x+(24 if n%5==0 else 11),210+20*n)
+            text(x+52,169,'Test '+str(i+1),19,green,True)
+        text(73,464,'3 equal pulses   /   after priming',21)
+        for i,(a,b) in enumerate([('Start with 500 ms','Arm each pulse separately.'),('Example total     75 mL','Mean = 75 / 3 = 25 mL'),('Use your own result','Repeat after moving the hoses.')]):
+            text(559,448-i*127,a,22,green);text(559,409-i*127,b,20)
+    elif code=='week':
+        text(88,472,'Usable water in cup   /   mL',21,green)
+        line(96,156,947,156)
+        for i,amount in enumerate([100,100,75,75,50,25,25,0]):
+            x=110+i*105
+            rect(x,156,69,max(1,amount*2.36),green,green)
+            text(x+34,176+amount*2.36,str(amount),20,ink,True)
+            text(x+34,122,'Day '+str(i),16,sub,True)
+        text(556,472,'25 mL per dose   /   16 mL daily loss',19)
+    elif code=='seat':
         rect(158,124,496,344)
         rect(206,196,400,200,orange)
         rect(218,208,376,176,white)
@@ -115,6 +218,16 @@ def diagram(code,title,note):
     return dr
 
 sheets={
+'drive':('S.01    Mini drive axes','Functional layout only. Check motor positions against the V1 photographs.'),
+'specimen':('S.02    Scale gauge','Measure the long and short sides on the actual print. Use a matte finish.'),
+'shield':('S.03    V1 connections','Power down before wiring. Follow the camera-specific photos for latch and ribbon orientation.'),
+'rays':('S.04    Camera coverage','Illustrative pass angles. Confirm clearance and ribbon travel before moving real hardware.'),
+'scalecheck':('S.05    Check the mesh','Worked example only. A single known distance sets scale. A second tests the result.'),
+'plumbing':('P.01    Water path','Keep the waterline below OUT. Only the inlet hose enters the reservoir. Keep the board dry.'),
+'stake':('P.02    Stake and dock','Tie centers on stake at 11 and 32 from the top. Dock has four corner stops.'),
+'portb':('P.03    CoreS3 to U101','Signal map only. Use the keyed four-wire cable in black PORT.B. Check labels before power.'),
+'pulse':('P.04    Calibrate the dose','Keep the inlet submerged. Stop on leaks or missing flow. Never leave a powered pump unattended.'),
+'week':('P.05    Reservoir drawdown','Example model. Start with 108 mL in the soil and a 45% threshold. Check once after each daily loss.'),
 'stack':('V.01    Speaker assembly','Exploded view. The 88.4 height is from the assembly drawing, without our plinth.'),
 'seat':('V.02    Plinth and pocket','Plan view. Slots at rear. Measure the actual feet and case before printing.'),
 'ports':('V.03    Connecting the board','Connection map only. Connect one USB port at a time for the indicated operation.'),
@@ -139,6 +252,8 @@ def print_pack(folder):
                 'Select ONE geometry format per part. Center on the bed at 100% in mm. 3MF and STL are the same geometry. STEP is for editing. Quantities are for one complete project.',
                 'Test slice only. PrusaSlicer 2.9.8, 0.4 mm nozzle, rectilinear infill, equal first layer height, no supports. Select your own compatible machine and filament profiles. Check your preview and print one trial first. No physical qualification.',
                 'Use the SHA-256 list in print.json to check file revisions.'] if not i else ['Hackshop / '+folder.name,'部品ごとに1種類のファイルを選び、mm単位・原寸で中央に配置。3MFとSTLは同じ形状です。編集にはSTEPを使用。数量は1台分です。','PrusaSlicer 2.9.8で試験。ノズル0.4 mm、直線充填、初層は同じ高さ、サポートなし。機種と材料の設定を確認し、まず1個試作してください。実機未検証。ハッシュはprint.jsonにあります。']
+            if folder.name=='3d-scanner':
+                intro.append('Above settings apply to the gauge only. For the V1 body see V1.csv and FRAME.txt. Original STLs are linked individually.' if not i else '上記設定は試験片専用です。本体はV1.csvの公式ファイルと個別設定を使用。')
             for p in report['parts']:
                 name=p['id']
                 title,how,check=notes[name][i]
@@ -151,7 +266,13 @@ def print_pack(folder):
                     z.write(folder/('print-'+name+'.jpg'),name+'.jpg')
             intro.append('\nhttps://www.hackshop.dev/'+('ja/' if i else '')+'guides/'+folder.name+'#printing')
             z.writestr('PRINT-'+lang+'.txt','\n'.join(intro)+'\n')
-        if folder.name in ('tracking-camera','voice-assistant'):z.write(script/'print_parts.py','print_parts.py')
+        if folder.name in ('tracking-camera','voice-assistant','3d-scanner','plant-caretaker'):z.write(script/'print_parts.py','print_parts.py')
+        if folder.name in ('3d-scanner','plant-caretaker'):z.write(script/'fixtures.py','fixtures.py')
+        if folder.name=='3d-scanner':
+            z.write(folder/'cad.json','cad.json')
+            z.write(folder/'V1.csv','V1.csv')
+            z.write(script/'fetch_v1.py','fetch_v1.py')
+            z.writestr('FRAME.txt','Open V1.csv for the original STL links, settings and component checks. Use the supplied frame if present. For self-printing run python fetch_v1.py with Python 3 from this folder. Add --filter only if replacing the polarizer. The supplier files are downloaded separately. Keep your V1 kit and source revision together.\n')
 
 
 def manual(folder,copy,report,connections,images):
@@ -225,6 +346,8 @@ def manual(folder,copy,report,connections,images):
         words(43,y-22,f'{title}   /   {p["id"]}.3mf   ×   {p["quantity"]}',14,True,green)
         y=para(y-46,' × '.join(map(str,p['bounds']))+f' mm   /   {p["material"]}   /   {p["layer"]} mm   /   {p["walls"]} walls   /   {p["infill"]}%   /   ~{p["grams"]} g each',11)
         y=para(y,how);y=para(y,check)
+    if folder.name=='3d-scanner':
+        y=para(y-14,'V1 body only if absent. Use the V1.csv links for 01, 02, 03, 04, 05b and 06. If replacing the polarizer, add 07a translucent and 07b opaque black. Slice original orientations in PLA with 0.2 mm layers, 3 walls and 20% infill. Use supports on 01 (long bridges) and 07b. Inspect all bridges and remove support from the track.',11)
     words(43,87,'Download the print pack',12,True,green);pdf.linkURL(url+'#printing',(40,78,350,103))
     pdf.showPage()
     page('Run a comparison','Test   /   Simulation only')
@@ -253,7 +376,29 @@ def manual(folder,copy,report,connections,images):
         for x in (43,43+100*mm):pdf.line(x,638,x,648)
         def box(x,y,w,h,col=ink):
             pdf.setStrokeColor(col);pdf.rect((x-w/2)*mm,(y-h/2)*mm,w*mm,h*mm)
-        if voice:
+        if folder.name=='3d-scanner':
+            words(43,584,'Plan   /   24 × 16 gauge on a 30 mm holder',13,True,green)
+            pdf.circle(65*mm,162*mm,15*mm)
+            box(65,162,24,16,orange)
+            box(59,162,8,12)
+            pdf.circle(70*mm,164*mm,4*mm)
+            box(71,158,7,3)
+            box(139,153,24,4,orange)
+            box(133,164,8,18)
+            box(144,160,8,10)
+            para(354,'Left, top view over holder 05b. Right, elevation. Measure 22 mm to the highest point. Record the actual long and short edges before scaling your mesh.')
+        elif folder.name=='plant-caretaker':
+            words(43,584,'Stake and dock   /   Compare the foot with the 56 mm square',12,True,green)
+            pdf.roundRect(24*mm,114*mm,76*mm,70*mm,6*mm)
+            box(62,149,56,56,orange)
+            a=pdf.beginPath()
+            a.moveTo(130*mm,197*mm)
+            for x,y in [(154,197),(154,103),(144,79),(140,79),(130,103)]:a.lineTo(x*mm,y*mm)
+            a.close();pdf.drawPath(a)
+            for x in (135,149):
+                for y in (186,165):box(x,y,4,6)
+            para(174,'Dock footprint and clear area at left. Stake profile and tie slots at right. The four rim stops rise 5 mm above the dock floor.')
+        elif voice:
             words(43,580,'124 × 86 plinth   /   94 × 44 seat   /   92 × 42.4 check envelope',11,True,green)
             pdf.roundRect(43*mm,103*mm,124*mm,86*mm,9*mm)
             box(105,146,94,44);box(105,146,92,42.4,orange)
@@ -272,10 +417,16 @@ def manual(folder,copy,report,connections,images):
     actual();pdf.save()
 
 
+field=('plant-caretaker','3d-scanner')
 for folder in public.iterdir():
+    if (folder.name in field) != ('field' in sys.argv):continue
+    if folder.name=='3d-scanner':
+        refs=read(folder/'cad.json')['references']
+        csvfile(folder/'V1.csv',[['V1 part','Filename','Choice','Original STL','X mm','Y mm','Z mm','Material','Layer mm','Nozzle mm','Walls','Infill','Support','Mass g','Check','確認','SHA256']]+
+         [[p['en'],p['file'],p['selection'],p['href'],*p['bounds'],'translucent PLA' if p['id']=='07a' else 'opaque black PLA' if p['id']=='07b' else 'opaque PLA',.2,.4,3,'20% rectilinear',p['support'],p['grams'],p['how'],p['howJa'],p['sha256']] for p in refs])
     if not (folder/'print.json').exists():continue
     print_pack(folder)
-    if folder.name not in ('voice-assistant','tracking-camera'):continue
+    if folder.name not in ('voice-assistant','tracking-camera',*field):continue
     name=folder.name
     book=read(src/(name+'.json'))['en']
     (folder/'sequence.json').write_text(json.dumps(book,ensure_ascii=False,indent=2)+'\n')
@@ -286,6 +437,8 @@ for folder in public.iterdir():
     items.extend(['',t,'1',d] for t,d in book['tools'].values())
     csvfile(folder/'checklist.csv',items)
     rows=[['From','To','Check']]+([['USB data','XIAO','SDK build and flash'],['Audio processor','XIAO','16 kHz I2S v1.0.9'],['Enclosed speaker','Keyed speaker socket','Power disconnected'],['XIAO','Muse app','Wi-Fi and pairing']] if name=='voice-assistant' else [['Kit supply','Driver board','Check 12 V / 5 A variant and board label'],['Driver','Pan','ID 2'],['Driver','Tilt','ID 1'],['Camera','Pi 4B CSI','Ribbon orientation per vendor'],['Pi 4B','Browser','Local address port 5000']])
+    if name=='3d-scanner':rows=[rows[0],['Pi CSI','IMX519','50 cm ribbon, check latch photo'],['Small motor','Turntable','13 Ncm'],['Large motor','Rotor','40 Ncm'],['3P lead','Ring light','Seat in guide channel'],['Kit supply','Pi Shield V1','12 V 2.5 A, connect last']]
+    if name=='plant-caretaker':rows=[rows[0],['Black PORT.B','U101','Use intact 20 cm HY2.0-4P lead'],['White','G8','ADC input'],['Yellow','G9','Pump enable, LOW off'],['Red / black','5 V / GND','Never connect loose wires'],['IN / OUT','Cup / stake','Submerge inlet only']]
     csvfile(folder/'connections.csv',rows)
     images={}
     for code,(title,note) in sheets.items():
@@ -299,6 +452,9 @@ for folder in public.iterdir():
         for path in folder.iterdir():
             if path.suffix in {'.pdf','.3mf','.step','.stl','.csv','.svg','.json','.txt'}:z.write(path,path.name)
         z.write(script/'print_parts.py','print_parts.py')
+        if name in field:z.write(script/'fixtures.py','fixtures.py')
+        if name=='plant-caretaker':z.write(folder/'Caretaker.ino','Caretaker/Caretaker.ino')
+        if name=='3d-scanner':z.write(script/'fetch_v1.py','fetch_v1.py')
         z.write(studio/(name+'.blend'),name+'.blend')
         for lang in ['en','ja']:
             file='PRINT-'+lang+'.txt'

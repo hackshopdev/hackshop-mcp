@@ -28,3 +28,34 @@ npm --prefix site run build
 The test slice reads one geometry-only 3MF at a time. The 3MF vertices are copied from the STL with only a build-plate translation. Check the slice reports and inspect the layers in a profile for the real printer. The scripts discard G-code. Both print packs for the original projects use their unchanged published meshes.
 
 Record each 12-second simulation demo separately from the browser at 1920 × 1080 when the controls change. Show the digital prototype label throughout. Compare bare and wide footprints at 25 degrees or change the pan speed during a sweep. Verify every step, drawing, proof and localized link on the built website. Check the PDF ruler against 100 mm at actual size before using a printed template.
+
+## Mini V1 and CoreS3 guides
+
+For the scanner and plant caretaker, keep the file names in the guide JSON, diagrams, viewer and print reports in sync. Use an empty scratch folder in `$REF`. These commands regenerate the Hackshop accessories and assembly shots. The shell geometry is illustrative. Only the named fixture solids feed the local slicer.
+
+```sh
+s=site/scripts/robot-guides
+p=site/public/robot-guides
+python "$s/fixtures.py" "$REF"
+for ext in stl step; do
+  cp "$REF/gauge.$ext" "$p/3d-scanner/"
+  cp "$REF/fork.$ext" "$REF/dock.$ext" "$p/plant-caretaker/"
+done
+python "$s/slice.py" "$SLICER" field
+python "$s/field_scene.py" "$REF"
+blender -b --python-exit-code 1 -P "$s/studio.py" -- field "$REF"
+for slug in 3d-scanner plant-caretaker; do
+  blender -b "$REF/$slug.blend" --python-exit-code 1 -P "$s/workbench.py" -- "$slug" "$REF" 2048 36
+  blender -b "$REF/$slug.blend" --python-exit-code 1 -P "$s/workbench.py" -- "$slug" "$REF" 1664 24 detail
+  cp "$REF/$slug.jpg" "$p/$slug/poster.jpg"
+  cp "$REF/$slug-detail.jpg" "$p/$slug/detail.jpg"
+done
+node_modules/.bin/esbuild "$s/lab.js" --bundle --minify --legal-comments=inline --format=esm --outfile="$p/lab.js"
+python "$s/publish_pair.py" "$REF" field
+```
+
+The V1 source library lives in `3d-scanner/cad.json`. To audit it, extract the new print archive and run `python fetch_v1.py --all` inside it. Compare each file in the source orientation in PrusaSlicer 2.9.8 on a 256 mm square bed. The reports use 0.4 mm nozzle, 0.2 mm first and later layers, PLA density 1.24, 3 walls, 20% rectilinear, no skirt. Enable supports only on 01 and 07b. The ring also has a recorded comparison with supports disabled. Keep supplier files linked by immutable revision. Recheck every mass, support decision and hash when changing files. Preserve separate test slices and physical verification status.
+
+For the caretaker, put Caretaker.ino in a Caretaker directory. Verify with `arduino-cli compile -b esp32:esp32:m5stack_cores3 Caretaker` using esp32 3.3.12, M5Unified 0.3.1 and M5GFX 0.3.1. No board is connected in this test. The on-device firmware requires confirmation before each pulse. The weekly model never controls a pump.
+
+For the two 12-second screen recordings, compare zero and 35 degrees on the second scan pass and compare 25 and 100 mL of usable water. Keep the unbuilt status legible. Recheck localized routes, source downloads and the A4 scale after repackaging.

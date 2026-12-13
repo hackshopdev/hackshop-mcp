@@ -4,10 +4,12 @@ You are helping your human build a physical body for you (an AI agent). Muse is 
 
 Browse studio illustrations, device profiles and project references in the [hardware gallery](https://www.hackshop.dev/gallery) or its [Japanese edition](https://www.hackshop.dev/ja/gallery).
 
-## Robot build guides
+## Interactive build guides
 
 [Guide library](https://www.hackshop.dev/guides) · [日本語](https://www.hackshop.dev/ja/guides)
 
+- [Desktop 3D scanner](https://www.hackshop.dev/guides/3d-scanner) uses the OpenScan Mini V1, pinned STL files and a printable scale gauge.
+- [Plant caretaker](https://www.hackshop.dev/guides/plant-caretaker) uses CoreS3 K128 and U101 with a supervised sketch and a seven-day water model.
 - [Desktop voice assistant](https://www.hackshop.dev/guides/voice-assistant) uses the Seeed reSpeaker Lite kit with a printable plinth.
 - [Color-tracking camera](https://www.hackshop.dev/guides/tracking-camera) pairs a Waveshare camera module with a printed target and stand.
 - [Twin-arm table](https://www.hackshop.dev/guides/twin-arm-table) uses the Seeed SO-ARM101 bimanual kit and printed jaw pads.

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1040" height="620" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1040" height="620"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-620)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="1" y="1" width="1038" height="618" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="40" y="562" style="font-family: Helvetica-Bold; font-size: 31px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,1124) scale(1,-1)">P.01    Water path</text>
+			<text x="776" y="564" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,1128) scale(1,-1)">HACKSHOP    /    MM</text>
+			<path d="M 40,532 L 1000,532 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 40,80 L 1000,80 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="40" y="40" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,80) scale(1,-1)">Keep the waterline below OUT. Only the inlet hose enters the reservoir. Keep the board dry.</text>
+			<rect x="69" y="132" width="210" height="124" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="75" y="138" width="198" height="79" style="stroke: rgb(9%,40%,86%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<rect x="421" y="134" width="308" height="156" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<rect x="427" y="140" width="296" height="118" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(25%,36%,40%); fill-rule: evenodd;"/>
+			<rect x="600" y="300" width="92" height="131" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="635" y="189" width="20" height="111" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<path d="M 140,154 L 140,470 Z" style="stroke: rgb(9%,40%,86%); stroke-linecap: butt; stroke-width: 8;"/>
+			<path d="M 140,470 L 612,470 Z" style="stroke: rgb(9%,40%,86%); stroke-linecap: butt; stroke-width: 8;"/>
+			<path d="M 612,470 L 612,432 Z" style="stroke: rgb(9%,40%,86%); stroke-linecap: butt; stroke-width: 8;"/>
+			<path d="M 673,432 L 673,498 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 8;"/>
+			<path d="M 673,498 L 497,498 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 8;"/>
+			<path d="M 497,498 L 497,308 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 8;"/>
+			<text x="228" y="435" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(9%,40%,86%); stroke:none;" transform="translate(0,870) scale(1,-1)">IN  /  submerged</text>
+			<text x="449" y="335" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,670) scale(1,-1)">OUT</text>
+			<text x="618" y="354" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,708) scale(1,-1)">U101</text>
+			<rect x="819" y="151" width="146" height="72" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="868.1" y="181" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,362) scale(1,-1)">K128</text>
+			<path d="M 693,361 L 889,361 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 889,361 L 889,223 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="764" y="380" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,760) scale(1,-1)">20 cm lead</text>
+			<text x="71" y="99" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,198) scale(1,-1)">Lower reservoir</text>
+			<text x="423" y="99" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,198) scale(1,-1)">Pot in spill tray</text>
+			<text x="814" y="99" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,198) scale(1,-1)">Dry side</text>
+		</g>
+	</g>
+</svg>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1040" height="620" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1040" height="620"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-620)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="1" y="1" width="1038" height="618" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="40" y="562" style="font-family: Helvetica-Bold; font-size: 31px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,1124) scale(1,-1)">S.02    Scale gauge</text>
+			<text x="776" y="564" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,1128) scale(1,-1)">HACKSHOP    /    MM</text>
+			<path d="M 40,532 L 1000,532 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 40,80 L 1000,80 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="40" y="40" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,80) scale(1,-1)">Measure the long and short sides on the actual print. Use a matte finish.</text>
+			<rect x="85" y="195" width="360" height="240" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<rect x="115" y="225" width="120" height="180" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<circle cx="340" cy="345" r="60" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<rect x="302.5" y="232.5" width="105.0" height="45.0" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<path d="M 85,465 L 445,465 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 79,459 L 91,471 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 439,459 L 451,471 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="253.88" y="474.0" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,948) scale(1,-1)">24</text>
+			<path d="M 53,195 L 53,435 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 47,189 L 59,201 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 47,429 L 59,441 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="65.0" y="308.0" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,616) scale(1,-1)">16</text>
+			<rect x="570" y="122" width="360" height="60" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<rect x="600" y="182" width="120" height="270" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<rect x="765" y="182" width="120" height="150" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<rect x="787.5" y="182" width="105.0" height="60" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<path d="M 552,122 L 552,452 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 546,116 L 558,128 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 546,446 L 558,458 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="564.0" y="280.0" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,560) scale(1,-1)">22</text>
+			<path d="M 948,122 L 948,332 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 942,116 L 954,128 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 942,326 L 954,338 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="960.0" y="220.0" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,440) scale(1,-1)">14</text>
+			<text x="184.47" y="135" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,270) scale(1,-1)">PLAN    /    Ø8 boss</text>
+			<text x="808" y="389" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,778) scale(1,-1)">4 base</text>
+			<text x="808" y="357" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,714) scale(1,-1)">8 step</text>
+		</g>
+	</g>
+</svg>

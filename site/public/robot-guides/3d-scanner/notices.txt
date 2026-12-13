@@ -1,0 +1,13 @@
+Hackshop digital prototype. No physical test or manufacturer endorsement.
+Reference hardware geometry belongs to its respective manufacturer. The Blender and viewer scenes use reduced display meshes with illustrative placement, materials and motion groups. Use supplier drawings to verify your revision.
+Original printable accessories and instructions by Hackshop.
+
+The 24 mm gauge uses our CAD. The scanner body, wiring and motor positions are illustrations. Use the linked V1 STLs for the frame.
+
+Full kit · OS-KIT-MINI-PRT+RPI — https://openscan.eu/products/openscan-mini?variant=48001911390553
+V1 assembly photos — https://openscan-org.github.io/OpenScan-Doc/hardware/OpenScanMini/
+V1 print masters — https://github.com/OpenScan-org/OpenScan-Design/tree/97ad6fa477382877efcc01d277b37c3bbeb0dcef/files/Mini/V1
+Prepare an SD card — https://openscan-org.github.io/OpenScan-Doc/firmware/setup/
+First start and capture — https://openscan-org.github.io/OpenScan-Doc/firmware/usage/
+Meshroom reconstruction — https://meshroom-manual.readthedocs.io/en/latest/getting-started/first-reconstruction.html
+Print your own · OS-KIT-MINI-nPRT+RPI — https://openscan.eu/products/openscan-mini?variant=48002040463705

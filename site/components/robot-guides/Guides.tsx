@@ -91,6 +91,16 @@ export function Index({ locale: l }: { locale: Locale }) {
 }
 
 const drawings: Record<string, [string, string]> = {
+  drive: ["S.01 Drive axes", "S.01 駆動軸"],
+  specimen: ["S.02 Gauge dimensions", "S.02 試験片寸法"],
+  shield: ["S.03 V1 connections", "S.03 V1配線"],
+  rays: ["S.04 Camera coverage", "S.04 撮影角度"],
+  scalecheck: ["S.05 Scale check", "S.05 寸法検証"],
+  plumbing: ["P.01 Water path", "P.01 給水経路"],
+  stake: ["P.02 Stake and dock", "P.02 支柱と台座"],
+  portb: ["P.03 PORT.B", "P.03 PORT.B配線"],
+  pulse: ["P.04 Dose calibration", "P.04 水量の測定"],
+  week: ["P.05 Weekly water budget", "P.05 週間の水量"],
   layout: ["A.01 Bench layout", "A.01 作業台の配置"],
   stack: ["V.01 Speaker assembly", "V.01 スピーカーの組立"],
   seat: ["V.02 Plinth dimensions", "V.02 台座寸法"],
@@ -120,7 +130,8 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
     v = g.proof.demo_video,
     viewer = g.proof.interactive_3d.href;
   const sibling = featured[(featured.indexOf(g) + 1) % featured.length];
-  const desk = g.slug === "voice-assistant" || g.slug === "tracking-camera";
+  const field = g.slug === "3d-scanner" || g.slug === "plant-caretaker";
+  const desk = field || g.slug === "voice-assistant" || g.slug === "tracking-camera";
   const partRows = Object.entries(c.parts)
     .filter(([id]) => id !== "T1")
     .map(([id, [qty, label, description, link]]) => ({
@@ -143,6 +154,12 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
   ];
 
   const files = [
+    ...(g.slug === "plant-caretaker"
+      ? [[ja ? "給水スケッチ" : "Caretaker sketch", "Caretaker.ino", "Arduino · INO"]]
+      : []),
+    ...(g.slug === "3d-scanner"
+      ? [[ja ? "V1本体造形リスト" : "V1 frame print list", "V1.csv", "STL links · CSV"]]
+      : []),
     [ja ? "製作ガイド" : "Illustrated guide", "guide.pdf", "PDF · 21 " + (ja ? "ページ" : "pages")],
     [ja ? "実寸確認用紙" : "Full-size template", "template.pdf", "PDF · A4"],
     [ja ? "準備リスト" : "Tools and parts", "checklist.csv", "CSV"],
@@ -285,7 +302,8 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
                 {desk && (
                   <p>
                     <a href={c.sources[2][1]}>
-                      {ja ? "メーカーのSTEPを入手" : "Download manufacturer STEP"} ↗
+                      {field ? c.sources[2][0] : ja ? "メーカーのSTEPを入手" : "Download manufacturer STEP"}{" "}
+                      ↗
                     </a>{" "}
                     · <a href={g.root + "/cad.json"}>{ja ? "照合記録" : "CAD report"}</a>
                   </p>

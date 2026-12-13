@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1040" height="620" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1040" height="620"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-620)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="1" y="1" width="1038" height="618" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="40" y="562" style="font-family: Helvetica-Bold; font-size: 31px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,1124) scale(1,-1)">P.04    Calibrate the dose</text>
+			<text x="776" y="564" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,1128) scale(1,-1)">HACKSHOP    /    MM</text>
+			<path d="M 40,532 L 1000,532 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 40,80 L 1000,80 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="40" y="40" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,80) scale(1,-1)">Keep the inlet submerged. Stop on leaks or missing flow. Never leave a powered pump unattended.</text>
+			<rect x="76" y="210" width="104" height="206" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="80" y="214" width="96" height="94" style="stroke: rgb(9%,40%,86%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(9%,40%,86%); fill-rule: evenodd;"/>
+			<path d="M 76,230 L 87,230 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 76,250 L 87,250 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 76,270 L 87,270 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 76,290 L 87,290 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 76,310 L 100,310 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 76,330 L 87,330 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 76,350 L 87,350 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 76,370 L 87,370 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 76,390 L 87,390 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="100.545" y="169" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,338) scale(1,-1)">Test 1</text>
+			<rect x="227" y="210" width="104" height="206" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="231" y="214" width="96" height="94" style="stroke: rgb(9%,40%,86%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(9%,40%,86%); fill-rule: evenodd;"/>
+			<path d="M 227,230 L 238,230 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 227,250 L 238,250 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 227,270 L 238,270 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 227,290 L 238,290 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 227,310 L 251,310 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 227,330 L 238,330 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 227,350 L 238,350 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 227,370 L 238,370 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 227,390 L 238,390 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="251.545" y="169" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,338) scale(1,-1)">Test 2</text>
+			<rect x="378" y="210" width="104" height="206" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="382" y="214" width="96" height="94" style="stroke: rgb(9%,40%,86%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(9%,40%,86%); fill-rule: evenodd;"/>
+			<path d="M 378,230 L 389,230 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 378,250 L 389,250 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 378,270 L 389,270 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 378,290 L 389,290 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 378,310 L 402,310 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 378,330 L 389,330 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 378,350 L 389,350 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 378,370 L 389,370 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 378,390 L 389,390 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="402.545" y="169" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,338) scale(1,-1)">Test 3</text>
+			<text x="73" y="464" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,928) scale(1,-1)">3 equal pulses   /   after priming</text>
+			<text x="559" y="448" style="font-family: Helvetica-Bold; font-size: 22px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,896) scale(1,-1)">Start with 500 ms</text>
+			<text x="559" y="409" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,818) scale(1,-1)">Arm each pulse separately.</text>
+			<text x="559" y="321" style="font-family: Helvetica-Bold; font-size: 22px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,642) scale(1,-1)">Example total     75 mL</text>
+			<text x="559" y="282" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,564) scale(1,-1)">Mean = 75 / 3 = 25 mL</text>
+			<text x="559" y="194" style="font-family: Helvetica-Bold; font-size: 22px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,388) scale(1,-1)">Use your own result</text>
+			<text x="559" y="155" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,310) scale(1,-1)">Repeat after moving the hoses.</text>
+		</g>
+	</g>
+</svg>

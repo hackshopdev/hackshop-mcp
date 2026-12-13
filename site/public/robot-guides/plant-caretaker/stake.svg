@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1040" height="620" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1040" height="620"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-620)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="1" y="1" width="1038" height="618" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="40" y="562" style="font-family: Helvetica-Bold; font-size: 31px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,1124) scale(1,-1)">P.02    Stake and dock</text>
+			<text x="776" y="564" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,1128) scale(1,-1)">HACKSHOP    /    MM</text>
+			<path d="M 40,532 L 1000,532 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 40,80 L 1000,80 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="40" y="40" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,80) scale(1,-1)">Tie centers on stake at 11 and 32 from the top. Dock has four corner stops.</text>
+			<polygon points="170 489, 250 489, 250 176, 217 96, 203 96, 170 176" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<rect x="180" y="372.33" width="13.330000000000013" height="20.0" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="180" y="442.33" width="13.330000000000013" height="20.0" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="226.666" y="372.33" width="13.330000000000013" height="20.0" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="226.666" y="442.33" width="13.330000000000013" height="20.0" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<path d="M 142,96 L 142,489 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 136,90 L 148,102 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 136,483 L 148,495 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="154.0" y="285.5" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,571) scale(1,-1)">118</text>
+			<path d="M 170,505 L 250,505 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 164,499 L 176,511 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 244,499 L 256,511 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="198.88" y="514.0" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,1028) scale(1,-1)">24</text>
+			<text x="273" y="439" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,878) scale(1,-1)">4 × 6 slots</text>
+			<text x="273" y="409" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,818) scale(1,-1)">14 centers</text>
+			<text x="273" y="372" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,744) scale(1,-1)">21 pitch</text>
+			<text x="280" y="213" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,426) scale(1,-1)">4 thick</text>
+			<rect x="531" y="146" width="380" height="350" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<rect x="566" y="181" width="310" height="280" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="566" y="166" width="55" height="55" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<rect x="566" y="421" width="55" height="55" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<rect x="821" y="166" width="55" height="55" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<rect x="821" y="421" width="55" height="55" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<rect x="581" y="181" width="280" height="280" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<path d="M 531,121 L 911,121 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 525,115 L 537,127 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 905,115 L 917,127 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="709.88" y="130.0" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,260) scale(1,-1)">76</text>
+			<path d="M 938,146 L 938,496 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 932,140 L 944,152 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 932,490 L 944,502 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="950.0" y="314.0" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,628) scale(1,-1)">70</text>
+			<path d="M 581,317 L 861,317 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 575,311 L 587,323 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 855,311 L 867,323 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="683.75" y="326.0" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,652) scale(1,-1)">56 clear</text>
+			<text x="665.227" y="260" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,520) scale(1,-1)">4 floor + 5 lip</text>
+		</g>
+	</g>
+</svg>

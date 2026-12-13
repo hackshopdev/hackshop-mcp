@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1040" height="620" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1040" height="620"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-620)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="1" y="1" width="1038" height="618" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="40" y="562" style="font-family: Helvetica-Bold; font-size: 31px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,1124) scale(1,-1)">P.03    CoreS3 to U101</text>
+			<text x="776" y="564" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,1128) scale(1,-1)">HACKSHOP    /    MM</text>
+			<path d="M 40,532 L 1000,532 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 40,80 L 1000,80 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="40" y="40" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,80) scale(1,-1)">Signal map only. Use the keyed four-wire cable in black PORT.B. Check labels before power.</text>
+			<text x="54" y="479" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,958) scale(1,-1)">PORT.B WIRE</text>
+			<text x="572" y="479" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,958) scale(1,-1)">U101</text>
+			<rect x="50" y="395" width="207" height="50" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="127.654" y="414" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,828) scale(1,-1)">Black</text>
+			<path d="M 257,420 L 535,420 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 3;"/>
+			<circle cx="258" cy="420" r="4" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<circle cx="535" cy="420" r="4" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<text x="378.002" y="430" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,860) scale(1,-1)">GND</text>
+			<rect x="535" y="395" width="206" height="50" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="603.6955" y="414" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,828) scale(1,-1)">Ground</text>
+			<text x="760" y="414" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,828) scale(1,-1)">Common return</text>
+			<rect x="50" y="304" width="207" height="50" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="135.0545" y="323" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,646) scale(1,-1)">Red</text>
+			<path d="M 257,329 L 535,329 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 3;"/>
+			<circle cx="258" cy="329" r="4" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<circle cx="535" cy="329" r="4" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<text x="384.491" y="339" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,678) scale(1,-1)">5 V</text>
+			<rect x="535" y="304" width="206" height="50" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="617.9455" y="323" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,646) scale(1,-1)">VCC</text>
+			<text x="760" y="323" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,646) scale(1,-1)">Kit cable</text>
+			<rect x="50" y="213" width="207" height="50" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="127.141" y="232" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,464) scale(1,-1)">White</text>
+			<path d="M 257,238 L 535,238 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 3;"/>
+			<circle cx="258" cy="238" r="4" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<circle cx="535" cy="238" r="4" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<text x="385.994" y="248" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,496) scale(1,-1)">G8</text>
+			<rect x="535" y="213" width="206" height="50" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="573.609" y="232" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,464) scale(1,-1)">Sensor output</text>
+			<text x="760" y="232" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,464) scale(1,-1)">Analog input</text>
+			<rect x="50" y="122" width="207" height="50" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="122.904" y="141" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,282) scale(1,-1)">Yellow</text>
+			<path d="M 257,147 L 535,147 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 3;"/>
+			<circle cx="258" cy="147" r="4" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<circle cx="535" cy="147" r="4" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<text x="385.994" y="157" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,314) scale(1,-1)">G9</text>
+			<rect x="535" y="122" width="206" height="50" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="592.077" y="141" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,282) scale(1,-1)">PUMP_EN</text>
+			<text x="760" y="141" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,282) scale(1,-1)">LOW is off</text>
+		</g>
+	</g>
+</svg>

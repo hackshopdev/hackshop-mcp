@@ -1,0 +1,772 @@
+{
+  "en": {
+    "title": "Desktop 3D scanner",
+    "subject": "OpenScan Mini V1",
+    "description": "Build an OpenScan Mini V1 photogrammetry scanner. Get the printer files, check camera angles in 3D, capture a target and measure your reconstructed mesh.",
+    "alt": "Digital rendering of the blue OpenScan Mini with an orange measurement target",
+    "activity": "Turn a small object into a mesh. Try two camera passes and find the surfaces the lens misses.",
+    "note": "Choose one bundle. OS-KIT-MINI-PRT+RPI includes the Pi and frame. For a self-printed frame choose OS-KIT-MINI-nPRT+RPI. Check the V1 revision and plug type. Use the rows below to check the contents.",
+    "scope": "The 24 mm gauge uses our CAD. The scanner body, wiring and motor positions are illustrations. Use the linked V1 STLs for the frame.",
+    "match": "Check the V1 shield, IMX519 and 05b holder. V2 hardware and prints differ.",
+    "limits": "Rays test the center of each gauge triangle for obstruction by the gauge itself. Blue means two usable views. This estimates coverage only. Texture, focus, physical stops, supports and reconstruction error are outside the model.",
+    "parts": {
+      "kit": [
+        "1",
+        "OpenScan Mini V1 electronics",
+        "Pi Shield V1, 2 A4988 drivers, ring light, 50 cm 3P lead and cross-polarizer.",
+        "https://openscan.eu/products/openscan-mini?variant=48001911390553"
+      ],
+      "pi": [
+        "1",
+        "Pi 4B, 2 GB + 64 GB microSD",
+        "Choose the preloaded OpenScan card. Add Ethernet to your router.",
+        "https://openscan.eu/products/openscan-mini?variant=48001911390553"
+      ],
+      "motor": [
+        "2",
+        "NEMA 17 motors",
+        "One 13 Ncm table motor and one 40 Ncm rotor motor with their leads.",
+        "https://openscan.eu/products/openscan-mini?variant=48001911390553"
+      ],
+      "cam": [
+        "1",
+        "Arducam IMX519, 16 MP",
+        "Use the 50 cm CSI ribbon. Leave the short spare in the box.",
+        "https://openscan.eu/products/openscan-mini?variant=48001911390553"
+      ],
+      "power": [
+        "1",
+        "Kit supply, 12 V 2.5 A",
+        "EU plug listed. Confirm local compatibility and the shield label.",
+        "https://openscan.eu/products/openscan-mini?variant=48001911390553"
+      ],
+      "fix": [
+        "1",
+        "V1 fastener set",
+        "24 M3×8, 1 M3×12. Two each of M2×6 nylon screws, M2×6 spacers and M2 nuts.",
+        "https://openscan-org.github.io/OpenScan-Doc/hardware/OpenScanMini/"
+      ],
+      "frame": [
+        "1",
+        "V1 body set",
+        "01, 02, 03, 04, 05b and 06. Only print 07a and 07b if the filter is absent.",
+        "https://github.com/OpenScan-org/OpenScan-Design/tree/97ad6fa477382877efcc01d277b37c3bbeb0dcef/files/Mini/V1"
+      ],
+      "print": [
+        "1",
+        "Reference gauge + putty",
+        "Matte PLA, removable putty and a fine marker for irregular speckles.",
+        null
+      ]
+    },
+    "tools": {
+      "bench": [
+        "Drivers + tweezers",
+        "Match M2 and M3 heads. Use a small nut driver for M2."
+      ],
+      "print": [
+        "FDM printer or service",
+        "0.4 mm nozzle. Use a 220 × 220 mm bed for the frame and check the brim."
+      ],
+      "measure": [
+        "Calipers",
+        "Zero before checking both spans. Keep a record."
+      ],
+      "pc": [
+        "Networked computer",
+        "Browser, Meshroom-compatible GPU, Blender and SD reader if imaging."
+      ]
+    },
+    "sources": [
+      [
+        "Full kit · OS-KIT-MINI-PRT+RPI",
+        "https://openscan.eu/products/openscan-mini?variant=48001911390553"
+      ],
+      [
+        "V1 assembly photos",
+        "https://openscan-org.github.io/OpenScan-Doc/hardware/OpenScanMini/"
+      ],
+      [
+        "V1 print masters",
+        "https://github.com/OpenScan-org/OpenScan-Design/tree/97ad6fa477382877efcc01d277b37c3bbeb0dcef/files/Mini/V1"
+      ],
+      [
+        "Prepare an SD card",
+        "https://openscan-org.github.io/OpenScan-Doc/firmware/setup/"
+      ],
+      [
+        "First start and capture",
+        "https://openscan-org.github.io/OpenScan-Doc/firmware/usage/"
+      ],
+      [
+        "Meshroom reconstruction",
+        "https://meshroom-manual.readthedocs.io/en/latest/getting-started/first-reconstruction.html"
+      ],
+      [
+        "Print your own · OS-KIT-MINI-nPRT+RPI",
+        "https://openscan.eu/products/openscan-mini?variant=48002040463705"
+      ]
+    ],
+    "results": [
+      [
+        "Two rings of views",
+        "24 frames",
+        "12 views per pass give 30° increments. Try 0° and 35° elevation in the viewer."
+      ],
+      [
+        "Independent check",
+        "16 mm",
+        "Set scale using the long side and test the short side against your caliper reading."
+      ],
+      [
+        "Surface seen twice",
+        "63% to 81%",
+        "For this gauge, raising the second pass from 0° to 35° increases the area seen at least twice."
+      ]
+    ],
+    "steps": [
+      {
+        "title": "Match the V1 kit",
+        "actions": [
+          "Keep the supply unplugged. Sort the screws by length and separate the two motors. Compare the shield and camera with the V1 photos.",
+          "Use the supplied image. For a blank card follow the firmware guide, back it up and confirm the target before writing. Imaging erases the card."
+        ],
+        "check": "The shield says V1 and the camera is IMX519. Stop on a revision mismatch.",
+        "view": "assembly",
+        "plate": "drive",
+        "files": [
+          "checklist.csv"
+        ],
+        "tools": [
+          "pc",
+          "bench"
+        ],
+        "parts": [
+          "pi",
+          "kit",
+          "cam",
+          "motor",
+          "fix",
+          "power"
+        ],
+        "link": [
+          "Prepare an SD card",
+          "https://openscan-org.github.io/OpenScan-Doc/firmware/setup/"
+        ]
+      },
+      {
+        "title": "Print a dimensioned target",
+        "actions": [
+          "Use the V1 library below if you need the body. Choose 05b only. Print the gauge base down at 100% in matte PLA.",
+          "Measure the long and short edges and write down both readings. Stipple the faces with tiny irregular dots so the software can track features."
+        ],
+        "check": "Nominal footprint 24 × 16 mm. The real measurements are your reference.",
+        "view": "print-gauge",
+        "plate": "specimen",
+        "files": [
+          "gauge.3mf",
+          "gauge.stl",
+          "gauge.step",
+          "template.pdf"
+        ],
+        "tools": [
+          "print",
+          "measure"
+        ],
+        "parts": [
+          "frame",
+          "print"
+        ],
+        "link": [
+          "V1 print masters",
+          "https://github.com/OpenScan-org/OpenScan-Design/tree/97ad6fa477382877efcc01d277b37c3bbeb0dcef/files/Mini/V1"
+        ]
+      },
+      {
+        "title": "Seat the rotor",
+        "actions": [
+          "Fasten the shield to 04 with four M3×8 screws. Set that panel aside. Slide ring 01 through base 02 with the teeth facing inward. Remove strings from the track."
+        ],
+        "check": "The ring glides by hand through the clear part of the track before motors are fitted.",
+        "view": "carrier",
+        "plate": "drive",
+        "files": [
+          "drive.svg"
+        ],
+        "tools": [
+          "bench"
+        ],
+        "parts": [
+          "kit",
+          "frame",
+          "fix"
+        ],
+        "link": [
+          "V1 assembly photos",
+          "https://openscan-org.github.io/OpenScan-Doc/hardware/OpenScanMini/"
+        ]
+      },
+      {
+        "title": "Fit the two drives",
+        "actions": [
+          "Fit the small turntable motor first with four M3×8. Press gear 06 onto the larger motor shaft and secure that motor with four more. Face both connectors left as in the assembly photos."
+        ],
+        "check": "Before connecting power, check gentle movement without binding. Never force the gear.",
+        "view": "motors",
+        "plate": "drive",
+        "files": [
+          "drive.svg"
+        ],
+        "tools": [
+          "bench"
+        ],
+        "parts": [
+          "motor",
+          "frame",
+          "fix"
+        ],
+        "link": [
+          "V1 assembly photos",
+          "https://openscan-org.github.io/OpenScan-Doc/hardware/OpenScanMini/"
+        ]
+      },
+      {
+        "title": "Route the camera ribbon",
+        "actions": [
+          "Insert the card. Secure the Pi with four M3×8, stopping before the board flexes. Thread the long CSI ribbon through the V1 slots with a soft loop.",
+          "Lift the CSI latch gently. Seat the contacts facing away from USB and Ethernet at the Pi. Close the latch evenly."
+        ],
+        "check": "Both sides of the ribbon sit at equal depth. No sharp fold crosses the track.",
+        "view": "drivers",
+        "plate": "shield",
+        "files": [
+          "connections.csv"
+        ],
+        "tools": [
+          "bench"
+        ],
+        "parts": [
+          "pi",
+          "cam",
+          "fix"
+        ],
+        "link": [
+          "V1 assembly photos",
+          "https://openscan-org.github.io/OpenScan-Doc/hardware/OpenScanMini/"
+        ]
+      },
+      {
+        "title": "Center the camera",
+        "actions": [
+          "Remove lens protection. Use the IMX519 photo sequence and both sets of M2 screws, spacers and nuts. Fix the light with four M3×8.",
+          "Match the camera-end contacts to the photo for your ribbon. The orange variant reverses orientation. Connect the 3P lead and tuck it in the guide."
+        ],
+        "check": "The lens has clearance to focus and the ribbon can follow the ring.",
+        "view": "eye",
+        "plate": "shield",
+        "files": [
+          "shield.svg"
+        ],
+        "tools": [
+          "bench"
+        ],
+        "parts": [
+          "kit",
+          "cam",
+          "fix"
+        ],
+        "link": [
+          "V1 assembly photos",
+          "https://openscan-org.github.io/OpenScan-Doc/hardware/OpenScanMini/"
+        ]
+      },
+      {
+        "title": "Close the electronics bay",
+        "actions": [
+          "With power disconnected, match the small motor to Turntable, the large one to Rotor and the lamp to the three-pin light socket. Check every header pin before seating the shield.",
+          "Use M3×12 for the front and four M3×8 for the back. Keep wires out from under the edges."
+        ],
+        "check": "No exposed offset row, pinched wire or loose fastener.",
+        "view": "plates",
+        "plate": "shield",
+        "files": [
+          "connections.csv"
+        ],
+        "tools": [
+          "bench"
+        ],
+        "parts": [
+          "kit",
+          "pi",
+          "motor",
+          "fix",
+          "frame"
+        ],
+        "link": [
+          "V1 assembly photos",
+          "https://openscan-org.github.io/OpenScan-Doc/hardware/OpenScanMini/"
+        ]
+      },
+      {
+        "title": "Set the polarizer and connect",
+        "actions": [
+          "Clip on the supplied polarizer. For a replacement, use the official foil diagram with perpendicular film directions. Connect Ethernet, clear the moving area and use the kit supply.",
+          "After boot, open http://openscan.local/ on the same LAN. Select Mini and IMX519, save and restart. Change default credentials and keep access local."
+        ],
+        "check": "Confirm a sharp preview and the correct axis response using short individual moves.",
+        "view": "filter",
+        "plate": "rays",
+        "files": [
+          "rays.svg"
+        ],
+        "tools": [
+          "pc",
+          "bench"
+        ],
+        "parts": [
+          "power",
+          "kit",
+          "pi"
+        ],
+        "link": [
+          "First start and capture",
+          "https://openscan-org.github.io/OpenScan-Doc/firmware/usage/"
+        ]
+      },
+      {
+        "title": "Capture two passes",
+        "actions": [
+          "Stop motion and fit 05b. Center the target on a thin dab of putty. Check clearance, focus on the texture and reduce highlights.",
+          "Create a project. Try 12 views around the part and a higher pass within tested travel. Inspect overlap and blur, then download the images from Files & Cloud. Use more views for sparse matches."
+        ],
+        "check": "The same dots appear in adjacent sharp images. The underside still needs a separate mounting.",
+        "view": "subject",
+        "plate": "rays",
+        "files": [
+          "rays.svg"
+        ],
+        "tools": [
+          "pc"
+        ],
+        "parts": [
+          "cam",
+          "frame",
+          "print"
+        ],
+        "link": [
+          "First start and capture",
+          "https://openscan-org.github.io/OpenScan-Doc/firmware/usage/"
+        ]
+      },
+      {
+        "title": "Reconstruct and check scale",
+        "actions": [
+          "Extract the photos. Mask stationary background features if they dominate. Drag images into Meshroom, save the project, start reconstruction and inspect Texturing. Open its output folder for the OBJ and textures.",
+          "Import the OBJ in Blender. Measure the long edge in mm and scale uniformly by measured print length divided by mesh length. Check the short edge independently. Record the difference before exporting."
+        ],
+        "check": "Save the photo set, scaled mesh and short-edge error. Retake blurred or missing regions.",
+        "view": "detail",
+        "plate": "scalecheck",
+        "files": [
+          "scalecheck.svg"
+        ],
+        "tools": [
+          "pc",
+          "measure"
+        ],
+        "parts": [
+          "print"
+        ],
+        "link": [
+          "Meshroom reconstruction",
+          "https://meshroom-manual.readthedocs.io/en/latest/getting-started/first-reconstruction.html"
+        ]
+      }
+    ]
+  },
+  "ja": {
+    "title": "卓上3Dスキャナー",
+    "subject": "OpenScan Mini V1",
+    "description": "OpenScan Mini V1で小物を3D化。印刷データ、組立図、視野のシミュレーション、撮影と復元後の寸法確認まで紹介。",
+    "alt": "青いスキャナーとオレンジ色の試験片のCG",
+    "activity": "小物から3Dデータを復元します。角度を変えて2周し、写らない面を探しましょう。",
+    "note": "本体とPi付きのOS-KIT-MINI-PRT+RPIを1セット。自分で本体を造形する場合はOS-KIT-MINI-nPRT+RPIを選択。地域のプラグとV1仕様を確認。以下は同梱品の確認表です。",
+    "scope": "24 mmの試験片は専用CADを使用。本体、配線、モーター位置は模式図です。フレームはV1の公式STLを使います。",
+    "match": "V1シールド、IMX519、05bホルダーを確認。V2とは部品が異なります。",
+    "limits": "試験片の各三角形の中心で自己遮蔽を計算。青は2回以上見えた面です。模様、ピント、可動限界、支持部、復元誤差は含みません。",
+    "parts": {
+      "kit": [
+        "1",
+        "OpenScan Mini V1電子部品",
+        "V1シールド、A4988×2、リング照明、50 cmの3P線、偏光部品。",
+        "https://openscan.eu/products/openscan-mini?variant=48001911390553"
+      ],
+      "pi": [
+        "1",
+        "Pi 4B 2 GBと64 GB microSD",
+        "設定済みカードを選びLANケーブルを用意。",
+        "https://openscan.eu/products/openscan-mini?variant=48001911390553"
+      ],
+      "motor": [
+        "2",
+        "NEMA 17モーター",
+        "台用13 Ncmと回転枠用40 Ncm各1台、配線付き。",
+        "https://openscan.eu/products/openscan-mini?variant=48001911390553"
+      ],
+      "cam": [
+        "1",
+        "Arducam IMX519 1600万画素",
+        "50 cmのCSIケーブルを使用。短い方は予備。",
+        "https://openscan.eu/products/openscan-mini?variant=48001911390553"
+      ],
+      "power": [
+        "1",
+        "純正12 V 2.5 A電源",
+        "EUプラグ仕様。地域およびシールドの表示と照合。",
+        "https://openscan.eu/products/openscan-mini?variant=48001911390553"
+      ],
+      "fix": [
+        "1",
+        "V1ねじセット",
+        "M3×8を24本、M3×12を1本、M2×6樹脂ねじ、スペーサー、M2ナットを各2個。",
+        "https://openscan-org.github.io/OpenScan-Doc/hardware/OpenScanMini/"
+      ],
+      "frame": [
+        "1",
+        "V1本体セット",
+        "01、02、03、04、05b、06。偏光部品がなければ07aと07bも造形。",
+        "https://github.com/OpenScan-org/OpenScan-Design/tree/97ad6fa477382877efcc01d277b37c3bbeb0dcef/files/Mini/V1"
+      ],
+      "print": [
+        "1",
+        "試験片と固定用パテ",
+        "つや消しPLA、剥がせるパテと細いペン。",
+        null
+      ]
+    },
+    "tools": {
+      "bench": [
+        "精密ドライバーとピンセット",
+        "頭に合うM2・M3工具とM2用ナット回し。"
+      ],
+      "print": [
+        "FDMプリンターまたは造形サービス",
+        "ノズル0.4 mm。本体は220 mm角で縁の余白を確認。"
+      ],
+      "measure": [
+        "ノギス",
+        "ゼロ調整をして2方向を実測、記録。"
+      ],
+      "pc": [
+        "ネット接続PC",
+        "ブラウザー、Meshroom対応GPU、Blender。書込時はカードリーダー。"
+      ]
+    },
+    "sources": [
+      [
+        "本体付 OS-KIT-MINI-PRT+RPI",
+        "https://openscan.eu/products/openscan-mini?variant=48001911390553"
+      ],
+      [
+        "公式組立写真",
+        "https://openscan-org.github.io/OpenScan-Doc/hardware/OpenScanMini/"
+      ],
+      [
+        "V1造形データ",
+        "https://github.com/OpenScan-org/OpenScan-Design/tree/97ad6fa477382877efcc01d277b37c3bbeb0dcef/files/Mini/V1"
+      ],
+      [
+        "SDカードの準備",
+        "https://openscan-org.github.io/OpenScan-Doc/firmware/setup/"
+      ],
+      [
+        "初期設定と撮影",
+        "https://openscan-org.github.io/OpenScan-Doc/firmware/usage/"
+      ],
+      [
+        "Meshroomで復元",
+        "https://meshroom-manual.readthedocs.io/en/latest/getting-started/first-reconstruction.html"
+      ],
+      [
+        "自分で造形 OS-KIT-MINI-nPRT+RPI",
+        "https://openscan.eu/products/openscan-mini?variant=48002040463705"
+      ]
+    ],
+    "results": [
+      [
+        "2周の撮影",
+        "24枚",
+        "1周12枚なら30°間隔。仰角0°と35°を比較。"
+      ],
+      [
+        "独立した検証",
+        "16 mm",
+        "長辺で倍率を決めて短辺を実測と比較。"
+      ],
+      [
+        "仰角を比較",
+        "63% → 81%",
+        "2周目の仰角を0°から35°へ変更したとき、2度以上見えた面積の割合。"
+      ]
+    ],
+    "steps": [
+      {
+        "title": "V1キットを確認",
+        "actions": [
+          "電源を外し、ねじを長さ別に分け、大小のモーターを確認。公式写真でV1とカメラを照合。",
+          "設定済みカードを使います。空のカードならバックアップし書込先を確認して公式手順で作成。既存データは消えます。"
+        ],
+        "check": "V1とIMX519の組合せを確認。不一致なら中断。",
+        "view": "assembly",
+        "plate": "drive",
+        "files": [
+          "checklist.csv"
+        ],
+        "tools": [
+          "pc",
+          "bench"
+        ],
+        "parts": [
+          "pi",
+          "kit",
+          "cam",
+          "motor",
+          "fix",
+          "power"
+        ],
+        "link": [
+          "SDカードの準備",
+          "https://openscan-org.github.io/OpenScan-Doc/firmware/setup/"
+        ]
+      },
+      {
+        "title": "寸法確認用の試験片を造形",
+        "actions": [
+          "必要ならV1ライブラリから本体を造形。台は05bを選択。つや消しPLAで試験片の底を下に原寸造形。",
+          "長辺と短辺を記録し、追跡用に不規則な細かい点を各面に描きます。"
+        ],
+        "check": "設計値24×16 mm。比較には実測値を使用。",
+        "view": "print-gauge",
+        "plate": "specimen",
+        "files": [
+          "gauge.3mf",
+          "gauge.stl",
+          "gauge.step",
+          "template.pdf"
+        ],
+        "tools": [
+          "print",
+          "measure"
+        ],
+        "parts": [
+          "frame",
+          "print"
+        ],
+        "link": [
+          "V1造形データ",
+          "https://github.com/OpenScan-org/OpenScan-Design/tree/97ad6fa477382877efcc01d277b37c3bbeb0dcef/files/Mini/V1"
+        ]
+      },
+      {
+        "title": "回転枠を入れる",
+        "actions": [
+          "04にシールドをM3×8で4か所固定し別に置きます。歯を内側にして01を02に通し、糸引きを除去。"
+        ],
+        "check": "モーター取付前に引っかからず滑ること。",
+        "view": "carrier",
+        "plate": "drive",
+        "files": [
+          "drive.svg"
+        ],
+        "tools": [
+          "bench"
+        ],
+        "parts": [
+          "kit",
+          "frame",
+          "fix"
+        ],
+        "link": [
+          "公式組立写真",
+          "https://openscan-org.github.io/OpenScan-Doc/hardware/OpenScanMini/"
+        ]
+      },
+      {
+        "title": "駆動部を組む",
+        "actions": [
+          "小型モーターからM3×8を4本使って固定。大型の軸に06を押し込み、同様に4本で固定。写真と同じ向きから見て両端子を左に。"
+        ],
+        "check": "無通電で軽く動かし、噛み込みがあれば中断。",
+        "view": "motors",
+        "plate": "drive",
+        "files": [
+          "drive.svg"
+        ],
+        "tools": [
+          "bench"
+        ],
+        "parts": [
+          "motor",
+          "frame",
+          "fix"
+        ],
+        "link": [
+          "公式組立写真",
+          "https://openscan-org.github.io/OpenScan-Doc/hardware/OpenScanMini/"
+        ]
+      },
+      {
+        "title": "カメラケーブルを通す",
+        "actions": [
+          "カードを差し、PiをM3×8で4か所固定。基板を反らさず、長いCSIをV1の溝に通し余裕を持たせます。",
+          "ラッチを開き、Pi側は接点をUSBとLANの反対へ向けて奥まで差し、均等に閉じます。"
+        ],
+        "check": "左右同じ深さで急な折り曲げがないこと。",
+        "view": "drivers",
+        "plate": "shield",
+        "files": [
+          "connections.csv"
+        ],
+        "tools": [
+          "bench"
+        ],
+        "parts": [
+          "pi",
+          "cam",
+          "fix"
+        ],
+        "link": [
+          "公式組立写真",
+          "https://openscan-org.github.io/OpenScan-Doc/hardware/OpenScanMini/"
+        ]
+      },
+      {
+        "title": "カメラを中央に合わせる",
+        "actions": [
+          "保護材を外し、IMX519用写真に従いM2一式2組を使い、照明をM3×8で4か所固定。",
+          "カメラ側はケーブル別の写真に従います。オレンジ色は接点が逆。3P線を溝に収めます。"
+        ],
+        "check": "レンズに隙間があり、ケーブルが追従すること。",
+        "view": "eye",
+        "plate": "shield",
+        "files": [
+          "shield.svg"
+        ],
+        "tools": [
+          "bench"
+        ],
+        "parts": [
+          "kit",
+          "cam",
+          "fix"
+        ],
+        "link": [
+          "公式組立写真",
+          "https://openscan-org.github.io/OpenScan-Doc/hardware/OpenScanMini/"
+        ]
+      },
+      {
+        "title": "前後の板を取り付ける",
+        "actions": [
+          "電源を外し、小型をTurntable、大型をRotor、照明を3ピンへ接続。ピンのずれを確認して差し込みます。",
+          "前はM3×12を1本、後ろはM3×8を4本。線を挟まないようにします。"
+        ],
+        "check": "ピンのずれ、配線の挟み込み、ねじの緩みがないこと。",
+        "view": "plates",
+        "plate": "shield",
+        "files": [
+          "connections.csv"
+        ],
+        "tools": [
+          "bench"
+        ],
+        "parts": [
+          "kit",
+          "pi",
+          "motor",
+          "fix",
+          "frame"
+        ],
+        "link": [
+          "公式組立写真",
+          "https://openscan-org.github.io/OpenScan-Doc/hardware/OpenScanMini/"
+        ]
+      },
+      {
+        "title": "偏光部品と接続",
+        "actions": [
+          "付属偏光部品をはめます。交換時は公式図通りフィルムを直交。LANを挿し可動域を空け、純正電源で起動。",
+          "同一LANからhttp://openscan.local/ を開きMiniとIMX519を設定、再起動。初期パスワードを変更し外部公開しません。"
+        ],
+        "check": "プレビューのピントと各軸の短い動作を確認。",
+        "view": "filter",
+        "plate": "rays",
+        "files": [
+          "rays.svg"
+        ],
+        "tools": [
+          "pc",
+          "bench"
+        ],
+        "parts": [
+          "power",
+          "kit",
+          "pi"
+        ],
+        "link": [
+          "初期設定と撮影",
+          "https://openscan-org.github.io/OpenScan-Doc/firmware/usage/"
+        ]
+      },
+      {
+        "title": "2方向から撮影",
+        "actions": [
+          "停止して05bにパテで試験片を中央固定。干渉を確認し模様にピントを合わせ、白飛びを抑えます。",
+          "プロジェクトを作成。試しに1周12枚と可動範囲内の高い角度で撮影。重なりとぶれを確認しFiles & Cloudから保存。対応点が少なければ追加撮影。"
+        ],
+        "check": "隣り合う画像で同じ点を確認。底面は固定し直して撮影。",
+        "view": "subject",
+        "plate": "rays",
+        "files": [
+          "rays.svg"
+        ],
+        "tools": [
+          "pc"
+        ],
+        "parts": [
+          "cam",
+          "frame",
+          "print"
+        ],
+        "link": [
+          "初期設定と撮影",
+          "https://openscan-org.github.io/OpenScan-Doc/firmware/usage/"
+        ]
+      },
+      {
+        "title": "復元して倍率を確認",
+        "actions": [
+          "写真を展開し必要なら背景をマスク。Meshroomに読み込み保存後に開始。Texturingで確認し出力先からOBJとテクスチャを取得。",
+          "Blenderで長辺をmmで測り、実物長辺÷モデル長辺で全軸を拡縮。短辺は別に実測値と比較し誤差を記録して出力。"
+        ],
+        "check": "写真、補正済みモデルと短辺誤差を保存。欠損部分は再撮影。",
+        "view": "detail",
+        "plate": "scalecheck",
+        "files": [
+          "scalecheck.svg"
+        ],
+        "tools": [
+          "pc",
+          "measure"
+        ],
+        "parts": [
+          "print"
+        ],
+        "link": [
+          "Meshroomで復元",
+          "https://meshroom-manual.readthedocs.io/en/latest/getting-started/first-reconstruction.html"
+        ]
+      }
+    ]
+  }
+}

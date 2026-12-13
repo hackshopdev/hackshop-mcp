@@ -1,0 +1,6 @@
+From,To,Check
+Pi CSI,IMX519,"50 cm ribbon, check latch photo"
+Small motor,Turntable,13 Ncm
+Large motor,Rotor,40 Ncm
+3P lead,Ring light,Seat in guide channel
+Kit supply,Pi Shield V1,"12 V 2.5 A, connect last"

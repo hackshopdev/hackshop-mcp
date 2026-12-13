@@ -1,0 +1,13 @@
+Hackshop digital prototype. No physical test or manufacturer endorsement.
+Reference hardware geometry belongs to its respective manufacturer. The Blender and viewer scenes use reduced display meshes with illustrative placement, materials and motion groups. Use supplier drawings to verify your revision.
+Original printable accessories and instructions by Hackshop.
+
+The dock and stake use our CAD. The U101 reference STL shows multiple bodies. The illustrated pump, hoses, controller and pot are placement models. Measure your unit.
+
+Unit Watering U101 — https://shop.m5stack.com/products/watering-unit-with-mositure-sensor-and-pump
+CoreS3 K128 — https://shop.m5stack.com/products/m5stack-cores3-esp32s3-iotdevelopment-kit
+Watering dimensions — https://docs.m5stack.com/en/unit/Unit_Watering
+CoreS3 ports — https://docs.m5stack.com/en/core/CoreS3
+Official pump example — https://docs.m5stack.com/en/arduino/projects/unit/unit_watering
+CoreS3 upload guide — https://docs.m5stack.com/en/arduino/m5cores3/program
+DigiKey · K128 distributor listing — https://www.digikey.com/en/products/detail/m5stack-technology-co-ltd/K128/18839257

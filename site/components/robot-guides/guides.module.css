@@ -652,3 +652,35 @@
 .studio > div a {
   margin-left: auto;
 }
+
+.v1 {
+  margin-top: 38px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.v1 p {
+  max-width: 82ch;
+}
+.v1 h4 {
+  margin: 28px 0 8px;
+  font-size: 19px;
+}
+.stlrow {
+  display: grid;
+  grid-template-columns: minmax(235px, 1fr) 2fr;
+  gap: 18px;
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+}
+.stlrow small {
+  display: block;
+  color: var(--dim);
+  font-size: 14px;
+  margin-top: 5px;
+}
+@media (max-width: 650px) {
+  .stlrow {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}

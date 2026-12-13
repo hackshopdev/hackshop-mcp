@@ -1,0 +1,27 @@
+{
+  "units": "mm",
+  "references": [
+    {
+      "file": "CoreS3.stl",
+      "href": "https://raw.githubusercontent.com/m5stack/M5_Hardware/58c395cc375090179de89389dbd74b2b558e4f3c/Products/K128_CoreS3/Structures/CoreS3.stl",
+      "sha256": "e113f76db8d829b8737cfcc79c1835fa98274a9fc828ef5df5173b1c9c58e585",
+      "bounds": [
+        302.39,
+        47.05,
+        70.53
+      ]
+    },
+    {
+      "file": "Unit_Watering.stl",
+      "href": "https://raw.githubusercontent.com/m5stack/M5_Hardware/58c395cc375090179de89389dbd74b2b558e4f3c/Products/U101_Unit_Watering/Structures/Unit_Watering.stl",
+      "sha256": "5e66ee5fb02d901e48bd92d6931ba0da58daeea00d15f3a01164f640bb48677f",
+      "bounds": [
+        136.28,
+        111.99,
+        32.97
+      ]
+    }
+  ],
+  "physicalVerification": false,
+  "scope": "Only print.json parts are Hackshop fabrication files. Context models are illustrations. Upstream file bounds are in source coordinates and may include multiple bodies."
+}

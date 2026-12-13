@@ -1,0 +1,59 @@
+{
+  "project": "plant-caretaker",
+  "slicer": "PrusaSlicer 2.9.8",
+  "units": "mm",
+  "nozzle": 0.4,
+  "support": false,
+  "fillPattern": "rectilinear",
+  "firstLayer": "same as layer",
+  "filamentDiameter": 1.75,
+  "assumedDensity": {
+    "PLA": 1.24,
+    "PETG": 1.27
+  },
+  "physicalTest": false,
+  "parts": [
+    {
+      "id": "fork",
+      "quantity": 1,
+      "material": "PETG",
+      "layer": 0.2,
+      "walls": 4,
+      "infill": 25,
+      "bounds": [
+        24.0,
+        118.0,
+        4.0
+      ],
+      "triangles": 100,
+      "sha256": {
+        "stl": "fc0432a0ce9187380f1169a0a6650f0c9bc8a6dc5d434532aebc5f3e007f0f7e",
+        "3mf": "e6527100e258287dda37adf67dee3e45acaebac50f47201fc1ac594c9b2c3dc9",
+        "step": "73fdd08a8e8ab05c3442dd68aed9a51912df577e812145afce5e865a23f95374"
+      },
+      "layers": 20,
+      "grams": 8.01
+    },
+    {
+      "id": "dock",
+      "quantity": 1,
+      "material": "PETG",
+      "layer": 0.2,
+      "walls": 4,
+      "infill": 25,
+      "bounds": [
+        76.0,
+        70.0,
+        9.0
+      ],
+      "triangles": 1132,
+      "sha256": {
+        "stl": "3f77b4080c0cb089d93ff43047139cd6fb8c0767780f8c134dd523916d4ed6ce",
+        "3mf": "744e52212ff1f9d0de200bc6bdd61d1a9a495bae944aef29db04eef6592bd224",
+        "step": "2366e9740d41a1e8e5c766419d1c59be10aa3e0d4ddb91bf1cf2f9cb376c63ea"
+      },
+      "layers": 45,
+      "grams": 16.13
+    }
+  ]
+}

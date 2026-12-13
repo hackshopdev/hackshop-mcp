@@ -10,7 +10,9 @@ const origin = "https://www.hackshop.dev";
 describe("robot build guide publishing", () => {
   it("publishes each language and all projects exactly once", () => {
     expect(guides.map((g) => g.slug).sort()).toEqual([
+      "3d-scanner",
       "camera-rover",
+      "plant-caretaker",
       "tracking-camera",
       "twin-arm-table",
       "voice-assistant",
@@ -37,6 +39,7 @@ describe("robot build guide publishing", () => {
         g.proof.demo_video.href,
         g.proof.demo_video.poster_href,
         g.root + "/viewer.html",
+        g.root + "/detail.jpg",
         g.root + "/guide.pdf",
         g.root + "/checklist.csv",
         g.root + "/template.pdf",
@@ -80,7 +83,7 @@ describe("robot build guide publishing", () => {
           ).toBe(p.sha256[ext]);
         }
       }
-      if (["voice-assistant", "tracking-camera"].includes(g.slug)) {
+      if (["voice-assistant", "tracking-camera", "3d-scanner", "plant-caretaker"].includes(g.slug)) {
         const meshes = JSON.parse(gunzipSync(readFileSync(base + "model.bin")).toString());
         expect(meshes.filter((m: string[]) => m[4] === "print").map((m: string[]) => m[0])).toEqual(
           print.parts.map((p: { id: string }) => "print-" + p.id),

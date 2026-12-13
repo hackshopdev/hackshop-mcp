@@ -1,0 +1,6 @@
+From,To,Check
+Black PORT.B,U101,Use intact 20 cm HY2.0-4P lead
+White,G8,ADC input
+Yellow,G9,"Pump enable, LOW off"
+Red / black,5 V / GND,Never connect loose wires
+IN / OUT,Cup / stake,Submerge inlet only

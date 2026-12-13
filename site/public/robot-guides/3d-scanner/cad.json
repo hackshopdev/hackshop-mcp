@@ -1,0 +1,222 @@
+{
+  "units": "mm",
+  "references": [
+    {
+      "file": "01-Ring.stl",
+      "href": "https://raw.githubusercontent.com/OpenScan-org/OpenScan-Design/97ad6fa477382877efcc01d277b37c3bbeb0dcef/files/Mini/V1/01-Ring.stl",
+      "sha256": "db52945140cc5203d53b9917d406f9293786a2064d60dcf686a143b1f6d6126e",
+      "bounds": [
+        197.77,
+        166.91,
+        61.8
+      ],
+      "layers": 388,
+      "grams": 112.68,
+      "id": "01",
+      "en": "Rotor ring",
+      "ja": "回転枠",
+      "how": "The unsupported test flagged long bridges. Use the supported slice, preview every bridge and clear the teeth and track after printing.",
+      "howJa": "サポートなしでは長い橋渡しの警告あり。サポートを有効にし、橋渡しを確認。造形後に歯と溝を掃除。",
+      "support": true,
+      "selection": "frame",
+      "unsupported": {
+        "grams": 96.95,
+        "layers": 309,
+        "warning": "Long bridging extrusions"
+      }
+    },
+    {
+      "file": "02-Base.stl",
+      "href": "https://raw.githubusercontent.com/OpenScan-org/OpenScan-Design/97ad6fa477382877efcc01d277b37c3bbeb0dcef/files/Mini/V1/02-Base.stl",
+      "sha256": "ba6e44e6763e0735aa3c10af8158c260b0a6c4297cbf45b9ba321bcc3f4dbe20",
+      "bounds": [
+        104.56,
+        84.87,
+        68.5
+      ],
+      "layers": 342,
+      "grams": 76.93,
+      "id": "02",
+      "en": "Base",
+      "ja": "ベース",
+      "how": "Clear loose strands from both curved guides. Test with 01 before fitting the motors.",
+      "howJa": "曲面の溝を掃除し、モーター取付前に01が滑るか確認。",
+      "support": false,
+      "selection": "frame"
+    },
+    {
+      "file": "03-Backplate.stl",
+      "href": "https://raw.githubusercontent.com/OpenScan-org/OpenScan-Design/97ad6fa477382877efcc01d277b37c3bbeb0dcef/files/Mini/V1/03-Backplate.stl",
+      "sha256": "f6106883e3789ddaec8ea13e54cd7d04882c81a3925740e3bc400c051846cc6e",
+      "bounds": [
+        103.0,
+        83.61,
+        5.0
+      ],
+      "layers": 25,
+      "grams": 19.7,
+      "id": "03",
+      "en": "Backplate",
+      "ja": "背面板",
+      "how": "Keep the broad face flat. Clear the cable notch and check all four holes.",
+      "howJa": "広い面を下に置き、配線の切欠きと4穴を確認。",
+      "support": false,
+      "selection": "frame"
+    },
+    {
+      "file": "04-Frontplate.stl",
+      "href": "https://raw.githubusercontent.com/OpenScan-org/OpenScan-Design/97ad6fa477382877efcc01d277b37c3bbeb0dcef/files/Mini/V1/04-Frontplate.stl",
+      "sha256": "95bb92b67d67af18d29f6cf0c965eef297c18d0618f8867b7bc10ace5e0975aa",
+      "bounds": [
+        134.2,
+        83.61,
+        26.5
+      ],
+      "layers": 133,
+      "grams": 35.84,
+      "id": "04",
+      "en": "Frontplate",
+      "ja": "前面板",
+      "how": "Leave the shield bosses facing up. Check port openings with the board unpowered.",
+      "howJa": "ボスを上にし、無通電で端子の穴を確認。",
+      "support": false,
+      "selection": "frame"
+    },
+    {
+      "file": "05a-Object holder - 3cm.stl",
+      "href": "https://raw.githubusercontent.com/OpenScan-org/OpenScan-Design/97ad6fa477382877efcc01d277b37c3bbeb0dcef/files/Mini/V1/05a-Object%20holder%20-%203cm.stl",
+      "sha256": "2674f42a5f7c52d9cb542d9c26576484579f408db288bbcba0009682558d441e",
+      "bounds": [
+        20.0,
+        20.0,
+        90.25
+      ],
+      "layers": 451,
+      "grams": 10.46,
+      "id": "05a",
+      "en": "Small holder",
+      "ja": "小型台",
+      "how": "Alternative to 05b. Print upright and check the 20 mm top. Too small for our gauge.",
+      "howJa": "05bの代替。縦置き。直径20 mmで試験片には不適。",
+      "support": false,
+      "selection": "alternative"
+    },
+    {
+      "file": "05b-Object holder - 5cm.stl",
+      "href": "https://raw.githubusercontent.com/OpenScan-org/OpenScan-Design/97ad6fa477382877efcc01d277b37c3bbeb0dcef/files/Mini/V1/05b-Object%20holder%20-%205cm.stl",
+      "sha256": "03df9971ae06e21c9025e4c1064a835e83a909ef0780d1ebb3cbc04c70681ff4",
+      "bounds": [
+        30.0,
+        30.0,
+        80.25
+      ],
+      "layers": 401,
+      "grams": 10.43,
+      "id": "05b",
+      "en": "Selected holder",
+      "ja": "推奨台",
+      "how": "Print upright and check the 30 mm top. Seat the shaft end without force. Only one holder is needed.",
+      "howJa": "縦置き。直径30 mm。無理に軸を押し込まないこと。台は1個のみ。",
+      "support": false,
+      "selection": "frame"
+    },
+    {
+      "file": "05c-Object holder - 7cm.stl",
+      "href": "https://raw.githubusercontent.com/OpenScan-org/OpenScan-Design/97ad6fa477382877efcc01d277b37c3bbeb0dcef/files/Mini/V1/05c-Object%20holder%20-%207cm.stl",
+      "sha256": "ee7a5c24394361165dcfbe751c9905c6038fefc3dea8b75521c3105fba940f03",
+      "bounds": [
+        40.0,
+        40.0,
+        70.25
+      ],
+      "layers": 351,
+      "grams": 11.25,
+      "id": "05c",
+      "en": "Lower holder",
+      "ja": "低い台",
+      "how": "Alternative. Print upright. Top diameter 40 mm. Check clearance and recenter the subject.",
+      "howJa": "代替。縦置き、直径40 mm。干渉と中心位置を確認。",
+      "support": false,
+      "selection": "alternative"
+    },
+    {
+      "file": "05d-Object holder - 10cm.stl",
+      "href": "https://raw.githubusercontent.com/OpenScan-org/OpenScan-Design/97ad6fa477382877efcc01d277b37c3bbeb0dcef/files/Mini/V1/05d-Object%20holder%20-%2010cm.stl",
+      "sha256": "a9365780ca50b0b7006eca09c2069a60022e47e66b820d38d6f1bae641a66041",
+      "bounds": [
+        40.0,
+        40.0,
+        55.25
+      ],
+      "layers": 276,
+      "grams": 9.31,
+      "id": "05d",
+      "en": "Shortest holder",
+      "ja": "最も低い台",
+      "how": "Alternative. Print upright. Top diameter 40 mm. Recheck the full sweep with the larger subject.",
+      "howJa": "代替。縦置き、直径40 mm。大きな被写体で可動域を再確認。",
+      "support": false,
+      "selection": "alternative"
+    },
+    {
+      "file": "06-Gear.stl",
+      "href": "https://raw.githubusercontent.com/OpenScan-org/OpenScan-Design/97ad6fa477382877efcc01d277b37c3bbeb0dcef/files/Mini/V1/06-Gear.stl",
+      "sha256": "764180e4693240e2bb8bfdecdc0f56bbc8763cf5a8fc13ea98008152ebe46484",
+      "bounds": [
+        26.5,
+        26.48,
+        9.4
+      ],
+      "layers": 47,
+      "grams": 2.3,
+      "id": "06",
+      "en": "Pinion",
+      "ja": "小歯車",
+      "how": "Keep its axis vertical. Inspect the bore and every tooth for strings before fitting.",
+      "howJa": "軸を縦に配置。軸穴と全ての歯に糸引きがないことを確認。",
+      "support": false,
+      "selection": "frame"
+    },
+    {
+      "file": "07-polarizer_a_translucent.stl",
+      "href": "https://raw.githubusercontent.com/OpenScan-org/OpenScan-Design/97ad6fa477382877efcc01d277b37c3bbeb0dcef/files/Mini/V1/07-polarizer_a_translucent.stl",
+      "sha256": "87edbd6e6eb29f513f6e7cfd7b74f46786c0150615ec78ba0c501dcd237d0b53",
+      "bounds": [
+        78.28,
+        72.52,
+        11.6
+      ],
+      "layers": 58,
+      "grams": 11.49,
+      "id": "07a",
+      "en": "Diffuser",
+      "ja": "拡散板",
+      "how": "Only for a missing polarizer. Translucent natural PLA. Fit the 75 × 66 mm film around the center window.",
+      "howJa": "偏光部品がない場合のみ。半透明PLA。75×66 mmのフィルムを中央窓の周囲へ。",
+      "support": false,
+      "selection": "replacement"
+    },
+    {
+      "file": "07-polarizer_b_black_support.stl",
+      "href": "https://raw.githubusercontent.com/OpenScan-org/OpenScan-Design/97ad6fa477382877efcc01d277b37c3bbeb0dcef/files/Mini/V1/07-polarizer_b_black_support.stl",
+      "sha256": "a192414c0c75c0411af4efbb6e18b6be950db6f31b0a4cb1d07ae92c4b749f49",
+      "bounds": [
+        23.2,
+        9.07,
+        23.2
+      ],
+      "layers": 133,
+      "grams": 4.14,
+      "id": "07b",
+      "en": "Light baffle",
+      "ja": "遮光枠",
+      "how": "Only for a missing polarizer. Use opaque black PLA with supports. Clear the slot for 15 × 11 mm film. Cross the films at 90°.",
+      "howJa": "偏光部品がない場合のみ。黒の不透明PLA、サポートあり。15×11 mmフィルムの溝を掃除し、2枚を直交。",
+      "support": true,
+      "selection": "replacement"
+    }
+  ],
+  "physicalVerification": false,
+  "scope": "Only print.json parts are Hackshop fabrication files. Context models are illustrations. Upstream file bounds are in source coordinates and may include multiple bodies.",
+  "slice": "PrusaSlicer 2.9.8, PLA 1.24 g/cm3, nozzle 0.4 mm, 0.2 mm layers, 3 walls, 20% rectilinear. Layers count includes support events. Test only."
+}

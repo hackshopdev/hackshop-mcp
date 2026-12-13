@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1040" height="620" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1040" height="620"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-620)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="1" y="1" width="1038" height="618" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="40" y="562" style="font-family: Helvetica-Bold; font-size: 31px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,1124) scale(1,-1)">S.05    Check the mesh</text>
+			<text x="776" y="564" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,1128) scale(1,-1)">HACKSHOP    /    MM</text>
+			<path d="M 40,532 L 1000,532 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 40,80 L 1000,80 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="40" y="40" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,80) scale(1,-1)">Worked example only. A single known distance sets scale. A second tests the result.</text>
+			<rect x="76" y="196" width="384" height="256" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<path d="M 76,473 L 460,473 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 70,467 L 82,479 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 454,467 L 466,479 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="215.76" y="482.0" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,964) scale(1,-1)">24 nominal</text>
+			<path d="M 53,196 L 53,452 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 47,190 L 59,202 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 47,446 L 59,458 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="65.0" y="317.0" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,634) scale(1,-1)">16</text>
+			<rect x="108" y="228" width="128" height="192" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<circle cx="348" cy="356" r="64" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<rect x="308" y="236" width="112" height="48" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<text x="80" y="129" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,258) scale(1,-1)">Measure both edges before scanning.</text>
+			<text x="543" y="466" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,932) scale(1,-1)">01    Record caliper spans</text>
+			<text x="543" y="432" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,864) scale(1,-1)">Example     24.0 × 16.0</text>
+			<text x="543" y="368" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,736) scale(1,-1)">02    Set uniform scale</text>
+			<text x="543" y="334" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,668) scale(1,-1)">24.0 / 30.0 = 0.800</text>
+			<text x="543" y="270" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,540) scale(1,-1)">03    Check other edge</text>
+			<text x="543" y="236" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,472) scale(1,-1)">20.2 × 0.800 = 16.16</text>
+			<text x="543" y="172" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,344) scale(1,-1)">04    Keep the residual</text>
+			<text x="543" y="138" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,276) scale(1,-1)">16.16 - 16.0 = +0.16 mm</text>
+		</g>
+	</g>
+</svg>

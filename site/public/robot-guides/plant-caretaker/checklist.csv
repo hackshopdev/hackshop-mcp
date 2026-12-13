@@ -1,0 +1,11 @@
+Ready,Item,Count,Check
+,M5Stack CoreS3 K128,1,Use the original kit with DinBase and black PORT.B. Skip Lite and SE.
+,Unit Watering U101,1,"Pump and capacitive probe, two tubes, 20 cm HY2.0-4P cable."
+,USB-C data cable,1,Use for programming on a dry work surface. Charge the kit first.
+,PETG stake and dock,1,Print one of each. Add two 2.5 × 100 mm nylon ties.
+,Pot with drainage and saucer,1,Example 130 mm pot. Leave room for the probe away from the outlet.
+,Open reservoir and spill tray,1,Use a stable 300 mL cup below the outlet. Keep a second cup for tests.
+,Computer + Arduino IDE 2,1,"Install Espressif esp32 3.3.12, M5Unified 0.3.1 and M5GFX 0.3.1."
+,FDM printer or service,1,"0.4 mm nozzle, dry PETG, compatible build surface."
+,Calipers and snips,1,"Measure the base and tube, then trim only the tie ends."
+,Graduated cup and towel,1,"1 mL graduations, at least 100 mL. Keep the controller outside the tray."

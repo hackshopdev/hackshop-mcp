@@ -1,0 +1,13 @@
+Ready,Item,Count,Check
+,OpenScan Mini V1 electronics,1,"Pi Shield V1, 2 A4988 drivers, ring light, 50 cm 3P lead and cross-polarizer."
+,"Pi 4B, 2 GB + 64 GB microSD",1,Choose the preloaded OpenScan card. Add Ethernet to your router.
+,NEMA 17 motors,2,One 13 Ncm table motor and one 40 Ncm rotor motor with their leads.
+,"Arducam IMX519, 16 MP",1,Use the 50 cm CSI ribbon. Leave the short spare in the box.
+,"Kit supply, 12 V 2.5 A",1,EU plug listed. Confirm local compatibility and the shield label.
+,V1 fastener set,1,"24 M3×8, 1 M3×12. Two each of M2×6 nylon screws, M2×6 spacers and M2 nuts."
+,V1 body set,1,"01, 02, 03, 04, 05b and 06. Only print 07a and 07b if the filter is absent."
+,Reference gauge + putty,1,"Matte PLA, removable putty and a fine marker for irregular speckles."
+,Drivers + tweezers,1,Match M2 and M3 heads. Use a small nut driver for M2.
+,FDM printer or service,1,0.4 mm nozzle. Use a 220 × 220 mm bed for the frame and check the brim.
+,Calipers,1,Zero before checking both spans. Keep a record.
+,Networked computer,1,"Browser, Meshroom-compatible GPU, Blender and SD reader if imaging."

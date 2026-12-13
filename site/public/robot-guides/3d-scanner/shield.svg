@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1040" height="620" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1040" height="620"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-620)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="1" y="1" width="1038" height="618" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="40" y="562" style="font-family: Helvetica-Bold; font-size: 31px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,1124) scale(1,-1)">S.03    V1 connections</text>
+			<text x="776" y="564" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,1128) scale(1,-1)">HACKSHOP    /    MM</text>
+			<path d="M 40,532 L 1000,532 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 40,80 L 1000,80 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="40" y="40" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,80) scale(1,-1)">Power down before wiring. Follow the camera-specific photos for latch and ribbon orientation.</text>
+			<text x="54" y="479" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,958) scale(1,-1)">PI / SHIELD</text>
+			<text x="572" y="479" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,958) scale(1,-1)">DESTINATION</text>
+			<rect x="50" y="395" width="207" height="50" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="109.71799999999999" y="414" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,828) scale(1,-1)">Turntable</text>
+			<path d="M 257,420 L 535,420 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 3;"/>
+			<circle cx="258" cy="420" r="4" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<circle cx="535" cy="420" r="4" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<text x="365.987" y="430" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,860) scale(1,-1)">13 Ncm</text>
+			<rect x="535" y="395" width="206" height="50" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="583.0995" y="414" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,828) scale(1,-1)">Small motor</text>
+			<text x="760" y="414" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,828) scale(1,-1)">Vertical shaft</text>
+			<rect x="50" y="324" width="207" height="50" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="127.673" y="343" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,686) scale(1,-1)">Rotor</text>
+			<path d="M 257,349 L 535,349 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 3;"/>
+			<circle cx="258" cy="349" r="4" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<circle cx="535" cy="349" r="4" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<text x="365.987" y="359" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,718) scale(1,-1)">40 Ncm</text>
+			<rect x="535" y="324" width="206" height="50" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="582.577" y="343" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,686) scale(1,-1)">Large motor</text>
+			<text x="760" y="343" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,686) scale(1,-1)">Pinion 06</text>
+			<rect x="50" y="253" width="207" height="50" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="127.6635" y="272" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,544) scale(1,-1)">Lamp</text>
+			<path d="M 257,278 L 535,278 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 3;"/>
+			<circle cx="258" cy="278" r="4" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<circle cx="535" cy="278" r="4" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<text x="353.972" y="288" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,576) scale(1,-1)">50 cm / 3P</text>
+			<rect x="535" y="253" width="206" height="50" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="594.1955" y="272" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,544) scale(1,-1)">Ring light</text>
+			<text x="760" y="272" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,544) scale(1,-1)">Guide slot</text>
+			<rect x="50" y="182" width="207" height="50" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="125.545" y="201" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,402) scale(1,-1)">Pi CSI</text>
+			<path d="M 257,207 L 535,207 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 3;"/>
+			<circle cx="258" cy="207" r="4" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<circle cx="535" cy="207" r="4" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<text x="341.984" y="217" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,434) scale(1,-1)">50 cm ribbon</text>
+			<rect x="535" y="182" width="206" height="50" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="605.263" y="201" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,402) scale(1,-1)">IMX519</text>
+			<text x="760" y="201" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,402) scale(1,-1)">Check contacts</text>
+			<rect x="50" y="111" width="207" height="50" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="115.5225" y="130" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,260) scale(1,-1)">V1 input</text>
+			<path d="M 257,136 L 535,136 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 3;"/>
+			<circle cx="258" cy="136" r="4" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<circle cx="535" cy="136" r="4" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<text x="350.471" y="146" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,292) scale(1,-1)">12 V / 2.5 A</text>
+			<rect x="535" y="111" width="206" height="50" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<text x="592.077" y="130" style="font-family: Helvetica-Bold; font-size: 19px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,260) scale(1,-1)">Kit supply</text>
+			<text x="760" y="130" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,260) scale(1,-1)">Power last</text>
+		</g>
+	</g>
+</svg>

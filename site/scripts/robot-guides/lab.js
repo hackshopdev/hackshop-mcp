@@ -1,10 +1,16 @@
+import { experiment, fieldColors } from "./field_lab.js";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 const $ = (id) => document.getElementById(id);
 const book = await fetch("sequence.json").then((r) => r.json());
 const voice = book.subject.startsWith("reSpeaker");
+const scan = book.subject.startsWith("OpenScan"),
+  plant = book.subject.startsWith("CoreS3"),
+  field = scan || plant;
+let trial;
 const colors = {
+  ...fieldColors,
   orange: 0xf65713,
   ink: 0x293238,
   graphite: 0x404950,
@@ -103,6 +109,38 @@ function reset() {
       if ([3, 6, 8].includes(active)) dir = [-1, 1.6, 0.7];
     }
   }
+  if (field) {
+    span = scan ? 440 : 535;
+    focus = v3(0, 0, scan ? 119 : 126);
+    dir = scan ? [-0.46, -1, 0.3] : [0.35, -1, 0.52];
+    if (mode === "simulate" && scan) {
+      span = 450;
+      focus.z = 119;
+    }
+    if (active === 2) {
+      if (scan) {
+        focus = v3(0, 0, 166);
+        span = 71;
+      } else {
+        focus = v3(44, -26, 78);
+        span = 355;
+      }
+    }
+    if (scan && active >= 5 && active <= 8) {
+      focus = active === 5 || active === 7 ? v3(5, -25, 34) : v3(78, 0, 164);
+      span = 222;
+      if (active === 6 || active === 8) dir = [-1, -0.58, 0.29];
+    }
+    if (plant && active === 5) {
+      focus = v3(116, -25, 20);
+      span = 168;
+      dir = [0.22, -0.67, 1.5];
+    }
+    if (plant && active === 7) {
+      focus = v3(-29, -26, 148);
+      span = 210;
+    }
+  }
   if (separated) {
     focus.z += voice ? 56 : 48;
     span *= 1.54;
@@ -144,13 +182,25 @@ function setMode(next, n = 0) {
       : n
         ? "Assembly · " + n + " / 10"
         : "3D assembly · Drag to orbit";
-  $("title").textContent = sim ? (voice ? "Will it tip?" : "Follow the cube") : step?.title || book.title;
+  $("title").textContent = sim
+    ? scan
+      ? "Which faces did you miss?"
+      : plant
+        ? "Will the cup run dry?"
+        : voice
+          ? "Will it tip?"
+          : "Follow the cube"
+    : step?.title || book.title;
   $("summary").innerHTML = (
     sim
       ? [
-          voice
-            ? "Change the incline and compare the two footprints. The line of gravity moves toward the lower edge."
-            : "Move the marker or start a sweep. The ray shows the camera’s current aim.",
+          scan
+            ? "Blue faces have two views. Orange faces need another angle. Try a flat pass, then raise the second pass."
+            : plant
+              ? "Compare a week of daily checks. Start with 108 mL in a 180 mL soil store. A blue drop indicates a dose."
+              : voice
+                ? "Change the incline and compare the two footprints. The line of gravity moves toward the lower edge."
+                : "Move the marker or start a sweep. The ray shows the camera’s current aim.",
         ]
       : step?.actions || [book.activity]
   )
@@ -196,6 +246,8 @@ function setMode(next, n = 0) {
       () => (n === 10 ? setMode("simulate") : setMode(mode, n + 1)),
       true,
     );
+  } else if (field) {
+    // Controls bind after the geometry arrives.
   } else {
     const ranges = voice
       ? [
@@ -262,6 +314,7 @@ function setMode(next, n = 0) {
   pan = 0;
   pitch = 0;
   arrange();
+  if (sim && trial) trial.setup(button);
   reset();
   $("stage").parentElement.querySelector("aside").scrollTop = 0;
 }
@@ -274,11 +327,34 @@ function arrange() {
   const sim = mode === "simulate";
   if (deck) {
     deck.visible = sim;
-    ray.visible = sim;
+    ray.visible = sim && !field;
+    trial?.clear(sim);
   }
   for (const o of parts) {
     const d = o.userData;
     o.visible = sim || !active || active === 1 || d.stage <= active;
+    if (field) {
+      if (active === 2) o.visible = d.role === "print";
+      if (scan && active >= 3 && active < 9 && d.group === "gauge") o.visible = false;
+      o.position.copy(d.origin);
+      if (separated)
+        o.position.z +=
+          {
+            gauge: 120,
+            platter: 75,
+            filter: 83,
+            optics: 48,
+            case: 25,
+            rotor: 42,
+            probe: 88,
+            controller: 64,
+            hoses: 121,
+            cable: 83,
+            fork: 50,
+          }[d.group] || 0;
+      if (separated && d.group === "case") o.position.y += o.name === "Back plate" ? 58 : -58;
+      continue;
+    }
     if (!voice && !sim && active >= 3 && active < 9 && ["tower", "target"].includes(d.group))
       o.visible = false;
     if (!voice && !sim && active === 9) o.visible = ["tower", "target"].includes(d.group);
@@ -288,7 +364,7 @@ function arrange() {
         { board: 78, controller: 110, spacers: 46, speaker: 26, tilt: 100, pan: 54, target: 48 }[d.group] ||
         0;
   }
-  if (sim) simulate(0);
+  if (sim && !field) simulate(0);
   paint();
 }
 const val = (k) => Number($(k).value),
@@ -388,7 +464,19 @@ async function load() {
         side: T.DoubleSide,
       }),
     );
-    if (group === "tilt") {
+    mesh.name = name;
+    if (col === "glass") {
+      mesh.material.transparent = true;
+      mesh.material.opacity = 0.22;
+      mesh.material.depthWrite = false;
+    }
+    if (scan && ["optics", "rotor", "filter"].includes(group)) {
+      rig.add(tilt);
+      tilt.position.z = 164;
+      tilt.add(mesh);
+      mesh.position.z = -164;
+    } else if (scan && ["platter", "gauge"].includes(group)) pivot.add(mesh);
+    else if (group === "tilt") {
       tilt.add(mesh);
       mesh.position.z = -134.18;
     } else if (group === "pan") pivot.add(mesh);
@@ -403,6 +491,11 @@ async function load() {
   ray = new T.Line(new T.BufferGeometry(), new T.LineBasicMaterial({ depthTest: false }));
   ray.renderOrder = 100;
   platform.add(deck, ray);
+  if (field) {
+    deck.position.y = 0;
+    trial = experiment(scan, rig, pivot, tilt, objects, ray, paint);
+    setMode(mode, active);
+  }
   $("poster").hidden = true;
   new ResizeObserver(resize).observe($("stage"));
   arrange();
@@ -412,8 +505,10 @@ async function load() {
   const tick = (now) => {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
+    if (field && mode === "simulate") trial.tick(dt);
     if (
       !voice &&
+      !field &&
       mode === "simulate" &&
       (playing || Math.abs(pan - Math.atan2(val("offset"), val("depth"))) > 0.00001)
     )

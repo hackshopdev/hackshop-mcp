@@ -1,3 +1,6 @@
+import scanner from "../../public/robot-guides/3d-scanner/print.json";
+import plant from "../../public/robot-guides/plant-caretaker/print.json";
+import { ScannerLibrary } from "./ScannerLibrary";
 import voice from "../../public/robot-guides/voice-assistant/print.json";
 import camera from "../../public/robot-guides/tracking-camera/print.json";
 import table from "../../public/robot-guides/twin-arm-table/print.json";
@@ -6,11 +9,12 @@ import labels from "@/lib/robot-guides/printing.json";
 import type { Guide } from "@/lib/robot-guides";
 import s from "./guides.module.css";
 
-const reports = [voice, camera, table, rover];
+const reports = [voice, camera, table, rover, scanner, plant];
 
 export function PrintLibrary({ g, ja }: { g: Guide; ja: boolean }) {
   const report = reports.find((row) => row.project === g.slug)!;
   const parts = report.parts;
+  const scan = g.slug === "3d-scanner";
   const pieces = parts.reduce((sum, p) => sum + p.quantity, 0);
   const mass = parts.reduce((sum, p) => sum + p.quantity * p.grams, 0).toFixed(1);
   const file = (name: string) => g.root + "/" + name;
@@ -19,14 +23,36 @@ export function PrintLibrary({ g, ja }: { g: Guide; ja: boolean }) {
       <div className={s.heading}>
         <div>
           <span className={s.eyebrow}>{ja ? "造形データ" : "Fabrication"}</span>
-          <h2>{ja ? "3Dプリントライブラリ" : "3D print library"}</h2>
+          <h2>
+            {scan
+              ? ja
+                ? "試験片とV1本体の造形"
+                : "3D prints · Gauge and V1 frame"
+              : ja
+                ? "3Dプリントライブラリ"
+                : "3D print library"}
+          </h2>
+          {scan && (
+            <b>
+              {ja
+                ? "試験片のみの数量です。本体は下のリストへ。"
+                : "Gauge only. The V1 body files follow below."}
+            </b>
+          )}
           <p>
             {ja
               ? `${parts.length}種類 · 合計${pieces}個 · 約${mass} g`
               : `${parts.length} ${parts.length === 1 ? "design" : "designs"} · ${pieces} ${pieces === 1 ? "piece" : "pieces"} · ~${mass} g before waste`}
           </p>
           <a className={s.primary} href={file("print.zip")} download={g.slug + "-print.zip"}>
-            {ja ? "造形データ一式" : "Download print pack"} ↓
+            {scan
+              ? ja
+                ? "試験片とV1のリンク集"
+                : "Gauge + V1 download list"
+              : ja
+                ? "造形データ一式"
+                : "Download print pack"}{" "}
+            ↓
           </a>
         </div>
         <div>
@@ -82,6 +108,7 @@ export function PrintLibrary({ g, ja }: { g: Guide; ja: boolean }) {
           </article>
         );
       })}
+      {scan && <ScannerLibrary ja={ja} />}
     </section>
   );
 }

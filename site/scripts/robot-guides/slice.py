@@ -7,6 +7,10 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
 import json, re, hashlib, struct, subprocess, sys
 ROOT = Path(__file__).resolve().parents[2]/'public/robot-guides'
+FIELD_SETTINGS = {
+    '3d-scanner': [('gauge',1,'PLA',.2,3,20)],
+    'plant-caretaker': [('fork',1,'PETG',.2,4,25),('dock',1,'PETG',.2,4,25)]
+}
 SETTINGS = {
     'voice-assistant': [('plinth',1,'PLA',.2,4,20)],
     'tracking-camera': [('tower',1,'PLA',.2,3,15),('target',1,'PLA',.2,3,12)],
@@ -40,7 +44,7 @@ def slice_part(exe,folder,name,qty,material,layer,walls,infill):
     bounds,triangles=convert(p)
     with TemporaryDirectory() as d:
         dest=Path(d)/'sample.gcode'
-        cli=['--datadir',d,'--nozzle-diameter','0.4','--layer-height',str(layer),'--first-layer-height',str(layer),'--perimeters',str(walls),'--fill-pattern','rectilinear','--fill-density',f'{infill}%','--no-support-material','--skirts','0','--filament-diameter','1.75','--filament-density','1.24' if material=='PLA' else '1.2','--bed-shape','0x0,256x0,256x256,0x256']
+        cli=['--datadir',d,'--nozzle-diameter','0.4','--layer-height',str(layer),'--first-layer-height',str(layer),'--perimeters',str(walls),'--fill-pattern','rectilinear','--fill-density',f'{infill}%','--no-support-material','--skirts','0','--filament-diameter','1.75','--filament-density','1.24' if material=='PLA' else '1.27' if material=='PETG' else '1.2','--bed-shape','0x0,256x0,256x256,0x256']
         args=[exe,*cli,'--export-gcode','--output',str(dest),str(p.with_suffix('.3mf'))]
         r=subprocess.run(args,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
         assert not r.returncode and dest.exists(),r.stdout[-900:]
@@ -58,8 +62,8 @@ def slice_part(exe,folder,name,qty,material,layer,walls,infill):
 if __name__=='__main__':
     exe=sys.argv[1]
     version=subprocess.check_output([exe,'--help'],text=True).splitlines()[0]
-    for project,parts in SETTINGS.items():
+    for project,parts in (FIELD_SETTINGS if 'field' in sys.argv else SETTINGS).items():
         folder=ROOT/project
-        report={'project':project,'slicer':version,'units':'mm','nozzle':0.4,'support':False,'fillPattern':'rectilinear','firstLayer':'same as layer','filamentDiameter':1.75,'assumedDensity':{'PLA':1.24,'TPU':1.2},'physicalTest':False,
+        report={'project':project,'slicer':version,'units':'mm','nozzle':0.4,'support':False,'fillPattern':'rectilinear','firstLayer':'same as layer','filamentDiameter':1.75,'assumedDensity':{'PLA':1.24,'PETG':1.27} if project in FIELD_SETTINGS else {'PLA':1.24,'TPU':1.2},'physicalTest':False,
                 'parts':[slice_part(exe,folder,*part) for part in parts]}
         (folder/'print.json').write_text(json.dumps(report,indent=2)+'\n')

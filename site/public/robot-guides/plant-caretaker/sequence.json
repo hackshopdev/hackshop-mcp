@@ -1,0 +1,354 @@
+{
+  "title": "Plant caretaker",
+  "subject": "CoreS3 K128 + U101",
+  "description": "Make a single-pot plant caretaker with M5Stack CoreS3 and Unit Watering. Print the hose stake and dock, measure one pump pulse and simulate a week of watering.",
+  "alt": "Rendered plant pot with a probe, a blue intake tube, an orange hose stake and a CoreS3 screen",
+  "activity": "Measure one dose in a cup. Change the threshold and daily water loss to see when the reservoir runs low.",
+  "note": "Two products cover the controller, probe, pump, leads and hoses. Step 1 links to another K128 supplier. Arm each dose in person. Keep electronics dry and never run the pump dry.",
+  "scope": "The dock and stake use our CAD. The U101 reference STL shows multiple bodies. The illustrated pump, hoses, controller and pot are placement models. Measure your unit.",
+  "match": "Check the complete K128 with DinBase and the black PORT.B. Verify that the foot clears a 56 mm square and the hose fits between the tie slots.",
+  "limits": "One daily check after water loss. Capacity 180 mL, starting water 108 mL. A full dose is skipped if supply is short. The percentage is a model of stored water, independent of the sensor voltage. No plant-specific prescription or automatic schedule.",
+  "parts": {
+    "core": [
+      "1",
+      "M5Stack CoreS3 K128",
+      "Use the original kit with DinBase and black PORT.B. Skip Lite and SE.",
+      "https://shop.m5stack.com/products/m5stack-cores3-esp32s3-iotdevelopment-kit"
+    ],
+    "unit": [
+      "1",
+      "Unit Watering U101",
+      "Pump and capacitive probe, two tubes, 20 cm HY2.0-4P cable.",
+      "https://shop.m5stack.com/products/watering-unit-with-mositure-sensor-and-pump"
+    ],
+    "usb": [
+      "1",
+      "USB-C data cable",
+      "Use for programming on a dry work surface. Charge the kit first.",
+      null
+    ],
+    "prints": [
+      "1",
+      "PETG stake and dock",
+      "Print one of each. Add two 2.5 × 100 mm nylon ties.",
+      null
+    ],
+    "pot": [
+      "1",
+      "Pot with drainage and saucer",
+      "Example 130 mm pot. Leave room for the probe away from the outlet.",
+      null
+    ],
+    "cup": [
+      "1",
+      "Open reservoir and spill tray",
+      "Use a stable 300 mL cup below the outlet. Keep a second cup for tests.",
+      null
+    ]
+  },
+  "tools": {
+    "pc": [
+      "Computer + Arduino IDE 2",
+      "Install Espressif esp32 3.3.12, M5Unified 0.3.1 and M5GFX 0.3.1."
+    ],
+    "print": [
+      "FDM printer or service",
+      "0.4 mm nozzle, dry PETG, compatible build surface."
+    ],
+    "measure": [
+      "Calipers and snips",
+      "Measure the base and tube, then trim only the tie ends."
+    ],
+    "test": [
+      "Graduated cup and towel",
+      "1 mL graduations, at least 100 mL. Keep the controller outside the tray."
+    ]
+  },
+  "sources": [
+    [
+      "Unit Watering U101",
+      "https://shop.m5stack.com/products/watering-unit-with-mositure-sensor-and-pump"
+    ],
+    [
+      "CoreS3 K128",
+      "https://shop.m5stack.com/products/m5stack-cores3-esp32s3-iotdevelopment-kit"
+    ],
+    [
+      "Watering dimensions",
+      "https://docs.m5stack.com/en/unit/Unit_Watering"
+    ],
+    [
+      "CoreS3 ports",
+      "https://docs.m5stack.com/en/core/CoreS3"
+    ],
+    [
+      "Official pump example",
+      "https://docs.m5stack.com/en/arduino/projects/unit/unit_watering"
+    ],
+    [
+      "CoreS3 upload guide",
+      "https://docs.m5stack.com/en/arduino/m5cores3/program"
+    ],
+    [
+      "DigiKey · K128 distributor listing",
+      "https://www.digikey.com/en/products/detail/m5stack-technology-co-ltd/K128/18839257"
+    ]
+  ],
+  "results": [
+    [
+      "Cup test example",
+      "25 mL",
+      "75 mL across three pulses gives 25 mL per pulse. Replace with your result."
+    ],
+    [
+      "One week at the defaults",
+      "4 doses",
+      "With 16 mL daily loss, a 45% threshold and 100 mL supply, four 25 mL doses empty the usable reserve."
+    ]
+  ],
+  "steps": [
+    {
+      "title": "Check the two modules",
+      "actions": [
+        "Lay out the K128, DinBase and U101 with both tubes and the four-pin lead. Keep water away. Charge the controller and back up existing code before replacing it."
+      ],
+      "check": "The controller has a black PORT.B. Check the U101 inlet and outlet markings.",
+      "view": "assembly",
+      "plate": "plumbing",
+      "files": [
+        "checklist.csv"
+      ],
+      "tools": [
+        "pc"
+      ],
+      "parts": [
+        "core",
+        "unit",
+        "usb"
+      ],
+      "link": [
+        "DigiKey · K128 distributor listing",
+        "https://www.digikey.com/en/products/detail/m5stack-technology-co-ltd/K128/18839257"
+      ]
+    },
+    {
+      "title": "Print the dock and stake",
+      "actions": [
+        "Print both PETG pieces flat. Inspect the first layer for open slots. Compare them to the template at 100%, then measure the controller foot and tubing."
+      ],
+      "check": "The base sits between the four corner stops. Tubing up to 8 mm OD clears the 10 mm gap.",
+      "view": "print-fork",
+      "plate": "stake",
+      "files": [
+        "fork.3mf",
+        "dock.3mf",
+        "template.pdf"
+      ],
+      "tools": [
+        "print",
+        "measure"
+      ],
+      "parts": [
+        "prints",
+        "core",
+        "unit"
+      ],
+      "link": null
+    },
+    {
+      "title": "Separate wet and dry areas",
+      "actions": [
+        "Place the pot and a low reservoir in a tray. Leave a dry space for the dock within cable reach, outside the tray. Keep the waterline below the outlet to discourage siphoning."
+      ],
+      "check": "A spill stays in the tray. Both hoses reach without pulling the unit sideways.",
+      "view": "station",
+      "plate": "plumbing",
+      "files": [
+        "plumbing.svg"
+      ],
+      "tools": [
+        "test"
+      ],
+      "parts": [
+        "cup",
+        "pot",
+        "prints"
+      ],
+      "link": null
+    },
+    {
+      "title": "Position the probe",
+      "actions": [
+        "With power off, make a pilot slit near the edge of the pot. Insert only the sensing blade. Avoid roots and keep the board, pump housing and connector above soil and water.",
+        "Place the outlet on the opposite side so the first drop does not immediately wet the sensor."
+      ],
+      "check": "The probe is stable, dry at the connector and clear of standing water.",
+      "view": "probe",
+      "plate": "plumbing",
+      "files": [
+        "plumbing.svg"
+      ],
+      "tools": [
+        "measure"
+      ],
+      "parts": [
+        "unit",
+        "pot"
+      ],
+      "link": [
+        "Watering dimensions",
+        "https://docs.m5stack.com/en/unit/Unit_Watering"
+      ]
+    },
+    {
+      "title": "Load the supervised sketch",
+      "actions": [
+        "On a dry desk with the pump disconnected, open Caretaker.ino inside a Caretaker folder. Install the versions on the checklist with Boards Manager and Library Manager. Choose M5CoreS3 under esp32 and the USB port.",
+        "Use Verify, then Upload. If needed, follow the official download-mode instructions. Disconnect USB before handling water."
+      ],
+      "check": "The display shows OFF. A pin warning means stop and confirm the board variant.",
+      "view": "core",
+      "plate": "portb",
+      "files": [
+        "Caretaker.ino",
+        "dock.step"
+      ],
+      "tools": [
+        "pc"
+      ],
+      "parts": [
+        "usb",
+        "core"
+      ],
+      "link": [
+        "CoreS3 upload guide",
+        "https://docs.m5stack.com/en/arduino/m5cores3/program"
+      ]
+    },
+    {
+      "title": "Connect the black port",
+      "actions": [
+        "Turn off the charged CoreS3 and seat it in the dry dock. Use the keyed four-wire lead between U101 and PORT.B. White carries the G8 analog signal and yellow controls the pump on G9. Use the intact cable."
+      ],
+      "check": "Both ends latch without tension. Keep power off until the inlet is submerged.",
+      "view": "grove",
+      "plate": "portb",
+      "files": [
+        "connections.csv"
+      ],
+      "tools": [
+        "measure"
+      ],
+      "parts": [
+        "unit",
+        "core",
+        "prints"
+      ],
+      "link": [
+        "Official pump example",
+        "https://docs.m5stack.com/en/arduino/projects/unit/unit_watering"
+      ]
+    },
+    {
+      "title": "Route the two hoses",
+      "actions": [
+        "Push the inlet tube onto IN. Set the end below the waterline. Fit OUT and feed two ties through the stake slots. Tighten around the hose just enough to retain it. Clip the tails and point into the graduated cup for now."
+      ],
+      "check": "The bore stays round and the outlet hangs above the test cup. Never immerse the electronics.",
+      "view": "tube",
+      "plate": "stake",
+      "files": [
+        "stake.svg",
+        "fork.step"
+      ],
+      "tools": [
+        "measure",
+        "test"
+      ],
+      "parts": [
+        "prints",
+        "unit",
+        "cup"
+      ],
+      "link": [
+        "Watering dimensions",
+        "https://docs.m5stack.com/en/unit/Unit_Watering"
+      ]
+    },
+    {
+      "title": "Measure a single pulse",
+      "actions": [
+        "Confirm the inlet stays submerged. Power on. Tap ARM and then CUP TEST for a 500 ms pulse. Tap during pumping to stop early. Cut power if flow fails, leaks or continues. Check hose direction before retrying.",
+        "After priming, empty the test cup. Repeat the two taps three times with water present. Divide the total mL by three and enter the average in the simulation if within range."
+      ],
+      "check": "Each pulse ends in OFF. Watch for a minute after stopping. If water keeps flowing, correct the height or routing.",
+      "view": "inlet",
+      "plate": "pulse",
+      "files": [
+        "pulse.svg"
+      ],
+      "tools": [
+        "test"
+      ],
+      "parts": [
+        "unit",
+        "cup",
+        "core"
+      ],
+      "link": [
+        "Official pump example",
+        "https://docs.m5stack.com/en/arduino/projects/unit/unit_watering"
+      ]
+    },
+    {
+      "title": "Choose a moisture threshold",
+      "actions": [
+        "Record mV in soil at your watering point and again after watering and drainage at the same depth. Only continue if the drier reading is consistently higher and both readings are below 3050 mV.",
+        "Set dryMv between them. The initial 1550 is an example. Edit pulseMs only after measuring, from 100 to 2000 ms. Upload disconnected as in step 5 and repeat the cup test."
+      ],
+      "check": "ARM then IF DRY in wet soil must leave the pump off. Keep water at the inlet during the check.",
+      "view": "detail",
+      "plate": "pulse",
+      "files": [
+        "Caretaker.ino"
+      ],
+      "tools": [
+        "test",
+        "pc"
+      ],
+      "parts": [
+        "core",
+        "unit",
+        "pot"
+      ],
+      "link": [
+        "Official pump example",
+        "https://docs.m5stack.com/en/arduino/projects/unit/unit_watering"
+      ]
+    },
+    {
+      "title": "Run a supervised watering check",
+      "actions": [
+        "Push the stake into the soil clear of roots. Leave the nozzle above the soil and reservoir waterline. Confirm the intake is submerged before every dose. Tap ARM then IF DRY. Wait for drainage before reassessing.",
+        "In the simulator, compare seven days with a smaller supply. The real unit has no level sensor or daily timer. Switch it off after use and empty the reservoir."
+      ],
+      "check": "Log the two mV readings, pulse duration and measured volume. Stay present throughout.",
+      "view": "nozzle",
+      "plate": "week",
+      "files": [
+        "week.svg"
+      ],
+      "tools": [
+        "test"
+      ],
+      "parts": [
+        "cup",
+        "pot",
+        "prints",
+        "core",
+        "unit"
+      ],
+      "link": null
+    }
+  ]
+}

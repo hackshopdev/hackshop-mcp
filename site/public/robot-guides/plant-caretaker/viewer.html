@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,follow" />
+    <title>Hackshop · 3D assembly</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.48 -apple-system,
+          BlinkMacSystemFont,
+          Arial,
+          sans-serif;
+        color: #142931;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      p {
+        color: #465b62;
+        margin-top: 13px;
+      }
+      a {
+        color: #006553;
+      }
+      header,
+      nav,
+      .bar,
+      .line {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      header {
+        height: 66px;
+        padding: 0 3vw;
+        border-bottom: 1px solid #dde4e3;
+      }
+      header b {
+        letter-spacing: -1px;
+        font-size: 24px;
+      }
+      header b:before {
+        content: "";
+        display: inline-block;
+        background: #fa650c;
+        width: 13px;
+        height: 13px;
+        margin-right: 8px;
+        border-radius: 4px;
+      }
+      button,
+      select {
+        font: 600 14px system-ui;
+        background: white;
+        color: inherit;
+        border: 1px solid #cbd3d4;
+        border-radius: 8px;
+        padding: 10px 14px;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: #008673;
+      }
+      button[aria-pressed="true"],
+      .dark {
+        color: #fff;
+        background: #142931;
+        border-color: #142931;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(380px, 32vw, 550px);
+        height: calc(100dvh - 66px);
+      }
+      section {
+        position: relative;
+        background: #edf1f1;
+        isolation: isolate;
+        overflow: hidden;
+      }
+      canvas,
+      #poster,
+      #paper {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        inset: 0;
+        object-fit: contain;
+        touch-action: none;
+      }
+      #paper {
+        background: white;
+        padding: 2%;
+      }
+      .bar {
+        position: absolute;
+        bottom: 18px;
+        left: 18px;
+        right: 18px;
+        gap: 5px;
+        flex-wrap: wrap;
+      }
+      .bar > div {
+        display: flex;
+        gap: 5px;
+      }
+      small,
+      .kicker {
+        font:
+          600 11px/1.6 ui-monospace,
+          monospace;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #027060;
+      }
+      .kicker {
+        position: absolute;
+        left: 18px;
+        top: 14px;
+        background: #f7faf9ee;
+        border-radius: 5px;
+        padding: 5px 9px;
+      }
+      aside {
+        border-left: 1px solid #d7dfdf;
+        padding: clamp(22px, 2.5vw, 46px);
+        overflow: auto;
+      }
+      h1 {
+        font-size: clamp(29px, 2.5vw, 42px);
+        line-height: 1.06;
+        letter-spacing: -0.05em;
+        margin: 10px 0 20px;
+      }
+      h2 {
+        font-size: 20px;
+        letter-spacing: -0.03em;
+        margin: 16px 0;
+      }
+      #steps {
+        margin: 16px 0;
+        display: grid;
+        gap: 4px;
+        grid-template-columns: repeat(10, 1fr);
+      }
+      #steps button {
+        min-width: 0;
+        padding: 7px 0;
+        font: 600 12px monospace;
+        border-radius: 5px;
+      }
+      #output {
+        margin-top: 22px;
+        padding: 15px 17px;
+        border-left: 3px solid #18826c;
+        background: #eef7f4;
+        font-weight: 580;
+        line-height: 1.45;
+      }
+      #output[data-warn="yes"] {
+        background: #fff2e5;
+        border-color: #e35a08;
+      }
+      label {
+        display: block;
+        font-weight: 550;
+        margin-top: 19px;
+      }
+      output {
+        float: right;
+        color: #006957;
+        font:
+          600 15px/1.6 ui-monospace,
+          monospace;
+      }
+      input {
+        display: block;
+        width: 100%;
+        accent-color: #0a6655;
+        margin: 8px 0 12px;
+        cursor: pointer;
+      }
+      .line {
+        margin: 18px 0 8px;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
+      #detail {
+        font-size: 14px;
+      }
+      #detail a {
+        display: inline-block;
+        margin: 12px 12px 0 0;
+      }
+      #hint {
+        background: #ffffffdd;
+        padding: 7px 9px;
+        border-radius: 5px;
+        color: #425760;
+        letter-spacing: 0.04em;
+      }
+      @media (max-width: 820px) {
+        header {
+          height: 55px;
+        }
+        header b {
+          font-size: 18px;
+        }
+        main {
+          display: block;
+          height: auto;
+        }
+        section {
+          height: 46svh;
+          min-height: 275px;
+        }
+        aside {
+          padding: 18px 20px 45px;
+          border: none;
+        }
+        button {
+          font-size: 12px;
+          padding: 9px;
+        }
+        .bar {
+          bottom: 10px;
+          left: 10px;
+          right: 10px;
+        }
+        .kicker {
+          top: 7px;
+          left: 7px;
+        }
+        #hint {
+          display: none;
+        }
+        #paper {
+          padding: 35px 3px 48px;
+        }
+        nav {
+          gap: 4px;
+        }
+        h1 {
+          font-size: 28px;
+          margin-bottom: 12px;
+        }
+        p {
+          margin-top: 9px;
+        }
+        #steps button {
+          padding: 10px 0;
+        }
+      }
+      /* Keep the live model visible when a phone user reaches the last control. */
+      @media (max-width: 820px) and (min-height: 560px) {
+        main {
+          display: grid;
+          grid-template-rows: 38svh minmax(0, 1fr);
+          grid-template-columns: 100%;
+          height: calc(100dvh - 55px);
+        }
+        section {
+          height: auto;
+          min-height: 0;
+        }
+        aside {
+          min-height: 0;
+          overscroll-behavior: contain;
+        }
+      }
+      @media (max-width: 420px) {
+        header b {
+          font-size: 0;
+        }
+        header b:before {
+          margin: 0;
+        }
+        header nav {
+          flex: 1;
+          justify-content: flex-end;
+        }
+        .bar button {
+          padding: 8px;
+        }
+      }
+      @media (min-width: 801px) and (max-height: 800px) {
+        aside:has(#progress) { padding: 18px 24px; }
+        aside:has(#progress) label { margin-top: 8px; }
+        aside:has(#progress) h1 {font-size: 27px; margin:10px 0}
+        aside:has(#progress) #output {margin-top: 8px;padding:9px 13px}
+        aside:has(#progress) #actions {margin-top: 12px}
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>hackshop</b>
+      <nav>
+        <button id="build">Assembly</button><button id="draw">Drawing</button
+        ><button id="simulate">Simulation</button>
+      </nav>
+    </header>
+    <main>
+      <section id="stage">
+        <canvas id="view" aria-label="Model. Drag to orbit, scroll or pinch to zoom."></canvas
+        ><img id="poster" src="poster.jpg" alt="Rendered assembly" /><img
+          id="paper"
+          hidden
+          alt="Dimensioned drawing"
+        />
+        <div class="kicker" id="label">Loading 3D…</div>
+        <div class="bar" id="bar">
+          <small id="hint">Digital prototype · Unbuilt</small>
+          <div>
+            <button id="separate">Separate</button><button id="minus" aria-label="Zoom out">−</button
+            ><button id="plus" aria-label="Zoom in">+</button><button id="home">Reset view</button>
+          </div>
+        </div>
+      </section>
+      <aside>
+        <small id="number"></small>
+        <h1 id="title"></h1>
+        <div id="summary"></div>
+        <div id="steps"></div>
+        <div id="settings"></div>
+        <div id="output" role="status"></div>
+        <div class="line" id="actions"></div>
+        <div id="detail"></div>
+      </aside>
+    </main>
+    <script type="module" src="../lab.js"></script>
+  </body>
+</html>

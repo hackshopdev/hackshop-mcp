@@ -5,6 +5,7 @@ import bpy, gzip, json, sys, math
 data=Path(sys.argv[-1])
 pub=Path(__file__).resolve().parents[2]/'public/robot-guides'
 palette={'orange':'f65713','ink':'293238','graphite':'404950','rubber':'161b22','metal':'b5c4cc','slate':'61778b','brass':'df9f48','lens':'12263e','green':'3d9872','board':'134b49','cream':'f6f3e8','sand':'c4ac91','blue':'105ad8','cyan':'30bfc5','floor':'edf0ec'}
+palette.update(soil='473128',bark='7e502e',glass='c0dee0',water='52b5d9',moss='5f913b',fern='2c6529',lime='95b94b')
 def mat(col):
     if col in bpy.data.materials: return bpy.data.materials[col]
     m=bpy.data.materials.new(col)
@@ -13,6 +14,10 @@ def mat(col):
     p.inputs['Base Color'].default_value=tuple((int(palette[col][i:i+2],16)/255)**2.2 for i in (0,2,4))+(1,)
     p.inputs['Metallic'].default_value=.75 if col in ('metal','slate','brass','graphite','lens') else .1
     p.inputs['Roughness'].default_value=.13 if col=='lens' else .39
+    if col in ('glass','water'):
+        p.inputs['Transmission Weight'].default_value=.8 if col=='glass' else .44
+        p.inputs['Roughness'].default_value=.11
+        p.inputs['IOR'].default_value=1.46 if col=='glass' else 1.333
     return m
 
 def face(o,pt):
@@ -90,7 +95,27 @@ def model(slug,poses):
             scene.render.filepath='//studio.jpg'
             bpy.ops.wm.save_as_mainfile(filepath=str(data/(slug+'.blend')),compress=True)
 
-if 'prints' not in sys.argv:
+field='field' in sys.argv
+if field:
+    model('3d-scanner',[
+        ('assembly',(2,0,116),(-50,-125,46),470,None),
+        ('carrier',(0,0,115),(-50,-115,35),451,['base','rotor']),
+        ('motors',(19,0,76),(10,-109,68),253,['base','drive','rotor']),
+        ('drivers',(7,-33,33),(-20,-105,23),165,['base','pi']),
+        ('eye',(85,0,164),(-100,-60,35),168,['rotor','optics']),
+        ('plates',(7,0,42),(65,-127,42),219,['base','pi','case']),
+        ('filter',(82,0,164),(-100,-62,17),170,['optics','filter','rotor']),
+        ('subject',(0,0,158),(-40,-109,51),124,['gauge','platter'])])
+    model('plant-caretaker',[
+        ('assembly',(0,0,118),(24,-125,62),565,None),
+        ('station',(0,0,81),(24,-129,58),489,['pot','reservoir','dock']),
+        ('probe',(40,-20,144),(56,-127,32),414,['probe']),
+        ('core',(116,-25,19),(15,-37,91),157,['controller','dock']),
+        ('grove',(71,-22,94),(43,-135,31),352,['controller','dock','cable','probe']),
+        ('tube',(-28,-25,147),(14,-137,57),212,['fork','hoses','pot']),
+        ('inlet',(-95,-7,70),(-12,-65,95),227,['reservoir','hoses']),
+        ('nozzle',(-20,-20,140),(-30,-139,46),163,['pot','fork','hoses'])])
+elif 'prints' not in sys.argv:
     model('voice-assistant',[
         ('poster',(0,0,41),(55,-122,60),246,None),
         ('tray',(0,0,4),(20,-110,167),187,['plinth']),
@@ -106,6 +131,7 @@ if 'prints' not in sys.argv:
         ('optic',(0,-26,132),(-67,-130,42),161,['tilt','pan']),
         ('wire',(0,0,66),(-100,160,57),270,['base','pan','tilt'])])
 for folder in sorted(pub.iterdir()):
+    if (folder.name in ('plant-caretaker','3d-scanner')) != field:continue
     if not (folder/'print.json').exists():continue
     for part in json.loads((folder/'print.json').read_text())['parts']:
         setup()
