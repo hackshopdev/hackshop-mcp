@@ -8,6 +8,7 @@ import { japaneseBench } from "@/lib/japanese/BenchJapanese";
 import { notFound } from "next/navigation";
 import { allReverseEngineeringSlugs, getReverseEngineeringExample, getRelatedReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
 import { ContentPage, ContentSection } from "@/components/japanese/ContentPage";
+import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import styles from "@/components/japanese/japanese.module.css";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 import { recordTitle, recordDescription, evidence, categories } from "../ContentEvidence";
@@ -43,7 +44,10 @@ export default async function Page({ params }: Props) {
   if (!p) notFound();
   const bench = benchProjects.find(project => project.slug === p.id);
   const maker = makerProjects.find(item => item.slug === p.id);
-  if (maker) return <MakerGuide project={maker} example={p} locale="ja" />;
+  if (maker) return <>
+    <MakerGuide project={maker} example={p} locale="ja" />
+    <RelatedGuides locale="ja" from="reverse-engineering" device={p.catalog_device_ids[0]} contained />
+  </>;
   const related = getRelatedReverseEngineeringExamples(p, 3);
   return <ContentPage category={categories[p.category]} title={recordTitle(p)} intro={recordDescription(p)}>
     {bench && <BenchProjectGuide project={japaneseBench(bench)} locale="ja" />}
@@ -60,6 +64,7 @@ export default async function Page({ params }: Props) {
     </li>)}</ul></ContentSection>
     {related.length > 0 && <ContentSection title="関連する調査記録"><ul>{related.map(r =>
       <li key={r.id}><Link href={'/ja/reverse-engineering/' + r.id}>{recordTitle(r)}</Link></li>)}</ul></ContentSection>}
+    <RelatedGuides locale="ja" from="reverse-engineering" device={p.catalog_device_ids[0]} />
     <Link className={styles.secondary} href="/ja/reverse-engineering">事例集へ戻る</Link>
   </ContentPage>;
 }

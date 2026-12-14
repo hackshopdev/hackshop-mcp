@@ -1,3 +1,4 @@
+import { GuideCardLink } from "./GuideCardLink";
 import { PrintLibrary } from "./PrintLibrary";
 import {
   copyFor,
@@ -27,7 +28,13 @@ export function GuideShelf({ locale, index = false }: { locale: Locale; index?: 
         {featured.map((g) => {
           const c = copyFor(g, locale);
           return (
-            <a key={g.slug} href={guidePath(g, locale)}>
+            <GuideCardLink
+              key={g.slug}
+              href={guidePath(g, locale)}
+              guide={g.slug}
+              locale={locale}
+              surface={index ? "guides_index" : "guide_shelf"}
+            >
               <img
                 src={g.proof.demo_video.poster_href}
                 alt={c.alt}
@@ -45,7 +52,7 @@ export function GuideShelf({ locale, index = false }: { locale: Locale; index?: 
                   {ja ? "全10工程 · 3Dモデル · 実機未検証" : "10 steps · Interactive 3D · Digital prototype"}
                 </small>
               </div>
-            </a>
+            </GuideCardLink>
           );
         })}
       </div>
@@ -172,7 +179,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonForScript(guideSchema(g, l)) }}
       />
-      <Workshop viewer={viewer} label={ja ? "ガイドに戻る" : "Back to guide"}>
+      <Workshop viewer={viewer} label={ja ? "ガイドに戻る" : "Back to guide"} guide={g.slug} locale={l}>
         <article className={s.inner}>
           <div className={s.crumb}>
             <a href={indexPath(l)}>← {indexTitle[l]}</a>
@@ -256,7 +263,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
                   <span>{String(i + 1).padStart(2, "0")}</span>
                   {step.title}
                 </summary>
-                <div className={s.stage}>
+                <div className={s.stage} data-guide-step={i + 1}>
                   <div>
                     <a href={viewer + "#step-" + (i + 1)}>
                       <img

@@ -49,6 +49,7 @@ describe("hosted MCP route", () => {
       "intake_gadget",
       "plan_gadget",
       "get_build_plan",
+      "find_build_guides",
       "assess_hackability",
       "find_reverse_engineering_examples",
       "find_firmware_playbooks",

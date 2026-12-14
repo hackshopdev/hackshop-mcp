@@ -2,6 +2,7 @@ import { benchBrief, benchProjectForResource, benchProjects, benchResourceUri } 
 import { buildUrls } from "../build-plan/index.js";
 import { difficultySummary } from "./difficulty.js";
 import { getBuildPlan } from "./tools.js";
+import { findBuildGuides } from "./build-guides.js";
 import type { CoreContext, DeviceEntry, Platform, PlatformBoard } from "./types.js";
 import { getFirmwarePlaybook } from "./firmware-tools.js";
 import { REVERSE_ENGINEERING_EVIDENCE_NOTE } from "./reverse-engineering.js";
@@ -68,6 +69,13 @@ export const CORE_RESOURCES: CoreResource[] = [
     name: "reverse-engineering-examples",
     title: "Reverse-engineering examples",
     description: "Curated hardware reverse-engineering examples, repurposing projects, author demos and analysis methods with explicit evidence and reproducibility labels.",
+    mimeType: "application/json",
+  },
+  {
+    uri: "hackshop://guides",
+    name: "build-guides",
+    title: "Build guides",
+    description: "Hackshop's build guides (digital prototypes: designed and simulated in 3D, not physically built) and any listed community builds (not tested by Hackshop), with URLs, summaries and the devices they use. Search them with find_build_guides.",
     mimeType: "application/json",
   },
   ...benchProjects.map((project) => ({
@@ -167,6 +175,14 @@ export function readCoreResource(
     const example = (ctx.reverseEngineeringExamples ?? []).find((candidate) => candidate.id === id);
     if (!example) return null;
     return { uri, mimeType: "application/json", text: JSON.stringify(example, null, 2) };
+  }
+
+  if (uri === "hackshop://guides") {
+    return {
+      uri,
+      mimeType: "application/json",
+      text: JSON.stringify(findBuildGuides({ query: "", limit: Math.max(1, (ctx.buildGuides ?? []).length) }, ctx), null, 2),
+    };
   }
 
   if (uri === "hackshop://firmware/playbooks") {

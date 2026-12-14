@@ -1,0 +1,287 @@
+[
+  {
+    "id": "3d-scanner",
+    "kind": "hackshop_guide",
+    "title": "Desktop 3D scanner",
+    "subject": "OpenScan Mini V1",
+    "summary": "Build an OpenScan Mini V1 photogrammetry scanner on a Raspberry Pi 4B: printer files, camera-angle check in 3D and a mesh-measuring exercise.",
+    "url": "/guides/3d-scanner",
+    "status": "digital_prototype",
+    "device_ids": [
+      "raspberry-pi-4b"
+    ],
+    "needs": [
+      "camera",
+      "linux"
+    ],
+    "tags": [
+      "3d-scanning",
+      "photogrammetry",
+      "raspberry-pi",
+      "stepper-motors",
+      "3d-print"
+    ],
+    "keywords": [
+      "3d scanner",
+      "3d scanners",
+      "3d scan",
+      "3d scanning",
+      "3d-scan",
+      "3d-scanner",
+      "photogrammetry",
+      "openscan",
+      "scan objects",
+      "scan an object",
+      "turntable scanner"
+    ],
+    "keywords_ja": [
+      "3Dスキャナ",
+      "3Dスキャン",
+      "３Ｄスキャナ",
+      "フォトグラメトリ"
+    ]
+  },
+  {
+    "id": "plant-caretaker",
+    "kind": "hackshop_guide",
+    "title": "Plant caretaker",
+    "subject": "CoreS3 K128 + U101",
+    "summary": "Make a single-pot plant caretaker with an M5Stack CoreS3 and Unit Watering pump/moisture probe; print the hose stake and dock and simulate a week of watering.",
+    "url": "/guides/plant-caretaker",
+    "status": "digital_prototype",
+    "device_ids": [
+      "m5stack-cores3"
+    ],
+    "needs": [
+      "screen"
+    ],
+    "tags": [
+      "watering",
+      "pump",
+      "soil-moisture",
+      "esp32",
+      "m5stack",
+      "3d-print"
+    ],
+    "keywords": [
+      "plant",
+      "plants",
+      "houseplant",
+      "houseplants",
+      "watering",
+      "water my plants",
+      "water the plants",
+      "plant watering",
+      "irrigation",
+      "soil moisture",
+      "moisture sensor",
+      "self-watering",
+      "plant pot",
+      "flower pot",
+      "potted plant",
+      "potted plants"
+    ],
+    "keywords_ja": [
+      "水やり",
+      "植物",
+      "給水",
+      "観葉植物",
+      "鉢植え",
+      "土壌水分"
+    ]
+  },
+  {
+    "id": "voice-assistant",
+    "kind": "hackshop_guide",
+    "title": "Desktop voice assistant",
+    "subject": "reSpeaker Lite + XIAO ESP32S3",
+    "summary": "Build a push-to-talk Muse desk assistant from Seeed's reSpeaker Lite kit, with a printed wide base and a stability test on a virtual incline.",
+    "url": "/guides/voice-assistant",
+    "status": "digital_prototype",
+    "device_ids": [
+      "seeed-respeaker-lite-xiao-esp32s3"
+    ],
+    "needs": [
+      "voice"
+    ],
+    "tags": [
+      "voice",
+      "push-to-talk",
+      "muse",
+      "esp32",
+      "respeaker",
+      "3d-print"
+    ],
+    "keywords": [
+      "voice assistant",
+      "desk assistant",
+      "desktop assistant",
+      "talking assistant",
+      "push-to-talk",
+      "push to talk",
+      "talk to",
+      "respeaker",
+      "smart speaker",
+      "talking robot",
+      "talking toy"
+    ],
+    "keywords_ja": [
+      "音声アシスタント",
+      "話せる",
+      "話す",
+      "会話",
+      "しゃべる",
+      "スマートスピーカー"
+    ]
+  },
+  {
+    "id": "tracking-camera",
+    "kind": "hackshop_guide",
+    "title": "Color-tracking camera",
+    "subject": "Waveshare 2-Axis PT + Raspberry Pi 4B",
+    "summary": "Build a desk camera on a Waveshare pan-tilt kit and Raspberry Pi 4B that follows a blue cube, with printed target and stand and a 3D motion test.",
+    "url": "/guides/tracking-camera",
+    "status": "digital_prototype",
+    "device_ids": [
+      "raspberry-pi-4b"
+    ],
+    "needs": [
+      "camera",
+      "linux"
+    ],
+    "tags": [
+      "camera",
+      "pan-tilt",
+      "tracking",
+      "servos",
+      "raspberry-pi",
+      "3d-print"
+    ],
+    "keywords": [
+      "tracking camera",
+      "pan-tilt",
+      "pan tilt",
+      "follows me",
+      "follow me",
+      "track objects",
+      "object tracking",
+      "color tracking",
+      "turns to look",
+      "camera that follows",
+      "camera that tracks",
+      "tracks objects",
+      "tracks faces",
+      "face tracking"
+    ],
+    "keywords_ja": [
+      "追跡",
+      "追いかけ",
+      "追尾",
+      "パンチルト",
+      "首振り"
+    ],
+    "exclude_keywords": [
+      "drone",
+      "drones",
+      "quadcopter",
+      "fly",
+      "flies",
+      "flying"
+    ]
+  },
+  {
+    "id": "twin-arm-table",
+    "kind": "hackshop_guide",
+    "title": "Twin-arm table",
+    "subject": "SO-ARM101",
+    "summary": "Mount two SO-ARM101 robot arms on a table, print gripper pads and move blocks; inspect the CAD and compare grips in simulation.",
+    "url": "/guides/twin-arm-table",
+    "status": "digital_prototype",
+    "device_ids": [],
+    "needs": [],
+    "tags": [
+      "robot-arm",
+      "bimanual",
+      "so-arm101",
+      "lerobot",
+      "gripper",
+      "3d-print"
+    ],
+    "keywords": [
+      "robot arm",
+      "robot arms",
+      "robotic arm",
+      "robotic arms",
+      "two-arm",
+      "two arm",
+      "twin-arm",
+      "twin arm",
+      "dual arm",
+      "bimanual",
+      "so-arm101",
+      "so-arm",
+      "lerobot",
+      "gripper",
+      "pick and place",
+      "pick up objects"
+    ],
+    "keywords_ja": [
+      "ロボットアーム",
+      "双腕",
+      "アーム",
+      "グリッパー"
+    ]
+  },
+  {
+    "id": "camera-rover",
+    "kind": "hackshop_guide",
+    "title": "Camera rover",
+    "subject": "iRobot Create 3 + Pixel 3a",
+    "summary": "Make a camera rover from an iRobot Create 3, a Pixel 3a phone and one 3D-printed cradle; check the mount and simulate braking.",
+    "url": "/guides/camera-rover",
+    "status": "digital_prototype",
+    "device_ids": [
+      "google-pixel-3a"
+    ],
+    "needs": [
+      "camera"
+    ],
+    "tags": [
+      "rover",
+      "wheels",
+      "phone",
+      "android",
+      "irobot-create-3",
+      "3d-print"
+    ],
+    "keywords": [
+      "rover",
+      "camera rover",
+      "robot car",
+      "rc car",
+      "drive around",
+      "drives around",
+      "telepresence",
+      "irobot",
+      "create 3",
+      "roomba",
+      "android phone",
+      "old phone",
+      "spare phone",
+      "pixel 3a",
+      "phone robot",
+      "robot brain",
+      "wheeled robot",
+      "robot on wheels"
+    ],
+    "keywords_ja": [
+      "ローバー",
+      "車輪",
+      "走る",
+      "走り回",
+      "スマホ",
+      "ロボットカー",
+      "テレプレゼンス"
+    ]
+  }
+]

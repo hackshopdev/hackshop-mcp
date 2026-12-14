@@ -1,18 +1,27 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { watchViewerFrame, type GuideLocale } from "@/lib/guide-analytics";
 import styles from "./guides.module.css";
+import { useGuideTracking } from "./useGuideTracking";
 
 export function Workshop({
   viewer,
   label,
+  guide,
+  locale,
   children,
 }: {
   viewer: string;
   label: string;
+  guide: string;
+  locale: GuideLocale;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const page = useRef<HTMLDivElement>(null);
+  const frames = useRef<ReturnType<typeof watchViewerFrame> | null>(null);
+  const tracker = useGuideTracking(page, guide, locale);
   const [url, setUrl] = useState("");
   useEffect(() => {
     function revealStep() {
@@ -29,13 +38,24 @@ export function Workshop({
     dialog.showModal();
     const previous = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
+    // The viewer is a same-origin static page, so its first use and its download
+    // links can be observed from here without changing the viewer files.
+    const watcher = watchViewerFrame({
+      onInteract: () => tracker.current?.viewerInteracted(),
+      onDownload: (href) => tracker.current?.fileDownloaded(href, "guide_viewer"),
+    });
+    frames.current = watcher;
+    watcher.attach(dialog.querySelector("iframe")?.contentWindow);
     return () => {
+      watcher.dispose();
+      frames.current = null;
       dialog.close();
       document.documentElement.style.overflow = previous;
     };
-  }, [url]);
+  }, [url, tracker]);
   return (
     <div
+      ref={page}
       onClick={(e) => {
         if (
           e.button !== 0 ||
@@ -49,6 +69,7 @@ export function Workshop({
         const target = e.target.closest("a")?.getAttribute("href");
         if (target === viewer || target?.startsWith(viewer + "#")) {
           e.preventDefault();
+          tracker.current?.viewerOpened(target);
           setUrl(target);
         }
       }}
@@ -58,7 +79,14 @@ export function Workshop({
         <button type="button" onClick={() => ref.current?.close()}>
           ← {label}
         </button>
-        {url && <iframe src={url} title="Hackshop 3D workshop" allow="fullscreen" />}
+        {url && (
+          <iframe
+            src={url}
+            title="Hackshop 3D workshop"
+            allow="fullscreen"
+            onLoad={(e) => frames.current?.attach(e.currentTarget.contentWindow)}
+          />
+        )}
       </dialog>
     </div>
   );

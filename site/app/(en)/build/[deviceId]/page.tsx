@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { BuildExperience } from "@/components/BuildExperience";
 import { SeeInside } from "@/components/exploded/SeeInside";
+import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import { boardPath } from "@/lib/board-slugs";
 import {
   allBuildDeviceIds,
@@ -62,6 +63,7 @@ export default async function BuildPage({
         boardHref={boardHref}
         has3dModel={has3dModel}
         seeInside={<SeeInside deviceId={plan.device_id} name={plan.name} />}
+        guides={<RelatedGuides locale="en" from="build" device={plan.device_id} />}
       />
     </>
   );

@@ -11,6 +11,7 @@ import {
   needLabel,
   pathOf,
   requestPlan,
+  type PlanBuildGuide,
   type PlanPick,
   type PlanResponse,
 } from "@/lib/plan-api";
@@ -354,6 +355,10 @@ function Results({
   difficulties?: Record<string, Difficulty>;
 }) {
   const askMore = (result.questions?.length ?? 0) > 0 && answered < INTAKE_QUESTIONS.length;
+  const guides = result.see_also?.build_guides ?? [];
+  // When no board does the core of the idea, the related builds come first.
+  const guidesFirst = result.fit === "none" && guides.length > 0;
+  const related = guides.length > 0 ? <RelatedBuilds guides={guides} ja={ja} source={source} first={guidesFirst} /> : null;
   return (
     <div className={styles.results}>
       <div className={styles.summary}>
@@ -378,13 +383,14 @@ function Results({
           {ja ? <details><summary>{note.startsWith("Nothing on") ? "予算内で条件に合う候補がありません。" : "すべての機能を備えたボードはありません。"}（原文）</summary><span lang="en">{note}</span></details> : note}
         </div>
       ))}
+      {guidesFirst ? related : null}
       <div className={styles.picks}>
         {result.picks.map((pick, index) => (
           <PickCard
             key={pick.device_id}
             pick={pick}
             ja={ja}
-            best={index === 0}
+            best={index === 0 && result.fit !== "none" && result.fit !== "unknown"}
             idea={idea}
             source={source}
             mode={mode}
@@ -393,10 +399,58 @@ function Results({
           />
         ))}
       </div>
+      {guidesFirst ? null : related}
       {askMore ? (
         <p className={styles.askMore}>{ja ? "上の質問で条件を追加すると、候補を絞り込めます。" : "Not quite right? Pick an answer above to narrow it down."}</p>
       ) : null}
     </div>
+  );
+}
+
+export function RelatedBuilds({
+  guides,
+  ja,
+  source,
+  first,
+}: {
+  guides: PlanBuildGuide[];
+  ja: boolean;
+  source: string;
+  first: boolean;
+}) {
+  return (
+    <section className={styles.related} aria-label={ja ? "関連するビルドガイドと作例" : "Related build guides and community builds"}>
+      <h3 className={styles.relatedHead}>
+        {first
+          ? ja ? "このアイデアには、ボード選びよりこちらが近い候補です" : "Closer to this idea than any board below"
+          : ja ? "関連するビルドガイドと作例" : "Related build guides and community builds"}
+      </h3>
+      <ul className={styles.relatedList}>
+        {guides.map((guide) => {
+          const community = guide.kind === "community_build";
+          const onClick = () => track("plan_guide_clicked", { guide: guide.id, kind: guide.kind, cta_surface: source });
+          const label = community
+            ? ja ? "コミュニティ作例：Hackshop は製作・検証していません" : "Community project: not built or tested by Hackshop"
+            : ja ? "Hackshop のデジタル試作：3D で設計・シミュレーション済み、実機は未製作" : "Hackshop digital prototype: designed and simulated in 3D, not physically built";
+          return (
+            <li className={styles.relatedItem} key={guide.id}>
+              <span className={community ? ui.pill : ui.pillAccent}>{community ? (ja ? "コミュニティ作例" : "Community build") : (ja ? "Hackshop ガイド" : "Hackshop guide")}</span>
+              {community ? (
+                <a href={guide.url} target="_blank" rel="noopener noreferrer" onClick={onClick} lang={ja ? "en" : undefined}>
+                  {guide.title} ↗
+                </a>
+              ) : (
+                <Link href={`${ja ? "/ja" : ""}${pathOf(guide.url)}`} onClick={onClick} lang={ja ? "en" : undefined}>
+                  {guide.title} →
+                </Link>
+              )}
+              {ja ? null : <p className={styles.relatedSummary}>{guide.summary}</p>}
+              <p className={styles.relatedNote}>{label}{community && guide.license ? (ja ? `（ライセンス：${guide.license}）` : ` License: ${guide.license}.`) : ""}</p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

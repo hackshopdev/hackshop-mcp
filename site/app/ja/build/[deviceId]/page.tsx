@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StartBuildButton } from "@/components/StartBuildButton";
 import { HardwarePage, HardwareParts } from "@/components/japanese/HardwareUI";
+import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import styles from "@/components/japanese/japanese.module.css";
 import { allBuildDeviceIds, buildPlanForDevice } from "@/lib/build-plan-data";
 import { boardPath } from "@/lib/board-slugs";
@@ -50,5 +51,6 @@ export default async function Page({ params }: Props) {
       <Link href={`/build/${deviceId}`}>機種別の手順を読む（英語）</Link>
       {plan.terms && <p><a href={plan.terms.url}>SDK の利用条件（英語）</a></p>}
     </>}</section>
+    <RelatedGuides locale="ja" from="build" device={deviceId} />
   </HardwarePage>;
 }

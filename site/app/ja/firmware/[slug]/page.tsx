@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ECHO_HUB_FAMILY, ECHO_HUB_PATHS } from "@/lib/firmware-echo-hub";
 import { allFirmwareSlugs, getFirmwarePlaybookBySlug, targetAllowedValues } from "@/lib/firmware-pages";
 import { ContentPage, ContentSection } from "@/components/japanese/ContentPage";
+import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import styles from "@/components/japanese/japanese.module.css";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 import { families, identifiers, firmwareDescription, firmwareNote, firmwareTitle } from "../ContentFirmware";
@@ -27,6 +29,7 @@ export default async function Page({ params }: Props) {
   return <ContentPage category={families[p.family] ?? p.family} title={firmwareTitle(p)} intro={firmwareDescription(p)}>
     <ContentSection title="対象機種と必須の識別情報">
       <p>{firmwareNote(p)}</p>
+      {p.family === ECHO_HUB_FAMILY && <p>ほかの Echo については、<Link href={ECHO_HUB_PATHS.ja}>Amazon Echo の対応機種一覧</Link>で型番ごとに確認できます。</p>}
       {p.targets.map(target => <div key={target.marketing_name}><h3>{target.marketing_name}</h3>
         <dl>{target.required_identifiers.map(key => <div key={key}><dt>{identifiers[key]}</dt>
           <dd>{targetAllowedValues(target, key).join(" ／ ") || "対象の値が特定されていません"}</dd></div>)}</dl>
@@ -50,6 +53,7 @@ export default async function Page({ params }: Props) {
         ? [new URL(source.url).hostname, new URL(source.url).pathname.split("/").filter(Boolean).slice(0, 2).join("/")].join(" / ")
         : <a href={source.url}>{source.url}</a>} · {source.checked_at}</li>)}
     </ul></ContentSection>
+    <RelatedGuides locale="ja" from="firmware" device={p.device_id} />
     <Link className={styles.secondary} href="/ja/firmware">対応表へ戻る</Link>
   </ContentPage>;
 }

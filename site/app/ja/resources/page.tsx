@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EDITORIAL_CLUSTERS, postsInCluster } from "@/lib/editorial";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
+import { originalsInCluster } from "@/lib/japanese/originals";
 import { ContentCard, ContentPage } from "@/components/japanese/ContentPage";
 import styles from "@/components/japanese/japanese.module.css";
 import { clusters, editorialCopy } from "./ContentEditorial";
@@ -13,7 +14,9 @@ export default function Page() {
   return <ContentPage cover="resources" category="資料室" title={title} intro={intro}>
     <p className={styles.actions}><Link className={styles.primary} href="/ja/muse">Muse のボードを選ぶ</Link></p>
     {EDITORIAL_CLUSTERS.map(({ id }) => <section key={id} className={styles.section}>
-      <h2>{clusters[id]}</h2><div className={styles.grid}>{postsInCluster(id).map(post => {
+      <h2>{clusters[id]}</h2><div className={styles.grid}>{originalsInCluster(id).map(article =>
+        <ContentCard key={article.slug} href={'/ja/resources/' + article.slug} title={article.title}>{article.summary}</ContentCard>)}
+      {postsInCluster(id).map(post => {
         const { title, summary } = editorialCopy(post);
         return <ContentCard key={post.slug} href={'/ja/resources/' + post.slug} title={title}>{summary}</ContentCard>;
       })}</div>

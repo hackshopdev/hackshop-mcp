@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HardwareLink, HardwarePage } from "@/components/japanese/HardwareUI";
+import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import styles from "@/components/japanese/japanese.module.css";
 import { allBoardSlugs, deviceIdForSlug } from "@/lib/board-slugs";
 import { getMusePageData } from "@/lib/muse-page";
@@ -47,5 +48,6 @@ export default async function Page({ params }: Props) {
     {row.priceLabel !== "Price unknown" && <><dt>ボード参考価格（米ドル）</dt><dd>{row.priceLabel}</dd></>}
   </dl>{row.docsUrl && <a href={row.docsUrl}>機種別の技術資料（英語）</a>}</section>
   {row.printables.length > 0 && <section className={styles.section}><h2>造形用データ</h2><p>印刷前にお手元の機種と寸法を照合してください。</p><ul>{row.printables.map(p => <li key={p.part}>{p.part === "enclosure" ? "ケース" : "卓上スタンド"} · <a href={p.urls.stl}>STL</a> / <a href={p.urls.step}>STEP</a></li>)}</ul></section>}
+  <RelatedGuides locale="ja" from="muse" device={device.id} />
   <Link href="/ja/muse">他のボードと比較する</Link></HardwarePage>;
 }

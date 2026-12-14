@@ -8,7 +8,7 @@ You describe a project. The agent surfaces 3-5 hackable hardware options you wou
 
 A tinkerer has an idea. The idea would be cooler with the right piece of hardware attached: an old screen, an abandoned smart speaker, a bricked frame, a hackable handheld. The tinkerer doesn't know what hardware exists, what's hackable, or what would creatively *fit* the idea. So the idea stays purely software, or gets paired with a Raspberry Pi.
 
-This is a hardware-knowledge layer on top of LLMs. Twelve tools, 110 researched devices, 15 curated firmware playbooks, 46 source-linked reverse-engineering examples, one closed-set tag vocabulary, and safety rules that fail closed when brick risk or exact firmware compatibility is unknown. `simulate_assembly` drops a proposed robot into a MuJoCo physics world and tells you, honestly, whether it would actually move.
+This is a hardware-knowledge layer on top of LLMs. Thirteen tools, six build guides, 35 third-party community builds (not tested by Hackshop), 110 researched devices, 15 curated firmware playbooks, 46 source-linked reverse-engineering examples, one closed-set tag vocabulary, and safety rules that fail closed when brick risk or exact firmware compatibility is unknown. `simulate_assembly` drops a proposed robot into a MuJoCo physics world and tells you, honestly, whether it would actually move.
 
 hackshop knows Meta's Muse Gadgets SDK: ESP32 boards and Linux machines that can become a physical body for Muse, Meta's personal AI agent. Muse recommendations include the SDK tier, a ski-style difficulty level, board-specific flash warnings, setup path, supported features, printable stand/enclosure links when available, and the required terms caveat: personal, non-commercial use only, at most 50 devices per token, no selling or public marketplace listing, and revocable access.
 
@@ -83,6 +83,8 @@ Returns 3-5 hardware proposals, each with:
 - `community_size` — `tiny | small | active | thriving`
 - `ebay_query_suggestion` — a search query for used parts you can paste into a marketplace search
 
+Free-form proposals need an LLM: MCP client sampling, or `ANTHROPIC_API_KEY` in the server's env. Without either, `propose_hardware` doesn't guess from catalog tags; it returns `degraded: true`, a `note` saying so, and `plan`, the deterministic `plan_gadget` result for the idea (picks with an honest `fit`, `out_of_scope` and `see_also`). Only planner picks that meet a recognised need become `proposals`.
+
 ### `assess_hackability(device_name)`
 
 Lookup by id, exact name, or substring. Returns the same shape as a single proposal plus any curated firmware-playbook summaries. Use when you have a device in mind and want to verify hackability before searching for one to buy.
@@ -117,7 +119,10 @@ Returns the 4 intake questions (where it lives, how you interact, room sensing, 
 
 Deterministically plans a physical gadget for an AI agent, with Meta Muse Gadgets as the first supported platform. It infers needs such as voice, screen, camera, air sensors, e-paper, round display, home-network tunnel, or Linux control, adds the needs from the intake `answers`, ranks supported boards, and returns:
 
-- `inferred_needs`, `fit` (`all | partial | none`), `notes`, `warnings`, `intake` (`complete`, `missing`), the unanswered `questions`, and ranked `picks`
+- `inferred_needs`, `fit` (`all | partial | none | unknown`), `notes`, `warnings` (plain language for the person), `agent_hints` (what the calling agent should do next), `intake` (`complete`, `missing`), the unanswered `questions`, and ranked `picks`
+- `out_of_scope`: what the idea needs that these boards can't do (`movement`, `3d-scanning`, `actuation`, `mains-switching`, `led-lighting`, `large-display`, `outdoor`, `device-reuse`); any entry keeps `fit` below `all`, and `fit` is `none` when the top pick meets none of the idea's needs (lawnmower, drone, smart lock): `next_steps` then point at `see_also` instead of a build. `fit: "unknown"` means the idea named no need the planner recognises (a size or budget alone doesn't count), so the picks are general-purpose boards, not a match
+- `see_also.build_guides`: matching build guides and community builds, ranked by match score (Hackshop's digital prototypes first on a tie), and `see_also.tools`: calls worth making next, such as `find_firmware_playbooks` and `find_reverse_engineering_examples` with a suggested query and the ids they return today when the idea reuses or reflashes a device you own
+- English and common Japanese keywords (話せる, 机, カメラ, 水やり, ドローン...) are recognised
 - ranking: boards that meet the hard needs (voice, camera, air sensors, e-paper, Linux) first, then within budget, then cheapest all-in total, then size fit
 - each pick's Muse platform, support level, tier, `difficulty`, concrete `why`, gaps, `needs_met`, `within_budget`, price label, firmware/build links, setup steps, flash `warnings`, and caveats
 - `difficulty_note` and a warning when the idea needs the body to move or use arms; Muse boards can't
@@ -126,6 +131,10 @@ Deterministically plans a physical gadget for an AI agent, with Meta Muse Gadget
 - concrete `next_steps`, starting with the build page where the human can save progress
 
 This tool does not call an LLM and does not use the network. It never suggests selling Muse devices; the Muse SDK token terms are personal and non-commercial.
+
+### `find_build_guides(query?, kind?, limit?)`
+
+Searches Hackshop's build guides: desktop 3D scanner, plant caretaker, desktop voice assistant, color-tracking camera, twin-arm table and camera rover. They are digital prototypes: designed and simulated in 3D, not physically built. It also searches 35 community builds (`kind: "community_build"`, from `community-builds.json`): third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate, ratgdo and OpenBot, not built or tested by Hackshop. Each carries `project_url`, `license`, `evidence` (`documented` or `author_demo`) and `safety_notes`, plus `hardware`, `difficulty` (1-5), `skills`, `est_cost_usd` (null when no figure was checked), `cost_note`, `docs_url`, `last_activity`, `community` and `checked_at`. With no query it lists everything, Hackshop guides first. Also available as the resource `hackshop://guides`.
 
 ### `get_build_plan(device_id)`
 
@@ -146,6 +155,7 @@ Both hosted MCP and npm expose:
 - `hackshop://catalog/tags` - catalog tag list.
 - `hackshop://firmware/playbooks` - compact index of the curated firmware playbooks.
 - `hackshop://reverse-engineering/examples` - the source-linked example index with evidence and reproducibility labels.
+- `hackshop://guides` - the build guides (digital prototypes) and the 35 community builds (third-party, not tested by Hackshop), as returned by `find_build_guides` with no query.
 - Template `hackshop://build/{device_id}` (from `resources/templates/list`) - the build plan JSON, e.g. `hackshop://build/seeed-sensecap-watcher`.
 - Template `hackshop://firmware/{playbook_id}` - one complete firmware playbook, e.g. `hackshop://firmware/techo5-echo-dot-2`.
 - Template `hackshop://reverse-engineering/{example_id}` - one complete research record, e.g. `hackshop://reverse-engineering/wii-nunchuk-i2c-capture`.
@@ -204,7 +214,7 @@ npm run build      # tsc -> dist/
 
 ## Troubleshooting: quick deterministic check
 
-Ask your agent to call `plan_gadget` with `a desk gadget I can talk to`. This should return Muse board picks instantly and without any API key. If `propose_hardware` returns catalog matches without reasoning, your host probably does not support sampling and no optional `ANTHROPIC_API_KEY` is set.
+Ask your agent to call `plan_gadget` with `a desk gadget I can talk to`. This should return Muse board picks instantly and without any API key. If `propose_hardware` returns `degraded: true` with a `plan` instead of reasoned proposals, your host probably does not support sampling and no optional `ANTHROPIC_API_KEY` is set.
 
 ## Install (local build → host)
 

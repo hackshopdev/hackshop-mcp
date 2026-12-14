@@ -26,6 +26,11 @@ import {
 } from "./plan-gadget.js";
 import { DIFFICULTY_LEVELS } from "./difficulty.js";
 import {
+  findBuildGuides,
+  findBuildGuidesInput,
+  type FindBuildGuidesOutput,
+} from "./build-guides.js";
+import {
   checkFirmwareCompatibility,
   checkFirmwareCompatibilityInput,
   findFirmwarePlaybooks,
@@ -93,6 +98,7 @@ export interface CoreTool<Input, Output> {
     | "intake_gadget"
     | "plan_gadget"
     | "get_build_plan"
+    | "find_build_guides"
     | "assess_hackability"
     | "find_reverse_engineering_examples"
     | "find_firmware_playbooks"
@@ -166,7 +172,7 @@ export const CORE_TOOLS = [
     description:
       "Deterministically plan a physical body for an AI agent using Meta Muse (ESP32/Linux) or local-first Home Assistant Voice & ESPHome boards. All inputs are optional: calling with {} or a free-text `idea` (such as \"desk voice assistant under $50\") infers partial needs, placement and budget, and returns preliminary picks plus remaining intake questions. Inputs: `idea` 3-2000 chars (optional); `answers` {size, interaction, sensing, budget} using the intake option values; `platform` one of muse-esp32, muse-linux, esphome-voice, any (default any); `budget_usd` number greater than 0, up to 100000; `owned_device_ids` up to 50 catalog ids; `needs` values: " +
       `${NEED_VALUES.join(", ")}; ` +
-      "`size` one of pocket, desk, wall, hidden, any (default any); `limit` 1-5 (default 3). Boards that meet the hard needs and the budget rank first, cheapest first. Returns ok, fit, notes, warnings, intake status with remaining_questions, picks with difficulty, terms and next steps.",
+      "`size` one of pocket, desk, wall, hidden, any (default any); `limit` 1-5 (default 3). Boards that meet the hard needs and the budget rank first, cheapest first. Returns ok, fit (all, partial, none or unknown; none when the idea is out of scope and no need is met: offer see_also, not a build), notes, warnings (plain language for the human), agent_hints (instructions for you), out_of_scope (what these boards can't do, such as movement, 3D scanning, pumps or mains switching), see_also (matching build guides and other hackshop tools to call), intake status with remaining_questions, picks with difficulty, terms and next steps.",
     inputSchema: {
       type: "object",
       properties: {
@@ -285,6 +291,37 @@ export const CORE_TOOLS = [
     zodSchema: getBuildPlanInput,
     run: getBuildPlan,
   } satisfies CoreTool<GetBuildPlanInput, BuildPlan>,
+  {
+    name: "find_build_guides",
+    title: "Find build guides",
+    description:
+      "Search Hackshop's build guides for projects beyond the agent-gadget boards: a 3D scanner, plant caretaker, voice assistant, tracking camera, twin-arm table and camera rover, plus a library of third-party open-source community builds (robot mowers, drones, smart mirrors, LED walls, pet feeders and more). Hackshop guides are digital prototypes: designed and simulated in 3D, not physically built. Community builds are third-party projects Hackshop has not built or tested. Each match has a url, summary, kind, status note and the catalog device ids it uses. With no query, lists every entry, Hackshop guides first.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: {
+          type: "string",
+          maxLength: 2000,
+          default: "",
+          description: "Optional idea or keywords, English or Japanese (e.g. \"3d scanner\", \"water my plants\", \"robot arm\", \"水やり\"). Empty lists everything.",
+        },
+        kind: {
+          type: "string",
+          enum: ["hackshop_guide", "community_build"],
+          description: "Optional filter: hackshop_guide (Hackshop's digital-prototype guides) or community_build (third-party projects, not tested by Hackshop).",
+        },
+        limit: { type: "number", minimum: 1, maximum: 50, default: 10 },
+      },
+      examples: [
+        {},
+        { query: "desktop 3d scanner" },
+        { query: "automatic plant watering", limit: 3 },
+      ],
+    },
+    outputSchema: OBJECT_OUTPUT_SCHEMA,
+    zodSchema: findBuildGuidesInput,
+    run: findBuildGuides,
+  } satisfies CoreTool<z.infer<typeof findBuildGuidesInput>, FindBuildGuidesOutput>,
   {
     name: "assess_hackability",
     title: "Assess hackability",

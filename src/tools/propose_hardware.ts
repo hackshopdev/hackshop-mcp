@@ -5,6 +5,7 @@ import { applyBrickRiskSafety } from "../safety.js";
 import { sampleJson, type SamplingDiagnostics } from "../sampling.js";
 import { buildLinks, type DeviceLinks } from "../links.js";
 import { agentPlatformsFor, type AgentPlatform } from "../platforms/index.js";
+import { planGadget, planGadgetInput, type PlanGadgetOutput } from "./plan_gadget.js";
 
 export const proposeHardwareInput = z.object({
   idea: z.string().min(3, "idea is too short").max(2000, "idea is too long"),
@@ -39,6 +40,11 @@ export interface ProposeOutput {
   note?: string;
   reasoning_unavailable?: boolean;
   try_instead?: "plan_gadget";
+  /**
+   * Set when there is no sampling and no ANTHROPIC_API_KEY: the deterministic
+   * plan_gadget result for the idea (picks, honest fit, out_of_scope, see_also).
+   */
+  plan?: PlanGadgetOutput;
 }
 
 interface SamplerPick {
@@ -151,11 +157,7 @@ export async function proposeHardware(
   const hostAdvertisesSampling = Boolean(server.getClientCapabilities?.()?.sampling);
   const hasApiKey = Boolean(process.env.ANTHROPIC_API_KEY);
   if (!hostAdvertisesSampling && !hasApiKey) {
-    return degradedCatalogMatches(
-      input,
-      catalog,
-      "Your MCP host doesn't support sampling and no ANTHROPIC_API_KEY is set, so these are catalog matches without AI reasoning. For Muse gadgets, call plan_gadget (instant, no key needed).",
-    );
+    return plannerFallback(input, catalog);
   }
 
   // Pass the FULL catalog to sampling when small; lets the LLM weigh all
@@ -238,6 +240,41 @@ function degradedCatalogMatches(
     note,
     ...(message ? { message } : {}),
     ...(mentionsMuseAgent(input.idea) ? { try_instead: "plan_gadget" as const } : {}),
+  };
+}
+
+export const NO_REASONING_NOTE =
+  "Your MCP host doesn't support sampling and no ANTHROPIC_API_KEY is set, so hackshop can't reason about free-form repurposing ideas here. Free-form proposals need an MCP client that supports sampling, or ANTHROPIC_API_KEY in the hackshop-mcp server's env. Below is the deterministic plan_gadget result for your idea instead: agent-gadget boards with an honest fit, what they can't do (plan.out_of_scope), and related build guides and tools to call (plan.see_also).";
+
+/**
+ * No sampling and no key: return the deterministic planner result rather than
+ * tag-only guesses that ignore the idea. Only picks that meet at least one
+ * recognised need become proposals.
+ */
+function plannerFallback(input: ProposeInput, catalog: DeviceEntry[]): ProposeOutput {
+  const idea = [input.idea, input.constraints].filter(Boolean).join(". ").slice(0, 2000);
+  const plan = planGadget(
+    planGadgetInput.parse({ idea, ...(input.budget_usd !== undefined ? { budget_usd: input.budget_usd } : {}) }),
+    catalog,
+  );
+  const byId = new Map(catalog.map((device) => [device.id, device]));
+  const proposals = plan.picks
+    .filter((pick) => pick.needs_met.length > 0)
+    .flatMap((pick) => {
+      const device = byId.get(pick.device_id);
+      return device ? [buildProposal(device, pick.why)] : [];
+    });
+  return {
+    proposals,
+    reasoning: NO_REASONING_NOTE,
+    degraded: true,
+    reasoning_unavailable: true,
+    note: NO_REASONING_NOTE,
+    ...(proposals.length === 0
+      ? { message: "No board here meets a need named in the idea; see plan.warnings and plan.see_also." }
+      : {}),
+    try_instead: "plan_gadget",
+    plan,
   };
 }
 

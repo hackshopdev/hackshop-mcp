@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ECHO_HUB_FAMILY, ECHO_HUB_PATHS } from "@/lib/firmware-echo-hub";
 import { firmwarePlaybooksByFamily } from "@/lib/firmware-pages";
 import { ContentPage, ContentCard } from "@/components/japanese/ContentPage";
 import styles from "@/components/japanese/japanese.module.css";
@@ -11,7 +13,9 @@ export const metadata = japaneseMetadata("/firmware", title, intro);
 export default function Page() {
   return <ContentPage category="機種別資料" title={title} intro={intro}>
     {firmwarePlaybooksByFamily().map(group => <section key={group.family} className={styles.section}>
-      <h2>{families[group.family] ?? group.label}</h2><div className={styles.grid}>{group.playbooks.map(p =>
+      <h2>{families[group.family] ?? group.label}</h2>
+      {group.family === ECHO_HUB_FAMILY && <p className={styles.prose}><Link href={ECHO_HUB_PATHS.ja}>Amazon Echo の対応機種一覧（型番別）</Link>で、記録がある機種と非対応の機種をまとめて確認できます。</p>}
+      <div className={styles.grid}>{group.playbooks.map(p =>
         <ContentCard key={p.id} title={firmwareTitle(p)} href={'/ja/firmware/' + p.id}>
           {interventions[p.intervention]} ／ {compatibility[p.compatibility]}
         </ContentCard>)}</div></section>)}

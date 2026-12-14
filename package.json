@@ -11,6 +11,8 @@
   "files": [
     "dist",
     "catalog.json",
+    "build-guides.json",
+    "community-builds.json",
     "firmware-playbooks.json",
     "reverse-engineering-examples.json",
     "platforms.json",

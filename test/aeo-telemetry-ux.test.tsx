@@ -16,6 +16,7 @@ import {
   CURSOR_MCP_CONFIG_BASE64,
   CURSOR_MCP_DEEPLINK,
   MCP_URL,
+  TEST_PROMPT,
 } from "../site/components/AgentConnect";
 import {
   AgentPageBar,
@@ -26,10 +27,11 @@ import {
 const root = process.cwd();
 const read = (...parts: string[]) => readFileSync(join(root, ...parts), "utf8");
 
-const ALL_12_TOOLS = [
+const ALL_13_TOOLS = [
   "intake_gadget",
   "plan_gadget",
   "get_build_plan",
+  "find_build_guides",
   "assess_hackability",
   "find_reverse_engineering_examples",
   "find_firmware_playbooks",
@@ -87,8 +89,8 @@ describe("Item 3: GA4 analytics & telemetry fixes", () => {
     expect(src).not.toMatch(/track\([^)]*[{,]\s*source\s*[,:}]/);
   });
 
-  it("accepts all 12 MCP tools in src/telemetry.ts and maps unknown names to unknown", () => {
-    for (const tool of ALL_12_TOOLS) {
+  it("accepts all 13 MCP tools in src/telemetry.ts and maps unknown names to unknown", () => {
+    for (const tool of ALL_13_TOOLS) {
       expect(KNOWN_TOOLS.has(tool), tool).toBe(true);
     }
 
@@ -102,7 +104,7 @@ describe("Item 3: GA4 analytics & telemetry fixes", () => {
       () => {},
     );
 
-    for (const tool of ALL_12_TOOLS) {
+    for (const tool of ALL_13_TOOLS) {
       telemetry.send({
         event: "mcp_tool_called",
         tool,
@@ -117,19 +119,19 @@ describe("Item 3: GA4 analytics & telemetry fixes", () => {
       duration_ms: 1,
     });
 
-    expect(fetchSpy).toHaveBeenCalledTimes(ALL_12_TOOLS.length + 1);
-    ALL_12_TOOLS.forEach((tool, idx) => {
+    expect(fetchSpy).toHaveBeenCalledTimes(ALL_13_TOOLS.length + 1);
+    ALL_13_TOOLS.forEach((tool, idx) => {
       const body = JSON.parse(String(fetchSpy.mock.calls[idx]![1]?.body));
       expect(body.tool).toBe(tool);
     });
     const lastBody = JSON.parse(
-      String(fetchSpy.mock.calls[ALL_12_TOOLS.length]![1]?.body),
+      String(fetchSpy.mock.calls[ALL_13_TOOLS.length]![1]?.body),
     );
     expect(lastBody.tool).toBe("unknown");
   });
 
-  it("accepts all 12 MCP tools plus unknown in POST /api/telemetry/mcp", async () => {
-    for (const tool of [...ALL_12_TOOLS, "unknown"]) {
+  it("accepts all 13 MCP tools plus unknown in POST /api/telemetry/mcp", async () => {
+    for (const tool of [...ALL_13_TOOLS, "unknown"]) {
       const res = await mcpTelemetryPost(
         new Request("https://www.hackshop.dev/api/telemetry/mcp", {
           method: "POST",
@@ -217,7 +219,7 @@ describe("Item 4: AEO .well-known discovery and /llms-full.txt", () => {
       read("site", "public", ".well-known", "mcp", "server-card.json"),
     );
 
-    expect(expectedTools).toHaveLength(10);
+    expect(expectedTools).toHaveLength(11);
     expect(mcp.resources).toEqual(listCoreResources().map(({ uri }) => uri));
     expect(mcp.resource_templates).toHaveLength(3);
 
@@ -306,6 +308,31 @@ describe("Item 10: AgentConnect and AgentPageBar UX", () => {
     expect(html).toContain("VS Code");
     expect(html).toContain("Local (npx)");
     expect(html).toContain(CURSOR_MCP_DEEPLINK.replace(/&/g, "&amp;"));
+  });
+
+  it("shows a per-client 'Check it's working' step with a copyable test prompt on every tab", () => {
+    const expected: Record<string, string[]> = {
+      chatgpt: ["start a new chat", "turned on for that chat"],
+      "claude-code": ["claude mcp list", "marked as connected"],
+      cursor: ["MCP settings", "Agent mode"],
+      codex: ["codex mcp list", "hackshop in the list"],
+      vscode: ["Agent mode", "tools picker"],
+      npx: ["Restart the app", "Node.js 18+"],
+    };
+    expect(TEST_PROMPT).toBe("Use the hackshop tools to plan a desk voice assistant under $50.");
+    for (const [id, phrases] of Object.entries(expected)) {
+      const html = renderToStaticMarkup(createElement(AgentConnect, { initialTab: id as never }));
+      expect(html, id).toContain("Check it’s working");
+      for (const phrase of phrases) expect(html, `${id}: ${phrase}`).toContain(phrase);
+      expect(html, id).toContain("Copy test prompt");
+      expect(html, id).toContain("Use the hackshop tools to plan a desk voice assistant under $50.");
+      expect(html, id).toContain("plan_gadget");
+      expect(html, id).toContain("Not working?");
+    }
+    expect(read("site", "components", "AgentConnect.tsx")).toMatch(
+      /label="Copy test prompt"/,
+    );
+    expect(read("site", "components", "AgentConnect.tsx")).toMatch(/text=\{TEST_PROMPT\}/);
   });
 
   it("renders AgentPageBar as a compact handoff strip for leaf pages", () => {

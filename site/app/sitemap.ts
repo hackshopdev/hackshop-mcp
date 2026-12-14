@@ -4,11 +4,13 @@ import type { MetadataRoute } from "next";
 import { allBoardSlugs } from "@/lib/board-slugs";
 import { allBuildDeviceIds, platformBuildDeviceIds } from "@/lib/build-plan-data";
 import { editorialPosts } from "@/lib/editorial";
+import { japaneseOriginals } from "@/lib/japanese/originals";
 import { TOOLS } from "@/lib/tools/catalog";
 import { MODEL_DEVICE_IDS } from "@/lib/models/boards";
 import { embodimentRecipeSlugs } from "@/lib/embodiment-recipes";
 import { communityEditorialEntries } from "@/lib/community/editorial";
 import { allReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
+import { ECHO_HUB_CHECKED, ECHO_HUB_PATHS } from "@/lib/firmware-echo-hub";
 import { allFirmwareSlugs } from "@/lib/firmware-pages";
 import { film, guide, metadataCopy, published } from "@/lib/kitchen-calendar";
 
@@ -104,6 +106,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.72,
     })),
     { url: `${site}/firmware`, lastModified: FIRMWARE_UPDATED, changeFrequency: "weekly", priority: 0.82 },
+    { url: site + ECHO_HUB_PATHS.en, lastModified: new Date(`${ECHO_HUB_CHECKED}T00:00:00Z`), changeFrequency: "monthly", priority: 0.8 },
     ...allFirmwareSlugs().map((slug) => ({
       url: `${site}/firmware/${slug}`,
       lastModified: FIRMWARE_UPDATED,
@@ -122,7 +125,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${site}/tools`, lastModified: TOOLS_UPDATED, changeFrequency: "monthly", priority: 0.75 },
     ...TOOLS.map((tool) => ({
       url: `${site}${tool.path}`,
-      lastModified: tool.slug === "esp32-port-finder" ? new Date("2026-12-11") : TOOLS_UPDATED,
+      lastModified: tool.updated
+        ? new Date(tool.updated)
+        : tool.slug === "esp32-port-finder" ? new Date("2026-12-11") : TOOLS_UPDATED,
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
@@ -150,5 +155,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ...(project ? { videos: [guideVideo(project, "ja")] } : {}),
       },
     ];
-  });
+  }).concat(japaneseOriginals.map((article) => ({
+    // Written for the Japanese edition: no English page, so no language alternates.
+    url: `${site}/ja/resources/${article.slug}`,
+    lastModified: new Date(article.updatedAt),
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  })));
 }

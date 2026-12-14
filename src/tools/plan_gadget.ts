@@ -1,4 +1,7 @@
+import { loadBuildGuides } from "../build-guides/load.js";
 import type { DeviceEntry } from "../catalog/schema.js";
+import { loadFirmwarePlaybooks } from "../firmware/load.js";
+import { loadReverseEngineeringExamples } from "../reverse-engineering/load.js";
 import { getLoadedPlatforms, printablesFor } from "../platforms/index.js";
 import type { Platform } from "../platforms/schema.js";
 import { siteUrlFromEnv } from "../site-url.js";
@@ -28,6 +31,9 @@ export function planGadget(
   const siteUrl = siteUrlFromEnv();
   return planGadgetCore(input, {
     catalog,
+    buildGuides: loadBuildGuides(),
+    firmwarePlaybooks: loadFirmwarePlaybooks(),
+    reverseEngineeringExamples: loadReverseEngineeringExamples(),
     platforms: getLoadedPlatforms(),
     printablesFor: (device, baseUrl) => printablesFor(device as DeviceEntry, baseUrl),
     siteUrl,

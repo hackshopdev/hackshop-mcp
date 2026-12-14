@@ -14,6 +14,7 @@ import {
   ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 import { loadCatalog } from "./catalog/load.js";
+import { loadBuildGuides } from "./build-guides/load.js";
 import { loadFirmwarePlaybooks } from "./firmware/load.js";
 import type { FirmwarePlaybook } from "./core/firmware.js";
 import type { ReverseEngineeringExample } from "./core/reverse-engineering.js";
@@ -54,7 +55,7 @@ import type { CoreContext } from "./core/types.js";
 const NAME = "hackshop-mcp";
 const VERSION = "0.0.7";
 const STDIO_INSTRUCTIONS =
-  "hackshop maps a natural-language project idea to hackable, repurposable, or protocol-native hardware. Use find_reverse_engineering_examples for curated real-world examples and research methods; evidence labels distinguish repeatable work from author demos and do not imply compatibility. For firmware reuse, call find_firmware_playbooks, then check_firmware_compatibility with exact observed identifiers before get_firmware_playbook or prepare_firmware_job; destructive actions are human-run only. For Muse agent-body gadgets, ask the intake questions from intake_gadget, then call plan_gadget with the answers; it is deterministic, instant and key-free. get_build_plan returns the parts, flash warnings and assembly checks. Use propose_hardware for broader repurposing ideas and existing hardware, especially when the host can sample or ANTHROPIC_API_KEY is set. hackshop never buys anything: show the exact items, sellers and total, ask \"Place this order for $<total> at <seller>?\" and wait for a clear yes. Anonymous usage telemetry (including tool names, timings and error categories) is on by default; set HACKSHOP_TELEMETRY=0 to turn it off.";
+  "hackshop maps a natural-language project idea to hackable, repurposable, or protocol-native hardware. Use find_reverse_engineering_examples for curated real-world examples and research methods; evidence labels distinguish repeatable work from author demos and do not imply compatibility. For firmware reuse, call find_firmware_playbooks, then check_firmware_compatibility with exact observed identifiers before get_firmware_playbook or prepare_firmware_job; destructive actions are human-run only. For Muse agent-body gadgets, ask the intake questions from intake_gadget, then call plan_gadget with the answers; it is deterministic, instant and key-free, says honestly when an idea needs something these boards can't do (out_of_scope), and lists related build guides and tool calls in see_also. find_build_guides searches Hackshop's build guides (digital prototypes, not physically built) and community builds (not tested by Hackshop). get_build_plan returns the parts, flash warnings and assembly checks. Use propose_hardware for broader repurposing ideas and existing hardware, especially when the host can sample or ANTHROPIC_API_KEY is set. hackshop never buys anything: show the exact items, sellers and total, ask \"Place this order for $<total> at <seller>?\" and wait for a clear yes. Anonymous usage telemetry (including tool names, timings and error categories) is on by default; set HACKSHOP_TELEMETRY=0 to turn it off.";
 
 const CORE_TOOL_NAMES = new Set<string>(CORE_TOOLS.map((tool) => tool.name));
 
@@ -118,6 +119,7 @@ function coreContext(
   const siteUrl = siteUrlFromEnv();
   return {
     catalog,
+    buildGuides: loadBuildGuides(),
     firmwarePlaybooks: firmwarePlaybooks ?? loadFirmwarePlaybooks(),
     reverseEngineeringExamples: reverseEngineeringExamples ?? loadReverseEngineeringExamples(),
     platforms,
@@ -170,11 +172,12 @@ async function main(): Promise<void> {
   const { devices, tags } = loadCatalog();
   const firmwarePlaybooks = loadFirmwarePlaybooks();
   const reverseEngineeringExamples = loadReverseEngineeringExamples();
+  const buildGuides = loadBuildGuides();
   const sortedTags = [...tags].sort();
   const platforms = loadPlatforms(devices);
   setLoadedPlatforms(platforms);
   process.stderr.write(
-    `[hackshop-mcp] Catalog loaded: ${devices.length} devices, ${tags.size} tags, ${platforms.length} platforms, ${firmwarePlaybooks.length} firmware playbooks, ${reverseEngineeringExamples.length} reverse-engineering examples.\n`,
+    `[hackshop-mcp] Catalog loaded: ${devices.length} devices, ${tags.size} tags, ${platforms.length} platforms, ${firmwarePlaybooks.length} firmware playbooks, ${reverseEngineeringExamples.length} reverse-engineering examples, ${buildGuides.length} build guides.\n`,
   );
 
   // Note: sampling is a CLIENT capability, not a server one. We don't declare
@@ -206,7 +209,7 @@ async function main(): Promise<void> {
       {
         name: "propose_hardware",
         description:
-          "Given a project idea (vague is fine), return 3-5 hardware proposals with 'why this fits', hack difficulty, brick risk (with safety rule applied), firmware links, community size, and a search query for used parts (search eBay yourself).",
+          "Given a project idea (vague is fine), return 3-5 hardware proposals with 'why this fits', hack difficulty, brick risk (with safety rule applied), firmware links, community size, and a search query for used parts (search eBay yourself). Free-form proposals need client sampling or ANTHROPIC_API_KEY; without either it returns degraded: true and `plan`, the deterministic plan_gadget result for the idea (honest fit, out_of_scope and see_also).",
         inputSchema: {
           type: "object",
           properties: {

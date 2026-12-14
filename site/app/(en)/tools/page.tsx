@@ -8,7 +8,7 @@ export const dynamic = "force-static";
 
 const TITLE = "Free tools for building AI agent gadgets";
 const DESCRIPTION =
-  "Free tools for building a gadget for your AI agent: pick a Muse board, check if your board runs Muse, find your ESP32's serial port, and see if a 3D printer is worth it.";
+  "Free tools for building a gadget for your AI agent: pick a Muse board, find your ESP32's port and USB driver, fix a failed upload, and see if a 3D printer is worth it.";
 
 export const metadata = pageMetadata(`${TITLE} · Hackshop`, DESCRIPTION, "/tools");
 
@@ -44,18 +44,18 @@ export default function ToolsIndexPage() {
       title={TITLE}
       intro={
         <p>
-          Four small tools that answer the questions people ask before they build a gadget for an AI
+          Six small tools that answer the questions people ask while they build a gadget for an AI
           agent: which board to buy, whether a board they own runs Meta&apos;s Muse, why their ESP32
-          isn&apos;t showing up, and whether a 3D printer pays for itself. Each one gives an answer in
-          seconds and explains how it got there.
+          isn&apos;t showing up, which USB driver it needs, why an upload fails, and whether a 3D printer
+          pays for itself. Each one gives an answer in seconds and explains how it got there.
         </p>
       }
       toolLabel="The tools"
       howItWorks={
         <>
           <p>
-            The board checker, port finder and cost calculator work entirely in your browser from data
-            on this page. The board data comes from Meta&apos;s open source Muse Gadgets SDK, and the
+            The board checker, port finder, driver finder, upload-error fixer and cost calculator work
+            entirely in your browser from data on this page. The board data comes from Meta&apos;s open source Muse Gadgets SDK, and the
             prices come from seller pages checked on October 5, 2026.
           </p>
           <p>

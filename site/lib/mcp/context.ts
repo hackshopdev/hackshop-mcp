@@ -1,4 +1,6 @@
 import platformsJson from "../../platforms.json";
+import buildGuidesJson from "../../build-guides.json";
+import communityBuildsJson from "../../community-builds.json";
 import firmwarePlaybooksJson from "../../firmware-playbooks.json";
 import reverseEngineeringExamplesJson from "../../reverse-engineering-examples.json";
 import cadManifestJson from "../../public/cad/manifest.json";
@@ -10,6 +12,7 @@ import type {
   Printable,
   PrintableFab,
 } from "../core/types";
+import { BuildGuideCatalog } from "../core/build-guides";
 import { FirmwarePlaybookCatalog } from "../core/firmware";
 import { ReverseEngineeringExampleCatalog } from "../core/reverse-engineering";
 
@@ -32,6 +35,8 @@ interface CadManifest {
 
 const platforms = Platforms.parse(platformsJson);
 const firmwarePlaybooks = FirmwarePlaybookCatalog.parse(firmwarePlaybooksJson);
+// Build-guide entry files, merged in ranking order; mirror src/build-guides/load.ts.
+const buildGuides = BuildGuideCatalog.parse([...buildGuidesJson, ...communityBuildsJson]);
 const reverseEngineeringExamples = ReverseEngineeringExampleCatalog.parse(
   reverseEngineeringExamplesJson,
 );
@@ -41,6 +46,7 @@ export function loadCoreContext(siteUrl = DEFAULT_SITE_URL): CoreContext {
   const { devices, tags } = loadCatalog();
   return {
     catalog: devices,
+    buildGuides,
     firmwarePlaybooks,
     reverseEngineeringExamples,
     platforms,

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EmailBuildChecklist } from "@/components/EmailBuildChecklist";
+import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import { StopwatchGuide, stopwatchMetadata } from "@/components/stopwatch/StopwatchGuide";
 import styles from "@/components/stopwatch/stopwatch.module.css";
 import ui from "@/components/ui.module.css";
@@ -29,6 +30,7 @@ export default function JapaneseStopwatchPage() {
         <section className={styles.detail} id="email-checklist" aria-label="部品リストをメールで受け取る">
           <EmailBuildChecklist deviceId="m5stack-stopwatch" deviceName="M5Stack StopWatch" uiSurface="board_page_ja" locale="ja" />
         </section>
+        <RelatedGuides locale="ja" from="muse" device="m5stack-stopwatch" />
       </div>
     </div>
   );

@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContentPage, ContentSection } from "@/components/japanese/ContentPage";
+import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import { editorialPosts, getEditorialPost } from "@/lib/editorial";
 import bodies from "@/lib/japanese/editorial-bodies.json";
-import { japaneseMetadata } from "@/lib/japanese/metadata";
+import { japaneseMetadata, japaneseOriginalMetadata } from "@/lib/japanese/metadata";
+import { getJapaneseOriginal, japaneseOriginals } from "@/lib/japanese/originals";
 import { clusters, editorialCopy } from "../ContentEditorial";
+import { OriginalArticle } from "./OriginalArticle";
 import styles from "./article.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -12,10 +15,20 @@ type Translation = { bodyHtml: string; faq: { q: string; a: string }[] };
 const translations: Record<string, Translation> = bodies;
 const japanesePublicationDate = "2026-12-11";
 export const dynamicParams = false;
-export const generateStaticParams = () => editorialPosts.flatMap(({ slug }) => translations[slug] ? [{ slug }] : []);
+// Translated articles pair with an English page. Japanese originals (lib/japanese/originals.json) have none.
+export const generateStaticParams = () => [
+  ...editorialPosts.flatMap(({ slug }) => translations[slug] ? [{ slug }] : []),
+  ...japaneseOriginals.map(({ slug }) => ({ slug })),
+];
 
 export async function generateMetadata({ params }: Props) {
-  const post = getEditorialPost((await params).slug);
+  const { slug } = await params;
+  const original = getJapaneseOriginal(slug);
+  if (original) {
+    const meta = japaneseOriginalMetadata(original.slug, original.title, original.summary);
+    return { ...meta, openGraph: { ...meta.openGraph, type: "article", publishedTime: original.publishedAt, modifiedTime: original.updatedAt } } as const;
+  }
+  const post = getEditorialPost(slug);
   if (!post || !translations[post.slug]) notFound();
   const { title, summary } = editorialCopy(post);
   const path = "/resources/" + post.slug;
@@ -24,7 +37,10 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function Page({ params }: Props) {
-  const post = getEditorialPost((await params).slug);
+  const { slug } = await params;
+  const original = getJapaneseOriginal(slug);
+  if (original) return <OriginalArticle article={original} />;
+  const post = getEditorialPost(slug);
   if (!post || !translations[post.slug]) notFound();
   const { title, summary } = editorialCopy(post);
   const translation = translations[post.slug];
@@ -45,6 +61,7 @@ export default async function Page({ params }: Props) {
     <p className={styles.dateline}>原文更新 <time dateTime={post.updatedAt}>{post.updatedAt}</time> · <Link href={path} hrefLang="en">English</Link></p>
     {/* Only checked-in editorial HTML. The translation process escapes text and retains the source document markup. */}
     <div className={styles.body} dangerouslySetInnerHTML={{ __html: translation.bodyHtml }} />
+    <RelatedGuides locale="ja" from="resource" article={post} />
     <ContentSection title="記事が参照する資料"><ul>{post.sources.map(({ label, url }) =>
       <li key={url + label}><a href={url}>{label}</a>（原文）</li>)}</ul></ContentSection>
     {related.length > 0 && <ContentSection title="関連するガイド"><ul>{related.map(other =>

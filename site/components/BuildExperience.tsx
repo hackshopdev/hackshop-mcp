@@ -28,6 +28,7 @@ export function BuildExperience({
   boardHref,
   has3dModel = false,
   seeInside,
+  guides,
 }: {
   plan: BuildPlan;
   difficulty?: Difficulty;
@@ -35,6 +36,8 @@ export function BuildExperience({
   has3dModel?: boolean;
   /** Server-rendered "See inside" section (exploded 3D model). */
   seeInside?: React.ReactNode;
+  /** Server-rendered build guide cards. */
+  guides?: React.ReactNode;
 }) {
   const isEsp32 = plan.platform_id === "muse-esp32";
   const isLinux = plan.platform_id === "muse-linux";
@@ -124,6 +127,8 @@ export function BuildExperience({
             surface="build_page"
           />
         </div>
+
+        {guides}
 
         <NextStepBar
           eyebrow="Next steps"

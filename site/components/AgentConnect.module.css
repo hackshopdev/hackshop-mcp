@@ -150,6 +150,51 @@
   line-height: 1.55;
 }
 
+.check {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid #222;
+}
+
+.checkTitle {
+  margin: 0;
+  color: #f4f4f2;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.checkText {
+  margin: 0;
+  color: #b9b9b4;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.checkText code {
+  color: #ffb066;
+  font-size: 13.5px;
+}
+
+.testPrompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+
+.testPrompt code {
+  flex: 1 1 260px;
+  padding: 10px 12px;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+  background: #0b0b0b;
+  color: #f4f4f2;
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
 .tools {
   display: flex;
   flex-wrap: wrap;

@@ -403,3 +403,50 @@
     flex: 1 1 auto;
   }
 }
+
+.related {
+  padding: 14px 16px;
+  border: 1px solid #2f3b45;
+  border-radius: 10px;
+  background: #111820;
+}
+
+.relatedHead {
+  margin: 0 0 10px;
+  font-size: 16px;
+  color: #e8eef3;
+}
+
+.relatedList {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.relatedItem {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.relatedItem a {
+  color: #9fd1ff;
+  font-weight: 600;
+}
+
+.relatedSummary,
+.relatedNote {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.relatedSummary {
+  color: #c9d7e3;
+}
+
+.relatedNote {
+  color: #a3a39d;
+}

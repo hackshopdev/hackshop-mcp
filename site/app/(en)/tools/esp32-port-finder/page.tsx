@@ -1,10 +1,12 @@
 import { PORT_FIX_KIT } from "../_components/UtilitiesKits";
 import { NextStepBar } from "@/components/NextStepBar";
+import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import { pageMetadata } from "@/lib/page-metadata";
 import { toolBySlug } from "@/lib/tools/catalog";
 import {
   ARDUINO_NOT_DETECTED_URL,
   ESPRESSIF_SERIAL_GUIDE_URL,
+  ESPRESSIF_USB_IDS_URL,
   ESPTOOL_TROUBLESHOOTING_URL,
   FTDI_VCP_DRIVER_URL,
   SDK_DEVICES_README_URL,
@@ -12,7 +14,7 @@ import {
   SDK_ESP32_README_URL,
   SILABS_CP210X_DRIVER_URL,
   WCH_CH340_MAC_DRIVER_URL,
-  WCH_CH340_WINDOWS_DRIVER_URL,
+  WCH_CH343_LINUX_IDS_URL,
   type SourceLink,
 } from "@/lib/tools/sources";
 import { ToolPage, type FaqItem } from "../_components/ToolPage";
@@ -33,7 +35,7 @@ export const metadata = pageMetadata(META_TITLE, TOOL.description, TOOL.path);
 
 const PORT_TABLE: Array<{ chip: string; vidPid: string; mac: string; linux: string; windows: string }> = [
   {
-    chip: "Native USB (ESP32-S3, C5 and C6 boards, StickS3, Waveshare, AIPI Lite, Voice PE)",
+    chip: "Native USB (ESP32-S3, C3, C5, C6, C61, H2 and P4 chips; StickS3, Waveshare, AIPI Lite, Voice PE)",
     vidPid: "303a:1001",
     mac: "/dev/cu.usbmodem*",
     linux: "/dev/ttyACM*",
@@ -47,11 +49,18 @@ const PORT_TABLE: Array<{ chip: string; vidPid: string; mac: string; linux: stri
     windows: "COM port (USB-SERIAL CH340)",
   },
   {
-    chip: "CH342 bridge (SenseCAP Watcher)",
-    vidPid: "1a86:55d3",
+    chip: "CH342 bridge, two ports (the chip the Muse SDK names on the SenseCAP Watcher)",
+    vidPid: "1a86:55d2",
     mac: "Two /dev/cu.usbmodem* ports. Use the one ending in 3",
     linux: "Two ports. Use the second one",
     windows: "Two COM ports",
+  },
+  {
+    chip: "CH343 bridge, one port",
+    vidPid: "1a86:55d3",
+    mac: "/dev/cu.wchusbserial* (with WCH's driver)",
+    linux: "/dev/ttyACM*",
+    windows: "COM port",
   },
   {
     chip: "CH9102 bridge (M5Stack StickC Plus2)",
@@ -90,7 +99,7 @@ const FAQ: FaqItem[] = [
   {
     question: "What is the ESP32 port name on macOS?",
     answer:
-      "Run ls /dev/cu.* in Terminal. Native USB boards (ESP32-S3, C5, C6) appear as /dev/cu.usbmodem* followed by digits. CH340, CH9102, and CP210x bridge boards appear as /dev/cu.usbserial-*, /dev/cu.wchusbserial*, or /dev/cu.SLAB_USBtoUART.",
+      "Run ls /dev/cu.* in Terminal. Native USB boards (ESP32-S3, C3, C5, C6, H2, P4) appear as /dev/cu.usbmodem* followed by digits. CH340, CH9102, and CP210x bridge boards appear as /dev/cu.usbserial-*, /dev/cu.wchusbserial*, or /dev/cu.SLAB_USBtoUART.",
   },
   {
     question: "How do I fix Permission denied on /dev/ttyUSB0 or /dev/ttyACM0 on Linux?",
@@ -105,12 +114,12 @@ const FAQ: FaqItem[] = [
   {
     question: "Which port do I use on the SenseCAP Watcher?",
     answer:
-      "Its bottom USB-C port has a CH342 bridge (1a86:55d3) that shows up as two ports. The ESP32-S3 console is the second one, ending in 3; the first is the Himax camera chip. Back up nvsfactory first, then flash with tools/muse/board.sh flash watcher and wait about three minutes.",
+      "Its bottom USB-C port has a CH342 bridge that shows up as two ports. The ESP32-S3 console is the second one, ending in 3; the first is the Himax camera chip. Back up nvsfactory first, then flash with tools/muse/board.sh flash watcher and wait about three minutes. WCH's own driver lists the two-port CH342 as 1a86:55d2 and 1a86:55d3 as the one-port CH343. We haven't read the ID from a Watcher ourselves, so go by the two ports rather than the number.",
   },
   {
     question: "Do I need to install CP210x or CH340 drivers?",
     answer:
-      "Native USB boards (303a:1001) need no driver on macOS, Linux, or Windows 10/11. Linux includes CP210x, FTDI, and CH340 drivers in the kernel. On Windows, if Device Manager shows a yellow warning under Other devices, install the official Silicon Labs CP210x or WCH CH340/CH9102 driver.",
+      "Often not. Boards on the ESP32's own USB port need no manual install on macOS or Linux, and Linux has the CP210x, CH340 and FTDI drivers built in. If Windows lists the board under Other devices, the ESP32 USB driver finder reads its USB ID and names the driver to get.",
   },
 ];
 
@@ -119,11 +128,12 @@ const SOURCES: SourceLink[] = [
   { label: "Muse ESP32 AGENTS.md (port names, Watcher, Voice PE)", url: SDK_ESP32_AGENTS_URL },
   { label: "Muse ESP32 devices README (StickS3, CoreS3, StickC Plus2)", url: SDK_DEVICES_README_URL },
   { label: "Espressif: establish a serial connection", url: ESPRESSIF_SERIAL_GUIDE_URL },
+  { label: "Espressif: USB IDs built into each ESP32 chip", url: ESPRESSIF_USB_IDS_URL },
+  { label: "WCH ch343ser_linux ID table (CH342 is 55d2, CH343 is 55d3)", url: WCH_CH343_LINUX_IDS_URL },
   { label: "esptool troubleshooting", url: ESPTOOL_TROUBLESHOOTING_URL },
   { label: "Arduino: board not detected", url: ARDUINO_NOT_DETECTED_URL },
   { label: "Silicon Labs CP210x VCP drivers", url: SILABS_CP210X_DRIVER_URL },
-  { label: "WCH CH340/CH341/CH9102 Windows driver", url: WCH_CH340_WINDOWS_DRIVER_URL },
-  { label: "WCH CH34x/CH9102 macOS driver", url: WCH_CH340_MAC_DRIVER_URL },
+  { label: "WCH macOS driver (the /dev/cu.wchusbserial* port name)", url: WCH_CH340_MAC_DRIVER_URL },
   { label: "FTDI VCP drivers", url: FTDI_VCP_DRIVER_URL },
 ];
 
@@ -194,6 +204,10 @@ export default function Esp32PortFinderPage() {
                   then reopen Arduino IDE.
                 </li>
               </ol>
+              <p>
+                Port shows up but the upload stops with <code>Failed to connect</code>? Paste the error into the{" "}
+                <a href="/tools/esp32-failed-to-connect">ESP32 &ldquo;Failed to connect&rdquo; fixer</a>.
+              </p>
             </div>
           </section>
 
@@ -213,8 +227,10 @@ export default function Esp32PortFinderPage() {
                 <li>
                   <strong>Appears under Other devices with a yellow warning triangle:</strong> Look for{" "}
                   <code>CP2102 USB to UART Bridge Controller</code>, <code>USB2.0-Serial</code>, or{" "}
-                  <code>USB-Enhanced-SERIAL CH9102</code>. Windows sees the board over USB, so your cable is good—you
-                  just need the official driver below, then unplug and replug.
+                  <code>USB-Enhanced-SERIAL CH9102</code>. Windows sees the board over USB, so your cable is good. The
+                  board&apos;s USB chip needs a driver: the{" "}
+                  <a href="/tools/esp32-usb-driver-finder">ESP32 USB driver finder</a> names it. Install it, then
+                  unplug and replug.
                 </li>
                 <li>
                   <strong>Device Manager doesn&apos;t refresh at all when you plug in:</strong> Windows isn&apos;t seeing
@@ -225,43 +241,16 @@ export default function Esp32PortFinderPage() {
             </div>
           </section>
 
-          <section className={shared.block} aria-labelledby="official-esp32-drivers">
-            <h2 id="official-esp32-drivers">Official ESP32 USB drivers: Silicon Labs CP210x &amp; WCH CH340/CH9102</h2>
+          <section className={shared.block} aria-labelledby="port-does-not-appear">
+            <h2 id="port-does-not-appear">What to do when the port does not appear</h2>
             <div className={shared.prose}>
               <p>
-                Only download drivers from the chip vendor. Native USB ESP32-S3, C3, C5, and C6 boards (
-                <code>303a:1001</code>) use built-in OS drivers and do not need any of these packages.
+                If the port list does not change when you plug the board in, swap the cable for one you know carries
+                data and try a USB socket on the computer itself. If the computer sees the board but gives it no port
+                (on Windows, an entry under Other devices), the board&apos;s USB chip needs a driver. The{" "}
+                <a href="/tools/esp32-usb-driver-finder">ESP32 USB driver finder</a> reads the board&apos;s USB ID,
+                names the chip and links the chip maker&apos;s driver for your operating system.
               </p>
-            </div>
-            <div className={styles.driverGrid}>
-              <article className={styles.driverCard}>
-                <h3>Silicon Labs CP210x (CP2102 / CP2104)</h3>
-                <p>
-                  USB VID <code>10c4</code>. Common on classic ESP32 DevKitC and older M5Stack boards. Install the
-                  CP210x Universal Windows Driver if Windows lists the chip under Other devices.
-                </p>
-                <div className={styles.driverLinks}>
-                  <a href={SILABS_CP210X_DRIVER_URL} target="_blank" rel="noopener noreferrer">
-                    Silicon Labs CP210x VCP drivers ↗
-                  </a>
-                </div>
-              </article>
-
-              <article className={styles.driverCard}>
-                <h3>WCH CH340 / CH341 / CH9102</h3>
-                <p>
-                  USB VID <code>1a86</code> (PID <code>7523</code> for CH340, <code>55d4</code> for CH9102). Used on
-                  ideaspark, SenseCAP Indicator, reTerminal E1001/E1002, and M5Stack StickC Plus2.
-                </p>
-                <div className={styles.driverLinks}>
-                  <a href={WCH_CH340_WINDOWS_DRIVER_URL} target="_blank" rel="noopener noreferrer">
-                    WCH Windows driver (CH341SER) ↗
-                  </a>
-                  <a href={WCH_CH340_MAC_DRIVER_URL} target="_blank" rel="noopener noreferrer">
-                    WCH macOS driver ↗
-                  </a>
-                </div>
-              </article>
             </div>
           </section>
 
@@ -296,6 +285,7 @@ export default function Esp32PortFinderPage() {
                 {" "}<a href="/models/m5stack-stickc-plus2">M5StickC Plus2 assembly</a> and select the CH9102 entry above.</p>
             </div>
           </section>
+          <RelatedGuides locale="en" from="tool" family="esp32" />
           <NextStepBar
             eyebrow="Next steps"
             heading="Port detected? Ready to flash"
@@ -331,10 +321,13 @@ export default function Esp32PortFinderPage() {
       howItWorks={
         <>
           <p>
-            An ESP32 talks to your computer one of two ways. Newer chips (ESP32-S3, C3, C5, C6) expose the chip&apos;s{" "}
+            An ESP32 talks to your computer one of two ways. Newer chips (ESP32-S3, C3, C5, C6, C61, H2 and P4) expose the
+            chip&apos;s{" "}
             <strong>own native USB port</strong>, which shows up as a modem-style port (<code>/dev/cu.usbmodem*</code>{" "}
-            or <code>/dev/ttyACM*</code>). Other boards put a <strong>USB bridge chip</strong> (CH340, CH342, CH9102,
-            CP210x, or FTDI) between the USB socket and the ESP32 UART pins.
+            or <code>/dev/ttyACM*</code>). Other boards put a <strong>USB bridge chip</strong> (CH340, CH342, CH343, CH9102,
+            CP210x, or FTDI) between the USB socket and the ESP32 UART pins. Espressif lists <code>303a:1001</code>{" "}
+            for the native USB port of those chips; the ESP32-S2&apos;s built-in USB reports a different ID,{" "}
+            <code>303a:0002</code>.
           </p>
           <p>
             The Web Serial detector reads only the USB Vendor ID and Product ID from <code>port.getInfo()</code>, while
@@ -375,6 +368,16 @@ export default function Esp32PortFinderPage() {
       }
       faq={FAQ}
       related={[
+        {
+          href: "/tools/esp32-usb-driver-finder",
+          label: "ESP32 USB driver finder",
+          blurb: "CH340, CP2102, CH9102 or FTDI? Read the board's USB ID and get the chip maker's driver.",
+        },
+        {
+          href: "/tools/esp32-failed-to-connect",
+          label: 'ESP32 "Failed to connect" fixer',
+          blurb: "Port is there but the upload fails? Paste the error and get the fixes in order.",
+        },
         {
           href: "/tools/does-my-board-run-muse",
           label: "Does my board run Muse?",
