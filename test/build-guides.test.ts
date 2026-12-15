@@ -21,7 +21,7 @@ const { devices } = loadCatalog();
 const platforms = Platforms.parse(JSON.parse(readFileSync(join(process.cwd(), "platforms.json"), "utf8")));
 const runTool = createToolRunner({ devices, platforms });
 const SITE = "https://www.hackshop.dev";
-const COMMUNITY_COUNT = 35;
+const COMMUNITY_COUNT = 43;
 
 async function rpc(method: string, params?: unknown) {
   const response = await POST(new Request(`${SITE}/mcp`, {

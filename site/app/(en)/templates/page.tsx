@@ -1,3 +1,4 @@
+import { formatUsd } from "@/lib/tools/sources";
 import Link from "next/link";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -65,10 +66,10 @@ function ProjectCard({ t }: { t: Template }) {
         >
           {VIABILITY_LABEL[t.viability]} · diff {t.difficulty}/5 ·{" "}
           {t.est_cost_usd.min === 0
-            ? `~$${t.est_cost_usd.max} or free`
+            ? `~${formatUsd(t.est_cost_usd.max)} or free`
             : t.est_cost_usd.min === t.est_cost_usd.max
-              ? `~$${t.est_cost_usd.min}`
-              : `$${t.est_cost_usd.min}-${t.est_cost_usd.max}`}{" "}
+              ? `~${formatUsd(t.est_cost_usd.min)}`
+              : `${formatUsd(t.est_cost_usd.min)}-${formatUsd(t.est_cost_usd.max).slice(1)}`}{" "}
           {t.est_setup_hours_max
             ? `· ${t.est_setup_hours_min === t.est_setup_hours_max ? `~${t.est_setup_hours_min}h` : `${t.est_setup_hours_min}-${t.est_setup_hours_max}h`} setup`
             : ""}

@@ -102,7 +102,8 @@ function buildProposal(device: DeviceEntry, whyThisFits: string): Proposal {
   const mx = device.est_used_price_usd_max;
   let est_price_label: string | undefined;
   if (typeof mn === "number" && typeof mx === "number") {
-    est_price_label = mn === mx ? `~$${mn}` : `$${mn}-${mx}`;
+    const usd = (value: number) => (Number.isInteger(value) ? String(value) : value.toFixed(2));
+    est_price_label = mn === mx ? `~$${usd(mn)}` : `$${usd(mn)}-${usd(mx)}`;
   }
   const sMn = device.est_setup_hours_min;
   const sMx = device.est_setup_hours_max;

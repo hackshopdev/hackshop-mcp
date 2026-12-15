@@ -17,6 +17,7 @@ import {
   type ToolInputShape,
 } from "./errors.js";
 import {
+  INTAKE_FLOW,
   INTAKE_QUESTIONS,
   NEED_VALUES,
   planGadget,
@@ -25,6 +26,7 @@ import {
   type PlanGadgetQuestion,
 } from "./plan-gadget.js";
 import { DIFFICULTY_LEVELS } from "./difficulty.js";
+import { USE_CASE_SLUGS, USE_CASE_VALUES, useCaseSummary, type UseCaseSummary } from "./use-cases.js";
 import {
   findBuildGuides,
   findBuildGuidesInput,
@@ -73,7 +75,10 @@ export type IntakeGadgetInput = z.infer<typeof intakeGadgetInput>;
 
 export interface IntakeGadgetOutput {
   instruction: string;
+  /** In the order to ask them: use_case first, then size, interaction, sensing, budget. */
   questions: PlanGadgetQuestion[];
+  /** Each use case with its /uses page (English and Japanese) and featured board. */
+  use_cases: Array<Omit<UseCaseSummary, "matched_from">>;
   answers_shape: Record<string, string[]>;
   mapping: string;
   example: { tool: "plan_gadget"; arguments: Record<string, unknown> };
@@ -156,7 +161,7 @@ export const CORE_TOOLS = [
     name: "intake_gadget",
     title: "Get the intake questions",
     description:
-      "Return four hardware-planning intake questions covering placement, interaction, room sensing and budget, with answer options and their planning meanings. No input.",
+      "Return the intake questions in the order to ask them. First: what the person wants their AI to do, with the seven use cases from hackshop.dev/uses (family calendar on the fridge, desk buddy, keychain charm, Muse stopwatch in your pocket, a desk signal that lights up when Claude needs you, push-to-talk remote, old Echo as a Muse speaker) plus something else; each use case lists its page, featured board and the answers it settles. Then placement, interaction, room sensing and budget, with answer options and their planning meanings. No input.",
     inputSchema: {
       type: "object",
       properties: {},
@@ -170,9 +175,11 @@ export const CORE_TOOLS = [
     name: "plan_gadget",
     title: "Plan an AI agent gadget",
     description:
-      "Deterministically plan a physical body for an AI agent using Meta Muse (ESP32/Linux) or local-first Home Assistant Voice & ESPHome boards. All inputs are optional: calling with {} or a free-text `idea` (such as \"desk voice assistant under $50\") infers partial needs, placement and budget, and returns preliminary picks plus remaining intake questions. Inputs: `idea` 3-2000 chars (optional); `answers` {size, interaction, sensing, budget} using the intake option values; `platform` one of muse-esp32, muse-linux, esphome-voice, any (default any); `budget_usd` number greater than 0, up to 100000; `owned_device_ids` up to 50 catalog ids; `needs` values: " +
+      "Deterministically plan a physical body for an AI agent using Meta Muse (ESP32/Linux) or local-first Home Assistant Voice & ESPHome boards. All inputs are optional: calling with {} or a free-text `idea` (such as \"desk voice assistant under $50\") infers partial needs, placement and budget, and returns preliminary picks plus remaining intake questions. Inputs: `idea` 3-2000 chars (optional); `use_case` one of " +
+      `${USE_CASE_VALUES.join(", ")} ` +
+      "(the answer to the first intake question; it adds the use case's needs and placement, ranks its featured board first when it fits, and returns use_case with the /uses page); `answers` {size, interaction, sensing, budget} using the intake option values; `platform` one of muse-esp32, muse-linux, esphome-voice, any (default any); `budget_usd` number greater than 0, up to 100000; `owned_device_ids` up to 50 catalog ids; `needs` values: " +
       `${NEED_VALUES.join(", ")}; ` +
-      "`size` one of pocket, desk, wall, hidden, any (default any); `limit` 1-5 (default 3). Boards that meet the hard needs and the budget rank first, cheapest first. Returns ok, fit (all, partial, none or unknown; none when the idea is out of scope and no need is met: offer see_also, not a build), notes, warnings (plain language for the human), agent_hints (instructions for you), out_of_scope (what these boards can't do, such as movement, 3D scanning, pumps or mains switching), see_also (matching build guides and other hackshop tools to call), intake status with remaining_questions, picks with difficulty, terms and next steps.",
+      "`size` one of pocket, desk, wall, hidden, any (default any); `limit` 1-5 (default 3). Boards that meet the hard needs and the budget rank first, cheapest first. Returns ok, use_case (the /uses page and featured board when a use case was chosen or the idea matches one), fit (all, partial, none or unknown; none when the idea is out of scope and no need is met: offer see_also, not a build), notes, warnings (plain language for the human), agent_hints (instructions for you), out_of_scope (what these boards can't do, such as movement, 3D scanning, pumps or mains switching), see_also (matching build guides and other hackshop tools to call), intake status with remaining_questions, picks with difficulty, terms and next steps.",
     inputSchema: {
       type: "object",
       properties: {
@@ -187,6 +194,13 @@ export const CORE_TOOLS = [
             "round orb on my desk that I can talk to",
             "local ESPHome voice assistant",
           ],
+        },
+        use_case: {
+          type: "string",
+          enum: [...USE_CASE_VALUES],
+          description:
+            "Optional answer to the first intake question, \"What do you want your AI to do for you?\": a use-case slug from https://www.hackshop.dev/uses, or something-else (then pass the person's words as `idea`). Also accepted inside `answers`.",
+          examples: ["fridge-calendar", "desk-buddy", "muse-stopwatch"],
         },
         answers: {
           type: "object",
@@ -243,6 +257,7 @@ export const CORE_TOOLS = [
         {},
         { idea: "desk voice assistant under $50" },
         { answers: { size: "desk", interaction: "voice", sensing: "none", budget: "under-50" } },
+        { use_case: "desk-buddy", answers: { sensing: "none", budget: "under-100" } },
         { platform: "esphome-voice", idea: "local voice satellite" },
       ],
     },
@@ -650,24 +665,35 @@ export function executeCoreTool(
   return { output: result };
 }
 
-export function intakeGadget(): IntakeGadgetOutput {
+export function intakeGadget(
+  _input: IntakeGadgetInput = {},
+  ctx?: Pick<CoreContext, "catalog" | "siteUrl">,
+): IntakeGadgetOutput {
   return {
     instruction:
-      "Ask the human these questions, one short message is fine, and skip any they already answered. Then call plan_gadget with `answers` set to the option values they chose, plus their idea in their own words if they gave one.",
-    questions: INTAKE_QUESTIONS.map((question) => ({
+      "Start with what the human wants their AI to do for them and where they'd use it (the use_case question), not with hardware. Offer the use cases as examples, or let them describe something else in their own words. Once a use case fits, share its page (use_cases[].page_url, or page_url_ja in Japanese) and featured board. Then ask only the hardware questions it doesn't already settle (each use-case option lists its `answers`), one short message is fine, and skip any they already answered. Then call plan_gadget with `use_case`, `answers` set to the option values they chose, and their idea in their own words if they gave one. Hardware answers alone still work.",
+    questions: INTAKE_FLOW.map((question) => ({
       ...question,
-      options: question.options.map((option) => ({ ...option })),
+      options: question.options.map((option) => ({
+        ...option,
+        ...(option.answers ? { answers: { ...option.answers } } : {}),
+      })),
     })),
+    use_cases: USE_CASE_SLUGS.map((slug) => {
+      const { matched_from: _matched, ...summary } = useCaseSummary(slug, "input", ctx);
+      return summary;
+    }),
     answers_shape: Object.fromEntries(
-      INTAKE_QUESTIONS.map((question) => [question.id, question.options.map((option) => option.value)]),
+      INTAKE_FLOW.map((question) => [question.id, question.options.map((option) => option.value)]),
     ),
     mapping:
-      "Each option lists what plan_gadget applies for it: `needs` are added to the needs from the idea, `size` sets the placement and `budget_usd` sets the budget. An explicit `size` or `budget_usd` in the plan_gadget call wins over an answer.",
+      "Each option lists what plan_gadget applies for it: `needs` are added to the needs from the idea, `size` sets the placement and `budget_usd` sets the budget. A `use_case` adds its needs and placement and ranks its featured board first when that board does what was asked; later `answers` override what a use case implies. An explicit `size` or `budget_usd` in the plan_gadget call wins over an answer. Pass the use case as top-level `use_case` (it is also accepted inside `answers`).",
     example: {
       tool: "plan_gadget",
       arguments: {
         idea: "a desk buddy I can talk to",
-        answers: { size: "desk", interaction: "voice", sensing: "none", budget: "under-50" },
+        use_case: "desk-buddy",
+        answers: { sensing: "none", budget: "under-100" },
       },
     },
     difficulty_levels: DIFFICULTY_LEVELS,

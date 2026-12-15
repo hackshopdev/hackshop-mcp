@@ -13,6 +13,7 @@ import { allReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
 import { ECHO_HUB_CHECKED, ECHO_HUB_PATHS } from "@/lib/firmware-echo-hub";
 import { allFirmwareSlugs } from "@/lib/firmware-pages";
 import { film, guide, metadataCopy, published } from "@/lib/kitchen-calendar";
+import { usesSitemapEntries } from "@/lib/uses";
 
 const site = "https://www.hackshop.dev";
 
@@ -161,5 +162,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: new Date(article.updatedAt),
     changeFrequency: "monthly" as const,
     priority: 0.7,
-  })));
+    // /uses and /body pairs carry their own alternates (lib/uses).
+  })), usesSitemapEntries());
 }

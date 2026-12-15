@@ -1,3 +1,4 @@
+import { formatUsd } from "@/lib/tools/sources";
 import Link from "next/link";
 import { StartBuildButton } from "@/components/StartBuildButton";
 import styles from "@/components/japanese/japanese.module.css";
@@ -55,12 +56,12 @@ export default function Page() {
       const title = recipe?.title ?? titles[t.slug];
       if (!title) return null;
       return <article key={t.slug} className={styles.card}><h2>{title}</h2>{recipe ? <p>{recipe.intro} {recipe.limit}</p> : <p>{notes[t.slug]}</p>}
-        <p>{labels[t.viability]} · 難易度 {t.difficulty}/5 · ${t.est_cost_usd.min}～${t.est_cost_usd.max}</p>
+        <p>{labels[t.viability]} · 難易度 {t.difficulty}/5 · {formatUsd(t.est_cost_usd.min)}～{formatUsd(t.est_cost_usd.max)}</p>
         {t.est_setup_hours_max && <p>準備時間の目安　{t.est_setup_hours_min}～{t.est_setup_hours_max} 時間</p>}
         <div className={styles.actions}>
           {recipe && <Link href={`/ja/builds/${t.slug}`}>詳しい作り方</Link>}
           {t.device_id && <StartBuildButton deviceId={t.device_id} idea={title} source="template" label="この工作を保存" busyLabel="保存中…" className={styles.secondary} />}
-          {t.category === "agents" ? <Link href={`/ja/?idea=${encodeURIComponent(title)}#start`}>ボードを比較する</Link> :
+          {t.category === "agents" ? <Link href={`/ja?idea=${encodeURIComponent(title)}#start`}>ボードを比較する</Link> :
             <Link href={`/?scout=${encodeURIComponent(t.prompt)}#scout`}>この案で機器を探す（英語）</Link>}
         </div></article>;
     })}</div></div>;

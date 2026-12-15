@@ -12,6 +12,7 @@ const FIELD_LABELS: Record<string, string> = {
   device_name: "`device_name`",
   size: "`size`",
   answers: "`answers`",
+  use_case: "`use_case`",
 };
 
 /** Machine-readable reason attached to every core tool error. */

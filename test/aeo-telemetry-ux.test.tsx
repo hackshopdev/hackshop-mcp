@@ -319,13 +319,15 @@ describe("Item 10: AgentConnect and AgentPageBar UX", () => {
       vscode: ["Agent mode", "tools picker"],
       npx: ["Restart the app", "Node.js 18+"],
     };
-    expect(TEST_PROMPT).toBe("Use the hackshop tools to plan a desk voice assistant under $50.");
+    expect(TEST_PROMPT).toBe(
+      "Use the hackshop tools. First ask me what I want my AI to do and where I'd use it, then suggest a use case and the board for it.",
+    );
     for (const [id, phrases] of Object.entries(expected)) {
       const html = renderToStaticMarkup(createElement(AgentConnect, { initialTab: id as never }));
       expect(html, id).toContain("Check it’s working");
       for (const phrase of phrases) expect(html, `${id}: ${phrase}`).toContain(phrase);
       expect(html, id).toContain("Copy test prompt");
-      expect(html, id).toContain("Use the hackshop tools to plan a desk voice assistant under $50.");
+      expect(html, id).toContain("Use the hackshop tools. First ask me what I want my AI to do and where I&#x27;d use it");
       expect(html, id).toContain("plan_gadget");
       expect(html, id).toContain("Not working?");
     }

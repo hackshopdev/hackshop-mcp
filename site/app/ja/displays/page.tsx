@@ -1,4 +1,5 @@
 import { MakerLinks } from "@/components/maker-projects/MakerLinks";
+import { formatUsdRange } from "@/lib/tools/sources";
 import Link from "next/link";
 import { HardwarePage } from "@/components/japanese/HardwareUI";
 import styles from "@/components/japanese/japanese.module.css";
@@ -29,7 +30,7 @@ export default function Page() {
     <p>価格は米ドル建ての確認時点の記録です。購入前に型番とタッチ対応の有無を販売ページで確認してください。</p>
     <div className={styles.grid}>{displays.map(e => <article id={e.id} key={e.id} className={styles.card}>
       <h3>{e.device_name}</h3><p>{applications[e.id]}</p><ul>{e.exact_models.map(m => <li key={m} lang="en">{m}</li>)}</ul>
-      {e.price && <p>参考価格 US${e.price.min_usd}{e.price.max_usd !== e.price.min_usd && `–${e.price.max_usd}`}（{e.price.checked_at} 確認）<br/><a href={e.price.source_url}>価格の出典（英語）</a></p>}
+      {e.price && <p>参考価格 US{formatUsdRange(e.price.min_usd, e.price.max_usd)}（{e.price.checked_at} 確認）<br/><a href={e.price.source_url}>価格の出典（英語）</a></p>}
       <p><Link href={`/ja/reverse-engineering/${e.id}`}>この作例を見る</Link></p>
       {e.sources.filter(s => s.kind === "primary_docs").map(s => <p key={s.url}><a href={s.url}>{s.label}（英語）</a></p>)}
     </article>)}</div></section><Link href="/ja/learn">最初の動作確認の進め方</Link></HardwarePage>;

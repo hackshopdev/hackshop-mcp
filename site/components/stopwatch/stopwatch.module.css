@@ -89,3 +89,24 @@
   .projectGrid { grid-template-columns: 1fr; }
   .projectBody { padding: 16px; }
 }
+.buyBox { margin: 4px 0 14px; padding: 12px 14px; border: 1px solid #46544b; border-radius: 12px; background: #141a16; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.buyBox .buyPrice { margin: 0; color: #f5f4ef; font-size: 1.45rem; font-weight: 720; letter-spacing: -.02em; }
+.buyBox .buyPrice small { font-size: .8rem; font-weight: 500; color: #aeb7af; }
+.buyPrimary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 9px; background: #cef1d9; color: #13261b; font-weight: 700; text-decoration: none; }
+.buySecondary { color: #cfebd9; text-decoration: underline; text-underline-offset: .2em; font-size: .9rem; min-height: 44px; display: inline-flex; align-items: center; }
+.buyBox .buyNote { flex-basis: 100%; margin: 0; color: #aeb7af; font-size: .78rem; max-width: none; }
+.buyNote a { color: #cfebd9; text-decoration: underline; }
+.running { padding: 34px 0 6px; }
+.running h2 { font-size: clamp(1.45rem, 3vw, 2.1rem); margin: 0 0 6px; }
+.runningIntro { color: #c4cbc5; margin: 0 0 16px; }
+.runningGrid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+.runningCard { display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 16px; border: 1px solid #414b43; border-radius: 12px; background: #151a16; color: #f5f4ef; text-decoration: none; }
+.runningCard:hover, .runningCard:focus-visible { border-color: #8fb79c; }
+.runningMeta { color: #bdd8c6; font-size: .8rem; font-weight: 650; }
+.runningText { color: #dfe5df; font-size: .95rem; }
+.runningCta { margin-top: auto; color: #cfebd9; font-size: .86rem; text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 760px) {
+  .figure img { max-height: min(26svh, 260px); }
+  .intro h1 { margin-bottom: 4px; }
+  .intro h2 { margin-bottom: 8px; }
+}

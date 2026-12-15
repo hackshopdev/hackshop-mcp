@@ -2,6 +2,7 @@
 // URL it came from and the date it was checked (fact sheet sections 3-5).
 // Figures marked "derived" are calculated from cited numbers, not quoted.
 
+import { formatUsd } from "./sources";
 import { PRICES_CHECKED_ISO, type SourceLink } from "./sources";
 
 const CHECKED = PRICES_CHECKED_ISO;
@@ -409,7 +410,7 @@ export function printerOption(printer: Printer, raw: CostInputs): OptionCost {
       { label: `${printer.name}`, amount: printer.price },
       { label: "Nozzle and build plate (one each a year)", amount: round2(upkeep) },
       {
-        label: `Filament (${parts} x ${inputs.gramsPerPart} g at $${inputs.filamentPerKg}/kg)`,
+        label: `Filament (${parts} x ${inputs.gramsPerPart} g at ${formatUsd(inputs.filamentPerKg)}/kg)`,
         amount: round2(filament),
       },
       { label: "Electricity (about $0.18 per 10-hour print)", amount: round2(power) },
@@ -453,7 +454,7 @@ export function serviceOption(raw: CostInputs): OptionCost {
         amount: round2(printing),
       },
       {
-        label: `Shipping (${orders} ${orders === 1 ? "order" : "orders"} x $${inputs.shippingPerOrder})`,
+        label: `Shipping (${orders} ${orders === 1 ? "order" : "orders"} x ${formatUsd(inputs.shippingPerOrder)})`,
         amount: round2(shipping),
       },
     ],
@@ -525,7 +526,7 @@ export function makerspaceOption(raw: CostInputs): OptionCost {
     total: round2(membership + filament),
     lines: [
       {
-        label: `Membership (${inputs.makerspaceMonths} ${inputs.makerspaceMonths === 1 ? "month" : "months"} x $${space.monthly})`,
+        label: `Membership (${inputs.makerspaceMonths} ${inputs.makerspaceMonths === 1 ? "month" : "months"} x ${formatUsd(space.monthly)})`,
         amount: round2(membership),
       },
       { label: "Filament, if you buy your own", amount: round2(filament) },

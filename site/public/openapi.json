@@ -3,7 +3,7 @@
   "info": {
     "title": "hackshop planner API",
     "version": "0.0.7",
-    "description": "Deterministic Muse gadget planner (no LLM, no key). The same planner as the plan_gadget MCP tool at https://www.hackshop.dev/mcp. Ask the human the intake questions first, then send their answers. hackshop never buys anything.",
+    "description": "Deterministic Muse gadget planner (no LLM, no key). The same planner as the plan_gadget MCP tool at https://www.hackshop.dev/mcp. Ask the human what they want their AI to do first (the use_case question), then the remaining intake questions, and send their answers. hackshop never buys anything.",
     "license": {
       "name": "MIT",
       "url": "https://github.com/hackshopdev/hackshop-mcp/blob/main/LICENSE"
@@ -32,6 +32,25 @@
             "description": "The gadget idea, 3-2000 characters. Optional when answers or needs are given.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "use_case",
+            "in": "query",
+            "required": false,
+            "description": "Answer to the first intake question, \"What do you want your AI to do for you?\": a use-case slug from https://www.hackshop.dev/uses, or something-else.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fridge-calendar",
+                "desk-buddy",
+                "ai-charm",
+                "muse-stopwatch",
+                "claude-lamp",
+                "push-to-talk-remote",
+                "old-echo-muse-speaker",
+                "something-else"
+              ]
             }
           },
           {
@@ -287,6 +306,20 @@
             "maxLength": 2000,
             "description": "The gadget idea in plain words. Optional when answers or needs are given."
           },
+          "use_case": {
+            "type": "string",
+            "enum": [
+              "fridge-calendar",
+              "desk-buddy",
+              "ai-charm",
+              "muse-stopwatch",
+              "claude-lamp",
+              "push-to-talk-remote",
+              "old-echo-muse-speaker",
+              "something-else"
+            ],
+            "description": "Answer to the first intake question, \"What do you want your AI to do for you?\". Adds the use case's needs and placement, ranks its featured board first when it fits, and returns use_case with the /uses page. something-else: pass the human's words as idea."
+          },
           "answers": {
             "$ref": "#/components/schemas/IntakeAnswers"
           },
@@ -359,6 +392,7 @@
           "id": {
             "type": "string",
             "enum": [
+              "use_case",
               "size",
               "interaction",
               "sensing",
@@ -393,6 +427,22 @@
                 },
                 "budget_usd": {
                   "type": "number"
+                },
+                "label_ja": {
+                  "type": "string"
+                },
+                "page_url": {
+                  "type": "string"
+                },
+                "page_url_ja": {
+                  "type": "string"
+                },
+                "featured_device_id": {
+                  "type": "string"
+                },
+                "answers": {
+                  "type": "object",
+                  "description": "Use-case options only: the intake answers the use case settles."
                 }
               },
               "required": [
@@ -400,6 +450,9 @@
                 "value"
               ]
             }
+          },
+          "question_ja": {
+            "type": "string"
           }
         },
         "required": [
@@ -540,6 +593,66 @@
       "PlanResponse": {
         "type": "object",
         "properties": {
+          "use_case": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "The chosen use case (matched_from input) or one suggested from the idea (matched_from idea), with page_url, page_url_ja and the featured board; null otherwise.",
+            "properties": {
+              "slug": {
+                "type": "string",
+                "enum": [
+                  "fridge-calendar",
+                  "desk-buddy",
+                  "ai-charm",
+                  "muse-stopwatch",
+                  "claude-lamp",
+                  "push-to-talk-remote",
+                  "old-echo-muse-speaker"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "label_ja": {
+                "type": "string"
+              },
+              "matched_from": {
+                "type": "string",
+                "enum": [
+                  "input",
+                  "idea"
+                ]
+              },
+              "page_url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "page_url_ja": {
+                "type": "string",
+                "format": "uri"
+              },
+              "featured": {
+                "type": "object",
+                "properties": {
+                  "device_id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "build_page_url": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                }
+              }
+            }
+          },
           "inferred_needs": {
             "type": "array",
             "items": {

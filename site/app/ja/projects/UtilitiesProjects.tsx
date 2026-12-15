@@ -1,5 +1,6 @@
 "use client";
 
+import { formatUsd } from "@/lib/tools/sources";
 import { benchProjects } from "@/lib/bench-projects";
 import { japaneseBench, japaneseBenchBrief } from "@/lib/japanese/BenchJapanese";
 
@@ -81,7 +82,7 @@ export function UtilitiesProject({ id }: { id: string }) {
     <p><label>工作名 <input required maxLength={120} value={project.title} onChange={e => change({ title: e.target.value })} /></label></p>
     <p><label>作りたいもの <textarea maxLength={2000} value={project.idea} onChange={e => change({ idea: e.target.value })} /></label></p>
     <label>進行状況 <select value={project.status} onChange={e => change({ status: e.target.value as ProjectStatus })}>{Object.entries(statuses).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
-    {plan ? <><h2>{jaBench?.title ?? plan.name}</h2><Link href={jaBench ? `/ja/reverse-engineering/${jaBench.slug}` : `/ja/build/${device}`}>組み立て手順と注意事項を見る</Link><div className={styles.actions}><CopyButton text={jaBench ? jaBench.parts.map(p => `1 × ${p.name}${p.unitPrice === undefined ? "" : ` · US$${p.unitPrice}`}\n${p.source}`).join("\n\n") : shoppingListText(plan)} label="買い物リストをコピー" copiedLabel="コピーしました" /><CopyButton text={appendProjectNotesToBrief(bench ? { ...plan, agent_brief_md: japaneseBenchBrief(bench) } : plan, project)} label="作業メモを含む引き継ぎ資料をコピー" copiedLabel="コピーしました" /></div><h3>部品の準備</h3>{plan.parts.map((p, index) =>
+    {plan ? <><h2>{jaBench?.title ?? plan.name}</h2><Link href={jaBench ? `/ja/reverse-engineering/${jaBench.slug}` : `/ja/build/${device}`}>組み立て手順と注意事項を見る</Link><div className={styles.actions}><CopyButton text={jaBench ? jaBench.parts.map(p => `1 × ${p.name}${p.unitPrice === undefined ? "" : ` · US${formatUsd(p.unitPrice)}`}\n${p.source}`).join("\n\n") : shoppingListText(plan)} label="買い物リストをコピー" copiedLabel="コピーしました" /><CopyButton text={appendProjectNotesToBrief(bench ? { ...plan, agent_brief_md: japaneseBenchBrief(bench) } : plan, project)} label="作業メモを含む引き継ぎ資料をコピー" copiedLabel="コピーしました" /></div><h3>部品の準備</h3>{plan.parts.map((p, index) =>
       <p key={p.id}><label>{p.qty} × {partNameJa(p.name)} <select value={project.parts[p.id] ?? "need"} onChange={e => change({ parts: { ...project.parts, [p.id]: e.target.value as PartStatus } })}>{Object.entries(partStates).map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select></label></p>)}
       <h3>工程のチェックリスト</h3>{plan.steps.map((step, i) => <p key={step.id} id={`step-${i + 1}`}><label><input type="checkbox" checked={!!project.checklist[step.id]} onChange={e => change({ checklist: { ...project.checklist, [step.id]: e.target.checked } })} /> {jaBench?.steps[i]?.title ?? steps[step.id] ?? step.title}</label></p>)}</> :
       <p><label>この工作に使うボード <select defaultValue="" onChange={e => {

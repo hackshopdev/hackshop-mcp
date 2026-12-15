@@ -67,6 +67,11 @@ export const Physical = z.object({
   }
 });
 
+const UsdAmount = z
+  .number()
+  .nonnegative()
+  .refine((value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6, "price must be whole cents");
+
 export const DeviceEntry = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -79,8 +84,9 @@ export const DeviceEntry = z.object({
   firmware_links: z.array(z.string().url()).default([]),
   community_size_bucket: CommunitySize,
   notes: z.string().max(500),
-  est_used_price_usd_min: z.number().int().nonnegative().optional(),
-  est_used_price_usd_max: z.number().int().nonnegative().optional(),
+  // Whole dollars, or the seller's exact price in cents (e.g. 59.9 for $59.90).
+  est_used_price_usd_min: UsdAmount.optional(),
+  est_used_price_usd_max: UsdAmount.optional(),
   buy_url: z.string().url().optional(),
   // Best-effort hotlink to a manufacturer / Wikipedia / GitHub product image.
   // UI shows a neutral placeholder when missing. Optional because many older

@@ -1409,7 +1409,7 @@ function briefStepBody(step: BuildPlanStep, overlay: FlashOverlay | null, isEsph
 }
 
 export function formatUsd(value: number): string {
-  return Number.isInteger(value) ? `$${value}` : `$${value.toFixed(2)}`;
+  return `$${Number.isInteger(value) ? String(value) : value.toFixed(2)}`;
 }
 
 function hardwareBriefLine(part: BuildPlanPart): string {
@@ -1462,8 +1462,8 @@ function tierLabelFor(platform: Platform, board: PlatformBoard): string {
 
 function moneyRange(min: number | undefined, max: number | undefined): string | null {
   if (min === undefined && max === undefined) return null;
-  if (min !== undefined && max !== undefined && min !== max) return `$${min}-${max}`;
-  return `~$${min ?? max}`;
+  if (min !== undefined && max !== undefined && min !== max) return `${formatUsd(min)}-${formatUsd(max).slice(1)}`;
+  return `~${formatUsd((min ?? max) as number)}`;
 }
 
 function hoursRange(min: number | undefined, max: number | undefined): string | null {

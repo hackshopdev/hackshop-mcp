@@ -8,13 +8,13 @@ You describe a project. The agent surfaces 3-5 hackable hardware options you wou
 
 A tinkerer has an idea. The idea would be cooler with the right piece of hardware attached: an old screen, an abandoned smart speaker, a bricked frame, a hackable handheld. The tinkerer doesn't know what hardware exists, what's hackable, or what would creatively *fit* the idea. So the idea stays purely software, or gets paired with a Raspberry Pi.
 
-This is a hardware-knowledge layer on top of LLMs. Thirteen tools, six build guides, 35 third-party community builds (not tested by Hackshop), 110 researched devices, 15 curated firmware playbooks, 46 source-linked reverse-engineering examples, one closed-set tag vocabulary, and safety rules that fail closed when brick risk or exact firmware compatibility is unknown. `simulate_assembly` drops a proposed robot into a MuJoCo physics world and tells you, honestly, whether it would actually move.
+This is a hardware-knowledge layer on top of LLMs. Thirteen tools, six build guides, 43 third-party community builds (not tested by Hackshop), 110 researched devices, 15 curated firmware playbooks, 55 source-linked reverse-engineering examples, one closed-set tag vocabulary, and safety rules that fail closed when brick risk or exact firmware compatibility is unknown. `simulate_assembly` drops a proposed robot into a MuJoCo physics world and tells you, honestly, whether it would actually move.
 
 hackshop knows Meta's Muse Gadgets SDK: ESP32 boards and Linux machines that can become a physical body for Muse, Meta's personal AI agent. Muse recommendations include the SDK tier, a ski-style difficulty level, board-specific flash warnings, setup path, supported features, printable stand/enclosure links when available, and the required terms caveat: personal, non-commercial use only, at most 50 devices per token, no selling or public marketplace listing, and revocable access.
 
 ## Status
 
-v0.0.7 is published on npm and hosted at `https://www.hackshop.dev/mcp`. The repository now also contains unreleased Firmware Playbooks and Reverse Engineering Library slices: 15 curated playbooks, 46 evidence-labeled examples and six deterministic MCP tools across them. The npm server additionally includes `propose_hardware` and `simulate_assembly`. The simulation layer is live at [hackshop.dev](https://hackshop.dev). Source: [github.com/hackshopdev/hackshop-mcp](https://github.com/hackshopdev/hackshop-mcp).
+v0.0.7 is published on npm and hosted at `https://www.hackshop.dev/mcp`. The repository now also contains unreleased Firmware Playbooks and Reverse Engineering Library slices: 15 curated playbooks, 55 evidence-labeled examples and six deterministic MCP tools across them. The npm server additionally includes `propose_hardware` and `simulate_assembly`. The simulation layer is live at [hackshop.dev](https://hackshop.dev). Source: [github.com/hackshopdev/hackshop-mcp](https://github.com/hackshopdev/hackshop-mcp).
 
 ### Changelog
 
@@ -29,7 +29,7 @@ v0.0.7 is published on npm and hosted at `https://www.hackshop.dev/mcp`. The rep
   - Five deterministic MCP tools for discovery, compatibility, playbook retrieval, artifact-metadata verification and non-executing job preparation.
   - No generic flash tool: every destructive action remains human-run and requires backup, recovery and an explicit confirmation prompt.
 - **0.0.7**
-  - Shared intake: `intake_gadget` returns the 4 questions; `plan_gadget` and `/api/plan` take `answers`, report `intake.complete` and keep asking until it is.
+  - Shared intake, use case first: `intake_gadget` asks "What do you want your AI to do for you?" (the seven use cases at hackshop.dev/uses, or something else) before the 4 hardware questions; `plan_gadget` and `/api/plan` take `use_case` and `answers`, report `intake.complete` and keep asking until it is.
   - Budget-honest ranking: boards that meet the hard needs and fit the budget rank first, cheapest first. `fit` is `none` when nothing that works fits the budget, with a note naming the cheapest board that does.
   - Warnings when the top pick or the requested size misses a hard need, and for ideas that need movement or arms.
   - Board flash overlays from the Muse SDK docs: SenseCAP Watcher `nvsfactory` backup, CH342 port and paced 3-minute flash; StickS3 first flash; HA Voice PE; CH340 and native USB port names.
@@ -113,12 +113,13 @@ There is intentionally no generic flashing tool. Proprietary vendor firmware, ke
 
 ### `intake_gadget()`
 
-Returns the 4 intake questions (where it lives, how you interact, room sensing, budget), why each matters, and exactly how each answer maps to `plan_gadget` needs, size and budget. Ask the human these, then call `plan_gadget` with `answers`.
+Returns the intake questions in the order to ask them: first `use_case` ("What do you want your AI to do for you?", with each use case's hackshop.dev/uses page and featured board, or something else), then the 4 hardware questions (where it lives, how you interact, room sensing, budget), why each matters, and exactly how each answer maps to `plan_gadget` needs, size and budget. Ask the human what they want first, then only the questions the use case doesn't settle, then call `plan_gadget` with `use_case` and `answers`.
 
-### `plan_gadget(idea?, answers?, platform?, budget_usd?, owned_device_ids?, needs?, size?, limit?)`
+### `plan_gadget(idea?, use_case?, answers?, platform?, budget_usd?, owned_device_ids?, needs?, size?, limit?)`
 
-Deterministically plans a physical gadget for an AI agent, with Meta Muse Gadgets as the first supported platform. It infers needs such as voice, screen, camera, air sensors, e-paper, round display, home-network tunnel, or Linux control, adds the needs from the intake `answers`, ranks supported boards, and returns:
+Deterministically plans a physical gadget for an AI agent, with Meta Muse Gadgets as the first supported platform. It infers needs such as voice, screen, camera, air sensors, e-paper, round display, home-network tunnel, or Linux control, adds the needs from the intake `answers` and the chosen `use_case`, ranks supported boards (the use case's featured board first when it does what was asked), and returns:
 
+- `use_case`: the chosen use case (or one suggested from the idea) with its hackshop.dev/uses page in English and Japanese and its featured board; `null` otherwise
 - `inferred_needs`, `fit` (`all | partial | none | unknown`), `notes`, `warnings` (plain language for the person), `agent_hints` (what the calling agent should do next), `intake` (`complete`, `missing`), the unanswered `questions`, and ranked `picks`
 - `out_of_scope`: what the idea needs that these boards can't do (`movement`, `3d-scanning`, `actuation`, `mains-switching`, `led-lighting`, `large-display`, `outdoor`, `device-reuse`); any entry keeps `fit` below `all`, and `fit` is `none` when the top pick meets none of the idea's needs (lawnmower, drone, smart lock): `next_steps` then point at `see_also` instead of a build. `fit: "unknown"` means the idea named no need the planner recognises (a size or budget alone doesn't count), so the picks are general-purpose boards, not a match
 - `see_also.build_guides`: matching build guides and community builds, ranked by match score (Hackshop's digital prototypes first on a tie), and `see_also.tools`: calls worth making next, such as `find_firmware_playbooks` and `find_reverse_engineering_examples` with a suggested query and the ids they return today when the idea reuses or reflashes a device you own
@@ -134,7 +135,7 @@ This tool does not call an LLM and does not use the network. It never suggests s
 
 ### `find_build_guides(query?, kind?, limit?)`
 
-Searches Hackshop's build guides: desktop 3D scanner, plant caretaker, desktop voice assistant, color-tracking camera, twin-arm table and camera rover. They are digital prototypes: designed and simulated in 3D, not physically built. It also searches 35 community builds (`kind: "community_build"`, from `community-builds.json`): third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate, ratgdo and OpenBot, not built or tested by Hackshop. Each carries `project_url`, `license`, `evidence` (`documented` or `author_demo`) and `safety_notes`, plus `hardware`, `difficulty` (1-5), `skills`, `est_cost_usd` (null when no figure was checked), `cost_note`, `docs_url`, `last_activity`, `community` and `checked_at`. With no query it lists everything, Hackshop guides first. Also available as the resource `hackshop://guides`.
+Searches Hackshop's build guides: desktop 3D scanner, plant caretaker, desktop voice assistant, color-tracking camera, twin-arm table and camera rover. They are digital prototypes: designed and simulated in 3D, not physically built. It also searches 43 community builds (`kind: "community_build"`, from `community-builds.json`): third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate, ratgdo and OpenBot, not built or tested by Hackshop. Each carries `project_url`, `license`, `evidence` (`documented` or `author_demo`) and `safety_notes`, plus `hardware`, `difficulty` (1-5), `skills`, `est_cost_usd` (null when no figure was checked), `cost_note`, `docs_url`, `last_activity`, `community` and `checked_at`. With no query it lists everything, Hackshop guides first. Also available as the resource `hackshop://guides`.
 
 ### `get_build_plan(device_id)`
 
@@ -155,11 +156,11 @@ Both hosted MCP and npm expose:
 - `hackshop://catalog/tags` - catalog tag list.
 - `hackshop://firmware/playbooks` - compact index of the curated firmware playbooks.
 - `hackshop://reverse-engineering/examples` - the source-linked example index with evidence and reproducibility labels.
-- `hackshop://guides` - the build guides (digital prototypes) and the 35 community builds (third-party, not tested by Hackshop), as returned by `find_build_guides` with no query.
+- `hackshop://guides` - the build guides (digital prototypes) and the 43 community builds (third-party, not tested by Hackshop), as returned by `find_build_guides` with no query.
 - Template `hackshop://build/{device_id}` (from `resources/templates/list`) - the build plan JSON, e.g. `hackshop://build/seeed-sensecap-watcher`.
 - Template `hackshop://firmware/{playbook_id}` - one complete firmware playbook, e.g. `hackshop://firmware/techo5-echo-dot-2`.
 - Template `hackshop://reverse-engineering/{example_id}` - one complete research record, e.g. `hackshop://reverse-engineering/wii-nunchuk-i2c-capture`.
-- Prompt `plan-muse-gadget` - tells an agent to do intake, call `plan_gadget`, call `get_build_plan`, show the shopping list, ask before buying, assemble, flash and pair.
+- Prompt `plan-muse-gadget` - tells an agent to ask what the human wants their AI to do first, then the rest of the intake, call `plan_gadget`, call `get_build_plan`, show the shopping list, ask before buying, assemble, flash and pair.
 
 The hosted MCP is stateless: JSON-RPC over POST, no `mcp-session-id`; GET and DELETE return 405. CORS allows any origin so browser agents can call it. The planner is also a plain HTTP API: `POST https://www.hackshop.dev/api/plan` (OpenAPI at `https://www.hackshop.dev/openapi.json`).
 

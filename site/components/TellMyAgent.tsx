@@ -33,7 +33,7 @@ export function TellMyAgent({
   variant = "button",
   locale = "en",
   title = "Or point your agent at hackshop.dev",
-  blurb = "Paste this into Claude, ChatGPT or your coding agent. It will ask you a few questions, pick the board, make the shopping list and walk you through the build.",
+  blurb = "Paste this into Claude, ChatGPT or your coding agent. It starts with what you want your AI to do and where you'd use it, then suggests a use case and the board, makes the shopping list and walks you through the build.",
   label = "Ask my agent",
   badge = "Ask my agent",
   showPrompt = true,

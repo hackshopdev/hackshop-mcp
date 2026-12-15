@@ -184,13 +184,14 @@ describe("HS-DATA-002: parts and prices", () => {
     expect(plan.shopping_list.notes[0]).toMatch(/estimates checked on 2026-10-05/);
   });
 
-  it("refreshes board prices from the fact sheet (rounded up to the dollar)", () => {
+  it("refreshes board prices from the fact sheet (whole dollars, or exact cents where the seller page was rechecked)", () => {
     const price = (id: string) => {
       const device = devices.find((candidate) => candidate.id === id)!;
       return [device.est_used_price_usd_min, device.est_used_price_usd_max];
     };
     expect(price("seeed-sensecap-watcher")).toEqual([61, 61]);
-    expect(price("m5stack-sticks3")).toEqual([22, 22]);
+    expect(price("m5stack-sticks3")).toEqual([21.5, 21.5]); // M5Stack $21.50, rechecked 2026-12-15
+    expect(price("m5stack-cores3")).toEqual([59.9, 59.9]); // M5Stack $59.90, rechecked 2026-12-15
     expect(price("aipi-lite")).toEqual([36, 36]);
     expect(price("waveshare-esp32-s3-touch-amoled-1-75c")).toEqual([40, 42]);
     expect(price("seeed-reterminal-e1001")[0]).toBe(69);

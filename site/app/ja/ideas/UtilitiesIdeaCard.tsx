@@ -7,6 +7,11 @@ import { answerCount, type PublicIdea } from "@/lib/ideas/types";
 import { UtilitiesIdeaActions } from "./UtilitiesIdeaActions";
 import styles from "@/components/japanese/japanese.module.css";
 
+// "/?idea=…" → "/ja?idea=…" (no "/ja/?" redirect hop); "/build/x" → "/ja/build/x".
+function japaneseHref(href: string): string {
+  return href.startsWith("/?") || href.startsWith("/#") ? "/ja" + href.slice(1) : "/ja" + href;
+}
+
 export function UtilitiesIdeaCard({ idea, detail = false }: { idea: PublicIdea; detail?: boolean }) {
   const board = ideaBoard(idea.suggested_device_id);
   return <article className={styles.card}>
@@ -18,6 +23,6 @@ export function UtilitiesIdeaCard({ idea, detail = false }: { idea: PublicIdea; 
       <GalleryDeviceCover deviceId={board.deviceId} name={board.name} ja />
     </div>}
     <UtilitiesIdeaActions id={idea.id} initial={idea.vote_count} detail={detail} />
-    <BuildThisLink className={styles.secondary} href={"/ja" + buildThisHref(idea)} ideaId={idea.id} surface={detail ? "detail" : "list"} answerCount={answerCount(idea)}>この案で製作プランを作る</BuildThisLink>
+    <BuildThisLink className={styles.secondary} href={japaneseHref(buildThisHref(idea))} ideaId={idea.id} surface={detail ? "detail" : "list"} answerCount={answerCount(idea)}>この案で製作プランを作る</BuildThisLink>
   </article>;
 }

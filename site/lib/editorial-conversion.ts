@@ -1,4 +1,5 @@
 import type { EditorialCluster } from "./editorial";
+import { formatUsd, formatUsdRange } from "./tools/sources";
 
 export type ArticleConversionKind = "muse-boards" | "3d-printing" | "field-guides";
 
@@ -87,10 +88,8 @@ export function boardConversionNote(deviceId: string, fallbackNote: string): str
 }
 
 export function formatCatalogPrice(min?: number | null, max?: number | null): string {
-  if (typeof min === "number" && typeof max === "number") {
-    return min === max ? `$${min}` : `$${min}–$${max}`;
-  }
-  if (typeof min === "number") return `From $${min}`;
-  if (typeof max === "number") return `Up to $${max}`;
+  if (typeof min === "number" && typeof max === "number") return formatUsdRange(min, max);
+  if (typeof min === "number") return `From ${formatUsd(min)}`;
+  if (typeof max === "number") return `Up to ${formatUsd(max)}`;
   return "Check seller";
 }

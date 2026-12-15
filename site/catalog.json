@@ -14,8 +14,7 @@
     "brick_provenance": "founder-verified",
     "last_verified": "2026-05-04",
     "firmware_links": [
-      "https://github.com/spalt/EO1",
-      "https://hackaday.com/tag/electric-objects/"
+      "https://github.com/spalt/EO1"
     ],
     "community_size_bucket": "small",
     "notes": "23-inch wall-mounted art frame. The spalt/EO1 replacement Android app displays still images and MP4s. Check that you have the EO1 before choosing the app. The Hackshop team previously revived one frame in about six hours.",
@@ -120,8 +119,8 @@
     "brick_provenance": "community-reported",
     "last_verified": "2026-05-04",
     "firmware_links": [
-      "https://wiki.mobileread.com/wiki/Nook_ST",
-      "https://forum.xda-developers.com/c/barnes-noble-nook.5045/"
+      "https://wiki.mobileread.com/wiki/Nook_touch",
+      "https://www.mobileread.com/forums/forumdisplay.php?f=231"
     ],
     "community_size_bucket": "active",
     "notes": "2011 e-reader, Android 2.1 underneath. Well-documented root via SD card. Used widely as wall-mounted dashboard / status display.",
@@ -201,7 +200,7 @@
     "brick_provenance": "community-reported",
     "last_verified": "2026-05-04",
     "firmware_links": [
-      "https://support.apple.com/guided-access"
+      "https://support.apple.com/en-us/111795"
     ],
     "community_size_bucket": "thriving",
     "notes": "Dirt-cheap on eBay. Guided Access locks it to a single app for kiosk use. No jailbreak required for calendar/dashboard. Older models can run iOS 9.x.",
@@ -312,7 +311,7 @@
   },
   {
     "id": "wyze-cam-v2",
-    "name": "Wyze Cam v2",
+    "name": "Wyze Cam v2 (OpenMiko firmware)",
     "category": "sensor",
     "idea_fit_tags": [
       "sensor",
@@ -375,7 +374,7 @@
     "last_verified": "2026-05-04",
     "firmware_links": [
       "https://wiki.exotic.org.uk/wiki/Chromecast",
-      "https://github.com/chromecast-mods"
+      "https://github.com/team-eureka"
     ],
     "community_size_bucket": "small",
     "notes": "$5-15 on eBay. Original Chromecast (not Ultra/Audio). Linux-based; community 'eureka-rom' projects exist for full control. HDMI output for an ambient TV display.",
@@ -399,7 +398,7 @@
     "brick_provenance": "community-reported",
     "last_verified": "2026-05-04",
     "firmware_links": [
-      "https://parkytowers.me.uk/thin/Dell5070/"
+      "https://www.parkytowers.me.uk/thin/wyse/5070/"
     ],
     "community_size_bucket": "active",
     "notes": "x86 thin client (Pentium Silver, 4GB RAM, fanless). $40-80 on eBay. Boots any Linux distro from USB. Better than a Pi for desktop-grade workloads, low power.",
@@ -424,7 +423,7 @@
     "brick_provenance": "community-reported",
     "last_verified": "2026-05-04",
     "firmware_links": [
-      "https://parkytowers.me.uk/thin/hp/T620P/"
+      "https://www.parkytowers.me.uk/thin/hp/t620/plus.shtml"
     ],
     "community_size_bucket": "active",
     "notes": "AMD GX-420CA, dual NIC, 4 USB. $30-60. Popular as a tiny pfSense/OPNsense firewall, Pi-hole box, or home server. Common in homelab community.",
@@ -553,7 +552,7 @@
     "brick_provenance": "community-reported",
     "last_verified": "2026-05-04",
     "firmware_links": [
-      "https://www.waveshare.com/wiki/10.3inch_e-Paper",
+      "https://www.waveshare.com/wiki/10.3inch_e-Paper_HAT",
       "https://github.com/waveshareteam/e-Paper"
     ],
     "community_size_bucket": "active",
@@ -837,7 +836,7 @@
   },
   {
     "id": "wyze-cam-v2-dafang-hacks",
-    "name": "Wyze Cam v2",
+    "name": "Wyze Cam v2 (Dafang Hacks firmware)",
     "category": "sensor",
     "idea_fit_tags": [
       "iot",
@@ -2177,9 +2176,9 @@
       "https://github.com/m5stack/M5Unified"
     ],
     "community_size_bucket": "active",
-    "notes": "Pocket ESP32-S3 stick (8MB PSRAM) with 1.14\" LCD, mic, 1W speaker, IMU, IR TX/RX, 250mAh battery, magnetic back. Full Muse UI: push-to-talk, two-button menu, images. Successor to the StickC Plus2 and the best pocket remote for Muse.",
-    "est_used_price_usd_min": 22,
-    "est_used_price_usd_max": 22,
+    "notes": "Pocket ESP32-S3 stick (8MB PSRAM) with 1.14\" LCD, mic, 1W speaker, IMU, IR TX/RX, 250mAh battery, magnetic back. Full Muse UI: push-to-talk, two-button menu, images. Successor to the StickC Plus2 and the best pocket remote for Muse. M5Stack listed it at $21.50 on 2026-12-15.",
+    "est_used_price_usd_min": 21.5,
+    "est_used_price_usd_max": 21.5,
     "image_url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1207/K150-stickS3_main-products_01.webp",
     "est_setup_hours_min": 1,
     "est_setup_hours_max": 2,
@@ -2484,7 +2483,7 @@
       "https://github.com/m5stack/M5StopWatch-UserDemo"
     ],
     "community_size_bucket": "small",
-    "notes": "ESP32-S3 with a round 1.75\" 466x466 touch AMOLED, 16 MB flash, 8 MB PSRAM and the StickS3's ES8311 audio. The standard Muse Wi-Fi build uses the blue top-right button to talk and yellow to toggle the speaker. Live-call and BLE builds swap those two controls. Red at bottom left controls sleep and power. M5Stack listed it at $45 on 2026-10-05.",
+    "notes": "ESP32-S3 with a round 1.75\" 466x466 touch AMOLED, 16 MB flash, 8 MB PSRAM and the StickS3's ES8311 audio. The standard Muse Wi-Fi build uses the blue top-right button to talk and yellow to toggle the speaker. Live-call and BLE builds swap those two controls. Red at bottom left controls sleep and power. M5Stack listed it at $45 on 2026-12-15.",
     "est_used_price_usd_min": 45,
     "est_used_price_usd_max": 45,
     "buy_url": "https://shop.m5stack.com/products/m5stack-stopwatch-dev-kit-esp32-s3"
@@ -2509,9 +2508,9 @@
       "https://github.com/espressif/esp-bsp/tree/master/bsp/m5stack_core_s3"
     ],
     "community_size_bucket": "active",
-    "notes": "ESP32-S3 core with a 2\" 320x240 touch LCD, 16 MB flash, 8 MB PSRAM, 1 W speaker and mics. Full Muse UI: PWR is push-to-talk and pairing, settings on the touch screen. The camera, IMU and SD card aren't used yet. M5Stack listed it at $59.90 on 2026-10-05.",
-    "est_used_price_usd_min": 60,
-    "est_used_price_usd_max": 60,
+    "notes": "ESP32-S3 core with a 2\" 320x240 touch LCD, 16 MB flash, 8 MB PSRAM, 1 W speaker and mics. Full Muse UI: PWR is push-to-talk and pairing, settings on the touch screen. The camera, IMU and SD card aren't used yet. M5Stack listed it at $59.90 on 2026-12-15.",
+    "est_used_price_usd_min": 59.9,
+    "est_used_price_usd_max": 59.9,
     "buy_url": "https://shop.m5stack.com/products/m5stack-cores3-esp32s3-iotdevelopment-kit"
   },
   {
@@ -2667,7 +2666,7 @@
     "brick_risk": 4,
     "brick_provenance": "community-reported",
     "last_verified": "2026-10-07",
-    "firmware_links": ["https://thingino.com/cameras/7", "https://github.com/themactep/thingino-firmware", "https://github.com/themactep/thingino-firmware/blob/master/docs/camera-recovery.md"],
+    "firmware_links": ["https://thingino.com/cameras/7", "https://github.com/themactep/thingino-firmware", "https://github.com/themactep/thingino-firmware/blob/master/docs/firmware/camera-recovery.md"],
     "community_size_bucket": "active",
     "notes": "Thingino's supported-hardware list identifies the ATOM Cam 2 variant as Ingenic T31X with GC2053 sensor and ATBM6031 Wi-Fi. Camera internals must match all three identifiers before flashing. Make two matching stock dumps and prove recovery access first; retail name alone is insufficient."
   },
@@ -2778,8 +2777,7 @@
     "last_verified": "2026-10-14",
     "firmware_links": ["https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display", "https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display/blob/main/SETUP.md"],
     "community_size_bucket": "active",
-    "buy_url": "https://www.makerfabs.com/sunton-esp32-2-8-inch-tft-with-touch.html",
-    "notes": "Exact2432S028R 2.8in resistive touch. Native TFT UI for agenda/room status, using a host data service. Check PCB/controller revision; similar two-USB boards differ. USB flash examples/recovery published. Makerfabs new $13.90 but OUT OF STOCK checked2026-10-14, before power/case/shipping/tax. Do not assume another seller ships identical hardware."
+    "notes": "Exact2432S028R 2.8in resistive touch. Native TFT UI for agenda/room status, using a host data service. Check PCB/controller revision; similar two-USB boards differ. USB flash examples/recovery published. Makerfabs listed it new at $13.90 but out of stock on 2026-10-14 (before power/case/shipping/tax); its product page was gone by 2026-12-15. Do not assume another seller ships identical hardware."
   },
   {
     "id": "sonoff-nspanel-original",

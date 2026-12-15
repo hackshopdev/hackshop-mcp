@@ -82,3 +82,12 @@ export function formatUsd(value: number, { cents }: { cents?: boolean } = {}): s
     maximumFractionDigits: showCents ? 2 : 0,
   })}`;
 }
+
+/** "$21.50", "$21.50–$30" from a price range; "" when both ends are missing. */
+export function formatUsdRange(min?: number | null, max?: number | null): string {
+  const low = typeof min === "number" ? min : undefined;
+  const high = typeof max === "number" ? max : undefined;
+  if (low === undefined && high === undefined) return "";
+  if (low !== undefined && high !== undefined && low !== high) return `${formatUsd(low)}–${formatUsd(high)}`;
+  return formatUsd((low ?? high) as number);
+}

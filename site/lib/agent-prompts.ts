@@ -4,10 +4,12 @@
 
 export const SITE_URL = "https://www.hackshop.dev";
 
+// Starts from what the person wants their AI to do, then works back to hardware.
 export const GENERAL_AGENT_PROMPT =
-  "Go to https://www.hackshop.dev and help me build a body for you. " +
-  "Read https://www.hackshop.dev/agents.md first. Ask me a few quick questions " +
-  "about size, features and budget, pick a board, give me the full shopping list " +
+  "Use the hackshop tools. First ask me what I want my AI to do and where I'd use it, " +
+  "then suggest a use case from https://www.hackshop.dev/uses and the board for it. " +
+  "If you don't have the hackshop tools, read https://www.hackshop.dev/agents.md. " +
+  "Ask only what's left (how I'll talk to it, what it should sense, my budget), give me the full shopping list " +
   "with links (don't buy anything without asking me), then walk me through " +
   "putting it together and pairing it.";
 
@@ -88,7 +90,7 @@ export function projectAgentPrompt(input: {
 
 export function ideaAgentPrompt(idea: string): string {
   return clampForUrl(
-    `${GENERAL_AGENT_PROMPT} Here's what I have in mind: ${idea.trim()}`,
+    `${GENERAL_AGENT_PROMPT} What I want my AI to do (so skip that question): ${idea.trim()}`,
   );
 }
 

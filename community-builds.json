@@ -1954,7 +1954,7 @@
     "id": "stack-chan-desk-companion",
     "kind": "community_build",
     "title": "Stack-chan desk companion robot",
-    "summary": "A small palm-size desk robot with an M5Stack screen face and two servos for head movement, with 3D-printed shell, schematics and firmware; a well-known Japanese community project.",
+    "summary": "A small palm-size desk robot with an M5Stack screen face and two servos for head movement, with 3D-printed shell, schematics and firmware; a well-known Japanese community project. M5Stack also sells an assembled kit (K151), and the Muse Gadget SDK lists it as a supported board.",
     "needs": [
       "screen",
       "battery",
@@ -1976,7 +1976,9 @@
       "stack-chan",
       "stackchan",
       "desk robot",
-      "desktop robot"
+      "desktop robot",
+      "stackchan kit",
+      "m5stack stackchan"
     ],
     "keywords_ja": [
       "スタックチャン",
@@ -1990,7 +1992,8 @@
     "safety_notes": [
       "LiPo battery: check connector polarity and use a proper charger.",
       "Serial servos need unique IDs set before assembly; the docs warn against the servo tool's Recovery function.",
-      "Small parts and a battery: not a toy for young children."
+      "Small parts and a battery: not a toy for young children.",
+      "On M5Stack's kit, keep the vertical servo within 5–85°: M5Stack warns that extreme angles can stall it and damage it for good."
     ],
     "hardware": [
       {
@@ -2012,6 +2015,10 @@
       {
         "name": "3D-printed shell, feet, bracket, battery backpack",
         "role": "case"
+      },
+      {
+        "name": "Or M5Stack's StackChan kit (SKU K151): CoreS3 preinstalled, 550 mAh battery, two feedback servos, 12 RGB LEDs",
+        "role": "ready-made robot"
       }
     ],
     "difficulty": 3,
@@ -2024,7 +2031,7 @@
     "cost_note": null,
     "last_activity": "2026-12-14",
     "community": "large",
-    "checked_at": "2026-12-14"
+    "checked_at": "2026-12-15"
   },
   {
     "id": "sunfounder-picar-x-obstacle-avoidance",
@@ -2361,5 +2368,533 @@
     "last_activity": "2026-12-14",
     "community": "large",
     "checked_at": "2026-12-14"
+  },
+  {
+    "id": "reachy-mini-desktop-robot",
+    "kind": "community_build",
+    "title": "Reachy Mini open-source desktop robot (Pollen Robotics and Hugging Face)",
+    "summary": "An expressive desk robot with a head that moves in six directions, full body rotation, two animated antennas, a wide-angle camera, four microphones and a speaker, programmed in Python with an open-source SDK. It ships as a no-solder kit. Lite plugs into your computer over USB; Wireless has a Raspberry Pi CM4 and a battery inside.",
+    "needs": [
+      "camera",
+      "voice"
+    ],
+    "tags": [
+      "movement",
+      "camera",
+      "microphone",
+      "audio-playback",
+      "python",
+      "raspberry-pi",
+      "battery"
+    ],
+    "keywords": [
+      "reachy mini",
+      "reachy",
+      "pollen robotics",
+      "hugging face robot",
+      "desk robot",
+      "desktop robot",
+      "expressive robot",
+      "open source desk robot"
+    ],
+    "keywords_ja": [
+      "卓上ロボット",
+      "デスクロボット",
+      "ハギングフェイス ロボット"
+    ],
+    "exclude_keywords": [],
+    "project_url": "https://github.com/pollen-robotics/reachy_mini",
+    "docs_url": "https://huggingface.co/blog/reachy-mini",
+    "license": "Apache-2.0 (SDK)",
+    "evidence": "documented",
+    "safety_notes": [
+      "Motors move the head, antennas and body: keep fingers, hair and cables clear while it is powered.",
+      "The Wireless version has a built-in battery; charge it only as Pollen's guide describes.",
+      "Hugging Face calls it early development, sold as-is. Orders ship DAP, so import duties, taxes and shipping come on top of the price."
+    ],
+    "hardware": [
+      {
+        "name": "Reachy Mini Lite (USB to your Mac, PC or Linux machine)",
+        "role": "robot"
+      },
+      {
+        "name": "Reachy Mini Wireless (Raspberry Pi CM4 and battery inside)",
+        "role": "robot"
+      }
+    ],
+    "difficulty": 2,
+    "skills": [
+      "python"
+    ],
+    "est_cost_usd": [
+      399,
+      499
+    ],
+    "cost_note": "Pollen Robotics' price on 2026-12-15: $399 Lite, $499 Wireless, plus taxes and shipping. Assembly takes about 2.5 hours per Pollen.",
+    "last_activity": "2026-12-15",
+    "checked_at": "2026-12-15"
+  },
+  {
+    "id": "rebot-arm-t701-bimanual",
+    "kind": "community_build",
+    "title": "Seeed reBot Arm T701 open-source bimanual robot",
+    "summary": "A torso with two 7-DOF arms and two grippers on 16 CAN-bus joint actuators, with RealSense camera mounts and a Jetson Orin mount, for robot learning and real-world data collection. Seeed sells it assembled; STEP models, the BOM with purchase links, the SDK and guides are open and released in stages.",
+    "needs": [
+      "camera",
+      "linux"
+    ],
+    "tags": [
+      "arms",
+      "movement",
+      "camera",
+      "linux",
+      "python"
+    ],
+    "keywords": [
+      "rebot arm",
+      "rebot t701",
+      "rebot arm t701",
+      "bimanual robot",
+      "bimanual robot arm",
+      "dual-arm robot",
+      "two-arm robot",
+      "robot learning",
+      "physical ai robot"
+    ],
+    "keywords_ja": [
+      "双腕ロボット",
+      "双腕 ロボットアーム"
+    ],
+    "exclude_keywords": [],
+    "project_url": "https://github.com/Seeed-Projects/reBot-Arm-T701",
+    "docs_url": "https://wiki.seeedstudio.com/rebot_t701_ht_getting_started/",
+    "license": "CERN-OHL-W-2.0",
+    "evidence": "documented",
+    "safety_notes": [
+      "Seeed rates each arm for up to 10 kg peak payload: the CAN-bus motors can pinch or strike hard. Clamp the base, keep people out of reach and be ready to stop the motors (Ctrl+C or cut power).",
+      "Keep the joint torque limits that Seeed's SDK demo applies before running your own control code.",
+      "A product-grade robot, not a beginner kit: read Seeed's getting-started guide before powering it."
+    ],
+    "hardware": [
+      {
+        "name": "reBot Arm T701 HT (two 7-DOF arms, two grippers, 16 CAN-bus joint actuators)",
+        "role": "robot"
+      },
+      {
+        "name": "USB-to-FDCAN adapter board (in the box)",
+        "role": "controller link"
+      },
+      {
+        "name": "Intel RealSense D405 wrist and D435 head cameras (mounts provided)",
+        "role": "vision"
+      },
+      {
+        "name": "NVIDIA Jetson Orin (mount provided) or a Linux PC",
+        "role": "computer"
+      }
+    ],
+    "difficulty": 5,
+    "skills": [
+      "linux",
+      "python"
+    ],
+    "est_cost_usd": [
+      3999,
+      3999
+    ],
+    "cost_note": "Seeed's price for the complete T701 HT on 2026-12-15: US$3,999, in stock, shipping and duties extra. Building from the open BOM is possible; that cost wasn't checked.",
+    "last_activity": "2026-12-01",
+    "checked_at": "2026-12-15"
+  },
+  {
+    "id": "pal9000-phone-desktop-robot",
+    "kind": "community_build",
+    "title": "PAL9000 desktop robot with an old Android phone for a face",
+    "summary": "A two-axis gimbal robot that tracks faces and follows voice and visual cues, with an old Android phone (running Termux) as its face, a Pi Pico W driving two servos, and a Mac running the local speech and LLM servers. The author calls the setup a bit of a kludge for now.",
+    "needs": [
+      "camera",
+      "voice"
+    ],
+    "tags": [
+      "movement",
+      "phone-reuse",
+      "android",
+      "camera",
+      "microphone",
+      "rp2040",
+      "python",
+      "3d-printing"
+    ],
+    "keywords": [
+      "pal9000",
+      "phone desktop robot",
+      "old android phone desk robot",
+      "phone as a desk robot",
+      "face tracking robot",
+      "gimbal robot",
+      "desk robot brain"
+    ],
+    "keywords_ja": [
+      "スマホ 卓上ロボット",
+      "古いスマホ ロボット"
+    ],
+    "exclude_keywords": [],
+    "project_url": "https://github.com/SpaceMonkeyAlfa/PAL9000-Desktop-Robot",
+    "license": "MIT",
+    "evidence": "author_demo",
+    "safety_notes": [
+      "The servos draw a lot of current: power them from their own supply, share ground with the Pico, and don't run them from the Pico's pin.",
+      "The head jolts to its zero position when the Pico powers up: keep fingers clear of the moving gimbal.",
+      "Text-to-speech uses the macOS say command, so a Mac is needed for now."
+    ],
+    "hardware": [
+      {
+        "name": "Old Android phone with Termux",
+        "role": "face and camera"
+      },
+      {
+        "name": "Raspberry Pi Pico W (MicroPython)",
+        "role": "servo controller"
+      },
+      {
+        "name": "2-DOF servo gimbal kit",
+        "role": "neck"
+      },
+      {
+        "name": "Mac with whisper.cpp and llama.cpp",
+        "role": "speech and LLM server"
+      },
+      {
+        "name": "3D-printed phone mounting plate",
+        "role": "mount"
+      }
+    ],
+    "difficulty": 4,
+    "skills": [
+      "python",
+      "electronics",
+      "3d-printing"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-12-03",
+    "checked_at": "2026-12-15"
+  },
+  {
+    "id": "xlerobot-household-robot",
+    "kind": "community_build",
+    "title": "XLeRobot dual-arm mobile home robot",
+    "summary": "A low-cost household robot: two SO-100/SO-101 arms and a head camera on an IKEA RÅSKOG cart with a wheeled base, powered by a USB-C power station and controlled from your laptop through LeRobot. Mostly 3D printed, with simulation, VR and gamepad teleoperation.",
+    "needs": [
+      "camera"
+    ],
+    "tags": [
+      "arms",
+      "movement",
+      "wheels",
+      "camera",
+      "3d-printing",
+      "python",
+      "battery"
+    ],
+    "keywords": [
+      "xlerobot",
+      "household robot",
+      "home robot with arms",
+      "dual-arm mobile robot",
+      "mobile manipulator",
+      "lerobot",
+      "so-101 arms",
+      "robot with two arms"
+    ],
+    "keywords_ja": [
+      "家庭用ロボット",
+      "双腕 移動ロボット"
+    ],
+    "exclude_keywords": [],
+    "project_url": "https://github.com/Vector-Wangel/XLeRobot",
+    "docs_url": "https://xlerobot.readthedocs.io/en/latest/",
+    "license": "Apache-2.0",
+    "evidence": "documented",
+    "safety_notes": [
+      "Moving base and two servo arms: test in a clear space and keep children and pets away while it drives.",
+      "The project's power station is a 288 Wh lithium battery: use its own charger and keep it ventilated.",
+      "The author notes low-torque motors and short arms limit harm, but pinch points remain at the grippers and joints."
+    ],
+    "hardware": [
+      {
+        "name": "2x SO-100/SO-101 arms",
+        "role": "arms"
+      },
+      {
+        "name": "IKEA RÅSKOG cart with omni-wheel or dual-wheel base",
+        "role": "body"
+      },
+      {
+        "name": "Anker SOLIX C300 power station (288 Wh)",
+        "role": "power"
+      },
+      {
+        "name": "RGB head camera (stereo or RealSense optional)",
+        "role": "vision"
+      },
+      {
+        "name": "Laptop (Raspberry Pi optional)",
+        "role": "computer"
+      }
+    ],
+    "difficulty": 4,
+    "skills": [
+      "3d-printing",
+      "python",
+      "servo-setup"
+    ],
+    "est_cost_usd": [
+      660,
+      660
+    ],
+    "cost_note": "The project's BOM total on 2026-12-15: about $660 for the basic version, excluding 3D printing, tools, shipping and taxes. The README also lists a $579 developer kit from Wowrobo without the battery and cart.",
+    "last_activity": "2026-12-08",
+    "checked_at": "2026-12-15"
+  },
+  {
+    "id": "oomwoo-robot-vacuum",
+    "kind": "community_build",
+    "title": "OOMWOO open-source robot vacuum (in development)",
+    "summary": "An open-source robot vacuum designed in public: a Raspberry Pi CM4/CM5 running ROS 2 with 2D LiDAR mapping, CH32 motor controllers, a 3D-printed body and Home Assistant support, with no cloud. Not buildable yet: it runs in simulation, and the chassis and I/O board were still being designed in November 2026.",
+    "needs": [
+      "linux"
+    ],
+    "tags": [
+      "movement",
+      "wheels",
+      "raspberry-pi",
+      "linux",
+      "home-assistant",
+      "3d-printing",
+      "esp32"
+    ],
+    "keywords": [
+      "oomwoo",
+      "open source robot vacuum",
+      "diy robot vacuum",
+      "build a robot vacuum",
+      "own open source robot vacuum",
+      "ros 2 robot vacuum",
+      "lidar robot vacuum"
+    ],
+    "keywords_ja": [
+      "ロボット掃除機 自作",
+      "オープンソース ロボット掃除機"
+    ],
+    "exclude_keywords": [],
+    "project_url": "https://github.com/makerspet/oomwoo",
+    "docs_url": "https://oomwoo.com/",
+    "license": "Apache-2.0 (code); hardware licence not chosen yet",
+    "evidence": "author_demo",
+    "safety_notes": [
+      "Not a finished design: don't buy parts until the project publishes a validated bill of materials.",
+      "Robot vacuums combine spinning brushes, a suction fan and a lithium battery: follow the project's build guide when it is published."
+    ],
+    "hardware": [
+      {
+        "name": "Raspberry Pi CM4 or CM5 running ROS 2",
+        "role": "computer"
+      },
+      {
+        "name": "2D LiDAR",
+        "role": "mapping"
+      },
+      {
+        "name": "I/O board with two CH32 MCUs (in design)",
+        "role": "motor control"
+      },
+      {
+        "name": "3D-printed chassis, brushes and charging dock (in design)",
+        "role": "body"
+      }
+    ],
+    "difficulty": 5,
+    "skills": [
+      "linux",
+      "ros",
+      "3d-printing",
+      "soldering"
+    ],
+    "est_cost_usd": null,
+    "cost_note": "No bill of materials yet; the hardware is still being designed (checked 2026-12-15).",
+    "last_activity": "2026-12-14",
+    "checked_at": "2026-12-15"
+  },
+  {
+    "id": "manina-esp32-iphone-agent",
+    "kind": "community_build",
+    "title": "Manina ESP32 iPhone Agent: an AI that taps and types on a real iPhone",
+    "summary": "A Seeed XIAO ESP32S3 plugs into an iPhone and becomes the agent's eyes and hands: the phone mirrors its screen to the board over AirPlay, and the board taps, swipes and types as a USB mouse and keyboard. No jailbreak. Drive it from the iPhone app or from Claude Code or Codex on a computer over Bluetooth.",
+    "needs": [],
+    "tags": [
+      "software",
+      "agent",
+      "phone",
+      "esp32"
+    ],
+    "keywords": [
+      "iphone agent",
+      "control my iphone",
+      "ai control my iphone",
+      "ai agent iphone",
+      "iphone automation",
+      "esp32 iphone agent",
+      "manina",
+      "agent use my phone"
+    ],
+    "keywords_ja": [
+      "iPhone AI 操作",
+      "スマホ 操作 エージェント"
+    ],
+    "exclude_keywords": [],
+    "project_url": "https://github.com/onehumanbeing/esp32-iphone-agent",
+    "docs_url": "https://manina.ai/docs/esp32-iphone-agent",
+    "license": "MIT",
+    "evidence": "documented",
+    "safety_notes": [
+      "The agent acts on your real phone: it can send messages, place calls or buy things. Watch the first runs and keep it out of banking and payment apps.",
+      "Screenshots of your phone go to the AI service you choose, over cellular data. Pick a provider you trust with what is on screen.",
+      "Needs an iPhone XS or newer on iOS 18 or later, and a short USB-C data cable (Lightning models need Apple's camera adapter)."
+    ],
+    "hardware": [
+      {
+        "name": "Seeed XIAO ESP32S3 (standard 8 MB flash / 8 MB PSRAM, not Sense) with its antenna",
+        "role": "eyes and hands"
+      },
+      {
+        "name": "iPhone XS or newer on iOS 18+",
+        "role": "phone being driven"
+      },
+      {
+        "name": "Short USB-C data cable",
+        "role": "connection"
+      }
+    ],
+    "difficulty": 2,
+    "skills": [
+      "firmware-flashing"
+    ],
+    "est_cost_usd": null,
+    "cost_note": "Seller price for the XIAO ESP32S3 wasn't checked.",
+    "last_activity": "2026-12-15",
+    "checked_at": "2026-12-15"
+  },
+  {
+    "id": "velxio-browser-simulator",
+    "kind": "community_build",
+    "title": "Velxio: simulate Arduino, ESP32 and RP2040 boards in the browser",
+    "summary": "An open-source simulator that compiles your sketch and runs it on emulated AVR, RP2040, RISC-V, Xtensa and ARM cores with the circuit solved by ngspice, so you can try firmware before the board arrives. It lists 35 boards, including M5Stack, Seeed, Pimoroni and DFRobot boards.",
+    "needs": [],
+    "tags": [
+      "software",
+      "simulator",
+      "esp32",
+      "arduino",
+      "rp2040"
+    ],
+    "keywords": [
+      "velxio",
+      "esp32 simulator",
+      "arduino simulator",
+      "rp2040 simulator",
+      "simulate an esp32",
+      "simulate esp32",
+      "online circuit simulator",
+      "simulate my circuit",
+      "in the browser"
+    ],
+    "keywords_ja": [
+      "ESP32 シミュレーター",
+      "回路シミュレーター"
+    ],
+    "exclude_keywords": [],
+    "project_url": "https://github.com/davidmonterocrespo24/velxio",
+    "docs_url": "https://velxio.dev/",
+    "license": "AGPL-3.0 (per velxio.dev)",
+    "evidence": "documented",
+    "safety_notes": [
+      "A simulator isn't the real board: timing, radio and power behaviour differ, so test on hardware before relying on it.",
+      "Partner-board links on velxio.dev are affiliate links, as the site says."
+    ],
+    "hardware": [
+      {
+        "name": "Web browser (no board needed)",
+        "role": "runs the simulator"
+      }
+    ],
+    "difficulty": 1,
+    "skills": [
+      "arduino"
+    ],
+    "est_cost_usd": null,
+    "cost_note": "velxio.dev offers a free online simulator and also has a pricing page that wasn't checked.",
+    "last_activity": "2026-12-14",
+    "checked_at": "2026-12-15"
+  },
+  {
+    "id": "autonomous-lamp-desk-robot",
+    "kind": "community_build",
+    "title": "Autonomous Lamp: an open-source desk lamp robot",
+    "summary": "A desk lamp robot with a camera in its head, microphones, speakers, a light and five position-feedback servos, running Autonomous's open-source OS and a Python SDK. Autonomous says it works with coding agents such as Claude Code. Its online hackathon (Dec 17, 2026 to Jan 3, 2027) builds skills on a simulator, no Lamp needed.",
+    "needs": [
+      "camera",
+      "voice"
+    ],
+    "tags": [
+      "movement",
+      "camera",
+      "microphone",
+      "lights",
+      "python"
+    ],
+    "keywords": [
+      "autonomous lamp",
+      "lamp robot",
+      "desk lamp robot",
+      "robot lamp",
+      "lamp hackathon",
+      "lampos",
+      "ai desk lamp"
+    ],
+    "keywords_ja": [
+      "ランプ ロボット",
+      "デスクライト ロボット"
+    ],
+    "exclude_keywords": [],
+    "project_url": "https://github.com/autonomous-ai/lampOS",
+    "docs_url": "https://www.autonomous.ai/lamp",
+    "license": "Apache-2.0 (lampOS)",
+    "evidence": "documented",
+    "safety_notes": [
+      "Five servos move the head and arm: keep fingers, cables and drinks clear of its reach.",
+      "A camera and microphones on your desk: check what your skills record or send, and use the sleep and camera or microphone controls."
+    ],
+    "hardware": [
+      {
+        "name": "Autonomous Lamp or Lamp Pro",
+        "role": "robot"
+      },
+      {
+        "name": "Lamp simulator on a Mac or Linux computer",
+        "role": "no-hardware option"
+      }
+    ],
+    "difficulty": 2,
+    "skills": [
+      "python"
+    ],
+    "est_cost_usd": [
+      699,
+      999
+    ],
+    "cost_note": "Autonomous's listed price on 2026-12-15: $699 Lamp, $999 Lamp Pro, shown in stock. The hackathon needs no Lamp.",
+    "last_activity": "2026-12-15",
+    "checked_at": "2026-12-15"
   }
 ]

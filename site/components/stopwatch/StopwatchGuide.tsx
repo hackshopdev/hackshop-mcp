@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LanguageSwitchLink } from "@/components/lang/LanguageSwitchLink";
 import { StartBuildButton } from "@/components/StartBuildButton";
 import { TellMyAgent } from "@/components/TellMyAgent";
 import { buildWithAgentPrompt } from "@/lib/agent-prompts";
@@ -6,13 +7,19 @@ import { pageMetadata } from "@/lib/page-metadata";
 import { StopwatchLink } from "./StopwatchLink";
 import { StopwatchProjects } from "./StopwatchProjects";
 import { StopwatchProjectsVideo } from "./StopwatchProjectsVideo";
+import { StopwatchRunning } from "./StopwatchRunning";
 import styles from "./stopwatch.module.css";
+import { EagerImage } from "@/components/renders/EagerImage";
 
 const deviceId = "m5stack-stopwatch";
 const paths = { en: "/muse/stopwatch", ja: "/ja/muse/stopwatch" };
 const image = "/renders/m5stack-stopwatch/hero.webp";
 const build = "/build/m5stack-stopwatch";
 const jpShop = "https://www.switch-science.com/products/11200";
+const m5Shop = "https://shop.m5stack.com/products/m5stack-stopwatch-dev-kit-esp32-s3";
+// Both seller pages checked on this date: M5Stack US$45.00 in stock (JSON-LD),
+// Switch Science ¥8,404 tax included, sold out. Keep in step with catalog.json notes.
+export const STOPWATCH_PRICE_CHECKED = "2026-12-15";
 const cad = "https://github.com/m5stack/M5_Hardware/tree/58c395cc375090179de89389dbd74b2b558e4f3c/Products/C152_StopWatch/Structures";
 
 type Locale = keyof typeof paths;
@@ -43,13 +50,13 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
       <div className={styles.toolbar}>
         <Link href={ja ? "/ja/muse" : "/muse"}>{ja ? "Muse対応ボード" : "Muse boards"}</Link>
         <nav aria-label={ja ? "表示言語" : "Page language"} className={styles.languages}>
-          <Link href={paths.en} hrefLang="en" lang="en" aria-current={!ja ? "page" : undefined}>English</Link>
-          <Link href={paths.ja} hrefLang="ja" lang="ja" aria-current={ja ? "page" : undefined}>日本語</Link>
+          <LanguageSwitchLink href={paths.en} to="en" current={!ja}>English</LanguageSwitchLink>
+          <LanguageSwitchLink href={paths.ja} to="ja" current={ja}>日本語</LanguageSwitchLink>
         </nav>
       </div>
       <section className={styles.hero}>
         <figure className={styles.figure}>
-          <img src={image} srcSet={`/renders/m5stack-stopwatch/poster.webp 680w, ${image} 1440w`}
+          <EagerImage src={image} srcSet={`/renders/m5stack-stopwatch/poster.webp 680w, ${image} 1440w`}
             sizes="(max-width: 760px) 100vw, (max-width: 1152px) 50vw, 560px"
             width={1440} height={1080} fetchPriority="high"
             alt={ja ? "丸い黒い筐体とカラーの側面ボタンを斜めから見たStopWatchの3Dレンダリング" : "Three-quarter Blender rendering of the round graphite StopWatch with colored side buttons"} />
@@ -59,20 +66,31 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
           <p className={styles.model}>M5Stack · C152</p>
           <h1><span className={styles.sr}>M5Stack </span>StopWatch</h1>
           <h2>{ja ? "Museを、手のひらに。" : "A pocket remote for Muse."}</h2>
+          <div className={styles.buyBox} id="buy">
+            {ja ? <>
+              <p className={styles.buyPrice}>国内参考価格 ¥8,404<small>（税込）</small></p>
+              <StopwatchLink action="part_link_clicked" locale={locale} className={styles.buyPrimary} href={jpShop}>スイッチサイエンスで見る ↗</StopwatchLink>
+              <p className={styles.buyNote}>2026年12月15日時点で<strong>在庫切れ</strong>。入荷待ちの間は、M5Stack公式ストア（海外発送・米ドル表示）で US$45、在庫あり（同日確認）。</p>
+              <StopwatchLink action="part_link_clicked" locale={locale} className={styles.buySecondary} href={m5Shop}>M5Stack公式ストアで見る（米ドル表示・海外ショップ） ↗</StopwatchLink>
+            </> : <>
+              <p className={styles.buyPrice}>$45<small> board only</small></p>
+              <StopwatchLink action="part_link_clicked" locale={locale} className={styles.buyPrimary} href={m5Shop}>Buy from M5Stack ↗</StopwatchLink>
+              <p className={styles.buyNote}>M5Stack price and stock checked Dec 15, 2026. Cable and shipping extra. In Japan: <a href={jpShop} hrefLang="ja">Switch Science</a> lists it at ¥8,404 but was sold out on the same date.</p>
+            </>}
+          </div>
           <p>{ja ? "標準のWi-Fi版では右上の青ボタンを押して話し、丸い画面でMuseの返事を読めます。通話版やBLE版では左上の黄ボタンで話します。" : "Hold blue at the top right to talk on the standard Wi-Fi build, or yellow at the top left on live-call and BLE builds. Read Muse’s reply on the round touchscreen."}</p>
           <div className={styles.actions}>
             {ja && <a href="#projects" className={styles.primary}>作れるものを比較する ↓</a>}
             <StopwatchLink action="board_quickstart_opened" locale={locale} href="#quickstart" className={ja ? styles.secondary : styles.primary}>{ja ? "必要なものと手順を見る ↓" : "See the parts and setup steps ↓"}</StopwatchLink>
             <StartBuildButton deviceId={deviceId} source={ja ? "board_page_ja" : "board_page"} label={ja ? "このビルドを保存" : "Save this build"} busyLabel={ja ? "保存中…" : undefined} className={styles.secondary} />
           </div>
-          <StopwatchLink action="part_link_clicked" locale={locale} className={styles.shop} href={ja ? jpShop : "https://shop.m5stack.com/products/m5stack-stopwatch-dev-kit-esp32-s3"}>{ja ? "スイッチサイエンスで価格・在庫を見る" : "View the $45 board at M5Stack"} ↗</StopwatchLink>
-          <small>{ja ? "国内参考価格 ¥8,404（2026年12月11日確認）。在庫状況は販売店でご確認ください。" : "Board price checked Dec 11, 2026. Cable and shipping extra."}</small>
         </div>
       </section>
       {ja && <>
         <StopwatchProjects />
         <StopwatchProjectsVideo />
       </>}
+      <StopwatchRunning locale={locale} />
       <dl className={styles.specs}>
         {[[ja ? "タッチディスプレイ" : "Touch display", "1.75″ AMOLED"], [ja ? "解像度" : "Resolution", "466 × 466"], [ja ? "プロセッサー" : "Processor", "ESP32-S3"], [ja ? "内蔵バッテリー" : "Battery", "450 mAh"]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>
@@ -86,11 +104,6 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
           <StopwatchLink action="build_guide_opened" locale={locale} href={ja ? `/ja${build}` : build}>{ja ? "ビルド手順を確認する" : "Open the full build & flash guide"} →</StopwatchLink>
           <TellMyAgent locale={locale} prompt={ja ? "M5Stack StopWatchをMuse用にセットアップしたいです。https://www.hackshop.dev/build/m5stack-stopwatch/build.md を読み、必要な部品と注意事項を日本語で説明してください。書き込む前に機種と接続先を一緒に確認してください。" : buildWithAgentPrompt({name:"M5Stack StopWatch",deviceId})} surface={ja ? "board_page_ja" : "board_page"} label={ja ? "AIに渡す指示をコピー" : "Copy instructions for my agent"} />
         </div>
-        <h3 className={styles.fieldReports}>{ja ? "日本のユーザーによる実機レポート" : "From Japanese builders"}</h3>
-        <ul className={styles.reportLinks}>
-          <li><a href="https://note.com/mauekusa/n/ne8a1ee1ac1a6" hrefLang="ja">{ja ? "Museの日本語字幕を表示する" : "Getting Japanese captions working in Muse"}</a> · Manabu Uekusa</li>
-          <li><a href="https://zenn.dev/jigjp_engineer/articles/m5stack-stopwatch-watch" hrefLang="ja">{ja ? "3Dプリントしたアダプターで腕時計にする" : "Fitting a watchband with a 3D-printed adapter"}</a> · take20m</li>
-        </ul>
         <p>
           <Link href={ja ? "/ja/reverse-engineering/m5stack-stopwatch-bench-counter" : "/reverse-engineering/m5stack-stopwatch-bench-counter"}>
             {ja ? "StopWatchで作る部品カウンター：配布スケッチと16秒のデモ" : "Build a two-button parts counter with the C152 sketch and 16-second demo →"}

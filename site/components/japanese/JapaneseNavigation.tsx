@@ -4,12 +4,9 @@ import { JapaneseMenu } from "./JapaneseMenu";
 import { ProjectNav } from "../ProjectNav";
 import { LanguageLink } from "./LanguageLink";
 import styles from "./japanese.module.css";
+import { JA_NAV_LINKS } from "@/lib/ui/nav";
 
-const mainLinks = [
-  ["/ja/muse", "ボードを選ぶ"], ["/ja/tools", "工作ツール"],
-  ["/ja/reverse-engineering", "解析事例"], ["/ja/community", "作例"],
-  ["/ja/store", "部品を探す"], ["/ja/devices", "機器とレビュー"],
-];
+const mainLinks = JA_NAV_LINKS;
 export function JapaneseHeader() {
   return <header className={styles.header}>
     <a href="#ja-content" className={styles.skip}>本文に移動</a>

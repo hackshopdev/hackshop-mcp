@@ -14,13 +14,15 @@ export const dynamic = "force-static";
 
 const SITE_URL = "https://www.hackshop.dev";
 
+const usd = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
+
 function formatUsdRange(min: number | null | undefined, max: number | null | undefined): string {
   if (typeof min !== "number" && typeof max !== "number") return "unknown";
   if (typeof min === "number" && typeof max === "number") {
-    return min === max ? `$${min}` : `$${min}-$${max}`;
+    return min === max ? `$${usd(min)}` : `$${usd(min)}-$${usd(max)}`;
   }
   const value = min ?? max;
-  return `$${value}`;
+  return `$${usd(value as number)}`;
 }
 
 function summarizeBoardFeatures(features: Record<string, boolean | string | number | null>): string {

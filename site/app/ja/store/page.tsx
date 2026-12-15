@@ -1,3 +1,4 @@
+import { formatUsd } from "@/lib/tools/sources";
 import { partNameJa } from "@/app/(en)/tools/_components/UtilitiesParts";
 import Link from "next/link";
 import { StoreLinkOut } from "@/components/StoreLinkOut";
@@ -22,7 +23,7 @@ export default async function Page() {
     <div className={styles.actions}><Link className={styles.primary} href="/ja/tools/muse-board-picker">用途からボードを選ぶ</Link><a href="#parts">共通の部品を見る</a></div></header>
     <section className={styles.grid}>{boards.map(b => <article key={b.device_id} id={b.slug ?? b.device_id} className={styles.card}>
       <ProductTile deviceId={b.device_id} name={b.name} hasPhoto={b.has_photo} /><h2>{b.name}</h2><p>{b.support === "official" ? "公式 SDK 対応" : "コミュニティによる構成案"}</p>
-      <p>本体 {b.est_board_usd === null ? "価格未確認" : `約 $${b.est_board_usd}`}{b.est_total_usd !== null && ` · 必要部品を含む概算 $${b.est_total_usd}`}</p>
+      <p>本体 {b.est_board_usd === null ? "価格未確認" : `約 ${formatUsd(b.est_board_usd)}`}{b.est_total_usd !== null && ` · 必要部品を含む概算 ${formatUsd(b.est_total_usd)}`}</p>
       <div className={styles.actions}>{b.buy.map(l => <StoreLinkOut key={l.url} href={l.url} event={{ kind: "board", seller: l.label, device_id: b.device_id }}>{l.label} で見る</StoreLinkOut>)}
         <StoreLinkOut href={b.ebay.newest_url} event={{ kind: "ebay_search", seller: "eBay", device_id: b.device_id }}>eBay で中古を探す</StoreLinkOut></div>
       {listings[b.device_id]?.map(l => <p key={l.url}><StoreLinkOut href={l.url} event={{ kind: "ebay_listing", seller: "eBay", device_id: b.device_id }}>{l.title}</StoreLinkOut></p>)}
