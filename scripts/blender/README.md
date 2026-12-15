@@ -186,6 +186,33 @@ $BLENDER -b --factory-startup -P scripts/blender/render_product.py -- \
   --samples 256 --res 1600x1200 --dof 8 --frames 72 --turntable-res 960x720 --turntable-samples 64
 ```
 
+## Use-case scenes (`use_case_scenes.py`)
+
+One in-context render per `/uses/<slug>` page and homepage hero item: the
+device's existing site GLB (`site/public/renders/<id>/model.glb`, or
+`site/public/bench/counter/model.glb` for the StopWatch) placed in a
+procedural bpy set (fridge door, desk, keyring, jeans pocket, laptop desk,
+nightstand, bookshelf). The screen content is painted with Pillow first, then
+mapped onto the device's screen face. It is a 3D render of a possible setup,
+not a photo of a finished build; the fridge ledge and the keyring tab are
+illustrative props, not catalogue parts.
+
+```bash
+# quick look at all seven scenes (800x600, 48 spp) in $TMPDIR/hackshop-scenes/<slug>/render.png
+python3 scripts/blender/use_case_scenes.py --preview
+# one scene
+python3 scripts/blender/use_case_scenes.py desk-buddy --preview
+# final: 1600x1200 at 256 spp, writes <slug>.webp and <slug>-960.webp, then
+# copies them to site/public/scenes/
+python3 scripts/blender/use_case_scenes.py --publish
+```
+
+Run it with system `python3` (needs Pillow); it calls Blender itself
+(`--blender PATH`, default `blender` on PATH, then `/opt/homebrew/bin/blender`).
+On macOS the Metal GPU is not visible inside the Claude Code sandbox, so run it
+outside the sandbox or it falls back to the CPU. `--save-blend` keeps the
+`.blend` next to the render for hand tweaks.
+
 ## Known gaps
 
 - The models are procedural primitives: cylinders, rounded boxes, a tube for

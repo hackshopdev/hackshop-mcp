@@ -75,6 +75,17 @@ export function heroMotion(state: HeroMotionState, event: HeroMotionEvent): Hero
   }
 }
 
+/**
+ * The slide auto-advance moves to. It waits on the current slide until the
+ * next picture has loaded, so slow connections never rotate into a blank
+ * frame. The first picture is preloaded, so wrapping to it is always allowed.
+ */
+export function nextHeroIndex(current: number, count: number, loaded: ReadonlySet<number>): number {
+  if (count < 2) return current;
+  const next = (current + 1) % count;
+  return next === 0 || loaded.has(next) ? next : current;
+}
+
 export function heroRunning(state: HeroMotionState, motionOk: boolean, count: number): boolean {
   return motionOk && count > 1 && !state.paused && (state.played || (!state.hovered && !state.focused));
 }
@@ -110,6 +121,7 @@ export function RotatingHero({
   const [motion, dispatch] = useReducer(heroMotion, INITIAL_HERO_MOTION);
   const [armed, setArmed] = useState(false);
   const rootRef = useRef<HTMLElement | null>(null);
+  const loadedRef = useRef<Set<number>>(new Set([0]));
   const toggleRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
@@ -133,7 +145,7 @@ export function RotatingHero({
     if (!running) return;
     const timer = window.setInterval(() => {
       if (document.visibilityState === "hidden") return;
-      setIndex((value) => (value + 1) % items.length);
+      setIndex((value) => nextHeroIndex(value, items.length, loadedRef.current));
     }, intervalMs);
     return () => window.clearInterval(timer);
   }, [running, intervalMs, items.length]);
@@ -204,6 +216,7 @@ export function RotatingHero({
                   loading={i === 0 ? undefined : "lazy"}
                   className={i === index ? styles.imageOn : styles.imageOff}
                   data-current={i === index ? "" : undefined}
+                  onLoad={() => loadedRef.current.add(i)}
                 />
               ) : null,
             )}

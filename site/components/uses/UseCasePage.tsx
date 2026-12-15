@@ -5,6 +5,8 @@ import {
   BODY_PATHS,
   DIFFICULTY_TEXT,
   USES_INDEX,
+  boardPriceLabel,
+  creditField,
   creditsFor,
   hardwareFor,
   hoursLabel,
@@ -13,6 +15,7 @@ import {
   useCampaign,
   useCaseJsonLd,
   usePath,
+  type CommunityCredit,
   type UseCase,
   type UsesLocale,
 } from "@/lib/uses";
@@ -27,7 +30,7 @@ const formatDate = (iso: string, locale: UsesLocale) =>
 
 export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: UsesLocale }) {
   const ja = locale === "ja";
-  const hardware = hardwareFor(useCase.featured);
+  const hardware = hardwareFor(useCase.featured, locale);
   const jpSellers = japaneseSellersFor(useCase.featured);
   const credits = creditsFor(useCase);
   const related = relatedUses(useCase);
@@ -66,7 +69,7 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
           <ul className={styles.facts} aria-label={t("At a glance", "概要")}>
             <li><span>{t("Level", "難易度")}</span>{DIFFICULTY_TEXT[useCase.difficulty.level][locale]}</li>
             <li><span>{t("Setup", "所要時間")}</span>{hoursLabel(useCase.untimed ? null : hardware.hours, locale)}</li>
-            <li><span>{t("Board", "ボード")}</span>{ja && jpSellers[0] ? yen(jpSellers[0].priceJpy) : hardware.priceUsd ?? t("You already own it", "手持ちの機器")}</li>
+            <li><span>{t("Board", "ボード")}</span>{hardware.priceUsd || jpSellers[0] ? boardPriceLabel(useCase.featured, locale) : t("You already own it", "手持ちの機器")}</li>
           </ul>
           <div className={styles.actions}>
             <TrackedLink href={localHref(primary, locale)} cta="build" className={styles.primary}>
@@ -136,7 +139,7 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
             <ul className={styles.alternatives}>
               {useCase.alternatives.map((alt) => (
                 <li key={alt.device}>
-                  <TrackedLink href={localHref(alt, locale)} cta="alternative">{hardwareFor(alt.device).name}</TrackedLink>
+                  <TrackedLink href={localHref(alt, locale)} cta="alternative">{hardwareFor(alt.device, locale).name}</TrackedLink>
                   <span>{alt.note[locale]}</span>
                 </li>
               ))}
@@ -177,7 +180,7 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
               </p>
               <p>{credit.what[locale]}</p>
               <p className={styles.creditMeta}>
-                <span lang="en">{credit.device}</span> · <span lang="en">{credit.ai}</span>
+                <CreditField credit={credit} field="device" locale={locale} /> · <CreditField credit={credit} field="ai" locale={locale} />
               </p>
               <p className={styles.creditLinks}>
                 <TrackedLink href={credit.url} cta="community">{t("Original post ↗", "元の投稿 ↗")}</TrackedLink>
@@ -196,7 +199,7 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
               <TrackedLink href={usePath(other.slug, locale)} cta="related" target={other.slug} className={styles.relatedCard}>
                 <img src={other.image.poster} alt="" width={other.image.posterWidth} height={Math.round(other.image.posterWidth * 0.75)} loading="lazy" />
                 <span className={styles.relatedTitle}>{other.title[locale]}</span>
-                <span className={styles.relatedBoard}>{hardwareFor(other.featured).name}</span>
+                <span className={styles.relatedBoard}>{hardwareFor(other.featured, locale).name}</span>
               </TrackedLink>
             </li>
           ))}
@@ -214,7 +217,7 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
 }
 
 function BoardPrice({ useCase, locale }: { useCase: UseCase; locale: UsesLocale }) {
-  const hardware = hardwareFor(useCase.featured);
+  const hardware = hardwareFor(useCase.featured, locale);
   const ja = locale === "ja";
   // Japanese shops come from japanese-sellers.ts, the one list the /ja/muse pages use too.
   const sellers = japaneseSellersFor(useCase.featured);
@@ -256,4 +259,9 @@ function BoardPrice({ useCase, locale }: { useCase: UseCase; locale: UsesLocale 
       <span>{ja ? "販売店と価格はHackshopでは確認していません。手元の機器を使う前提です。" : "Hackshop has no checked seller or price for it. This is for a device you already own."}</span>
     </p>
   );
+}
+
+function CreditField({ credit, field, locale }: { credit: CommunityCredit; field: "device" | "ai"; locale: UsesLocale }) {
+  const { text, lang } = creditField(credit, field, locale);
+  return <span lang={lang}>{text}</span>;
 }

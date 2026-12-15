@@ -93,10 +93,12 @@ export default function Home() {
             <Link className={ui.btnSecondary} href="/uses">
               See what you can build
             </Link>
+            <Link className={ui.btnSecondary} href="/body">
+              Give it eyes and ears
+            </Link>
           </div>
           <p className={styles.trust}>
-            Free and open source · No account needed to start · Never buys anything without your OK ·{" "}
-            <Link href="/body">Give your AI eyes and ears →</Link>
+            Free and open source · No account needed to start · Never buys anything without your OK
           </p>
         </RotatingHero>
 

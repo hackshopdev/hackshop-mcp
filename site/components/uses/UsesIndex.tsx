@@ -1,4 +1,3 @@
-import { japaneseSellersFor, yen } from "@/lib/japanese-sellers";
 import { jsonForScript } from "@/lib/seo-schema";
 import {
   BODY_PATHS,
@@ -6,6 +5,7 @@ import {
   INDEX_COPY,
   USES_INDEX,
   USE_CASES,
+  boardPriceLabel,
   hardwareFor,
   useCampaign,
   usePath,
@@ -32,9 +32,10 @@ export function UsesIndex({ locale }: { locale: UsesLocale }) {
       </div>
       <ul className={styles.grid}>
         {USE_CASES.map((useCase) => {
-          const hardware = hardwareFor(useCase.featured);
-          const jpSeller = ja ? japaneseSellersFor(useCase.featured)[0] : undefined;
-          const price = jpSeller ? yen(jpSeller.priceJpy) : hardware.priceUsd;
+          const hardware = hardwareFor(useCase.featured, locale);
+          // Same price source as the use-case page: checked Japanese shop
+          // price on /ja when there is one, otherwise the labelled US$ figure.
+          const price = boardPriceLabel(useCase.featured, locale);
           return (
             <li key={useCase.slug}>
               <TrackedLink href={usePath(useCase.slug, locale)} cta="card" target={useCase.slug} className={styles.card}>
@@ -49,8 +50,7 @@ export function UsesIndex({ locale }: { locale: UsesLocale }) {
                   <span className={styles.cardTitle}>{useCase.title[locale]}</span>
                   <span className={styles.cardTagline}>{useCase.tagline[locale]}</span>
                   <span className={styles.cardMeta}>
-                    {hardware.name}
-                    {price ? ` · ${price}` : ""} · {DIFFICULTY_TEXT[useCase.difficulty.level][locale]}
+                    {hardware.name} · {price} · {DIFFICULTY_TEXT[useCase.difficulty.level][locale]}
                   </span>
                 </span>
               </TrackedLink>

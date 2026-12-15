@@ -81,6 +81,22 @@
   letter-spacing: -0.02em;
 }
 
+/* Japanese section headings break at phrase boundaries, never mid-word. */
+.senseHead h2:lang(ja),
+.reachy h3:lang(ja) {
+  word-break: keep-all;
+  line-break: strict;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+@supports (word-break: auto-phrase) {
+  .senseHead h2:lang(ja),
+  .reachy h3:lang(ja) {
+    word-break: auto-phrase;
+  }
+}
+
 .does {
   margin: 0 0 10px;
   color: #d6d6d2;

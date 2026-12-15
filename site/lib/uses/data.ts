@@ -63,13 +63,16 @@ export interface UseCase {
   related: UseSlug[];
 }
 
-const render = (id: string, width: number, height: number, posterWidth: number, en: string, ja: string) => ({
-  src: `/renders/${id}/hero.webp`,
-  poster: `/renders/${id}/poster.webp`,
-  width,
-  height,
-  posterWidth,
-  alt: { en: `3D render of the ${en}`, ja: `${ja}の3Dレンダリング` },
+// In-place scene renders (scripts/blender/use_case_scenes.py): the device's own
+// site model placed where the use case puts it. Renders, never photos; the alt
+// text names the device and the place.
+const scene = (slug: UseSlug, en: string, ja: string) => ({
+  src: `/scenes/${slug}.webp`,
+  poster: `/scenes/${slug}-960.webp`,
+  width: 1600,
+  height: 1200,
+  posterWidth: 960,
+  alt: { en: `3D render of ${en}`, ja: `${ja}の3Dレンダリング` },
 });
 
 const MUSE_PAIR: Text = {
@@ -164,7 +167,7 @@ export const USE_CASES: UseCase[] = [
       { href: "/build/seeed-reterminal-e1001", label: { en: "Open the reTerminal E1001 build", ja: "reTerminal E1001の作り方を見る" } },
       { href: "/muse/reterminal-e1001", label: { en: "Board specs and Muse support", ja: "ボードの仕様とMuse対応状況" } },
     ],
-    image: render("seeed-reterminal-e1001", 1600, 1200, 960, "Seeed reTerminal E1001 e-paper display", "Seeed reTerminal E1001（電子ペーパー）"),
+    image: scene("fridge-calendar", "a Seeed reTerminal E1001 e-paper display showing a family calendar on a fridge door, resting on a printed ledge among magnets and a child's drawing", "冷蔵庫のドアで印刷した小さな台に載せ、家族の予定を表示した Seeed reTerminal E1001（電子ペーパー）"),
     community: [6, 15, 13, 16, 17],
     related: ["desk-buddy", "muse-stopwatch", "old-echo-muse-speaker"],
   },
@@ -246,7 +249,7 @@ export const USE_CASES: UseCase[] = [
       { href: "/muse/cores3", label: { en: "Board specs and Muse support", ja: "ボードの仕様とMuse対応状況" } },
       { href: "/guides/plant-caretaker", label: { en: "Another CoreS3 project: plant caretaker guide", ja: "CoreS3でもう一つ：植物の世話ガイド" } },
     ],
-    image: render("m5stack-cores3", 1280, 960, 720, "M5Stack CoreS3", "M5Stack CoreS3"),
+    image: scene("desk-buddy", "an M5Stack CoreS3 with a simple face on its screen, sitting on a wooden desk beside a keyboard and a mug", "木の机の上でキーボードとマグカップの横に置き、画面に顔を表示した M5Stack CoreS3"),
     community: [12, 29, 30, 28, 24],
     related: ["ai-charm", "push-to-talk-remote", "claude-lamp"],
   },
@@ -325,7 +328,7 @@ export const USE_CASES: UseCase[] = [
       { href: "/build/waveshare-esp32-s3-touch-amoled-1-75c", label: { en: "Open the Waveshare 1.75C build", ja: "Waveshare 1.75Cの作り方を見る" } },
       { href: "/muse/waveshare-amoled-1-75c", label: { en: "Board specs and Muse support", ja: "ボードの仕様とMuse対応状況" } },
     ],
-    image: render("waveshare-esp32-s3-touch-amoled-1-75c", 1600, 1200, 960, "Waveshare ESP32-S3-Touch-AMOLED-1.75C", "Waveshare ESP32-S3-Touch-AMOLED-1.75C"),
+    image: scene("ai-charm", "a Waveshare ESP32-S3-Touch-AMOLED-1.75C on a key ring with two keys, lying on a table (the keyring loop is illustrative)", "テーブルの上で 2 本の鍵と一緒にキーリングに付けた Waveshare ESP32-S3-Touch-AMOLED-1.75C（キーリング用の輪は想定）"),
     community: [19, 4, 11],
     related: ["muse-stopwatch", "push-to-talk-remote", "desk-buddy"],
   },
@@ -397,7 +400,7 @@ export const USE_CASES: UseCase[] = [
       { href: "/muse/stopwatch", label: { en: "Open the StopWatch guide", ja: "StopWatchのガイドを見る" } },
       { href: "/build/m5stack-stopwatch", label: { en: "Parts list and flash steps", ja: "部品リストと書き込み手順" } },
     ],
-    image: render("m5stack-stopwatch", 1440, 1080, 680, "M5Stack StopWatch (C152)", "M5Stack StopWatch（C152）"),
+    image: scene("muse-stopwatch", "an M5Stack StopWatch (C152) peeking out of the back pocket of a pair of jeans, its screen showing Hold to talk", "ジーンズの後ろポケットから顔を出し、画面に「Hold to talk」と表示した M5Stack StopWatch（C152）"),
     community: [7, 8],
     related: ["ai-charm", "push-to-talk-remote", "fridge-calendar"],
   },
@@ -491,7 +494,7 @@ export const USE_CASES: UseCase[] = [
         },
       },
     ],
-    image: render("m5stack-stickc-plus2", 1600, 1200, 960, "M5Stack StickC Plus2", "M5Stack StickC Plus2"),
+    image: scene("claude-lamp", "an M5Stack StickC Plus2 lit up on a desk in the evening, its screen asking Approve? and casting an orange glow, with a laptop and a mug behind it", "夕方の机の上で画面に「Approve?」と表示してオレンジ色に光る M5Stack StickC Plus2（後ろにノートパソコンとマグカップ）"),
     community: [37, 36],
     related: ["push-to-talk-remote", "desk-buddy", "ai-charm"],
   },
@@ -566,7 +569,7 @@ export const USE_CASES: UseCase[] = [
       { href: "/build/m5stack-sticks3", label: { en: "Open the StickS3 build", ja: "StickS3の作り方を見る" } },
       { href: "/muse/sticks3", label: { en: "Board specs and Muse support", ja: "ボードの仕様とMuse対応状況" } },
     ],
-    image: render("m5stack-sticks3", 1600, 1200, 960, "M5Stack StickS3", "M5Stack StickS3"),
+    image: scene("push-to-talk-remote", "an M5Stack StickS3 on a bedside table next to a lamp, books and reading glasses, its screen showing Hold to talk", "ベッド脇のテーブルでランプ、本、老眼鏡の横に置き、画面に「Hold to talk」と表示した M5Stack StickS3"),
     community: [33, 34, 20],
     related: ["muse-stopwatch", "claude-lamp", "ai-charm"],
   },
@@ -673,7 +676,7 @@ export const USE_CASES: UseCase[] = [
       { href: "/reverse-engineering/echo-show-5-2nd-gen-hey-muse", label: { en: "Hey Muse library record", ja: "Hey Museの記録" } },
       { href: "/firmware/amazon-echo", label: { en: "All Echo firmware playbooks", ja: "Echoのファームウェア一覧" } },
     ],
-    image: render("amazon-echo-show-5-2nd-gen-techo5", 1280, 960, 720, "Amazon Echo Show 5 (2nd gen)", "Amazon Echo Show 5（第2世代）"),
+    image: scene("old-echo-muse-speaker", "an Amazon Echo Show 5 (2nd gen) on a bookshelf, showing the time and a listening wave", "本棚に置き、時刻と音声待ちの波形を表示した Amazon Echo Show 5（第2世代）"),
     community: [1],
     related: ["fridge-calendar", "desk-buddy", "push-to-talk-remote"],
   },

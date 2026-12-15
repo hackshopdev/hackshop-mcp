@@ -1,6 +1,7 @@
 import type { Metadata, MetadataRoute } from "next";
 import catalogJson from "../../catalog.json";
 import { retailerLabel } from "../build-plan/buy-links";
+import { japaneseSellersFor, yen } from "../japanese-sellers";
 import { pageMetadata, type ShareImage } from "../page-metadata";
 import { SEO_SITE_URL } from "../seo-schema";
 import { communityCredit, type CommunityCredit, type UsesLocale } from "./community";
@@ -9,7 +10,7 @@ import { USE_CASES, useCaseFor, type UseCase, type UseSlug, type UsesLink } from
 const usd = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
 
 export * from "./data";
-export { COMMUNITY_RECORDS, communityCredit, type CommunityCredit, type UsesLocale } from "./community";
+export { COMMUNITY_RECORDS, communityCredit, creditField, type CommunityCredit, type UsesLocale } from "./community";
 
 export const USES_PUBLISHED = "2026-12-15";
 export const USES_INDEX = { en: "/uses", ja: "/ja/uses" } as const;
@@ -76,7 +77,20 @@ export interface UseHardware {
   hours: { min: number; max: number } | null;
 }
 
-export function hardwareFor(id: string): UseHardware {
+/**
+ * Catalog names carry a long generation tag ("Amazon Echo Show 5 (2nd
+ * Generation, 2021)") while the /uses copy says "(2nd gen)" / "（第2世代）".
+ * Shorten it so a card and its page name the device the same way.
+ */
+const ordinalSuffix = (n: number) =>
+  n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th";
+export function shortHardwareName(name: string, locale: UsesLocale = "en"): string {
+  return name.replace(/\s*\((\d+)(?:st|nd|rd|th) Generation(?:, \d{4})?\)/, (_, n: string) =>
+    locale === "ja" ? `（第${n}世代）` : ` (${n}${ordinalSuffix(Number(n))} gen)`,
+  );
+}
+
+export function hardwareFor(id: string, locale: UsesLocale = "en"): UseHardware {
   const device = catalogDevice(id);
   if (!device) throw new Error(`${id} is not in catalog.json`);
   const min = device.est_used_price_usd_min ?? null;
@@ -88,13 +102,32 @@ export function hardwareFor(id: string): UseHardware {
   const hMax = device.est_setup_hours_max ?? hMin;
   return {
     id,
-    name: device.name,
+    name: shortHardwareName(device.name, locale),
     priceUsd,
     checked: priceUsd ? device.last_verified ?? null : null,
     buyUrl: device.buy_url ?? null,
     seller: device.buy_url ? retailerLabel(device.buy_url) : null,
     hours: hMin != null && hMax != null ? { min: hMin, max: hMax } : null,
   };
+}
+
+/**
+ * Short board price for a card or fact row. Japanese pages use the checked
+ * Japanese shop price (tax included) when japanese-sellers.ts has one, the
+ * same source the /ja/uses/<slug> price box uses; otherwise the US-dollar
+ * catalog figure, labelled as approximate and in dollars, never converted.
+ * With no price: a used device (no buy link) says the price varies.
+ */
+export function boardPriceLabel(id: string, locale: UsesLocale): string {
+  const hardware = hardwareFor(id);
+  const used = !hardware.buyUrl;
+  if (locale === "ja") {
+    const seller = japaneseSellersFor(id)[0];
+    if (seller) return `${yen(seller.priceJpy)}（税込）`;
+    if (hardware.priceUsd) return `約${hardware.priceUsd}（米ドル）`;
+    return used ? "中古・価格は変動" : "価格は未確認";
+  }
+  return hardware.priceUsd ?? (used ? "Used, price varies" : "Price not checked");
 }
 
 export function hoursLabel(hours: UseHardware["hours"], locale: UsesLocale): string {
@@ -222,7 +255,7 @@ export function usesIndexJsonLd(locale: UsesLocale) {
 
 export function useCaseJsonLd(useCase: UseCase, locale: UsesLocale) {
   const url = SEO_SITE_URL + usePath(useCase.slug, locale);
-  const hardware = hardwareFor(useCase.featured);
+  const hardware = hardwareFor(useCase.featured, locale);
   return {
     "@context": "https://schema.org",
     "@graph": [

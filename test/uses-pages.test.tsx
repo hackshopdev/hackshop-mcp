@@ -47,8 +47,8 @@ describe("/uses pages", () => {
         expect(html).toContain('data-uses-cta="build"');
         const types = jsonLd(html)[0]["@graph"].map((n: { "@type": string }) => n["@type"]);
         expect(types).toEqual(["Article", "BreadcrumbList"]);
-        // Never hotlink community photos: every image is a local render.
-        for (const [, src] of html.matchAll(/<img[^>]* src="([^"]+)"/g)) expect(src).toMatch(/^\/renders\//);
+        // Never hotlink community photos: every image is a local render (studio or in-place scene).
+        for (const [, src] of html.matchAll(/<img[^>]* src="([^"]+)"/g)) expect(src).toMatch(/^\/(?:renders|scenes)\//);
       });
     }
   }

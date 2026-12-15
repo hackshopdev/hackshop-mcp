@@ -398,6 +398,7 @@ describe("header nav (item 14)", () => {
     expect(NAV_LINKS.map((link) => [link.label, link.href])).toEqual([
       ["Build", "/muse"],
       ["Uses", "/uses"],
+      ["Eyes & ears", "/body"],
       ["Tools", "/tools"],
       ["Library", "/reverse-engineering"],
       ["Community", "/community"],

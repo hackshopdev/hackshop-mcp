@@ -325,7 +325,10 @@
   letter-spacing: -0.02em;
 }
 
-.agentGrid a {
+.agentGrid > div:first-child a {
+  /* Only the intro copy's text links (e.g. /agents.md). The AgentConnect
+     card's own buttons keep their component colours: the old `.agentGrid a`
+     painted the orange "Add to Cursor" button's text orange too. */
   color: #ffb066;
 }
 
