@@ -60,7 +60,17 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
             alt={useCase.image.alt[locale]}
             fetchPriority="high"
           />
-          <figcaption>{t("3D render, not a photo.", "3Dレンダリング（写真ではありません）。")}</figcaption>
+          <figcaption>
+            {t("3D render, not a photo.", "3Dレンダリング（写真ではありません）。")}
+            {useCase.image.credit ? (
+              <>
+                {" "}
+                <a href={useCase.image.credit.href} rel="license noopener" target="_blank">
+                  {useCase.image.credit.text[locale]}
+                </a>
+              </>
+            ) : null}
+          </figcaption>
         </figure>
         <div className={styles.intro}>
           <p className={styles.eyebrow}>{hardware.name}</p>

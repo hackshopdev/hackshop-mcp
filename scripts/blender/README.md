@@ -186,32 +186,45 @@ $BLENDER -b --factory-startup -P scripts/blender/render_product.py -- \
   --samples 256 --res 1600x1200 --dof 8 --frames 72 --turntable-res 960x720 --turntable-samples 64
 ```
 
-## Use-case scenes (`use_case_scenes.py`)
+## Use-case scenes (`photoreal_scenes.py`)
 
-One in-context render per `/uses/<slug>` page and homepage hero item: the
-device's existing site GLB (`site/public/renders/<id>/model.glb`, or
-`site/public/bench/counter/model.glb` for the StopWatch) placed in a
-procedural bpy set (fridge door, desk, keyring, jeans pocket, laptop desk,
-nightstand, bookshelf). The screen content is painted with Pillow first, then
-mapped onto the device's screen face. It is a 3D render of a possible setup,
-not a photo of a finished build; the fridge ledge and the keyring tab are
-illustrative props, not catalogue parts.
+One in-context render per `/uses/<slug>` page and homepage hero item, made to
+look like a photograph of the real device. Each scene uses the manufacturer's
+own 3D model (M5Stack STL from `m5stack/M5_Hardware`, Seeed and Waveshare
+STEP), dressed with Poly Haven (CC0) HDRIs, scanned PBR textures and props,
+and shot with a 35-85 mm lens, shallow depth of field, AgX and Cycles. Screen
+content is painted with Pillow and mapped onto the panel (the e-paper is
+reflective, not emissive). Every third-party file is listed with its URL,
+licence and sha256 in `scripts/blender/scene-assets.json`; nothing third-party
+is committed. Credits and licences: `docs/scene-asset-credits.md`.
+
+Still a 3D render of a possible setup, not a photo of a finished build. The
+Echo Show 5 has no published CAD, so it is modelled from its published size and
+photos; the StickC Plus2 uses the StickC Plus housing (same shell, no Plus2
+file published); the Waveshare case is built from Waveshare's drawing around
+their AMOLED module STEP; the fridge ledge and keyring cord are props.
 
 ```bash
-# quick look at all seven scenes (800x600, 48 spp) in $TMPDIR/hackshop-scenes/<slug>/render.png
-python3 scripts/blender/use_case_scenes.py --preview
-# one scene
-python3 scripts/blender/use_case_scenes.py desk-buddy --preview
-# final: 1600x1200 at 256 spp, writes <slug>.webp and <slug>-960.webp, then
-# copies them to site/public/scenes/
-python3 scripts/blender/use_case_scenes.py --publish
+export HACKSHOP_SCENE_CACHE=$TMPDIR/hackshop-scene-assets   # default; holds downloads + renders
+python3 scripts/blender/photoreal_scenes.py fetch     # download + sha256-check assets, convert STEP (gmsh venv)
+python3 scripts/blender/photoreal_scenes.py paint     # screen/paper textures (macOS fonts)
+python3 scripts/blender/photoreal_scenes.py render --preview            # 800x600 @ 64 spp, all seven
+python3 scripts/blender/photoreal_scenes.py render desk-buddy --preview  # one scene
+python3 scripts/blender/photoreal_scenes.py render --samples 768        # finals, 1600x1200
+python3 scripts/blender/photoreal_scenes.py publish   # WebP 1600x1200 + 960x720 -> site/public/scenes/
+python3 scripts/blender/photoreal_scenes.py manifest  # re-resolve Poly Haven files into scene-assets.json
 ```
 
-Run it with system `python3` (needs Pillow); it calls Blender itself
-(`--blender PATH`, default `blender` on PATH, then `/opt/homebrew/bin/blender`).
-On macOS the Metal GPU is not visible inside the Claude Code sandbox, so run it
-outside the sandbox or it falls back to the CPU. `--save-blend` keeps the
-`.blend` next to the render for hand tweaks.
+Renders land in `$HACKSHOP_SCENE_CACHE/out/<slug>/final.png`. Finals were
+rendered on one RunPod RTX 4090 (OptiX): upload the scripts, `paint/` and the
+converted CAD, run `bash scripts/runpod.sh remote-setup` on the pod for Blender
+5.3, then `fetch` and `render --blender /opt/blender/blender` there. On macOS the
+Metal GPU is not visible inside the Claude Code sandbox, so run Blender outside
+it. `--save-blend` keeps the `.blend` next to the render. `HS_DEBUG=1` prints
+per-part bounds; `HS_CAM=x,y,z,tx,ty,tz,lens` overrides the shot for checks.
+
+The older procedural version (site GLBs in hand-built sets) is still in
+`use_case_scenes.py` for reference.
 
 ## Known gaps
 
