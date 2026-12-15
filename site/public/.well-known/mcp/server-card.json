@@ -2,7 +2,7 @@
   "serverInfo": {
     "name": "dev.hackshop/hackshop-mcp",
     "title": "hackshop",
-    "version": "0.0.7"
+    "version": "0.0.8"
   },
   "description": "Hosted MCP for planning Muse gadget bodies, finding source-linked hardware reverse-engineering examples, and inspecting exact-model firmware playbooks with explicit evidence and safety boundaries.",
   "websiteUrl": "https://www.hackshop.dev",
@@ -106,7 +106,7 @@
     {
       "registryType": "npm",
       "identifier": "hackshop-mcp",
-      "version": "0.0.7",
+      "version": "0.0.8",
       "transport": {
         "type": "stdio"
       }
