@@ -205,7 +205,7 @@ export function PortFinder({ locale = "en" }: { locale?: "en" | "ja" }) {
             onChange={(event) => update(os, event.target.value)}
           >
             <option value="">{ja ? "機種が不明・一覧にない" : "Not sure, or not listed"}</option>
-            <optgroup label="Native USB (ESP32-S3, C5, C6)">
+            <optgroup label={ja ? "ESP32 内蔵の USB（ネイティブ USB）" : "Native USB (the ESP32's own USB port)"}>
               {NATIVE.map((choice) => (
                 <option key={choice.id} value={choice.id}>
                   {choice.name}
@@ -343,7 +343,17 @@ export function PortFinder({ locale = "en" }: { locale?: "en" | "ja" }) {
                     <a href={detectedChip.driverUrl} target="_blank" rel="noopener noreferrer">
                       {ja ? "メーカーのドライバー資料" : detectedChip.driverLabel} ↗
                     </a>
+                  ) : null}{" "}
+                  {detectedChip.driverSourceUrl && detectedChip.driverSourceLabel ? (
+                    <>
+                      <a href={detectedChip.driverSourceUrl} target="_blank" rel="noopener noreferrer">
+                        {ja ? "出典" : "Source"}: {detectedChip.driverSourceLabel} ↗
+                      </a>{" "}
+                    </>
                   ) : null}
+                  <Link href={`${ja ? "/ja" : ""}/tools/esp32-usb-driver-finder`}>
+                    {ja ? "OS 別のドライバーを確認" : "Check the driver for each OS"}
+                  </Link>
                 </dd>
               </div>
               <div>

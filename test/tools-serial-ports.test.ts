@@ -8,6 +8,7 @@ import {
   portGuide,
 } from "../site/lib/tools/serial-ports";
 import { toolBySlug } from "../site/lib/tools/catalog";
+import { WCH_CH343_LINUX_DRIVER_URL, WCH_DOWNLOADS_URL } from "../site/lib/tools/sources";
 
 describe("ESP32 port finder", () => {
   it("offers the boards named in the spec with the right port type", () => {
@@ -99,16 +100,37 @@ describe("Web Serial USB chip identification", () => {
     expect(ch340.family).toBe("ch340");
     expect(ch340.driverUrl).toMatch(/^https:\/\//);
 
-    const ch342 = identifyUsbSerialChip(0x1a86, 0x55d3);
+    // WCH's ch343ser_linux id table: 55d2 is the CH342, 55d3 is the CH343.
+    const ch342 = identifyUsbSerialChip(0x1a86, 0x55d2);
     expect(ch342.id).toBe("wch-ch342");
     expect(ch342.family).toBe("ch342");
     expect(ch342.flashAdvice).toMatch(/nvsfactory/);
     expect(ch342.portByOs.mac).toMatch(/ending in 3/);
 
+    const ch343 = identifyUsbSerialChip(0x1a86, 0x55d3);
+    expect(ch343.id).toBe("wch-ch343");
+    expect(ch343.family).toBe("unknown");
+    expect(ch343.flashAdvice).toMatch(/SenseCAP Watcher/);
+    expect(ch343.flashAdvice).toMatch(/nvsfactory/);
+
     const ch9102 = identifyUsbSerialChip(0x1a86, 0x55d4);
     expect(ch9102.id).toBe("wch-ch9102");
     expect(ch9102.family).toBe("ch9102");
     expect(ch9102.flashAdvice).toContain("230400");
+
+    // WCH's Linux driver split puts CH342, CH343 and CH9102 under ch343ser and
+    // says they are CDC-ACM compliant, so none of them points at the CH341SER
+    // (CH340/CH341) package, and the driver finder's target is used instead.
+    for (const chip of [ch342, ch343, ch9102]) {
+      expect(chip.driverUrl, chip.id).toBe(WCH_DOWNLOADS_URL);
+      expect(chip.driverUrl, chip.id).not.toMatch(/CH341SER/i);
+      expect(chip.driverLabel, chip.id).not.toMatch(/CH34x|CH341/i);
+      expect(chip.driverAdvice, chip.id).toMatch(/CDC/);
+      expect(chip.driverAdvice, chip.id).not.toMatch(/5\.15|kernels?\b/i);
+      expect(chip.driverSourceUrl, chip.id).toBe(WCH_CH343_LINUX_DRIVER_URL);
+      expect(chip.driverSourceLabel, chip.id).toMatch(/WCH/);
+    }
+    expect(identifyUsbSerialChip(0x1a86, 0x9999).driverUrl).toBe(WCH_DOWNLOADS_URL);
 
     const cp210x = identifyUsbSerialChip(0x10c4, 0xea60);
     expect(cp210x.id).toBe("silabs-cp210x");
@@ -127,7 +149,7 @@ describe("Web Serial USB chip identification", () => {
     expect(missing.vidHex).toBeNull();
   });
 
-  it("keeps esp32-port-finder meta description within 155 characters with core query terms", () => {
+  it("keeps the port finder's description about ports and leaves driver queries to the driver finder", () => {
     const tool = toolBySlug("esp32-port-finder");
     expect(tool.description.length).toBeLessThanOrEqual(155);
     expect(tool.description).toMatch(/Arduino IDE/i);
@@ -135,8 +157,10 @@ describe("Web Serial USB chip identification", () => {
     expect(tool.description).toMatch(/COM/);
     expect(tool.description).toMatch(/\/dev\/cu\.\*/);
     expect(tool.description).toMatch(/ttyUSB\*/);
-    expect(tool.description).toMatch(/CP210x/);
-    expect(tool.description).toMatch(/CH340/);
-    expect(tool.description).toMatch(/CH9102/);
+    expect(tool.description).toMatch(/port/i);
+    expect(tool.description + tool.blurb).not.toMatch(/CP210x|CP2102|CH340|CH9102|driver/i);
+    // The title and address it ranks under stay as they are.
+    expect(tool.name).toBe("ESP32 port finder");
+    expect(tool.path).toBe("/tools/esp32-port-finder");
   });
 });

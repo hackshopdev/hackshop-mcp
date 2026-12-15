@@ -26,6 +26,7 @@
       "intake_gadget",
       "plan_gadget",
       "get_build_plan",
+      "find_build_guides",
       "assess_hackability",
       "find_reverse_engineering_examples",
       "find_firmware_playbooks",
@@ -44,6 +45,7 @@
       "hackshop://catalog/tags",
       "hackshop://firmware/playbooks",
       "hackshop://reverse-engineering/examples",
+      "hackshop://guides",
       "hackshop://bench/counter/brief",
       "hackshop://bench/signal/brief"
     ],

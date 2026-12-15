@@ -75,6 +75,10 @@ export default function JapaneseHome() {
         <h2>MCP で Hackshop に接続する</h2>
         <p>MCP 対応クライアントでリモートサーバーを追加し、下記の URL を入力してください。接続後、作りたい端末と予算を伝えると、ボードの検索や製作プランの取得ができます。</p>
         <p><code>https://www.hackshop.dev/mcp</code></p>
+        <h3>動作を確認する</h3>
+        <p>新しいチャットで Hackshop コネクタがオンになっていることを確かめてから、次のように頼んでください（Claude Code なら先に <code>claude mcp list</code> で hackshop が接続済みと表示されるか確認できます）。</p>
+        <p><code>hackshopのツールを使って、机に置ける音声アシスタントを計画して</code></p>
+        <p>正しく動いていれば、AI が hackshop のツール（<code>plan_gadget</code> など）を呼び出し、価格付きのボード候補を返すか、置き場所・話しかけ方・センサー・予算について質問してきます。ツールを使わずに AI 自身の知識だけで答える場合は、そのチャットでコネクタがオフになっているか、アプリを再起動する必要があります。サーバーが動いているかは、ブラウザで <a href="/mcp">https://www.hackshop.dev/mcp</a> を開いて確認できます。</p>
         <a href="/agents.md">エージェント向けの利用ガイド（英語）</a>
       </section>
     </div>

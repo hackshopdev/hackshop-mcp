@@ -1,0 +1,111 @@
+.section {
+  scroll-margin-top: 84px;
+  margin-top: 48px;
+}
+
+.section > p,
+.note {
+  max-width: 780px;
+  margin: 0 0 14px;
+  color: #d6d6d1;
+  font-size: 0.95rem;
+  line-height: 1.62;
+}
+
+.note {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 26px;
+  font: 0.78rem/1.4 "SF Mono", ui-monospace, Menlo, monospace;
+}
+
+.jump a,
+.section a,
+.back {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+.matrix {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.88rem;
+}
+
+.matrix th,
+.matrix td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.matrix tbody tr:last-child th,
+.matrix tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.matrix thead th {
+  color: var(--muted);
+  font: 700 0.7rem/1.5 "SF Mono", ui-monospace, Menlo, monospace;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.matrix tbody th {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.matrix td {
+  color: #d6d6d1;
+}
+
+.mono {
+  font: 0.84rem/1.5 "SF Mono", ui-monospace, Menlo, monospace;
+  white-space: nowrap;
+}
+
+.checked {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.upstreamOnly {
+  margin-top: 32px;
+  padding: 22px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background: #0f0f0f;
+}
+
+.upstreamOnly h3 {
+  margin: 0 0 8px;
+  font-size: 1.08rem;
+  letter-spacing: -0.02em;
+}
+
+.upstreamOnly > p {
+  max-width: 780px;
+  margin: 0 0 16px;
+  color: #e7bd79;
+  font-size: 0.92rem;
+  line-height: 1.58;
+}
+
+.back {
+  display: inline-block;
+  margin-top: 44px;
+  font: 0.82rem/1.4 "SF Mono", ui-monospace, Menlo, monospace;
+}

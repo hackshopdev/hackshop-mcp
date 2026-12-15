@@ -15,6 +15,8 @@ import {
   SDK_ESP32_README_URL,
   SILABS_CP210X_DRIVER_URL,
   WCH_CH340_WINDOWS_DRIVER_URL,
+  WCH_CH343_LINUX_DRIVER_URL,
+  WCH_DOWNLOADS_URL,
 } from "./sources";
 
 export type OsId = "mac" | "linux" | "windows";
@@ -304,8 +306,11 @@ export function flashCommandFor(build: string | null | undefined, port = "PORT")
 
 export type UsbChipId =
   | "espressif-native"
+  | "espressif-s2"
+  | "espressif-other"
   | "wch-ch340"
   | "wch-ch342"
+  | "wch-ch343"
   | "wch-ch9102"
   | "wch-other"
   | "silabs-cp210x"
@@ -322,13 +327,55 @@ export interface UsbChipMatch {
   driverAdvice: string;
   driverUrl?: string;
   driverLabel?: string;
+  /** Where the driver statement comes from, when it rests on one vendor page. */
+  driverSourceUrl?: string;
+  driverSourceLabel?: string;
   flashAdvice: string;
 }
+
+// WCH's ch343ser_linux README: CH342, CH343 and CH9102 (among others) "are
+// fully compliant to the Communications Device Class (CDC) standard" and "will
+// work with a standard CDC-ACM driver". They are a different family from the
+// CH340/CH341 that WCH's CH341SER package is for.
+const WCH_CDC_SOURCE = {
+  driverSourceUrl: WCH_CH343_LINUX_DRIVER_URL,
+  driverSourceLabel: "WCH ch343ser_linux README",
+} as const;
 
 function hexId(value: number | null | undefined): string | null {
   if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return null;
   return value.toString(16).padStart(4, "0");
 }
+
+const GENERIC_PORTS: Record<OsId, string> = {
+  mac: "/dev/cu.usbmodem* or /dev/cu.usbserial-*",
+  linux: "/dev/ttyACM* or /dev/ttyUSB*",
+  windows: "COM port under Ports (COM & LPT)",
+};
+
+// WCH's own drivers name the chip for each product id: ch341ser_linux lists
+// 7523 (CH340), 7522 (CH340K) and 5523 (CH341); ch343ser_linux lists 55d2
+// (CH342), 55d3 (CH343), 55d4 (CH9102), 55d7 (CH9103) and 55d8 (CH9101).
+const WCH_CH340_NAMES: Record<number, string> = {
+  0x7523: "WCH CH340 USB-to-Serial Bridge",
+  0x7522: "WCH CH340K USB-to-Serial Bridge",
+  0x5523: "WCH CH341 USB-to-Serial Bridge",
+};
+
+const WCH_CH343_NAMES: Record<number, string> = {
+  0x55d3: "WCH CH343 USB-to-Serial Bridge",
+  0x55d8: "WCH CH9101 USB-to-Serial Bridge",
+  0x55d7: "WCH CH9103 Dual USB-to-Serial Bridge",
+};
+
+// Product ids from the Linux kernel's ftdi_sio_ids.h.
+const FTDI_NAMES: Record<number, string> = {
+  0x6001: "FTDI FT232 USB-to-UART Bridge",
+  0x6010: "FTDI FT2232 Dual USB-to-UART Bridge",
+  0x6011: "FTDI FT4232H Quad USB-to-UART Bridge",
+  0x6014: "FTDI FT232H USB-to-UART Bridge",
+  0x6015: "FTDI FT-X Series USB-to-UART Bridge (FT230X / FT231X)",
+};
 
 /**
  * Identify an ESP32 USB-to-serial chip from Web Serial `port.getInfo()`
@@ -341,10 +388,13 @@ export function identifyUsbSerialChip(
   const vidHex = hexId(usbVendorId);
   const pidHex = hexId(usbProductId);
 
-  if (usbVendorId === 0x303a) {
+  // Espressif's table of built-in USB ids: 303a:1001 is the USB-Serial/JTAG
+  // port of the ESP32-S3, C3, C5, C6, C61, H2 and P4; 303a:0002 is the
+  // ESP32-S2's USB-OTG port.
+  if (usbVendorId === 0x303a && usbProductId === 0x1001) {
     return {
       id: "espressif-native",
-      name: "Espressif Native USB (ESP32-S3 / S2 / C3 / C5 / C6)",
+      name: "Espressif Native USB-Serial/JTAG (ESP32-S3 / C3 / C5 / C6 / C61 / H2 / P4)",
       family: "native",
       vidHex,
       pidHex,
@@ -354,16 +404,37 @@ export function identifyUsbSerialChip(
         windows: "COM port (USB Serial Device)",
       },
       driverAdvice:
-        "No driver install needed on macOS, Linux, or Windows 10/11 — the built-in USB CDC driver handles it.",
+        "No driver to install on macOS or Linux. Windows 10 and later install it automatically when the computer is online; Windows 7 and 8 need Espressif's driver.",
       flashAdvice:
         "Flash directly on this port. If Arduino IDE or esptool fails to connect, hold BOOT, tap RESET, release BOOT, then flash again.",
     };
   }
 
-  if (usbVendorId === 0x1a86 && usbProductId === 0x7523) {
+  if (usbVendorId === 0x303a) {
+    const s2 = usbProductId === 0x0002;
+    return {
+      id: s2 ? "espressif-s2" : "espressif-other",
+      name: s2
+        ? "Espressif ESP32-S2 USB-OTG"
+        : pidHex
+          ? `Espressif USB device (303a:${pidHex})`
+          : "Espressif USB device",
+      family: "native",
+      vidHex,
+      pidHex,
+      portByOs: GENERIC_PORTS,
+      driverAdvice: s2
+        ? "Espressif lists 303a:0002 as the ESP32-S2's built-in USB-OTG port. Check your board's guide for the driver; we have no vendor statement for it."
+        : "The vendor id belongs to Espressif, but this product id isn't in Espressif's table of built-in ids. Check your board's guide for the driver.",
+      flashAdvice:
+        "If Arduino IDE or esptool fails to connect, hold BOOT, tap RESET, release BOOT, then flash again.",
+    };
+  }
+
+  if (usbVendorId === 0x1a86 && typeof usbProductId === "number" && WCH_CH340_NAMES[usbProductId]) {
     return {
       id: "wch-ch340",
-      name: "WCH CH340 USB-to-Serial Bridge",
+      name: WCH_CH340_NAMES[usbProductId]!,
       family: "ch340",
       vidHex,
       pidHex,
@@ -381,7 +452,7 @@ export function identifyUsbSerialChip(
     };
   }
 
-  if (usbVendorId === 0x1a86 && usbProductId === 0x55d3) {
+  if (usbVendorId === 0x1a86 && usbProductId === 0x55d2) {
     return {
       id: "wch-ch342",
       name: "WCH CH342 Dual USB-to-Serial Bridge",
@@ -394,11 +465,34 @@ export function identifyUsbSerialChip(
         windows: "Two COM ports — use the second one",
       },
       driverAdvice:
-        "macOS works with its built-in driver (no WCH kext needed). On Windows, install WCH's CH34x driver if both ports appear under Other devices.",
-      driverUrl: WCH_CH340_WINDOWS_DRIVER_URL,
-      driverLabel: "WCH CH34x Windows driver",
+        "WCH says the CH342 follows the USB CDC standard, so Linux's built-in cdc-acm driver handles it, and macOS lists both ports with its built-in driver (no WCH kext needed). If both ports appear under Other devices on Windows, get the driver from WCH.",
+      driverUrl: WCH_DOWNLOADS_URL,
+      driverLabel: "WCH driver downloads",
+      ...WCH_CDC_SOURCE,
       flashAdvice:
         "CH342 exposes two ports (on SenseCAP Watcher, the second port ending in 3 is the ESP32-S3; the first is the Himax chip). Back up nvsfactory first and flash Watcher with tools/muse/board.sh flash watcher (~3 minutes at 115200 baud).",
+    };
+  }
+
+  if (usbVendorId === 0x1a86 && typeof usbProductId === "number" && WCH_CH343_NAMES[usbProductId]) {
+    return {
+      id: "wch-ch343",
+      name: WCH_CH343_NAMES[usbProductId]!,
+      family: "unknown",
+      vidHex,
+      pidHex,
+      portByOs: {
+        mac: "/dev/cu.wchusbserial* (with WCH's driver)",
+        linux: "/dev/ttyACM*",
+        windows: "COM port under Ports (COM & LPT)",
+      },
+      driverAdvice:
+        "WCH says this chip follows the USB CDC standard, so Linux's built-in cdc-acm driver handles it. If no port appears on Windows or macOS, get the driver from WCH.",
+      driverUrl: WCH_DOWNLOADS_URL,
+      driverLabel: "WCH driver downloads",
+      ...WCH_CDC_SOURCE,
+      flashAdvice:
+        "WCH's driver lists this id as a single chip, not the two-port CH342. If the board is a SenseCAP Watcher, which the Muse SDK describes as a two-port CH342 bridge, pick it in the board list, use the port ending in 3 and back up nvsfactory before flashing.",
     };
   }
 
@@ -415,9 +509,10 @@ export function identifyUsbSerialChip(
         windows: "COM port (USB-Enhanced-SERIAL CH9102)",
       },
       driverAdvice:
-        "Linux kernels 5.15+ recognize CH9102 automatically. On Windows (or older macOS), install WCH's CH34x/CH9102 VCP driver if no port appears.",
-      driverUrl: WCH_CH340_WINDOWS_DRIVER_URL,
-      driverLabel: "WCH CH34x/CH9102 driver",
+        "WCH says the CH9102 follows the USB CDC standard, so Linux's built-in cdc-acm driver handles it. If no port appears on Windows or macOS, get the driver from WCH.",
+      driverUrl: WCH_DOWNLOADS_URL,
+      driverLabel: "WCH driver downloads",
+      ...WCH_CDC_SOURCE,
       flashAdvice:
         "Keep flash speed at 230400 baud or lower (-b 230400 in esptool or Upload Speed in Arduino IDE); CH9102 drops out at higher baud rates.",
     };
@@ -436,9 +531,9 @@ export function identifyUsbSerialChip(
         windows: "COM port (WCH USB-SERIAL)",
       },
       driverAdvice:
-        "Install WCH's official CH34x/CH9102 driver on Windows if the board appears under Other devices in Device Manager.",
-      driverUrl: WCH_CH340_WINDOWS_DRIVER_URL,
-      driverLabel: "WCH CH34x driver",
+        "The USB vendor ID is WCH's, but this product ID is not in our table. If the board appears under Other devices in Device Manager, read the chip's name off the board and get its driver from WCH.",
+      driverUrl: WCH_DOWNLOADS_URL,
+      driverLabel: "WCH driver downloads",
       flashAdvice:
         "If flashing fails partway, drop the upload speed to 230400 or 115200 baud and verify you are using a data-capable USB cable.",
     };
@@ -468,7 +563,9 @@ export function identifyUsbSerialChip(
   if (usbVendorId === 0x0403) {
     return {
       id: "ftdi",
-      name: "FTDI USB-to-UART Bridge (FT232R / FT2232 / FT231X)",
+      name:
+        (typeof usbProductId === "number" ? FTDI_NAMES[usbProductId] : undefined) ??
+        "FTDI USB-to-UART Bridge (FT232R / FT2232 / FT231X)",
       family: "unknown",
       vidHex,
       pidHex,
@@ -495,11 +592,7 @@ export function identifyUsbSerialChip(
     family: "unknown",
     vidHex,
     pidHex,
-    portByOs: {
-      mac: "/dev/cu.usbmodem* or /dev/cu.usbserial-*",
-      linux: "/dev/ttyACM* or /dev/ttyUSB*",
-      windows: "COM port under Ports (COM & LPT)",
-    },
+    portByOs: GENERIC_PORTS,
     driverAdvice:
       "Unplug the board and re-run the list command below to confirm which port disappears, then check Device Manager or lsusb for the bridge chip name.",
     flashAdvice:

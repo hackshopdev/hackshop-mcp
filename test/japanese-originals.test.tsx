@@ -1,0 +1,327 @@
+import { existsSync, readdirSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
+import sitemap from "../site/app/sitemap";
+import * as articlePage from "../site/app/ja/resources/[slug]/page";
+import ResourcesIndex from "../site/app/ja/resources/page";
+import { editorialPosts } from "@/lib/editorial";
+import translatedBodies from "@/lib/japanese/editorial-bodies.json";
+import { japaneseOriginalMetadata } from "@/lib/japanese/metadata";
+import slugList from "@/lib/japanese/original-slugs.json";
+import { getJapaneseOriginal, japaneseOriginals, originalsInCluster } from "@/lib/japanese/originals";
+import { languageAlternates, languagePaths } from "@/lib/japanese/paths";
+
+// The build button needs a mounted App Router and is covered through the browser journey.
+vi.mock("@/components/StartBuildButton", () => ({ StartBuildButton: () => null }));
+
+const site = "https://www.hackshop.dev";
+const translatedSlugs = editorialPosts.map(post => post.slug).filter(slug => slug in translatedBodies);
+const translatedExample = "muse-on-a-raspberry-pi";
+const props = (slug: string) => ({ params: Promise.resolve({ slug }) });
+const render = async (slug: string) => renderToStaticMarkup(await articlePage.default(props(slug)));
+const unescape = (html: string) => html.replace(/&(amp|lt|gt|quot|#x27);/g, (_, entity: string) =>
+  ({ amp: "&", lt: "<", gt: ">", quot: '"', "#x27": "'" })[entity]!);
+const visibleText = (html: string) => unescape(html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, ""));
+const jsonLd = (markup: string) => {
+  const match = markup.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  return JSON.parse(match![1]) as { "@context": string; "@graph": Record<string, unknown>[] };
+};
+const hrefs = (html: string) => [...html.matchAll(/\bhref="([^"]*)"/g)].map(match => unescape(match[1]));
+const allText = (slug: string) => {
+  const article = getJapaneseOriginal(slug)!;
+  return [article.title, article.summary, visibleText(article.bodyHtml), ...article.faq.flatMap(item => [item.q, item.a])].join("\n");
+};
+
+/** True when `/ja/...` maps onto a page file under site/app/ja, through static or dynamic segments. */
+function hasJapaneseRoute(path: string) {
+  let dirs = [resolve(process.cwd(), "site/app/ja")];
+  for (const segment of path.split("/").filter(Boolean).slice(1)) {
+    dirs = dirs.flatMap(dir => {
+      const exact = resolve(dir, segment);
+      if (existsSync(exact)) return [exact];
+      return readdirSync(dir, { withFileTypes: true })
+        .filter(entry => entry.isDirectory() && /^\[[^.\]]+\]$/.test(entry.name))
+        .map(entry => resolve(dir, entry.name));
+    });
+  }
+  return dirs.some(dir => existsSync(resolve(dir, "page.tsx")));
+}
+
+describe("Japanese originals: slug collection", () => {
+  it("has articles, with unique slugs that never collide with an English article", () => {
+    const slugs = japaneseOriginals.map(article => article.slug);
+    expect(slugs.length).toBeGreaterThan(0);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const slug of slugs) {
+      expect(slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+      expect(editorialPosts.some(post => post.slug === slug), slug + " also exists in English").toBe(false);
+      expect(slug in translatedBodies, slug + " also has a translated body").toBe(false);
+    }
+  });
+
+  it("keeps the slug list the language switch imports in step with the articles", () => {
+    expect([...slugList].sort()).toEqual(japaneseOriginals.map(article => article.slug).sort());
+  });
+
+  it("builds every translated article and every original exactly once", () => {
+    const built = articlePage.generateStaticParams().map(param => param.slug);
+    expect(new Set(built).size).toBe(built.length);
+    expect([...built].sort()).toEqual([...translatedSlugs, ...japaneseOriginals.map(article => article.slug)].sort());
+    expect(articlePage.dynamicParams).toBe(false);
+  });
+
+  it("lists each original once in its cluster, newest first", () => {
+    for (const article of japaneseOriginals) {
+      const listed = originalsInCluster(article.cluster);
+      expect(listed.filter(other => other.slug === article.slug)).toHaveLength(1);
+      expect(listed.map(other => other.publishedAt)).toEqual(listed.map(other => other.publishedAt).sort().reverse());
+    }
+  });
+});
+
+describe("Japanese originals: hreflang and metadata", () => {
+  it("pairs a translated article with its English page and x-default", () => {
+    const en = "/resources/" + translatedExample;
+    expect(languagePaths("/ja" + en)).toEqual({ en, ja: "/ja" + en });
+    expect(languageAlternates("/ja" + en)).toEqual({ en, ja: "/ja" + en, "x-default": en });
+    expect(languageAlternates(en)).toEqual({ en, ja: "/ja" + en, "x-default": en });
+  });
+
+  it("gives an original a Japanese alternate only, from either spelling of its path", () => {
+    for (const { slug } of japaneseOriginals) {
+      const ja = "/ja/resources/" + slug;
+      expect(languagePaths(ja), slug).toBeNull();
+      expect(languagePaths("/resources/" + slug), slug).toBeNull();
+      expect(languagePaths(ja + "/"), slug).toBeNull();
+      expect(languageAlternates(ja), slug).toEqual({ ja });
+      expect(languageAlternates("/resources/" + slug), slug).toEqual({ ja });
+    }
+  });
+
+  it("writes article metadata without an English alternate, x-default or English Open Graph locale", async () => {
+    for (const article of japaneseOriginals) {
+      const meta = await articlePage.generateMetadata(props(article.slug));
+      const path = "/ja/resources/" + article.slug;
+      expect(meta.title).toBe(article.title);
+      expect(meta.description).toBe(article.summary);
+      expect(meta.alternates).toEqual({ canonical: path, languages: { ja: path } });
+      expect(meta.openGraph).toMatchObject({
+        locale: "ja_JP", url: path, type: "article", publishedTime: article.publishedAt, modifiedTime: article.updatedAt,
+      });
+      expect(meta.openGraph).not.toHaveProperty("alternateLocale");
+      expect(JSON.stringify(meta)).not.toContain('"/resources/' + article.slug);
+    }
+  });
+
+  it("leaves translated article metadata as it was", async () => {
+    const meta = await articlePage.generateMetadata(props(translatedExample));
+    const en = "/resources/" + translatedExample;
+    expect(meta.alternates).toEqual({ canonical: "/ja" + en, languages: { en, ja: "/ja" + en, "x-default": en } });
+    expect(meta.openGraph).toMatchObject({ locale: "ja_JP", alternateLocale: "en_US", type: "article", publishedTime: "2026-12-11" });
+  });
+
+  it("refuses Japanese-only metadata for a slug that is not an original", () => {
+    expect(() => japaneseOriginalMetadata(translatedExample, "題名", "説明")).toThrow();
+    expect(() => japaneseOriginalMetadata("no-such-article", "題名", "説明")).toThrow();
+  });
+});
+
+describe("Japanese originals: sitemap", () => {
+  const entries = sitemap();
+
+  it("lists each original once, dated by its own update, with no language alternates", () => {
+    for (const article of japaneseOriginals) {
+      const url = site + "/ja/resources/" + article.slug;
+      const found = entries.filter(entry => entry.url === url);
+      expect(found, url).toHaveLength(1);
+      expect(found[0].alternates, url).toBeUndefined();
+      expect(new Date(found[0].lastModified!).toISOString().slice(0, 10)).toBe(article.updatedAt);
+    }
+  });
+
+  it("never invents an English twin for an original", () => {
+    for (const { slug } of japaneseOriginals) {
+      expect(entries.some(entry => entry.url === site + "/resources/" + slug), slug).toBe(false);
+      expect(entries.some(entry => JSON.stringify(entry.alternates ?? {}).includes("/resources/" + slug)), slug).toBe(false);
+    }
+  });
+
+  it("keeps the reciprocal pair for translated articles", () => {
+    const en = site + "/resources/" + translatedExample;
+    const ja = site + "/ja/resources/" + translatedExample;
+    const alternates = { languages: { en, ja, "x-default": en } };
+    expect(entries.find(entry => entry.url === en)?.alternates).toEqual(alternates);
+    expect(entries.find(entry => entry.url === ja)?.alternates).toEqual(alternates);
+  });
+});
+
+describe("Japanese originals: rendered article", () => {
+  it("marks up an Article and a FAQPage that match the visible page, with no translationOfWork", async () => {
+    for (const article of japaneseOriginals) {
+      const markup = await render(article.slug);
+      const { "@context": context, "@graph": graph } = jsonLd(markup);
+      expect(context).toBe("https://schema.org");
+      expect(graph.map(node => node["@type"])).toEqual(["Article", "FAQPage"]);
+      const [entry, faq] = graph;
+      expect(entry).toEqual({
+        "@type": "Article", headline: article.title, description: article.summary, inLanguage: "ja",
+        mainEntityOfPage: site + "/ja/resources/" + article.slug,
+        datePublished: article.publishedAt, dateModified: article.updatedAt,
+        image: site + "/social/ja/resources.jpg",
+        author: { "@type": "Organization", name: "Hackshop" },
+        publisher: { "@type": "Organization", name: "Hackshop", url: site },
+      });
+      const meta = await articlePage.generateMetadata(props(article.slug));
+      expect(JSON.stringify(meta.openGraph), "JSON-LD image is the page's social card").toContain('"/social/ja/resources.jpg"');
+      expect(existsSync(resolve(process.cwd(), "site/public/social/ja/resources.jpg"))).toBe(true);
+      expect(JSON.stringify(graph)).not.toContain("translationOfWork");
+      expect(faq.inLanguage).toBe("ja");
+      expect(faq.mainEntity).toEqual(article.faq.map(item => ({
+        "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a },
+      })));
+      const text = visibleText(markup);
+      for (const item of article.faq) {
+        expect(text, article.slug + ": FAQ question is not visible").toContain(item.q);
+        expect(text, article.slug + ": FAQ answer is not visible").toContain(item.a);
+      }
+    }
+  });
+
+  it("shows the title, its own dates, sources and build guides, and no link to an English edition", async () => {
+    for (const article of japaneseOriginals) {
+      const markup = await render(article.slug);
+      expect(markup).toContain("<h1>" + article.title + "</h1>");
+      expect(markup).toContain('<time dateTime="' + article.publishedAt + '">');
+      expect(markup).toContain("記事が参照する資料");
+      for (const source of article.sources) expect(unescape(markup), article.slug).toContain('href="' + source.url + '"');
+      expect(markup, article.slug + ": build guide block").toContain('id="related-build-guides"');
+      expect(markup).not.toContain("原文更新");
+      expect(markup).not.toMatch(/hrefLang="en"/i);
+      expect(markup).not.toContain('href="/resources/');
+      expect(markup).not.toMatch(/<main\b/);
+    }
+  });
+
+  it("still renders a translated article with its English source link and translationOfWork", async () => {
+    const markup = await render(translatedExample);
+    expect(markup).toContain("原文更新");
+    expect(markup).toContain('href="/resources/' + translatedExample + '"');
+    expect(markup).toContain('id="related-build-guides"');
+    const article = jsonLd(markup)["@graph"][0];
+    expect(article.translationOfWork).toMatchObject({ url: site + "/resources/" + translatedExample, inLanguage: "en" });
+    expect(article.datePublished).toBe("2026-12-11");
+  });
+
+  it("appears in the Japanese resources index beside the translated articles", () => {
+    const markup = renderToStaticMarkup(ResourcesIndex());
+    for (const article of japaneseOriginals) {
+      expect(markup.split('href="/ja/resources/' + article.slug + '"')).toHaveLength(2);
+      expect(markup).toContain(article.title);
+    }
+    for (const slug of translatedSlugs) expect(markup, slug).toContain('href="/ja/resources/' + slug + '"');
+  });
+});
+
+describe("Japanese originals: content rules", () => {
+  const allowedTags = new Set(["p", "h2", "h3", "ul", "ol", "li", "a", "code", "pre", "strong", "aside", "section", "div", "table", "thead", "tbody", "tr", "th", "td", "br"]);
+
+  it("is written in Japanese, with unique titles and summaries, a FAQ and https sources", () => {
+    const translatedTitles = new Set(japaneseOriginals.map(article => article.title));
+    expect(translatedTitles.size).toBe(japaneseOriginals.length);
+    expect(new Set(japaneseOriginals.map(article => article.summary)).size).toBe(japaneseOriginals.length);
+    for (const article of japaneseOriginals) {
+      for (const text of [article.title, article.summary, article.bodyHtml]) expect(text, article.slug).toMatch(/[ぁ-ん]/);
+      expect(article.faq.length, article.slug).toBeGreaterThanOrEqual(3);
+      for (const item of article.faq) {
+        expect(item.q, article.slug).toMatch(/[ぁ-ん]/);
+        expect(item.a, article.slug).toMatch(/[ぁ-ん]/);
+        expect(item.q + item.a, article.slug + ": FAQ answers are plain text").not.toMatch(/[<>]/);
+      }
+      expect(article.sources.length, article.slug).toBeGreaterThan(0);
+      for (const source of article.sources) expect(source.url, article.slug).toMatch(/^https:\/\/[a-z0-9.-]+\//);
+      expect(new Set(article.sources.map(source => source.url)).size, article.slug).toBe(article.sources.length);
+      for (const date of [article.publishedAt, article.updatedAt]) expect(date, article.slug).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(article.updatedAt >= article.publishedAt, article.slug).toBe(true);
+      expect(article.tags.length, article.slug).toBeGreaterThan(0);
+    }
+  });
+
+  it("contains only well-formed editorial markup", () => {
+    for (const article of japaneseOriginals) {
+      const open: string[] = [];
+      for (const [, closing, name] of article.bodyHtml.matchAll(/<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>/g)) {
+        expect(allowedTags.has(name), article.slug + ": <" + name + ">").toBe(true);
+        if (name === "br") continue;
+        if (closing) expect(open.pop(), article.slug + ": </" + name + ">").toBe(name);
+        else open.push(name);
+      }
+      expect(open, article.slug).toEqual([]);
+      expect(article.bodyHtml, article.slug).not.toMatch(/\son[a-z]+\s*=|\sstyle\s*=|(?:javascript|data|vbscript):|<h1\b/i);
+      // Links go to a Japanese Hackshop page or an https page, never to another scheme.
+      for (const href of hrefs(article.bodyHtml)) expect(href.trim(), article.slug).toMatch(/^(?:https:\/\/|\/ja(?:[/?#]|$))/);
+      for (const [tag] of article.bodyHtml.matchAll(/<[a-zA-Z][^>]*>/g)) {
+        expect(tag, article.slug + ": only href and class attributes").toMatch(/^<[a-zA-Z0-9]+(?:\s+(?:href|class)="[^"<>]*")*\s*>$/);
+      }
+      expect(article.bodyHtml.replace(/<[^>]+>/g, ""), article.slug + ": stray angle bracket").not.toMatch(/[<>]/);
+    }
+  });
+
+  it("links only to Japanese pages that exist", () => {
+    const published = new Set(sitemap().map(entry => entry.url));
+    for (const article of japaneseOriginals) {
+      const internal = hrefs(article.bodyHtml).filter(href => !/^https:\/\//.test(href));
+      expect(internal.length, article.slug + ": links to Hackshop pages").toBeGreaterThanOrEqual(3);
+      for (const href of internal) {
+        const path = href.split(/[?#]/)[0];
+        expect(path, article.slug).toMatch(/^\/ja(?:\/[a-z0-9-]+)*$/);
+        expect(published.has(site + path), article.slug + ": " + href + " is not a published URL").toBe(true);
+        expect(hasJapaneseRoute(path), article.slug + ": " + href + " has no page").toBe(true);
+      }
+      expect(hrefs(article.bodyHtml).some(href => /hackshop\.dev/.test(href)), article.slug).toBe(false);
+      for (const slug of article.relatedSlugs) {
+        expect(slug, article.slug).not.toBe(article.slug);
+        expect(published.has(site + "/ja/resources/" + slug), article.slug + ": related " + slug).toBe(true);
+      }
+    }
+  });
+
+  it("resolves the route check itself against known pages", () => {
+    expect(hasJapaneseRoute("/ja/muse/stopwatch")).toBe(true);
+    expect(hasJapaneseRoute("/ja/tools/esp32-port-finder")).toBe(true);
+    expect(hasJapaneseRoute("/ja/tools/no-such-tool")).toBe(false);
+    expect(hasJapaneseRoute("/ja/no-such-section")).toBe(false);
+  });
+
+  it("cites every outside page it links to in the article's source list", () => {
+    for (const article of japaneseOriginals) {
+      const sources = new Set(article.sources.map(source => source.url));
+      for (const href of hrefs(article.bodyHtml).filter(link => /^https:\/\//.test(link))) {
+        expect(sources.has(href), article.slug + ": " + href + " is not in sources").toBe(true);
+      }
+    }
+  });
+
+  it("keeps the site's token safety wording wherever SDK tokens appear", () => {
+    for (const { slug } of japaneseOriginals) {
+      const text = allText(slug);
+      if (!/トークン|mgst_/.test(text)) continue;
+      expect(text, slug).toMatch(/トークンは自分のパソコンで設定し、チャットに貼り付けないでください/);
+      expect(text, slug + ": a real-looking token value").not.toMatch(/mgst_[A-Za-z0-9]{8,}/);
+    }
+  });
+
+  it("states no yen prices, ratings or first-hand testing", () => {
+    for (const { slug } of japaneseOriginals) {
+      const text = allText(slug);
+      expect(text, slug).not.toMatch(/[¥￥]|[0-9０-９][0-9０-９,，]*\s*円/);
+      expect(text, slug).not.toMatch(/試してみました|試したところ|検証しました|使ってみた|私たちの経験|実機で確認しました|レビュー評価|星[0-9０-９]/);
+    }
+  });
+
+  it("does not claim Muse Gadgets are officially supported for Japanese accounts", () => {
+    for (const { slug } of japaneseOriginals) {
+      expect(allText(slug), slug).not.toMatch(/日本(?:の|国内の)?アカウント(?:で|でも)(?:公式に|正式に)(?:対応|サポート)(?:して|されて)います/);
+    }
+  });
+});

@@ -17,6 +17,18 @@ Browse studio illustrations, device profiles and project references in the [hard
 
 Each guide includes a 3D print library at #printing with 3MF, STL, STEP, quantities, orientation, slicer settings, fit checks and hashes, plus a parts and tools checklist, drawings and a simulation. These are digital prototypes. Physical assembly and operation are unverified.
 
+`find_build_guides` also searches 35 community builds: third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate and ratgdo. They are not built or tested by Hackshop; each carries its project link, licence, evidence label (`documented` or `author_demo`) and safety notes.
+
+## ESP32 troubleshooting tools
+
+[Tool library](https://www.hackshop.dev/tools) · [日本語](https://www.hackshop.dev/ja/tools)
+
+- [ESP32 port finder](https://www.hackshop.dev/tools/esp32-port-finder) compares the port list before and after plugging in to show which COM or `/dev/cu.*` port is the board.
+- [ESP32 USB driver finder](https://www.hackshop.dev/tools/esp32-usb-driver-finder) reads the board's USB ID in the browser, or from a pasted hardware ID or `lsusb` line, and names the chip (CH340, CP210x, CH9102, FTDI or native USB) and the chip maker's driver for Windows, macOS and Linux.
+- [ESP32 "Failed to connect" fixer](https://www.hackshop.dev/tools/esp32-failed-to-connect) matches a pasted esptool, Arduino IDE or PlatformIO error to its cause and ordered fixes, and can read the board's boot message without writing to it.
+
+Each tool runs in the browser, has a Japanese edition at the same path under `/ja`, and links its sources (Espressif, Silicon Labs, WCH, FTDI, Microsoft). Pasted text stays on the page.
+
 ## Use First
 
 - Hosted MCP: `https://www.hackshop.dev/mcp` (stateless, POST only)
@@ -78,8 +90,9 @@ Local npm server:
 ## Tools
 
 - `intake_gadget`: the 4 intake questions (where it lives, how you interact, room sensing, budget), why they matter and how answers map to `plan_gadget`.
-- `plan_gadget`: deterministic Muse board planner. Pass the human's `answers`; it returns fit, warnings, notes, intake status, remaining questions, and picks with difficulty and build links.
+- `plan_gadget`: deterministic Muse board planner. Pass the human's `answers`; it returns fit (`all`, `partial`, `none` or `unknown`; `none` also when the idea is out of scope and no need is met, so offer `see_also` instead of a build), warnings (for the person), `agent_hints` (for the agent), `out_of_scope`, notes, intake status, remaining questions, picks with difficulty and build links, and `see_also` (matching build guides plus firmware-playbook and reverse-engineering calls for reuse ideas).
 - `get_build_plan`: deterministic difficulty, flash warnings, parts, shopping list, assembly with verify checks, flashing, pairing and agent brief.
+- `find_build_guides`: search Hackshop's build guides (digital prototypes: designed and simulated, not physically built) and 35 community builds (third-party, not built or tested by Hackshop) by idea or keyword, English or Japanese.
 - `assess_hackability`: catalog lookup with brick risk, firmware links and build-page URL.
 - `find_reverse_engineering_examples`: search current source-linked hardware projects and research methods. Results label independent reproductions, documented builds, author demos and analysis-only evidence separately. Optional use_case and max_device_price_usd filters return source-backed design starters with dated device-only prices and stock. Unknown prices are excluded by price filters; hosts, accessories, shipping and tax are extra.
 - `find_firmware_playbooks`: discover curated firmware, local-protocol and cloud-replacement paths, preferring the least invasive.
@@ -89,11 +102,11 @@ Local npm server:
 - `prepare_firmware_job`: non-executing manifest and stop points after owner authorization and a confirmed match.
 - Local npm only: `propose_hardware`, `simulate_assembly`. The hosted MCP answers these with a `try_instead` hint.
 
-Resources: `hackshop://muse/boards`, `hackshop://muse/sdk-terms`, `hackshop://catalog/tags`, `hackshop://firmware/playbooks`, `hackshop://reverse-engineering/examples`, and the templates `hackshop://build/{device_id}`, `hackshop://firmware/{playbook_id}` and `hackshop://reverse-engineering/{example_id}`.
+Resources: `hackshop://muse/boards`, `hackshop://muse/sdk-terms`, `hackshop://catalog/tags`, `hackshop://firmware/playbooks`, `hackshop://reverse-engineering/examples`, `hackshop://guides`, and the templates `hackshop://build/{device_id}`, `hackshop://firmware/{playbook_id}` and `hackshop://reverse-engineering/{example_id}`.
 
 ## Difficulty
 
-Every board has a ski-style level: green = Beginner (no tools), blue = Intermediate (extra steps such as a flash backup or a special port), black = Expert (needs a pro, or better to buy). Ideas that need the body to move or use arms get a warning: Muse boards can't move.
+Every board has a ski-style level: green = Beginner (no tools), blue = Intermediate (extra steps such as a flash backup or a special port), black = Expert (needs a pro, or better to buy). Ideas that need the body to move or use arms get a warning: Muse boards can't move. So do ideas that need 3D scanning, pumps or valves, mains or garage-door switching, LED walls, outdoor mounting or a full-size mirror display; `fit` is then `partial` and `out_of_scope` names what's missing.
 
 ## Agent Rule
 

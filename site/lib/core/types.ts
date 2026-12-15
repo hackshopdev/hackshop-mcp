@@ -3,6 +3,7 @@ import type {
   FlashOverlay,
   PlatformBoardPartAlternative,
 } from "../build-plan/types.js";
+import type { BuildGuideEntry } from "./build-guides.js";
 import type { FirmwarePlaybook } from "./firmware.js";
 import type { ReverseEngineeringExample } from "./reverse-engineering.js";
 
@@ -174,6 +175,8 @@ export interface PrintableFab {
 
 export interface CoreContext {
   catalog: DeviceEntry[];
+  /** Build guides and community builds (build-guides.json plus any further entry files). */
+  buildGuides?: BuildGuideEntry[];
   firmwarePlaybooks?: FirmwarePlaybook[];
   reverseEngineeringExamples?: ReverseEngineeringExample[];
   platforms: Platform[];

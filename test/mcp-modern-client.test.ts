@@ -21,7 +21,7 @@ it("serves the current MCP discovery, listing, and build without a legacy handsh
   const discover = await call("server/discover");
   expect(discover.supportedVersions).toContain("2026-07-28");
   expect(discover._meta["io.modelcontextprotocol/serverInfo"].name).toBe("hackshop");
-  expect((await call("tools/list")).tools).toHaveLength(10);
+  expect((await call("tools/list")).tools).toHaveLength(11);
   const build = await call("tools/call", { name: "get_build_plan", arguments: { device_id: "m5stack-sticks3" } }, "get_build_plan");
   expect(build.structuredContent.device_id).toBe("m5stack-sticks3");
   const preflight = await OPTIONS();

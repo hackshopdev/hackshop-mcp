@@ -18,6 +18,8 @@ export const CLAUDE_CODE_MCP_COMMAND = `claude mcp add --transport http hackshop
 
 export const CODEX_MCP_COMMAND = `codex mcp add hackshop --url ${MCP_URL}`;
 
+export const TEST_PROMPT = "Use the hackshop tools to plan a desk voice assistant under $50.";
+
 export type McpClientId =
   | "cursor"
   | "claude-code"
@@ -31,6 +33,8 @@ type TabConfig = {
   label: string;
   code: string;
   steps: readonly string[];
+  /** Per-client "is it working?" instructions; `command` is rendered as inline code. */
+  check: { before: string; command?: string; after: string };
 };
 
 const TABS: readonly TabConfig[] = [
@@ -42,6 +46,10 @@ const TABS: readonly TabConfig[] = [
       "Claude: Settings → Connectors → Add custom connector, paste the URL.",
       "ChatGPT: Settings → Connectors → Advanced → Developer mode → Create, paste the URL.",
     ],
+    check: {
+      before: "After adding the connector, start a new chat and make sure the Hackshop connector is turned on for that chat.",
+      after: "Then ask:",
+    },
   },
   {
     id: "claude-code",
@@ -50,6 +58,11 @@ const TABS: readonly TabConfig[] = [
     steps: [
       "Run in your terminal, then ask: “plan a Muse gadget I can talk to”.",
     ],
+    check: {
+      before: "Run",
+      command: "claude mcp list",
+      after: "and look for hackshop marked as connected. Then ask:",
+    },
   },
   {
     id: "cursor",
@@ -64,6 +77,10 @@ const TABS: readonly TabConfig[] = [
     steps: [
       "Click “Add to Cursor” above for 1-click install, or paste this into ~/.cursor/mcp.json.",
     ],
+    check: {
+      before: "Open Cursor’s MCP settings: hackshop should show as enabled with its tools listed. Then, in Agent mode, ask:",
+      after: "",
+    },
   },
   {
     id: "codex",
@@ -76,6 +93,11 @@ url = "${MCP_URL}"`,
     steps: [
       "Run the CLI command or add the [mcp_servers.hackshop] block to ~/.codex/config.toml.",
     ],
+    check: {
+      before: "Run",
+      command: "codex mcp list",
+      after: "and look for hackshop in the list. Then ask:",
+    },
   },
   {
     id: "vscode",
@@ -91,6 +113,10 @@ url = "${MCP_URL}"`,
     steps: [
       "Add to .vscode/mcp.json in your workspace (or VS Code User MCP settings).",
     ],
+    check: {
+      before: "In the Chat view, switch to Agent mode and open the tools picker: hackshop tools should be listed. Then ask:",
+      after: "",
+    },
   },
   {
     id: "npx",
@@ -106,6 +132,10 @@ url = "${MCP_URL}"`,
     steps: [
       "Runs locally over stdio for Claude Desktop, Cursor, or Codex. ANTHROPIC_API_KEY is optional; it only adds AI reasoning to propose_hardware when your host cannot sample.",
     ],
+    check: {
+      before: "Restart the app after saving the config (needs Node.js 18+), then run the same check as the app you added it to. Then ask:",
+      after: "",
+    },
   },
 ];
 
@@ -116,12 +146,13 @@ const TOOLS: Array<{ name: string; note: string; npmOnly?: boolean }> = [
   { name: "assess_hackability", note: "Check a device you already own" },
   { name: "find_firmware_playbooks", note: "Exact-model firmware & local-control paths" },
   { name: "find_reverse_engineering_examples", note: "Source-linked hardware teardowns & guides" },
+  { name: "find_build_guides", note: "Build guides and community projects for any idea" },
   { name: "propose_hardware", note: "Repurpose hardware ideas", npmOnly: true },
   { name: "simulate_assembly", note: "Physics check for robots", npmOnly: true },
 ];
 
-export function AgentConnect() {
-  const [tab, setTab] = useState<McpClientId>("chatgpt");
+export function AgentConnect({ initialTab = "chatgpt" }: { initialTab?: McpClientId } = {}) {
+  const [tab, setTab] = useState<McpClientId>(initialTab);
   const active = TABS.find((candidate) => candidate.id === tab) ?? TABS[0];
 
   return (
@@ -192,6 +223,41 @@ export function AgentConnect() {
             <li key={step}>{step}</li>
           ))}
         </ul>
+
+        <div className={styles.check} data-testid="agent-check">
+          <h3 className={styles.checkTitle}>Check it’s working</h3>
+          <p className={styles.checkText}>
+            {active.check.before}
+            {active.check.command ? (
+              <>
+                {" "}
+                <code>{active.check.command}</code>
+              </>
+            ) : null}
+            {active.check.after ? ` ${active.check.after}` : ""}
+          </p>
+          <div className={styles.testPrompt}>
+            <code>{TEST_PROMPT}</code>
+            <CopyButton
+              className={styles.copy}
+              text={TEST_PROMPT}
+              label="Copy test prompt"
+              copiedLabel="Copied"
+              onCopied={() => track("mcp_test_prompt_copied", { client: active.id })}
+            />
+          </div>
+          <p className={styles.checkText}>
+            <strong>A working answer:</strong> the agent calls <code>plan_gadget</code> (or{" "}
+            <code>intake_gadget</code>) and comes back with board picks and prices, or asks where it
+            will live, how you’ll talk to it, whether it should sense the room, and your budget.
+          </p>
+          <p className={styles.checkText}>
+            <strong>Not working?</strong> If the agent answers from its own knowledge without
+            mentioning hackshop tools, the connector isn’t on for that chat or the app needs a
+            restart. You can also open <a className={styles.inlineLink} href={MCP_URL}>{MCP_URL}</a>{" "}
+            in a browser to see that the server is up.
+          </p>
+        </div>
       </div>
 
       <div className={styles.tools}>

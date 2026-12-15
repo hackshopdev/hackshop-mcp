@@ -69,8 +69,24 @@ export function gapJa(gap: string) {
 }
 
 
+// One natural line per planner warning type, keyed by how the English warning starts.
+const WARNING_SUMMARIES_JA: Array<[string, string]> = [
+  ["These agent-gadget boards can't move", "この一覧のボードは移動やアーム操作ができません。移動するロボットは、ビルドガイドやコミュニティ作例に一部の例があります。"],
+  ["These Muse boards can't move", "この一覧のボードには、移動やアーム操作の機構がありません。"],
+  ["These boards can't 3D-scan", "このボードでは3Dスキャンはできません。Hackshop の卓上3Dスキャナーのビルドガイドを参照してください。"],
+  ["These boards have no pump", "このボードにはポンプ・バルブ・モーターの出力がありません。水やり・給餌・施錠には別の駆動回路が必要です。"],
+  ["Switching a garage door", "ガレージの開閉やリレー、商用電源の切り替えはできません。感電や火災の危険があるため、認証済みのスマートリレーを使い、配線は電気工事士に任せてください。"],
+  ["These boards drive their own small screen", "このボードは LED テープや LED マトリクスを駆動できません。LED コントローラーと十分な容量の電源が必要です。"],
+  ["A smart mirror needs", "スマートミラーには鏡の裏に置く大型モニターが必要です。この一覧の画面は数インチです。"],
+  ["These boards are indoor devices", "このボードは屋内用です。屋外では防水・通気のあるケースに入れるか、屋外センサーの値を屋内で読み取ってください。"],
+  ["This idea reuses hardware", "手持ちの機器を再利用するアイデアです。下の候補は新しいボードです。再利用や書き換えは、ファームウェアの手順集と解析事例を参照してください。"],
+  ["The idea didn't name a need", "必要な機能（音声・画面・カメラ・センサーなど）が読み取れなかったため、下の候補は汎用ボードです。上の質問に答えると絞り込めます。"],
+  ["Unknown device id", "カタログにない機器 ID が指定されたため、無視しました。"],
+];
+
 export function warningSummaryJa(warning: string) {
-  if (warning.startsWith("These Muse boards can't move")) return "この一覧のボードには、移動やアーム操作の機構がありません。";
+  const known = WARNING_SUMMARIES_JA.find(([prefix]) => warning.startsWith(prefix));
+  if (known) return known[1];
   const speaker = warning.match(/as an (.+) speaker\./);
   if (speaker) return `この候補は Muse 用です。${speaker[1]} のスピーカーとしては使えません。`;
   if (/^No (pocket|desk|wall|hidden) board /.test(warning)) return "希望の設置場所と必要な機能を同時に満たす候補がありません。";

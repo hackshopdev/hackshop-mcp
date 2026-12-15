@@ -2,6 +2,7 @@ import { pageMetadata } from "@/lib/page-metadata";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { TellMyAgent } from "@/components/TellMyAgent";
+import { ECHO_HUB_FAMILY, ECHO_HUB_PATHS } from "@/lib/firmware-echo-hub";
 import {
   allFirmwarePlaybooks,
   buildFirmwareHubAgentPrompt,
@@ -97,6 +98,11 @@ export default function FirmwareHubPage() {
                 </p>
                 <h2 id={`family-title-${group.family}`}>{group.label}</h2>
               </div>
+              {group.family === ECHO_HUB_FAMILY && (
+                <Link className={styles.cardAction} href={ECHO_HUB_PATHS.en}>
+                  Which Echo models are supported? →
+                </Link>
+              )}
             </header>
 
             <div className={styles.cardGrid}>

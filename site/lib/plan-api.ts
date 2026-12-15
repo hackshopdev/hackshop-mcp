@@ -35,11 +35,27 @@ export interface PlanQuestion {
   options: PlanQuestionOption[];
 }
 
+/** A Hackshop build guide (digital prototype) or a third-party community build. */
+export interface PlanBuildGuide {
+  id: string;
+  kind: "hackshop_guide" | "community_build";
+  title: string;
+  summary: string;
+  url: string;
+  prototype: boolean;
+  note: string;
+  license?: string;
+  difficulty?: number;
+}
+
 export interface PlanResponse {
   inferred_needs: string[];
-  fit?: "all" | "partial" | "none";
+  fit?: "all" | "partial" | "none" | "unknown";
   notes?: string[];
+  /** Plain language for the person. Agent instructions are in agent_hints. */
   warnings?: string[];
+  agent_hints?: string[];
+  see_also?: { build_guides: PlanBuildGuide[] };
   questions?: PlanQuestion[];
   picks: PlanPick[];
 }

@@ -5,6 +5,7 @@ import { pageMetadata } from "@/lib/page-metadata";
 import { BenchProjectGuide } from "@/components/bench/BenchProjectGuide";
 import { benchProjects, benchResourceUri } from "@/lib/bench-projects";
 import { AgentPageBar } from "@/components/AgentPageBar";
+import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { TellMyAgent } from "@/components/TellMyAgent";
@@ -77,7 +78,10 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
   const maker = makerProjects.find(item => item.slug === slug);
   if (maker) return <>
     <SiteHeader cta={{ label: "Start a build", href: "/#start" }} />
-    <main className={styles.page}><MakerGuide project={maker} example={example} locale="en" /></main>
+    <main className={styles.page}>
+      <MakerGuide project={maker} example={example} locale="en" />
+      <RelatedGuides locale="en" from="reverse-engineering" device={example.catalog_device_ids[0]} contained />
+    </main>
     <SiteFooter />
   </>;
   const faqs = buildReverseEngineeringFaqs(example);
@@ -413,6 +417,7 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
             </div>
           </section>
         )}
+        <RelatedGuides locale="en" from="reverse-engineering" device={example.catalog_device_ids[0]} />
       </div>
       <SiteFooter />
     </main>

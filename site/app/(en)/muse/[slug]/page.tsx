@@ -9,6 +9,7 @@ import { NextStepBar, type NextStepItem } from "@/components/NextStepBar";
 import { ProductTile } from "@/components/ProductTile";
 import { BoardSeeInside } from "@/components/renders/BoardSeeInside";
 import { RenderHero } from "@/components/renders/RenderHero";
+import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { StartBuildButton } from "@/components/StartBuildButton";
@@ -327,6 +328,8 @@ export default async function BoardPage({ params }: Props) {
             </div>
           </section>
         ) : null}
+
+        <RelatedGuides locale="en" from="muse" device={row.device.id} />
 
         {faqs.length > 0 ? (
           <section className={ui.section} aria-labelledby="board-faq">

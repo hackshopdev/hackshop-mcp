@@ -1,8 +1,10 @@
 import { pageMetadata } from "@/lib/page-metadata";
 import { AgentPageBar } from "@/components/AgentPageBar";
+import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { TellMyAgent } from "@/components/TellMyAgent";
+import { ECHO_HUB_FAMILY, ECHO_HUB_PATHS } from "@/lib/firmware-echo-hub";
 import {
   allFirmwareSlugs,
   artifactPolicyLabels,
@@ -133,6 +135,13 @@ export default async function FirmwarePlaybookDetailPage({ params }: Props) {
             </span>
             <span>Playbook ID: {playbook.id}</span>
           </div>
+          {playbook.family === ECHO_HUB_FAMILY && (
+            <p style={{ margin: "12px 0 0" }}>
+              <Link className={styles.cardAction} href={ECHO_HUB_PATHS.en}>
+                All Echo models: which are supported →
+              </Link>
+            </p>
+          )}
 
           <aside className={styles.humanGateBanner} data-risk={peakRisk}>
             <strong>Human-run safety boundary &amp; fail-closed compatibility</strong>
@@ -456,6 +465,7 @@ export default async function FirmwarePlaybookDetailPage({ params }: Props) {
             </div>
           </section>
         )}
+        <RelatedGuides locale="en" from="firmware" device={playbook.device_id} />
       </div>
       <SiteFooter />
     </main>

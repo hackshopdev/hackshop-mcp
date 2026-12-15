@@ -3,6 +3,7 @@ import { ArticleConversionCard } from "@/components/ArticleConversionCard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { HardwareGuideMedia } from "@/components/hardware/HardwareGuideMedia";
+import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import { boardPath } from "@/lib/board-slugs";
 import { loadCatalog } from "@/lib/catalog";
 import {
@@ -184,6 +185,7 @@ export default async function ResourceArticle({ params }: Props) {
             </p>
           </aside>
         </div>
+        <RelatedGuides locale="en" from="resource" article={post} />
         <footer className={styles.footer}>
           Educational information, not individualized legal, financial, or safety advice. Prices change; check the
           seller before you buy.

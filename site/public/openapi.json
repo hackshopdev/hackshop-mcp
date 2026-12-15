@@ -560,9 +560,10 @@
             "enum": [
               "all",
               "partial",
-              "none"
+              "none",
+              "unknown"
             ],
-            "description": "none when no board that meets the hard needs fits the budget."
+            "description": "all: the top pick does everything asked. partial: it does some of it, or the idea also needs something these boards can't do (see out_of_scope). none: nothing workable fits the budget, or the idea is out of scope and the top pick meets none of its needs (offer see_also instead of a build). unknown: the idea named no need the planner recognises (a size or budget alone doesn't count), so the picks are general-purpose boards, not a match."
           },
           "notes": {
             "type": "array",
@@ -575,6 +576,33 @@
             "items": {
               "type": "string"
             }
+          },
+          "agent_hints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Instructions for the calling agent (which tools or fields to use next). warnings stay plain language for the person."
+          },
+          "out_of_scope": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "movement",
+                "3d-scanning",
+                "actuation",
+                "mains-switching",
+                "led-lighting",
+                "large-display",
+                "outdoor",
+                "device-reuse"
+              ]
+            },
+            "description": "What the idea needs that these boards can't do. Any entry keeps fit at partial."
+          },
+          "see_also": {
+            "$ref": "#/components/schemas/SeeAlso"
           },
           "difficulty_note": {
             "type": "string",
@@ -631,7 +659,8 @@
           "warnings",
           "intake",
           "questions",
-          "picks"
+          "picks",
+          "agent_hints"
         ]
       },
       "Error": {
@@ -643,6 +672,213 @@
         },
         "required": [
           "error"
+        ]
+      },
+      "BuildGuide": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "hackshop_guide",
+              "community_build"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "Guide page (https://www.hackshop.dev/guides/<slug>) or the community project's page."
+          },
+          "prototype": {
+            "type": "boolean",
+            "description": "True for Hackshop's guides: digital prototypes, designed and simulated in 3D, not physically built."
+          },
+          "tested_by_hackshop": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "digital_prototype",
+              "community_project"
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "device_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "project_url": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "safety_notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "docs_url": {
+            "type": "string"
+          },
+          "hardware": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "role"
+              ]
+            }
+          },
+          "difficulty": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "Community builds: 1 = beginner, 5 = expert."
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "est_cost_usd": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Low and high USD estimate; null when no figure was checked."
+          },
+          "cost_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_activity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Date of the last commit or release seen (YYYY-MM-DD)."
+          },
+          "community": {
+            "type": "string",
+            "description": "Rough community size: small, medium or large."
+          },
+          "checked_at": {
+            "type": "string",
+            "description": "Date Hackshop last checked the project (YYYY-MM-DD)."
+          },
+          "matched": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "summary",
+          "url",
+          "prototype",
+          "tested_by_hackshop",
+          "status",
+          "note"
+        ]
+      },
+      "SeeAlso": {
+        "type": "object",
+        "properties": {
+          "build_guides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BuildGuide"
+            },
+            "description": "Matching build guides, ranked by match score; on a tie Hackshop's digital-prototype guides come before community builds. Also searchable with the MCP tool find_build_guides."
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "type": "string",
+                  "enum": [
+                    "find_build_guides",
+                    "find_firmware_playbooks",
+                    "find_reverse_engineering_examples"
+                  ]
+                },
+                "arguments": {
+                  "type": "object"
+                },
+                "why": {
+                  "type": "string"
+                },
+                "matching_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Ids that call returns today."
+                }
+              },
+              "required": [
+                "tool",
+                "arguments",
+                "why",
+                "matching_ids"
+              ]
+            },
+            "description": "Other hackshop MCP calls worth making for this idea, e.g. firmware playbooks when it reuses or reflashes a device."
+          }
+        },
+        "required": [
+          "build_guides",
+          "tools"
         ]
       }
     }

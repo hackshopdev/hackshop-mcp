@@ -6,6 +6,14 @@ import {
   type DifficultyLevel,
 } from "./difficulty.js";
 import {
+  keywordMatch,
+  matchBuildGuides,
+  findBuildGuides,
+  type BuildGuideResult,
+} from "./build-guides.js";
+import { findFirmwarePlaybooks } from "./firmware-tools.js";
+import { findReverseEngineeringExamples } from "./reverse-engineering-tools.js";
+import {
   NEED_VALUES,
   type CoreContext,
   type DeviceEntry,
@@ -133,9 +141,23 @@ export interface PlanGadgetOutput {
   inferred_preferences: InferredPreference[];
   inferred_size: Size;
   budget_usd: number | null;
-  fit: "all" | "partial" | "none";
+  /**
+   * all: the top pick does everything asked. partial: some of it, or the idea
+   * also needs something these boards can't do (see out_of_scope). none:
+   * nothing workable fits the budget, or the idea is out of scope and the top
+   * pick meets none of its needs. unknown: the idea named no need the planner
+   * recognises, so the picks are general-purpose boards, not a match.
+   */
+  fit: PlanFit;
   notes: string[];
+  /** Plain-language cautions for the person; no tool names. */
   warnings: string[];
+  /** Instructions for the calling agent: which tools or fields to use next. */
+  agent_hints: string[];
+  /** Parts of the idea these boards can't do (movement, 3D scanning, pumps, mains switching...). */
+  out_of_scope: ScopeLimitId[];
+  /** Related build guides and other hackshop tools worth calling for this idea. */
+  see_also: PlanSeeAlso;
   difficulty_note?: string;
   intake: {
     complete: boolean;
@@ -185,6 +207,34 @@ export interface PlanGadgetOutput {
 
 type InferredPreference = "cheap" | FitSize;
 
+export const PLAN_FIT_VALUES = ["all", "partial", "none", "unknown"] as const;
+export type PlanFit = (typeof PLAN_FIT_VALUES)[number];
+
+export const SCOPE_LIMIT_IDS = [
+  "movement",
+  "3d-scanning",
+  "actuation",
+  "mains-switching",
+  "led-lighting",
+  "large-display",
+  "outdoor",
+  "device-reuse",
+] as const;
+export type ScopeLimitId = (typeof SCOPE_LIMIT_IDS)[number];
+
+export interface PlanToolPointer {
+  tool: "find_build_guides" | "find_firmware_playbooks" | "find_reverse_engineering_examples";
+  arguments: Record<string, unknown>;
+  why: string;
+  /** Ids the call returns today, computed deterministically from the same data. */
+  matching_ids: string[];
+}
+
+export interface PlanSeeAlso {
+  build_guides: BuildGuideResult[];
+  tools: PlanToolPointer[];
+}
+
 const NEED_ORDER: Need[] = [...NEED_VALUES];
 const HARD_NEEDS = new Set<Need>(["voice", "camera", "air-sensors", "e-ink", "linux"]);
 
@@ -204,17 +254,19 @@ const NEED_KEYWORDS: Record<Need, string[]> = {
     "microphone",
     "listen",
     "companion",
+    "talking",
+    "speaking",
   ],
   screen: ["screen", "display", "show", "shows", "showing", "face", "avatar", "dashboard", "status"],
   images: ["image", "images", "photo", "photos", "picture", "pictures", "art", "album"],
   touch: ["touch", "touchscreen", "tap", "swipe"],
   camera: ["camera", "see", "look", "looks", "watch", "watches", "vision"],
-  "air-sensors": ["air", "co2", "air quality", "tvoc", "humidity", "temperature"],
+  "air-sensors": ["air", "co2", "air quality", "tvoc", "humidity", "temperature", "weather station"],
   "e-ink": ["e-ink", "eink", "e-paper", "epaper"],
   battery: ["battery", "portable", "pocket", "carry", "wearable", "keychain"],
   round: ["round", "circle", "circular", "orb", "puck"],
   "home-tunnel": ["home network", "lan", "smart home", "lights", "sonos", "hue", "tv"],
-  "big-screen": ["calendar", "wall", "fridge", "kitchen", "frame", "poster", "big screen", "large screen"],
+  "big-screen": ["calendar", "wall", "fridge", "kitchen", "frame", "poster", "big screen", "large screen", "smart mirror", "magic mirror", "bathroom mirror", "mirror display"],
   compute: ["server", "home assistant", "homelab", "nas", "docker", "media server", "plex"],
   linux: [
     "shell",
@@ -230,6 +282,33 @@ const NEED_KEYWORDS: Record<Need, string[]> = {
   ],
 };
 
+// Japanese words for the same needs and sizes, matched as substrings. Only
+// words whose meaning is unambiguous in a gadget idea.
+const NEED_KEYWORDS_JA: Partial<Record<Need, string[]>> = {
+  voice: ["話す", "話せ", "話し", "会話", "音声", "しゃべ", "喋"],
+  screen: ["画面", "ディスプレイ", "表示"],
+  touch: ["タッチ"],
+  camera: ["カメラ"],
+  "air-sensors": ["空気", "二酸化炭素", "温度", "湿度"],
+  "e-ink": ["電子ペーパー"],
+  battery: ["電池", "バッテリー", "持ち歩", "ポケット"],
+  round: ["丸い", "円形"],
+  "big-screen": ["カレンダー", "壁", "冷蔵庫"],
+};
+const SIZE_KEYWORDS_JA: Record<FitSize, string[]> = {
+  pocket: ["ポケット", "持ち歩"],
+  desk: ["机", "デスク", "卓上"],
+  wall: ["壁", "冷蔵庫"],
+  hidden: ["隠", "画面なし"],
+};
+
+// Negated phrases ("no screen", "no budget limit") must not count as asking for the thing.
+const NEGATED_PHRASES = /\b(?:no|without(?:\s+an?)?|zero)\s+(?:screen|display)s?\b|\bscreenless\b|\bno\s+(?:budget(?:\s+limit)?|limit|price\s+limit)\b|\bunlimited\s+budget\b/gi;
+
+function scrubNegations(idea: string): string {
+  return idea.replace(NEGATED_PHRASES, " ");
+}
+
 const CHEAP_KEYWORDS = ["cheap", "cheapest", "inexpensive", "budget", "low-cost", "affordable"];
 const SIZE_KEYWORDS: Record<FitSize, string[]> = {
   pocket: ["pocket", "portable", "keychain", "wearable"],
@@ -237,6 +316,8 @@ const SIZE_KEYWORDS: Record<FitSize, string[]> = {
   wall: ["wall", "fridge", "kitchen", "frame", "poster"],
   hidden: ["hidden", "closet", "no screen", "headless"],
 };
+// The most specific placement wins: "hidden in a shelf" is hidden, not desk.
+const SIZE_ORDER: FitSize[] = ["hidden", "pocket", "desk", "wall"];
 
 const NON_MUSE_ASSISTANTS: Array<[RegExp, string]> = [
   [/\b(alexa|echo)\b/i, "Alexa"],
@@ -263,11 +344,180 @@ const MOVEMENT_KEYWORDS = [
   "servo",
   "motor",
   "robot that moves",
+  "wheel",
+  "wheels",
+  "wheeled",
+  "rover",
+  "robot car",
+  "rc car",
+  "drone",
+  "drones",
+  "quadcopter",
+  "fly",
+  "flies",
+  "flying",
+  "mower",
+  "lawnmower",
+  "lawn mower",
+  "mow",
+  "robot vacuum",
+  "robot vacuums",
+  "robotic vacuum",
+  "vacuum robot",
+  "legs",
+  "walking",
+  "follows me",
+  "follow me",
+  "climbs stairs",
+  "climb stairs",
+  "climbing stairs",
+  "stair-climbing",
+  "stair climbing",
+  "stair climber",
+  "skateboard",
+  "e-skateboard",
+  "electric scooter",
+  "animatronic",
+  "animatronics",
 ];
+const MOVEMENT_JA = /ドローン|芝刈り|車輪|ロボットカー|ラジコン|ロボット掃除機|自走|スケートボード|アニマトロニクス|階段を(?:上|登|昇)/g;
+const MOVEMENT_ROBOT_JA = /動く|動き|走る|走り|歩く|移動/;
 const NOT_MOVEMENT = /\b(hard|flash|usb|thumb|google|external|network|disk|ssd|nas|shared)\s+drive\b/gi;
 
 export const MOVEMENT_WARNING =
-  "These Muse boards can't move or use arms; they're screens, speakers, mics and sensors. Movement needs a robot kit, which hackshop doesn't plan yet.";
+  "These agent-gadget boards can't move or use arms; they're screens, speakers, mics and sensors. Hackshop has no board plan for a moving robot, but its build guides and community builds cover some: rovers, robot arms, robot cars, mowers and drones.";
+
+interface ScopeLimit {
+  id: Exclude<ScopeLimitId, "movement" | "device-reuse">;
+  keywords: string[];
+  keywords_ja: string[];
+  warning: string;
+}
+
+// Things the Muse / ESPHome boards can't do on their own. Each hit becomes a
+// warning and keeps fit below "all".
+const SCOPE_LIMITS: ScopeLimit[] = [
+  {
+    id: "3d-scanning",
+    keywords: ["3d scanner", "3d scanners", "3d scan", "3d scanning", "3d-scan", "3d-scanner", "photogrammetry"],
+    keywords_ja: ["3Dスキャ", "３Ｄスキャ"],
+    warning:
+      "These boards can't 3D-scan: a scanner needs a camera on a turntable or rotor, stepper motors and a computer for reconstruction. Hackshop's desktop 3D scanner build guide covers that build instead.",
+  },
+  {
+    id: "actuation",
+    keywords: [
+      "watering", "water my plants", "water the plants", "irrigation", "pump", "pumps", "valve", "valves",
+      "solenoid", "pet feeder", "pet feeders", "cat feeder", "dog feeder", "fish feeder", "automatic feeder",
+      "auto feeder", "feed my cat", "feed the cat", "feed my dog", "feed the dog", "feed my pet", "feed my pets",
+      "feed the fish", "dispense", "dispenses", "dispenser", "toss", "tosses", "tossing", "throws treats",
+      "treat launcher", "door lock", "smart lock", "unlock", "blinds", "curtains", "actuator",
+    ],
+    keywords_ja: ["水やり", "給水", "ポンプ", "給餌", "餌やり"],
+    warning:
+      "These boards have no pump, valve, motor or solenoid outputs; they're screens, speakers, mics and sensors. Watering, feeding, locking or opening something needs extra driver hardware. Hackshop's build guides and community builds cover some of these, such as plant watering and pet feeders.",
+  },
+  {
+    id: "mains-switching",
+    keywords: [
+      "garage door", "garage doors", "garage opener", "mains", "relay module", "relay modules", "relay board",
+      "relay switch", "smart relay", "light switch", "wall switch", "power outlet", "smart plug",
+      "110v", "120v", "220v", "230v", "240v", "high voltage",
+    ],
+    keywords_ja: [
+      "ガレージのシャッター", "ガレージの扉", "ガレージのドア", "ガレージを開", "ガレージ開閉", "電動シャッター",
+      "シャッター開閉", "シャッターの開閉", "シャッターを開", "シャッターを閉", "リレーモジュール", "リレー回路",
+      "100V", "コンセント",
+    ],
+    warning:
+      "Switching a garage door, a relay or mains power isn't something these boards do, and mains wiring is a shock and fire risk. Use a certified smart relay or opener, such as a Shelly or SONOFF relay with local firmware, and leave mains wiring to an electrician.",
+  },
+  {
+    id: "led-lighting",
+    keywords: [
+      "led strip", "led strips", "leds", "led wall", "led art", "led matrix", "led panel", "neopixel",
+      "neopixels", "wled", "light strip", "addressable",
+    ],
+    keywords_ja: ["LEDテープ", "LEDマトリクス", "ネオピクセル"],
+    warning:
+      "These boards drive their own small screen, not LED strips or matrices. An LED wall needs an LED controller (for example WLED on an ESP32) and a power supply sized for the LEDs; Hackshop lists community LED builds for that.",
+  },
+  {
+    id: "large-display",
+    keywords: [
+      "smart mirror", "magic mirror", "bathroom mirror", "mirror display", "two-way mirror", "tv-sized",
+      "full-size monitor",
+    ],
+    keywords_ja: ["スマートミラー", "マジックミラー", "ミラーディスプレイ", "鏡に", "鏡の中", "鏡型", "洗面所の鏡"],
+    warning:
+      "A smart mirror needs a full-size monitor behind two-way glass; the biggest screens here are a few inches. The usual build is a monitor driven by a Raspberry Pi or an old tablet; Hackshop lists a community smart-mirror build.",
+  },
+  {
+    id: "outdoor",
+    keywords: [
+      "outdoor", "outdoors", "balcony", "in the garden", "in my garden", "garden bed", "backyard", "back yard",
+      "front yard", "in the yard", "patio", "porch", "weatherproof", "rain gauge", "mounted outside",
+      "outside the house", "outside my house",
+    ],
+    keywords_ja: ["屋外", "野外", "ベランダ", "裏庭", "中庭", "お庭", "庭で", "庭に", "庭の", "庭先"],
+    warning:
+      "These boards are indoor devices with no weatherproof enclosure or outdoor-rated power. Outdoors, mount it in a sealed, ventilated enclosure, or keep it inside and read an outdoor sensor.",
+  },
+];
+
+export const DEVICE_REUSE_WARNING =
+  "This idea reuses hardware you already have. The picks below are new boards; reusing or reflashing your own device is a separate path; Hackshop lists firmware playbooks and reverse-engineering examples for some devices.";
+
+export const UNKNOWN_IDEA_WARNING =
+  "The idea didn't name a need the planner recognises (voice, screen, camera, sensors and so on), so the picks below are general-purpose boards, not a match.";
+
+export const DEVICE_REUSE_HINT =
+  "To reuse or reflash the human's own device, call find_firmware_playbooks and find_reverse_engineering_examples with the arguments in see_also.tools; check_firmware_compatibility must match exact identifiers before anything is flashed.";
+export const DEVICE_REUSE_NOTHING_HINT =
+  "find_firmware_playbooks and find_reverse_engineering_examples have nothing for this device yet, so don't promise a reflash path; offer see_also.build_guides if it lists anything.";
+export const UNKNOWN_IDEA_HINT =
+  "Ask the intake questions in `questions` and call plan_gadget again with `answers`.";
+export const OUT_OF_SCOPE_HINT =
+  "Part of this idea is out of scope for these boards (see out_of_scope). Offer see_also.build_guides (Hackshop guides and community builds) and see_also.tools before any board pick.";
+
+// Reuse needs a reuse verb or an "old <device>" next to a device noun: "spare
+// bedroom" or "notifications from my phone" are not reuse ideas.
+const REUSE_VERBS =
+  /\b(?:reuse|re-use|reusing|repurpose|repurposing|reflash|re-flash|reflashing|recycle|revive|jailbreak|jailbroken|root(?:ed|ing)?\s+(?:my|the|an?)|hack\s+my|flash(?:ing)?\s+(?:custom|new|open|alternative|my)|custom\s+firmware|open\s+firmware)\b/i;
+// The noun right after a reuse verb, for devices not in REUSE_DEVICES ("reflash my thermostat").
+const REUSE_OBJECT =
+  /\b(?:reuse|re-use|repurpose|reflash|re-flash|recycle|revive|jailbreak|hack)\s+(?:(?:my|an?|the|this|our|that|old|spare|unused|existing)\s+)*([a-z][a-z0-9-]{2,})/i;
+const OLD_DEVICE_PREFIX = "\\b(?:old|spare|unused|existing|broken|retired)\\s+(?:[\\w-]+\\s+)?";
+const TURN_INTO_PREFIX = "\\bturn(?:ing)?\\s+(?:[\\w'-]+\\s+){0,3}?";
+const REUSE_JA = /再利用|古い|使わなくなった|余った|改造|ファームウェア|書き換え|脱獄/;
+const NOT_DEVICE_OBJECTS = new Set(["it", "them", "this", "that", "these", "those", "something", "stuff", "things", "hardware", "device", "devices", "gadget", "gadgets"]);
+
+// Existing devices people ask to reuse, with the query to search the firmware
+// playbooks and reverse-engineering examples for. Most specific first.
+const REUSE_DEVICES: Array<[RegExp, string]> = [
+  [/\becho\s+dot\b/i, "echo dot"],
+  [/\becho\s+show\b/i, "echo show"],
+  [/\becho\s+spot\b/i, "echo spot"],
+  [/\bkindle\b/i, "kindle"],
+  [/\bandroid\b/i, "android"],
+  [/\b(?:ipad|tablet)\b/i, "tablet"],
+  [/\bphoto\s+frame\b/i, "photo frame"],
+  [/\brouter\b/i, "router"],
+  [/\broomba\b/i, "roomba"],
+  [/\b(?:robot\s+)?vacuum\b/i, "vacuum"],
+  [/\bsmart\s+clock\b/i, "smart clock"],
+  [/\b(?:google\s+home|nest\s+hub|homepod|smart\s+speaker)\b/i, "speaker"],
+  [/\b(?:wyze|security\s+cam|ip\s+camera)\b/i, "camera"],
+  [/\b(?:alexa|echo)\b/i, "echo"],
+  [/\b(?:phone|smartphone|iphone)\b/i, "phone"],
+];
+const REUSE_DEVICES_JA: Array<[RegExp, string]> = [
+  [/キンドル|Kindle/i, "kindle"],
+  [/エコー|アレクサ|Alexa/i, "echo"],
+  [/スマホ|スマートフォン/, "phone"],
+  [/タブレット/, "tablet"],
+  [/ルーター/, "router"],
+];
 
 interface ScoredBoard {
   device: DeviceEntry;
@@ -303,13 +553,23 @@ export function planGadget(
   const budgetUsd = request.budgetUsd;
   const inferredPreferences = inferPreferences(idea, inferredSize);
   const movement = impliesMovement(idea);
+  const reuse = detectReuse(idea);
+  const limits = scopeLimits(idea);
+  const outOfScope: ScopeLimitId[] = [
+    ...(movement ? ["movement" as const] : []),
+    ...limits.map((limit) => limit.id),
+    ...(reuse ? ["device-reuse" as const] : []),
+  ];
   const effectivePlatform = input.platform === "any" && prefersEsphome(idea)
     ? "esphome-voice"
     : input.platform;
   const warnings = [
     ...unknownOwnedDeviceWarnings(input.owned_device_ids ?? [], catalogById),
-    ...(effectivePlatform === "esphome-voice" ? [] : nonMuseAssistantWarnings(idea)),
+    // Reflashing your own Echo isn't asking for an Alexa speaker.
+    ...(effectivePlatform === "esphome-voice" || reuse ? [] : nonMuseAssistantWarnings(idea)),
     ...(movement ? [MOVEMENT_WARNING] : []),
+    ...limits.map((limit) => limit.warning),
+    ...(reuse ? [DEVICE_REUSE_WARNING] : []),
   ];
   const owned = new Set(
     (input.owned_device_ids ?? []).filter((id) => catalogById.has(id)),
@@ -370,7 +630,7 @@ export function planGadget(
       tier: candidate.board.tier,
       tier_label: candidate.tierLabel,
       score: candidate.score,
-      why: buildWhy(candidate),
+      why: buildWhy(candidate, needs, inferredSize),
       gaps: candidate.gaps,
       needs_met: candidate.satisfied,
       est_total_usd: candidate.estTotalUsd,
@@ -406,13 +666,31 @@ export function planGadget(
     top: selected[0],
     size: inferredSize,
   }));
-  const fit = computeFit({
-    needs,
-    first: selected[0],
-    budgetUsd,
-    anyWorkableWithinBudget,
-    movement,
-  });
+  // A size or budget says where and how much, not what the gadget does: an
+  // idea with no recognised need is never a match, whatever else is given.
+  const unrecognised = idea.trim().length > 0 && needs.length === 0 && outOfScope.length === 0;
+  if (unrecognised) warnings.push(UNKNOWN_IDEA_WARNING);
+  // Out of scope and the top pick meets none of the needs: nothing here does the job.
+  const noneMet = outOfScope.length > 0 &&
+    !needs.some((need) => selected[0]?.satisfied.includes(need));
+  const fit: PlanFit = unrecognised
+    ? "unknown"
+    : noneMet
+      ? "none"
+      : computeFit({
+        needs,
+        first: selected[0],
+        budgetUsd,
+        anyWorkableWithinBudget,
+        outOfScope: outOfScope.length > 0,
+      });
+  const related = seeAlso({ idea, needs, reuse, outOfScope, scopeWords: scopeKeywords(idea, limits), ctx });
+  const reusePointers = related.tools.some((tool) => tool.tool !== "find_build_guides");
+  const agentHints = [
+    ...(outOfScope.length > 0 ? [OUT_OF_SCOPE_HINT] : []),
+    ...(reuse ? [reusePointers ? DEVICE_REUSE_HINT : DEVICE_REUSE_NOTHING_HINT] : []),
+    ...(unrecognised ? [UNKNOWN_IDEA_HINT] : []),
+  ];
   const pickedPlatforms = new Map<string, Platform>();
   for (const pick of picks) {
     const platform = ctx.platforms.find((candidate) => candidate.id === pick.platform_id);
@@ -432,6 +710,9 @@ export function planGadget(
     fit,
     notes,
     warnings,
+    agent_hints: agentHints,
+    out_of_scope: outOfScope,
+    see_also: related,
     ...(movement ? { difficulty_note: MOVEMENT_DIFFICULTY_NOTE } : {}),
     intake: {
       ...intakeBase,
@@ -446,8 +727,27 @@ export function planGadget(
       max_devices_per_token: platform.terms.max_devices_per_token,
       selling_allowed: platform.terms.selling_allowed,
     })),
-    next_steps: nextSteps(picks),
+    next_steps: noneMet ? outOfScopeSteps(related) : nextSteps(picks),
   };
+}
+
+/** Next steps when no board does the core of the idea: point at see_also, not a build. */
+function outOfScopeSteps(related: PlanSeeAlso): string[] {
+  const steps = [
+    "No board here does the core of this idea, so don't start a build from these picks. Offer see_also first.",
+  ];
+  if (related.build_guides.length > 0) {
+    steps.push(
+      `see_also.build_guides: ${related.build_guides.map((guide) => guide.title).join("; ")}. Say which are Hackshop's digital prototypes and which are community projects Hackshop hasn't built or tested.`,
+    );
+  }
+  for (const tool of related.tools) {
+    steps.push(`see_also.tools: call ${tool.tool} with ${JSON.stringify(tool.arguments)} (${tool.matching_ids.length} match${tool.matching_ids.length === 1 ? "" : "es"} today).`);
+  }
+  if (related.build_guides.length === 0 && related.tools.length === 0) {
+    steps.push("Nothing in Hackshop covers this yet; ask the human which part a screen, voice or sensor board should play.");
+  }
+  return steps;
 }
 
 function prefersEsphome(idea: string): boolean {
@@ -461,7 +761,7 @@ function prefersEsphome(idea: string): boolean {
 function resolveRequest(input: PlanGadgetInput): ResolvedRequest {
   const idea = input.idea ?? "";
   const mapped = mapAnswers(input.answers);
-  const baseNeeds = input.needs ?? inferNeeds(idea);
+  const baseNeeds = input.needs ?? inferNeeds(scrubNegations(idea));
   const needs = orderNeeds([...baseNeeds, ...mapped.needs]);
   const size = input.size !== "any"
     ? input.size
@@ -532,13 +832,59 @@ function cloneQuestion(question: PlanGadgetQuestion): PlanGadgetQuestion {
 
 export function impliesMovement(idea: string): boolean {
   const text = idea.replace(NOT_MOVEMENT, " ");
-  return MOVEMENT_KEYWORDS.some((keyword) => wordBoundaryMatch(text, keyword));
+  if (MOVEMENT_KEYWORDS.some((keyword) => wordBoundaryMatch(text, keyword))) return true;
+  return new RegExp(MOVEMENT_JA.source).test(idea) || (idea.includes("ロボット") && MOVEMENT_ROBOT_JA.test(idea));
+}
+
+/** The words that put the idea out of scope, used as a short find_build_guides query. */
+function scopeKeywords(idea: string, limits: ScopeLimit[]): string[] {
+  const text = idea.replace(NOT_MOVEMENT, " ").replace(NOT_SCOPE_JA, " ");
+  const words = [
+    ...MOVEMENT_KEYWORDS,
+    ...limits.flatMap((limit) => [...limit.keywords, ...limit.keywords_ja]),
+  ].filter((keyword) => wordBoundaryMatch(text, keyword));
+  words.push(...(text.match(MOVEMENT_JA) ?? []));
+  // Drop words contained in a longer matched phrase ("garage" in "garage door").
+  return [...new Set(words)].filter((word) =>
+    !words.some((other) => other !== word && other.includes(word))
+  );
+}
+
+// Japanese words that contain a scope word without meaning it: 家庭 (home) has
+// 庭 (garden), 眼鏡 (glasses) has 鏡 (mirror).
+const NOT_SCOPE_JA = /家庭|眼鏡/g;
+
+function scopeLimits(idea: string): ScopeLimit[] {
+  const text = idea.replace(NOT_SCOPE_JA, " ");
+  return SCOPE_LIMITS.filter((limit) =>
+    [...limit.keywords, ...limit.keywords_ja].some((keyword) => wordBoundaryMatch(text, keyword))
+  );
+}
+
+/**
+ * The device noun the idea wants to reuse ("kindle", "echo dot"), used as the
+ * firmware and reverse-engineering query; null when it isn't a reuse idea.
+ */
+function detectReuse(idea: string): string | null {
+  const known = REUSE_DEVICES.find(([pattern]) => pattern.test(idea));
+  if (known) {
+    const [pattern, device] = known;
+    const nearOld = new RegExp(OLD_DEVICE_PREFIX + pattern.source, "i").test(idea);
+    const turnedInto = new RegExp(`${TURN_INTO_PREFIX}${pattern.source}[\\s\\S]*\\binto\\b`, "i").test(idea);
+    return REUSE_VERBS.test(idea) || nearOld || turnedInto ? device : null;
+  }
+  const knownJa = REUSE_DEVICES_JA.find(([pattern]) => pattern.test(idea));
+  if (knownJa) return REUSE_JA.test(idea) ? knownJa[1] : null;
+  if (!REUSE_VERBS.test(idea)) return null;
+  const object = idea.match(REUSE_OBJECT)?.[1]?.toLowerCase();
+  return object && !NOT_DEVICE_OBJECTS.has(object) ? object : null;
 }
 
 export function inferNeeds(idea: string): Need[] {
   const found = new Set<Need>();
   for (const need of NEED_ORDER) {
-    if (NEED_KEYWORDS[need].some((keyword) => wordBoundaryMatch(idea, keyword))) {
+    const keywords = [...NEED_KEYWORDS[need], ...(NEED_KEYWORDS_JA[need] ?? [])];
+    if (keywords.some((keyword) => wordBoundaryMatch(idea, keyword))) {
       found.add(need);
     }
   }
@@ -546,14 +892,18 @@ export function inferNeeds(idea: string): Need[] {
 }
 
 function inferSize(idea: string): Size {
-  for (const size of ["pocket", "desk", "wall", "hidden"] as const) {
-    if (SIZE_KEYWORDS[size].some((keyword) => wordBoundaryMatch(idea, keyword))) return size;
+  for (const size of SIZE_ORDER) {
+    const keywords = [...SIZE_KEYWORDS[size], ...SIZE_KEYWORDS_JA[size]];
+    if (keywords.some((keyword) => wordBoundaryMatch(idea, keyword))) return size;
   }
   return "any";
 }
 
 export function inferBudget(idea: string): number | undefined {
   const patterns = [
+    // Japanese: 予算50ドル, 50ドル以下, $50以内. Yen isn't converted.
+    /予算\s*[:：は]?\s*\$?\s*(\d+(?:\.\d+)?)\s*(?:ドル|USD|usd|\$)/,
+    /\$?\s*(\d+(?:\.\d+)?)\s*(?:ドル|USD|usd)?\s*(?:以下|以内|まで|未満)/,
     /\b(?:under|below|less\s+than|up\s+to|max(?:imum)?|at\s+most|within|around|about|budget(?:\s+of|\s+is|\s*[:=])?)\s*\$?\s*(\d+(?:\.\d+)?)\s*(?:usd|dollars?|bucks)?\b/i,
     /\$\s*(\d+(?:\.\d+)?)\s*(?:or\s+less|max(?:imum)?|budget|limit|cap)\b/i,
     /(?:^|\s)(?:for|<=|<)\s*\$\s*(\d+(?:\.\d+)?)\b/i,
@@ -571,7 +921,8 @@ export function inferBudget(idea: string): number | undefined {
 
 function inferPreferences(idea: string, size: Size): InferredPreference[] {
   const preferences: InferredPreference[] = [];
-  if (CHEAP_KEYWORDS.some((keyword) => wordBoundaryMatch(idea, keyword))) {
+  const text = scrubNegations(idea);
+  if (CHEAP_KEYWORDS.some((keyword) => wordBoundaryMatch(text, keyword))) {
     preferences.push("cheap");
   }
   if (size !== "any") preferences.push(size);
@@ -584,11 +935,7 @@ function orderNeeds(needs: Need[]): Need[] {
 }
 
 function wordBoundaryMatch(text: string, keyword: string): boolean {
-  const escaped = keyword
-    .toLowerCase()
-    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-    .replace(/\s+/g, "\\s+");
-  return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i").test(text);
+  return keywordMatch(text, keyword);
 }
 
 function scoreBoard(args: {
@@ -836,14 +1183,14 @@ function computeFit(args: {
   first: ScoredBoard | undefined;
   budgetUsd: number | undefined;
   anyWorkableWithinBudget: boolean;
-  movement: boolean;
-}): "all" | "partial" | "none" {
+  outOfScope: boolean;
+}): PlanFit {
   if (!args.first) return "none";
   if (args.budgetUsd !== undefined && !args.anyWorkableWithinBudget) return "none";
   const meetsAllNeeds = args.needs.every((need) => args.first!.satisfied.includes(need));
   const meetsBudget = args.budgetUsd === undefined || args.first.withinBudget === true;
-  // Nothing on the list can move or use arms, so a movement idea is at best partial.
-  if (meetsAllNeeds && meetsBudget && !args.movement) return "all";
+  // Nothing on the list can move, scan, pump or switch mains, so such an idea is at best partial.
+  if (meetsAllNeeds && meetsBudget && !args.outOfScope) return "all";
   return "partial";
 }
 
@@ -972,13 +1319,17 @@ function needWords(needs: Need[]): string {
   return sentenceList(needs.map(needLabel));
 }
 
-function buildWhy(candidate: ScoredBoard): string {
+function buildWhy(candidate: ScoredBoard, needs: Need[], size: Size): string {
   const fragments = candidate.satisfied.map((need) => satisfiedPhrase(need, candidate.board));
+  const list = candidate.platform.id === "esphome-voice" ? "Home Assistant Voice & ESPHome" : "Muse";
+  // Never claim a match that isn't there.
   const prefix = fragments.length > 0
     ? sentenceList(fragments)
-    : candidate.platform.id === "esphome-voice"
-      ? "Best available Home Assistant Voice & ESPHome match"
-      : "Best available Muse gadget match";
+    : needs.length === 0 && size !== "any" && candidate.sizeFit === true
+      ? `Fits ${SIZE_PLACE[size]}; the request named no screen, voice, camera or sensor need`
+      : needs.length === 0
+      ? `General-purpose ${list} board; the request named no screen, voice, camera or sensor need, so this isn't a matched pick`
+      : `Doesn't meet the stated needs (see gaps); listed as the closest ${list} option`;
   return `${capitalize(prefix)}. ${candidate.board.note}`;
 }
 
@@ -1166,4 +1517,60 @@ function boardSetupSteps(platform: Platform, board: PlatformBoard): string[] {
       .replace("tools/muse/board.sh flash <board> PORT", flashCommandForBuild(board.build))
       .replace("<board>", museBoard ?? "<board>"),
   );
+}
+
+function seeAlso(args: {
+  idea: string;
+  needs: Need[];
+  reuse: string | null;
+  outOfScope: ScopeLimitId[];
+  scopeWords: string[];
+  ctx: CoreContext;
+}): PlanSeeAlso {
+  const { idea, needs, reuse, outOfScope, scopeWords, ctx } = args;
+  const buildGuides = matchBuildGuides(idea, ctx.buildGuides ?? [], { needs, limit: 3, siteUrl: ctx.siteUrl });
+  const tools: PlanToolPointer[] = [];
+
+  if (reuse !== null) {
+    const playbookArgs = { query: reuse, limit: 3 };
+    const playbooks = findFirmwarePlaybooks({ ...playbookArgs, risk_tolerance: "moderate" }, ctx);
+    tools.push({
+      tool: "find_firmware_playbooks",
+      arguments: playbookArgs,
+      why: "Curated owner-authorized firmware and local-control paths for hardware you already own; check_firmware_compatibility must match exact identifiers before anything is flashed.",
+      matching_ids: playbooks.matches.map((match) => match.playbook_id),
+    });
+    const exampleArgs = { query: reuse, limit: 3 };
+    const examples = findReverseEngineeringExamples(exampleArgs, ctx);
+    tools.push({
+      tool: "find_reverse_engineering_examples",
+      arguments: exampleArgs,
+      why: "Source-linked projects that repurposed or reverse-engineered similar devices, with evidence labels.",
+      matching_ids: examples.matches.map((match) => match.id),
+    });
+  } else if (outOfScope.includes("mains-switching")) {
+    // Relay playbooks touch mains wiring, so they only list at high risk tolerance.
+    const playbookArgs = { query: "relay", risk_tolerance: "high" as const, limit: 3 };
+    const playbooks = findFirmwarePlaybooks(playbookArgs, ctx);
+    tools.push({
+      tool: "find_firmware_playbooks",
+      arguments: playbookArgs,
+      why: "A certified smart relay with local firmware is the usual way to switch a door opener or mains load. These playbooks are high risk because of mains wiring: read their risks, and leave the wiring to an electrician.",
+      matching_ids: playbooks.matches.map((match) => match.playbook_id),
+    });
+  }
+
+  if (scopeWords.length > 0 && (ctx.buildGuides ?? []).length > 0) {
+    const query = scopeWords.join(" ").slice(0, 200);
+    const found = findBuildGuides({ query, limit: 5 }, ctx);
+    tools.push({
+      tool: "find_build_guides",
+      arguments: { query },
+      why: "Build guides beyond these boards: Hackshop's digital-prototype guides and community builds.",
+      matching_ids: found.matches.map((match) => match.id),
+    });
+  }
+
+  // A pointer that returns nothing isn't worth making.
+  return { build_guides: buildGuides, tools: tools.filter((tool) => tool.matching_ids.length > 0) };
 }

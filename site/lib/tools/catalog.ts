@@ -9,6 +9,8 @@ export interface ToolInfo {
   blurb: string;
   /** Meta description. */
   description: string;
+  /** ISO date the page last changed, for the sitemap. Omit to use the tools default. */
+  updated?: string;
 }
 
 export const TOOLS: readonly ToolInfo[] = [
@@ -32,9 +34,28 @@ export const TOOLS: readonly ToolInfo[] = [
     slug: "esp32-port-finder",
     path: "/tools/esp32-port-finder",
     name: "ESP32 port finder",
-    blurb: "ESP32 not showing up in Arduino IDE or Device Manager? Detect your USB chip, port name & drivers.",
+    blurb: "ESP32 not showing up in Arduino IDE or Device Manager? Compare port lists and find which port is your board.",
     description:
-      "No ESP32 port in Arduino IDE? Compare COM, /dev/cu.* and ttyUSB* listings, check Device Manager and find the CP210x, CH340 or CH9102 driver.",
+      "No ESP32 port in Arduino IDE? Compare COM, /dev/cu.* and ttyUSB* lists before and after plugging in, check Device Manager and find the port to select.",
+    updated: "2026-12-14",
+  },
+  {
+    slug: "esp32-usb-driver-finder",
+    path: "/tools/esp32-usb-driver-finder",
+    name: "ESP32 USB driver finder",
+    blurb: "CH340, CP2102, CH9102 or FTDI? Read your board's USB ID and get the official driver for your computer.",
+    description:
+      "Plug in your ESP32 and let the browser read its USB ID. See if it uses a CH340, CP2102, CH9102 or FTDI chip and get the official driver for your OS.",
+    updated: "2026-12-14",
+  },
+  {
+    slug: "esp32-failed-to-connect",
+    path: "/tools/esp32-failed-to-connect",
+    name: "ESP32 \"Failed to connect\" fixer",
+    blurb: "Paste the esptool or Arduino IDE upload error and get the cause and the fixes in order.",
+    description:
+      "ESP32 upload says Failed to connect? Paste the esptool or Arduino IDE error, or let the browser read the boot message, and get the cause and the fixes.",
+    updated: "2026-12-14",
   },
   {
     slug: "3d-print-cost-calculator",

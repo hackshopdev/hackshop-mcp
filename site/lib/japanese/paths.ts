@@ -1,7 +1,17 @@
+import originalSlugs from "./original-slugs.json";
+
+// Articles written for the Japanese edition have no English page to pair with.
+const japaneseOnly = new Set(originalSlugs.map((slug) => `/ja/resources/${slug}`));
+export function japaneseOnlyPath(pathname: string | null) {
+  const ja = "/ja" + (pathname ?? "").replace(/^\/ja(?=\/|$)/, "").replace(/\/$/, "");
+  return japaneseOnly.has(ja) ? ja : null;
+}
+
 // Match user-facing page shapes only. APIs, downloaded files and private admin
 // routes have one language-independent URL.
 export function languagePaths(pathname: string | null) {
   if (!pathname || !pathname.startsWith("/") || pathname.startsWith("//")) return null;
+  if (japaneseOnlyPath(pathname)) return null;
   const en = (pathname.replace(/^\/ja(?=\/|$)/, "").replace(/\/$/, "") || "/");
   if (en !== "/" && en !== "/displays/kitchen-calendar" && !/^\/(?:about|contact|privacy|terms|store|learn|inventory|templates|displays|gallery|studio)$/.test(en)
     && !/^\/(?:devices|projects|community|ideas|models|resources|firmware|reverse-engineering|muse|tools)(?:\/[a-zA-Z0-9_-]+)?$/.test(en)
@@ -13,5 +23,7 @@ export function languagePaths(pathname: string | null) {
 
 export function languageAlternates(pathname: string) {
   const paths = languagePaths(pathname);
-  return paths ? { ...paths, "x-default": paths.en } : undefined;
+  if (paths) return { ...paths, "x-default": paths.en };
+  const ja = japaneseOnlyPath(pathname);
+  return ja ? { ja } : undefined;
 }

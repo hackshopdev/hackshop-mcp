@@ -1,0 +1,2365 @@
+[
+  {
+    "id": "airgradient-open-air-quality-monitor",
+    "kind": "community_build",
+    "title": "AirGradient open-source air quality monitor",
+    "summary": "An ESP32-C3 monitor measuring particulates, CO2, VOC/NOx, temperature and humidity, with open hardware files, 3D-printable cases and build guides for indoor and outdoor versions.",
+    "needs": [
+      "air-sensors"
+    ],
+    "tags": [
+      "air-quality",
+      "temperature",
+      "humidity",
+      "esp32",
+      "arduino",
+      "home-assistant"
+    ],
+    "keywords": [
+      "air quality monitor",
+      "co2 monitor",
+      "pm2.5 sensor",
+      "indoor air quality",
+      "airgradient",
+      "air quality sensor",
+      "co2 sensor"
+    ],
+    "keywords_ja": [
+      "空気質モニター",
+      "CO2モニター",
+      "PM2.5 測定"
+    ],
+    "project_url": "https://github.com/Open-Air-Foundation/firmware-one-openair",
+    "docs_url": "https://www.airgradient.com/documentation/kb/kb-diy-the-airgradient-builds-overview/",
+    "license": "CC BY-SA 4.0",
+    "evidence": "documented",
+    "safety_notes": [
+      "Current ONE and Open Air designs are mostly bought as kits from AirGradient; the open part is the firmware, PCB files and build guides.",
+      "The older D1-mini based DIY Basic/Pro builds are no longer maintained and are not supported by current firmware.",
+      "AirGradient notes the certified ONE firmware is closed source; check which firmware you flash.",
+      "Outdoor Open Air units need a weatherproof mount; keep USB power connectors dry."
+    ],
+    "hardware": [
+      {
+        "name": "ESP32-C3-Mini controller on AirGradient PCB",
+        "role": "controller"
+      },
+      {
+        "name": "Plantower PMS particulate sensor (PMS5003/PMS5003T)",
+        "role": "sensor"
+      },
+      {
+        "name": "SenseAir S8 CO2 sensor",
+        "role": "sensor"
+      },
+      {
+        "name": "Sensirion SGP41 VOC/NOx module",
+        "role": "sensor"
+      },
+      {
+        "name": "Sensirion SHT40 temperature/humidity module",
+        "role": "sensor"
+      }
+    ],
+    "difficulty": 3,
+    "skills": [
+      "soldering",
+      "arduino",
+      "3d-printing"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-12-02",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "badge-magic-led-name-badge",
+    "kind": "community_build",
+    "title": "Badge Magic for Bluetooth LED name badges",
+    "summary": "An open phone app that sends scrolling text, drawings and animations to cheap Bluetooth LED name badges, plus optional open firmware you can flash onto the common CH582M 11x44 badge.",
+    "needs": [
+      "battery"
+    ],
+    "tags": [
+      "wearable",
+      "lights",
+      "battery",
+      "buttons",
+      "android"
+    ],
+    "keywords": [
+      "wearable badge",
+      "led name badge",
+      "programmable name tag",
+      "conference badge",
+      "scrolling led badge",
+      "badge magic",
+      "badgemagic",
+      "name badge",
+      "led badge",
+      "name tag",
+      "badge"
+    ],
+    "keywords_ja": [
+      "LEDネームバッジ",
+      "電子名札",
+      "LEDバッジ"
+    ],
+    "project_url": "https://github.com/fossasia/badgemagic-app",
+    "docs_url": "https://github.com/fossasia/badgemagic-firmware",
+    "license": "Apache-2.0 (app and firmware)",
+    "evidence": "documented",
+    "safety_notes": [
+      "Reflashing is optional and only for the CH582M 11x44 variant: the vendor firmware is read-protected, so a wrong flash cannot be undone. Open the badge and check the chip and LED count first.",
+      "Badges contain a small Li-ion cell: charge with the supplied USB port and stop using a badge that swells or gets hot.",
+      "Flashing patterns can bother people with photosensitive epilepsy."
+    ],
+    "hardware": [
+      {
+        "name": "Bluetooth LED name badge (open firmware targets WCH CH582M with an 11x44 LED matrix)",
+        "role": "badge"
+      },
+      {
+        "name": "Android or iOS phone with the Badge Magic app",
+        "role": "controller"
+      },
+      {
+        "name": "USB cable and the wchisp tool (only for reflashing)",
+        "role": "flashing"
+      }
+    ],
+    "difficulty": 1,
+    "skills": [
+      "firmware-flashing"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-12-11",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "betaflight-fpv-quadcopter",
+    "kind": "community_build",
+    "title": "Betaflight FPV quadcopter build",
+    "summary": "Open-source flight controller firmware for hobby quadcopters, configured with the Betaflight app on a quad you assemble from frame, flight controller, ESCs, motors and receiver.",
+    "needs": [
+      "battery"
+    ],
+    "tags": [
+      "flight",
+      "battery",
+      "outdoor",
+      "stm32"
+    ],
+    "keywords": [
+      "drone",
+      "build a drone",
+      "fpv drone",
+      "quadcopter",
+      "racing drone",
+      "betaflight",
+      "fpv",
+      "drones",
+      "quadcopters",
+      "flight controller"
+    ],
+    "keywords_ja": [
+      "ドローン 自作",
+      "FPVドローン",
+      "フライトコントローラー"
+    ],
+    "project_url": "https://github.com/betaflight/betaflight",
+    "docs_url": "https://betaflight.com/docs/wiki",
+    "license": "GPL-3.0",
+    "evidence": "documented",
+    "safety_notes": [
+      "Propellers: always remove them while configuring or testing motors on the bench.",
+      "LiPo packs: use a LiPo charger and fireproof bag; never charge unattended.",
+      "Drone rules vary by country (registration, remote ID, line of sight, no-fly zones); check local law before flying.",
+      "Betaflight does not sell hardware; wiring and tuning are your responsibility."
+    ],
+    "hardware": [
+      {
+        "name": "Betaflight-supported flight controller (STM32 F4/F7/G4/H7 class)",
+        "role": "flight controller"
+      },
+      {
+        "name": "ESCs supporting DShot",
+        "role": "motor control"
+      },
+      {
+        "name": "Receiver (e.g. CRSF or SBUS)",
+        "role": "radio link"
+      },
+      {
+        "name": "Frame, brushless motors, propellers and LiPo pack (your choice; Betaflight publishes no BOM)",
+        "role": "airframe"
+      }
+    ],
+    "difficulty": 4,
+    "skills": [
+      "soldering",
+      "configuration",
+      "drone-tuning"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-12-13",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "bresser-weather-sensor-receiver",
+    "kind": "community_build",
+    "title": "Bresser weather sensor receiver (ESP32 to MQTT / Home Assistant)",
+    "summary": "An ESP32 plus a LoRa-style radio board that picks up the 868 MHz signal from an off-the-shelf Bresser outdoor weather sensor and publishes the readings over MQTT.",
+    "needs": [
+      "air-sensors"
+    ],
+    "tags": [
+      "temperature",
+      "humidity",
+      "outdoor",
+      "esp32",
+      "arduino",
+      "home-assistant"
+    ],
+    "keywords": [
+      "weather station",
+      "outdoor weather station",
+      "weather station to home assistant",
+      "rain and wind logging",
+      "bresser sensor receiver",
+      "bresser",
+      "weather sensor",
+      "rain gauge",
+      "anemometer"
+    ],
+    "keywords_ja": [
+      "気象観測",
+      "ウェザーステーション",
+      "風速計",
+      "雨量計"
+    ],
+    "project_url": "https://github.com/matthias-bs/BresserWeatherSensorReceiver",
+    "docs_url": "https://github.com/matthias-bs/BresserWeatherSensorReceiver/wiki",
+    "license": "MIT",
+    "evidence": "documented",
+    "safety_notes": [
+      "The outdoor sensor itself is a commercial Bresser unit with its own batteries; only the receiver is a build.",
+      "868 MHz radio: use the correct frequency band for your region and a matching antenna."
+    ],
+    "hardware": [
+      {
+        "name": "ESP32 board with SX1276/SX1262/CC1101 radio (e.g. LILYGO TTGO LoRa32, Heltec WiFi LoRa 32)",
+        "role": "receiver"
+      },
+      {
+        "name": "Bresser 5-in-1, 6-in-1 or 7-in-1 outdoor weather sensor (bought separately)",
+        "role": "outdoor sensor"
+      }
+    ],
+    "difficulty": 3,
+    "skills": [
+      "arduino",
+      "soldering"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-11-27",
+    "community": "medium",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "circuitsetup-6ch-esp32-energy-meter",
+    "kind": "community_build",
+    "title": "CircuitSetup 6-channel ESP32 energy meter (ESPHome)",
+    "summary": "An ESP32 board with two ATM90E32 metering chips and clamp-on current sensors that measures power per circuit and feeds the Home Assistant Energy dashboard.",
+    "needs": [],
+    "tags": [
+      "mains",
+      "esp32",
+      "esphome",
+      "home-assistant"
+    ],
+    "keywords": [
+      "energy monitor",
+      "home power monitor",
+      "circuit level electricity monitoring",
+      "solar and mains monitoring",
+      "circuitsetup",
+      "energy meter",
+      "power monitor",
+      "electricity monitor"
+    ],
+    "keywords_ja": [
+      "電力モニター",
+      "消費電力 測定",
+      "電力 見える化"
+    ],
+    "project_url": "https://github.com/CircuitSetup/Expandable-6-Channel-ESP32-Energy-Meter",
+    "docs_url": "https://github.com/CircuitSetup/Expandable-6-Channel-ESP32-Energy-Meter",
+    "license": "MIT",
+    "evidence": "documented",
+    "safety_notes": [
+      "Mains voltage: clamps go around live conductors inside a distribution panel; switch off power and have a licensed electrician do panel work where the law requires it.",
+      "Use an AC-AC transformer for the voltage reference, never a DC wall adapter.",
+      "Only cut the jumper traces for CTs with built-in burden resistors; the wrong choice gives wrong readings.",
+      "Insert the ESP32 with 3V3 at the marked corner; the wrong orientation can short the board.",
+      "Never open the clamp CT's secondary circuit while current flows unless it has a built-in burden resistor.",
+      "The main board is sold by CircuitSetup; the repo gives design files and firmware."
+    ],
+    "hardware": [
+      {
+        "name": "CircuitSetup Expandable 6-Channel ESP32 Energy Meter board (2x ATM90E32AS)",
+        "role": "metering"
+      },
+      {
+        "name": "ESP32 DevKit (e.g. ESP32-DevKitC-32E or NodeMCU 32S)",
+        "role": "controller"
+      },
+      {
+        "name": "SCT-013 / SCT-016 / SCT-024 style current transformers",
+        "role": "current sensing"
+      },
+      {
+        "name": "AC-AC voltage transformer (9V or 12V AC)",
+        "role": "voltage reference"
+      }
+    ],
+    "difficulty": 3,
+    "skills": [
+      "esphome",
+      "mains-wiring"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-11-25",
+    "community": "medium",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "clockwise-esp32-matrix-clock",
+    "kind": "community_build",
+    "title": "Clockwise ESP32 LED matrix desk clock",
+    "summary": "A 64x64 HUB75 LED matrix driven by an ESP32 that shows animated clockfaces such as a Mario-style clock, flashed from a web page and configured over WiFi.",
+    "needs": [
+      "screen"
+    ],
+    "tags": [
+      "screen",
+      "lights",
+      "esp32"
+    ],
+    "keywords": [
+      "desk clock",
+      "led matrix clock",
+      "pixel clock",
+      "info display",
+      "clockwise",
+      "matrix clock",
+      "hub75"
+    ],
+    "keywords_ja": [
+      "LEDマトリクス時計",
+      "ピクセル時計",
+      "置き時計 自作"
+    ],
+    "project_url": "https://github.com/jnthas/clockwise",
+    "docs_url": "https://github.com/jnthas/clockwise",
+    "license": "MIT",
+    "evidence": "documented",
+    "safety_notes": [
+      "Use a regulated 5V supply rated for the panel; matrix panels can pull several amps at full white.",
+      "Keep the supply in a ventilated spot and do not modify mains-side wiring."
+    ],
+    "hardware": [
+      {
+        "name": "64x64 RGB LED matrix (HUB75/HUB75E)",
+        "role": "display"
+      },
+      {
+        "name": "ESP32 dev board",
+        "role": "controller"
+      },
+      {
+        "name": "5V 3A power supply",
+        "role": "power"
+      },
+      {
+        "name": "Optional WiseShield-32 PCB kit",
+        "role": "carrier board"
+      }
+    ],
+    "difficulty": 2,
+    "skills": [
+      "soldering"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-11-08",
+    "community": "medium",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "elato-ai-talking-toy",
+    "kind": "community_build",
+    "title": "ElatoAI talking toy (ESP32-S3 voice companion)",
+    "summary": "An ESP32-S3 with an I2S microphone, amplifier and speaker that you hide inside a plush or toy so it holds spoken conversations through a cloud realtime voice model or a local model server on your own computer.",
+    "needs": [
+      "voice"
+    ],
+    "tags": [
+      "voice",
+      "microphone",
+      "audio-playback",
+      "buttons",
+      "esp32",
+      "arduino"
+    ],
+    "keywords": [
+      "talking toy",
+      "ai plush toy",
+      "kids voice companion",
+      "talking stuffed animal",
+      "voice chat toy",
+      "elatoai",
+      "elato",
+      "talking plush",
+      "plush toy",
+      "ai toy",
+      "talking toy for kids"
+    ],
+    "keywords_ja": [
+      "しゃべるぬいぐるみ",
+      "AIおもちゃ",
+      "会話ロボット"
+    ],
+    "project_url": "https://github.com/akdeb/ElatoAI",
+    "docs_url": "https://www.elatoai.com/docs/blog/firmware",
+    "license": "MIT",
+    "evidence": "documented",
+    "safety_notes": [
+      "Child privacy: in cloud mode the child's voice is sent to a third-party AI service; prefer the local-server mode and check the provider's terms for children.",
+      "AI replies are not guaranteed to be age-appropriate; set the character prompt carefully and supervise young children.",
+      "Child safety: seal the electronics inside the toy so small parts, wires and any battery cannot be reached or swallowed; if you add a Li-ion cell, use a protected cell and charge it outside the plush.",
+      "The maintainers also sell ready-made devices; the DIY path needs your own server or a hosted account."
+    ],
+    "hardware": [
+      {
+        "name": "ESP32-S3 dev board (N16R8 recommended for PSRAM)",
+        "role": "controller"
+      },
+      {
+        "name": "INMP441 I2S microphone",
+        "role": "microphone"
+      },
+      {
+        "name": "MAX98357A I2S amplifier and small speaker",
+        "role": "audio output"
+      },
+      {
+        "name": "Button or touch pad and RGB LED",
+        "role": "controls"
+      },
+      {
+        "name": "USB cable for power; toy or plush shell of your choice",
+        "role": "power and housing"
+      }
+    ],
+    "difficulty": 3,
+    "skills": [
+      "soldering",
+      "arduino",
+      "platformio"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-11-23",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "esp-drone-wifi-mini-quad",
+    "kind": "community_build",
+    "title": "ESP-Drone Wi-Fi mini quadcopter",
+    "summary": "Espressif's open ESP32-S2/S3 mini drone, flown from a phone app over Wi-Fi, with hardware schematics and a getting-started guide; a gentler indoor alternative to FPV builds.",
+    "needs": [
+      "battery"
+    ],
+    "tags": [
+      "flight",
+      "battery",
+      "esp32"
+    ],
+    "keywords": [
+      "drone",
+      "esp32 drone",
+      "mini drone",
+      "wifi quadcopter",
+      "indoor drone",
+      "esp-drone",
+      "drones",
+      "quadcopter",
+      "mini quadcopter"
+    ],
+    "keywords_ja": [
+      "ESP32 ドローン",
+      "ミニドローン",
+      "ドローン 自作"
+    ],
+    "project_url": "https://github.com/espressif/esp-drone",
+    "docs_url": "https://docs.espressif.com/projects/espressif-esp-drone/en/latest/gettingstarted.html",
+    "license": "GPL-3.0",
+    "evidence": "documented",
+    "safety_notes": [
+      "Check propeller type and spin direction at power-on; wrong direction means it will not fly.",
+      "Spinning propellers can cut: keep clear and fly in an open area.",
+      "LiPo battery: use a proper charger; watch the low-battery LED.",
+      "Check local drone rules before flying outdoors.",
+      "README says Espressif offers only limited support on this project since December 2022."
+    ],
+    "hardware": [
+      {
+        "name": "ESP32-S2-Drone V1.2 board (ESP32-S2-WROVER, MPU6050)",
+        "role": "flight controller"
+      },
+      {
+        "name": "Optional position-hold, pressure and compass modules",
+        "role": "sensors"
+      },
+      {
+        "name": "A/B propellers, motors and battery (not specified in the guide)",
+        "role": "airframe"
+      }
+    ],
+    "difficulty": 4,
+    "skills": [
+      "soldering",
+      "esp-idf",
+      "drone-tuning"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-10-26",
+    "community": "medium",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "esp32-cam-pet-feeder-object-detection",
+    "kind": "community_build",
+    "title": "ESP32-CAM pet feeder with camera and pet detection",
+    "summary": "An ESP32-CAM streams video to a small Python web app that spots a dog, cat or bird with YOLOv8 and turns a servo to drop food, with manual feeding and a live view.",
+    "needs": [
+      "camera"
+    ],
+    "tags": [
+      "camera",
+      "movement",
+      "esp32",
+      "arduino"
+    ],
+    "keywords": [
+      "pet feeder with camera",
+      "pet camera",
+      "feeder that recognises my pet",
+      "remote pet feeding",
+      "pet feeder",
+      "pet feeder with a camera",
+      "camera pet feeder",
+      "esp32-cam",
+      "pet detection"
+    ],
+    "keywords_ja": [
+      "ペットカメラ",
+      "自動給餌器 カメラ付き",
+      "ペット 見守"
+    ],
+    "project_url": "https://github.com/PierceBrandies/PetFeeder",
+    "docs_url": "https://github.com/PierceBrandies/PetFeeder",
+    "license": "MIT",
+    "evidence": "author_demo",
+    "safety_notes": [
+      "A course final project: the README covers wiring and software but not the food hopper, so you design the mechanism yourself.",
+      "Do not make it the only way your pet gets fed; detection can miss or misfire, and a PC must stay running.",
+      "Keep the servo, wiring and power supply out of reach of paws and chewing.",
+      "The camera streams video of your home over Wi-Fi; keep it on your private network."
+    ],
+    "hardware": [
+      {
+        "name": "ESP32-CAM board",
+        "role": "camera and controller"
+      },
+      {
+        "name": "Digital servo motor",
+        "role": "food release"
+      },
+      {
+        "name": "ESP32-CAM-MB or FTDI USB-serial adapter",
+        "role": "flashing"
+      },
+      {
+        "name": "Computer running the Flask app and YOLOv8 model",
+        "role": "detection server"
+      }
+    ],
+    "difficulty": 3,
+    "skills": [
+      "arduino",
+      "python"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2024-05-19",
+    "community": "small",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "esp32-weather-epd-e-paper-display",
+    "kind": "community_build",
+    "title": "ESP32 e-paper weather and info display",
+    "summary": "A low-power 7.5-inch e-paper panel driven by an ESP32 that wakes every so often to show a weather forecast with indoor readings, and can run for months on a LiPo.",
+    "needs": [
+      "e-ink",
+      "screen",
+      "battery",
+      "air-sensors"
+    ],
+    "tags": [
+      "e-paper",
+      "screen",
+      "battery",
+      "humidity",
+      "temperature",
+      "esp32",
+      "arduino"
+    ],
+    "keywords": [
+      "e-paper weather display",
+      "e-ink dashboard",
+      "weather forecast display",
+      "desk dashboard",
+      "low power display",
+      "e-ink",
+      "e-paper",
+      "e-ink display",
+      "e-paper display",
+      "e-ink calendar",
+      "weather display"
+    ],
+    "keywords_ja": [
+      "電子ペーパー",
+      "天気予報 ディスプレイ",
+      "E Ink"
+    ],
+    "project_url": "https://github.com/lmarzen/esp32-weather-epd",
+    "docs_url": "https://github.com/lmarzen/esp32-weather-epd",
+    "license": "GPL-3.0",
+    "evidence": "documented",
+    "safety_notes": [
+      "Li-ion/LiPo pack: do not puncture or short, use the board's charging circuit, and keep it out of enclosed hot spots.",
+      "Needs an OpenWeatherMap API key (README notes free daily call allowance)."
+    ],
+    "hardware": [
+      {
+        "name": "DFRobot FireBeetle 2 ESP32-E",
+        "role": "controller"
+      },
+      {
+        "name": "Waveshare 7.5in e-paper (800x480, v2) or Good Display GDEY075T7",
+        "role": "display"
+      },
+      {
+        "name": "DESPI-C02 driver adapter",
+        "role": "display driver"
+      },
+      {
+        "name": "BME280",
+        "role": "temperature/humidity/pressure sensor"
+      },
+      {
+        "name": "3.7V LiPo with JST-PH2.0",
+        "role": "battery"
+      }
+    ],
+    "difficulty": 3,
+    "skills": [
+      "soldering",
+      "arduino"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-07-22",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "esphome-ld2410-mmwave-presence",
+    "kind": "community_build",
+    "title": "ESPHome LD2410 mmWave room presence sensor",
+    "summary": "Wire a small HLK-LD2410 millimetre-wave radar module to an ESP32 and ESPHome reports still and moving presence, distance and zones to Home Assistant.",
+    "needs": [],
+    "tags": [
+      "motion-sensor",
+      "esp32",
+      "esphome",
+      "home-assistant"
+    ],
+    "keywords": [
+      "room presence sensor",
+      "mmwave presence",
+      "occupancy detection",
+      "lights stay on while sitting",
+      "ld2410",
+      "presence sensor",
+      "presence detection",
+      "mmwave",
+      "occupancy sensor"
+    ],
+    "keywords_ja": [
+      "人感センサー",
+      "在室検知",
+      "ミリ波レーダー",
+      "静止検知"
+    ],
+    "project_url": "https://github.com/esphome/esphome",
+    "docs_url": "https://esphome.io/components/sensor/ld2410/",
+    "license": "GPL-3.0 (C++ runtime) and MIT (Python code), per ESPHome LICENSE",
+    "evidence": "documented",
+    "safety_notes": [
+      "Calibrate the background with the room empty; people in range during calibration can make it fail.",
+      "The module needs UART at 256000 baud by default; wire to hardware UART pins.",
+      "Do not rely on presence sensing for safety-critical actions (e.g. machinery or heaters).",
+      "The ESPHome page gives no pin or power wiring details; check the module datasheet before connecting."
+    ],
+    "hardware": [
+      {
+        "name": "ESP32 development board",
+        "role": "controller"
+      },
+      {
+        "name": "HI-LINK LD2410 / LD2410B / LD2410C mmWave module",
+        "role": "sensor"
+      }
+    ],
+    "difficulty": 2,
+    "skills": [
+      "esphome",
+      "soldering"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-12-14",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "frigate-nvr-person-detection",
+    "kind": "community_build",
+    "title": "Frigate local AI security camera NVR",
+    "summary": "Self-hosted camera recorder that runs object detection locally so you get alerts only for people, cars or animals, with Home Assistant integration.",
+    "needs": [
+      "camera"
+    ],
+    "tags": [
+      "camera",
+      "motion-sensor",
+      "linux",
+      "home-assistant"
+    ],
+    "keywords": [
+      "security camera that detects people",
+      "security camera that only records people",
+      "person detection camera",
+      "ai nvr",
+      "people only alerts",
+      "home security camera",
+      "frigate",
+      "nvr",
+      "security camera",
+      "records people",
+      "person detection",
+      "cctv"
+    ],
+    "keywords_ja": [
+      "防犯カメラ",
+      "人物検知",
+      "監視カメラ",
+      "NVR"
+    ],
+    "project_url": "https://github.com/blakeblackshear/frigate",
+    "docs_url": "https://docs.frigate.video/frigate/hardware",
+    "license": "MIT",
+    "evidence": "documented",
+    "safety_notes": [
+      "Do not expose cameras or the Frigate UI directly to the internet; keep cameras on an isolated network.",
+      "Check local laws and neighbour privacy before pointing cameras at shared or public space.",
+      "Use wired PoE cameras where possible; the docs advise avoiding Wi-Fi cameras for reliability.",
+      "The Frigate name and logo are trademarks and are not covered by the MIT licence."
+    ],
+    "hardware": [
+      {
+        "name": "IP cameras with H.264 RTSP streams (Dahua or Hikvision suggested by the docs)",
+        "role": "cameras"
+      },
+      {
+        "name": "Mini PC such as a Beelink N100 (or any Intel CPU with AVX/AVX2 running Debian)",
+        "role": "host"
+      },
+      {
+        "name": "Optional accelerator: OpenVINO on Intel GPU/NPU, Hailo-8/8L M.2 module, or Google Coral (no longer recommended for new installs)",
+        "role": "detection"
+      }
+    ],
+    "difficulty": 3,
+    "skills": [
+      "linux"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-12-14",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "homekit-video-doorbell-esp32c3",
+    "kind": "community_build",
+    "title": "HomeKit video doorbell from a cheap wireless chime",
+    "summary": "Solder an ESP32-C3 into an inexpensive wireless doorbell receiver so a press rings Apple Home, and pair it with any IP camera through Homebridge camera-ui for live video at the door.",
+    "needs": [
+      "camera"
+    ],
+    "tags": [
+      "camera",
+      "buttons",
+      "esp32",
+      "arduino",
+      "linux"
+    ],
+    "keywords": [
+      "video doorbell",
+      "smart doorbell",
+      "apple home doorbell",
+      "homekit doorbell",
+      "doorbell camera",
+      "doorbell",
+      "homekit"
+    ],
+    "keywords_ja": [
+      "ビデオドアホン",
+      "スマートドアベル",
+      "HomeKit ドアホン"
+    ],
+    "project_url": "https://github.com/DroneTales/VideoDoorbell",
+    "docs_url": "https://github.com/DroneTales/VideoDoorbell",
+    "license": "GPL-3.0",
+    "evidence": "author_demo",
+    "safety_notes": [
+      "Many cheap chime receivers plug straight into a wall socket: never open one while plugged in, and do not tap its mains side for the 5 V supply.",
+      "Apple Home only; the default HomeKit pairing code and OTA password in the README must be changed.",
+      "A camera at the front door records visitors and passers-by; check local privacy rules before pointing it at the street.",
+      "Build videos are in Russian with English subtitles."
+    ],
+    "hardware": [
+      {
+        "name": "Cheap wireless doorbell (button and chime receiver)",
+        "role": "doorbell"
+      },
+      {
+        "name": "ESP32-C3 Super Mini",
+        "role": "controller"
+      },
+      {
+        "name": "5 V 1 A power supply",
+        "role": "power"
+      },
+      {
+        "name": "Any IP camera supported by Homebridge camera-ui, plus a Homebridge host",
+        "role": "video"
+      }
+    ],
+    "difficulty": 3,
+    "skills": [
+      "soldering",
+      "arduino",
+      "linux"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-12-10",
+    "community": "small",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "kindle-home-assistant-dashboard",
+    "kind": "community_build",
+    "title": "Old Kindle as a Home Assistant e-ink dashboard",
+    "summary": "A server renders a Home Assistant dashboard page into a grayscale image that a jailbroken Kindle fetches on a timer, turning an old e-reader into a low-power wall or desk display.",
+    "needs": [
+      "e-ink",
+      "screen",
+      "battery"
+    ],
+    "tags": [
+      "e-paper",
+      "screen",
+      "display-reuse",
+      "battery",
+      "home-assistant",
+      "linux"
+    ],
+    "keywords": [
+      "old kindle dashboard",
+      "kindle dashboard",
+      "reuse old kindle",
+      "e-ink home assistant dashboard",
+      "e-ink wall display",
+      "kindle",
+      "old kindle",
+      "kindle as a dashboard"
+    ],
+    "keywords_ja": [
+      "Kindle 再利用",
+      "Kindle ダッシュボード",
+      "Kindle 脱獄"
+    ],
+    "project_url": "https://github.com/sibbl/hass-lovelace-kindle-screensaver",
+    "docs_url": "https://github.com/sibbl/hass-lovelace-kindle-4",
+    "license": "MIT",
+    "evidence": "documented",
+    "safety_notes": [
+      "Jailbreaking can brick the Kindle and depends on its firmware version; follow the MobileRead steps the guide links for your exact model.",
+      "The Kindle 4 fetches the image over plain HTTP; keep the renderer on your private network because the dashboard image and any Basic Auth credentials are visible on the wire.",
+      "An old Li-ion battery left on permanent charge can swell; check it and stop using the device if the case bulges."
+    ],
+    "hardware": [
+      {
+        "name": "Jailbroken Kindle (guide written for Kindle 4 Non-Touch; Paperwhites via the Online Screensaver extension)",
+        "role": "display"
+      },
+      {
+        "name": "Home Assistant plus a Docker host or Home Assistant add-on for the renderer",
+        "role": "server"
+      }
+    ],
+    "difficulty": 3,
+    "skills": [
+      "linux",
+      "docker",
+      "jailbreaking"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-10-04",
+    "community": "medium",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "magicmirror-smart-mirror",
+    "kind": "community_build",
+    "title": "MagicMirror² smart mirror",
+    "summary": "Open-source modular dashboard software for a Raspberry Pi and a screen behind a two-way mirror, showing clock, weather, calendar and news with hundreds of community modules.",
+    "needs": [
+      "screen",
+      "big-screen"
+    ],
+    "tags": [
+      "screen",
+      "big-screen",
+      "display-reuse",
+      "raspberry-pi",
+      "linux"
+    ],
+    "keywords": [
+      "smart mirror",
+      "magic mirror",
+      "hallway dashboard",
+      "calendar and weather display",
+      "old monitor reuse",
+      "magicmirror",
+      "magicmirror²",
+      "mirror display"
+    ],
+    "keywords_ja": [
+      "スマートミラー",
+      "マジックミラー",
+      "ミラーディスプレイ"
+    ],
+    "project_url": "https://github.com/MagicMirrorOrg/MagicMirror",
+    "docs_url": "https://docs.magicmirror.builders/getting-started/installation.html",
+    "license": "MIT",
+    "evidence": "documented",
+    "safety_notes": [
+      "A monitor and mains adapter sit behind the mirror in a closed frame: leave ventilation and do not cover the power supply.",
+      "Mirror glass is heavy and breakable; use a sturdy wall mount rated for the weight.",
+      "Opening a monitor or tapping mains power is optional but risky; use an enclosed adapter and cable instead of modifying mains wiring."
+    ],
+    "hardware": [
+      {
+        "name": "Raspberry Pi (original target; any device that runs Node.js)",
+        "role": "computer"
+      },
+      {
+        "name": "Monitor or reused TV/display",
+        "role": "display"
+      },
+      {
+        "name": "Two-way (one-way) mirror glass and frame",
+        "role": "mirror"
+      }
+    ],
+    "difficulty": 3,
+    "skills": [
+      "linux"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-10-01",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "moode-raspberry-pi-network-player",
+    "kind": "community_build",
+    "title": "moOde network music player",
+    "summary": "A Raspberry Pi audio-player OS with a web UI that turns a Pi plus USB or I2S DAC into a network streamer and local-library music player.",
+    "needs": [],
+    "tags": [
+      "audio-playback",
+      "raspberry-pi",
+      "linux"
+    ],
+    "keywords": [
+      "network music player",
+      "raspberry pi streamer",
+      "hi-fi audio player",
+      "multiroom audio",
+      "dac",
+      "moode",
+      "music streamer",
+      "audio streamer",
+      "network player"
+    ],
+    "keywords_ja": [
+      "ネットワークオーディオ",
+      "ラズパイオーディオ",
+      "ネットワークプレーヤー"
+    ],
+    "project_url": "https://github.com/moode-player/moode",
+    "docs_url": "https://github.com/moode-player/docs/blob/main/setup_guide.md",
+    "license": "GPL-3.0",
+    "evidence": "documented",
+    "safety_notes": [
+      "Attach I2S DAC boards only with the Pi powered off.",
+      "Keep amplifier volume low when first connecting a new DAC to speakers or headphones."
+    ],
+    "hardware": [
+      {
+        "name": "64-bit Raspberry Pi",
+        "role": "computer"
+      },
+      {
+        "name": "16GB+ microSD, USB, NVMe or eMMC",
+        "role": "storage"
+      },
+      {
+        "name": "USB DAC or I2S DAC HAT",
+        "role": "audio output"
+      }
+    ],
+    "difficulty": 2,
+    "skills": [
+      "linux"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-12-13",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "mpcnc-mostly-printed-cnc",
+    "kind": "community_build",
+    "title": "MPCNC Mostly Printed CNC router and laser platform",
+    "summary": "A low-cost CNC built from conduit tubing and 3D-printed parts that can carry a router, a drag knife or a laser, with open build docs.",
+    "needs": [],
+    "tags": [
+      "cnc",
+      "3d-printing",
+      "mains",
+      "arduino"
+    ],
+    "keywords": [
+      "diy cnc",
+      "cnc router",
+      "diy laser engraver",
+      "hobby cnc machine",
+      "drag knife plotter",
+      "mpcnc",
+      "cnc",
+      "laser engraver",
+      "mostly printed cnc"
+    ],
+    "keywords_ja": [
+      "CNCルーター",
+      "CNC 自作",
+      "レーザー彫刻機"
+    ],
+    "project_url": "https://www.v1e.com/",
+    "docs_url": "https://docs.v1e.com/mpcnc/intro/",
+    "license": "CC-BY-SA-4.0 (V1 Engineering docs repo; printed-part file licence not checked)",
+    "evidence": "documented",
+    "safety_notes": [
+      "Laser eye safety: any laser added is a hazard to eyes and skin even from reflections. Use rated eyewear for the exact wavelength, an enclosure or shield, and never run it unattended.",
+      "Routers and spindles: wear eye and hearing protection, clamp work securely, keep hands clear and keep a hardware emergency stop within reach.",
+      "Router and spindle run on mains: use grounded supplies and keep dust away from electronics.",
+      "Dust and fumes from cutting: use extraction and avoid cutting materials that release toxic fumes (e.g. PVC)."
+    ],
+    "hardware": [
+      {
+        "name": "Electrical conduit (about 20 ft) or stainless/DOM tubing",
+        "role": "frame"
+      },
+      {
+        "name": "3D-printed parts",
+        "role": "structure"
+      },
+      {
+        "name": "Control board with 3+ stepper drivers (kit lists Jackpot board), NEMA 17 steppers",
+        "role": "electronics"
+      },
+      {
+        "name": "Router/spindle, or laser or drag knife",
+        "role": "tool"
+      }
+    ],
+    "difficulty": 4,
+    "skills": [
+      "3d-printing",
+      "soldering"
+    ],
+    "est_cost_usd": [
+      450,
+      577
+    ],
+    "cost_note": "Cost from https://docs.v1e.com/mpcnc/intro/",
+    "last_activity": "2025-07-30",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "openbot-phone-robot",
+    "kind": "community_build",
+    "title": "OpenBot smartphone-brained robot",
+    "summary": "Turn a spare Android phone into the camera and AI brain of a cheap 3D-printed wheeled robot, with an Arduino or ESP32 driving the motors and apps for driving, person following and autopilot.",
+    "needs": [
+      "camera",
+      "battery"
+    ],
+    "tags": [
+      "movement",
+      "wheels",
+      "camera",
+      "phone-reuse",
+      "3d-printing",
+      "battery",
+      "android",
+      "arduino",
+      "esp32"
+    ],
+    "keywords": [
+      "old android phone robot",
+      "phone robot",
+      "spare phone robot brain",
+      "ai robot car",
+      "person following robot",
+      "openbot",
+      "android phone",
+      "old android phone",
+      "robot brain",
+      "smartphone robot",
+      "phone as a robot brain"
+    ],
+    "keywords_ja": [
+      "スマホ ロボット",
+      "古いスマホ 活用",
+      "スマホ ロボットカー"
+    ],
+    "project_url": "https://github.com/ob-f/OpenBot",
+    "docs_url": "https://github.com/ob-f/OpenBot/blob/master/body/README.md",
+    "license": "MIT",
+    "evidence": "documented",
+    "safety_notes": [
+      "Robot is battery-powered with motors; use the correct cell type and charger, and check wiring polarity before powering.",
+      "Small parts and moving wheels: supervise young children.",
+      "A phone mounted on a moving robot can fall; run on level, clear floors."
+    ],
+    "hardware": [
+      {
+        "name": "Android smartphone",
+        "role": "brain and camera"
+      },
+      {
+        "name": "Arduino Nano or ESP32 microcontroller",
+        "role": "motor control"
+      },
+      {
+        "name": "L298N motor driver (Compact body)",
+        "role": "motor driver"
+      },
+      {
+        "name": "3D-printed body with TT motors (DIY body)",
+        "role": "chassis"
+      }
+    ],
+    "difficulty": 3,
+    "skills": [
+      "3d-printing",
+      "soldering",
+      "arduino",
+      "android-apps"
+    ],
+    "est_cost_usd": [
+      50,
+      50
+    ],
+    "cost_note": "Cost from https://www.openbot.org",
+    "last_activity": "2026-12-07",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "opencat-petoi-quadruped",
+    "kind": "community_build",
+    "title": "OpenCat (Petoi) quadruped robot pet",
+    "summary": "Open-source Arduino-based walking framework for Petoi's Bittle dog and Nybble cat quadruped robots, with calibration and app guides; hardware comes as a Petoi kit.",
+    "needs": [
+      "battery"
+    ],
+    "tags": [
+      "movement",
+      "battery",
+      "3d-printing",
+      "arduino"
+    ],
+    "keywords": [
+      "quadruped robot",
+      "robot dog",
+      "robot cat",
+      "walking robot pet",
+      "opencat",
+      "petoi",
+      "robot pet",
+      "quadruped"
+    ],
+    "keywords_ja": [
+      "四足歩行ロボット",
+      "ロボット犬",
+      "ペットロボット"
+    ],
+    "project_url": "https://github.com/PetoiCamp/OpenCat-Quadruped-Robot",
+    "docs_url": "https://docs.petoi.com",
+    "license": "MIT",
+    "evidence": "documented",
+    "safety_notes": [
+      "Servos can pinch fingers; keep hands clear while it moves.",
+      "Lithium battery: use the supplied charger and follow the docs.",
+      "Small parts: not for young children unsupervised.",
+      "Hardware comes as a Petoi kit (no DIY-from-parts BOM in the README); newer ESP32 BiBoard kits use the separate OpenCatESP32 repo."
+    ],
+    "hardware": [
+      {
+        "name": "Petoi NyBoard (ATmega328P-based, up to 12 servos)",
+        "role": "controller"
+      },
+      {
+        "name": "Servos (9 DOF Bittle / 11 DOF Nybble)",
+        "role": "actuators"
+      },
+      {
+        "name": "Petoi Bittle or Nybble kit (chassis, parts)",
+        "role": "kit"
+      }
+    ],
+    "difficulty": 3,
+    "skills": [
+      "arduino",
+      "calibration",
+      "servo-setup"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-11-18",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "openhasp-home-assistant-wall-panel",
+    "kind": "community_build",
+    "title": "openHASP touch wall panel for Home Assistant",
+    "summary": "Firmware that turns a cheap ESP32 touch display (such as a Sunton Cheap Yellow Display or SenseCAP Indicator) into an LVGL wall control panel driven over MQTT.",
+    "needs": [
+      "screen"
+    ],
+    "tags": [
+      "screen",
+      "buttons",
+      "display-reuse",
+      "esp32",
+      "arduino",
+      "home-assistant"
+    ],
+    "keywords": [
+      "home assistant wall dashboard",
+      "wall mounted touch panel",
+      "smart home control panel",
+      "esp32 touch screen",
+      "openhasp",
+      "wall panel",
+      "touch panel"
+    ],
+    "keywords_ja": [
+      "壁掛けタッチパネル",
+      "スマートホーム パネル",
+      "Home Assistant ダッシュボード"
+    ],
+    "project_url": "https://github.com/HASwitchPlate/openHASP",
+    "docs_url": "https://www.openhasp.com/0.7.0/",
+    "license": "MIT",
+    "evidence": "documented",
+    "safety_notes": [
+      "Powered by USB 5V; if you wire into a wall box use a certified low-voltage supply rather than live mains.",
+      "Secure the MQTT broker with a password; an open broker lets anyone on the network control your home.",
+      "Verify your exact board is on the supported list before buying; flashing the wrong build can leave the display blank."
+    ],
+    "hardware": [
+      {
+        "name": "ESP32 touch display board (Sunton Cheap Yellow Display, Guition, LilyGO, Waveshare, M5Stack Core2, Seeed SenseCAP Indicator and others)",
+        "role": "controller and display"
+      },
+      {
+        "name": "MQTT broker (e.g. Mosquitto add-on in Home Assistant)",
+        "role": "messaging"
+      }
+    ],
+    "difficulty": 2,
+    "skills": [
+      "firmware-flashing",
+      "mqtt"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-11-13",
+    "community": "medium",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "openmower-robot-lawnmower",
+    "kind": "community_build",
+    "title": "OpenMower robot lawnmower",
+    "summary": "Convert a compatible cheap robot mower (e.g. YardForce models) into an RTK-GPS guided autonomous mower by swapping its electronics for the OpenMower boards and software.",
+    "needs": [
+      "battery"
+    ],
+    "tags": [
+      "movement",
+      "outdoor",
+      "gps",
+      "battery",
+      "wheels",
+      "raspberry-pi",
+      "linux"
+    ],
+    "keywords": [
+      "robot lawnmower",
+      "autonomous lawn mower",
+      "lawn mowing robot",
+      "rtk gps mower",
+      "convert a cheap robot mower",
+      "openmower",
+      "lawnmower",
+      "lawn mower",
+      "robot mower",
+      "mow the lawn",
+      "mower"
+    ],
+    "keywords_ja": [
+      "ロボット芝刈り機",
+      "自動芝刈り機",
+      "芝刈り"
+    ],
+    "project_url": "https://github.com/ClemensElflein/OpenMower",
+    "docs_url": "https://openmower.de/latest/docs/",
+    "license": "CC BY-NC-SA 4.0 (hardware/docs repo); software repos GPL or MIT per repo",
+    "evidence": "documented",
+    "safety_notes": [
+      "Mower blades: disconnect the battery and lift the deck cover before any work near the blade; keep people and pets off the lawn while it runs.",
+      "You build your own lithium battery charger; understand Li-ion risks (fire, overcharge) before wiring it.",
+      "Project docs say there is no warranty and the author disclaims liability; the mower's stop-on-lift/crash safety features must be tested yourself, not assumed.",
+      "Docs tell you to check patents and local laws in your region before building; the licence forbids selling products based on it."
+    ],
+    "hardware": [
+      {
+        "name": "Compatible donor mower (YardForce Classic 500 class, or Sabo/John Deere)",
+        "role": "chassis"
+      },
+      {
+        "name": "OpenMower core board (Raspberry Pi CM4, STM32, IMU) plus model-specific carrier board",
+        "role": "computer"
+      },
+      {
+        "name": "3x xESC motor controllers",
+        "role": "motor control"
+      },
+      {
+        "name": "RTK GPS rover (base station optional, or NTRIP service)",
+        "role": "positioning"
+      }
+    ],
+    "difficulty": 5,
+    "skills": [
+      "soldering",
+      "linux",
+      "ros",
+      "mechanical",
+      "electronics",
+      "lithium-battery-charging"
+    ],
+    "est_cost_usd": null,
+    "cost_note": "Getting-started docs budget about EUR 700 for the conversion, excluding the donor mower and an optional RTK base station (https://openmower.de/latest/docs/getting-started/).",
+    "last_activity": "2026-09-03",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "parol6-desktop-robot-arm",
+    "kind": "community_build",
+    "title": "PAROL6 3D-printed 6-axis desktop robot arm",
+    "summary": "A six-axis stepper-driven desktop arm with industrial-style kinematics, printed parts, a full shopping list, an assembly manual and GUI, Python and ROS 2 control software.",
+    "needs": [],
+    "tags": [
+      "arms",
+      "movement",
+      "3d-printing",
+      "linux"
+    ],
+    "keywords": [
+      "robot arm",
+      "desktop robot arm",
+      "3d printed robot arm",
+      "6 axis robot arm",
+      "pick and place arm",
+      "parol6",
+      "6-axis robot arm",
+      "six axis robot arm"
+    ],
+    "keywords_ja": [
+      "ロボットアーム",
+      "6軸ロボットアーム",
+      "ロボットアーム 自作"
+    ],
+    "project_url": "https://github.com/Source-Robotics/PAROL6-Desktop-robot-arm",
+    "docs_url": "https://docs.source-robotics.com/PAROL-docs/latest/build/",
+    "license": "CERN-OHL-S-2.0 (hardware); GPL-3.0 (control board firmware)",
+    "evidence": "documented",
+    "safety_notes": [
+      "Crush and pinch hazard: a stepper arm does not stop when it hits you. Wire the E-stop from the BOM before first power-on and keep clear of the work envelope.",
+      "The 24 V supply is mains-powered: use an enclosed, earthed supply and do not leave live terminals exposed.",
+      "The build guide says a self-built robot is yours to make safe; read its Safety chapter before first power-on.",
+      "The control board is bought from Source Robotics; kits and assembled arms are also sold, but the printed parts and BOM are open."
+    ],
+    "hardware": [
+      {
+        "name": "6x NEMA 17 stepper motors (three sizes) with 3x planetary gearboxes",
+        "role": "actuators"
+      },
+      {
+        "name": "PAROL6 control board with 6x TMC5160 drivers",
+        "role": "controller"
+      },
+      {
+        "name": "HTD3M belts, pulleys, bearings and shaft couplers",
+        "role": "transmission"
+      },
+      {
+        "name": "24 V 5 A power supply, 3x limit switches and a normally-closed E-stop",
+        "role": "power and safety"
+      },
+      {
+        "name": "3D-printed structural parts",
+        "role": "structure"
+      }
+    ],
+    "difficulty": 5,
+    "skills": [
+      "3d-printing",
+      "soldering",
+      "mechanical",
+      "python",
+      "ros"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-12-01",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "petlibro-feeder-esphome",
+    "kind": "community_build",
+    "title": "Petlibro Air pet feeder with local ESPHome firmware",
+    "summary": "Open a Petlibro Air (PLAF108) automatic feeder and reflash its ESP32-C3 with ESPHome so feeding schedules, portion control and sensors run locally in Home Assistant without the vendor app.",
+    "needs": [],
+    "tags": [
+      "movement",
+      "esp32",
+      "esphome",
+      "home-assistant"
+    ],
+    "keywords": [
+      "pet feeder",
+      "automatic pet feeder",
+      "cat feeder",
+      "local control pet feeder",
+      "home assistant pet feeder",
+      "petlibro",
+      "dog feeder"
+    ],
+    "keywords_ja": [
+      "自動給餌器",
+      "ペットフィーダー",
+      "猫 自動給餌器"
+    ],
+    "project_url": "https://github.com/pineconedata/esphome-petlibro-plaf108",
+    "docs_url": "https://www.pineconedata.com/2026-06-19-flashing-esphome-on-wifi-pet-feeder/",
+    "license": "GPL-3.0",
+    "evidence": "author_demo",
+    "safety_notes": [
+      "Your pet depends on this: test the new firmware for days with someone at home before relying on it, and keep a manual way to feed.",
+      "Back up the factory firmware before writing anything; a failed flash can leave the feeder unusable and voids the vendor app.",
+      "Use 3.3 V logic only; the guide warns not to connect the adapter's 5 V pin or mix power sources.",
+      "Tested by the author on one unit; Petlibro may change internal boards without changing the model number."
+    ],
+    "hardware": [
+      {
+        "name": "Petlibro Air WiFi feeder PLAF108 (ESP32-C3-WROOM-02 inside)",
+        "role": "feeder"
+      },
+      {
+        "name": "USB-to-TTL serial adapter (3.3 V) and jumper wires",
+        "role": "flashing"
+      }
+    ],
+    "difficulty": 3,
+    "skills": [
+      "esphome",
+      "soldering",
+      "firmware-flashing"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-07-17",
+    "community": "small",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "phoniebox-raspberry-pi-jukebox",
+    "kind": "community_build",
+    "title": "Phoniebox RFID jukebox on a Raspberry Pi",
+    "summary": "A Raspberry Pi music box for children that plays local files, playlists or streams when an RFID card is tapped, managed from a web interface.",
+    "needs": [],
+    "tags": [
+      "audio-playback",
+      "buttons",
+      "raspberry-pi",
+      "linux"
+    ],
+    "keywords": [
+      "kids audio player",
+      "rfid jukebox",
+      "story box",
+      "raspberry pi music player",
+      "toniebox alternative",
+      "phoniebox",
+      "jukebox"
+    ],
+    "keywords_ja": [
+      "子供向け 音楽プレーヤー",
+      "ラズパイ ジュークボックス",
+      "RFID 音楽プレーヤー"
+    ],
+    "project_url": "https://github.com/MiczFlor/RPi-Jukebox-RFID",
+    "docs_url": "https://github.com/MiczFlor/RPi-Jukebox-RFID/blob/future3/main/documentation/README.md",
+    "license": "MIT",
+    "evidence": "documented",
+    "safety_notes": [
+      "Child-safety: enclose the Pi and wiring so children cannot reach bare boards or the power supply; RFID tags are small parts.",
+      "Use a certified USB power supply; avoid cheap unbranded mains adapters.",
+      "Version 3 is the actively developed branch, version 2 is in maintenance: check which one the guide you follow targets."
+    ],
+    "hardware": [
+      {
+        "name": "Raspberry Pi (Pi Zero WH, 3B or 4B listed)",
+        "role": "computer"
+      },
+      {
+        "name": "USB 125 kHz reader or RC522 13.56 MHz RFID reader",
+        "role": "card reader"
+      },
+      {
+        "name": "Powered stereo speakers or I2S DAC (e.g. HiFiBerry DAC+)",
+        "role": "audio output"
+      }
+    ],
+    "difficulty": 2,
+    "skills": [
+      "linux",
+      "soldering"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-11-28",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "plant133-four-pot-waterer",
+    "kind": "community_build",
+    "title": "Plant133 four-pot automatic plant waterer",
+    "summary": "An ESP32-S3 board with its own PCB and printed reservoir parts that reads four capacitive soil sensors and runs a small pump per pot, with a web dashboard, Home Assistant MQTT and over-watering limits.",
+    "needs": [
+      "air-sensors",
+      "screen"
+    ],
+    "tags": [
+      "soil-moisture",
+      "water-pump",
+      "temperature",
+      "humidity",
+      "screen",
+      "3d-printing",
+      "esp32",
+      "home-assistant"
+    ],
+    "keywords": [
+      "plant watering",
+      "automatic plant watering",
+      "self watering system for several pots",
+      "houseplant watering",
+      "soil moisture pump",
+      "plant133",
+      "plant waterer",
+      "watering system",
+      "automatic watering"
+    ],
+    "keywords_ja": [
+      "自動水やり",
+      "観葉植物 水やり",
+      "土壌水分センサー"
+    ],
+    "project_url": "https://github.com/chl33/Plant133",
+    "docs_url": "https://github.com/chl33/Plant133/blob/main/instructions.md",
+    "license": "MIT",
+    "evidence": "author_demo",
+    "safety_notes": [
+      "Water near electronics: hang the control box above the reservoir water line and keep USB power away from spills; test with a tray under the pots first.",
+      "The firmware caps doses per cycle and checks the reservoir float, but calibrate each soil sensor before trusting it unattended.",
+      "Small project (a handful of stars); you need to order or assemble the custom PCB yourself."
+    ],
+    "hardware": [
+      {
+        "name": "Plant133 PCB (ESP32-S3-WROOM-1-N8R2, KiCad files and BOM in repo)",
+        "role": "controller"
+      },
+      {
+        "name": "Up to 4 small water pumps and 4 capacitive soil moisture sensors",
+        "role": "watering"
+      },
+      {
+        "name": "SHTC3 temperature/humidity sensor, float switch, small OLED",
+        "role": "sensing and display"
+      },
+      {
+        "name": "3D-printed control box, reservoir insert and soil spikes (OpenSCAD/STL)",
+        "role": "housing"
+      },
+      {
+        "name": "Water reservoir, tubing and USB power",
+        "role": "plumbing and power"
+      }
+    ],
+    "difficulty": 4,
+    "skills": [
+      "pcb-ordering",
+      "soldering",
+      "3d-printing",
+      "platformio"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-11-25",
+    "community": "small",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "qmk-handwired-macro-keypad",
+    "kind": "community_build",
+    "title": "QMK handwired macro keypad",
+    "summary": "A small custom keypad built by hand-wiring switches and diodes to a microcontroller and flashing QMK firmware to remap keys and macros.",
+    "needs": [],
+    "tags": [
+      "buttons",
+      "rp2040"
+    ],
+    "keywords": [
+      "macro keypad",
+      "macropad",
+      "stream deck alternative",
+      "custom keyboard",
+      "qmk",
+      "macro pad",
+      "macro keyboard",
+      "handwired keyboard"
+    ],
+    "keywords_ja": [
+      "マクロパッド",
+      "自作キーボード",
+      "左手デバイス"
+    ],
+    "project_url": "https://github.com/qmk/qmk_firmware",
+    "docs_url": "https://docs.qmk.fm/",
+    "license": "GPL-2.0",
+    "evidence": "documented",
+    "safety_notes": [
+      "Soldering iron burns and fumes: ventilate and use lead-free solder with basic care.",
+      "Never hot-swap keyboards into a powered USB port while wires are exposed; check for shorts before plugging in."
+    ],
+    "hardware": [
+      {
+        "name": "Microcontroller listed as QMK-compatible (e.g. RP2040 board)",
+        "role": "controller"
+      },
+      {
+        "name": "Mechanical key switches and keycaps",
+        "role": "input"
+      },
+      {
+        "name": "Diodes and hookup wire",
+        "role": "matrix wiring"
+      }
+    ],
+    "difficulty": 3,
+    "skills": [
+      "soldering"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-11-26",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "ratgdo-esphome-garage-door",
+    "kind": "community_build",
+    "title": "ratgdo smart garage door controller (ESPHome)",
+    "summary": "A small Wi-Fi board wired to a Chamberlain or LiftMaster opener (or dry contacts) that lets Home Assistant open, close and read the state of the garage door locally.",
+    "needs": [],
+    "tags": [
+      "relay",
+      "esp32",
+      "esphome",
+      "home-assistant"
+    ],
+    "keywords": [
+      "garage door opener",
+      "smart garage door opener",
+      "garage door home assistant",
+      "garage door status",
+      "chamberlain liftmaster control",
+      "ratgdo",
+      "garage door",
+      "garage opener"
+    ],
+    "keywords_ja": [
+      "ガレージシャッター",
+      "ガレージ 開閉",
+      "スマートガレージ"
+    ],
+    "project_url": "https://github.com/ratgdo/esphome-ratgdo",
+    "docs_url": "https://ratgdo.github.io/esphome-ratgdo/",
+    "license": "GPL-2.0",
+    "evidence": "documented",
+    "safety_notes": [
+      "A garage door is a heavy moving load: never disable or bypass the opener's photo-eye and auto-reverse safety features.",
+      "You connect to the opener's terminals, which are low voltage, but the opener itself runs on mains; unplug it before opening the unit.",
+      "Remote opening raises security risks; restrict who and what can trigger the door in Home Assistant and avoid remote close without a camera or sensor check.",
+      "The standard ratgdo boards are bought pre-made from the project's shop (ratcloud.llc); the firmware is the open part.",
+      "Check the opener model (learn-button colour) to pick the right protocol before buying a board."
+    ],
+    "hardware": [
+      {
+        "name": "ratgdo board (ratgdo32, ratgdo32 disco or v2.5x)",
+        "role": "controller"
+      },
+      {
+        "name": "Security+ 2.0 / Security+ 1.0 opener or dry-contact opener with limit switches",
+        "role": "door opener (existing)"
+      }
+    ],
+    "difficulty": 2,
+    "skills": [
+      "esphome"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-12-09",
+    "community": "medium",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "retro-go-esp32-handheld",
+    "kind": "community_build",
+    "title": "Retro-Go ESP32 retro handheld console",
+    "summary": "An emulator launcher for ESP32 handhelds that runs NES, Game Boy, Master System, Mega Drive and other classic games from an SD card.",
+    "needs": [
+      "screen",
+      "battery"
+    ],
+    "tags": [
+      "screen",
+      "buttons",
+      "audio-playback",
+      "battery",
+      "esp32"
+    ],
+    "keywords": [
+      "retro handheld game console",
+      "esp32 game console",
+      "game boy emulator",
+      "diy handheld",
+      "retro-go",
+      "retro handheld",
+      "handheld console",
+      "emulator handheld"
+    ],
+    "keywords_ja": [
+      "レトロゲーム機",
+      "携帯ゲーム機 自作",
+      "エミュレーター"
+    ],
+    "project_url": "https://github.com/ducalex/retro-go",
+    "docs_url": "https://github.com/ducalex/retro-go/blob/master/components/retro-go/README.md",
+    "license": "GPL-2.0 (some emulators carry other licences)",
+    "evidence": "documented",
+    "safety_notes": [
+      "Handhelds use LiPo cells: charge with the device's circuit and never short or puncture the pack.",
+      "Use only ROMs you own; the project does not supply games.",
+      "Some listed targets are marked broken in the repo, so check the target page before buying parts."
+    ],
+    "hardware": [
+      {
+        "name": "ODROID-GO or MyRetroGameCase G32 (officially supported), or another listed ESP32 target such as esp32s3-devkit-c",
+        "role": "console"
+      },
+      {
+        "name": "microSD card with your own legally owned ROMs",
+        "role": "storage"
+      }
+    ],
+    "difficulty": 2,
+    "skills": [
+      "firmware-flashing"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-01-19",
+    "community": "medium",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "sensor-community-airrohr",
+    "kind": "community_build",
+    "title": "Sensor.Community airRohr outdoor air and weather sensor",
+    "summary": "A cheap ESP8266 sensor in a drainpipe housing that measures fine dust plus temperature, humidity and air pressure outdoors and shares the data on a public world map; no wind or rain sensors.",
+    "needs": [
+      "air-sensors"
+    ],
+    "tags": [
+      "air-quality",
+      "temperature",
+      "humidity",
+      "outdoor",
+      "arduino"
+    ],
+    "keywords": [
+      "outdoor air quality sensor",
+      "fine dust sensor",
+      "outdoor temperature and humidity sensor",
+      "citizen science sensor",
+      "weather station",
+      "airrohr",
+      "sensor.community",
+      "particulate sensor",
+      "pm2.5"
+    ],
+    "keywords_ja": [
+      "大気汚染 センサー",
+      "PM2.5 測定",
+      "屋外 温湿度計"
+    ],
+    "project_url": "https://github.com/opendata-stuttgart/sensors-software",
+    "docs_url": "https://sensor.community/en/sensors/airrohr/",
+    "license": "GPL-3.0-or-later (stated in the firmware source header; the repo has no LICENSE file)",
+    "evidence": "documented",
+    "safety_notes": [
+      "Keep the USB power supply indoors or in a weatherproof box; only the low-voltage cable should run outside.",
+      "Mount the housing with the openings facing down so rain cannot reach the boards.",
+      "Readings are uploaded to a public map; your sensor location is shared (you can choose an approximate position)."
+    ],
+    "hardware": [
+      {
+        "name": "NodeMCU ESP8266",
+        "role": "controller"
+      },
+      {
+        "name": "SDS011 fine dust sensor",
+        "role": "sensor"
+      },
+      {
+        "name": "BME280 temperature, humidity and pressure sensor",
+        "role": "sensor"
+      },
+      {
+        "name": "Two 87-degree DN 75 drainpipe bends, 6 mm tube, cable ties",
+        "role": "weather housing"
+      },
+      {
+        "name": "Micro-USB cable and USB power supply",
+        "role": "power"
+      }
+    ],
+    "difficulty": 2,
+    "skills": [
+      "firmware-flashing"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-07-05",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "stack-chan-desk-companion",
+    "kind": "community_build",
+    "title": "Stack-chan desk companion robot",
+    "summary": "A small palm-size desk robot with an M5Stack screen face and two servos for head movement, with 3D-printed shell, schematics and firmware; a well-known Japanese community project.",
+    "needs": [
+      "screen",
+      "battery",
+      "voice"
+    ],
+    "tags": [
+      "screen",
+      "movement",
+      "battery",
+      "3d-printing",
+      "voice",
+      "esp32"
+    ],
+    "keywords": [
+      "desk companion robot",
+      "robot with face",
+      "m5stack robot",
+      "ai desk buddy",
+      "stack-chan",
+      "stackchan",
+      "desk robot",
+      "desktop robot"
+    ],
+    "keywords_ja": [
+      "スタックチャン",
+      "卓上ロボット",
+      "M5Stack ロボット"
+    ],
+    "project_url": "https://github.com/stack-chan/stack-chan",
+    "docs_url": "https://github.com/stack-chan/stack-chan/blob/develop/case/README.md",
+    "license": "Apache-2.0",
+    "evidence": "documented",
+    "safety_notes": [
+      "LiPo battery: check connector polarity and use a proper charger.",
+      "Serial servos need unique IDs set before assembly; the docs warn against the servo tool's Recovery function.",
+      "Small parts and a battery: not a toy for young children."
+    ],
+    "hardware": [
+      {
+        "name": "M5Stack Core2 / CoreS3 (or Core Basic/Gray/Go/Fire)",
+        "role": "computer and screen"
+      },
+      {
+        "name": "Stack-chan board (schematics provided)",
+        "role": "servo interface"
+      },
+      {
+        "name": "2x servos (RS30X, SCS0009 or SG90)",
+        "role": "head pan/tilt"
+      },
+      {
+        "name": "3.7V LiPo (400-640 mAh tested)",
+        "role": "battery"
+      },
+      {
+        "name": "3D-printed shell, feet, bracket, battery backpack",
+        "role": "case"
+      }
+    ],
+    "difficulty": 3,
+    "skills": [
+      "3d-printing",
+      "soldering",
+      "firmware-flashing"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-12-14",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "sunfounder-picar-x-obstacle-avoidance",
+    "kind": "community_build",
+    "title": "SunFounder PiCar-X Raspberry Pi robot car",
+    "summary": "A Raspberry Pi robot car with camera and ultrasonic sensor that has a documented obstacle-avoidance lesson; the hardware is a sold kit, but the Python library and docs are open.",
+    "needs": [
+      "camera",
+      "battery"
+    ],
+    "tags": [
+      "movement",
+      "wheels",
+      "camera",
+      "battery",
+      "raspberry-pi",
+      "linux"
+    ],
+    "keywords": [
+      "raspberry pi robot car",
+      "obstacle avoidance car",
+      "line following robot",
+      "beginner robot car",
+      "self driving toy car",
+      "picar-x",
+      "sunfounder",
+      "obstacle avoidance",
+      "robot car with obstacle avoidance"
+    ],
+    "keywords_ja": [
+      "ラズパイ ロボットカー",
+      "障害物回避",
+      "自走ロボット"
+    ],
+    "project_url": "https://github.com/sunfounder/picar-x",
+    "docs_url": "https://docs.sunfounder.com/projects/picar-x-v20/en/latest/",
+    "license": "GPL-2.0 (software)",
+    "evidence": "documented",
+    "safety_notes": [
+      "Uses rechargeable lithium batteries: use the supplied charger, do not leave charging unattended.",
+      "Small parts and motors: not suitable for young children without supervision.",
+      "The chassis is a commercial kit; only the Python libraries and docs are open (GPL-2.0)."
+    ],
+    "hardware": [
+      {
+        "name": "SunFounder PiCar-X kit (chassis, motors, steering servo, Robot HAT)",
+        "role": "chassis and motor control"
+      },
+      {
+        "name": "Camera module on a 2-axis pan-tilt mount",
+        "role": "vision"
+      },
+      {
+        "name": "Ultrasonic module and grayscale line-tracking module",
+        "role": "sensors"
+      },
+      {
+        "name": "Raspberry Pi (bought separately; model per SunFounder docs)",
+        "role": "computer"
+      }
+    ],
+    "difficulty": 2,
+    "skills": [
+      "python",
+      "linux"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-08-13",
+    "community": "medium",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "tonuino-kids-music-box",
+    "kind": "community_build",
+    "title": "TonUINO RFID music box for kids",
+    "summary": "A DIY children's audio player: put a card or figure on the reader and the matching album or story plays from an SD card, controlled by a few big buttons.",
+    "needs": [
+      "battery"
+    ],
+    "tags": [
+      "audio-playback",
+      "buttons",
+      "battery",
+      "arduino",
+      "esp32"
+    ],
+    "keywords": [
+      "kids audio player",
+      "story box",
+      "rfid music box",
+      "toniebox alternative",
+      "audiobook player for kids",
+      "tonuino",
+      "music box for kids",
+      "kids music box"
+    ],
+    "keywords_ja": [
+      "子供向け 音楽プレーヤー",
+      "読み聞かせ プレーヤー",
+      "RFID 音楽プレーヤー"
+    ],
+    "project_url": "https://github.com/tonuino/TonUINO-TNG",
+    "docs_url": "https://www.tonuino.de/TNG",
+    "license": "GPL-3.0",
+    "evidence": "documented",
+    "safety_notes": [
+      "Child-safety: build in a closed enclosure that small hands cannot open; tags, screws and coin cells are choking hazards for young children.",
+      "If battery powered, use a protected Li-ion/LiPo pack with a proper charger and keep it inside a screw-closed compartment.",
+      "Set the DFPlayer volume limit low to protect children's hearing.",
+      "Documentation is mostly in German."
+    ],
+    "hardware": [
+      {
+        "name": "Arduino Nano (Classic) or Leiterkartenpiraten AiO board",
+        "role": "controller"
+      },
+      {
+        "name": "DFPlayer Mini MP3 module",
+        "role": "audio player"
+      },
+      {
+        "name": "RC522 RFID reader",
+        "role": "card reader"
+      },
+      {
+        "name": "SD card with audio files",
+        "role": "storage"
+      },
+      {
+        "name": "Speaker and buttons (3, 5 or 3x3 layouts supported)",
+        "role": "output/input"
+      }
+    ],
+    "difficulty": 3,
+    "skills": [
+      "soldering",
+      "arduino"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-12-14",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "voron-0-small-3d-printer",
+    "kind": "community_build",
+    "title": "Voron 0 compact enclosed 3D printer",
+    "summary": "A small enclosed CoreXY printer with a 120mm cube build volume that you source and assemble from the open Voron BOM and manual.",
+    "needs": [],
+    "tags": [
+      "3d-printing",
+      "mains",
+      "linux",
+      "raspberry-pi"
+    ],
+    "keywords": [
+      "build a 3d printer",
+      "enclosed corexy printer",
+      "compact 3d printer",
+      "klipper printer",
+      "voron",
+      "voron 0",
+      "3d printer",
+      "corexy"
+    ],
+    "keywords_ja": [
+      "3Dプリンター 自作",
+      "CoreXY",
+      "小型3Dプリンター"
+    ],
+    "project_url": "https://github.com/VoronDesign/Voron-0",
+    "docs_url": "https://docs.vorondesign.com/",
+    "license": "GPL-3.0",
+    "evidence": "documented",
+    "safety_notes": [
+      "Mains voltage: the power supply and inlet wiring carry mains. Use a proper earthed inlet, fuse and strain relief, and have it checked by a competent person if unsure.",
+      "Heated bed and hotend can start fires: enable thermal-runaway protection in firmware and never leave an untested printer running unattended.",
+      "Hot surfaces and moving parts: keep fingers clear during operation.",
+      "Needs a printer (or purchased printed parts) to make the printed parts; the guide expects a first-time builder to follow the stock spec."
+    ],
+    "hardware": [
+      {
+        "name": "Voron 0.2 parts per vorondesign.com BOM (aluminium extrusion, steppers, 24V DC bed)",
+        "role": "printer"
+      },
+      {
+        "name": "Klipper-capable controller board and small host computer",
+        "role": "electronics"
+      }
+    ],
+    "difficulty": 4,
+    "skills": [
+      "3d-printing",
+      "mains-wiring",
+      "linux"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-11-08",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "voron-trident-3d-printer",
+    "kind": "community_build",
+    "title": "Voron Trident 3-Z CoreXY 3D printer",
+    "summary": "A larger enclosed CoreXY printer with 250 to 350mm build sizes, built from the open Voron BOM and manual for people who want a bigger, more capable machine than the Voron 0.",
+    "needs": [],
+    "tags": [
+      "3d-printing",
+      "mains",
+      "linux",
+      "raspberry-pi"
+    ],
+    "keywords": [
+      "build a 3d printer",
+      "large enclosed corexy printer",
+      "klipper printer",
+      "high-temperature printer",
+      "voron",
+      "voron trident",
+      "3d printer",
+      "corexy"
+    ],
+    "keywords_ja": [
+      "3Dプリンター 自作",
+      "CoreXY",
+      "大型3Dプリンター"
+    ],
+    "project_url": "https://github.com/VoronDesign/Voron-Trident",
+    "docs_url": "https://docs.vorondesign.com/",
+    "license": "GPL-3.0",
+    "evidence": "documented",
+    "safety_notes": [
+      "Mains voltage: the larger heated bed is usually mains-powered through a relay. Wire it with correct gauge, earthing and fuses, or have a qualified person do it.",
+      "Heated bed and hotend can start fires: enable thermal-runaway protection and test before leaving a print unattended.",
+      "Hot surfaces and moving gantry: keep fingers clear."
+    ],
+    "hardware": [
+      {
+        "name": "Voron Trident parts per vorondesign.com configurator BOM",
+        "role": "printer"
+      },
+      {
+        "name": "StealthBurner toolhead (separate repo)",
+        "role": "toolhead"
+      },
+      {
+        "name": "Klipper controller board and host computer",
+        "role": "electronics"
+      }
+    ],
+    "difficulty": 5,
+    "skills": [
+      "3d-printing",
+      "mains-wiring",
+      "linux"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-10-22",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  },
+  {
+    "id": "wled-sound-reactive-led-wall",
+    "kind": "community_build",
+    "title": "WLED sound-reactive LED strip or wall",
+    "summary": "An ESP32 running WLED drives addressable LED strips or matrices and, with an I2S microphone or line-in, makes the effects dance to music.",
+    "needs": [
+      "voice"
+    ],
+    "tags": [
+      "lights",
+      "music-reactive",
+      "microphone",
+      "esp32"
+    ],
+    "keywords": [
+      "led wall that reacts to music",
+      "music reactive led strip",
+      "sound reactive lights",
+      "led art wall",
+      "led matrix",
+      "ambient lighting",
+      "wled",
+      "led wall",
+      "led strip",
+      "reacts to music",
+      "sound reactive",
+      "music reactive"
+    ],
+    "keywords_ja": [
+      "LEDテープ",
+      "音に反応するLED",
+      "イルミネーション",
+      "LEDマトリクス"
+    ],
+    "project_url": "https://github.com/wled/WLED",
+    "docs_url": "https://kno.wled.ge/advanced/audio-reactive/",
+    "license": "EUPL-1.2",
+    "evidence": "documented",
+    "safety_notes": [
+      "Long LED runs draw several amps at 5V: fuse the supply, use thick enough wire and inject power along the strip to avoid hot connectors.",
+      "Use a certified mains-to-5V power supply; do not open or modify mains-side parts.",
+      "Bright flashing effects can bother people with photosensitive epilepsy."
+    ],
+    "hardware": [
+      {
+        "name": "ESP32 board (classic ESP32 has full audio support)",
+        "role": "controller"
+      },
+      {
+        "name": "Addressable LED strip or matrix (WS2812-type)",
+        "role": "lights"
+      },
+      {
+        "name": "INMP441 / ICS-43434 I2S microphone, or line-in adapter",
+        "role": "audio input"
+      },
+      {
+        "name": "5V power supply sized for the LEDs",
+        "role": "power"
+      }
+    ],
+    "difficulty": 2,
+    "skills": [
+      "soldering"
+    ],
+    "est_cost_usd": null,
+    "cost_note": null,
+    "last_activity": "2026-12-14",
+    "community": "large",
+    "checked_at": "2026-12-14"
+  }
+]

@@ -13,11 +13,15 @@
     },
     {
       "name": "plan_gadget",
-      "description": "Plan a Muse gadget body from the intake answers: fit, warnings, notes, picks with difficulty and build links."
+      "description": "Plan a Muse gadget body from the intake answers: fit, warnings, out_of_scope, notes, picks with difficulty and build links, and see_also pointing to build guides and other hackshop tools."
     },
     {
       "name": "get_build_plan",
       "description": "Return difficulty, flash warnings, parts, shopping list, assembly steps with checks, commands and agent brief for a device."
+    },
+    {
+      "name": "find_build_guides",
+      "description": "Search Hackshop's build guides (digital prototypes, not physically built) and listed community builds (not tested by Hackshop) by idea or keyword."
     },
     {
       "name": "assess_hackability",
@@ -55,6 +59,7 @@
     "hackshop://catalog/tags",
     "hackshop://firmware/playbooks",
     "hackshop://reverse-engineering/examples",
+    "hackshop://guides",
     "hackshop://bench/counter/brief",
     "hackshop://bench/signal/brief"
   ],

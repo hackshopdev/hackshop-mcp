@@ -1,15 +1,18 @@
 import { makerProjects, makerProjectPath } from "@/lib/maker-projects";
 import { DeviceEditorial } from "../editorial/DeviceEditorial";
 import { ModelTile } from "../renders/ModelTile";
+import { RelatedGuides } from "../robot-guides/RelatedGuides";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "../SiteHeader";
 import { SiteFooter } from "../SiteFooter";
 import { loadCatalog } from "@/lib/catalog";
 import { boardPath } from "@/lib/board-slugs";
+import { deviceReference } from "@/lib/device-reference";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 import { pageMetadata } from "@/lib/page-metadata";
 import { DeviceDirectory } from "./DeviceDirectory";
+import { DeviceFacts, DeviceFigure, DeviceJsonLd, DeviceRelated, DeviceSpecs } from "./DeviceReference";
 import { DeviceReviews, DeviceSuggestion } from "./FeedbackForms";
 import styles from "./devices.module.css";
 
@@ -25,12 +28,12 @@ export function directoryMetadata(locale: Locale) {
     : pageMetadata(titles.en + " · Hackshop", intros.en, "/devices");
 }
 export function directoryParams() { return loadCatalog().devices.map(d => ({ id: d.id })); }
-function getDevice(id: string) { return loadCatalog().devices.find(d => d.id === id) ?? notFound(); }
+// Catalog facts, render, related pages, title, description and structured data for one device.
+function getReference(id: string, locale: Locale) { return deviceReference(id, locale) ?? notFound(); }
 export function deviceMetadata(id: string, locale: Locale) {
-  const d = getDevice(id);
+  const { title, description } = getReference(id, locale);
   const path = "/devices/" + id;
-  return locale === "ja" ? japaneseMetadata(path, d.name + " の工作・評価 | Hackshop", d.name + " の製作資料、ユーザー評価、使用感を確認できます。")
-    : pageMetadata(d.name + " builds & owner reviews · Hackshop", "Build resources, owner ratings and first-hand notes for the " + d.name + ".", path);
+  return locale === "ja" ? japaneseMetadata(path, title, description) : pageMetadata(title, description, path);
 }
 
 export function DeviceIndex({ locale }: { locale: Locale }) {
@@ -45,36 +48,43 @@ export function DeviceIndex({ locale }: { locale: Locale }) {
 }
 
 export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
-  const device = getDevice(id);
+  const reference = getReference(id, locale);
+  const { device } = reference;
   const ja = locale === "ja";
   const base = ja ? "/ja" : "";
   const board = boardPath(id);
   const maker = makerProjects.find(item => item.deviceId === id);
   return <Shell locale={locale}>
+    <DeviceJsonLd reference={reference} />
     <Link href={base + "/devices"}>{titles[locale]}</Link>
     <header className={styles.deviceHero}>
       <div>
+        <DeviceFacts reference={reference} />
         <h1 className={styles.title}>{device.name}</h1>
         <div className={styles.actions}>
           <Link href={base + "/build/" + id}>{ja ? "製作計画・部品表" : "Build plan & parts"}</Link>
           {maker && <Link href={makerProjectPath(maker, locale)}>{maker[locale].title}</Link>}
           {board && <Link href={base + board}>{ja ? "ボードの詳細" : "Board guide"}</Link>}
           {id === "apple-ipad-mini-4" && <Link href={base + "/reverse-engineering/ipad-mini-4-browser-dashboard"}>{ja ? "卓上ダッシュボードを作る" : "Make a desk dashboard"}</Link>}
+          <a href="#specs">{ja ? "仕様" : "Specifications"}</a>
           <a href="#reviews">{ja ? "ユーザーの評価" : "Owner reviews"}</a>
         </div>
       </div>
-      <a className={styles.deviceVisual} href={base + "/gallery#view=" + id}>
-        {id === "geekmagic-smalltv-ultra"
-          ? <img src="/bench/signal/poster.webp" width={1920} height={1080} alt="" />
-          : <ModelTile priority deviceId={id} name={device.name} />}
-        <span>{ja ? "ギャラリーでこの機種を見る" : "Inspect this device in the gallery"} ↗</span>
-      </a>
+      {/* The render is the page's main image. Without one, fall back to the product tile. */}
+      {reference.image ? <DeviceFigure reference={reference} locale={locale} />
+        : <a className={styles.deviceVisual} href={reference.galleryHref}>
+          <ModelTile priority deviceId={id} name={device.name} />
+          <span>{ja ? "ギャラリーでこの機種を見る" : "Inspect this device in the gallery"} ↗</span>
+        </a>}
     </header>
     <DeviceEditorial deviceId={id} locale={locale} />
-    <details className={styles.notes}>
+    <DeviceSpecs reference={reference} locale={locale} />
+    <DeviceRelated reference={reference} locale={locale} />
+    <details className={styles.notes} open={!ja}>
       <summary>{ja ? "カタログの原文（英語）" : "Original catalog notes"}</summary>
       <p lang="en">{device.notes}</p>
     </details>
+    <RelatedGuides locale={locale} from="device" device={id} />
     <DeviceReviews id={id} locale={locale} />
     <Link href={base + "/devices#suggest"}>{ja ? "別の機器を提案する" : "Suggest another device"}</Link>
   </Shell>;

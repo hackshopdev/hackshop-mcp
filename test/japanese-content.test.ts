@@ -4,6 +4,7 @@ import * as guides from "../site/app/ja/resources/[slug]/page";
 import * as firmware from "../site/app/ja/firmware/[slug]/page";
 import * as hardware from "../site/app/ja/reverse-engineering/[slug]/page";
 import { editorialPosts } from "@/lib/editorial";
+import { japaneseOriginals } from "@/lib/japanese/originals";
 import { allFirmwarePlaybooks } from "@/lib/firmware-pages";
 import { allReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
 
@@ -11,16 +12,17 @@ import { allReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
 vi.mock("@/components/StartBuildButton", () => ({ StartBuildButton: () => null }));
 
 const groups = [
-  { prefix: "resources", pages: guides, slugs: editorialPosts.map(p => p.slug) },
-  { prefix: "firmware", pages: firmware, slugs: allFirmwarePlaybooks().map(p => p.id) },
-  { prefix: "reverse-engineering", pages: hardware, slugs: allReverseEngineeringExamples().map(p => p.id) },
+  // Japanese originals have no English page. test/japanese-originals.test.tsx covers them.
+  { prefix: "resources", pages: guides, slugs: editorialPosts.map(p => p.slug), japaneseOnly: japaneseOriginals.map(p => p.slug) },
+  { prefix: "firmware", pages: firmware, slugs: allFirmwarePlaybooks().map(p => p.id), japaneseOnly: [] },
+  { prefix: "reverse-engineering", pages: hardware, slugs: allReverseEngineeringExamples().map(p => p.id), japaneseOnly: [] },
 ];
 
-describe.each(groups)("Japanese $prefix details", ({ pages, prefix, slugs }) => {
+describe.each(groups)("Japanese $prefix details", ({ pages, prefix, slugs, japaneseOnly }) => {
   it("provides a Japanese title, unique metadata and source provenance for every record", async () => {
     const titles = new Set();
     const descriptions = new Set();
-    expect(pages.generateStaticParams().map(p => p.slug).sort()).toEqual([...slugs].sort());
+    expect(pages.generateStaticParams().map(p => p.slug).sort()).toEqual([...slugs, ...japaneseOnly].sort());
     for (const slug of slugs) {
       const props = { params: Promise.resolve({ slug }) };
       const meta = await pages.generateMetadata(props);
