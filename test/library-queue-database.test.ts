@@ -36,7 +36,7 @@ const artifact = { target: "catalog", files: ["catalog-candidates.json"], entry:
 suite("library queue SQL behavior", () => {
   beforeAll(() => {
     sql("do $$ begin if not exists(select 1 from pg_roles where rolname='anon') then create role anon; end if; if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated; end if; if not exists(select 1 from pg_roles where rolname='service_role') then create role service_role bypassrls; end if; end $$;");
-    sql(readFileSync(new URL("../supabase/migrations/20261215120000_library_queue.sql", import.meta.url), "utf8"));
+    sql(readFileSync(new URL("../supabase/migrations/20261215195641_library_queue.sql", import.meta.url), "utf8"));
     sql("truncate public.library_queue_events, public.library_queue_items, public.library_queue_scans cascade;");
   });
   it("keeps rows and RPCs away from client roles", () => {

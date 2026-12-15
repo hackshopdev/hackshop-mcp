@@ -16,7 +16,7 @@ review page with version checks, and a separate step that writes verified record
 | --- | --- |
 | Scanner (Grok X search, RSS/Atom feeds, GitHub search, curl verification, dedupe, scoring) | `scripts/library-scan/` (`npm run library-scan`) |
 | Owner-review seed (additions-2026-12-15 + Lamp hackathon) | `scripts/library-scan/seeds/`, `supabase/seed/library_queue_owner_review_2026_12_15.sql` |
-| Queue tables + RPCs | `supabase/migrations/20261215120000_library_queue.sql` |
+| Queue tables + RPCs | `supabase/migrations/20261215195641_library_queue.sql` |
 | Contract, dedupe, scoring, review rules, publish drafts | `site/lib/library-queue/` |
 | Ingest endpoint (scanner only) | `POST /api/library-queue/ingest` |
 | Review page and actions (Clerk reviewer allowlist) | `/admin/library-queue`, `POST /api/admin/library-queue/[id]`, `GET /api/admin/library-queue/export` |
@@ -28,7 +28,7 @@ It reuses the hackshop discovery stack: the same Supabase project, `SUPABASE_SEC
 
 ## One-time setup (owner)
 
-1. Apply `supabase/migrations/20261215120000_library_queue.sql` to the hackshop Supabase project
+1. Apply `supabase/migrations/20261215195641_library_queue.sql` to the hackshop Supabase project
    (`gcmrtdevzgwvhdzromda`): `supabase db push` from this repo, or paste it into the SQL editor.
 2. Load the seed: run `supabase/seed/library_queue_owner_review_2026_12_15.sql` in the SQL editor
    (idempotent; a second run returns `"status": "duplicate"`).
