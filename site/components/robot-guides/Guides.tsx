@@ -85,6 +85,11 @@ export function Index({ locale: l }: { locale: Locale }) {
               ? "実際に部品を買う前に3Dで組み立て、物理シミュレーションを試せます。工具リスト、実寸図、印刷用データを各ガイドに収録しています。"
               : "Try the motion before you buy the parts. Each project includes a tools checklist, illustrated assembly steps, printable components and a physics simulation."}
           </p>
+          <div className={s.buttons}>
+            <a className={s.primary} href={ja ? "/ja/studio" : "/studio"}>
+              {ja ? "Hackshop Studioを開く（英語）" : "Open Hackshop Studio"} →
+            </a>
+          </div>
         </div>
         <GuideShelf locale={l} index />
         <p className={s.fine}>
@@ -197,6 +202,11 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
                 <a className={s.secondary} href={viewer + "#simulate"}>
                   ▶ {ja ? "シミュレーション" : "Try simulation"}
                 </a>
+                {["tracking-camera", "voice-assistant", "camera-rover", "twin-arm-table"].includes(g.slug) && (
+                  <a className={s.secondary} href={`${ja ? "/ja" : ""}/studio#${g.slug === "tracking-camera" ? "assemble" : g.slug + "/1"}`}>
+                    {ja ? "Studioで開く（英語）" : "Open in Studio"} →
+                  </a>
+                )}
               </div>
               <small>
                 {ja

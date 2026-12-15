@@ -6,7 +6,7 @@ const config: NextConfig = {
   // Asset discovery for gallery and social cards can trace all of public/.
   // Browsers fetch the guide downloads directly from Vercel's static host.
   outputFileTracingExcludes: {
-    "/*": ["./public/robot-guides/**/*"],
+    "/*": ["./public/robot-guides/**/*", "./public/studio-assets/**/*"],
   },
   // Catalog and tags are read at runtime from the project root (server-only).
   experimental: {

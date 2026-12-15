@@ -14,7 +14,7 @@ export function languagePaths(pathname: string | null) {
   if (japaneseOnlyPath(pathname)) return null;
   // Vercel's background regeneration can report the root page as "/index".
   const en = (pathname.replace(/^\/ja(?=\/|$)/, "").replace(/\/$/, "").replace(/^\/index$/, "") || "/");
-  if (en !== "/" && en !== "/displays/kitchen-calendar" && !/^\/(?:about|contact|privacy|terms|store|learn|inventory|templates|displays|gallery|body)$/.test(en)
+  if (en !== "/" && en !== "/displays/kitchen-calendar" && !/^\/(?:about|contact|privacy|terms|store|learn|inventory|templates|displays|gallery|studio|body)$/.test(en)
     && !/^\/(?:devices|projects|community|ideas|models|resources|firmware|reverse-engineering|muse|tools|uses)(?:\/[a-zA-Z0-9_-]+)?$/.test(en)
     && !/^\/guides(?:\/(?:twin-arm-table|camera-rover|voice-assistant|tracking-camera|3d-scanner|plant-caretaker))?$/.test(en)
     && !/^\/build\/[a-zA-Z0-9_-]+$/.test(en)

@@ -1,0 +1,28 @@
+<section id="ptPanel" aria-label="Tracking camera" hidden>
+ <div class="ptTop"><small>WAVESHARE &nbsp; / &nbsp; PI 4B</small><b>SIM</b></div>
+ <h1>Color tracker</h1>
+ <div class="ptTabs"><button id="buildPT">Assemble</button><button id="livePT">Track the cube</button></div>
+ <div class="ptContent" id="ptContent">
+  <div id="ptBuild" hidden>
+   <div id="ptRail"></div>
+   <div class="ptTop"><small id="ptChapter"></small><button id="planPT">Drawing ↗</button></div>
+   <h2 id="ptTitle"></h2><p id="ptCopy"></p><div id="ptAction"></div>
+   <div id="ptNote" role="status"></div>
+   <div class="ptRow"><button id="ptBack">←</button><button id="nextPT" class="hot">Next →</button></div>
+  </div>
+  <div id="ptRun">
+   <div id="ptOptic"><canvas width="320" height="180" id="ptFeed"></canvas><div id="ptBadge">ACQUIRING</div><span id="ptCamLabel">CAM 01</span></div>
+   <div class="ptRead"><div><small>PAN</small><b id="ptYaw">0°</b></div><div><small>TILT</small><b id="ptPitch">0°</b></div><div><small>AREA</small><b id="ptArea">—</b></div></div>
+   <div class="ptRow"><button id="holdPT">Lock</button><button id="followPT">Follow</button></div>
+   <div id="ptSignal" aria-live="polite"></div>
+   <div class="ptSlider"><label for="across">Across <output id="ptX"></output></label><input id="across" type="range" min="-185" max="185" value="0"></div>
+   <div class="ptSlider"><label for="raisePT">Cube height <output id="ptH"></output></label><input id="raisePT" type="range" min="20" max="273" value="134"></div>
+   <div class="ptRow"><button id="sweepPT">▶ Sweep</button><button id="dock">Recenter</button></div>
+   <details id="ptTuning"><summary>Camera settings</summary><label>Turn speed <output id="ptRate"></output></label><input id="ptSpeed" aria-label="Turn speed" type="range" min="10" max="90" value="45"><label>Horizontal view <output id="ptLens"></output></label><input id="ptFov" aria-label="Horizontal view" type="range" min="42" max="95" value="64"><p>Rendered pixels drive the simulated servos. Speed and field of view are illustrative. No physical camera is connected.</p><a href="/studio-assets/tour.mp4" target="_blank" rel="noopener">Watch the assembly tour ↗</a></details>
+  </div>
+ </div>
+ <div class="ptBottom"><button id="ptGuide">Guide</button><button id="ptHome">Reset view</button><button id="ptPack" title="Download the guide, 3D print files, drawings, checklist, connections and test log">Build ZIP ↓</button><button id="reportPT">Test log ↓</button></div>
+</section>
+<div id="ptTip" hidden></div>
+<nav id="ptAngles" aria-label="Camera views" hidden><button id="ptWide">Bench</button><button id="ptTopdown">Above</button><button id="ptMacro">Lens</button></nav>
+<dialog id="drawingPT"><div class="cap"><small>WAVESHARE &nbsp; / &nbsp; GUIDE DRAWING</small><button id="closePT">✕</button></div><img id="ptDiagram" alt="Camera assembly drawing"></dialog>

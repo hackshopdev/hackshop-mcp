@@ -1,0 +1,192 @@
+{
+  "status": "passed",
+  "kitSha256": "4defa92db25691622d7f31a28bf90ab70a2496b3b0304fb939fd6397d6f9b430",
+  "source": "cd35f52",
+  "scope": "Loopback, unmodified released files, fictional iCal feed, accelerated clocks. No real account, iPad or network calendar.",
+  "browser": "Headless Chromium 158.0.8127.108",
+  "pageLoads": 1,
+  "samples": [
+    {
+      "minute": 0,
+      "dom": {
+        "date": "Wednesday, May 14",
+        "clock": "3:42 PM",
+        "events": [
+          [
+            "4:30 PM",
+            "Soccer practice"
+          ],
+          [
+            "6:15 PM",
+            "Piano lesson"
+          ],
+          [
+            "7:30 PM",
+            "Busy"
+          ]
+        ],
+        "status": "Family calendar · synced 3:42 PM",
+        "demoHidden": true
+      },
+      "json": {
+        "events": [
+          {
+            "time": "4:30 PM",
+            "day": "",
+            "title": "Soccer practice"
+          },
+          {
+            "time": "6:15 PM",
+            "day": "",
+            "title": "Piano lesson"
+          },
+          {
+            "time": "7:30 PM",
+            "day": "",
+            "title": "Busy"
+          }
+        ],
+        "stale": false,
+        "updated": "3:42 PM"
+      }
+    },
+    {
+      "minute": 4,
+      "dom": {
+        "date": "Wednesday, May 14",
+        "clock": "3:46 PM",
+        "events": [
+          [
+            "4:30 PM",
+            "Soccer practice"
+          ],
+          [
+            "6:15 PM",
+            "Piano lesson"
+          ],
+          [
+            "7:30 PM",
+            "Busy"
+          ]
+        ],
+        "status": "Family calendar · synced 3:42 PM",
+        "demoHidden": true
+      },
+      "json": {
+        "events": [
+          {
+            "time": "4:30 PM",
+            "day": "",
+            "title": "Soccer practice"
+          },
+          {
+            "time": "6:15 PM",
+            "day": "",
+            "title": "Piano lesson"
+          },
+          {
+            "time": "7:30 PM",
+            "day": "",
+            "title": "Busy"
+          }
+        ],
+        "stale": false,
+        "updated": "3:42 PM"
+      }
+    },
+    {
+      "minute": 5,
+      "dom": {
+        "date": "Wednesday, May 14",
+        "clock": "3:47 PM",
+        "events": [
+          [
+            "5:00 PM",
+            "Soccer practice"
+          ],
+          [
+            "6:15 PM",
+            "Piano lesson"
+          ],
+          [
+            "7:30 PM",
+            "Busy"
+          ]
+        ],
+        "status": "Family calendar · synced 3:47 PM",
+        "demoHidden": true
+      },
+      "json": {
+        "events": [
+          {
+            "time": "5:00 PM",
+            "day": "",
+            "title": "Soccer practice"
+          },
+          {
+            "time": "6:15 PM",
+            "day": "",
+            "title": "Piano lesson"
+          },
+          {
+            "time": "7:30 PM",
+            "day": "",
+            "title": "Busy"
+          }
+        ],
+        "stale": false,
+        "updated": "3:47 PM"
+      }
+    },
+    {
+      "minute": 10,
+      "dom": {
+        "date": "Wednesday, May 14",
+        "clock": "3:52 PM",
+        "events": [
+          [
+            "5:00 PM",
+            "Soccer practice"
+          ],
+          [
+            "6:15 PM",
+            "Piano lesson"
+          ],
+          [
+            "7:30 PM",
+            "Busy"
+          ]
+        ],
+        "status": "Offline · last synced 3:47 PM",
+        "demoHidden": true
+      },
+      "json": {
+        "events": [
+          {
+            "time": "5:00 PM",
+            "day": "",
+            "title": "Soccer practice"
+          },
+          {
+            "time": "6:15 PM",
+            "day": "",
+            "title": "Piano lesson"
+          },
+          {
+            "time": "7:30 PM",
+            "day": "",
+            "title": "Busy"
+          }
+        ],
+        "stale": true,
+        "updated": "3:47 PM"
+      }
+    }
+  ],
+  "feedReaderMinutes": [
+    0,
+    5,
+    10
+  ],
+  "browserRequests": 11
+}

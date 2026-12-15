@@ -1,0 +1,42 @@
+#guides.on,#gNext,#simulation{background:#ff9055!important;color:#14271e}#fieldGuide,#objects,#scope{position:fixed;z-index:2;box-shadow:0 12px 50px #06121046;border:1px solid #f9fff124;color:#f4f3ec;background:linear-gradient(140deg,#18332ffb,#10201ffc 60%);border-radius:18px}
+#fieldGuide{left:22px;top:90px;bottom:24px;display:flex;flex-direction:column;width:354px;overflow:hidden}
+#objects{bottom:24px;left:calc(50% + 184px);transform:translateX(-50%);padding:5px;display:flex;gap:2px;border-radius:14px}#objects button{font-size:13px}
+#scope{top:95px;right:25px;font:11px ui-monospace,monospace;letter-spacing:.65px;padding:9px 14px;border-radius:9px;background:#0e1c1bde;color:#ffeedc;pointer-events:none}
+.hide #fieldGuide,.hide #objects,.hide #scope{display:none}
+#choose{display:flex;align-items:center;text-align:left;padding:17px 16px;gap:12px;border-radius:0}
+#choose img{width:64px;height:53px;object-fit:cover;border-radius:9px;background:#d7d9d2}
+#choose strong{display:block;font-weight:600;font-size:18px;letter-spacing:-.45px;white-space:normal;line-height:1.2;margin-top:4px}
+#choose span:last-child{margin-left:auto;font-size:17px;color:#ff9c69}
+#fieldGuide small,#chooser small,.cap small{font:600 10px/1.45 ui-monospace,monospace;color:#ffad78;letter-spacing:1px;text-transform:uppercase;white-space:normal}
+#hardware{display:block;font-size:9px!important;max-width:212px;letter-spacing:.38px!important}
+#sections,#books,#stepNav,.cap{display:flex;justify-content:space-between;align-items:center;gap:5px}
+#sections{padding:0 13px 13px;border-bottom:1px solid #ffffff17}#sections button{font-size:13px;padding:8px 10px;flex:1}
+#scrollGuide{overflow:auto;min-height:0;flex:1;scrollbar-width:thin;scrollbar-color:#46615b transparent;padding:18px 20px 21px;outline-offset:-2px;overscroll-behavior:contain}
+#fieldGuide p,#fieldGuide li,#fieldGuide label{font:400 13.5px/1.46 system-ui;color:#d8e2dc;margin:9px 0}
+#fieldGuide h2,#chooser h2{margin:10px 0 13px;font-size:22px;letter-spacing:-.67px;line-height:1.14}
+#fieldGuide h3{font-size:15px;margin:13px 0 3px}#fieldGuide article{padding:12px 0;border-bottom:1px solid #fff2}
+#fieldGuide article h3{margin:0}#fieldGuide label{align-items:flex-start;justify-content:flex-start;gap:8px;font-size:13px}#fieldGuide input{flex-shrink:0;margin:3px 0 0;width:15px;height:15px}#fieldGuide label span{display:block;min-width:0}#fieldGuide label b{font-weight:600;color:#fff}
+#fieldGuide details{margin-top:12px}#fieldGuide summary{font-size:13px;cursor:pointer;color:#ffb689}
+#fieldGuide a,#books button,#drawing{font-weight:550;font-size:12px;color:#a9e4cd;text-decoration:none;overflow-wrap:anywhere}#fieldGuide a:hover,#books button:hover,#drawing:hover{text-decoration:underline}
+#fieldGuide ol{padding-left:18px}#fieldGuide li{padding-left:3px}
+#fieldGuide .links{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+#fieldGuide .links a,#drawing{padding:7px 9px;background:#ffffff12;border-radius:7px}
+#fieldGuide #gcheck{padding:13px 14px;border-radius:10px;background:#8fd8be14;color:#bdecdb;line-height:1.44;font-size:13px;margin:13px 0}
+#fieldGuide #gcheck small{color:#9ee2c0;display:block;margin-bottom:4px}#fieldGuide #gcheck p{color:inherit;margin:0}
+#gFoot{padding:11px 16px 9px;border-top:1px solid #fff2;background:#112423}
+#stepNav button{font-size:13px;background:#ffffff10}#stepNav button+button{flex:1}#books button{padding:10px 2px}#books a,#books button{color:#dce6de;font-size:12px}#bars{display:flex;gap:4px;margin:6px 0 12px}
+#bars button{flex:1;position:relative;padding:9px 0}#bars button:before{content:'';border-radius:3px;position:absolute;inset:6px 0;background:#44615c}#bars button.checked:before{background:#8bddbd}#bars button.active:before{background:#ff9551}
+#fieldGuide #simulation{display:block;text-align:center;font-size:14px;margin:12px 0;padding:11px 6px;border-radius:8px;color:#172218}
+#chooser,#gPlan{padding:18px 22px;max-height:90dvh}#chooser{width:min(94vw,683px)}
+#choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}#choices button{text-align:left;overflow:hidden;background:#ffffff10;padding:0 0 12px 0;white-space:normal}#choices img{width:100%;aspect-ratio:2.25;object-fit:cover;display:block;margin-bottom:8px}
+#choices b,#choices small{display:block;margin-left:10px}#choices small{font-size:9px;margin-top:5px}#choices button:hover{outline:1px solid #ff8b53}
+#kitchenProject{margin:12px 0 0;padding-inline:0;font-size:13px}#gPlan{width:min(94vw,1100px)}#planArea{margin-top:10px;overflow:auto;max-height:74dvh;background:#fff}#planImage{width:100%;display:block;cursor:zoom-in;min-height:140px}#planImage.zoomed{width:1650px;cursor:zoom-out}
+body.inGuide .brand small{display:none}body.inGuide #panel{z-index:4}body.inGuide #panel label:last-child,body.inGuide #panel h3:last-of-type{display:none}
+@media(max-width:950px){body.inGuide header .brand{font-size:0;padding:13px}body.inGuide header .brand:before{margin:0}}
+@media(max-width:820px){#fieldGuide{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:48dvh;border-radius:15px}#choose{padding:8px 13px}#choose img{width:43px;height:33px}#hardware,#scope{display:none!important}#choose strong{font-size:16px;margin:0}#sections{padding:0 9px 6px}#sections button{padding:6px 8px;font-size:12px}#objects{left:50%;bottom:calc(48dvh + 15px);padding:3px}#objects button{padding:8px 10px;font-size:12px}#scrollGuide{padding:9px 15px}#fieldGuide h2{font-size:18px;margin:6px 0}#fieldGuide p,#fieldGuide li{font-size:13px}#bars{margin:0 0 5px}#gFoot{padding:7px 13px 0}#stepNav button{padding:7px 10px}#books button{padding:7px 0}body.inGuide #options{top:54px;right:8px}body.inGuide header .brand{display:none}body.inGuide header .bar:not(#options){margin:auto}body.inGuide header button{font-size:11px;padding-inline:6px}}
+
+#fieldGuide #packStep,#fieldGuide #makeList{background:#b9e3d618;color:#b7edd4;padding:7px 9px;margin-bottom:6px;font-size:12px;font-weight:550}
+#fieldGuide #makeList{margin-bottom:11px}
+#fieldGuide .partsRead{padding-bottom:5px}
+#fieldGuide #packStep:hover,#fieldGuide #makeList:hover{background:#b9e3d630}
+@media(max-width:390px){#objects button{font-size:11px;padding-inline:7px}}

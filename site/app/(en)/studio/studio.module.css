@@ -1,0 +1,34 @@
+.studio, .studio iframe, .cover {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background-color: #0d1e1b;
+}
+.cover {
+  display: grid;
+  align-items: center;
+  overflow: auto;
+  color: #fffef6;
+  padding: clamp(24px, 7vw, 130px);
+  background-image: linear-gradient(90deg, #071713fa 5%, #071713db 36%, #07171329 88%),
+    url("/robot-guides/tracking-camera/poster.jpg");
+  background-position: center;
+  background-size: cover;
+}
+.cover > div { max-width: 530px; }
+.cover h1 { font: 650 clamp(44px, 5.7vw, 86px)/.99 system-ui, sans-serif; letter-spacing: -.055em; margin: 44px 0 24px; }
+.cover p { max-width: 420px; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.55; color: #e0ede6; }
+.cover a { color: inherit; }
+.brand { display: inline-flex; align-items: center; gap: 9px; font: 700 22px system-ui; letter-spacing: -.7px; }
+.brand::before { content: ""; width: 14px; height: 14px; border-radius: 3px; background: #ff9356; }
+.progress { margin: 28px 0 16px; font: 600 14px/1.5 monospace; color: #ffae7a; }
+.cover nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; font-size: 14px; }
+.cover nav a { text-decoration: underline; text-underline-offset: 4px; }
+.cover button { color: #10201e; background: #ff9356; padding: 10px 20px; border-radius: 8px; border: 0; font-weight: 600; cursor: pointer; }
+@media (max-width: 700px) {
+  .cover { background-image: linear-gradient(0deg, #071713 6%, #071713d9 55%, #07171355), url("/robot-guides/tracking-camera/poster.jpg"); background-position: 72% center; align-items: end; }
+}
+
+.studio { z-index: 120; isolation: isolate; }
