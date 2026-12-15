@@ -82,6 +82,10 @@ describe("HS-INTAKE-001: shared intake questions", () => {
     expect(intakeStatus({ size: "desk", needs: ["voice"], budget_usd: 60 })).toEqual({ complete: true, missing: [] });
     expect(intakeStatus({ size: "any", needs: ["camera"] })).toEqual({
       complete: false,
+      missing: ["use_case", "size", "interaction", "budget"],
+    });
+    expect(intakeStatus({ size: "any", needs: ["camera"], idea: "a camera on my shelf" })).toEqual({
+      complete: false,
       missing: ["size", "interaction", "budget"],
     });
   });
@@ -110,7 +114,9 @@ describe("HS-INTAKE-001: shared intake questions", () => {
         const out = result.out as ReturnType<typeof run>;
         expect(out.ok).toBe(true);
         expect(out.intake.complete).toBe(false);
-        expect(out.intake.remaining_questions).toHaveLength(4);
+        expect(out.intake.remaining_questions.map((question) => question.id)).toEqual([
+          "use_case", "size", "interaction", "sensing", "budget",
+        ]);
         expect(out.picks.length).toBeGreaterThan(0);
       }),
       runTool("plan_gadget", { idea: "  ", answers: { interaction: "voice" } }).then((result) => {
@@ -121,15 +127,17 @@ describe("HS-INTAKE-001: shared intake questions", () => {
 
   it("intake_gadget returns the questions, the mapping and an agent instruction", async () => {
     const out = intakeGadget();
-    expect(out.instruction).toMatch(/Ask the human these questions/);
-    expect(out.instruction).toMatch(/call plan_gadget with `answers`/);
-    expect(out.questions).toEqual(INTAKE_QUESTIONS);
+    expect(out.instruction).toMatch(/^Start with what the human wants their AI to do/);
+    expect(out.instruction).toMatch(/call plan_gadget with `use_case`, `answers`/);
+    // The use-case question comes first; the four hardware questions follow unchanged.
+    expect(out.questions[0]?.id).toBe("use_case");
+    expect(out.questions.slice(1)).toEqual(INTAKE_QUESTIONS);
     expect(out.answers_shape.budget).toEqual(["under-25", "under-50", "under-100", "no-limit"]);
     expect(out.example.arguments.answers).toBeDefined();
 
     const runTool = createToolRunner({ devices, platforms });
     const npm = await runTool("intake_gadget", {});
-    expect((npm.out as typeof out).questions).toHaveLength(4);
+    expect((npm.out as typeof out).questions).toHaveLength(5);
 
     const hosted = executeCoreTool("intake_gadget", {}, loadCoreContext());
     expect(hosted.isError).toBeFalsy();
@@ -166,7 +174,8 @@ describe("/api/plan accepts answers", () => {
     const body = await response.json();
     expect(body.ok).toBe(true);
     expect(body.intake.complete).toBe(false);
-    expect(body.intake.remaining_questions).toHaveLength(4);
+    expect(body.intake.remaining_questions).toHaveLength(5);
+    expect(body.intake.remaining_questions[0].id).toBe("use_case");
     expect(body.picks.length).toBeGreaterThan(0);
   });
 });

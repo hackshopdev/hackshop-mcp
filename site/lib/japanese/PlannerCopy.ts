@@ -47,7 +47,10 @@ export function japanesePlanFields(text: string, selected: PlanRequestFromAnswer
 }
 
 const purchasePrompt = '購入前に品目・数量・販売店・合計額を示し、"Place this order for $<total> at <seller>?" と確認して明確な同意を待ってください。自動注文できない販売店はリンクを案内してください。';
-export const generalPromptJa = "https://www.hackshop.dev/agents.md を読み、Muse 用の端末づくりを日本語で手伝ってください。置き場所、操作方法、センサー、予算を聞き、ボードを選んだ理由と必要な部品を説明してください。" + purchasePrompt;
+// 機材からではなく「AIに何をしてほしいか」から聞き始める。
+export const generalPromptJa = "hackshopのツールを使ってください。まず、AIに何をしてほしいか、どこで使いたいかを聞いてから、https://www.hackshop.dev/ja/uses の使い方の中から合うものとボードを提案してください。ツールが使えない場合は https://www.hackshop.dev/agents.md を読んでください。そのあと、まだ決まっていないこと（話しかけ方、センサー、予算）だけを聞き、ボードを選んだ理由と必要な部品を日本語で説明してください。" + purchasePrompt;
+/** 「動作を確認する」用の短い依頼文。 */
+export const testPromptJa = "hackshopのツールを使ってください。まず、AIに何をしてほしいか、どこで使いたいかを私に聞いてから、合う使い方とボードを提案してください。";
 export function boardPromptJa(name: string, deviceId: string) {
   return `${name} を使う計画です。https://www.hackshop.dev/build/${deviceId}/build.md を読み、必要な部品と組み立て前の注意点を日本語で説明してください。${purchasePrompt}`;
 }

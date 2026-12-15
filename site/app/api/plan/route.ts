@@ -16,7 +16,7 @@ const WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS = 120;
 const hits = new Map<string, { count: number; resetAt: number }>();
 
-// GET mirrors POST for simple links: ?idea=&budget_usd=&needs=voice,camera
+// GET mirrors POST for simple links: ?idea=&use_case=&budget_usd=&needs=voice,camera
 // &platform=&limit= plus the intake answers ?size=&interaction=&sensing=&budget=
 // (same option values as the planner questions).
 export async function GET(request: Request) {
@@ -31,6 +31,8 @@ export async function GET(request: Request) {
   if (limit !== null && limit !== "") body.limit = Number(limit);
   const platform = params.get("platform");
   if (platform) body.platform = platform;
+  const useCase = params.get("use_case");
+  if (useCase) body.use_case = useCase;
   const needs = params.get("needs");
   if (needs) body.needs = needs.split(",").map((need) => need.trim()).filter(Boolean);
   const answers: Record<string, string> = {};

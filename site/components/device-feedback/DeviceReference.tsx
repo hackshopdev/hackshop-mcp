@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { DeviceLocale, DeviceReference, SpecRow } from "@/lib/device-reference";
 import { jsonForScript } from "@/lib/seo-schema";
 import styles from "./device-reference.module.css";
+import { EagerImage } from "@/components/renders/EagerImage";
 
 // Static reference sections of a device page. Server-rendered from
 // lib/device-reference.ts: no client JavaScript.
@@ -26,7 +27,7 @@ export function DeviceFigure({ reference, locale }: Props) {
   if (!image) return null;
   const ja = locale === "ja";
   return <figure className={styles.figure}>
-    <img src={image.src} width={image.width} height={image.height} alt={image.alt}
+    <EagerImage src={image.src} width={image.width} height={image.height} alt={image.alt}
       loading="eager" fetchPriority="high" decoding="async" />
     <figcaption>
       {image.caption && <span lang={image.caption.lang === locale ? undefined : image.caption.lang}>{image.caption.text}</span>}

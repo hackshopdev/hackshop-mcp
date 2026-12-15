@@ -1,6 +1,8 @@
 // The planner's four intake questions as chip rows. Option values and their
 // mappings match the planner core (plan_gadget's intake questions), so the
 // same answers work from the page, the URL and an agent.
+import { formatUsd } from "../tools/sources";
+
 
 export type IntakeQuestionId = "size" | "interaction" | "sensing" | "budget";
 
@@ -127,7 +129,7 @@ export function ideaFromAnswers(answers: IntakeAnswers): string {
   if (size) parts.push(size.value === "wall" ? "on the wall or fridge" : size.value === "hidden" ? "hidden away" : size.value === "pocket" ? "for my pocket" : "for my desk");
   if (interaction) parts.push(interaction.value === "voice" ? "that I can talk to" : interaction.value === "touch" ? "with a touch screen" : "with a status light and button");
   if (sensing && sensing.value !== "none") parts.push(sensing.value === "camera" ? "with a camera" : "that checks the air quality");
-  if (budget && budget.budget_usd !== undefined) parts.push(`under $${budget.budget_usd}`);
+  if (budget && budget.budget_usd !== undefined) parts.push(`under ${formatUsd(budget.budget_usd)}`);
   return `A Muse gadget ${parts.join(", ")}`.trim();
 }
 

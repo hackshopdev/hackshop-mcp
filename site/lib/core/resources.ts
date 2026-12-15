@@ -1,5 +1,5 @@
 import { benchBrief, benchProjectForResource, benchProjects, benchResourceUri } from "./bench-projects.js";
-import { buildUrls } from "../build-plan/index.js";
+import { buildUrls, formatUsd } from "../build-plan/index.js";
 import { difficultySummary } from "./difficulty.js";
 import { getBuildPlan } from "./tools.js";
 import { findBuildGuides } from "./build-guides.js";
@@ -116,12 +116,12 @@ export const CORE_PROMPTS: CorePrompt[] = [
     name: "plan-muse-gadget",
     title: "Plan a Muse gadget",
     description:
-      "Guide an agent through intake, Muse gadget planning, shopping-list approval and assembly.",
+      "Guide an agent through a use-case-first intake (what the AI should do, then where it lives), Muse gadget planning, shopping-list approval and assembly.",
     arguments: [
       {
         name: "idea",
-        description: "The human's desired agent body or Muse gadget idea.",
-        required: true,
+        description: "What the human wants their AI to do, in their words. Optional: the agent asks first when it's missing.",
+        required: false,
       },
       {
         name: "budget_usd",
@@ -295,7 +295,7 @@ export function getCorePrompt(
     ? args.idea.trim()
     : "";
   const budget = typeof args?.budget_usd === "number"
-    ? ` Budget: $${args.budget_usd}.`
+    ? ` Budget: ${formatUsd(args.budget_usd)}.`
     : "";
 
   return {
@@ -306,8 +306,8 @@ export function getCorePrompt(
         content: {
           type: "text",
           text:
-            `Help me build a physical body for my AI agent. Idea: ${idea || "<ask me for the idea>"}.${budget}\n\n` +
-            "Flow: ask the four intake questions from `intake_gadget` (skip any already answered), then call `plan_gadget` with `answers` (or POST /api/plan) and let the human choose a board; mention its difficulty. Call `get_build_plan` for the chosen board and read its `warnings` before flashing. Show the exact items, sellers and total, then ask \"Place this order for $<total> at <seller>?\" and wait for a clear yes before checking out; for sites without automated checkout (Amazon and eBay don't allow it), give the human the links. Follow the machine-readable `assembly` steps and their `verify` checks, then flash and pair it. Tell the human to click Start a build on the build page so progress is saved.",
+            `Help me put my AI on something. What I want it to do: ${idea || "<ask me first>"}.${budget}\n\n` +
+            "Flow: start from what I want, not the hardware. Unless I've already said, ask \"What do you want your AI to do for you?\" and where I'd use it, offering the use cases from `intake_gadget` as examples (family calendar on the fridge, desk buddy, keychain charm, Muse stopwatch in your pocket, a desk signal that lights up when Claude needs you, push-to-talk remote, old Echo as a Muse speaker) or something else in my words. When one fits, share its page under https://www.hackshop.dev/uses and its featured board. Then ask only the remaining intake questions (where it lives, how I talk to it, what it should sense, budget), skipping any already answered, call `plan_gadget` with `use_case` and `answers` (or POST /api/plan) and let me choose a board; mention its difficulty. Call `get_build_plan` for the chosen board and read its `warnings` before flashing. Show the exact items, sellers and total, then ask \"Place this order for $<total> at <seller>?\" and wait for a clear yes before checking out; for sites without automated checkout (Amazon and eBay don't allow it), give the human the links. Follow the machine-readable `assembly` steps and their `verify` checks, then flash and pair it. Tell the human to click Start a build on the build page so progress is saved.",
         },
       },
     ],
@@ -359,6 +359,6 @@ function priceLabel(device: DeviceEntry): string | null {
   const min = device.est_used_price_usd_min;
   const max = device.est_used_price_usd_max;
   if (min === undefined && max === undefined) return null;
-  if (min !== undefined && max !== undefined && min !== max) return `$${min}-${max}`;
-  return `~$${min ?? max}`;
+  if (min !== undefined && max !== undefined && min !== max) return `${formatUsd(min)}-${formatUsd(max).slice(1)}`;
+  return `~${formatUsd((min ?? max) as number)}`;
 }

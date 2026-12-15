@@ -1,5 +1,6 @@
 "use client";
 
+import { formatUsd } from "@/lib/tools/sources";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -564,8 +565,8 @@ function DemoFormInner() {
                               )}
                               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
                                 <span className="pill warn">
-                                  premium · ${candidate.estimated_price_usd.min}–$
-                                  {candidate.estimated_price_usd.max}
+                                  premium · {formatUsd(candidate.estimated_price_usd.min)}–
+                                  {formatUsd(candidate.estimated_price_usd.max)}
                                 </span>
                                 <span className="pill">2D lidar observations</span>
                                 <span className="pill">dimensioned proxy</span>

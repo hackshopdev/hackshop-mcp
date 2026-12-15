@@ -1,0 +1,40 @@
+.banner {
+  position: fixed;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 8px 8px 16px;
+  border: 1px solid #3f4a43;
+  border-radius: 999px;
+  background: #151a16;
+  color: #e9efe9;
+  font-size: .9rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+}
+.link {
+  color: #cef1d9;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  white-space: nowrap;
+}
+.close {
+  min-width: 36px;
+  min-height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #c2c7c2;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.close:hover { background: #252c27; }
+@media (max-width: 480px) {
+  .banner { font-size: .82rem; gap: 6px; padding-left: 12px; }
+  .banner > span { display: none; }
+}

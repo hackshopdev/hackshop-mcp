@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import styles from "./collection.module.css";
+import { EagerImage } from "@/components/renders/EagerImage";
 
 const covers = {
   models: {
@@ -23,7 +24,7 @@ export function CollectionCover({ kind, locale = "en", children }: { kind: Colle
   return <div className={styles.cover}>
     <div className={styles.intro}>{children}</div>
     <Link className={styles.visual} href={(locale === "ja" ? "/ja" : "") + item.href}>
-      <img src={item.image} alt="" width="800" height="450" />
+      <EagerImage src={item.image} alt="" width="800" height="450" />
       <span className={styles.caption}><strong>{item.name}</strong><span>{item[locale]} <span aria-hidden="true">↗</span></span></span>
     </Link>
   </div>;

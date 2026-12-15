@@ -1,6 +1,7 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { clerkEnabled } from "./lib/auth-config";
+import { japaneseRedirectTarget, japaneseTwinPath, LANGUAGE_COOKIE } from "./lib/lang/japanese-redirect";
 import {
   anonymousRequestId,
   captureServerEvent,
@@ -33,14 +34,48 @@ function trackAgentFile(request: NextRequest, event: NextFetchEvent): void {
   );
 }
 
+// First-time visitors whose browser prefers Japanese land on the /ja twin.
+// A saved choice (hackshop_lang cookie), crawlers and non-page requests are
+// left alone, so canonical URLs and hreflang stay crawlable as they are.
+function languageRedirect(request: NextRequest): NextResponse | null {
+  const target = japaneseRedirectTarget({
+    method: request.method,
+    pathname: request.nextUrl.pathname,
+    search: request.nextUrl.search,
+    headers: request.headers,
+    hasLanguageCookie: request.cookies.has(LANGUAGE_COOKIE),
+  });
+  if (!target) return null;
+  const response = NextResponse.redirect(new URL(target, request.url), 307);
+  // Vary goes on the redirect (and on English pages that have a twin, below)
+  // because only those answers change with Accept-Language. /ja pages and
+  // pages without a twin never vary, so their CDN caching is untouched. The
+  // redirect also depends on the cookie, hence private, no-store rather than
+  // a Vary: Cookie that would split every cached page per visitor.
+  response.headers.set("Vary", "Accept-Language");
+  response.headers.set("Cache-Control", "private, no-store");
+  return response;
+}
+
+function passThrough(request: NextRequest): NextResponse {
+  const response = NextResponse.next();
+  // The answer for this URL depends on the browser language when a /ja twin exists.
+  if (japaneseTwinPath(request.nextUrl.pathname)) response.headers.set("Vary", "Accept-Language");
+  return response;
+}
+
 function agentFileProxy(request: NextRequest, event: NextFetchEvent) {
+  const redirect = languageRedirect(request);
+  if (redirect) return redirect;
   trackAgentFile(request, event);
-  return NextResponse.next();
+  return passThrough(request);
 }
 
 const clerkProxy = clerkMiddleware((_auth, request, event) => {
+  const redirect = languageRedirect(request);
+  if (redirect) return redirect;
   trackAgentFile(request, event);
-  return NextResponse.next();
+  return passThrough(request);
 });
 
 export const proxy = clerkEnabled ? clerkProxy : agentFileProxy;

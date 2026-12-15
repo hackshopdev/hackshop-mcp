@@ -1,0 +1,259 @@
+import Link from "next/link";
+import { japaneseDate, japaneseSellersFor, yen } from "@/lib/japanese-sellers";
+import { jsonForScript } from "@/lib/seo-schema";
+import {
+  BODY_PATHS,
+  DIFFICULTY_TEXT,
+  USES_INDEX,
+  creditsFor,
+  hardwareFor,
+  hoursLabel,
+  localHref,
+  relatedUses,
+  useCampaign,
+  useCaseJsonLd,
+  usePath,
+  type UseCase,
+  type UsesLocale,
+} from "@/lib/uses";
+import { LanguageSwitch, ShareRow, TrackedLink } from "./UsesParts";
+import { UsesTracking } from "./UsesTracking";
+import styles from "./uses.module.css";
+
+const formatDate = (iso: string, locale: UsesLocale) =>
+  locale === "ja"
+    ? iso.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => `${y}年${Number(m)}月${Number(d)}日`)
+    : new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
+
+export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: UsesLocale }) {
+  const ja = locale === "ja";
+  const hardware = hardwareFor(useCase.featured);
+  const jpSellers = japaneseSellersFor(useCase.featured);
+  const credits = creditsFor(useCase);
+  const related = relatedUses(useCase);
+  const [primary, ...moreBuild] = useCase.build;
+  const t = (en: string, jp: string) => (ja ? jp : en);
+
+  return (
+    <UsesTracking useCase={useCase.slug} locale={locale} surface="use_page" className={styles.page}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(useCaseJsonLd(useCase, locale)) }} />
+      <div className={styles.toolbar}>
+        <p className={styles.crumbs}>
+          <Link href={USES_INDEX[locale]} prefetch={false}>{t("Put your AI on something", "AIを、モノに。")}</Link>
+          <span aria-hidden="true"> / </span>
+          {hardware.name}
+        </p>
+        <LanguageSwitch en={usePath(useCase.slug, "en")} ja={usePath(useCase.slug, "ja")} locale={locale} />
+      </div>
+
+      <section className={styles.hero}>
+        <figure className={styles.figure}>
+          <img
+            src={useCase.image.src}
+            srcSet={`${useCase.image.poster} ${useCase.image.posterWidth}w, ${useCase.image.src} ${useCase.image.width}w`}
+            sizes="(max-width: 760px) 100vw, 560px"
+            width={useCase.image.width}
+            height={useCase.image.height}
+            alt={useCase.image.alt[locale]}
+            fetchPriority="high"
+          />
+          <figcaption>{t("3D render, not a photo.", "3Dレンダリング（写真ではありません）。")}</figcaption>
+        </figure>
+        <div className={styles.intro}>
+          <p className={styles.eyebrow}>{hardware.name}</p>
+          <h1>{useCase.title[locale]}</h1>
+          <p className={styles.tagline}>{useCase.tagline[locale]}</p>
+          <ul className={styles.facts} aria-label={t("At a glance", "概要")}>
+            <li><span>{t("Level", "難易度")}</span>{DIFFICULTY_TEXT[useCase.difficulty.level][locale]}</li>
+            <li><span>{t("Setup", "所要時間")}</span>{hoursLabel(useCase.untimed ? null : hardware.hours, locale)}</li>
+            <li><span>{t("Board", "ボード")}</span>{ja && jpSellers[0] ? yen(jpSellers[0].priceJpy) : hardware.priceUsd ?? t("You already own it", "手持ちの機器")}</li>
+          </ul>
+          <div className={styles.actions}>
+            <TrackedLink href={localHref(primary, locale)} cta="build" className={styles.primary}>
+              {primary.label[locale]} {primary.href.startsWith("http") ? "↗" : "→"}
+            </TrackedLink>
+            <a href="#need" className={styles.secondary}>{t("What you need ↓", "必要なもの ↓")}</a>
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby="get">
+        <h2 id="get">{t("What you get", "できること")}</h2>
+        <ul className={styles.getList}>
+          {useCase.whatYouGet[locale].map((line) => <li key={line}>{line}</li>)}
+        </ul>
+      </section>
+
+      <section className={styles.section} aria-labelledby="how">
+        <h2 id="how">{t("How it works", "しくみ")}</h2>
+        <ol className={styles.steps}>
+          {useCase.howItWorks[locale].map((line) => <li key={line}><p>{line}</p></li>)}
+        </ol>
+        <p className={styles.ai}><strong>{t("The AI: ", "AI：")}</strong>{useCase.ai[locale]}</p>
+      </section>
+
+      {useCase.safety ? (
+        <aside className={styles.safety} aria-labelledby="safety">
+          <h2 id="safety">{t("Firmware safety", "ファームウェアを書き換える前に")}</h2>
+          <p>{useCase.safety.text[locale]}</p>
+          <ul>
+            {useCase.safety.links.map((link) => (
+              <li key={link.href}><TrackedLink href={localHref(link, locale)} cta="safety">{link.label[locale]} →</TrackedLink></li>
+            ))}
+          </ul>
+        </aside>
+      ) : null}
+
+      <section className={styles.section} id="need" aria-labelledby="need-heading">
+        <h2 id="need-heading">{t("What you need", "必要なもの")}</h2>
+        <div className={styles.needGrid}>
+          <div className={styles.boardCard}>
+            <p className={styles.cardLabel}>{t("The board", "ボード")}</p>
+            <h3>{hardware.name}</h3>
+            <BoardPrice useCase={useCase} locale={locale} />
+            <p className={styles.level}>
+              <strong>{DIFFICULTY_TEXT[useCase.difficulty.level][locale]}{ja ? "：" : "."}</strong>{ja ? "" : " "}{useCase.difficulty.note[locale]}
+            </p>
+          </div>
+          <div>
+            <h3>{t("Also need", "ほかに必要なもの")}</h3>
+            <ul className={styles.plainList}>
+              {useCase.extras[locale].map((line) => <li key={line}>{line}</li>)}
+            </ul>
+            {useCase.caveats ? (
+              <>
+                <h3>{t("Good to know", "知っておきたいこと")}</h3>
+                <ul className={styles.plainList}>
+                  {useCase.caveats[locale].map((line) => <li key={line}>{line}</li>)}
+                </ul>
+              </>
+            ) : null}
+          </div>
+        </div>
+        {useCase.alternatives.length > 0 ? (
+          <>
+            <h3>{t("Other boards that work", "ほかの選択肢")}</h3>
+            <ul className={styles.alternatives}>
+              {useCase.alternatives.map((alt) => (
+                <li key={alt.device}>
+                  <TrackedLink href={localHref(alt, locale)} cta="alternative">{hardwareFor(alt.device).name}</TrackedLink>
+                  <span>{alt.note[locale]}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+      </section>
+
+      <section className={styles.buildBand} aria-labelledby="build">
+        <h2 id="build">{t("Build it", "作ってみる")}</h2>
+        <p>{t("Hackshop's pages for this board have the parts list, the flash steps and the checks.", "このボードのページに、部品リスト、書き込み手順、確認項目があります。")}</p>
+        <div className={styles.actions}>
+          <TrackedLink href={localHref(primary, locale)} cta="build" className={styles.primary}>
+            {primary.label[locale]} {primary.href.startsWith("http") ? "↗" : "→"}
+          </TrackedLink>
+          {moreBuild.map((link) => (
+            <TrackedLink key={link.href} href={localHref(link, locale)} cta="build" className={styles.secondary}>
+              {link.label[locale]} {link.href.startsWith("http") ? "↗" : "→"}
+            </TrackedLink>
+          ))}
+        </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby="community">
+        <h2 id="community">{t("Made by the community", "コミュニティの作例")}</h2>
+        <p className={styles.note}>
+          {t(
+            "Built and posted by other makers, not by Hackshop. We link to their original posts and don't copy their photos or videos.",
+            "ほかのメイカーが作って公開したもので、Hackshopの作品ではありません。写真や動画は転載せず、元の投稿にリンクしています。",
+          )}
+        </p>
+        <ul className={styles.credits}>
+          {credits.map((credit) => (
+            <li key={credit.id} className={styles.credit}>
+              <p className={styles.byline}>
+                <span>{credit.author}</span>
+                <time dateTime={credit.date}>{formatDate(credit.date, locale)}</time>
+              </p>
+              <p>{credit.what[locale]}</p>
+              <p className={styles.creditMeta}>
+                <span lang="en">{credit.device}</span> · <span lang="en">{credit.ai}</span>
+              </p>
+              <p className={styles.creditLinks}>
+                <TrackedLink href={credit.url} cta="community">{t("Original post ↗", "元の投稿 ↗")}</TrackedLink>
+                {credit.code ? <TrackedLink href={credit.code} cta="community">{t("Code they link to ↗", "公開コード ↗")}</TrackedLink> : null}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={styles.section} aria-labelledby="related">
+        <h2 id="related">{t("More ways to put your AI on something", "ほかの使い方")}</h2>
+        <ul className={styles.related}>
+          {related.map((other) => (
+            <li key={other.slug}>
+              <TrackedLink href={usePath(other.slug, locale)} cta="related" target={other.slug} className={styles.relatedCard}>
+                <img src={other.image.poster} alt="" width={other.image.posterWidth} height={Math.round(other.image.posterWidth * 0.75)} loading="lazy" />
+                <span className={styles.relatedTitle}>{other.title[locale]}</span>
+                <span className={styles.relatedBoard}>{hardwareFor(other.featured).name}</span>
+              </TrackedLink>
+            </li>
+          ))}
+        </ul>
+        <p className={styles.bodyLink}>
+          <TrackedLink href={BODY_PATHS[locale]} cta="body">
+            {t("What each part lets your AI do: eyes, ears, voice and more →", "部品ごとに、AIができるようになることを見る →")}
+          </TrackedLink>
+        </p>
+      </section>
+
+      <ShareRow path={usePath(useCase.slug, locale)} text={useCase.title[locale]} campaign={useCampaign(useCase.slug)} locale={locale} />
+    </UsesTracking>
+  );
+}
+
+function BoardPrice({ useCase, locale }: { useCase: UseCase; locale: UsesLocale }) {
+  const hardware = hardwareFor(useCase.featured);
+  const ja = locale === "ja";
+  // Japanese shops come from japanese-sellers.ts, the one list the /ja/muse pages use too.
+  const sellers = japaneseSellersFor(useCase.featured);
+  const usd = hardware.priceUsd && hardware.buyUrl ? (
+    <p className={styles.price}>
+      <TrackedLink href={hardware.buyUrl} cta="buy">
+        {ja ? `${hardware.seller}で見る ↗` : `View at ${hardware.seller} ↗`}
+      </TrackedLink>
+      <span>
+        {ja
+          ? `${hardware.priceUsd}（米ドル表示のカタログ価格。${formatDate(hardware.checked!, "ja")}確認）`
+          : `${hardware.priceUsd} catalog price, checked ${formatDate(hardware.checked!, "en")}. Cable and shipping extra.`}
+      </span>
+    </p>
+  ) : null;
+  if (ja && sellers.length > 0) {
+    return (
+      <>
+        {sellers.map((seller) => (
+          <p className={styles.price} key={seller.url}>
+            <TrackedLink href={seller.url} cta="buy">{`${seller.seller}で見る：${seller.product} ↗`}</TrackedLink>
+            <span>{`${yen(seller.priceJpy)}（税込）・${seller.inStock ? "在庫あり" : "在庫切れ"}（${japaneseDate(seller.checked)}確認）。最新の価格と在庫は販売店でご確認ください。`}</span>
+          </p>
+        ))}
+        {usd ? <div className={styles.secondaryPrice}><p className={styles.cardLabel}>海外の公式ストア</p>{usd}</div> : null}
+      </>
+    );
+  }
+  if (usd) {
+    return (
+      <>
+        {usd}
+        {ja ? <p className={styles.small}>国内の販売店は、Hackshopではまだ確認していません。</p> : null}
+      </>
+    );
+  }
+  return (
+    <p className={styles.price}>
+      <span>{ja ? "販売店と価格はHackshopでは確認していません。手元の機器を使う前提です。" : "Hackshop has no checked seller or price for it. This is for a device you already own."}</span>
+    </p>
+  );
+}

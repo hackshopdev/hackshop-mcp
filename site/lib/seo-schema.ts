@@ -1,3 +1,4 @@
+import { formatUsd } from "./tools/sources";
 import type { BuildPlan, BuildPlanStep } from "./build-plan/types";
 import type { MuseBoardRow } from "./muse-page";
 import { DIFFICULTY_LEVELS, type Difficulty } from "./ui/difficulty";
@@ -112,7 +113,7 @@ export function museBoardFaqs(
       : null;
   if (row.priceLabel !== "Price unknown") {
     const totalPart = totalUsd
-      ? ` Plan on roughly $${totalUsd} total including a USB-C data cable and required extras.`
+      ? ` Plan on roughly ${formatUsd(totalUsd)} total including a USB-C data cable and required extras.`
       : "";
     const notePart = row.board.price_note ? ` ${row.board.price_note}` : "";
     faqs.push({

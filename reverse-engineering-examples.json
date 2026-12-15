@@ -1151,7 +1151,7 @@
     "warnings": ["Match the original touch board to its firmware; 7B is a different 1024x600 device.", "Use official test firmware/reflash instructions as the recovery path.", "The displayed device price excludes the complete build's power, mounting and backend costs."],
     "sources": [
       { "label": "Manufacturer implementation", "url": "https://github.com/waveshareteam/ESP32-S3-Touch-LCD-7", "kind": "repo", "checked_at": "2026-10-14" },
-      { "label": "LVGL setup", "url": "https://docs.waveshare.com/docs/ESP32/ESP32-S3/ESP32-S3-Touch-LCD-7/Arduino/Arduino-LVGL-Demo", "kind": "guide", "checked_at": "2026-10-14" },
+      { "label": "LVGL setup", "url": "https://docs.waveshare.com/ESP32-S3-Touch-LCD-7/Arduino/Arduino-LVGL-Demo", "kind": "guide", "checked_at": "2026-10-14" },
       { "label": "Factory firmware and reflashing", "url": "https://docs.waveshare.com/ESP32-S3-Touch-LCD-7/Firmware-Flashing", "kind": "primary_docs", "checked_at": "2026-10-14" }
     ],
     "last_verified": "2026-10-14"
@@ -1250,7 +1250,7 @@
     "reproducibility": "repeatable",
     "catalog_device_ids": ["sunton-esp32-2432s028r"],
     "tags": ["cheap-display", "touchscreen", "calendar", "info-panel", "mit"],
-    "price": { "min_usd": 13.90, "max_usd": 13.90, "condition": "new", "availability": "out_of_stock", "scope": "device_only", "checked_at": "2026-10-14", "source_url": "https://www.makerfabs.com/sunton-esp32-2-8-inch-tft-with-touch.html", "note": "Makerfabs price $13.90, currently out of stock. Verify another seller's exact board/revision before buying. Add USB power, enclosure and a host/data service; shipping/tax extra." },
+    "price": { "min_usd": 13.90, "max_usd": 13.90, "condition": "new", "availability": "out_of_stock", "scope": "device_only", "checked_at": "2026-10-14", "source_url": "https://web.archive.org/web/20260910122948/https://www.makerfabs.com/sunton-esp32-2-8-inch-tft-with-touch.html", "note": "Makerfabs price $13.90, currently out of stock. Verify another seller's exact board/revision before buying. Add USB power, enclosure and a host/data service; shipping/tax extra." },
     "design_ideas": [
       { "title": "Compact room dashboard", "description": "Render weather, next event and a few smart-home buttons in a native TFT layout sourced from a trusted host.", "use_case": "info_panel" },
       { "title": "Touch calendar agenda", "description": "Show a short agenda with large touch targets rather than a full web application. A calendar service on the host supplies event data.", "use_case": "calendar" }
@@ -1948,5 +1948,56 @@
       }
     ],
     "last_verified": "2026-12-11"
+  },
+  {
+    "id": "echo-dot-3rd-gen-localdot-board",
+    "title": "Swap an Echo Dot 3rd gen mainboard for LocalDot and Home Assistant",
+    "device_name": "Amazon Echo Dot (3rd generation)",
+    "exact_models": [
+      "Echo Dot 3rd gen board revisions Donut and Crumpet (listed compatible by LocalDot)",
+      "Echo Dot 3rd gen with clock: partial, planned for LocalDot v2.1"
+    ],
+    "category": "speaker",
+    "summary": "LocalDot is an open-source replacement mainboard for the 3rd-gen Echo Dot. It keeps the original enclosure, four-microphone array, speaker, buttons and LED ring and connects them to Home Assistant without Amazon's servers: an ESP32-P4 processes the audio and an ESP32-S3 handles connectivity and device control.",
+    "outcome": "The author shows a revision 2.0 prototype and has uploaded its schematic, KiCad project and FPC pinouts. Hardware and firmware are still in development, and boards are offered through a crowdfunding campaign, so nothing is shipping yet.",
+    "method": "repurpose",
+    "evidence": "author_demo",
+    "reproducibility": "demo_only",
+    "published_at": "2026-08-13",
+    "catalog_device_ids": [],
+    "tags": [
+      "echo-dot",
+      "echo-dot-3rd-gen",
+      "alexa",
+      "home-assistant",
+      "local-voice",
+      "esp32-p4",
+      "esp32-s3",
+      "replacement-pcb",
+      "crowdfunding"
+    ],
+    "design_ideas": [
+      {
+        "title": "Local voice satellite in the old shell",
+        "description": "Keep the Echo Dot's look, buttons and light ring while Home Assistant Assist answers on your own network.",
+        "use_case": "smart_home"
+      }
+    ],
+    "risk_level": "medium",
+    "warnings": [
+      "Crowdfunding campaign: LocalDot is not shipping yet and the design may change before it does. Hackshop could not load the campaign page to check the price or delivery date.",
+      "Fitting it means opening the Echo Dot and removing Amazon's mainboard. Keep the original board if you might want Alexa back.",
+      "Check your unit's board revision first: Donut and Crumpet are listed compatible; the clock edition is only partly supported until v2.1.",
+      "The repository has no licence file yet. Check the terms before reusing the design files."
+    ],
+    "sources": [
+      {
+        "label": "LocalDot repository, status table and revision compatibility",
+        "url": "https://github.com/ale1800/LocalDot",
+        "kind": "repo",
+        "checked_at": "2026-12-15"
+      }
+    ],
+    "last_verified": "2026-12-15"
   }
 ]

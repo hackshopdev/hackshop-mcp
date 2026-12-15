@@ -17,7 +17,21 @@ Browse studio illustrations, device profiles and project references in the [hard
 
 Each guide includes a 3D print library at #printing with 3MF, STL, STEP, quantities, orientation, slicer settings, fit checks and hashes, plus a parts and tools checklist, drawings and a simulation. These are digital prototypes. Physical assembly and operation are unverified.
 
-`find_build_guides` also searches 35 community builds: third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate and ratgdo. They are not built or tested by Hackshop; each carries its project link, licence, evidence label (`documented` or `author_demo`) and safety notes.
+`find_build_guides` also searches 43 community builds: third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate and ratgdo. They are not built or tested by Hackshop; each carries its project link, licence, evidence label (`documented` or `author_demo`) and safety notes.
+
+## Use cases: put your AI on something
+
+[All use cases](https://www.hackshop.dev/uses) · [日本語](https://www.hackshop.dev/ja/uses) · [What each part lets an AI do](https://www.hackshop.dev/body)
+
+Plan use-case first: ask "What do you want your AI to do for you?" and where they'd use it before any hardware question. `intake_gadget` asks it first (`use_case`, with these pages as options plus "something else"); pass the answer to `plan_gadget` as `use_case` to get the page and featured board back. Each page starts with what the human gets, then names the board, its catalog price and seller, the build page, and community builds credited to their makers (not built by Hackshop).
+
+- [On your fridge](https://www.hackshop.dev/uses/fridge-calendar): Muse on a Seeed reTerminal E1001 7.5-inch e-paper screen.
+- [On your desk](https://www.hackshop.dev/uses/desk-buddy): Muse on an M5Stack CoreS3, the base of Stack-chan style desk robots.
+- [On your keychain](https://www.hackshop.dev/uses/ai-charm): Muse on the round Waveshare ESP32-S3-Touch-AMOLED-1.75C.
+- [In your pocket](https://www.hackshop.dev/uses/muse-stopwatch): Muse on the M5Stack StopWatch (C152). The Japanese page lists Switch Science.
+- [Claude desk signal](https://www.hackshop.dev/uses/claude-lamp): Anthropic's open-source desk buddy shows Claude Code and Cowork approvals over Bluetooth LE. Written for the M5StickC Plus; the StickC Plus2 needs a driver fork.
+- [Push-to-talk remote](https://www.hackshop.dev/uses/push-to-talk-remote): Muse on an M5Stack StickS3.
+- [On your old Echo](https://www.hackshop.dev/uses/old-echo-muse-speaker): Hey Muse on TECHO5 Linux for the Echo Show 5 (2nd gen, C76N8S). High brick risk; destructive steps are human-run only.
 
 ## ESP32 troubleshooting tools
 
@@ -89,10 +103,10 @@ Local npm server:
 
 ## Tools
 
-- `intake_gadget`: the 4 intake questions (where it lives, how you interact, room sensing, budget), why they matter and how answers map to `plan_gadget`.
-- `plan_gadget`: deterministic Muse board planner. Pass the human's `answers`; it returns fit (`all`, `partial`, `none` or `unknown`; `none` also when the idea is out of scope and no need is met, so offer `see_also` instead of a build), warnings (for the person), `agent_hints` (for the agent), `out_of_scope`, notes, intake status, remaining questions, picks with difficulty and build links, and `see_also` (matching build guides plus firmware-playbook and reverse-engineering calls for reuse ideas).
+- `intake_gadget`: the intake questions in order: first "What do you want your AI to do for you?" (`use_case`: the use cases above, each with its page and featured board, or something else), then where it lives, how you interact, room sensing and budget; why they matter and how answers map to `plan_gadget`.
+- `plan_gadget`: deterministic Muse board planner. Pass the human's `use_case` and `answers` (answers alone still work); it returns `use_case` (page and featured board), fit (`all`, `partial`, `none` or `unknown`; `none` also when the idea is out of scope and no need is met, so offer `see_also` instead of a build), warnings (for the person), `agent_hints` (for the agent), `out_of_scope`, notes, intake status, remaining questions, picks with difficulty and build links, and `see_also` (matching build guides plus firmware-playbook and reverse-engineering calls for reuse ideas).
 - `get_build_plan`: deterministic difficulty, flash warnings, parts, shopping list, assembly with verify checks, flashing, pairing and agent brief.
-- `find_build_guides`: search Hackshop's build guides (digital prototypes: designed and simulated, not physically built) and 35 community builds (third-party, not built or tested by Hackshop) by idea or keyword, English or Japanese.
+- `find_build_guides`: search Hackshop's build guides (digital prototypes: designed and simulated, not physically built) and 43 community builds (third-party, not built or tested by Hackshop) by idea or keyword, English or Japanese.
 - `assess_hackability`: catalog lookup with brick risk, firmware links and build-page URL.
 - `find_reverse_engineering_examples`: search current source-linked hardware projects and research methods. Results label independent reproductions, documented builds, author demos and analysis-only evidence separately. Optional use_case and max_device_price_usd filters return source-backed design starters with dated device-only prices and stock. Unknown prices are excluded by price filters; hosts, accessories, shipping and tax are extra.
 - `find_firmware_playbooks`: discover curated firmware, local-protocol and cloud-replacement paths, preferring the least invasive.
@@ -110,7 +124,7 @@ Every board has a ski-style level: green = Beginner (no tools), blue = Intermedi
 
 ## Agent Rule
 
-Ask the intake questions (skip any already answered), call `plan_gadget` with `answers`, let the human choose, then tell the human to click Start a build so progress is saved. Fetch `get_build_plan` or `/build/<id>/plan.json` and read its `warnings` before flashing (the SenseCAP Watcher needs an nvsfactory backup and the port ending in 3). Show the shopping list, follow the purchase policy, follow `assembly` and its `verify` checks, then flash and pair. Muse replies are text; add a text-to-speech service for spoken replies.
+Ask what the human wants their AI to do and where first, and link the matching use case under https://www.hackshop.dev/uses. Then ask the remaining intake questions (skip any already answered), call `plan_gadget` with `use_case` and `answers`, let the human choose, then tell the human to click Start a build so progress is saved. Fetch `get_build_plan` or `/build/<id>/plan.json` and read its `warnings` before flashing (the SenseCAP Watcher needs an nvsfactory backup and the port ending in 3). Show the shopping list, follow the purchase policy, follow `assembly` and its `verify` checks, then flash and pair. Muse replies are text; add a text-to-speech service for spoken replies.
 
 For firmware work: discover, collect exact identifiers, run `check_firmware_compatibility`, inspect the full playbook, verify backup and recovery, then prepare a non-executing manifest. Destructive actions remain human-run. Never upload or redistribute proprietary firmware, device keys, certificates, serials, calibration data or identity partitions.
 

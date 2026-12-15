@@ -105,7 +105,8 @@ describe("buildPlan", () => {
     expect(plan.agent_brief_md).not.toContain("--sdk-token");
     expect(plan.agent_brief_md).not.toContain("Linux service is paired");
     expect(plan.agent_brief_md).not.toMatch(/mgst_[A-Za-z0-9]{8,}/);
-    expect(plan.shopping_list.est_total_usd).toBe(32);
+    // StickS3 $21.50 at M5Stack (checked 2026-12-15) + $10 USB-C data cable.
+    expect(plan.shopping_list.est_total_usd).toBe(31.5);
     expect(plan.shopping_list.price_checked).toBe(PRICE_CHECKED);
     expect(plan.shopping_list.purchase_policy).toBe(PURCHASE_POLICY);
     expect(plan.shopping_list.purchase_policy).toContain(PURCHASE_CONFIRM_PHRASE);

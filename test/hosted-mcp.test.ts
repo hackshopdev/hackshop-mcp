@@ -208,7 +208,9 @@ it("handles fault-tolerant plan_gadget and get_build_plan calls over hosted MCP"
     ok: true,
     intake: { complete: false },
   });
-  expect(emptyPlan.result.structuredContent.intake.remaining_questions).toHaveLength(4);
+  // Use case first ("What do you want your AI to do for you?"), then the four hardware questions.
+  expect(emptyPlan.result.structuredContent.intake.remaining_questions).toHaveLength(5);
+  expect(emptyPlan.result.structuredContent.intake.remaining_questions[0].id).toBe("use_case");
   expect(emptyPlan.result.structuredContent.picks.length).toBeGreaterThan(0);
 
   const freeTextPlan = await rpc("tools/call", {

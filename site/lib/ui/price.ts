@@ -1,5 +1,7 @@
 // One way to show a board price next to the all-in total (UX-005):
 //   "Board $55-61 · about $63 with cable/parts"
+import { formatUsd } from "../tools/sources";
+
 
 /** "$55-61", "$36" from a catalog price range; null when unknown. */
 export function boardPriceRange(min?: number | null, max?: number | null): string | null {
@@ -17,9 +19,9 @@ export function boardPriceRange(min?: number | null, max?: number | null): strin
 export function boardAndTotalLabel(board: string | null | undefined, total: number | null | undefined): string | null {
   const range = normalizeRange(board);
   const totalUsd = typeof total === "number" && Number.isFinite(total) ? Math.round(total) : null;
-  if (!range) return totalUsd !== null ? `About $${totalUsd} with cable/parts` : null;
+  if (!range) return totalUsd !== null ? `About ${formatUsd(totalUsd)} with cable/parts` : null;
   if (totalUsd === null || totalUsd <= maxOf(range)) return `Board ${range}`;
-  return `Board ${range} · about $${totalUsd} with cable/parts`;
+  return `Board ${range} · about ${formatUsd(totalUsd)} with cable/parts`;
 }
 
 function normalizeRange(label: string | null | undefined): string | null {
@@ -34,5 +36,5 @@ function maxOf(range: string): number {
 }
 
 function round(value: number): string {
-  return Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/\.?0+$/, "");
+  return Number.isInteger(value) ? String(value) : value.toFixed(2);
 }

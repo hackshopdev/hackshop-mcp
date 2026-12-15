@@ -2,6 +2,7 @@ import ui from "@/components/ui.module.css";
 import type { BoardRender } from "@/lib/renders";
 import styles from "./renders.module.css";
 import { VendorPhotoThumb } from "./VendorPhotoThumb";
+import { EagerImage } from "@/components/renders/EagerImage";
 
 /**
  * Board page hero with the studio render (the LCP image), keeping the vendor
@@ -27,7 +28,7 @@ export function RenderHero({
   const { hero } = render;
   return (
     <div className={`${ui.tile} ${styles.renderTile} ${className ?? ""}`} data-testid="board-render-hero">
-      <img
+      <EagerImage
         className={styles.renderImg}
         src={hero.src}
         alt={alt}

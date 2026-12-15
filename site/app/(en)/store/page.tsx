@@ -1,3 +1,4 @@
+import { formatUsd } from "@/lib/tools/sources";
 import Link from "next/link";
 import { DifficultyBadge } from "@/components/DifficultyBadge";
 import { ProductTile } from "@/components/ProductTile";
@@ -221,7 +222,7 @@ export default async function StorePage() {
                   </span>
                 </div>
                 <div role="cell" className={styles.partPrice}>
-                  {part.est_price_usd !== null ? `~$${part.est_price_usd}` : ""}
+                  {part.est_price_usd !== null ? `~${formatUsd(part.est_price_usd)}` : ""}
                 </div>
                 <div role="cell" className={styles.partLinks}>
                   {part.links.map((link) => (
@@ -402,7 +403,7 @@ function StoreCard({
                 <span>
                   {part.qty} × {part.name}
                   {part.required ? "" : <em> (optional)</em>}
-                  {part.est_price_usd !== null ? <span className={ui.muted}> · ~${part.est_price_usd}</span> : null}
+                  {part.est_price_usd !== null ? <span className={ui.muted}> · ~{formatUsd(part.est_price_usd)}</span> : null}
                 </span>
                 <span className={styles.partLinks}>
                   {part.url ? (

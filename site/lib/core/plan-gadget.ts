@@ -14,6 +14,16 @@ import {
 import { findFirmwarePlaybooks } from "./firmware-tools.js";
 import { findReverseEngineeringExamples } from "./reverse-engineering-tools.js";
 import {
+  SOMETHING_ELSE,
+  USE_CASES,
+  USE_CASE_VALUES,
+  inferUseCase,
+  useCaseFor,
+  useCaseSummary,
+  type UseCaseEntry,
+  type UseCaseSummary,
+} from "./use-cases.js";
+import {
   NEED_VALUES,
   type CoreContext,
   type DeviceEntry,
@@ -36,17 +46,27 @@ export interface PlanGadgetQuestionOption {
   needs?: Need[];
   budget_usd?: number;
   size?: Size;
+  /** Use-case options only: Japanese label, its /uses page, featured board and the answers it settles. */
+  label_ja?: string;
+  page_url?: string;
+  page_url_ja?: string;
+  featured_device_id?: string;
+  answers?: Partial<Record<IntakeQuestionId, string>>;
 }
 
 export interface PlanGadgetQuestion {
-  id: IntakeQuestionId;
+  id: IntakeStepId;
   question: string;
+  question_ja?: string;
   why: string;
   options: PlanGadgetQuestionOption[];
 }
 
 export const INTAKE_QUESTION_IDS = ["size", "interaction", "sensing", "budget"] as const;
 export type IntakeQuestionId = (typeof INTAKE_QUESTION_IDS)[number];
+/** "use_case" (what the AI should do) is asked before the four hardware questions. */
+export const INTAKE_STEP_IDS = ["use_case", ...INTAKE_QUESTION_IDS] as const;
+export type IntakeStepId = (typeof INTAKE_STEP_IDS)[number];
 
 /**
  * The four intake questions shared by plan_gadget, intake_gadget, /api/plan
@@ -97,6 +117,41 @@ export const INTAKE_QUESTIONS: readonly PlanGadgetQuestion[] = [
   },
 ];
 
+const USES_SITE = "https://www.hackshop.dev";
+
+/** The question asked first: what the person wants their AI to do, then where it lives. */
+export const USE_CASE_QUESTION: PlanGadgetQuestion = {
+  id: "use_case",
+  question: "What do you want your AI to do for you?",
+  question_ja: "AIに何をしてほしいですか？",
+  why: "Start from the job and where it happens, then work back to the board. Each use case has a page at hackshop.dev/uses with its featured board, build steps and community builds; picking one also settles where it lives and how you talk to it.",
+  options: [
+    ...USE_CASES.map((useCase) => useCaseOption(useCase)),
+    { label: "Something else", label_ja: "その他", value: SOMETHING_ELSE },
+  ],
+};
+
+function useCaseOption(useCase: UseCaseEntry): PlanGadgetQuestionOption {
+  const mapped = mapAnswers(useCase.answers);
+  const given = new Set<Need>([...mapped.needs, ...useCase.needs]);
+  // NEED_VALUES order; NEED_ORDER is not initialised yet when this runs.
+  const needs = NEED_VALUES.filter((need) => given.has(need));
+  return {
+    label: useCase.label,
+    label_ja: useCase.label_ja,
+    value: useCase.slug,
+    ...(needs.length > 0 ? { needs } : {}),
+    ...(mapped.size ? { size: mapped.size } : {}),
+    page_url: `${USES_SITE}/uses/${useCase.slug}`,
+    page_url_ja: `${USES_SITE}/ja/uses/${useCase.slug}`,
+    featured_device_id: useCase.featured_device_id,
+    answers: { ...useCase.answers },
+  };
+}
+
+/** Every intake question in the order to ask them: the use case, then the hardware questions. */
+export const INTAKE_FLOW: readonly PlanGadgetQuestion[] = [USE_CASE_QUESTION, ...INTAKE_QUESTIONS];
+
 const AnswersSchema = z.object({
   size: z.enum(["pocket", "desk", "wall", "hidden"]).optional(),
   interaction: z.enum(["voice", "touch", "light-button"]).optional(),
@@ -112,10 +167,28 @@ const IdeaSchema = z.preprocess(
   z.string().min(3).max(2000).optional(),
 );
 
+const UseCaseSchema = z.enum(USE_CASE_VALUES);
+
+/** `answers.use_case` is accepted as an alias for the top-level `use_case`. */
+function liftUseCase(raw: unknown): unknown {
+  if (raw === undefined || raw === null) return {};
+  if (typeof raw !== "object" || Array.isArray(raw)) return raw;
+  const record = raw as Record<string, unknown>;
+  const answers = record.answers;
+  if (!answers || typeof answers !== "object" || Array.isArray(answers) || !("use_case" in answers)) return raw;
+  const { use_case: nested, ...rest } = answers as Record<string, unknown>;
+  return {
+    ...record,
+    ...(record.use_case === undefined ? { use_case: nested } : {}),
+    answers: rest,
+  };
+}
+
 export const planGadgetInput = z.preprocess(
-  (raw) => (raw === undefined || raw === null ? {} : raw),
+  liftUseCase,
   z.object({
     idea: IdeaSchema,
+    use_case: UseCaseSchema.optional(),
     platform: z.enum(["muse-esp32", "muse-linux", "esphome-voice", "any"]).default("any"),
     budget_usd: z.number().positive().max(100000).optional(),
     owned_device_ids: z.array(z.string().min(1)).max(50).optional(),
@@ -137,6 +210,12 @@ export interface PlanGadgetPickDifficulty {
 
 export interface PlanGadgetOutput {
   ok: true;
+  /**
+   * The use case behind the plan, with its /uses page and featured board:
+   * matched_from "input" when the caller chose it (it seeds needs, size and
+   * ranking), "idea" when only suggested from the idea text. Null otherwise.
+   */
+  use_case: UseCaseSummary | null;
   inferred_needs: Need[];
   inferred_preferences: InferredPreference[];
   inferred_size: Size;
@@ -161,7 +240,7 @@ export interface PlanGadgetOutput {
   difficulty_note?: string;
   intake: {
     complete: boolean;
-    missing: IntakeQuestionId[];
+    missing: IntakeStepId[];
     remaining_questions: PlanGadgetQuestion[];
   };
   questions: PlanGadgetQuestion[];
@@ -532,6 +611,8 @@ interface ScoredBoard {
   withinBudget: boolean | null;
   sizeFit: boolean | null;
   owned: boolean;
+  /** The featured board of the use case the caller chose. */
+  featured: boolean;
 }
 
 interface ResolvedRequest {
@@ -540,6 +621,7 @@ interface ResolvedRequest {
   hardNeeds: Need[];
   size: Size;
   budgetUsd: number | undefined;
+  useCase: UseCaseEntry | undefined;
 }
 
 export function planGadget(
@@ -553,7 +635,8 @@ export function planGadget(
   const budgetUsd = request.budgetUsd;
   const inferredPreferences = inferPreferences(idea, inferredSize);
   const movement = impliesMovement(idea);
-  const reuse = detectReuse(idea);
+  const chosenUseCase = request.useCase;
+  const reuse = detectReuse(idea) ?? chosenUseCase?.reuse_device ?? null;
   const limits = scopeLimits(idea);
   const outOfScope: ScopeLimitId[] = [
     ...(movement ? ["movement" as const] : []),
@@ -593,6 +676,7 @@ export function planGadget(
         needs,
         budgetUsd,
         owned: owned.has(device.id),
+        featured: chosenUseCase?.featured_device_id === device.id,
         cheapPreference: inferredPreferences.includes("cheap"),
         size: inferredSize,
       }));
@@ -686,7 +770,17 @@ export function planGadget(
       });
   const related = seeAlso({ idea, needs, reuse, outOfScope, scopeWords: scopeKeywords(idea, limits), ctx });
   const reusePointers = related.tools.some((tool) => tool.tool !== "find_build_guides");
+  const suggestedUseCase = chosenUseCase ? null : inferUseCase(idea);
+  const useCase = chosenUseCase
+    ? useCaseSummary(chosenUseCase.slug, "input", ctx)
+    : suggestedUseCase
+      ? useCaseSummary(suggestedUseCase, "idea", ctx)
+      : null;
   const agentHints = [
+    ...(useCase
+      ? [useCaseHint(useCase, picks.some((pick) => pick.device_id === useCase.featured.device_id), Boolean(chosenUseCase?.reuse_device))]
+      : []),
+    ...(input.use_case === SOMETHING_ELSE && !idea.trim() ? [SOMETHING_ELSE_HINT] : []),
     ...(outOfScope.length > 0 ? [OUT_OF_SCOPE_HINT] : []),
     ...(reuse ? [reusePointers ? DEVICE_REUSE_HINT : DEVICE_REUSE_NOTHING_HINT] : []),
     ...(unrecognised ? [UNKNOWN_IDEA_HINT] : []),
@@ -697,12 +791,13 @@ export function planGadget(
     if (platform) pickedPlatforms.set(platform.id, platform);
   }
   const intakeBase = intakeStatus(input);
-  const remainingQuestions = INTAKE_QUESTIONS
+  const remainingQuestions = INTAKE_FLOW
     .filter((question) => intakeBase.missing.includes(question.id))
     .map(cloneQuestion);
 
   return {
     ok: true,
+    use_case: useCase,
     inferred_needs: needs,
     inferred_preferences: inferredPreferences,
     inferred_size: inferredSize,
@@ -757,15 +852,20 @@ function prefersEsphome(idea: string): boolean {
   );
 }
 
-/** Explicit inputs first, then intake answers, then what the idea text implies. */
+/**
+ * Explicit inputs first, then intake answers, then the chosen use case's
+ * defaults, then what the idea text implies.
+ */
 function resolveRequest(input: PlanGadgetInput): ResolvedRequest {
   const idea = input.idea ?? "";
+  const useCase = useCaseFor(input.use_case);
   const mapped = mapAnswers(input.answers);
+  const seeded = mapAnswers(useCase ? { ...useCase.answers, ...stripUndefined(input.answers ?? {}) } : undefined);
   const baseNeeds = input.needs ?? inferNeeds(scrubNegations(idea));
-  const needs = orderNeeds([...baseNeeds, ...mapped.needs]);
+  const needs = orderNeeds([...baseNeeds, ...mapped.needs, ...seeded.needs, ...(useCase?.needs ?? [])]);
   const size = input.size !== "any"
     ? input.size
-    : mapped.size ?? inferSize(idea);
+    : mapped.size ?? seeded.size ?? inferSize(idea);
   const budgetUsd = input.budget_usd ?? mapped.budgetUsd ?? inferBudget(idea);
   return {
     idea,
@@ -773,7 +873,27 @@ function resolveRequest(input: PlanGadgetInput): ResolvedRequest {
     hardNeeds: needs.filter((need) => HARD_NEEDS.has(need)),
     size,
     budgetUsd,
+    useCase,
   };
+}
+
+function stripUndefined<T extends object>(value: T): Partial<T> {
+  return Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== undefined)) as Partial<T>;
+}
+
+export const SOMETHING_ELSE_HINT =
+  "The human chose something else: ask them to describe what they want their AI to do in their own words, then call plan_gadget again with that as `idea`.";
+
+function useCaseHint(useCase: UseCaseSummary, featuredPicked: boolean, reusesDevice: boolean): string {
+  const board = useCase.featured.name ?? useCase.featured.device_id;
+  if (useCase.matched_from === "idea") {
+    return `This idea sounds like the "${useCase.label}" use case: offer ${useCase.page_url} (Japanese: ${useCase.page_url_ja}), which features the ${board}. If the human agrees, call plan_gadget again with use_case: "${useCase.slug}".`;
+  }
+  const lead = `Lead with the use-case page ${useCase.page_url} (Japanese: ${useCase.page_url_ja}): it explains what the human gets, the featured ${board}, its build steps and community builds credited to their makers.`;
+  if (reusesDevice) {
+    return `${lead} This use case reflashes the human's own ${board} instead of buying a board: confirm the exact model, then follow the firmware path in see_also.tools. The picks are new boards to offer only if they'd rather not reflash.`;
+  }
+  return lead + (featuredPicked ? "" : ` The ${board} isn't among the picks because another answer ruled it out; say so before offering the picks.`);
 }
 
 /** Map intake answers to needs, size and budget exactly as the options declare. */
@@ -787,7 +907,7 @@ export function mapAnswers(answers: IntakeAnswers | undefined): {
   let budgetUsd: number | undefined;
   if (!answers) return { needs, size, budgetUsd };
   for (const question of INTAKE_QUESTIONS) {
-    const value = answers[question.id];
+    const value = question.id === "use_case" ? undefined : answers[question.id];
     if (value === undefined) continue;
     const option = question.options.find((candidate) => candidate.value === value);
     if (!option) continue;
@@ -803,20 +923,32 @@ export function mapAnswers(answers: IntakeAnswers | undefined): {
  * by an explicit `size`, `needs` or `budget_usd`. What the idea text implies
  * does not count: the human should still be asked.
  */
-export function intakeStatus(input: Pick<PlanGadgetInput, "answers" | "size" | "needs" | "budget_usd">): {
+export function intakeStatus(
+  input: Pick<PlanGadgetInput, "answers" | "size" | "needs" | "budget_usd"> & {
+    idea?: string;
+    use_case?: PlanGadgetInput["use_case"];
+  },
+): {
   complete: boolean;
-  missing: IntakeQuestionId[];
+  missing: IntakeStepId[];
 } {
-  const answers = input.answers ?? {};
+  const useCase = useCaseFor(input.use_case);
+  const answers = { ...(useCase?.answers ?? {}), ...stripUndefined(input.answers ?? {}) };
   const explicitNeeds = input.needs;
   const answered: Record<IntakeQuestionId, boolean> = {
-    size: answers.size !== undefined || input.size !== "any",
+    size: answers.size !== undefined || (input.size !== undefined && input.size !== "any"),
     interaction: answers.interaction !== undefined ||
       (explicitNeeds ?? []).some((need) => ["voice", "touch", "screen", "home-tunnel"].includes(need)),
     sensing: answers.sensing !== undefined || explicitNeeds !== undefined,
     budget: answers.budget !== undefined || input.budget_usd !== undefined,
   };
-  const missing = INTAKE_QUESTION_IDS.filter((id) => !answered[id]);
+  const hardwareMissing = INTAKE_QUESTION_IDS.filter((id) => !answered[id]);
+  // What the AI should do: answered by a use case (or "something else"), the
+  // idea in the human's words, or a full set of hardware answers.
+  const goalAnswered = input.use_case !== undefined ||
+    (input.idea ?? "").trim().length > 0 ||
+    hardwareMissing.length === 0;
+  const missing: IntakeStepId[] = [...(goalAnswered ? [] : ["use_case" as const]), ...hardwareMissing];
   return { complete: missing.length === 0, missing };
 }
 
@@ -826,6 +958,7 @@ function cloneQuestion(question: PlanGadgetQuestion): PlanGadgetQuestion {
     options: question.options.map((option) => ({
       ...option,
       ...(option.needs ? { needs: [...option.needs] } : {}),
+      ...(option.answers ? { answers: { ...option.answers } } : {}),
     })),
   };
 }
@@ -946,6 +1079,7 @@ function scoreBoard(args: {
   needs: Need[];
   budgetUsd?: number;
   owned: boolean;
+  featured: boolean;
   cheapPreference: boolean;
   size: Size;
 }): ScoredBoard {
@@ -988,7 +1122,7 @@ function scoreBoard(args: {
     const gap = args.budgetUsd === undefined || estTotalUsd === null
       ? null
       : Math.ceil(estTotalUsd - args.budgetUsd);
-    gaps.push(gap === null ? "over budget" : `over budget by about $${gap}`);
+    gaps.push(gap === null ? "over budget" : `over budget by about ${formatUsd(gap)}`);
   }
 
   const sizeFit = args.size === "any" ? null : fitsSize(args.board, args.device, args.size);
@@ -1016,6 +1150,7 @@ function scoreBoard(args: {
     withinBudget,
     sizeFit,
     owned: args.owned,
+    featured: args.featured,
   };
 }
 
@@ -1113,6 +1248,8 @@ function candidateSort(budgetUsd?: number) {
       const bWithin = b.withinBudget === true;
       if (aWithin !== bWithin) return aWithin ? -1 : 1;
     }
+    // The chosen use case's featured board leads among boards that do as much.
+    if (a.featured !== b.featured) return a.featured ? -1 : 1;
     if (a.board.support !== b.board.support) return a.board.support === "official" ? -1 : 1;
     if (b.satisfied.length !== a.satisfied.length) return b.satisfied.length - a.satisfied.length;
     const priceA = priceFor(a);
@@ -1219,7 +1356,7 @@ function buildNotes(args: {
           ? "does what you asked"
           : "comes closest to what you asked";
       notes.push(
-        `Nothing on the ${listLabel} list fits a $${args.budgetUsd} budget. The cheapest board that ${what} is ${cheapest.device.name} at ${totalLabel(cheapest) ?? "an unknown price"} all-in.`,
+        `Nothing on the ${listLabel} list fits a ${formatUsd(args.budgetUsd)} budget. The cheapest board that ${what} is ${cheapest.device.name} at ${totalLabel(cheapest) ?? "an unknown price"} all-in.`,
       );
     }
   }
@@ -1393,8 +1530,8 @@ function priceLabel(device: DeviceEntry): string | null {
   const min = device.est_used_price_usd_min;
   const max = device.est_used_price_usd_max;
   if (min === undefined && max === undefined) return null;
-  if (min !== undefined && max !== undefined && min !== max) return `$${min}-${max}`;
-  return `~$${min ?? max}`;
+  if (min !== undefined && max !== undefined && min !== max) return `${formatUsd(min)}-${formatUsd(max).slice(1)}`;
+  return `~${formatUsd((min ?? max) as number)}`;
 }
 
 function totalLabel(candidate: ScoredBoard): string | null {

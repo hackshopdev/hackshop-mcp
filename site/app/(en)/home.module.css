@@ -413,3 +413,8 @@
   }
 
 }
+
+/* "Tell my agent" panel, under the rotating hero */
+.agentStrip {
+  padding: 8px 0 24px;
+}

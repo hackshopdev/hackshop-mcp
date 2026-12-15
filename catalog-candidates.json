@@ -157,6 +157,195 @@
       ],
       "community_size_bucket": "thriving",
       "notes": "Not a hackable device per se. Listed as a meta-recommendation for when proposals require disassembly. Consider deleting if catalog focus tightens."
+    },
+    {
+      "id": "espressif-esp-mosaico",
+      "name": "Espressif ESP-Mosaico (ESP32-S31 modular dev kit)",
+      "category": "display",
+      "idea_fit_tags": [
+        "display",
+        "input",
+        "voice",
+        "iot"
+      ],
+      "hack_difficulty": 2,
+      "brick_risk": 1,
+      "brick_provenance": "llm-inferred",
+      "last_verified": "2026-12-15",
+      "firmware_links": [
+        "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s31/esp-mosaico/index.html",
+        "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32"
+      ],
+      "community_size_bucket": "small",
+      "notes": "ESP32-S31 kit with a 480x480 QSPI square touch display, audio codec and amplifier, 6-axis IMU, dual magnetometers and magnetic module headers (camera, interaction modules). The Muse ESP32 SDK lists it as experimental (ESP-IDF master); Hackshop's planner doesn't include it yet. The store page was rate-limited on 2026-12-15, so no price.",
+      "buy_url": "https://store.mosaico.ai/products/esp-mosaico"
+    },
+    {
+      "id": "m5stack-corep4x",
+      "name": "M5Stack CoreP4X (ESP32-P4, 2.64\" 480x480 touch)",
+      "category": "display",
+      "idea_fit_tags": [
+        "display",
+        "voice",
+        "input",
+        "iot"
+      ],
+      "hack_difficulty": 2,
+      "brick_risk": 1,
+      "brick_provenance": "vendor-docs",
+      "last_verified": "2026-12-15",
+      "firmware_links": [
+        "https://docs.m5stack.com/en/core/CoreP4X"
+      ],
+      "community_size_bucket": "small",
+      "notes": "ESP32-P4NRW32X, 16 MB flash, 32 MB PSRAM, 2.64-inch 480x480 touch LCD, dual mics with echo cancellation, 1 W speaker, IMU, 10/100 Ethernet, microSD. Wi-Fi needs the Stamp-AddOn C6 module (not included). Not in the Muse ESP32 SDK board list or Hackshop's planner (checked 2026-12-15). M5Stack's shop was rate-limited, so no price.",
+      "buy_url": "https://shop.m5stack.com/products/m5stack-corep4x-dev-kit-with-2-64-inch-display-esp32-p4"
+    },
+    {
+      "id": "waveshare-esp32-p4-knob-touch-amoled-1-75",
+      "name": "Waveshare ESP32-P4 Knob Touch AMOLED 1.75",
+      "category": "display",
+      "idea_fit_tags": [
+        "display",
+        "input",
+        "audio-out",
+        "ambient"
+      ],
+      "hack_difficulty": 2,
+      "brick_risk": 1,
+      "brick_provenance": "llm-inferred",
+      "last_verified": "2026-12-15",
+      "firmware_links": [
+        "https://www.waveshare.com/esp32-p4-knob-touch-amoled-1.75.htm"
+      ],
+      "community_size_bucket": "small",
+      "notes": "ESP32-P4NRW32X with an ESP32 co-processor for Wi-Fi and BLE, 1.75-inch 466x466 AMOLED touch, two rotary switches, mic, audio codec, vibration motor and a CNC metal case. Waveshare price $49.99-$50.99 on 2026-12-15 (with or without battery). Not in the Muse ESP32 SDK board list or Hackshop's planner (checked 2026-12-15).",
+      "est_used_price_usd_min": 49.99,
+      "est_used_price_usd_max": 50.99,
+      "buy_url": "https://www.waveshare.com/esp32-p4-knob-touch-amoled-1.75.htm"
+    },
+    {
+      "id": "sparkfun-iot-redboard-esp32-p4",
+      "name": "SparkFun IoT RedBoard ESP32-P4 & ESP32-C5 (DEV-30909)",
+      "category": "sbc",
+      "idea_fit_tags": [
+        "iot",
+        "creative-coding",
+        "peripheral"
+      ],
+      "hack_difficulty": 2,
+      "brick_risk": 1,
+      "brick_provenance": "llm-inferred",
+      "last_verified": "2026-12-15",
+      "firmware_links": [
+        "https://www.sparkfun.com/sparkfun-iot-redboard-esp32-p4-esp32-c5-wifi-ble.html"
+      ],
+      "community_size_bucket": "small",
+      "notes": "UNO-size board: ESP32-P4 (P4X, 32 MB PSRAM) plus an ESP32-C5 module for dual-band Wi-Fi, BLE 5, Zigbee and Thread; 16 MB flash, microSD, MIPI camera and display connectors, Qwiic, two USB-C. $49.95, in stock at SparkFun on 2026-12-15. SparkFun notes the stock Arduino core doesn't yet support its C5 Wi-Fi. Not in the Muse ESP32 SDK board list or Hackshop's planner (checked 2026-12-15).",
+      "est_used_price_usd_min": 49.95,
+      "est_used_price_usd_max": 49.95,
+      "buy_url": "https://www.sparkfun.com/sparkfun-iot-redboard-esp32-p4-esp32-c5-wifi-ble.html"
+    },
+    {
+      "id": "waveshare-esp32-s3-epaper-1-69",
+      "name": "Waveshare ESP32-S3-ePaper-1.69 (E6 full-color e-paper)",
+      "category": "display",
+      "idea_fit_tags": [
+        "display",
+        "e-ink",
+        "low-power",
+        "voice"
+      ],
+      "hack_difficulty": 2,
+      "brick_risk": 1,
+      "brick_provenance": "llm-inferred",
+      "last_verified": "2026-12-15",
+      "firmware_links": [
+        "https://www.waveshare.com/esp32-s3-epaper-1.69-er2.htm"
+      ],
+      "community_size_bucket": "small",
+      "notes": "ESP32-S3 with 8 MB PSRAM and 32 MB flash, a square 1.69-inch 400x400 six-color E6 e-paper (17 s full refresh), audio codec, IMU, RTC, microSD and battery charging. $26.99-$27.99 at Waveshare on 2026-12-15 (with or without battery). Not in the Muse ESP32 SDK board list or Hackshop's planner (checked 2026-12-15).",
+      "est_used_price_usd_min": 26.99,
+      "est_used_price_usd_max": 27.99,
+      "buy_url": "https://www.waveshare.com/esp32-s3-epaper-1.69-er2.htm"
+    },
+    {
+      "id": "lilygo-t-deck-plus",
+      "name": "LilyGO T-Deck Plus (ESP32-S3, keyboard, LoRa, GPS)",
+      "category": "handheld",
+      "idea_fit_tags": [
+        "handheld",
+        "input",
+        "display",
+        "iot"
+      ],
+      "hack_difficulty": 2,
+      "brick_risk": 1,
+      "brick_provenance": "vendor-docs",
+      "last_verified": "2026-12-15",
+      "firmware_links": [
+        "https://wiki.lilygo.cc/products/t-deck-series/t-deck-plus/"
+      ],
+      "community_size_bucket": "active",
+      "notes": "ESP32-S3 (16 MB flash, 8 MB PSRAM) handheld with a 2.8-inch 320x240 touch LCD, keyboard, trackball, mic array, SX1262 LoRa, GPS and a 2000 mAh battery. Recovery: hold the trackball (BOOT) while plugging in USB. LilyGO's store was rate-limited on 2026-12-15, so no price. Not in the Muse ESP32 SDK board list or Hackshop's planner (checked 2026-12-15)."
+    },
+    {
+      "id": "radxa-cm-a7",
+      "name": "Radxa CM-A7 (Allwinner A733 compute module)",
+      "category": "sbc",
+      "idea_fit_tags": [
+        "sbc",
+        "iot"
+      ],
+      "hack_difficulty": 3,
+      "brick_risk": 2,
+      "brick_provenance": "llm-inferred",
+      "last_verified": "2026-12-15",
+      "firmware_links": [
+        "https://radxa.com/products/cm/cm-a7/"
+      ],
+      "community_size_bucket": "small",
+      "notes": "Allwinner A733 (2x Cortex-A76 + 6x Cortex-A55, 3 TOPS NPU), up to 16 GB LPDDR5, Wi-Fi 6, BT 5.4, PCIe 3.0, 55x40 mm; Radxa lists the Raspberry Pi CM5 IO Board as a carrier. Sold only through Radxa's approved partners, with no price on Radxa's page (2026-12-15). Not tested with the Muse Linux SDK."
+    },
+    {
+      "id": "luckfox-lume",
+      "name": "Luckfox Lume (Allwinner T153, dual gigabit Ethernet)",
+      "category": "sbc",
+      "idea_fit_tags": [
+        "sbc",
+        "network",
+        "iot"
+      ],
+      "hack_difficulty": 3,
+      "brick_risk": 2,
+      "brick_provenance": "llm-inferred",
+      "last_verified": "2026-12-15",
+      "firmware_links": [
+        "https://www.luckfox.com/Luckfox-Lume"
+      ],
+      "community_size_bucket": "small",
+      "notes": "Allwinner T153 (4x Cortex-A7 + RISC-V E907), 128 MB DDR3, 256 MB SPI NAND, two gigabit Ethernet ports, optional PoE module, USB-C and USB-A, 40-pin GPIO. $29.99-$80.99 at Luckfox on 2026-12-15 depending on options. Not tested with the Muse Linux SDK.",
+      "est_used_price_usd_min": 29.99,
+      "est_used_price_usd_max": 80.99,
+      "buy_url": "https://www.luckfox.com/Luckfox-Lume"
+    },
+    {
+      "id": "seeed-regoggles",
+      "name": "Seeed reGoggles (open smart goggles, pre-launch)",
+      "category": "wearable",
+      "idea_fit_tags": [
+        "wearable",
+        "sensor"
+      ],
+      "hack_difficulty": 4,
+      "brick_risk": 3,
+      "brick_provenance": "llm-inferred",
+      "last_verified": "2026-12-15",
+      "firmware_links": [
+        "https://www.seeedstudio.com/regoggles"
+      ],
+      "community_size_bucket": "tiny",
+      "notes": "Pre-launch: on 2026-12-15 Seeed's page only offers launch updates, with no price or ship date. Smart goggles on the Allwinner V881 with a 12 MP camera, two MIPI CSI expansion ports and, per Seeed, open-source firmware and SDK. Not an agent-gadget board in Hackshop's planner."
     }
   ]
 }

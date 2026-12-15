@@ -37,11 +37,11 @@
   "tools": [
     {
       "name": "intake_gadget",
-      "description": "The 4 intake questions, why they matter and how answers map to plan_gadget."
+      "description": "The intake questions in order: first what the person wants their AI to do (use cases from hackshop.dev/uses, each with its page and featured board), then placement, interaction, room sensing and budget, and how answers map to plan_gadget."
     },
     {
       "name": "plan_gadget",
-      "description": "Plan a Muse gadget body from the intake answers: fit, warnings, out_of_scope, notes, picks with difficulty and build links, and see_also pointing to build guides and other hackshop tools."
+      "description": "Plan a Muse gadget body from the use case and intake answers: use_case page and featured board, fit, warnings, out_of_scope, notes, picks with difficulty and build links, and see_also pointing to build guides and other hackshop tools."
     },
     {
       "name": "get_build_plan",
