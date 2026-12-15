@@ -1,0 +1,56 @@
+{
+  "generated_at": "2026-12-15T19:34:36.528Z",
+  "unresolved_urls": [
+    {
+      "url": "https://store.mosaico.ai/products/esp-mosaico",
+      "status": 403,
+      "title": "ESP-Mosaico (ESP32-S31 modular devkit for coding agents)"
+    },
+    {
+      "url": "https://shop.m5stack.com/products/m5stack-corep4x-dev-kit-with-2-64-inch-display-esp32-p4",
+      "status": 403,
+      "title": "M5Stack CoreP4X (ESP32-P4 dev kit, 2.64-inch touch display)"
+    },
+    {
+      "url": "https://www.seeedstudio.com/blog/2026/12/15/manina-ai-xiao-esp32-s3-iphone-agent/",
+      "status": 403,
+      "title": "Manina AI iPhone agent on Seeed XIAO ESP32-S3"
+    },
+    {
+      "url": "https://shop.m5stack.com/products/stackchan-kawaii-co-created-open-source-ai-desktop-robot",
+      "status": 403,
+      "title": "M5Stack StackChan (open-source ESP32-S3 AI desktop robot)"
+    },
+    {
+      "url": "https://www.crowdsupply.com/aaelectronics/localdot",
+      "status": 403,
+      "title": "LocalDot (open replacement PCB for the 3rd-gen Echo Dot, Home Assistant)"
+    },
+    {
+      "url": "https://www.kickstarter.com/projects/flipper-devices/flipper-one",
+      "status": 403,
+      "title": "Flipper One (RK3576 open Linux multitool)"
+    }
+  ],
+  "dropped": [],
+  "skipped_in_library": [
+    {
+      "title": "M5Stack StackChan (open-source ESP32-S3 AI desktop robot)",
+      "reason": "url github.com/stack-chan/stack-chan is already in the library"
+    },
+    {
+      "title": "Reachy Mini (Pollen Robotics / Hugging Face open-source desktop robot)",
+      "reason": "url huggingface.co/blog/reachy-mini is already in the library"
+    }
+  ],
+  "not_seeded": [
+    {
+      "title": "Purism Librem 5 v2",
+      "reason": "No URL in the owner review and marked off-theme; not seeded rather than guessing a page."
+    },
+    {
+      "title": "Dragon Labs CR-8 SDR",
+      "reason": "No URL in the owner review and marked off-theme; not seeded rather than guessing a page."
+    }
+  ]
+}

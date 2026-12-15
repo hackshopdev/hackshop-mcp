@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Weekly hackshop library scan (Mondays 07:37 local time). NOT installed by default.
+  Install steps: docs/library-queue-operations.md ("Weekly schedule").
+  Replace __HOME__ with your home directory before loading (the install script does this).
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>dev.hackshop.library-scan</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>-lc</string>
+    <string>exec "__HOME__/Library/Application Support/Hackshop/library-scan/run-weekly.sh"</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Weekday</key><integer>1</integer>
+    <key>Hour</key><integer>7</integer>
+    <key>Minute</key><integer>37</integer>
+  </dict>
+  <key>RunAtLoad</key><false/>
+  <key>ProcessType</key><string>Background</string>
+  <key>ExitTimeOut</key><integer>300</integer>
+  <key>StandardOutPath</key><string>__HOME__/Library/Application Support/Hackshop/library-scan/logs/scan.log</string>
+  <key>StandardErrorPath</key><string>__HOME__/Library/Application Support/Hackshop/library-scan/logs/scan-error.log</string>
+</dict>
+</plist>
