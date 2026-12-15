@@ -46,7 +46,7 @@ const cents = (value: number) => formatUsd(value, { cents: true });
 const FAQ: FaqItem[] = [
   {
     question: "How much does it cost to 3D print a part at home?",
-    answer: `About ${cents(perPart)} for a ${base.gramsPerPart} g PLA part: ${cents(filamentPerPart)} of filament at $${base.filamentPerKg} a kg and about $0.18 of electricity for a 10-hour print. The printer, a nozzle and a build plate are most of the real cost.`,
+    answer: `About ${cents(perPart)} for a ${base.gramsPerPart} g PLA part: ${cents(filamentPerPart)} of filament at ${formatUsd(base.filamentPerKg)} a kg and about $0.18 of electricity for a 10-hour print. The printer, a nozzle and a build plate are most of the real cost.`,
   },
   {
     question: "Which 3D printer should a beginner buy?",
@@ -76,7 +76,7 @@ const FAQ: FaqItem[] = [
 ];
 
 const SOURCES: SourceLink[] = [
-  ...PRINTERS.map((printer) => ({ label: `${printer.name} ($${printer.price})`, url: printer.source })),
+  ...PRINTERS.map((printer) => ({ label: `${printer.name} (${formatUsd(printer.price)})`, url: printer.source })),
   { label: "Bambu PLA Basic filament", url: FILAMENT_PRICES.bambuWithSpool.source },
   { label: "Bambu Textured PEI plate", url: PRINTERS[0]!.plate.source },
   { label: "Prusa cost of ownership (nozzle, sheet, PLA)", url: NOZZLE.source },
@@ -107,7 +107,7 @@ const PRICE_ROWS: Array<{ item: string; price: string; source: string }> = [
     price: library.freePrintsPerYear ? "1 free print a month" : `$${library.perGram.toFixed(2)} a gram`,
     source: library.source,
   })),
-  ...MAKERSPACES.map((space) => ({ item: space.name, price: `$${space.monthly} a month`, source: space.source })),
+  ...MAKERSPACES.map((space) => ({ item: space.name, price: `${formatUsd(space.monthly)} a month`, source: space.source })),
 ];
 
 export default function PrintCostCalculatorPage() {

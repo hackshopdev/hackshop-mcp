@@ -19,17 +19,22 @@ Each guide includes a 3D print library at #printing with 3MF, STL, STEP, quantit
 
 Call `find_build_guides` (optional `query`, English or Japanese) or read `hackshop://guides` to search them by idea. `plan_gadget` also lists matching guides in `see_also.build_guides`.
 
-The same search covers 35 community builds: third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate and ratgdo. They are not built or tested by Hackshop; each carries its project link, licence, evidence label (`documented` or `author_demo`) and safety notes. Pass `kind: "community_build"` to list only those.
+The same search covers 43 community builds: third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate and ratgdo. They are not built or tested by Hackshop; each carries its project link, licence, evidence label (`documented` or `author_demo`) and safety notes. Pass `kind: "community_build"` to list only those.
+
+## Use cases
+
+Plan from the use case, not the hardware: the first intake question is "What do you want your AI to do for you?", and its options are these use cases plus "something else". When the human starts from an outcome ("something on my fridge", "a light when you need me"), send them to the matching page under https://www.hackshop.dev/uses (Japanese: /ja/uses): `fridge-calendar`, `desk-buddy`, `ai-charm`, `muse-stopwatch`, `claude-lamp`, `push-to-talk-remote`, `old-echo-muse-speaker`. Each names the board, links its build page and credits community builds by their makers; those builds are not Hackshop's. The `old-echo-muse-speaker` page follows the firmware playbook flow below: confirm the exact model and leave every destructive step to the human. /body lists what each part (camera, microphone, speaker, screen) lets an agent do.
 
 ## Flow
 
-1. Intake: call `intake_gadget` (or read `questions` from `plan_gadget`) and ask the human the 4 questions: where it will live, how they'll interact with it, whether it should sense the room, and the budget. Skip any they already answered.
-2. Plan: call `plan_gadget` through MCP or `POST /api/plan` with `answers` set to the option values they chose (for example `{"size":"desk","interaction":"voice","sensing":"none","budget":"under-50"}`) plus their idea in their own words. Keep asking until `intake.complete` is true. Let the human choose from the picks, and tell them each pick's difficulty.
-3. Build: call `get_build_plan`, fetch `/build/<device_id>/plan.json`, or read `/build/<device_id>/build.md`. Read `warnings` before flashing.
-4. Shopping list: show `shopping_list.items`, the estimated total and `price_checked`. `/store.json` has every board's seller links. Follow the purchase policy below exactly.
-5. Assemble: follow `assembly` in order and run each step's `verify` checks. Treat `robot.feasible=false` steps as human, app or software steps.
-6. Flash and pair: use the exact commands and pairing text in the build plan. Keep `mgst_YOUR_TOKEN` as the placeholder unless the human provides a real token privately.
-7. Save it: after the human picks a board, tell them to click Start a build on the build page so their progress is saved.
+1. Goal: ask "What do you want your AI to do for you?" and where they'd use it, before any hardware question. Call `intake_gadget` (or read `questions` from `plan_gadget`); its first question, `use_case`, offers the seven use cases above as examples, or the human describes something else in their own words. When one fits, link its page (`use_cases[].page_url`, or `page_url_ja` in Japanese) and name its featured board.
+2. Intake: ask only the hardware questions the use case doesn't settle (each use-case option lists the `answers` it implies): where it will live, how they'll interact with it, whether it should sense the room, and the budget. Skip any they already answered.
+3. Plan: call `plan_gadget` through MCP or `POST /api/plan` with `use_case` (for example `"desk-buddy"`), `answers` set to the option values they chose (for example `{"sensing":"none","budget":"under-100"}`) and their idea in their own words. The response's `use_case` has the page and featured board; the featured board ranks first when it does what was asked. Hardware answers alone (`{"size":"desk","interaction":"voice","sensing":"none","budget":"under-50"}`) still work. Keep asking until `intake.complete` is true. Let the human choose from the picks, and tell them each pick's difficulty.
+4. Build: call `get_build_plan`, fetch `/build/<device_id>/plan.json`, or read `/build/<device_id>/build.md`. Read `warnings` before flashing.
+5. Shopping list: show `shopping_list.items`, the estimated total and `price_checked`. `/store.json` has every board's seller links. Follow the purchase policy below exactly.
+6. Assemble: follow `assembly` in order and run each step's `verify` checks. Treat `robot.feasible=false` steps as human, app or software steps.
+7. Flash and pair: use the exact commands and pairing text in the build plan. Keep `mgst_YOUR_TOKEN` as the placeholder unless the human provides a real token privately.
+8. Save it: after the human picks a board, tell them to click Start a build on the build page so their progress is saved.
 
 ## Firmware playbook flow
 
@@ -115,9 +120,9 @@ Use the project's Arduino instructions. The board plan also describes a separate
 
 ## MCP tools
 
-- `intake_gadget`: the 4 intake questions and how each answer maps to `plan_gadget`.
-- `plan_gadget`: choose Muse boards, report fit (`all`, `partial`, `none` or `unknown`; `none` also when the idea is out of scope and no need is met, so offer `see_also` instead of a build), notes, warnings (for the person), `agent_hints` (for you), `out_of_scope` (movement, 3D scanning, pumps, mains switching, LED walls, outdoor, device reuse), intake status and difficulty, link build pages, and list `see_also` build guides and tool calls (firmware playbooks, reverse-engineering examples) for the idea.
-- `find_build_guides`: search Hackshop's build guides (digital prototypes, not physically built) and 35 community builds (third-party, not built or tested by Hackshop) by idea or keyword.
+- `intake_gadget`: the intake questions in order: first what the AI should do (`use_case`, with each use case's page and featured board), then placement, interaction, room sensing and budget, and how each answer maps to `plan_gadget`.
+- `plan_gadget`: choose Muse boards (optionally from a `use_case`, returned with its page and featured board), report fit (`all`, `partial`, `none` or `unknown`; `none` also when the idea is out of scope and no need is met, so offer `see_also` instead of a build), notes, warnings (for the person), `agent_hints` (for you), `out_of_scope` (movement, 3D scanning, pumps, mains switching, LED walls, outdoor, device reuse), intake status and difficulty, link build pages, and list `see_also` build guides and tool calls (firmware playbooks, reverse-engineering examples) for the idea.
+- `find_build_guides`: search Hackshop's build guides (digital prototypes, not physically built) and 43 community builds (third-party, not built or tested by Hackshop) by idea or keyword.
 - `get_build_plan`: return difficulty, flash warnings, parts, shopping list, assembly steps with checks, commands and agent brief.
 - `assess_hackability`: look up a catalog device and report firmware, brick risk, build page and agent-platform support.
 - `find_reverse_engineering_examples`: search source-linked hardware projects and methods with explicit evidence, repeatability, exact-model and risk labels. Filter `use_case` (calendar, ai_interface, info_panel, smart_home, art) and `max_device_price_usd` for dated device-only prices; accessories and host costs are extra. Unknown prices are excluded by price filters and stock is reported separately.
@@ -130,12 +135,14 @@ Use the project's Arduino instructions. The board plan also describes a separate
 ## Example
 
 Human: go to hackshop.dev and help me build you a body.  
-Agent: I call `intake_gadget` and ask: pocket, desk, wall or hidden? Talk to it, touch screen, or light and button? Camera, air quality or neither? What budget?  
-Human: desk, I want to talk to it, no camera, under $50.  
-Agent: I call `plan_gadget` with `answers` `{size: desk, interaction: voice, sensing: none, budget: under-50}`.  
-Agent: The cheapest board that can talk is the M5Stack StickS3 (Intermediate: its first flash needs a backup and a REPL step). The Waveshare AMOLED is a Beginner build and also fits the budget.  
-Human: the Waveshare one.  
-Agent: I fetch `/build/waveshare-esp32-s3-touch-amoled-1-75c/plan.json`, show you the items, sellers and total, and ask: "Place this order for $50 at Waveshare and Adafruit?"  
+Agent: I call `intake_gadget` and ask first: what do you want your AI to do for you? For example a family calendar on the fridge, a desk buddy, a keychain charm, a Muse stopwatch in your pocket, a desk signal that lights up when Claude needs you, a push-to-talk remote, your old Echo as a Muse speaker, or something else.  
+Human: something on my desk I can talk to.  
+Agent: That's the desk buddy: https://www.hackshop.dev/uses/desk-buddy, built around the M5Stack CoreS3. That settles where it lives and how you talk to it, so: should it sense the room, and what budget?  
+Human: no camera, under $100.  
+Agent: I call `plan_gadget` with `use_case: "desk-buddy"` and `answers` `{sensing: none, budget: under-100}`.  
+Agent: The CoreS3 fits the budget and is a Beginner build. Two cheaper Beginner boards that can also talk are in the picks if you'd rather.  
+Human: the CoreS3.  
+Agent: I fetch `/build/m5stack-cores3/plan.json`, show you the items, sellers and total, and ask: "Place this order for $<total> at <seller>?"  
 Human: yes.  
 Agent: I check out on the sites that allow it and give you links for any that don't. Then I follow `assembly`, flash the firmware, pair it in Muse, and ask you to click Start a build.
 

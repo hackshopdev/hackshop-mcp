@@ -169,8 +169,9 @@ function priceMin(device: DeviceEntry): number {
 function priceLabel(device: DeviceEntry): string {
   const min = device.est_used_price_usd_min;
   const max = device.est_used_price_usd_max;
-  if (min !== undefined && max !== undefined && min !== max) return `$${min}-${max}`;
-  if (min !== undefined || max !== undefined) return `$${min ?? max}`;
+  const usd = (value: number) => (Number.isInteger(value) ? String(value) : value.toFixed(2));
+  if (min !== undefined && max !== undefined && min !== max) return `$${usd(min)}-${usd(max)}`;
+  if (min !== undefined || max !== undefined) return `$${usd((min ?? max) as number)}`;
   return "Price unknown";
 }
 

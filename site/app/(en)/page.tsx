@@ -1,4 +1,7 @@
+import { formatUsd } from "@/lib/tools/sources";
 import { GuideShelf } from "@/components/robot-guides/Guides";
+import { RotatingHero } from "@/components/hero/RotatingHero";
+import { heroCopy, heroItems } from "@/components/hero/hero-items";
 import Link from "next/link";
 import { BenchProjectLinks } from "@/components/bench/BenchProjectLinks";
 import { AgentConnect } from "@/components/AgentConnect";
@@ -12,6 +15,7 @@ import { StartBuildButton } from "@/components/StartBuildButton";
 import { TellMyAgent } from "@/components/TellMyAgent";
 import ui from "@/components/ui.module.css";
 import { GENERAL_AGENT_PROMPT } from "@/lib/agent-prompts";
+import { pageMetadata } from "@/lib/page-metadata";
 import { hasImage } from "@/lib/image-sources";
 import { boardPath } from "@/lib/board-slugs";
 import { getMusePageData, type MuseBoardRow } from "@/lib/muse-page";
@@ -21,15 +25,20 @@ import { difficultyMap } from "@/lib/ui/difficulty";
 import { plainTierLabel } from "@/lib/ui/labels";
 import styles from "./home.module.css";
 
-export const dynamic = "force-static";
-// Refresh the top ideas strip every five minutes.
-export const revalidate = 300;
+export const metadata = pageMetadata(
+  "Hackshop | Put your AI on your fridge, desk or keychain",
+  "Pick a place for your AI: a fridge calendar, a desk buddy, a keychain charm, a pocket stopwatch or an old Echo. Hackshop finds the board, parts and build steps.",
+  "/",
+);
 
-const HERO_BOARDS: Array<{ id: string; caption: string }> = [
-  { id: "m5stack-sticks3", caption: "Pocket voice remote" },
-  { id: "waveshare-esp32-s3-touch-amoled-1-75c", caption: "Round desk display" },
-  { id: "seeed-sensecap-indicator", caption: "Air-quality screen" },
-];
+export const dynamic = "force-static";
+// No `revalidate` here. When Vercel regenerated this page in the background
+// (ISR), it rendered it with the pathname "/index" while the browser hydrates
+// it at "/". Pathname-dependent client UI (the header's 日本語 link) then
+// rendered differently on the server and the client: React error #418 on
+// every load. The page is now built once per deploy, so both sides agree.
+// test/hero-hydration.test.tsx guards this.
+
 
 export default function Home() {
   const data = getMusePageData();
@@ -37,9 +46,6 @@ export default function Home() {
   const pi5 = data.linux.officialBoards.find((row) => row.device.id === "raspberry-pi-5");
   const boardGrid = pi5 ? [...esp32, pi5] : esp32;
   const rowsById = new Map([...esp32, ...data.linux.officialBoards].map((row) => [row.device.id, row]));
-  const heroRows = HERO_BOARDS.map((board) => ({ ...board, row: rowsById.get(board.id) })).filter(
-    (board): board is { id: string; caption: string; row: MuseBoardRow } => Boolean(board.row),
-  );
   const museTemplates = TEMPLATES.filter((template) => template.category === "agents");
   const cheapest = Math.min(
     ...esp32.map((row) => row.device.est_used_price_usd_min ?? Number.POSITIVE_INFINITY),
@@ -62,50 +68,40 @@ export default function Home() {
 
       <div className={ui.shell}>
         {/* Hero */}
-        <section className={styles.hero}>
-          <div className={styles.heroCopy}>
+        <RotatingHero
+          items={heroItems("en")}
+          lead={heroCopy.en.lead}
+          accessible={heroCopy.en.accessible}
+          labels={{ pause: heroCopy.en.pause, play: heroCopy.en.play, list: heroCopy.en.listLabel, see: heroCopy.en.see }}
+          lang="en"
+          before={
             <Link className={styles.newPill} href="/muse">
               <span>New</span> Meta&apos;s Muse Gadgets SDK →
             </Link>
-            <h1>Give your AI agent a body.</h1>
-            <p className={styles.lede}>
-              Hackshop helps you build a small gadget for your AI agent. Describe
-              it, get the right board and parts, and start a build with the steps
-              and a brief your coding agent can follow. It starts with Meta&apos;s
-              Muse: {esp32.length} ESP32 boards and any Raspberry Pi.
-            </p>
-            <div className={ui.actions}>
-              <a className={ui.btnPrimary} href="#start">
-                Start a build
-              </a>
-              <Link className={ui.btnSecondary} href="/muse">
-                Browse the boards
-              </Link>
-            </div>
-            <p className={styles.trust}>
-              Free and open source · No account needed to start · Never buys anything without your OK
-            </p>
-          </div>
-          <TellMyAgent variant="hero" prompt={GENERAL_AGENT_PROMPT} surface="home_hero" />
-        </section>
-
-        {/* Product strip */}
-        <section className={styles.strip} aria-label="Example gadgets">
-          {heroRows.map(({ id, caption, row }, index) => (
-            <Link
-              key={id}
-              href={boardPath(id) ?? `/build/${id}`}
-              className={`${styles.stripItem} ${index === 1 ? styles.stripOffset : ""}`}
-            >
-              <ProductTile deviceId={id} name={row.device.name} priority />
-              <span className={styles.stripCaption}>
-                <strong>{caption}</strong>
-                <span>
-                  {row.device.name} · {row.priceLabel}
-                </span>
-              </span>
+          }
+        >
+          <p className={styles.lede}>
+            Pick a thing you want your AI on. Hackshop finds the board, the
+            parts and the steps, and writes a brief your coding agent can
+            follow. It works with Meta&apos;s Muse on {esp32.length} ESP32
+            boards and any Raspberry Pi.
+          </p>
+          <div className={ui.actions}>
+            <a className={ui.btnPrimary} href="#start">
+              Start a build
+            </a>
+            <Link className={ui.btnSecondary} href="/uses">
+              See what you can build
             </Link>
-          ))}
+          </div>
+          <p className={styles.trust}>
+            Free and open source · No account needed to start · Never buys anything without your OK ·{" "}
+            <Link href="/body">Give your AI eyes and ears →</Link>
+          </p>
+        </RotatingHero>
+
+        <section className={styles.agentStrip} aria-label="Ask your agent">
+          <TellMyAgent variant="hero" prompt={GENERAL_AGENT_PROMPT} surface="home_hero" />
         </section>
 
         {/* How it works */}
@@ -179,9 +175,9 @@ export default function Home() {
                   <h3>{template.title}</h3>
                   <p className={ui.muted}>{template.blurb}</p>
                   <p className={styles.ideaMeta}>
-                    {row?.device.name ?? "Linux mini PC"} · ~${template.est_cost_usd.min}
+                    {row?.device.name ?? "Linux mini PC"} · ~{formatUsd(template.est_cost_usd.min)}
                     {template.est_cost_usd.max !== template.est_cost_usd.min
-                      ? `-${template.est_cost_usd.max}`
+                      ? `-${formatUsd(template.est_cost_usd.max).slice(1)}`
                       : ""}
                   </p>
                   {template.device_id ? (
@@ -385,7 +381,7 @@ function homeFaq(cheapest: number, boardCount: number) {
     },
     {
       question: "What does it cost?",
-      answer: `Boards start at about $${cheapest}. Hackshop itself is free.`,
+      answer: `Boards start at about ${formatUsd(cheapest)}. Hackshop itself is free.`,
     },
     {
       question: "Does hackshop buy anything for me?",

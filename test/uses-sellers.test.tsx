@@ -1,0 +1,53 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { createElement } from "../site/node_modules/react";
+import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
+import { UseCasePage } from "../site/components/uses/UseCasePage";
+import { UsesIndex } from "../site/components/uses/UsesIndex";
+import { japaneseDate, japaneseSellersFor, yen } from "../site/lib/japanese-sellers";
+import { USE_CASES } from "../site/lib/uses";
+
+const unescape = (html: string) => html.replace(/&amp;/g, "&");
+
+describe("Japanese sellers on /ja/uses", () => {
+  it("reads sellers only from japanese-sellers.ts (one source of truth)", () => {
+    const data = readFileSync("site/lib/uses/data.ts", "utf8");
+    expect(data).not.toMatch(/jpSeller|switch-science\.com|¥\d/);
+  });
+
+  it("every featured board with a Japanese seller shows the shop, yen price, stock and check date", () => {
+    const withSeller = USE_CASES.filter((u) => japaneseSellersFor(u.featured).length > 0);
+    // The StopWatch, CoreS3 desk buddy and StickS3 remote all have checked Japanese shops.
+    expect(withSeller.map((u) => u.slug).sort()).toEqual(["desk-buddy", "muse-stopwatch", "push-to-talk-remote"]);
+    for (const useCase of USE_CASES) {
+      const html = unescape(renderToStaticMarkup(createElement(UseCasePage, { useCase, locale: "ja" })));
+      const sellers = japaneseSellersFor(useCase.featured);
+      if (sellers.length === 0) {
+        expect(html, useCase.slug).not.toContain("国内の販売店で見る");
+        continue;
+      }
+      expect(html, useCase.slug).not.toContain("国内の販売店は、Hackshopではまだ確認していません");
+      for (const seller of sellers) {
+        expect(html, useCase.slug).toContain(`href="${seller.url}"`);
+        expect(html, useCase.slug).toContain(seller.seller);
+        expect(html, useCase.slug).toContain(yen(seller.priceJpy));
+        expect(html, useCase.slug).toContain(`${seller.inStock ? "在庫あり" : "在庫切れ"}（${japaneseDate(seller.checked)}確認）`);
+      }
+    }
+  });
+
+  it("is honest that the StopWatch was out of stock when checked", () => {
+    const stopwatch = USE_CASES.find((u) => u.slug === "muse-stopwatch")!;
+    const html = renderToStaticMarkup(createElement(UseCasePage, { useCase: stopwatch, locale: "ja" }));
+    expect(html).toContain("在庫切れ（2026年12月15日確認）");
+    expect(html).not.toContain("2026年12月11日確認）。在庫は");
+  });
+
+  it("the Japanese index shows the yen price for boards sold in Japan", () => {
+    const html = renderToStaticMarkup(createElement(UsesIndex, { locale: "ja" }));
+    for (const useCase of USE_CASES) {
+      const [first] = japaneseSellersFor(useCase.featured);
+      if (first) expect(html, useCase.slug).toContain(yen(first.priceJpy));
+    }
+  });
+});

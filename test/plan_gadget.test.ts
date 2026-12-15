@@ -352,8 +352,10 @@ describe("plan_gadget", () => {
 
     expect(out.ok).toBe(true);
     expect(out.intake.complete).toBe(false);
-    expect(out.intake.missing).toEqual(["size", "interaction", "sensing", "budget"]);
+    // What the AI should do is asked first, then the hardware questions.
+    expect(out.intake.missing).toEqual(["use_case", "size", "interaction", "sensing", "budget"]);
     expect(out.intake.remaining_questions.map((q) => q.id)).toEqual([
+      "use_case",
       "size",
       "interaction",
       "sensing",

@@ -12,6 +12,7 @@ export type AgentPageBarProps = {
   prompt?: string;
   surface: string;
   className?: string;
+  locale?: "en" | "ja";
 };
 
 async function copyText(text: string): Promise<boolean> {
@@ -65,7 +66,9 @@ export function AgentPageBar({
   prompt,
   surface,
   className,
+  locale = "en",
 }: AgentPageBarProps) {
+  const ja = locale === "ja";
   const [copiedKind, setCopiedKind] = useState<"prompt" | "url" | null>(null);
   const timer = useRef<number | null>(null);
 
@@ -108,13 +111,13 @@ export function AgentPageBar({
   return (
     <aside
       className={`${styles.bar} ${className ?? ""}`.trim()}
-      aria-label={`Give ${title} to your agent`}
+      aria-label={ja ? `${title}をAIエージェントに渡す` : `Give ${title} to your agent`}
     >
       <div className={styles.info}>
-        <span className={styles.badge}>Agent handoff</span>
-        <span className={styles.heading}>Give this page to your agent</span>
+        <span className={styles.badge}>{ja ? "AIに渡す" : "Agent handoff"}</span>
+        <span className={styles.heading}>{ja ? "このページをAIエージェントに渡す" : "Give this page to your agent"}</span>
         {mcpHint ? (
-          <code className={styles.mcpHint} title="MCP tool or resource hint">
+          <code className={styles.mcpHint} title={ja ? "MCPツールのヒント" : "MCP tool or resource hint"}>
             {mcpHint}
           </code>
         ) : null}
@@ -122,10 +125,10 @@ export function AgentPageBar({
 
       <div className={styles.actions}>
         <button type="button" className={styles.primary} onClick={onCopyPrompt}>
-          {copiedKind === "prompt" ? "Prompt copied" : "Copy prompt"}
+          {copiedKind === "prompt" ? (ja ? "コピーしました" : "Prompt copied") : (ja ? "依頼文をコピー" : "Copy prompt")}
         </button>
         <button type="button" className={styles.secondary} onClick={onCopyUrl}>
-          {copiedKind === "url" ? "URL copied" : "Copy URL"}
+          {copiedKind === "url" ? (ja ? "URLをコピーしました" : "URL copied") : (ja ? "URLをコピー" : "Copy URL")}
         </button>
         <a
           className={styles.secondary}
@@ -145,7 +148,7 @@ export function AgentPageBar({
         >
           ChatGPT
         </a>
-        <a className={styles.mcpLink} href="/#use-with-your-agent">
+        <a className={styles.mcpLink} href={ja ? "/ja#use-with-your-agent" : "/#use-with-your-agent"}>
           MCP →
         </a>
       </div>

@@ -1,3 +1,4 @@
+import { formatUsd } from "./tools/sources";
 import type { BuildPlan } from "./build-plan/types";
 
 // Pure email builders (no I/O) so they can be unit tested.
@@ -49,7 +50,7 @@ export function shoppingListEmail(input: {
     `Shopping list for ${title}`,
     "",
     ...items.map((item) => {
-      const price = item.est_price_usd !== null ? ` (~$${item.est_price_usd})` : "";
+      const price = item.est_price_usd !== null ? ` (~${formatUsd(item.est_price_usd)})` : "";
       const optional = item.required ? "" : " (optional)";
       const url = safeUrl(item.url);
       return `- ${item.qty} × ${item.name}${optional}${price}${url ? `\n  ${url}` : ""}`;
@@ -68,7 +69,7 @@ export function shoppingListEmail(input: {
       const name = escapeHtml(`${item.qty} × ${item.name}`);
       const label = url ? `<a href="${escapeHtml(url)}" style="color:#c25e00">${name}</a>` : name;
       const optional = item.required ? "" : ' <span style="color:#888">(optional)</span>';
-      const price = item.est_price_usd !== null ? `~$${item.est_price_usd}` : "";
+      const price = item.est_price_usd !== null ? `~${formatUsd(item.est_price_usd)}` : "";
       return `<tr><td style="padding:8px 0;border-bottom:1px solid #eee">${label}${optional}</td><td style="padding:8px 0;border-bottom:1px solid #eee;text-align:right;color:#555">${price}</td></tr>`;
     })
     .join("");
@@ -118,7 +119,7 @@ export function buildChecklistEmail(plan: BuildPlan): ShoppingListEmail {
     "",
     "PARTS LIST",
     ...items.map((item) => {
-      const price = item.est_price_usd !== null ? ` (~$${item.est_price_usd})` : "";
+      const price = item.est_price_usd !== null ? ` (~${formatUsd(item.est_price_usd)})` : "";
       const optional = item.required ? "" : " (optional)";
       const url = safeUrl(item.url);
       return `- [ ] ${item.qty} × ${item.name}${optional}${price}${url ? `\n  ${url}` : ""}`;
@@ -151,7 +152,7 @@ export function buildChecklistEmail(plan: BuildPlan): ShoppingListEmail {
       const name = escapeHtml(`${item.qty} × ${item.name}`);
       const label = url ? `<a href="${escapeHtml(url)}" style="color:#c25e00">${name}</a>` : name;
       const optional = item.required ? "" : ' <span style="color:#888">(optional)</span>';
-      const price = item.est_price_usd !== null ? `~$${item.est_price_usd}` : "";
+      const price = item.est_price_usd !== null ? `~${formatUsd(item.est_price_usd)}` : "";
       return `<tr><td style="padding:8px 0;border-bottom:1px solid #eee">${label}${optional}</td><td style="padding:8px 0;border-bottom:1px solid #eee;text-align:right;color:#555">${price}</td></tr>`;
     })
     .join("");

@@ -1,3 +1,4 @@
+import { formatUsd } from "./tools/sources";
 import "server-only";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -50,7 +51,7 @@ function premiumContext(devices: PremiumDevice[]): string {
   return devices
     .map(
       (d) =>
-        `- id: ${d.id} | name: ${d.name} | manufacturer: ${d.manufacturer} | category: ${d.category} | capabilities: ${d.capabilities.join(", ")} | software: ${d.software_stack.join(", ")} | price: $${d.price_usd_min}-${d.price_usd_max} | tags: ${d.idea_fit_tags.join(", ")} | notes: ${d.notes}`,
+        `- id: ${d.id} | name: ${d.name} | manufacturer: ${d.manufacturer} | category: ${d.category} | capabilities: ${d.capabilities.join(", ")} | software: ${d.software_stack.join(", ")} | price: ${formatUsd(d.price_usd_min)}-${formatUsd(d.price_usd_max).slice(1)} | tags: ${d.idea_fit_tags.join(", ")} | notes: ${d.notes}`,
     )
     .join("\n");
 }
@@ -91,8 +92,8 @@ function buildPremiumProposal(
 ): PremiumProposal {
   const priceRange =
     device.price_usd_min === device.price_usd_max
-      ? `$${device.price_usd_min}`
-      : `$${device.price_usd_min}-${device.price_usd_max}`;
+      ? formatUsd(device.price_usd_min)
+      : `${formatUsd(device.price_usd_min)}-${formatUsd(device.price_usd_max).slice(1)}`;
   const sMn = device.est_setup_hours_min;
   const sMx = device.est_setup_hours_max;
   let est_setup_label: string | undefined;

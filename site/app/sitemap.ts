@@ -13,6 +13,7 @@ import { allReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
 import { ECHO_HUB_CHECKED, ECHO_HUB_PATHS } from "@/lib/firmware-echo-hub";
 import { allFirmwareSlugs } from "@/lib/firmware-pages";
 import { film, guide, metadataCopy, published } from "@/lib/kitchen-calendar";
+import { usesSitemapEntries } from "@/lib/uses";
 
 const site = "https://www.hackshop.dev";
 
@@ -47,6 +48,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const originals: MetadataRoute.Sitemap = [
     { url: site, lastModified: HOME_UPDATED, changeFrequency: "weekly", priority: 1 },
     { url: `${site}/muse`, lastModified: MUSE_UPDATED, changeFrequency: "weekly", priority: 0.9 },
+    { url: site + "/studio", lastModified: new Date("2026-12-15"), changeFrequency: "monthly", priority: 0.85 },
     { url: site + "/guides", lastModified: HOME_UPDATED, changeFrequency: "weekly", priority: 0.86 },
     ...guides.map((project) => ({
       url: site + guidePath(project, "en"),
@@ -150,7 +152,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return [
       { ...entry, alternates },
       { ...entry, url: site + paths.ja, alternates,
-        lastModified: onGuideLaunch ? HOME_UPDATED : displayPage ? DISPLAYS_UPDATED : new Date("2026-12-11"),
+        lastModified: paths.en === "/studio" ? entry.lastModified : onGuideLaunch ? HOME_UPDATED : displayPage ? DISPLAYS_UPDATED : new Date("2026-12-11"),
         ...(paths.en === guide ? { videos: [calendarVideo("ja")] } : {}),
         ...(project ? { videos: [guideVideo(project, "ja")] } : {}),
       },
@@ -161,5 +163,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: new Date(article.updatedAt),
     changeFrequency: "monthly" as const,
     priority: 0.7,
-  })));
+    // /uses and /body pairs carry their own alternates (lib/uses).
+  })), usesSitemapEntries());
 }

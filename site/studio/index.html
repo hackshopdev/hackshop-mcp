@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Hackshop Studio · 3D workshop</title>
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1413;color:#faf7ed;font:14px system-ui,sans-serif;overflow:hidden}canvas{display:block;touch-action:none}button,input{font:inherit;color:inherit;cursor:pointer;accent-color:#ff834c}button{background:none;border:none;border-radius:8px;padding:10px 13px;white-space:nowrap;font-weight:550}button:hover{background:#fff2}button:focus-visible{outline:2px solid #ff834c}.on{color:#171e1a;background:#e9ede3!important}#phys.on{background:#ff8449!important}
+header,footer,.bar,#panel,#clean,#help{position:fixed;z-index:1}header,footer{display:flex;align-items:center;gap:10px;left:24px;right:24px;pointer-events:none}header{top:20px}footer{bottom:22px;flex-direction:column}.bar,#panel,#clean{position:relative;display:flex;gap:3px;align-items:center;padding:5px;border-radius:14px;background:#0e1918ed;box-shadow:0 4px 18px #0003;border:1px solid #eef7f324;pointer-events:auto}.brand{padding:12px 15px;letter-spacing:-.7px;font-size:18px;font-weight:700;margin-right:auto}.brand:before{content:"";width:13px;height:13px;background:#ff733b;margin-right:6px;border-radius:2px}.brand small{padding:3px 0 2px 12px;margin-left:12px;border-left:1px solid #fff4;font:11px monospace;letter-spacing:1.5px;color:#ccd2cb}
+#help{position:static;font-size:12px;border-radius:8px;background:#0c1414c9;padding:7px 14px;line-height:1.6;color:#eee;text-align:center}
+#panel{position:fixed;right:24px;top:84px;width:256px;display:grid;gap:16px;padding:19px}label{display:flex;justify-content:space-between}input[type=range]{width:130px}#panel h3{margin:0;font-size:13px;color:#ff965b}#clean{position:fixed;right:12px;top:12px;padding:8px;opacity:.22}#clean:hover{opacity:1}#busy{display:grid;place-content:center;position:fixed;inset:0;z-index:5;background:#142927;color:#ff965b;font:16px monospace}#caption{position:fixed;pointer-events:none;background:#0d1b1bf2;padding:6px 9px;font-size:12px;border-radius:6px}#drop{color:#ff9b64}[hidden]{display:none!important}.hide header,.hide footer,.hide #panel,.hide #caption{display:none}body:not(.hide) #clean{display:none}
+@media(max-width:850px){header,footer{left:8px;right:8px;flex-wrap:wrap;gap:5px}header{top:8px}footer{bottom:8px}.brand{font-size:15px;padding:10px 9px}.brand small{display:none}button{padding:9px 8px;font-size:12px}.bar{max-width:100%;overflow-x:auto;scrollbar-width:none}#panel{right:8px;top:100px}#help{font-size:11px}#options{margin-left:auto}}@media(max-width:530px){#options{position:fixed;right:8px;top:58px}.brand{margin-right:auto}#panel{top:112px}footer .bar{justify-content:flex-start}}
+#plate{position:fixed;inset:0;width:100%;height:100%;background:#080f0f;object-fit:contain;cursor:zoom-in;touch-action:none}#plate.zoom{cursor:zoom-out;object-fit:cover;transform:scale(1.72)}#shots{scrollbar-width:none}#shots button{padding-inline:11px}@media(max-width:1040px){#shots{max-width:100%;overflow-x:auto;justify-content:start}#shots button{padding-inline:9px}}@media(max-width:580px){.brand{font-size:13px}.brand:before{height:10px;width:10px}.bar{gap:0}header button{padding-inline:6px}.brand{padding:10px 6px}#drop{position:fixed;left:8px;top:58px;background:#132120;border-radius:10px;padding:12px}}
+
+#build{color:#ffa06c}#build.on,#nextStep,#moveEvent{color:#182422;background:#ff8b51!important}
+#buildPanel,dialog{position:fixed;background:linear-gradient(130deg,#142824fa,#101d1dfc);border:1px solid #a6c9b534;border-radius:19px;box-shadow:0 18px 50px #0004;color:#f6f6ef}
+#buildPanel{left:24px;top:calc(50% + 32px);transform:translateY(-50%);width:322px;max-height:calc(100dvh - 117px);overflow:auto;padding:21px;scrollbar-width:thin;z-index:2}
+.bookhead,#stamp{font:600 11px ui-monospace,monospace;letter-spacing:1.45px;color:#ff9f66;text-transform:uppercase}.bookhead{display:flex;justify-content:space-between}#counter{color:#c0ccc7}
+#rail{display:flex;gap:4px;margin:16px 0 23px}#rail i{height:3px;border-radius:3px;flex:1;background:#354441}#rail .done{background:#85ceb9}#rail .here{background:#ff8b51}
+#buildPanel h2{font-size:26px;letter-spacing:-.92px;margin:0 0 10px;line-height:1.09;font-weight:640}
+#guide{font-size:14px;line-height:1.52;color:#cad3cc;margin:12px 0 17px}#control{border-top:1px solid #e4f0d51f;padding-top:17px}#control label{align-items:center;font-size:13px}#reading{font:600 16px ui-monospace,monospace;color:#fff5e8}#control input{margin:12px 0 3px;width:100%;height:20px}
+#check{color:#99e7c6;font-size:13px;line-height:1.5;padding:10px 0 14px}#check.wait{color:#fdc692}#check.warn{color:#ff9988}
+.actions,#toggle{display:flex;gap:7px}#buildPanel button{font-size:13px;padding:11px 13px;background:#ffffff12}#nextStep,#toggle button{flex:1}
+#buildPanel button:hover{filter:brightness(1.15);background:#ffffff25}
+button:disabled{opacity:.42;cursor:default}#files{border-top:1px solid #ccd7c026;margin-top:16px;padding-top:10px;justify-content:space-between}#files button{font-size:12px;background:transparent;padding:7px 4px;color:#c7d4cc}#files button:hover{color:white}#moveEvent{width:100%;margin-bottom:8px}
+#stamp{position:fixed;bottom:25px;left:calc(50% + 173px);transform:translateX(-50%);background:#0d201ddd;padding:10px 16px;border-radius:13px;color:#e2eae6;white-space:nowrap;font-size:10px;pointer-events:none}
+.hide aside,.hide #stamp,.work footer,.work #reset,.work #panel h3:last-of-type,.work #panel label:last-child{display:none}
+dialog{width:min(93vw,1150px);padding:10px;z-index:20}dialog::backdrop{background:#091110ba}#tabs{display:flex;gap:3px;margin-bottom:8px}#getPDF{margin-left:auto}#paper{overflow:auto;max-height:76dvh}#sheet{display:block;width:100%;cursor:zoom-in}#sheet.big{width:1500px;cursor:zoom-out}
+@media(max-width:1000px){.brand small{display:none}.bar{gap:1px}header button{font-size:12px;padding:9px 8px}}
+@media(max-width:800px),(max-height:620px){#buildPanel{left:8px;top:auto;bottom:8px;transform:none;width:calc(100% - 16px);max-height:46dvh;padding:14px 16px 9px;border-radius:15px}
+#stamp{display:none}#buildPanel h2{font-size:21px;line-height:1.1;margin:0}#rail{margin:9px 0 10px}#guide{font-size:13px;line-height:1.32;margin:7px 0 8px}#control{padding-top:5px}#control input{margin:4px 0 0}#check{padding:3px 0 8px;font-size:12px}#buildPanel button{padding:8px 12px}#files{padding-top:3px;margin-top:8px}#tabs button{padding:8px 5px;font-size:12px}#options{position:fixed;top:58px;right:8px}#panel{z-index:3;top:100px;max-height:70dvh;overflow:auto}}
+@media(max-width:575px){header{flex-wrap:nowrap}.brand{font-size:0;padding:12px 10px}.brand:before{margin:0}header button{font-size:12px;padding:8px 6px}.work #options{top:56px}#toggle{margin-top:8px}#counter{letter-spacing:0}#rail[hidden]{display:none}}
+#trials{margin:0 0 10px}#trials button{flex:1;font-size:12px;color:#ade6cb}#trials .on{color:#132724}#buildPanel .actions button:disabled{opacity:.53}
+
+#evidence{width:min(94vw,500px);padding:24px;line-height:1.5}
+#evidence h2{font-size:24px;margin:16px 0 10px;letter-spacing:-.7px}
+#evidence p{font-size:14px;color:#c6d7d0}#returnBuild{width:100%;background:#ff8b51;color:#122322}
+#samples>div{padding:13px 0;border-top:1px solid #fff3;display:grid;grid-template-columns:55px auto 80px;align-items:center;font-size:13px}
+#samples small{grid-column:2/4;color:#a5d8c4;margin-top:4px}#samples b{text-align:right}
+#match{font-size:13px;color:#f1eabf;padding:13px 0 3px;border-top:1px solid #ffffff1f}
+#match small{display:block;font:10px monospace;letter-spacing:1px;margin-bottom:6px;color:#abc4ba}
+#buildPanel #showProof{display:block;color:#b5e9d4;width:100%;background:none;margin:0 0 9px;padding:6px}
+@media(max-width:800px){#match{padding:6px 0 0}#match small{display:none}#buildPanel #showProof{margin-bottom:4px;padding:3px}}
+/* panels */
+a.brand{color:inherit;text-decoration:none}
+.leave{display:none;color:#ffad7e;padding:5px;font:bold 16px system-ui;text-decoration:none}
+@media(max-width:1050px){.leave{display:block}.brand{display:none}}
+@media(max-width:380px){#options button{font-size:10px;padding-inline:3px}#ptAngles button{padding-inline:4px;font-size:10px}}
+</style>
+<body><div id=busy role=status>Opening Hackshop Studio…</div>
+<header><a class="brand bar" href="/" target="_top" aria-label="Back to Hackshop">hackshop<small>STUDIO</small></a><div class=bar><button id=studio class=on>Studio</button><button id=tracker>Tracker</button><button id=guides>Projects</button><button id=build>Calendar</button><button id=lab>Tools</button><button id=phys>Physics</button><button id=renders>Renders</button><button id=drop hidden>Stack</button><button id=reset title="Restore original layout (R)">Reset</button></div><div class=bar id=options><a class="leave" href="/" target="_top" aria-label="Back to Hackshop">↖</a><button id=light>Lights</button><button id=save>Save shot</button><button id=hide title="Hide controls (H)">Hide</button></div></header>
+<section id=panel hidden><h3>LIGHTING</h3><label>Key light <input id=key type=range min=0 max=260 value=105></label><label>Direction <input id=angle type=range min=-150 max=150 value=-41></label><label>Fill light <input id=fill type=range min=0 max=230 value=96></label><label>Warmth <input id=temp type=range min=0 max=100 value=51></label><label>Task lamp <input id=lamp type=range min=0 max=120 value=34></label><label>Exposure <input id=exp type=range min=30 max=200 value=112></label><button id=restore>Restore lighting</button><h3>WORK SURFACE</h3><label>Clear projects <input type=checkbox id=clear></label></section>
+<img id=plate hidden alt="Cycles render"><div id=caption hidden></div><button id=clean>Show controls</button>
+<aside id="buildPanel" hidden>
+ <div class=bookhead><span id=chapter>Kitchen Calendar</span><span id=counter></span></div>
+ <div id=rail></div>
+ <h2 id=task></h2>
+ <div id=toggle hidden><button id=caliper>Caliper</button><button id=driver>Ratchet</button></div>
+ <p id=guide></p>
+ <div id=match hidden></div><div id=control><label><span id=operation></span><strong id=reading></strong></label>
+ <input type=range aria-label="Assembly adjustment" id=adjust><input hidden type=range aria-label="Tool position" id=motion></div>
+ <div id=check role=status></div>
+ <div class=actions id=trials hidden><button id=centered>Centered</button><button id=offCenter>100 mm right</button></div><button id=moveEvent hidden>Move soccer to 5 PM</button>
+ <button id=showProof hidden>View the calendar test ↗</button><div class=actions><button id=prevStep aria-label="Previous step">←</button><button id=nextStep>Next step</button></div>
+ <div class=actions id=files><button id=sheets>Drawings</button><button id=getKit>Build kit ↓</button><button id=auto>▶ Auto</button></div>
+</aside>
+<dialog id=plans><div id=tabs><button data-sheet=1>Assembly</button><button data-sheet=2>Foot</button><button data-sheet=3>Setup</button><button id=getPDF>PDF ↓</button><button id=closePlan aria-label="Close drawings">✕</button></div><div id=paper><img alt="Build plan" id=sheet></div></dialog>
+<dialog id=evidence><div class=bookhead>Calendar test &nbsp; / &nbsp; Mac helper</div><h2>Did the screen update?</h2>
+<p>We ran the kit’s display.py and Calendar.html together in a local browser with a fictional calendar and an accelerated clock.</p>
+<div id=samples></div><p>Private events appeared as “Busy”. At minute ten we simulated an outage. The screen kept the last schedule and showed an offline warning.</p>
+<p>This test used no live account or physical iPad.</p><button id=returnBuild>Back to the build</button></dialog>
+<div id=stamp hidden>DRAG TO ORBIT &nbsp; / &nbsp; SIMULATED BUILD</div>
+<!-- panels --><footer><div id=help>Drag to orbit · Right-drag to pan · Scroll or pinch to zoom</div><div class=bar id=shots></div></footer>
+<script src="./viewer.js" defer></script></body></html>

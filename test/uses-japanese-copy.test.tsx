@@ -1,0 +1,30 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { createElement } from "../site/node_modules/react";
+import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
+import { UseCasePage } from "../site/components/uses/UseCasePage";
+import { USE_CASES } from "../site/lib/uses";
+
+describe("Japanese copy on /ja/uses", () => {
+  it("drops the awkward phrasings found in review", () => {
+    const data = readFileSync("site/lib/uses/data.ts", "utf8");
+    for (const phrase of [
+      "コマンド1回の書き込みで完了します",
+      "本体のUSB経由でのコマンド1回",
+      "動く顔とプッシュトゥトークで。",
+      "小さな端末が起きて知らせます",
+      "状況のテキスト",
+      "コミュニティのHey Museを経由したMuse",
+    ]) {
+      expect(data, phrase).not.toContain(phrase);
+    }
+  });
+
+  it("never mixes an English period into a Japanese label", () => {
+    for (const useCase of USE_CASES) {
+      const html = renderToStaticMarkup(createElement(UseCasePage, { useCase, locale: "ja" }));
+      expect(html, useCase.slug).not.toMatch(/向け\.<\/strong>/);
+      expect(html, useCase.slug).toMatch(/向け：<\/strong>/);
+    }
+  });
+});

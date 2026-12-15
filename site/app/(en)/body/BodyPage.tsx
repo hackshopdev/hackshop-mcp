@@ -1,0 +1,210 @@
+import { formatUsd } from "@/lib/tools/sources";
+import Link from "next/link";
+import { RotatingHero, type RotatingHeroItem } from "@/components/hero/RotatingHero";
+import { boardPath } from "@/lib/board-slugs";
+import {
+  REACHY_MINI,
+  SENSES,
+  USE_NAMES,
+  bodyCopy,
+  bodyPath,
+  boardsForSense,
+  usesPath,
+  type BodyLocale,
+  type SenseBoardInput,
+} from "@/lib/body/senses";
+import { copyFor, guidePath, guides } from "@/lib/robot-guides";
+import { SEO_SITE_URL as origin } from "@/lib/seo-schema";
+import styles from "./body.module.css";
+
+export function bodyHeroItems(locale: BodyLocale): RotatingHeroItem[] {
+  return SENSES.map((sense) => ({
+    slug: sense.id,
+    phrase: locale === "ja" ? `${sense.word.ja}を。` : `${sense.word.en}.`,
+    label: sense.part[locale],
+    device: sense.imageDevice[locale],
+    image: { src: sense.image.src, width: sense.image.width, height: sense.image.height },
+    alt: sense.image.alt[locale],
+    imageKind: sense.image.kind[locale],
+    href: `#${sense.id}`,
+  }));
+}
+
+function boardHref(id: string, locale: BodyLocale) {
+  const path = boardPath(id) ?? `/devices/${id}`;
+  return locale === "ja" ? `/ja${path}` : path;
+}
+
+export function bodyJsonLd(locale: BodyLocale) {
+  const copy = bodyCopy[locale];
+  const url = origin + bodyPath(locale);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: copy.breadcrumbHome, item: origin + (locale === "ja" ? "/ja" : "/") },
+          { "@type": "ListItem", position: 2, name: copy.accessible, item: url },
+        ],
+      },
+      {
+        "@type": "WebPage",
+        "@id": url,
+        url,
+        name: copy.title,
+        description: copy.description,
+        inLanguage: locale,
+        isPartOf: { "@id": origin + "/#site" },
+        hasPart: SENSES.map((sense) => ({
+          "@type": "WebPageElement",
+          name: sense.part[locale],
+          url: `${url}#${sense.id}`,
+        })),
+      },
+    ],
+  };
+}
+
+export function BodyPage({ locale, rows }: { locale: BodyLocale; rows: SenseBoardInput[] }) {
+  const copy = bodyCopy[locale];
+  const ja = locale === "ja";
+  const guideBySlug = new Map(guides.map((g) => [g.slug, g]));
+
+  return (
+    <div className={styles.body} lang={locale}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(bodyJsonLd(locale)) }} />
+      <RotatingHero
+        items={bodyHeroItems(locale)}
+        lead={copy.lead}
+        accessible={copy.accessible}
+        labels={{ pause: copy.pause, play: copy.play, list: copy.list, see: copy.see }}
+        lang={locale}
+        before={<p className={styles.eyebrow}>{ja ? "カメラ・マイク・スピーカー・モーター" : "Camera · microphone · speaker · motors"}</p>}
+      >
+        <p className={styles.lede}>{copy.lede}</p>
+        <div className={styles.actions}>
+          <Link className={styles.primary} href={ja ? "/ja#start" : "/#start"}>
+            {ja ? "条件からボードを探す" : "Find a board"}
+          </Link>
+          <a className={styles.secondary} href="#reachy-mini">
+            {ja ? "Reachy Mini について" : "About Reachy Mini"}
+          </a>
+        </div>
+      </RotatingHero>
+
+      {SENSES.map((sense) => {
+        const boards = boardsForSense(sense.id, rows);
+        return (
+          <section key={sense.id} id={sense.id} className={styles.sense} aria-labelledby={`${sense.id}-h`}>
+            <div className={styles.senseHead}>
+              <p className={styles.eyebrow}>{ja ? `${sense.word.ja}` : sense.word.en.replace(/^a /, "")}</p>
+              <h2 id={`${sense.id}-h`}>{sense.part[locale]}</h2>
+              <p className={styles.does}>{sense.does[locale]}</p>
+              <p className={styles.status}>{sense.status[locale]}</p>
+            </div>
+            <div className={styles.grid}>
+              <div className={styles.panel}>
+                <h3>{copy.boardsHave}</h3>
+                {boards.length ? (
+                  <ul className={styles.boards}>
+                    {boards.map((board) => (
+                      <li key={board.id}>
+                        <Link href={boardHref(board.id, locale)}>{board.name}</Link>
+                        {!board.museUses ? <span className={styles.tag}>{copy.museUsesNot}</span> : null}
+                        {!board.official ? <span className={styles.tag}>{copy.experimental}</span> : null}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className={styles.muted}>{copy.noBoards}</p>
+                )}
+              </div>
+              <div className={styles.panel}>
+                <h3>{copy.add}</h3>
+                <ul className={styles.addOns}>
+                  {sense.addOns.map((part) => (
+                    <li key={part.name.en}>
+                      <strong>{part.name[locale]}</strong>
+                      <span>{part.note[locale]}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className={styles.panel}>
+                <h3>{copy.related}</h3>
+                <ul className={styles.related}>
+                  {sense.uses.map((slug) => (
+                    <li key={slug}>
+                      <span className={styles.kind}>{copy.useLabel}</span>
+                      <Link href={usesPath(slug, locale)}>{USE_NAMES[slug]?.[locale] ?? slug}</Link>
+                    </li>
+                  ))}
+                  {sense.guides.map((slug) => {
+                    const guide = guideBySlug.get(slug);
+                    if (!guide) return null;
+                    return (
+                      <li key={slug}>
+                        <span className={styles.kind}>{copy.guideLabel}</span>
+                        <Link href={guidePath(guide, locale)}>{copyFor(guide, locale).title}</Link>
+                      </li>
+                    );
+                  })}
+                  {sense.community.map((link) => (
+                    <li key={link.url}>
+                      <span className={styles.kind}>{copy.communityLabel}</span>
+                      <a href={link.url} rel="noopener" target="_blank">
+                        {link.title[locale]} ↗
+                      </a>
+                      <span className={styles.by}>{ja ? `作者: ${link.by}` : `by ${link.by}`}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            {sense.id === "body" ? <ReachyMini locale={locale} /> : null}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function ReachyMini({ locale }: { locale: BodyLocale }) {
+  const copy = bodyCopy[locale];
+  const ja = locale === "ja";
+  return (
+    <aside className={styles.reachy} id="reachy-mini" aria-labelledby="reachy-mini-h">
+      <h3 id="reachy-mini-h">{copy.reachyHeading}</h3>
+      <p>{copy.reachyBody}</p>
+      <table className={styles.models}>
+        <caption className={styles.srOnly}>{copy.priceNote}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{ja ? "モデル" : "Model"}</th>
+            <th scope="col">{copy.priceNote}</th>
+            <th scope="col">{ja ? "頭脳と接続" : "Brain and connection"}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {REACHY_MINI.models.map((model) => (
+            <tr key={model.name}>
+              <th scope="row">{model.name}</th>
+              <td>{formatUsd(model.priceUsd)}</td>
+              <td>{model.brain[locale]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className={styles.muted}>{REACHY_MINI.shared[locale]}</p>
+      <p className={styles.source}>
+        {ja
+          ? `${copy.reachySource} ${REACHY_MINI.checked}）・${REACHY_MINI.maker.ja}・ライセンス ${REACHY_MINI.license}`
+          : `${copy.reachySource} ${REACHY_MINI.checked} · ${REACHY_MINI.maker.en} · ${REACHY_MINI.license}`}
+      </p>
+      <a className={styles.secondary} href={REACHY_MINI.url} rel="noopener" target="_blank">
+        {copy.reachyLink} ↗
+      </a>
+    </aside>
+  );
+}

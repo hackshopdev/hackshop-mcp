@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AgentPageBar } from "@/components/AgentPageBar";
 import { HardwareLink, HardwarePage } from "@/components/japanese/HardwareUI";
+import { StartBuildButton } from "@/components/StartBuildButton";
+import { TellMyAgent } from "@/components/TellMyAgent";
 import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import styles from "@/components/japanese/japanese.module.css";
 import { allBoardSlugs, deviceIdForSlug } from "@/lib/board-slugs";
@@ -8,6 +11,10 @@ import { getMusePageData } from "@/lib/muse-page";
 import { getBoardRender } from "@/lib/renders";
 import { getBoardModel } from "@/lib/models/boards";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
+import { buildPlanToolHint } from "@/lib/agent-prompts";
+import { japaneseBuildPrompt } from "@/lib/japanese-sellers";
+import { BoardBuyLinks } from "./BoardBuyLinks";
+import { EagerImage } from "@/components/renders/EagerImage";
 
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
@@ -29,11 +36,19 @@ export async function generateMetadata({ params }: Props) {
   );
 }
 export default async function Page({ params }: Props) {
-  const row = board((await params).slug);
+  const { slug } = await params;
+  const row = board(slug);
   const { device, board: b } = row;
   const render = getBoardRender(device.id);
-  return <HardwarePage title={device.name} intro={intro}>{render && <figure className={styles.boardFigure}>
-    <img src={render.hero.src} width={render.hero.width} height={render.hero.height} alt={`${device.name} の外観を示す3Dレンダリング`} />
+  const prompt = japaneseBuildPrompt(device.name, device.id);
+  return <HardwarePage title={device.name} intro={intro}>
+  <BoardBuyLinks deviceId={device.id} buyUrl={device.buy_url ?? null} priceLabel={row.priceLabel} />
+  <div className={styles.actions}>
+    <StartBuildButton className={styles.primary} deviceId={device.id} source="board_page_ja" locale="ja" label="このビルドを保存" busyLabel="保存中…" />
+    <TellMyAgent prompt={prompt} surface="board_page_ja" locale="ja" label="AIに渡す指示をコピー" />
+  </div>
+  {render && <figure className={styles.boardFigure}>
+    <EagerImage src={render.hero.src} width={render.hero.width} height={render.hero.height} alt={`${device.name} の外観を示す3Dレンダリング`} fetchPriority="high" />
     <figcaption><a href={`/ja/gallery#view=${device.id}`}>ギャラリーで外観を見る ↗</a></figcaption>
   </figure>}<div className={styles.actions}>
     <Link href={`/ja/devices/${device.id}#reviews`}>ユーザーの評価</Link>
@@ -49,5 +64,8 @@ export default async function Page({ params }: Props) {
   </dl>{row.docsUrl && <a href={row.docsUrl}>機種別の技術資料（英語）</a>}</section>
   {row.printables.length > 0 && <section className={styles.section}><h2>造形用データ</h2><p>印刷前にお手元の機種と寸法を照合してください。</p><ul>{row.printables.map(p => <li key={p.part}>{p.part === "enclosure" ? "ケース" : "卓上スタンド"} · <a href={p.urls.stl}>STL</a> / <a href={p.urls.step}>STEP</a></li>)}</ul></section>}
   <RelatedGuides locale="ja" from="muse" device={device.id} />
+  <section className={styles.section} aria-label="このボードをAIエージェントに渡す">
+    <AgentPageBar title={device.name} pageUrl={`/ja/muse/${slug}`} mcpHint={buildPlanToolHint(device.id)} prompt={prompt} surface="board_page_ja" locale="ja" />
+  </section>
   <Link href="/ja/muse">他のボードと比較する</Link></HardwarePage>;
 }

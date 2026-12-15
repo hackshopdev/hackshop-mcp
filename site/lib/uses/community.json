@@ -1,0 +1,236 @@
+{
+ "source": "Hackshop research file usecases.json, generated 2026-12-15. Each record is copied unchanged from it (subset of fields). Grok CLI X search (10 queries) + WebSearch; every X URL checked via api.fxtwitter.com (metrics from that check); other URLs HTTP 200; GitHub stars via api.github.com",
+ "records": [
+  {
+   "id": 1,
+   "url": "https://x.com/wobsoriano/status/2110259185799864695",
+   "author": "@wobsoriano (Robert Soriano)",
+   "date": "2026-10-14",
+   "device": "Amazon Echo Show 5 (2nd gen), LineageOS->TECHO5 Linux",
+   "ai": "Muse (Meta)",
+   "repo": "https://github.com/wobsoriano/hey-muse",
+   "lang": "en",
+   "use_case": "Muse in an old Echo speaker"
+  },
+  {
+   "id": 4,
+   "url": "https://x.com/JJEnglert/status/2106490054998741474",
+   "author": "@JJEnglert",
+   "date": "2026-10-03",
+   "device": "ESP32",
+   "ai": "Muse + OpenAI voice",
+   "repo": "https://github.com/JJenglert1/esp32-muse-agent",
+   "lang": "en",
+   "use_case": "Muse on a bare ESP32"
+  },
+  {
+   "id": 6,
+   "url": "https://x.com/nicbstme/status/2110416059400585312",
+   "author": "@nicbstme (Nicolas Bustamante)",
+   "date": "2026-10-14",
+   "device": "Seeed reTerminal E1002 (7.3in color e-paper)",
+   "ai": "Muse",
+   "repo": "https://github.com/facebookincubator/muse-gadget-sdk",
+   "lang": "en",
+   "use_case": "Living-room wall briefing"
+  },
+  {
+   "id": 7,
+   "url": "https://x.com/shimokura_vio/status/2130897411883294847",
+   "author": "@shimokura_vio",
+   "date": "2026-12-10",
+   "device": "M5Stack Stopwatch (ESP32-S3, 1.75in round AMOLED)",
+   "ai": "Muse",
+   "repo": "https://www.hackshop.dev/muse/stopwatch",
+   "lang": "ja",
+   "use_case": "Muse Stopwatch (hackshop.dev link)"
+  },
+  {
+   "id": 8,
+   "url": "https://x.com/AILogDev/status/2132448166549377482",
+   "author": "@AILogDev",
+   "date": "2026-12-14",
+   "device": "M5Stack Stopwatch",
+   "ai": "Muse + Irodori TTS",
+   "repo": "https://github.com/facebookincubator/muse-gadget-sdk",
+   "lang": "ja",
+   "use_case": "Muse voice call on a Stopwatch"
+  },
+  {
+   "id": 11,
+   "url": "https://x.com/maruhanax6lq/status/2131334958316663165",
+   "author": "@maruhanax6lq",
+   "date": "2026-12-11",
+   "device": "DIY smartwatch on Waveshare ESP32-S3 AMOLED 2.06 (per repo name)",
+   "ai": "Muse",
+   "repo": "https://github.com/TakeMaruSun/muse-gadget-sdk-waveshare-206-ja",
+   "lang": "ja",
+   "use_case": "Muse DIY smartwatch"
+  },
+  {
+   "id": 12,
+   "url": "https://x.com/ABEJA_Tech/status/2132385113015205982",
+   "author": "@ABEJA_Tech",
+   "date": "2026-12-14",
+   "device": "Stack-chan on M5Stack Core2",
+   "ai": "Muse + Claude Code + Google TTS",
+   "repo": "https://tech-blog.abeja.asia/entry/advent-2026-day14-2",
+   "lang": "ja",
+   "use_case": "Muse lives in a Stack-chan"
+  },
+  {
+   "id": 13,
+   "url": "https://x.com/luismbat/status/2107476535665922365",
+   "author": "@luismbat (Luis Batalha)",
+   "date": "2026-10-06",
+   "device": "Zectrix e-paper display",
+   "ai": "Grok",
+   "repo": null,
+   "lang": "en",
+   "use_case": "Fridge newspaper"
+  },
+  {
+   "id": 15,
+   "url": "https://x.com/Xe_no/status/2123934834171277811",
+   "author": "@Xe_no (ぜの)",
+   "date": "2026-11-21",
+   "device": "Seeed reTerminal E1001",
+   "ai": "Claude Opus (wrote firmware)",
+   "repo": null,
+   "lang": "ja",
+   "use_case": "Baby-log dashboard"
+  },
+  {
+   "id": 16,
+   "url": "https://x.com/omercelik/status/2103617993246716028",
+   "author": "@omercelik",
+   "date": "2026-09-25",
+   "device": "Note4c e-paper on the fridge",
+   "ai": "Gemini Live (tool calling)",
+   "repo": null,
+   "lang": "en",
+   "use_case": "Fridge recipe-card assistant"
+  },
+  {
+   "id": 17,
+   "url": "https://lab.seeed.co.jp/entry/2026/12/04/120000",
+   "author": "坪井 (Seeed K.K.)",
+   "date": "2026-12-04",
+   "device": "reTerminal Sticky and reTerminal E1002",
+   "ai": "Claude (also ChatGPT, Gemini, Grok) via MCP",
+   "repo": "https://github.com/ytsuboi/mcp-gadget",
+   "lang": "ja",
+   "use_case": "Ask any chatbot to draw on your desk e-paper"
+  },
+  {
+   "id": 19,
+   "url": "https://x.com/atn/status/2127252325849014614",
+   "author": "@atn (Etienne Desclides)",
+   "date": "2026-11-30",
+   "device": "$30 round AMOLED puck",
+   "ai": "Gemini",
+   "repo": null,
+   "lang": "en",
+   "use_case": "AI charm on a $30 AMOLED puck"
+  },
+  {
+   "id": 20,
+   "url": "https://x.com/stolinski/status/2090829581561503847",
+   "author": "@stolinski (Scott Tolinski)",
+   "date": "2026-08-21",
+   "device": "Custom ESP32-S3 recorder, 1100mAh",
+   "ai": "Pi agents",
+   "repo": null,
+   "lang": "en",
+   "use_case": "Push-to-talk life recorder"
+  },
+  {
+   "id": 24,
+   "url": "https://x.com/oliviazzzu/status/2049778751689425392",
+   "author": "@oliviazzzu (Oli)",
+   "date": "2026-04-30",
+   "device": "ESP32 breadboard (OLED face, piezo, mic, vibration motor, accelerometer)",
+   "ai": "Claude (any remote LLM)",
+   "repo": "https://github.com/oliviazzzu/minimal-embodiment",
+   "lang": "en",
+   "use_case": "A body for Claude"
+  },
+  {
+   "id": 28,
+   "url": "https://x.com/alexcovo_eth/status/2113706059856748944",
+   "author": "@alexcovo_eth",
+   "date": "2026-10-23",
+   "device": "M5Stack StackChan (CoreS3)",
+   "ai": "Hermes Agent via xiaozhi-esp32-server (local)",
+   "repo": "https://github.com/78/xiaozhi-esp32",
+   "lang": "en",
+   "use_case": "Stack-chan with a self-hosted agent"
+  },
+  {
+   "id": 29,
+   "url": "https://x.com/motoh_tw/status/2114717720323477671",
+   "author": "@motoh_tw",
+   "date": "2026-10-26",
+   "device": "Stack-chan (CoreS3; Core2/AtomS3R)",
+   "ai": "Gemini Live, GPT-Live",
+   "repo": "https://github.com/ronron-gh/AI_StackChan_Ex",
+   "lang": "ja",
+   "use_case": "AI Stack-chan Ex: full-duplex chat"
+  },
+  {
+   "id": 30,
+   "url": "https://x.com/yokuhietaneko/status/2115797379022458918",
+   "author": "@yokuhietaneko (Rio SUGAYA)",
+   "date": "2026-10-29",
+   "device": "Stack-chan x2",
+   "ai": "Claude + Whisper + AivisSpeech",
+   "repo": null,
+   "lang": "ja",
+   "use_case": "Two Stack-chans chatting with you"
+  },
+  {
+   "id": 33,
+   "url": "https://github.com/78/voicestick",
+   "author": "78 (xiaozhi author)",
+   "date": "2026-05-05",
+   "device": "M5Stack StickS3",
+   "ai": "Speech recognition (BLE Opus to macOS app)",
+   "repo": "https://github.com/78/voicestick",
+   "lang": "en",
+   "use_case": "Voice Stick: push-to-talk dictation"
+  },
+  {
+   "id": 34,
+   "url": "https://x.com/Yan_xbt/status/2119441439616606616",
+   "author": "@Yan_xbt",
+   "date": "2026-11-08",
+   "device": "ESP32 incl. M5Stack StickS3",
+   "ai": "Hermes Agent",
+   "repo": "https://github.com/Adolanium/hermes-gadget-sdk",
+   "lang": "en",
+   "use_case": "Hermes agent hold-to-talk gadget"
+  },
+  {
+   "id": 36,
+   "url": "https://x.com/bobek_balinek/status/2023754579821933050",
+   "author": "@bobek_balinek",
+   "date": "2026-02-17",
+   "device": "Moonside BLE LED lamp",
+   "ai": "Claude Code",
+   "repo": "https://github.com/bobek-balinek/claude-lamp",
+   "lang": "en",
+   "use_case": "Claude Code mood lamp"
+  },
+  {
+   "id": 37,
+   "url": "https://x.com/cnxsoft/status/2055495052131205559",
+   "author": "@cnxsoft",
+   "date": "2026-05-16",
+   "device": "M5StickC Plus; also Cardputer",
+   "ai": "Claude (Cowork / Claude Code)",
+   "repo": "https://github.com/anthropics/claude-desktop-buddy",
+   "lang": "en",
+   "use_case": "Claude desk buddy (Anthropic)"
+  }
+ ]
+}

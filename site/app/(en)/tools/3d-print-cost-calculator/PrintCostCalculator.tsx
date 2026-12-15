@@ -148,8 +148,8 @@ export function PrintCostCalculator({ locale = "en" }: { locale?: "en" | "ja" })
                 onChange={(event) => numberField("filamentPerKg", event.target.value)}
               />
               <p className={shared.hint}>
-                {ja ? "使用する材料の購入価格を入力してください。" : <>{FILAMENT_PRICES.bambuWithSpool.label}. Refill ${FILAMENT_PRICES.bambuRefill.price}. Prusa estimates
-                about ${FILAMENT_PRICES.prusaEstimate.price}.
+                {ja ? "使用する材料の購入価格を入力してください。" : <>{FILAMENT_PRICES.bambuWithSpool.label}. Refill {formatUsd(FILAMENT_PRICES.bambuRefill.price)}. Prusa estimates
+                about {formatUsd(FILAMENT_PRICES.prusaEstimate.price)}.
                 {inputs.material !== "pla" ? " These are PLA prices; enter what you pay for yours." : ""}</>}
               </p>
             </div>
@@ -229,7 +229,7 @@ export function PrintCostCalculator({ locale = "en" }: { locale?: "en" | "ja" })
               >
                 {MAKERSPACES.map((space) => (
                   <option key={space.id} value={space.id}>
-                    {space.name}, ${space.monthly}{ja ? "/月" : "/month"}
+                    {space.name}, {formatUsd(space.monthly)}{ja ? "/月" : "/month"}
                   </option>
                 ))}
               </select>

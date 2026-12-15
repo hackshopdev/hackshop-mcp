@@ -7,9 +7,9 @@ import styles from "./ideas.module.css";
 
 /**
  * Compact top-3 ideas strip for the homepage. Server component; it reads the
- * live list (seed list if the database is unreachable). On a statically
- * rendered page, set `export const revalidate = 300` (or similar) on that page
- * so the counts refresh.
+ * list when the page is built (seed list if the database is unreachable).
+ * The homepage is static per deploy (see app/(en)/page.tsx for why it does
+ * not use ISR), so these counts are as of the last deploy; /ideas is live.
  */
 export async function TopIdeas({
   heading = "Top ideas for agent bodies",

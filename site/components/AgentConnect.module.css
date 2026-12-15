@@ -150,6 +150,47 @@
   line-height: 1.55;
 }
 
+.goal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid #222;
+}
+
+.goal q {
+  color: #f4f4f2;
+  font-weight: 600;
+}
+
+.useCases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 2px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.useCases a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #353532;
+  border-radius: 999px;
+  background: #1a1a18;
+  color: #e9e9e4;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.useCases a:hover {
+  border-color: #ff7a00;
+  color: #ffb066;
+}
+
 .check {
   display: flex;
   flex-direction: column;

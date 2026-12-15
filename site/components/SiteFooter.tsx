@@ -27,6 +27,8 @@ export function SiteFooter({ locale = "en" }: { locale?: "en" | "ja" }) {
           <FooterGroup title={ja ? "機器を探す" : "Hardware"}>
             <Link href={local("/gallery")}>{ja ? "機器ギャラリー" : "Hardware gallery"}</Link>
             <Link href={local("/devices")}>{ja ? "機器とレビュー" : "Devices & reviews"}</Link>
+            <Link href={local("/uses")}>{ja ? "活用例" : "Use cases"}</Link>
+            <Link href={local("/body")}>{ja ? "AIの感覚" : "What AI can sense"}</Link>
             <Link href={local("/muse")}>{ja ? "Muse ボード" : "Muse boards"}</Link>
             <Link href={local("/store")}>{ja ? "部品と販売店" : "Parts & sellers"}</Link>
             <Link href={local("/models")}>{ja ? "3Dモデル" : "3D models"}</Link>
@@ -34,6 +36,7 @@ export function SiteFooter({ locale = "en" }: { locale?: "en" | "ja" }) {
             <Link href={local("/inventory")}>{ja ? "手持ちの部品" : "My inventory"}</Link>
           </FooterGroup>
           <FooterGroup title={ja ? "工作する" : "Build"}>
+            <Link href={local("/studio")} prefetch={false}>{ja ? "3Dスタジオ（英語）" : "Hackshop Studio"}</Link>
             <Link href={local("/guides")}>{ja ? "ロボット製作ガイド" : "Robot build guides"}</Link>
             <Link href={local("/learn")}>{ja ? "工作を始める" : "Learn to build"}</Link>
             <Link href={local("/reverse-engineering")}>{ja ? "解析事例" : "Reverse engineering"}</Link>
