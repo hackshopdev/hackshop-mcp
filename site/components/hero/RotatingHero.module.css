@@ -160,6 +160,16 @@
   color: #f4f4f2;
 }
 
+.credit {
+  flex-basis: 100%;
+  color: #8c8c86;
+  font-size: 12px;
+}
+
+.credit:hover {
+  color: #d6d6d0;
+}
+
 .kind {
   color: #8c8c86;
   font-size: 12px;

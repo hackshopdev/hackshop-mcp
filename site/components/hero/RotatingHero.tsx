@@ -15,6 +15,7 @@ export interface RotatingHeroItem {
   alt: string;
   /** "3D render", "Concept render"... always shown next to the picture. */
   imageKind: string;
+  credit?: { label: string; href: string };
   href: string;
 }
 
@@ -232,6 +233,11 @@ export function RotatingHero({
             <strong>{current.label}</strong> · {current.device}
           </Link>
           <span className={styles.kind}>{current.imageKind}</span>
+          {current.credit ? (
+            <a className={styles.credit} href={current.credit.href} rel="license noopener" target="_blank">
+              {current.credit.label}
+            </a>
+          ) : null}
         </figcaption>
         <ul className={styles.places} aria-label={labels.list}>
           {items.map((item, i) => (

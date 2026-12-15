@@ -4,6 +4,8 @@
 // procedural scene); captions and alt text say so. Nothing here is a photo of a
 // finished build.
 
+import { SEEED_MODEL_CREDIT } from "../../lib/uses/data";
+
 export type HeroLocale = "en" | "ja";
 
 export interface HeroImage {
@@ -25,6 +27,8 @@ export interface HeroItem {
   alt: string;
   /** "3D render" / "Concept render", always shown beside the image. */
   imageKind: string;
+  /** Licence attribution shown beside the picture, when its licence needs one. */
+  credit?: { label: string; href: string };
   href: string;
 }
 
@@ -40,6 +44,7 @@ const EN: Array<Omit<HeroItem, "slug" | "href">> = [
     image: scene("fridge-calendar"),
     alt: "3D render of a Seeed reTerminal E1001 e-paper display showing a family calendar on a fridge door, resting on a printed ledge",
     imageKind: "3D render",
+    credit: { label: SEEED_MODEL_CREDIT.text.en, href: SEEED_MODEL_CREDIT.href },
   },
   {
     phrase: "on your desk.",
@@ -75,13 +80,14 @@ const EN: Array<Omit<HeroItem, "slug" | "href">> = [
   },
 ];
 
-const JA: Array<Pick<HeroItem, "phrase" | "label" | "device" | "alt" | "imageKind">> = [
+const JA: Array<Pick<HeroItem, "phrase" | "label" | "device" | "alt" | "imageKind" | "credit">> = [
   {
     phrase: "冷蔵庫に。",
     label: "冷蔵庫カレンダー",
     device: "Seeed reTerminal E1001",
     alt: "冷蔵庫のドアで印刷した台に載せ、家族の予定を表示した Seeed reTerminal E1001（電子ペーパー）の 3D レンダリング",
     imageKind: "3D レンダリング",
+    credit: { label: SEEED_MODEL_CREDIT.text.ja, href: SEEED_MODEL_CREDIT.href },
   },
   {
     phrase: "机の上に。",

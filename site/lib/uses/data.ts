@@ -57,7 +57,16 @@ export interface UseCase {
   build: UsesLink[];
   /** Firmware safety framing for playbooks with destructive steps. */
   safety?: { text: Text; links: UsesLink[] };
-  image: { src: string; poster: string; width: number; height: number; posterWidth: number; alt: Text };
+  image: {
+    src: string;
+    poster: string;
+    width: number;
+    height: number;
+    posterWidth: number;
+    alt: Text;
+    /** Attribution the image's licence requires, shown next to it. */
+    credit?: { text: Text; href: string };
+  };
   /** Record ids in community.json. */
   community: number[];
   related: UseSlug[];
@@ -66,6 +75,15 @@ export interface UseCase {
 // In-place scene renders (scripts/blender/use_case_scenes.py): the device's own
 // site model placed where the use case puts it. Renders, never photos; the alt
 // text names the device and the place.
+/** CC BY-SA 4.0 attribution for renders made from Seeed's reTerminal E1001 model. */
+export const SEEED_MODEL_CREDIT = {
+  text: {
+    en: "reTerminal model: Seeed Studio, CC BY-SA 4.0",
+    ja: "reTerminal のモデル：Seeed Studio（CC BY-SA 4.0）",
+  },
+  href: "https://creativecommons.org/licenses/by-sa/4.0/",
+};
+
 const scene = (slug: UseSlug, en: string, ja: string) => ({
   src: `/scenes/${slug}.webp`,
   poster: `/scenes/${slug}-960.webp`,
@@ -167,7 +185,7 @@ export const USE_CASES: UseCase[] = [
       { href: "/build/seeed-reterminal-e1001", label: { en: "Open the reTerminal E1001 build", ja: "reTerminal E1001の作り方を見る" } },
       { href: "/muse/reterminal-e1001", label: { en: "Board specs and Muse support", ja: "ボードの仕様とMuse対応状況" } },
     ],
-    image: scene("fridge-calendar", "a Seeed reTerminal E1001 e-paper display showing a family calendar on a fridge door, resting on a printed ledge among magnets and a child's drawing", "冷蔵庫のドアで印刷した小さな台に載せ、家族の予定を表示した Seeed reTerminal E1001（電子ペーパー）"),
+    image: { ...scene("fridge-calendar", "a Seeed reTerminal E1001 e-paper display showing a family calendar on a fridge door, resting on a printed ledge among magnets, a child's drawing and a note", "冷蔵庫のドアで印刷した小さな台に載せ、家族の予定を表示した Seeed reTerminal E1001（電子ペーパー）"), credit: SEEED_MODEL_CREDIT },
     community: [6, 15, 13, 16, 17],
     related: ["desk-buddy", "muse-stopwatch", "old-echo-muse-speaker"],
   },
@@ -494,7 +512,7 @@ export const USE_CASES: UseCase[] = [
         },
       },
     ],
-    image: scene("claude-lamp", "an M5Stack StickC Plus2 lit up on a desk in the evening, its screen asking Approve? and casting an orange glow, with a laptop and a mug behind it", "夕方の机の上で画面に「Approve?」と表示してオレンジ色に光る M5Stack StickC Plus2（後ろにノートパソコンとマグカップ）"),
+    image: scene("claude-lamp", "an M5Stack StickC Plus2 standing on its side on a desk mat in the evening, its screen reading Claude needs you, Approve? and casting an orange glow on the mat, with a laptop and a mug out of focus behind it", "夕方の机のマットの上に横向きに立て、画面に「Claude needs you」「Approve?」と表示してマットをオレンジ色に照らす M5Stack StickC Plus2（後ろにぼやけたノートパソコンとマグカップ）"),
     community: [37, 36],
     related: ["push-to-talk-remote", "desk-buddy", "ai-charm"],
   },
@@ -569,7 +587,7 @@ export const USE_CASES: UseCase[] = [
       { href: "/build/m5stack-sticks3", label: { en: "Open the StickS3 build", ja: "StickS3の作り方を見る" } },
       { href: "/muse/sticks3", label: { en: "Board specs and Muse support", ja: "ボードの仕様とMuse対応状況" } },
     ],
-    image: scene("push-to-talk-remote", "an M5Stack StickS3 on a bedside table next to a lamp, books and reading glasses, its screen showing Hold to talk", "ベッド脇のテーブルでランプ、本、老眼鏡の横に置き、画面に「Hold to talk」と表示した M5Stack StickS3"),
+    image: scene("push-to-talk-remote", "an M5Stack StickS3 on a wooden bedside table next to a lamp base, books and reading glasses, its screen showing Hold to talk", "木のベッド脇テーブルでランプの台、本、老眼鏡の横に置き、画面に「Hold to talk」と表示した M5Stack StickS3"),
     community: [33, 34, 20],
     related: ["muse-stopwatch", "claude-lamp", "ai-charm"],
   },
