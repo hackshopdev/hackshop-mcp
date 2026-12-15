@@ -29,7 +29,7 @@ export default async function DiscoveryInboxPage() {
         <h1>Discovery inbox</h1>
         <p>Review new hardware examples, their exact targets and their sources. Approval records a specific draft for a future data PR; publication and deployment remain separate steps.</p>
       </header>
-      {!state && <p><Link href="/admin/device-feedback">Device suggestions and owner reviews</Link></p>}
+      {!state && <p><Link href="/admin/device-feedback">Device suggestions and owner reviews</Link> · <Link href="/admin/library-queue">Library queue (weekly scan)</Link></p>}
       {state ? <DiscoveryAccess state={state} signInEnabled={clerkEnabled} /> : <DiscoveryInbox signInEnabled={clerkEnabled} />}
     </div>
   </main>;
