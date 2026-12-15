@@ -14,22 +14,25 @@ hackshop knows Meta's Muse Gadgets SDK: ESP32 boards and Linux machines that can
 
 ## Status
 
-v0.0.7 is published on npm and hosted at `https://www.hackshop.dev/mcp`. The repository now also contains unreleased Firmware Playbooks and Reverse Engineering Library slices: 15 curated playbooks, 55 evidence-labeled examples and six deterministic MCP tools across them. The npm server additionally includes `propose_hardware` and `simulate_assembly`. The simulation layer is live at [hackshop.dev](https://hackshop.dev). Source: [github.com/hackshopdev/hackshop-mcp](https://github.com/hackshopdev/hackshop-mcp).
+v0.0.8 is published on npm and hosted at `https://www.hackshop.dev/mcp`. The npm server additionally includes `propose_hardware` and `simulate_assembly`. The simulation layer is live at [hackshop.dev](https://hackshop.dev). Source: [github.com/hackshopdev/hackshop-mcp](https://github.com/hackshopdev/hackshop-mcp).
 
 ### Changelog
 
-- **Unreleased — Reverse Engineering Library**
-  - Forty-six source-linked records covering exact-model documented builds, independent replications, author demos and saved-evidence analysis methods.
-  - Eleven display design starters at `/displays`, with eight dated seller price observations and device-budget/use-case filters in MCP. The catalog adds eight exact display devices and two Hue bulbs.
-  - `find_reverse_engineering_examples` plus index/item resources expose exact models, outcomes, evidence, repeatability, risk, warnings and checked sources.
-  - REA's public showcase remains labeled software-only; its Archer C7 firmware, Wii Nunchuk I²C and MAX3232E UART corpus artifacts are represented as analysis methods, not physical-device proof.
-- **Unreleased — Firmware Playbooks**
-  - Fifteen curated playbooks spanning five supported TECHO5 Echo targets, OpenWrt, Tasmota, Thingino, a Wyze overlay, Hue/Zigbee, SoundTouch Reborn, dorita980 and Valetudo.
-  - Exact, fail-closed compatibility checks for model, codename, hardware revision, SoC, sensor, radio and firmware where a playbook requires them.
-  - Five deterministic MCP tools for discovery, compatibility, playbook retrieval, artifact-metadata verification and non-executing job preparation.
-  - No generic flash tool: every destructive action remains human-run and requires backup, recovery and an explicit confirmation prompt.
+- **0.0.8**
+  - Use case first: `intake_gadget` asks "What do you want your AI to do for you?" (the seven use cases at hackshop.dev/uses, or something else) before the 4 hardware questions; `plan_gadget` and `/api/plan` take `use_case`.
+  - Firmware Playbooks: fifteen curated playbooks spanning five supported TECHO5 Echo targets, OpenWrt, Tasmota, Thingino, a Wyze overlay, Hue/Zigbee, SoundTouch Reborn, dorita980 and Valetudo.
+    - Exact, fail-closed compatibility checks for model, codename, hardware revision, SoC, sensor, radio and firmware where a playbook requires them.
+    - Five deterministic MCP tools for discovery, compatibility, playbook retrieval, artifact-metadata verification and non-executing job preparation.
+    - No generic flash tool: every destructive action remains human-run and requires backup, recovery and an explicit confirmation prompt.
+  - Reverse Engineering Library: 55 source-linked examples covering exact-model documented builds, independent replications, author demos and saved-evidence analysis methods.
+    - `find_reverse_engineering_examples` plus index/item resources expose exact models, outcomes, evidence, repeatability, risk, warnings and checked sources.
+    - Eleven display design starters at `/displays`, with dated seller price observations and device-budget/use-case filters.
+    - REA's public showcase remains labeled software-only; its corpus artifacts are represented as analysis methods, not physical-device proof.
+  - Honest free-form proposals: without client sampling or `ANTHROPIC_API_KEY`, `propose_hardware` returns `degraded: true` and the deterministic `plan_gadget` result instead of guessing from catalog tags.
+  - Six build guides and 43 third-party community builds, labeled as not tested by Hackshop.
+  - Telemetry records why a tool call failed (error categories); the hosted MCP serves modern clients without a failed discovery handshake.
 - **0.0.7**
-  - Shared intake, use case first: `intake_gadget` asks "What do you want your AI to do for you?" (the seven use cases at hackshop.dev/uses, or something else) before the 4 hardware questions; `plan_gadget` and `/api/plan` take `use_case` and `answers`, report `intake.complete` and keep asking until it is.
+  - Shared intake: `intake_gadget` returns the 4 questions; `plan_gadget` and `/api/plan` take `answers`, report `intake.complete` and keep asking until it is.
   - Budget-honest ranking: boards that meet the hard needs and fit the budget rank first, cheapest first. `fit` is `none` when nothing that works fits the budget, with a note naming the cheapest board that does.
   - Warnings when the top pick or the requested size misses a hard need, and for ideas that need movement or arms.
   - Board flash overlays from the Muse SDK docs: SenseCAP Watcher `nvsfactory` backup, CH342 port and paced 3-minute flash; StickS3 first flash; HA Voice PE; CH340 and native USB port names.

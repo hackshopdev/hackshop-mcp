@@ -2,7 +2,7 @@
   "name": "hackshop",
   "description": "Agent-first hardware planner for building a physical Muse body for an AI agent, finding source-linked hardware reverse-engineering examples, and inspecting exact-model firmware playbooks with explicit evidence and safety boundaries. Most assembly and destructive firmware steps remain human-run.",
   "url": "https://www.hackshop.dev",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "provider": {
     "organization": "hackshop",
     "url": "https://www.hackshop.dev"
