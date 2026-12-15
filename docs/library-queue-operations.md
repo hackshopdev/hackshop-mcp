@@ -71,7 +71,7 @@ $EDITOR "$HOME/Library/Application Support/Hackshop/library-scan/runtime.env"   
 launchctl kickstart "gui/$(id -u)/dev.hackshop.library-scan"                   # optional first run
 ```
 
-The job runs from `$HACKSHOP_REPO` (default `~/hackshop-mcp`, main checkout), writes frozen scans to
+The job runs from its own clone at `~/Library/Application Support/Hackshop/library-scan/repo`, which it moves to the latest `origin/main` and reinstalls before each run (set `HACKSHOP_REPO` to use another checkout instead), writes frozen scans to
 `~/Library/Application Support/Hackshop/library-scan/scans/` and logs to `.../logs/`. Uninstall:
 `launchctl bootout gui/$(id -u)/dev.hackshop.library-scan && rm ~/Library/LaunchAgents/dev.hackshop.library-scan.plist`.
 
