@@ -10,7 +10,7 @@
   --muted: #afb8af;
   --accent: #ff7a00;
   --accentSoft: #2a190b;
-  --tile: #f1f1ee;
+  --tile: #161b17; /* = --panel: dark surface behind contained images */
   --warn: #f5c451;
   --ok: #7ad88a;
   max-width: none;
@@ -282,8 +282,8 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-/* Product photo tile: vendor photos are shot on white, so give them a
-   light, intentional surface on the dark page. */
+/* Product photo tile. Contained images sit on the dark panel surface: a
+   light tile showed up as white letterbox bands around non-4:3 photos. */
 .tile {
   position: relative;
   display: flex;
@@ -291,7 +291,7 @@
   justify-content: center;
   aspect-ratio: 4 / 3;
   border-radius: 12px;
-  background: var(--tile);
+  background: var(--tile, #161b17);
   overflow: hidden;
 }
 

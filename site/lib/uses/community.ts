@@ -110,10 +110,53 @@ const what: Record<number, Record<UsesLocale, string>> = {
   },
 };
 
+// Japanese for the descriptive parts of the copied "device" and "ai" fields,
+// which the /ja credit cards show under each build. Kept here, not in
+// community.json, because that file must stay a verbatim copy of the research
+// records. Product and project names stay as written; a field with no entry
+// is only names (e.g. "ESP32", "Muse") and is shown as-is in English.
+const jaFields: Record<number, { device?: string; ai?: string }> = {
+  1: { device: "Amazon Echo Show 5（第2世代）、LineageOS→TECHO5 Linux", ai: "Muse（Meta）" },
+  4: { ai: "Muse＋OpenAIの音声" },
+  6: { device: "Seeed reTerminal E1002（7.3インチのカラー電子ペーパー）" },
+  7: { device: "M5Stack Stopwatch（ESP32-S3、1.75インチの丸型AMOLED）" },
+  11: { device: "Waveshare ESP32-S3 AMOLED 2.06で作った自作スマートウォッチ（リポジトリ名から推定）" },
+  12: { device: "M5Stack Core2で動くスタックチャン" },
+  13: { device: "Zectrixの電子ペーパーディスプレイ" },
+  15: { ai: "Claude Opus（ファームウェアを作成）" },
+  16: { device: "冷蔵庫に貼ったNote4cの電子ペーパー", ai: "Gemini Live（ツール呼び出し）" },
+  17: { device: "reTerminal StickyとreTerminal E1002", ai: "MCP経由のClaude（ChatGPT、Gemini、Grokにも対応）" },
+  19: { device: "30ドルの丸型AMOLED端末" },
+  20: { device: "ESP32-S3の自作レコーダー（1100mAh）", ai: "Piのエージェント" },
+  24: {
+    device: "ESP32のブレッドボード（OLEDの顔、圧電ブザー、マイク、振動モーター、加速度センサー）",
+    ai: "Claude（ほかのリモートLLMでも可）",
+  },
+  28: { ai: "xiaozhi-esp32-server経由のHermes Agent（ローカル）" },
+  29: { device: "スタックチャン（CoreS3。Core2／AtomS3Rでも可）" },
+  30: { device: "スタックチャン2台" },
+  33: { ai: "音声認識（Opus音声をBLEでmacOSアプリへ送信）" },
+  34: { device: "ESP32（M5Stack StickS3など）" },
+  36: { device: "MoonsideのBLE LEDランプ" },
+  37: { device: "M5StickC Plus（Cardputerでも可）", ai: "Claude（Cowork／Claude Code）" },
+};
+
 export interface CommunityCredit extends CommunityRecord {
   what: Record<UsesLocale, string>;
   /** Code link worth showing: not a link back to Hackshop. */
   code: string | null;
+  /** Japanese for the device / ai fields when they hold more than names. */
+  ja: { device?: string; ai?: string };
+}
+
+/** The device or AI line in the page's language, with the lang it is in. */
+export function creditField(
+  credit: CommunityCredit,
+  field: "device" | "ai",
+  locale: UsesLocale,
+): { text: string; lang: UsesLocale } {
+  const ja = locale === "ja" ? credit.ja[field] : undefined;
+  return ja ? { text: ja, lang: "ja" } : { text: credit[field], lang: "en" };
 }
 
 export function communityCredit(id: number): CommunityCredit {
@@ -121,5 +164,5 @@ export function communityCredit(id: number): CommunityCredit {
   const text = what[id];
   if (!record || !text) throw new Error(`Unknown community record ${id}`);
   const code = record.repo && record.repo !== record.url && !/hackshop\.dev/.test(record.repo) ? record.repo : null;
-  return { ...record, what: text, code };
+  return { ...record, what: text, code, ja: jaFields[id] ?? {} };
 }

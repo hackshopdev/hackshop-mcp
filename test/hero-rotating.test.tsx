@@ -41,6 +41,9 @@ describe("rotating homepage hero", () => {
         expect(existsSync(join("site/public", item.image.src)), item.image.src).toBe(true);
         expect(item.alt).toMatch(locale === "en" ? /render/i : /レンダリング|CG/);
         expect(item.imageKind).toMatch(locale === "en" ? /render/i : /レンダリング|CG/);
+        // Each place shows the device in that place: an in-place scene render, 4:3.
+        expect(item.image.src).toBe(`/scenes/${item.slug}.webp`);
+        expect(item.image.width * 3).toBe(item.image.height * 4);
       }
     }
   });
@@ -50,7 +53,7 @@ describe("rotating homepage hero", () => {
     expect(html).toBe(render("en")); // no time, randomness or browser checks in render
     expect(html).toContain(heroCopy.en.accessible);
     expect(html.match(/<img /g)).toHaveLength(1);
-    expect(html).toContain("kitchen-calendar%2Fposter.jpg");
+    expect(html).toContain("scenes%2Ffridge-calendar.webp");
     expect(html).not.toContain('loading="lazy"');
     expect(html.match(/data-current=""/g)).toHaveLength(2); // the first word and the first image
     expect(html).toMatch(/data-word="fridge-calendar" data-current=""/);

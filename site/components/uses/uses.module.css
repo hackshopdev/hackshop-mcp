@@ -20,6 +20,25 @@
 .eyebrow { margin: 0 0 10px; color: #b8d6c5; font-weight: 650; font-size: .86rem; }
 .intro h1 { font-weight: 760; letter-spacing: -.045em; font-size: clamp(2.5rem, 5vw, 4.4rem); line-height: 1.02; margin: 0 0 16px; }
 .tagline { color: #c4cbc5; font-size: 1.12rem; max-width: 42ch; margin: 0 0 18px; }
+/* Japanese headings break at phrase boundaries (「冷蔵庫に。」, not 「冷/蔵庫」).
+   keep-all only breaks at 、。 and spaces; auto-phrase (Chromium) adds real
+   phrase breaks; overflow-wrap is the last resort for a long unbroken title. */
+.intro h1:lang(ja),
+.indexHead h1:lang(ja),
+.page h2:lang(ja),
+.cardTitle:lang(ja) {
+  word-break: keep-all;
+  line-break: strict;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  letter-spacing: -.01em;
+}
+@supports (word-break: auto-phrase) {
+  .intro h1:lang(ja),
+  .indexHead h1:lang(ja),
+  .page h2:lang(ja),
+  .cardTitle:lang(ja) { word-break: auto-phrase; }
+}
 .facts { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; padding: 14px 0; margin: 0; border-block: 1px solid #3b413d; }
 .facts li { display: flex; flex-direction: column; font-weight: 650; }
 .facts span { color: #a6afa8; font-size: .76rem; font-weight: 500; }

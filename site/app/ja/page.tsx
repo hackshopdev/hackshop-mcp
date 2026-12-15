@@ -38,8 +38,9 @@ export default function JapaneseHome() {
         <div className={styles.actions}>
           <a className={styles.primary} href="#start">条件からボードを探す</a>
           <Link className={styles.secondary} href="/ja/uses">作れるものを見る</Link>
+          <Link className={styles.secondary} href="/ja/body">AIに目と耳を</Link>
         </div>
-        <p className={styles.meta}>無料・オープンソース。アカウントなしで始められます。 <Link href="/ja/body">AI に目と耳を →</Link></p>
+        <p className={styles.meta}>無料・オープンソース。アカウントなしで始められます。</p>
       </RotatingHero>
       <section className={`${styles.section} ${home.plannerSection}`} id="start">
         <GadgetPlanner locale="ja" source="home_ja" readQuery difficulties={difficultyMap()} />

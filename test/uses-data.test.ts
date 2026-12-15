@@ -102,6 +102,9 @@ describe("/uses data", () => {
       expect(existsSync("site/public" + u.image.poster), u.image.poster).toBe(true);
       expect(u.image.alt.en).toMatch(/^3D render/);
       expect(u.image.alt.ja).toMatch(/3Dレンダリング/);
+      // The lead image shows the device in its place, 4:3 for the related cards.
+      expect(u.image.src).toBe(`/scenes/${u.slug}.webp`);
+      expect(u.image.width * 3).toBe(u.image.height * 4);
     }
   });
 

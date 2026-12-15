@@ -33,13 +33,17 @@
   cursor: pointer;
 }
 
-.cursorBtn {
+.cursorBtn,
+.quickBar a.cursorBtn {
+  /* Two-class selector so page-level `.x a { color }` rules can't recolour
+     the label: dark text on orange is ~7:1. */
   border: 1px solid #ff7a00;
   background: #ff7a00;
   color: #111;
 }
 
-.cursorBtn:hover {
+.cursorBtn:hover,
+.quickBar a.cursorBtn:hover {
   background: #ff912b;
   border-color: #ff912b;
 }
@@ -56,10 +60,11 @@
 }
 
 .tabs {
+  /* Wrap instead of a hidden horizontal scroller: at 390px the last tab
+     ("Local (npx)") was clipped with no sign that the row scrolled. */
   display: flex;
-  overflow-x: auto;
+  flex-wrap: wrap;
   border-bottom: 1px solid #2a2a2a;
-  scrollbar-width: none;
 }
 
 .tab,

@@ -11,6 +11,7 @@ export interface NavLink {
 export const NAV_LINKS: NavLink[] = [
   { href: "/muse", label: "Build" },
   { href: "/uses", label: "Uses" },
+  { href: "/body", label: "Eyes & ears" },
   { href: "/tools", label: "Tools" },
   { href: "/reverse-engineering", label: "Library" },
   { href: "/community", label: "Community" },
@@ -21,7 +22,8 @@ export const NAV_LINKS: NavLink[] = [
 
 // Japanese header and compact menu (components/japanese/JapaneseNavigation.tsx).
 export const JA_NAV_LINKS: string[][] = [
-  ["/ja/muse", "ボードを選ぶ"], ["/ja/uses", "活用例"], ["/ja/tools", "工作ツール"],
+  ["/ja/muse", "ボードを選ぶ"], ["/ja/uses", "活用例"], ["/ja/body", "目と耳"],
+  ["/ja/tools", "工作ツール"],
   ["/ja/reverse-engineering", "解析事例"], ["/ja/community", "作例"],
   ["/ja/store", "部品を探す"], ["/ja/devices", "機器とレビュー"],
 ];
