@@ -3,6 +3,8 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
+    "predev": "node studio/build.mjs",
+    "prebuild": "node studio/build.mjs",
     "dev": "next dev",
     "build": "next build --webpack",
     "postbuild": "node tests/document-language.contract.mjs",
@@ -28,10 +30,12 @@
     "zod": "^3.23.0"
   },
   "devDependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/three": "^0.185.1",
+    "esbuild": "0.25.12",
     "typescript": "^5.6.0"
   }
 }

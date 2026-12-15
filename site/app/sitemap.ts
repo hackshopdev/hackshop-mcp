@@ -45,6 +45,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const originals: MetadataRoute.Sitemap = [
     { url: site, lastModified: HOME_UPDATED, changeFrequency: "weekly", priority: 1 },
     { url: `${site}/muse`, lastModified: MUSE_UPDATED, changeFrequency: "weekly", priority: 0.9 },
+    { url: site + "/studio", lastModified: new Date("2026-12-15"), changeFrequency: "monthly", priority: 0.85 },
     { url: site + "/guides", lastModified: HOME_UPDATED, changeFrequency: "weekly", priority: 0.86 },
     ...guides.map((project) => ({
       url: site + guidePath(project, "en"),
