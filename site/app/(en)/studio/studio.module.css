@@ -30,3 +30,5 @@
 @media (max-width: 700px) {
   .cover { background-image: linear-gradient(0deg, #071713 6%, #071713d9 55%, #07171355), url("/robot-guides/tracking-camera/poster.jpg"); background-position: 72% center; align-items: end; }
 }
+
+.studio { z-index: 120; isolation: isolate; }

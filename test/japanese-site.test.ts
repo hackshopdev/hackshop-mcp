@@ -14,6 +14,7 @@ describe("Japanese site discovery", () => {
   });
 
   it("pairs the homepage, hardware details, and local project routes in both directions", () => {
+    expect(languagePaths("/ja/studio")).toEqual({ en: "/studio", ja: "/ja/studio" });
     expect(languagePaths("/ja")).toEqual({ en: "/", ja: "/ja" });
     expect(languagePaths("/ja/projects/local-id")).toEqual({ en: "/projects/local-id", ja: "/ja/projects/local-id" });
     expect(languagePaths("/muse/stopwatch")).toEqual({ en: "/muse/stopwatch", ja: "/ja/muse/stopwatch" });

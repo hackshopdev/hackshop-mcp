@@ -146,7 +146,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return [
       { ...entry, alternates },
       { ...entry, url: site + paths.ja, alternates,
-        lastModified: onGuideLaunch ? HOME_UPDATED : displayPage ? DISPLAYS_UPDATED : new Date("2026-12-11"),
+        lastModified: paths.en === "/studio" ? entry.lastModified : onGuideLaunch ? HOME_UPDATED : displayPage ? DISPLAYS_UPDATED : new Date("2026-12-11"),
         ...(paths.en === guide ? { videos: [calendarVideo("ja")] } : {}),
         ...(project ? { videos: [guideVideo(project, "ja")] } : {}),
       },
