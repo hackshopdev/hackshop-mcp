@@ -55,7 +55,7 @@ export function makeField({docs,T,zipSync,unzipSync,loader,scene,cam,controls,pr
     '## Tools',...Object.entries(doc.tools).map(([k,[title,note]])=>'- ['+(status.packed.includes('tool/'+k)?'x':' ')+'] '+title+' — '+note),
     '## Build',...doc.steps.flatMap((s,i)=>['### '+(i+1)+'. '+s.title,...s.actions,'Check — '+s.check,'[Drawing]('+s.plate+'.svg)'+(s.link?' · ['+s.link[0]+']('+s.link[1]+')':'')]),
     '## Limits',doc.limits,doc.scope,'[Published guide]('+state.guide+')']
-   original['START-HERE.md']=encode(how.join('\\n\\n'))
+   original['START-HERE.md']=encode(how.join('\n\n'))
    original['plan.json']=encode(JSON.stringify(state,null,2))
    if(testLog)original['simulation.json']=encode(JSON.stringify(testLog,null,2))
    saveBytes(doc.slug+'-workshop.zip',zipSync(original,{level:2}))

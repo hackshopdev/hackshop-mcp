@@ -5,6 +5,7 @@ const origin=process.env.ORIGIN||'http://127.0.0.1:4389'
 const folder=process.env.STUDIO_QA||'/tmp/studio-checks'
 fs.mkdirSync(folder,{recursive:true})
 ;(async()=>{
+ const {unzipSync,strFromU8}=await import('three/addons/libs/fflate.module.js')
  const b=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']})
  try{
  const p=await b.newPage({viewport:{width:1350,height:830},acceptDownloads:true})
@@ -21,7 +22,16 @@ fs.mkdirSync(folder,{recursive:true})
  const dl=async(id,name)=>{
    const event=p.waitForEvent('download',{timeout:25000});await tap(id);const file=await event
    assert.match(file.suggestedFilename(),/\.zip$/)
-   await file.saveAs(folder+'/'+name+'.zip')
+   const pack=folder+'/'+name+'.zip'
+   await file.saveAs(pack)
+   const entries=unzipSync(new Uint8Array(fs.readFileSync(pack)))
+   const how=strFromU8(entries['START-HERE.md'])
+   assert.equal(how.match(/^### [0-9]+\. /gm)?.length,10,'Expected ten separate headings in '+name)
+   const plan=JSON.parse(strFromU8(entries['plan.json']))
+   assert.equal(plan.project,name)
+   assert.equal(plan.physicalTest,false)
+   assert.ok(entries['guide.pdf'].length>1000 && entries['print.zip'].length>1000)
+   if(name==='tracking-camera')assert.equal(JSON.parse(strFromU8(entries['simulation.json'])).passed,true)
  }
  await checkPage('/studio')
  await wait('#ptBadge:text-is("TRACKING")')
