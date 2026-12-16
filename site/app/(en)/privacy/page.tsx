@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/page-metadata";
 
 export const metadata = pageMetadata(
   "Privacy | Hackshop",
-  "What hackshop.dev collects and why: metadata-only analytics, optional sign-in, saved builds, public ideas, email, and the services that process it.",
+  "What hackshop.dev collects and why: metadata-only analytics, optional sign-in, saved builds, public ideas and kits, email, and the services that process it.",
   "/privacy",
 );
 
@@ -20,7 +20,11 @@ const sections: LegalSection[] = [
         <li>Analytics count visits and clicks. They never include the text of your idea.</li>
         <li>Signed out, your saved builds stay in your browser.</li>
         <li>Signed in, your builds are stored with your account and only you can see them.</li>
-        <li>Ideas you post on the Ideas page are public.</li>
+        <li>Ideas you post on the Ideas page are public, and so are kits you share once we approve them.</li>
+        <li>
+          The hosted MCP keeps an anonymous record of each plan&apos;s result for the public kits feed, never your
+          idea text.
+        </li>
         <li>We don&apos;t sell your data and we don&apos;t run ads.</li>
       </ul>
     ),
@@ -54,7 +58,12 @@ const sections: LegalSection[] = [
           by HTTP status, recognized protocol method, client family and a fixed reason.
           For the public Counter and Signal build briefs, we count successful MCP reads by
           the published project name.
-          Argument values and unrecognized names stay private.
+          Apart from the plan record below, argument values and unrecognized names stay private.
+        </p>
+        <p>
+          The hosted MCP at /mcp keeps an anonymous record of each plan&apos;s result (the board picked and the
+          size, interaction, sensing and budget choices) to show on the public feed at{" "}
+          <Link href="/kits">/kits</Link>; never the idea text or anything you typed.
         </p>
         <h3>Your account (optional)</h3>
         <p>
@@ -80,6 +89,13 @@ const sections: LegalSection[] = [
           upvote them, one vote per person per idea. We store the idea, the display name you
           choose (if any), your account id and your votes. Ideas and display names are public
           and anyone can see them. Your account id and email are not shown.
+        </p>
+        <h3>Kits</h3>
+        <p>
+          On the <Link href="/kits">Kits</Link> page, signed-in people can share a kit.md that describes a
+          project. We store the kit, the made-by name in it (if any) and your account id. We check it for keys and
+          personal details and review it before it is published; once published, the kit and its made-by name
+          are public. Your account id and email are not shown.
         </p>
         <h3>Email</h3>
         <p>
@@ -124,7 +140,8 @@ const sections: LegalSection[] = [
           <strong>Clerk</strong>: sign-in and accounts.
         </li>
         <li>
-          <strong>Supabase</strong>: saved builds, ideas, votes, device reviews and suggestions.
+          <strong>Supabase</strong>: saved builds, ideas, votes, kits, anonymous plan records, device reviews
+          and suggestions.
         </li>
         <li>
           <strong>Resend</strong>: contact form messages and shopping-list emails.
@@ -168,6 +185,8 @@ const sections: LegalSection[] = [
       <ul>
         <li>Saved builds stay until you delete them or ask us to delete your account.</li>
         <li>Ideas and votes stay until you ask us to remove them or we remove them.</li>
+        <li>Kits stay until you ask us to remove them or we hide them.</li>
+        <li>Anonymous plan records are shown for up to 90 days.</li>
         <li>Contact messages stay in our inbox only as long as we need them.</li>
         <li>Analytics data is kept under each analytics provider&apos;s retention settings.</li>
         <li>Data in your browser stays until you delete it or clear your browser storage.</li>
@@ -185,7 +204,7 @@ const sections: LegalSection[] = [
         <li>Clear your browser&apos;s site data to remove builds saved only in this browser.</li>
         <li>Turn on Do Not Track or use a blocker to skip analytics.</li>
         <li>
-          Ask us to delete your account, your saved builds or your ideas, or to send you a
+          Ask us to delete your account, your saved builds, your ideas or your kits, or to send you a
           copy of your data, through the <Link href="/contact">contact page</Link>.
         </li>
         <li>
@@ -230,7 +249,7 @@ export default function Page() {
     <LegalPage
       eyebrow="Trust and transparency"
       title="Privacy"
-      updated="December 11, 2026"
+      updated="December 15, 2026"
       intro={
         <p>
           This page explains what hackshop.dev collects, why, and who processes it. hackshop

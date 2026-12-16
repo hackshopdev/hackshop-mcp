@@ -22,6 +22,22 @@ export function boardAgentPrompt(input: { name: string; deviceId: string }): str
   );
 }
 
+// "Turn my project into a kit": pasted into Claude, ChatGPT or a coding agent
+// that can see the project. The agent reads /kits/format.md and writes kit.md.
+export const KIT_AGENT_PROMPT =
+  "Turn my project into a Hackshop kit so anyone can build their own. First read https://www.hackshop.dev/kits/format.md and follow it exactly. Then look through this project (code, config, notes, and ask me about the physical setup you can't see) and work out: what it does, every physical part with quantity, a current price and an official buy link, every account or service it needs and what it costs, how the parts connect, and the build steps in order, each ending with a check. Never include secrets (keys, tokens, passwords, webhook or calendar links), IP or street addresses, email addresses, or the names of people, kids or pets: describe them by role. Replace anything specific to my home (device names, timezone, calendar IDs) with what a new builder would choose. If the software isn't public, add a \"Build brief for your coding agent\" section with the spec someone would need to rebuild it. Mark anything you couldn't verify. Give me the finished kit.md in one code block, then tell me I can paste it at https://www.hackshop.dev/kits/new to share it.";
+
+/** "Build this with my agent" on a kit page. `kitUrl` is the kit's page URL. */
+export function kitBuildPrompt(kitUrl: string): string {
+  return (
+    `Help me build this kit: read ${kitUrl}/kit.md and follow it. ` +
+    "Confirm the parts and accounts with me first and skip anything I already have. " +
+    "Give me the shopping list with links, prices and the total, and ask before buying anything. " +
+    "Then walk me through the steps one at a time, run each Check with me before moving on, " +
+    "and point out the safety and privacy notes as we reach them."
+  );
+}
+
 export const ASK_AGENT_BADGE = "Ask my agent";
 export const ASK_AGENT_TITLE = "Ask my agent to help me build one";
 export const ASK_AGENT_BLURB =

@@ -384,7 +384,7 @@ describe("site copy guards", () => {
   it("keeps the legal pages dated and free of personal names", () => {
     for (const file of ["app/(en)/terms/page.tsx", "app/(en)/privacy/page.tsx", "app/(en)/about/page.tsx"]) {
       const source = site(file);
-      const updated = file === "app/(en)/privacy/page.tsx" ? "December 11, 2026" : "October 5, 2026";
+      const updated = file === "app/(en)/privacy/page.tsx" ? "December 15, 2026" : "October 5, 2026";
       expect(source, file).toContain(`updated="${updated}"`);
       expect(source, file).not.toMatch(/—/);
       expect(source, file).not.toMatch(/msanchez|gmail\.com/i);
@@ -402,6 +402,7 @@ describe("header nav (item 14)", () => {
       ["Tools", "/tools"],
       ["Library", "/reverse-engineering"],
       ["Community", "/community"],
+      ["Kits", "/kits"],
       ["Learn", "/learn"],
       ["Hardware", "/store"],
       ["Devices", "/devices"],

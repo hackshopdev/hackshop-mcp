@@ -14,6 +14,7 @@ const PRIVATE_API_PATHS = [
   "/api/diagram",
   "/api/howto",
   "/api/ideas",
+  "/api/kits",
 ];
 
 export default function robots(): MetadataRoute.Robots {
@@ -23,7 +24,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: ["/", "/api/plan", "/api/img"],
       disallow: [...PRIVATE_API_PATHS, "/projects/", "/ja/projects/", "/app/", "/dashboard/"],
     },
-    sitemap: "https://www.hackshop.dev/sitemap.xml",
+    sitemap: ["https://www.hackshop.dev/sitemap.xml", "https://www.hackshop.dev/kits-sitemap.xml"],
     host: "https://www.hackshop.dev",
   };
 }

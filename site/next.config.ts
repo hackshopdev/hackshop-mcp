@@ -5,6 +5,13 @@ const config: NextConfig = {
   reactStrictMode: true,
   // Asset discovery for gallery and social cards can trace all of public/.
   // Browsers fetch the guide downloads directly from Vercel's static host.
+  // Starter kits are read from content/kits at runtime (lib/kits/seeds.ts).
+  outputFileTracingIncludes: {
+    "/kits": ["./content/kits/*.md"],
+    "/kits/**/*": ["./content/kits/*.md"],
+    "/sitemap.xml": ["./content/kits/*.md"],
+    "/kits-sitemap.xml": ["./content/kits/*.md"],
+  },
   outputFileTracingExcludes: {
     "/*": ["./public/robot-guides/**/*", "./public/studio-assets/**/*"],
   },
