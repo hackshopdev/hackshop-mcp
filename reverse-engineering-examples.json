@@ -2096,5 +2096,129 @@
       }
     ],
     "last_verified": "2026-12-17"
+  },
+  {
+    "id": "waveshare-esp32-s3-rlcd-4-2-muse-display",
+    "title": "Put Muse on a 4.2-inch reflective LCD board",
+    "device_name": "Waveshare ESP32-S3-RLCD-4.2 reflective LCD development board",
+    "exact_models": [
+      "Waveshare ESP32-S3-RLCD-4.2 (with an 18650 battery) and ESP32-S3-RLCD-4.2-EN (without the battery)",
+      "ESP32-S3-WROOM-1-N16R8 (16 MB flash, 8 MB PSRAM), 2.4 GHz Wi-Fi and Bluetooth 5 LE",
+      "4.2-inch 400x300 reflective LCD (ST7305 controller, SPI, black and white, no backlight, no touch)",
+      "ES8311 speaker codec, ES7210 ADC with two microphones, PCF85063 RTC, SHTC3 temperature and humidity sensor, TF card slot",
+      "Muse Gadget SDK board profile: rlcd42",
+      "Not the ESP32-S3-RLCD-4.2B, which has its own mechanical files"
+    ],
+    "category": "display",
+    "summary": "Waveshare's $25 ESP32-S3 board has a 4.2-inch reflective LCD that is lit by room light, plus a speaker, two microphones and an 18650 holder. Meta's Muse Gadget SDK added an rlcd42 profile in December 2026 that shows Muse's status and pictures on the dithered black-and-white screen.",
+    "outcome": "The SDK pull request reports building with ESP-IDF 6.0.3, flashing a board, then seeing the screen start, both audio codecs open and Muse Gadgets BLE advertise. It notes that full BLE audio streaming wasn't part of that check, and the SDK marks push-to-talk, audio and OTA updates as unverified. Hackshop hasn't flashed one. Waveshare publishes a factory image to restore the demo.",
+    "method": "repurpose",
+    "evidence": "documented",
+    "reproducibility": "limited",
+    "published_at": "2026-12-18",
+    "catalog_device_ids": [],
+    "tags": [
+      "waveshare",
+      "esp32-s3",
+      "esp32-s3-rlcd-4.2",
+      "rlcd",
+      "reflective-lcd",
+      "st7305",
+      "muse",
+      "ai-agent",
+      "desk-clock",
+      "status-screen",
+      "lvgl",
+      "esphome",
+      "xiaozhi",
+      "open-source"
+    ],
+    "design_ideas": [
+      {
+        "title": "Muse status screen in daylight",
+        "description": "Flash the rlcd42 profile and keep the board on a desk by a window. Muse's avatar and the pictures it sends show as 1-bit dithered images, BOOT is push-to-talk and the light or dark theme is set over the USB console.",
+        "use_case": "ai_interface"
+      },
+      {
+        "title": "Always-on desk clock",
+        "description": "Run a clock that wakes once a minute, keeps time on the PCF85063 RTC and syncs over Wi-Fi twice a day, as in v-cu's open weather clock, which adds the onboard temperature and humidity and a four-day forecast.",
+        "use_case": "info_panel"
+      }
+    ],
+    "price": {
+      "min_usd": 24.99,
+      "max_usd": 26.99,
+      "condition": "new",
+      "availability": "unknown",
+      "scope": "device_only",
+      "checked_at": "2026-12-18",
+      "source_url": "https://www.waveshare.com/esp32-s3-rlcd-4.2.htm",
+      "note": "Waveshare store range on December 18, 2026, with and without the 18650 battery. The page doesn't say which price is which or show stock. The box has a two-piece acrylic stand, a 2 W speaker and a screwdriver. Shipping and tax extra."
+    },
+    "risk_level": "low",
+    "warnings": [
+      "Flashing Muse or another firmware replaces Waveshare's factory demo. Its factory image is in the board repository: erase the flash and write it at 0x0 with esptool to restore it.",
+      "The screen has no backlight, so it can't be read in the dark. Waveshare says it performs well in bright light.",
+      "Battery life is short with the screen on: the v-cu clock author measured about 8 mA in light sleep, roughly 14 days on one 18650 charge. Waveshare's WRN light stays on if the battery is fitted backwards.",
+      "The Muse SDK token is for personal, non-commercial use, at most 50 devices per token, and Meta can revoke it.",
+      "Printed cases and stands for this board on MakerWorld and Printables are community designs. Check which board version they fit and their licence before printing; Hackshop hasn't checked them."
+    ],
+    "sources": [
+      {
+        "label": "Waveshare ESP32-S3-RLCD-4.2 product page, price and package contents",
+        "url": "https://www.waveshare.com/esp32-s3-rlcd-4.2.htm",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-18"
+      },
+      {
+        "label": "Waveshare documentation: schematic, pinout and tutorials",
+        "url": "https://docs.waveshare.com/ESP32-S3-RLCD-4.2",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-18"
+      },
+      {
+        "label": "Waveshare examples, ESPHome configs, mechanical files and factory firmware (Apache-2.0)",
+        "url": "https://github.com/waveshareteam/ESP32-S3-RLCD-4.2",
+        "kind": "repo",
+        "checked_at": "2026-12-18"
+      },
+      {
+        "label": "Factory firmware restore instructions",
+        "url": "https://github.com/waveshareteam/ESP32-S3-RLCD-4.2/blob/main/firmware/README.md",
+        "kind": "guide",
+        "checked_at": "2026-12-18"
+      },
+      {
+        "label": "Muse Gadget SDK pull request #633 adding the board, with its hardware check",
+        "url": "https://github.com/meta/muse-gadget-sdk/pull/633",
+        "kind": "repo",
+        "checked_at": "2026-12-18"
+      },
+      {
+        "label": "Muse Gadget SDK rlcd42 board profile (Apache-2.0)",
+        "url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/sdkconfig.muse-waveshare-s3-rlcd42",
+        "kind": "repo",
+        "checked_at": "2026-12-18"
+      },
+      {
+        "label": "Muse Gadget SDK supported boards and feature table",
+        "url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-18"
+      },
+      {
+        "label": "XiaoZhi AI board support for this board (MIT)",
+        "url": "https://github.com/78/xiaozhi-esp32/tree/main/main/boards/waveshare/esp32-s3-rlcd-4.2",
+        "kind": "repo",
+        "checked_at": "2026-12-18"
+      },
+      {
+        "label": "v-cu's ESP32-S3 RLCD weather clock (MIT)",
+        "url": "https://github.com/v-cu/esp32s3-rlcd-weather-clock",
+        "kind": "repo",
+        "checked_at": "2026-12-18"
+      }
+    ],
+    "last_verified": "2026-12-18"
   }
 ]
