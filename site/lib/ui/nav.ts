@@ -15,6 +15,7 @@ export const NAV_LINKS: NavLink[] = [
   { href: "/tools", label: "Tools" },
   { href: "/reverse-engineering", label: "Library" },
   { href: "/community", label: "Community" },
+  { href: "/kits", label: "Kits" },
   { href: "/learn", label: "Learn" },
   { href: "/store", label: "Hardware" },
   { href: "/devices", label: "Devices" },

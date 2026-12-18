@@ -14,6 +14,8 @@ import { ECHO_HUB_CHECKED, ECHO_HUB_PATHS } from "@/lib/firmware-echo-hub";
 import { allFirmwareSlugs } from "@/lib/firmware-pages";
 import { film, guide, metadataCopy, published } from "@/lib/kitchen-calendar";
 import { usesSitemapEntries } from "@/lib/uses";
+import { loadSeedKits } from "@/lib/kits/seeds";
+import { kitUrl } from "@/lib/kits/present";
 
 const site = "https://www.hackshop.dev";
 
@@ -34,6 +36,7 @@ const LIBRARY_UPDATED = new Date("2026-12-11T00:00:00Z");
 const FIRMWARE_UPDATED = new Date("2026-12-07T00:00:00Z");
 const DISPLAYS_UPDATED = new Date(published);
 const COMMUNITY_UPDATED = new Date("2026-10-15T00:00:00Z");
+const KITS_UPDATED = new Date("2026-12-15T00:00:00Z");
 
 function calendarVideo(locale: "en" | "ja") {
   const copy = metadataCopy[locale];
@@ -91,6 +94,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${site}/store`, lastModified: STORE_UPDATED, changeFrequency: "daily", priority: 0.85 },
     { url: `${site}/templates`, lastModified: TEMPLATES_UPDATED, changeFrequency: "monthly", priority: 0.7 },
     { url: `${site}/ideas`, lastModified: new Date("2026-10-05T00:00:00Z"), changeFrequency: "daily", priority: 0.75 },
+    { url: `${site}/kits`, lastModified: KITS_UPDATED, changeFrequency: "daily", priority: 0.75 },
+    ...loadSeedKits().map((entry) => ({
+      url: kitUrl(entry.slug),
+      lastModified: entry.published_at ? new Date(entry.published_at) : KITS_UPDATED,
+      changeFrequency: "monthly" as const,
+      priority: 0.65,
+    })),
     { url: `${site}/community`, lastModified: COMMUNITY_UPDATED, changeFrequency: "weekly", priority: 0.75 },
     { url: `${site}/learn`, lastModified: HOME_UPDATED, changeFrequency: "monthly", priority: 0.8 },
     ...communityEditorialEntries().map((entry) => ({

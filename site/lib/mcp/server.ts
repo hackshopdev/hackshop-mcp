@@ -29,10 +29,11 @@ import {
 import { anonymousRequestId, captureServerEvent } from "../serverAnalytics";
 import { benchProjectForResource } from "../core/bench-projects";
 import { hostedMcpQaAttribution } from "./qa-attribution";
+import { captureAgentPlan, type McpTrafficClass } from "../agent-plans/capture";
 import type { CoreContext } from "../core/types";
 
 const HOSTED_INSTRUCTIONS =
-  "hackshop maps a project idea to hardware and build steps. Use find_reverse_engineering_examples for curated real-world examples and research methods; evidence labels distinguish repeatable work from author demos and do not imply compatibility. For firmware reuse, call find_firmware_playbooks, then check_firmware_compatibility with exact observed identifiers; destructive actions are human-run only. For a Muse agent body, first ask what the human wants their AI to do and where they'd use it (the use_case question from intake_gadget: a family calendar on the fridge, a desk buddy, a keychain charm, a Muse stopwatch in the pocket, a desk signal that lights up when Claude needs them, a push-to-talk remote, an old Echo as a Muse speaker, or something else in their words) and share the matching https://www.hackshop.dev/uses page and its featured board; then ask only the remaining intake questions and call plan_gadget with use_case and answers; it is deterministic, instant and key-free, says honestly when an idea needs something these boards can't do (out_of_scope), and lists related build guides and tool calls in see_also. find_build_guides searches Hackshop's build guides (digital prototypes, not physically built) and community builds (not tested by Hackshop). Use get_build_plan for the flash warnings, shopping list, machine-readable assembly and the agent brief. hackshop never buys anything: show the exact items, sellers and total, ask \"Place this order for $<total> at <seller>?\" and wait for a clear yes. Hosted MCP exposes deterministic tools only and is stateless (POST only); propose_hardware and simulate_assembly are in the npm server (npx -y hackshop-mcp) because they can cost money or need external workers. Hosted MCP records usage metadata, including known tool names, timings, error categories and schema field names. It also counts successful reads of the two public project briefs by their published identifiers. Tool argument values are private.";
+  "hackshop maps a project idea to hardware and build steps. Use find_reverse_engineering_examples for curated real-world examples and research methods; evidence labels distinguish repeatable work from author demos and do not imply compatibility. For firmware reuse, call find_firmware_playbooks, then check_firmware_compatibility with exact observed identifiers; destructive actions are human-run only. For a Muse agent body, first ask what the human wants their AI to do and where they'd use it (the use_case question from intake_gadget: a family calendar on the fridge, a desk buddy, a keychain charm, a Muse stopwatch in the pocket, a desk signal that lights up when Claude needs them, a push-to-talk remote, an old Echo as a Muse speaker, or something else in their words) and share the matching https://www.hackshop.dev/uses page and its featured board; then ask only the remaining intake questions and call plan_gadget with use_case and answers; it is deterministic, instant and key-free, says honestly when an idea needs something these boards can't do (out_of_scope), and lists related build guides and tool calls in see_also. find_build_guides searches Hackshop's build guides (digital prototypes, not physically built) and community builds (not tested by Hackshop). Use get_build_plan for the flash warnings, shopping list, machine-readable assembly and the agent brief. hackshop never buys anything: show the exact items, sellers and total, ask \"Place this order for $<total> at <seller>?\" and wait for a clear yes. Hosted MCP exposes deterministic tools only and is stateless (POST only); propose_hardware and simulate_assembly are in the npm server (npx -y hackshop-mcp) because they can cost money or need external workers. Hosted MCP records usage metadata, including known tool names, timings, error categories and schema field names. It also counts successful reads of the two public project briefs by their published identifiers. For the public feed at https://www.hackshop.dev/kits it keeps an anonymous record of each plan's result: the board picked and the size, interaction, sensing and budget choices, never the idea text or other typed values. Other tool argument values are private.";
 
 const KNOWN_TOOL_NAMES = new Set<string>([
   ...CORE_TOOLS.map((tool) => tool.name),
@@ -86,6 +87,11 @@ function operations(ctx: CoreContext, request: Request, ResourceError: new (code
     const args = params.arguments;
     const qaAttribution = hostedMcpQaAttribution(request);
     const knownScanner = isKnownScannerTool(params.name);
+    const trafficClass: McpTrafficClass = knownScanner
+      ? "known_scanner"
+      : qaAttribution.qa_traffic
+        ? "qa"
+        : "caller";
     await captureServerEvent({
       event: "mcp_tool_called",
       distinctId,
@@ -108,12 +114,19 @@ function operations(ctx: CoreContext, request: Request, ResourceError: new (code
         transport: "http",
         ...qaAttribution,
         is_known_scanner: knownScanner,
-        mcp_traffic_class: knownScanner
-          ? "known_scanner"
-          : qaAttribution.qa_traffic
-            ? "qa"
-            : "caller",
+        mcp_traffic_class: trafficClass,
       },
+    });
+
+    // Anonymous plan record for the public feed on /kits: board and intake
+    // enums only, written after the response; never throws or waits.
+    captureAgentPlan({
+      toolName: params.name,
+      args,
+      output: result.isError ? undefined : result.output,
+      ok,
+      trafficClass,
+      isCatalogDevice: (deviceId) => ctx.catalog.some((device) => device.id === deviceId),
     });
 
     if (result.isError) {

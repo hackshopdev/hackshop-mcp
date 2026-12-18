@@ -33,6 +33,12 @@ Plan use-case first: ask "What do you want your AI to do for you?" and where the
 - [Push-to-talk remote](https://www.hackshop.dev/uses/push-to-talk-remote): Muse on an M5Stack StickS3.
 - [On your old Echo](https://www.hackshop.dev/uses/old-echo-muse-speaker): Hey Muse on TECHO5 Linux for the Echo Show 5 (2nd gen, C76N8S). High brick risk; destructive steps are human-run only.
 
+## Kits: rebuild what other people made
+
+[All kits](https://www.hackshop.dev/kits) · [Kit format](https://www.hackshop.dev/kits/format.md) · [Share a kit](https://www.hackshop.dev/kits/new)
+
+A kit is one kit.md (YAML header + Markdown) with the parts, prices and links, accounts, how the parts connect, and numbered steps that each end with a check. Read any kit as plain Markdown at https://www.hackshop.dev/kits/<slug>/kit.md and walk the human through it; ask before buying anything. To share a project, read /kits/format.md, write kit.md with no secrets, addresses or people's names, and have the human paste it at /kits/new (reviewed before it is published).
+
 ## ESP32 troubleshooting tools
 
 [Tool library](https://www.hackshop.dev/tools) · [日本語](https://www.hackshop.dev/ja/tools)

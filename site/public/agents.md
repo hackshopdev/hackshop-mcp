@@ -25,6 +25,10 @@ The same search covers 43 community builds: third-party open-source projects suc
 
 Plan from the use case, not the hardware: the first intake question is "What do you want your AI to do for you?", and its options are these use cases plus "something else". When the human starts from an outcome ("something on my fridge", "a light when you need me"), send them to the matching page under https://www.hackshop.dev/uses (Japanese: /ja/uses): `fridge-calendar`, `desk-buddy`, `ai-charm`, `muse-stopwatch`, `claude-lamp`, `push-to-talk-remote`, `old-echo-muse-speaker`. Each names the board, links its build page and credits community builds by their makers; those builds are not Hackshop's. The `old-echo-muse-speaker` page follows the firmware playbook flow below: confirm the exact model and leave every destructive step to the human. /body lists what each part (camera, microphone, speaker, screen) lets an agent do.
 
+## Kits
+
+https://www.hackshop.dev/kits lists community kits: one kit.md each (format: https://www.hackshop.dev/kits/format.md) with parts, accounts, connections and numbered steps that end in a check. Fetch https://www.hackshop.dev/kits/<slug>/kit.md to help a human build one. To turn the human's own project into a kit, follow /kits/format.md exactly, leave out secrets, IP and street addresses, emails and people's names, and tell them to paste the result at https://www.hackshop.dev/kits/new; kits are reviewed before they go live. The page also shows an anonymous feed of recent hosted-MCP plans (board and intake choices only).
+
 ## Flow
 
 1. Goal: ask "What do you want your AI to do for you?" and where they'd use it, before any hardware question. Call `intake_gadget` (or read `questions` from `plan_gadget`); its first question, `use_case`, offers the seven use cases above as examples, or the human describes something else in their own words. When one fits, link its page (`use_cases[].page_url`, or `page_url_ja` in Japanese) and name its featured board.
@@ -154,6 +158,6 @@ Never type card numbers or passwords yourself.
 
 ## Safety
 
-hackshop has no checkout and sells nothing. Signed-in users can sync builds, post ideas, rate devices and suggest hardware. Anyone can read owner reviews at /devices. Controls marked `data-agent-danger` delete local browser data; use them only after explicit confirmation.
+hackshop has no checkout and sells nothing. Signed-in users can sync builds, post ideas, share kits, rate devices and suggest hardware. Anyone can read owner reviews at /devices. Controls marked `data-agent-danger` delete local browser data; use them only after explicit confirmation.
 
 Firmware playbooks do not authorize remote exploitation or redistribution of proprietary files. Never generalize compatibility from a brand or retail family name. Do not automate mains-powered, HVAC, safety-critical or irreplaceable-device flashing.
