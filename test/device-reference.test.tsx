@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { createElement } from "../site/node_modules/react";
 import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
 import { DeviceDetail } from "../site/components/device-feedback/DevicePages";
+import { relatedGuides } from "../site/lib/robot-guides/related";
 import { DeviceFigure, DeviceJsonLd, DeviceRelated, DeviceSpecs } from "../site/components/device-feedback/DeviceReference";
 import { allBoardSlugs, deviceIdForSlug } from "../site/lib/board-slugs";
 import { allBuildDeviceIds } from "../site/lib/build-plan-data";
@@ -716,11 +717,14 @@ describe("every device page in both languages", () => {
         if (locale === "ja") expect(notes, label).toContain("（英語）");
 
         // Order: specs, related pages, catalog notes, build guides, owner reviews.
+        // The build-guides block only appears when a guide actually uses this device.
         const guides = at('aria-labelledby="related-build-guides"');
         const reviews = at('id="reviews"');
-        expect(guides, label).toBeGreaterThan(-1);
+        const usedByGuide = relatedGuides({ device: id }).match !== "fallback";
+        if (usedByGuide) expect(guides, label).toBeGreaterThan(-1);
+        else expect(guides, label).toBe(-1);
         expect(reviews, label).toBeGreaterThan(-1);
-        const order = [at("<h1"), at('id="specs"'), at('id="on-hackshop"'), at("<details"), at("</details>"), guides, reviews];
+        const order = [at("<h1"), at('id="specs"'), at('id="on-hackshop"'), at("<details"), at("</details>"), ...(usedByGuide ? [guides] : []), reviews];
         expect(order, label).toEqual([...order].sort((a, b) => a - b));
         expect(order.every((index) => index > -1), label).toBe(true);
 
@@ -737,7 +741,8 @@ describe("every device page in both languages", () => {
   it("keeps the build-guides block between the catalog notes and the owner reviews", () => {
     const source = readFileSync("site/components/device-feedback/DevicePages.tsx", "utf8");
     expect(source).toContain('import { RelatedGuides } from "../robot-guides/RelatedGuides";');
-    const guides = source.indexOf('<RelatedGuides locale={locale} from="device" device={id} />');
+    const guides = source.indexOf('<RelatedGuides locale={locale} from="device" device={id} matchedOnly />');
+    expect(guides).toBeGreaterThan(-1);
     expect(guides).toBeGreaterThan(source.indexOf("device.notes"));
     expect(source.indexOf("<DeviceReviews id={id} locale={locale} />")).toBeGreaterThan(guides);
     expect(source).not.toMatch(/^"use client"/);

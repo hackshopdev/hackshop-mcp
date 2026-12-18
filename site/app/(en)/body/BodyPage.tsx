@@ -26,6 +26,7 @@ export function bodyHeroItems(locale: BodyLocale): RotatingHeroItem[] {
     image: { src: sense.image.src, width: sense.image.width, height: sense.image.height },
     alt: sense.image.alt[locale],
     imageKind: sense.image.kind[locale],
+    ...(sense.image.credit ? { credit: { label: sense.image.credit.text[locale], href: sense.image.credit.href } } : {}),
     href: `#${sense.id}`,
   }));
 }
@@ -87,8 +88,8 @@ export function BodyPage({ locale, rows }: { locale: BodyLocale; rows: SenseBoar
           <Link className={styles.primary} href={ja ? "/ja#start" : "/#start"}>
             {ja ? "条件からボードを探す" : "Find a board"}
           </Link>
-          <a className={styles.secondary} href="#reachy-mini">
-            {ja ? "Reachy Mini について" : "About Reachy Mini"}
+          <a className={styles.secondary} href="#stackchan">
+            {ja ? "写真のロボット: StackChan" : "The robot pictured: StackChan"}
           </a>
         </div>
       </RotatingHero>
@@ -162,11 +163,27 @@ export function BodyPage({ locale, rows }: { locale: BodyLocale; rows: SenseBoar
                 </ul>
               </div>
             </div>
+            {sense.id === "body" ? <StackChan locale={locale} /> : null}
             {sense.id === "body" ? <ReachyMini locale={locale} /> : null}
           </section>
         );
       })}
     </div>
+  );
+}
+
+/** The robot in the hero picture, so the page shows and explains the same robot. */
+function StackChan({ locale }: { locale: BodyLocale }) {
+  const copy = bodyCopy[locale];
+  const ja = locale === "ja";
+  return (
+    <aside className={styles.reachy} id="stackchan" aria-labelledby="stackchan-h">
+      <h3 id="stackchan-h">{copy.stackchanHeading}</h3>
+      <p>{copy.stackchanBody}</p>
+      <Link className={styles.secondary} href={`${ja ? "/ja" : ""}/reverse-engineering/m5stack-stackchan-muse-body`}>
+        {copy.stackchanLink} →
+      </Link>
+    </aside>
   );
 }
 
@@ -199,8 +216,8 @@ function ReachyMini({ locale }: { locale: BodyLocale }) {
       <p className={styles.muted}>{REACHY_MINI.shared[locale]}</p>
       <p className={styles.source}>
         {ja
-          ? `${copy.reachySource} ${REACHY_MINI.checked}）・${REACHY_MINI.maker.ja}・ライセンス ${REACHY_MINI.license}`
-          : `${copy.reachySource} ${REACHY_MINI.checked} · ${REACHY_MINI.maker.en} · ${REACHY_MINI.license}`}
+          ? `${copy.reachySource} ${REACHY_MINI.checked}）・${REACHY_MINI.maker.ja}・ライセンス ${REACHY_MINI.license.ja}`
+          : `${copy.reachySource} ${REACHY_MINI.checked} · ${REACHY_MINI.maker.en} · ${REACHY_MINI.license.en}`}
       </p>
       <a className={styles.secondary} href={REACHY_MINI.url} rel="noopener" target="_blank">
         {copy.reachyLink} ↗

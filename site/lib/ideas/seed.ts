@@ -143,3 +143,70 @@ export const SEED_IDEAS: ReadonlyArray<PublicIdea> = SEEDS.map((seed) => ({
 export function seedIdeaById(id: string): PublicIdea | null {
   return SEED_IDEAS.find((idea) => idea.id === id) ?? null;
 }
+
+// Japanese for the starter ideas: hackshop wrote them, so /ja shows them in
+// Japanese. Ideas people post (and starter ideas edited since) stay as written.
+const SEED_JA: Record<string, { title: string; body: string }> = {
+  "347fda0c-53ac-496c-9262-657596e0632d": {
+    title: "机の上の丸い相棒",
+    body: "机に置く丸いタッチ画面。アニメーションのアバターが動き、ボタンを押して話しかけると返事が字幕で出ます。",
+  },
+  "d3fbbf21-c9a0-463e-9356-f4df2eecfe69": {
+    title: "机のカメラ助手",
+    body: "ホワイトボードや作業台の部品を Muse に見てもらい、写真を送り返してもらいます。",
+  },
+  "479c5615-784d-43a4-89d6-e9701e3be181": {
+    title: "空気の質モニター",
+    body: "部屋の空気がこもっていないか聞いて、CO2・tVOC・温度・湿度を机の画面で確かめます。",
+  },
+  "8fafe129-9e94-444e-9617-c8e151b90ca3": {
+    title: "ひと目でわかる状況表示",
+    body: "エージェントが今何をしているか、送ってきた画像を小さなカラー画面に表示します。",
+  },
+  "a321204f-60c2-4751-ad01-af5574e2e05b": {
+    title: "ポケットの音声メモ",
+    body: "ボタンを押して思いついたことを話すと、文字起こしされ、返事の文章がポケットサイズの画面に出ます。",
+  },
+  "3b6983e1-036c-4b9b-a0c7-82d4a0225ecb": {
+    title: "キッチンのレシピ助手",
+    body: "キッチンカウンターに置く手のひらサイズの相棒。単位の換算などちょっとした質問に答え、画面に画像も出します。",
+  },
+  "791f89e2-eb4f-4ede-8c3a-079710bcbceb": {
+    title: "棚に置く音声端末",
+    body: "リビング向けのスピーカーとマイクの円盤型端末。プッシュトゥトーク、LED の状態リング、ミュートスイッチ付きです。",
+  },
+  "aa3cbf76-cbae-43f0-94d2-fedfa91f7e86": {
+    title: "家族のカレンダーと朝のブリーフィング",
+    body: "エージェントがその日の予定やリマインダー、朝のブリーフィングを書き込むカラー電子ペーパーのディスプレイ。",
+  },
+  "f5bcf3a5-7e40-4b56-8e02-bfe3c8ac23c9": {
+    title: "冷蔵庫の買い物リスト",
+    body: "冷蔵庫に貼る白黒の電子ペーパー。家族がスマホから品物を追加すると表示が更新されます。",
+  },
+  "1603112f-2217-432f-b512-f7e370d17003": {
+    title: "自宅サーバーの助手",
+    body: "Pi のディスク容量を何が使っているか聞いたり、バックアップが動いたかを毎朝エージェントに確認してもらったりできます。",
+  },
+  "a29db261-ba54-490a-8edb-71aeaf0ac5d4": {
+    title: "センサーの通知中継",
+    body: "小さな Linux ボード上のどんなスクリプトからでも、「ガレージのドアが 1 時間開いたままです」のようにエージェントへメッセージを送れます。",
+  },
+  "24454b28-acf5-4757-8a28-eacc6ee01ddb": {
+    title: "ドア横の通話中ランプ",
+    body: "通話中になるとエージェントが赤く点灯させる状態ランプ（コードの小さな変更が必要です）。",
+  },
+};
+
+/** The title and body to show on /ja: Japanese for unchanged starter ideas. */
+export function japaneseIdeaText(idea: Pick<PublicIdea, "id" | "title" | "body">): {
+  title: string;
+  body: PublicIdea["body"];
+  translated: boolean;
+} {
+  const seed = seedIdeaById(idea.id);
+  const ja = SEED_JA[idea.id];
+  if (!seed || !ja || seed.title !== idea.title || seed.body !== idea.body) {
+    return { title: idea.title, body: idea.body, translated: false };
+  }
+  return { title: ja.title, body: ja.body, translated: true };
+}

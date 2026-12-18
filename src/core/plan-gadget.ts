@@ -622,6 +622,8 @@ interface ResolvedRequest {
   size: Size;
   budgetUsd: number | undefined;
   useCase: UseCaseEntry | undefined;
+  /** "input": the caller chose the use case; "idea": the plan follows the one the idea describes. */
+  useCaseFrom: "input" | "idea" | null;
 }
 
 export function planGadget(
@@ -772,7 +774,7 @@ export function planGadget(
   const reusePointers = related.tools.some((tool) => tool.tool !== "find_build_guides");
   const suggestedUseCase = chosenUseCase ? null : inferUseCase(idea);
   const useCase = chosenUseCase
-    ? useCaseSummary(chosenUseCase.slug, "input", ctx)
+    ? useCaseSummary(chosenUseCase.slug, request.useCaseFrom ?? "input", ctx)
     : suggestedUseCase
       ? useCaseSummary(suggestedUseCase, "idea", ctx)
       : null;
@@ -858,10 +860,11 @@ function prefersEsphome(idea: string): boolean {
  */
 function resolveRequest(input: PlanGadgetInput): ResolvedRequest {
   const idea = input.idea ?? "";
-  const useCase = useCaseFor(input.use_case);
   const mapped = mapAnswers(input.answers);
-  const seeded = mapAnswers(useCase ? { ...useCase.answers, ...stripUndefined(input.answers ?? {}) } : undefined);
   const baseNeeds = input.needs ?? inferNeeds(scrubNegations(idea));
+  const chosen = useCaseFor(input.use_case);
+  const useCase = chosen ?? ideaUseCase(input, idea, [...baseNeeds, ...mapped.needs]);
+  const seeded = mapAnswers(useCase ? { ...useCase.answers, ...stripUndefined(input.answers ?? {}) } : undefined);
   const needs = orderNeeds([...baseNeeds, ...mapped.needs, ...seeded.needs, ...(useCase?.needs ?? [])]);
   const size = input.size !== "any"
     ? input.size
@@ -874,7 +877,20 @@ function resolveRequest(input: PlanGadgetInput): ResolvedRequest {
     size,
     budgetUsd,
     useCase,
+    useCaseFrom: chosen ? "input" : useCase ? "idea" : null,
   };
+}
+
+/**
+ * An idea that names no hardware need but plainly describes a use case ("a
+ * desk light that glows when my Claude needs me") is planned as that use case
+ * instead of falling back to general-purpose boards. Ideas with a recognised
+ * need keep their own plan; the use case is then only suggested.
+ */
+function ideaUseCase(input: PlanGadgetInput, idea: string, needs: Need[]): UseCaseEntry | undefined {
+  if (input.use_case === SOMETHING_ELSE || input.needs !== undefined || needs.length > 0) return undefined;
+  if (impliesMovement(idea) || scopeLimits(idea).length > 0 || detectReuse(idea)) return undefined;
+  return useCaseFor(inferUseCase(idea) ?? undefined);
 }
 
 function stripUndefined<T extends object>(value: T): Partial<T> {

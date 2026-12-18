@@ -213,7 +213,14 @@ python3 scripts/blender/photoreal_scenes.py render desk-buddy --preview  # one s
 python3 scripts/blender/photoreal_scenes.py render --samples 768        # finals, 1600x1200
 python3 scripts/blender/photoreal_scenes.py publish   # WebP 1600x1200 + 960x720 -> site/public/scenes/
 python3 scripts/blender/photoreal_scenes.py manifest  # re-resolve Poly Haven files into scene-assets.json
+python3 scripts/blender/photoreal_scenes.py render body-camera body-microphone body-speaker body-robot --samples 384
+python3 scripts/blender/photoreal_scenes.py publish body-camera body-microphone body-speaker body-robot  # -> site/public/body/
 ```
+
+The `body-*` slugs are studio product shots for the `/body` hero (one device on a seamless sweep,
+manufacturer CAD only; sources in `docs/scene-asset-credits.md`). They publish to
+`site/public/body/<camera|microphone|speaker|robot>.webp` and never touch `site/public/renders/`.
+The 2026-12 finals rendered on the Mac CPU (about 6-8 min each at 384 spp).
 
 Renders land in `$HACKSHOP_SCENE_CACHE/out/<slug>/final.png`. Finals were
 rendered on one RunPod RTX 4090 (OptiX): upload the scripts, `paint/` and the

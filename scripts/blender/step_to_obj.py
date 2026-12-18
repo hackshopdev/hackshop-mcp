@@ -61,7 +61,16 @@ def main():
     gmsh.option.setNumber("Mesh.MeshSizeMax", a.size)
     gmsh.option.setNumber("Mesh.MeshSizeMin", 0.02)
     gmsh.option.setNumber("Mesh.Algorithm", 6)
-    gmsh.model.mesh.generate(2)
+    try:
+        gmsh.model.mesh.generate(2)
+    except Exception as exc:  # noqa: BLE001
+        # Curvature-driven sizing can fail on periodic faces (seen on a cylinder in Seeed's Watcher
+        # STEP: "Impossible to mesh periodic surface"). Retry with plain size control, finer.
+        print(f"warning: {exc}; retrying without curvature sizing at {a.size / 2} mm", file=sys.stderr)
+        gmsh.model.mesh.clear()
+        gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", 0)
+        gmsh.option.setNumber("Mesh.MeshSizeMax", a.size / 2)
+        gmsh.model.mesh.generate(2)
     node_tags, coords, _ = gmsh.model.mesh.getNodes()
     xyz = {int(t): (coords[3 * i], coords[3 * i + 1], coords[3 * i + 2]) for i, t in enumerate(node_tags)}
     lines, colours = [], set()

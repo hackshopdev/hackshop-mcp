@@ -57,6 +57,7 @@ is not required but is given here.
 | [Potted Plant 02](https://polyhaven.com/a/potted_plant_02) | model | Rico Cilliers | old-echo-muse-speaker |
 | [Standing Picture Frame 02](https://polyhaven.com/a/standing_picture_frame_02) | model | James Ray Cock | old-echo-muse-speaker |
 | [Painted Wooden Nightstand](https://polyhaven.com/a/painted_wooden_nightstand) | model | Kirill Sannikov | push-to-talk-remote |
+| [Studio Small 09](https://polyhaven.com/a/studio_small_09) | HDRI | Sergej Majboroda | /body product shots (reflections) |
 
 Procedural (built in the script, no download): fridge doors and handles,
 keyboard, mugs, laptop, keys and split ring, jeans pocket, bedside lamp,
@@ -66,3 +67,36 @@ magnets, the printed ledge, and the paper drawing and shopping list.
 
 Screen and paper text is set with macOS system fonts (Helvetica, Bradley Hand,
 Marker Felt) when the textures are painted; no font files are shipped.
+
+## /body product shots
+
+The four hero images on `/body` and `/ja/body` (`site/public/body/{camera,microphone,speaker,robot}.webp`,
+plus `-960` posters) are studio renders from the same script (slugs `body-camera`, `body-microphone`,
+`body-speaker`, `body-robot`), each made from the manufacturer's own 3D model on a seamless grey sweep.
+They are labelled "3D render" on the page. The procedural device renders in `site/public/renders/` are
+separate and unchanged.
+
+| Image | Device | Source | Licence |
+|---|---|---|---|
+| camera | Seeed SenseCAP Watcher | `Hardware/SenseCAP_Watcher-3D-Shell_v1.stp`, [Seeed-Studio/OSHW-SenseCAP-Watcher](https://github.com/Seeed-Studio/OSHW-SenseCAP-Watcher) @ `3ca69aef` (solids 22-45) | Apache-2.0, Seeed Studio |
+| microphone | Seeed reSpeaker Lite + XIAO ESP32-S3 | [ReSpeakerLitev1.1.step](https://files.seeedstudio.com/wiki/respeakerv3/ReSpeakerLitev1.1.step) ([wiki](https://wiki.seeedstudio.com/respeaker_lite_faq/)) and [seeed-studio-xiao-esp32s3-3d_model.zip](https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/seeed-studio-xiao-esp32s3-3d_model.zip) | CC BY-SA 4.0, Seeed Studio ([licence page](https://wiki.seeedstudio.com/License/)); credited in the hero caption |
+| speaker | Home Assistant Voice Preview Edition | [voice_preview_edition_enclosure_all_parts.stl](https://raw.githubusercontent.com/NabuCasa/support/b64926cd7d0087e3c9a2f22844ab06fdaf542cc4/static/docs/voice/voice_preview_edition_enclosure_all_parts.stl), linked from Nabu Casa's "Enclosure design files" support article | The same enclosure parts are published by the official Home Assistant account on [Printables](https://www.printables.com/model/1110526) under CC BY 4.0; credited in the hero caption. The NabuCasa/support repo itself states no licence. |
+| robot | M5Stack StackChan (K151) | `Products/K151_StackChan/Structures/StackChan-{Base,MainBody,ServoBody}.stl`, [m5stack/M5_Hardware](https://github.com/m5stack/M5_Hardware) @ `70fb1272`, with the CoreS3 head from `K128_CoreS3/Structures/CoreS3.stl` @ `1f54026e` | MIT, (c) M5Stack |
+
+Notes:
+
+- Reachy Mini (Pollen Robotics / Hugging Face) was considered for the robot image. Its software is
+  Apache 2.0 but its hardware design files are CC BY-NC-SA, and HackShop is a commercial site, so its
+  CAD was not used.
+- The manufacturers' files are exploded or unassembled. The script seats each part on its mating
+  face: the Voice PE lid, dial, LED diffuser, button and feet into the base (dial flush with the lid);
+  StackChan's servo disc on the base turntable, the servo column centred in the head shell and the
+  CoreS3 on the shell's open front, which matches M5Stack's drawing (54 x 61.5 x 70.5 mm). The Voice PE
+  mic switch position and the dark block standing in for its PCB are approximate.
+- Seeed's reSpeaker Lite STEP has the board outline and every part but no copper or silkscreen, and
+  most parts carry no colour. Part colours are set by type (capacitor, resistor, IC, connector), and
+  the board top (pads under each part's leads, traces between nearby pads, the XIAO castellations, the
+  pad rows and labels from Seeed's photos) is painted by `paint_pcbs`. It is an approximation of the
+  real artwork, not a copy. The XIAO sits where Seeed's photos show it (left end, USB-C over the edge).
+- Screens show an illustrative idle face (Watcher) and the Stack-chan avatar face; they are not
+  firmware screenshots. The Voice PE's LED ring is lit blue, as it is when the device is listening.

@@ -84,7 +84,7 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
       <summary>{ja ? "カタログの原文（英語）" : "Original catalog notes"}</summary>
       <p lang="en">{device.notes}</p>
     </details>
-    <RelatedGuides locale={locale} from="device" device={id} />
+    <RelatedGuides locale={locale} from="device" device={id} matchedOnly />
     <DeviceReviews id={id} locale={locale} />
     <Link href={base + "/devices#suggest"}>{ja ? "別の機器を提案する" : "Suggest another device"}</Link>
   </Shell>;

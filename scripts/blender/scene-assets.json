@@ -77,6 +77,25 @@
    ]
   },
   {
+   "id": "studio_small_09",
+   "type": "hdri",
+   "name": "Studio Small 09",
+   "licence": "CC0-1.0",
+   "page": "https://polyhaven.com/a/studio_small_09",
+   "authors": [
+    "Sergej Majboroda"
+   ],
+   "tier": "2k",
+   "files": [
+    {
+     "path": "studio_small_09_2k.hdr",
+     "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/studio_small_09_2k.hdr",
+     "sha256": "36724313c0fc66dab126ff90f081b85a0b1ef47be65eda1417bd20b033f0573f",
+     "bytes": 6312947
+    }
+   ]
+  },
+  {
    "id": "oak_veneer_01",
    "type": "texture",
    "name": "Oak Veneer 01",
@@ -787,6 +806,102 @@
     "obj": "waveshare-amoled-1-75c.obj",
     "keep": "1",
     "size": 1.0
+   }
+  },
+  {
+   "id": "sensecap-watcher",
+   "file": "SenseCAP_Watcher-3D-Shell_v1.stp",
+   "url": "https://raw.githubusercontent.com/Seeed-Studio/OSHW-SenseCAP-Watcher/3ca69aefa8441f57d38993a39df714048633d032/Hardware/SenseCAP_Watcher-3D-Shell_v1.stp",
+   "sha256": "c123f49ee20133c77394214cce417cd8ea0fd76afec69f1bcfe7c85948e87c3e",
+   "licence": {
+    "spdx": "Apache-2.0",
+    "holder": "Seeed Studio",
+    "text": "https://github.com/Seeed-Studio/OSHW-SenseCAP-Watcher/blob/3ca69aefa8441f57d38993a39df714048633d032/LICENSE"
+   },
+   "convert": {
+    "obj": "sensecap-watcher.obj",
+    "keep": "22-45",
+    "size": 1.2
+   }
+  },
+  {
+   "id": "respeaker-lite",
+   "file": "ReSpeakerLitev1.1.step",
+   "url": "https://files.seeedstudio.com/wiki/respeakerv3/ReSpeakerLitev1.1.step",
+   "sha256": "4a9585d0177dbcfc0efa7d740c8731d0848484c89ee47e4a0cc919afd65d1528",
+   "licence": {
+    "spdx": "CC-BY-SA-4.0",
+    "text": "https://wiki.seeedstudio.com/License/",
+    "holder": "Seeed Studio",
+    "page": "https://wiki.seeedstudio.com/respeaker_lite_faq/"
+   },
+   "convert": {
+    "obj": "respeaker-lite.obj",
+    "keep": "1-484",
+    "size": 0.6
+   }
+  },
+  {
+   "id": "xiao-esp32s3",
+   "file": "seeed-studio-xiao-esp32s3-3d_model.zip",
+   "url": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/seeed-studio-xiao-esp32s3-3d_model.zip",
+   "sha256": "0d552ed2cc7359ea132601f4f7fe2c9d816e2dfe4f58f6463e83f84a901d3650",
+   "licence": {
+    "spdx": "CC-BY-SA-4.0",
+    "text": "https://wiki.seeedstudio.com/License/",
+    "holder": "Seeed Studio",
+    "page": "https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/"
+   },
+   "convert": {
+    "member": "XIAO-ESP32S3 v2.step",
+    "obj": "xiao-esp32s3.obj",
+    "keep": "1-37",
+    "size": 0.4
+   }
+  },
+  {
+   "id": "ha-voice-pe",
+   "file": "voice_preview_edition_enclosure_all_parts.stl",
+   "url": "https://raw.githubusercontent.com/NabuCasa/support/b64926cd7d0087e3c9a2f22844ab06fdaf542cc4/static/docs/voice/voice_preview_edition_enclosure_all_parts.stl",
+   "sha256": "dac6aef6dc2c026776e1ad21ef241a605ca625bc7cf4993c02c8e77f9e3c8265",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "holder": "Nabu Casa / Home Assistant",
+    "text": "https://creativecommons.org/licenses/by/4.0/",
+    "page": "https://www.printables.com/model/1110526"
+   }
+  },
+  {
+   "id": "m5stack-stackchan",
+   "file": "StackChan-Base.stl",
+   "url": "https://raw.githubusercontent.com/m5stack/M5_Hardware/70fb127275ef0e2da21218d1f01cd305754d35fa/Products/K151_StackChan/Structures/StackChan-Base.stl",
+   "sha256": "46990c8941eca02082eca9b11b7dfdefd03d435142c52daee3dc95e1196271c8",
+   "licence": {
+    "spdx": "MIT",
+    "holder": "M5Stack",
+    "text": "https://github.com/m5stack/M5_Hardware/blob/70fb127275ef0e2da21218d1f01cd305754d35fa/LICENSE"
+   }
+  },
+  {
+   "id": "m5stack-stackchan",
+   "file": "StackChan-MainBody.stl",
+   "url": "https://raw.githubusercontent.com/m5stack/M5_Hardware/70fb127275ef0e2da21218d1f01cd305754d35fa/Products/K151_StackChan/Structures/StackChan-MainBody.stl",
+   "sha256": "5495cd313847c2c135fa0309ee64747b93794e3d464a08e76d518b73b13a3107",
+   "licence": {
+    "spdx": "MIT",
+    "holder": "M5Stack",
+    "text": "https://github.com/m5stack/M5_Hardware/blob/70fb127275ef0e2da21218d1f01cd305754d35fa/LICENSE"
+   }
+  },
+  {
+   "id": "m5stack-stackchan",
+   "file": "StackChan-ServoBody.stl",
+   "url": "https://raw.githubusercontent.com/m5stack/M5_Hardware/70fb127275ef0e2da21218d1f01cd305754d35fa/Products/K151_StackChan/Structures/StackChan-ServoBody.stl",
+   "sha256": "c21e35ad812b71aa44933055d3873090ae8c184479edf8e66e1fe595df598e1b",
+   "licence": {
+    "spdx": "MIT",
+    "holder": "M5Stack",
+    "text": "https://github.com/m5stack/M5_Hardware/blob/70fb127275ef0e2da21218d1f01cd305754d35fa/LICENSE"
    }
   }
  ]

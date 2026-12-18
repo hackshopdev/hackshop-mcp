@@ -1999,5 +1999,102 @@
       }
     ],
     "last_verified": "2026-12-15"
+  },
+  {
+    "id": "m5stack-stackchan-muse-body",
+    "title": "Give Muse a moving body with M5Stack StackChan",
+    "device_name": "M5Stack StackChan AI desktop robot",
+    "exact_models": [
+      "StackChan K151 (StackChan Core with CoreS3 preinstalled); K151-R adds a StickC-Plus remote",
+      "StackChan Core C156 (ESP32-S3, 16 MB flash, 8 MB PSRAM, 2.0-inch 320x240 IPS touch LCD)",
+      "StackChan Body A180: 2x Feetech SCS0009 serial bus servos (360° pan, 90° tilt), 550 mAh battery, 12 WS2812C LEDs",
+      "Muse Gadget SDK board profile: stackchan"
+    ],
+    "category": "other",
+    "summary": "StackChan is M5Stack's $99 desk robot: a CoreS3-based head on a two-servo pan/tilt body. M5Stack publishes the robot firmware, remote firmware and server under MIT, and the Muse Gadget SDK has a StackChan build that tilts, nods and lights the body's LEDs while Muse listens, thinks and speaks.",
+    "outcome": "The SDK's StackChan page documents the head poses, LED states, servo stall protection, build commands and SDK-token setup, with a photo of the port running. Hackshop has not flashed it on a physical unit. The factory firmware, with its XiaoZhi AI agent and StackChan World app pairing, can be put back with M5Burner.",
+    "method": "repurpose",
+    "evidence": "documented",
+    "reproducibility": "limited",
+    "published_at": "2026-12-04",
+    "catalog_device_ids": [],
+    "tags": [
+      "m5stack",
+      "stackchan",
+      "stack-chan",
+      "desk-robot",
+      "desk-buddy",
+      "cores3",
+      "esp32-s3",
+      "servo",
+      "muse",
+      "ai-agent",
+      "xiaozhi",
+      "open-source"
+    ],
+    "design_ideas": [
+      {
+        "title": "A desk buddy that looks at you",
+        "description": "Flash the Muse StackChan build: the head tilts up while Muse listens, cocks to one side while it thinks and nods with its voice while it answers. The LEDs go dark and the servos relax when it is idle.",
+        "use_case": "ai_interface"
+      }
+    ],
+    "price": {
+      "min_usd": 99,
+      "max_usd": 99,
+      "condition": "new",
+      "availability": "in_stock",
+      "scope": "device_only",
+      "checked_at": "2026-12-17",
+      "source_url": "https://shop.m5stack.com/products/stackchan-kawaii-co-created-open-source-ai-desktop-robot",
+      "note": "M5Stack store price for K151 with a USB-C cable and hex keys. K151-R with the remote is $125. Replacement Core C156 is $45. Shipping and tax extra."
+    },
+    "risk_level": "medium",
+    "warnings": [
+      "Flashing the Muse build replaces the factory firmware, including the XiaoZhi AI agent, StackChan World app pairing and the ESP-NOW remote. Restore it with M5Burner.",
+      "Keep the tilt servo between 5° and 85°, and don't turn the head by hand while the motors may be powered. M5Stack warns that both can damage the servos. The Muse build clamps pitch to that range.",
+      "Choose the stackchan board profile, not cores3: it is the one that drives the servos and switches on the body's LED power.",
+      "The StackChan World app connects only to an original StackChan Core, not to a CoreS3, CoreS3-SE or CoreS3-Lite fitted to the body.",
+      "M5Stack says its public repository can lag behind the firmware and app it ships."
+    ],
+    "sources": [
+      {
+        "label": "M5Stack StackChan K151 hardware, warnings and factory restore",
+        "url": "https://docs.m5stack.com/en/StackChan",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-17"
+      },
+      {
+        "label": "StackChan K151 at the M5Stack store",
+        "url": "https://shop.m5stack.com/products/stackchan-kawaii-co-created-open-source-ai-desktop-robot",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-17"
+      },
+      {
+        "label": "M5Stack StackChan firmware, remote and server (MIT; the app folder has no licence file)",
+        "url": "https://github.com/m5stack/StackChan",
+        "kind": "repo",
+        "checked_at": "2026-12-17"
+      },
+      {
+        "label": "StackChan body STL files in M5Stack's hardware repository (MIT)",
+        "url": "https://github.com/m5stack/M5_Hardware/tree/master/Products/K151_StackChan/Structures",
+        "kind": "repo",
+        "checked_at": "2026-12-17"
+      },
+      {
+        "label": "Muse Gadget SDK StackChan board support and setup (Apache-2.0)",
+        "url": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/m5stack-stackchan.md",
+        "kind": "repo",
+        "checked_at": "2026-12-17"
+      },
+      {
+        "label": "Original open-source Stack-chan project (Apache-2.0)",
+        "url": "https://github.com/stack-chan/stack-chan",
+        "kind": "repo",
+        "checked_at": "2026-12-17"
+      }
+    ],
+    "last_verified": "2026-12-17"
   }
 ]
