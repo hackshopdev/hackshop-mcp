@@ -37,6 +37,11 @@ export interface UseCaseEntry {
   reuse_device?: string;
   keywords: string[];
   keywords_ja: string[];
+  /**
+   * When set, a keyword match only counts if the idea also names one of these
+   * ("a reading lamp" isn't the Claude desk signal; "a lamp for Claude" is).
+   */
+  requires_any?: string[];
 }
 
 export const USE_CASES: readonly UseCaseEntry[] = [
@@ -87,8 +92,13 @@ export const USE_CASES: readonly UseCaseEntry[] = [
     featured_device_id: "m5stack-stickc-plus2",
     answers: { size: "desk", interaction: "light-button" },
     needs: [],
-    keywords: ["desk signal", "lamp", "lights up when", "light up when", "claude needs", "needs my approval", "approval light"],
-    keywords_ja: ["卓上サイン", "ランプ", "光って", "呼ばれたら", "承認"],
+    keywords: [
+      "desk signal", "signal", "lamp", "light", "lights", "lights up", "light up", "glow", "glows", "glowing",
+      "led", "beacon", "blink", "blinks", "notification light", "claude needs", "needs me", "needs my approval",
+      "approval light", "is waiting", "waiting for me",
+    ],
+    keywords_ja: ["卓上サイン", "ランプ", "ライト", "光って", "光る", "呼ばれたら", "承認", "待って"],
+    requires_any: ["claude", "claude code", "クロード"],
   },
   {
     slug: "push-to-talk-remote",
@@ -114,13 +124,15 @@ export const USE_CASES: readonly UseCaseEntry[] = [
 ];
 
 // Most specific first: "stopwatch" beats "pocket", "old Echo" beats "speaker".
+// The Claude signal's light words are broad, so it comes after the gadgets
+// with a named form ("a Claude remote with an LED" is still a remote).
 const MATCH_ORDER: UseCaseSlug[] = [
   "old-echo-muse-speaker",
-  "claude-lamp",
   "muse-stopwatch",
   "push-to-talk-remote",
   "ai-charm",
   "fridge-calendar",
+  "claude-lamp",
   "desk-buddy",
 ];
 
@@ -134,6 +146,7 @@ export function inferUseCase(idea: string): UseCaseSlug | null {
   if (!text.trim()) return null;
   for (const slug of MATCH_ORDER) {
     const useCase = useCaseFor(slug)!;
+    if (useCase.requires_any && !useCase.requires_any.some((word) => keywordMatch(text, word))) continue;
     if ([...useCase.keywords, ...useCase.keywords_ja].some((keyword) => keywordMatch(text, keyword))) return slug;
   }
   return null;

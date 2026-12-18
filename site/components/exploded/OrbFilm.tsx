@@ -459,6 +459,8 @@ export function OrbFilm({
   }, [assembly, model, variant]);
 
   const Container = ja ? "section" : "main";
+  // On /ja the film sits inside a page with its own h1.
+  const Title = ja ? "h2" : "h1";
   return (
     <Container
       lang={ja ? "ja" : undefined}
@@ -483,7 +485,7 @@ export function OrbFilm({
 
       <section className={`${styles.sceneCopy} ${styles.heroCopy}`}>
         <p>{variant === "voice-node" ? (ja ? "Muse に話しかけるための音声端末。" : "Build Muse a voice of its own.") : (ja ? "デスクに置いて使う Muse。" : "Give Muse a place on your desk.")}</p>
-        <h1>{variant === "voice-node" ? "Muse Voice Node" : "Muse Desk Orb"}</h1>
+        <Title>{variant === "voice-node" ? "Muse Voice Node" : "Muse Desk Orb"}</Title>
         <span>{variant === "voice-node" ? (ja ? "聞く・押す・つなぐ" : "Hear · press · connect") : (ja ? "聞く・触れる・表示する" : "Hear · touch · show")}</span>
       </section>
 

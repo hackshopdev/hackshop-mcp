@@ -16,6 +16,8 @@ export interface SenseImage {
   alt: Text;
   /** Shown beside the picture: "3D render", "Illustration". */
   kind: Text;
+  /** Licence credit for the 3D model the render is made from, when its licence asks for one. */
+  credit?: { text: Text; href: string };
 }
 
 export interface AddOnPart {
@@ -73,8 +75,12 @@ export interface SenseBoard {
  */
 export const CORE_S3_CAMERA = "m5stack-cores3";
 
-const render = (id: string, width: number, height: number) => ({ src: `/renders/${id}/hero.webp`, width, height });
+// Studio renders of each device made from the manufacturer's own 3D model (scripts/blender/photoreal_scenes.py,
+// slugs body-*; sources and licences in docs/scene-asset-credits.md).
+const bodyRender = (name: string) => ({ src: `/body/${name}.webp`, width: 1600, height: 1200 });
 const RENDER: Text = { en: "3D render", ja: "3D レンダリング" };
+const CC_BY_SA_4 = "https://creativecommons.org/licenses/by-sa/4.0/";
+const CC_BY_4 = "https://creativecommons.org/licenses/by/4.0/";
 
 export const SENSES: Sense[] = [
   {
@@ -90,8 +96,11 @@ export const SENSES: Sense[] = [
       ja: "Muse でカメラ撮影が使えるのは現在 1 機種です。ほかのボードではカメラモジュールと独自ファームウェアが必要です。",
     },
     image: {
-      ...render("seeed-sensecap-watcher", 1600, 1200),
-      alt: { en: "Studio render of the Seeed SenseCAP Watcher, a round screen with a camera", ja: "カメラ付きの丸い画面 Seeed SenseCAP Watcher の 3D レンダリング" },
+      ...bodyRender("camera"),
+      alt: {
+        en: "3D render of the Seeed SenseCAP Watcher standing on a grey studio sweep: a white rounded body with a round black touch screen showing two eyes, the camera at top left and the scroll wheel at top right",
+        ja: "グレーの撮影背景に立つ Seeed SenseCAP Watcher の 3D レンダリング。白く丸い本体に目を表示した丸い黒のタッチ画面、左上にカメラ、右上にスクロールホイール",
+      },
       kind: RENDER,
     },
     imageDevice: { en: "Seeed SenseCAP Watcher", ja: "Seeed SenseCAP Watcher" },
@@ -128,9 +137,16 @@ export const SENSES: Sense[] = [
       ja: "ここに挙げたボードはすべて Muse のプッシュトゥトークに対応しています。話した内容に Muse がテキストで返答します。",
     },
     image: {
-      ...render("seeed-respeaker-lite-xiao-esp32s3", 1280, 960),
-      alt: { en: "Studio render of the Seeed reSpeaker Lite two-microphone board with a XIAO ESP32-S3", ja: "XIAO ESP32-S3 付きの 2 マイクボード Seeed reSpeaker Lite の 3D レンダリング" },
+      ...bodyRender("microphone"),
+      alt: {
+        en: "3D render of the Seeed reSpeaker Lite board lying on a grey studio sweep: a black circuit board with the XIAO ESP32-S3 module and its USB-C port at the left end and the 3.5 mm audio jack at the right",
+        ja: "グレーの撮影背景に置いた Seeed reSpeaker Lite ボードの 3D レンダリング。黒い基板の左端に USB-C 付きの XIAO ESP32-S3 モジュール、右端に 3.5 mm オーディオジャック",
+      },
       kind: RENDER,
+      credit: {
+        text: { en: "reSpeaker Lite and XIAO models: Seeed Studio, CC BY-SA 4.0", ja: "reSpeaker Lite と XIAO のモデル：Seeed Studio（CC BY-SA 4.0）" },
+        href: CC_BY_SA_4,
+      },
     },
     imageDevice: { en: "Seeed reSpeaker Lite (XIAO ESP32-S3)", ja: "Seeed reSpeaker Lite（XIAO ESP32-S3）" },
     addOns: [
@@ -159,9 +175,16 @@ export const SENSES: Sense[] = [
       ja: "正直なところ、Muse の返答は現在テキスト（画面の字幕）です。スピーカーで効果音は鳴らせますが、声で返すには音声合成サービスを自分で追加する必要があります。",
     },
     image: {
-      ...render("home-assistant-voice-pe", 1600, 1200),
-      alt: { en: "Studio render of the Home Assistant Voice Preview Edition speaker puck", ja: "スピーカー付きの円盤型端末 Home Assistant Voice Preview Edition の 3D レンダリング" },
+      ...bodyRender("speaker"),
+      alt: {
+        en: "3D render of the Home Assistant Voice Preview Edition on a grey studio sweep: a white square puck with a rotary dial on top, a thin blue LED ring around it and speaker holes along the side",
+        ja: "グレーの撮影背景に置いた Home Assistant Voice Preview Edition の 3D レンダリング。上面に回転ダイヤルと細い青の LED リング、側面にスピーカー穴がある白い四角い端末",
+      },
       kind: RENDER,
+      credit: {
+        text: { en: "Voice PE enclosure model: Nabu Casa / Home Assistant, CC BY 4.0", ja: "Voice PE 筐体モデル：Nabu Casa / Home Assistant（CC BY 4.0）" },
+        href: CC_BY_4,
+      },
     },
     imageDevice: { en: "Home Assistant Voice Preview Edition", ja: "Home Assistant Voice Preview Edition" },
     addOns: [
@@ -190,13 +213,14 @@ export const SENSES: Sense[] = [
       ja: "Muse 対応ボードだけでは動きません。画面付きボードにサーボを足す（スタックチャン方式）、アームやローバーを作る、オープンソースのロボットから始める、のいずれかです。",
     },
     image: {
-      src: "/body/robot-body.svg",
-      width: 1600,
-      height: 1200,
-      alt: { en: "Illustration of a small desktop robot with a screen face on a neck and a round base", ja: "首と丸い台座の上に画面の顔を持つ小さな卓上ロボットのイラスト" },
-      kind: { en: "Illustration", ja: "イラスト" },
+      ...bodyRender("robot"),
+      alt: {
+        en: "3D render of the M5Stack StackChan on a grey studio sweep: a light grey cube head with a black screen showing two round eyes and a short mouth, on a servo neck and a dark grey base",
+        ja: "グレーの撮影背景に立つ M5Stack StackChan の 3D レンダリング。丸い目と短い口を表示した黒い画面の明るいグレーの立方体の頭が、サーボの首と濃いグレーの台座に載っている",
+      },
+      kind: RENDER,
     },
-    imageDevice: { en: "A desktop robot", ja: "卓上ロボット" },
+    imageDevice: { en: "M5Stack StackChan", ja: "M5Stack StackChan（スタックチャン）" },
     addOns: [
       {
         name: { en: "Two serial servos and a printed shell (Stack-chan)", ja: "シリアルサーボ 2 個と印刷ケース（スタックチャン）" },
@@ -230,7 +254,8 @@ export const REACHY_MINI = {
   url: "https://pollen-robotics.com/reachy-mini/",
   // Prices and specs as listed on the official page, read with curl on this date.
   checked: "2026-12-15",
-  license: "Apache 2.0",
+  // Software is Apache 2.0; the hardware design files are CC BY-NC-SA (reachy_mini README).
+  license: { en: "software Apache 2.0, hardware files CC BY-NC-SA", ja: "ソフトウェア Apache 2.0、ハードウェア設計データ CC BY-NC-SA" },
   models: [
     {
       name: "Reachy Mini",
@@ -294,7 +319,11 @@ export const bodyCopy = {
     useLabel: "Idea",
     guideLabel: "Build guide",
     communityLabel: "Community build",
-    reachyHeading: "Or start with a robot: Reachy Mini",
+    stackchanHeading: "The robot pictured: M5Stack StackChan",
+    stackchanBody:
+      "StackChan is M5Stack's $99 desk robot: a CoreS3 screen head that turns and nods on a two-servo base. Its firmware is open source (MIT), and the Muse Gadget SDK has a StackChan build that moves while Muse listens and talks.",
+    stackchanLink: "How to make StackChan a Muse body",
+    reachyHeading: "Or a bigger robot: Reachy Mini",
     reachyBody:
       "Reachy Mini is an open-source desktop robot from Hugging Face and Pollen Robotics: a moving head with antennas on a small base. It isn't a Muse board, but it already has all four senses.",
     reachySource: "Source: official Reachy Mini page, checked",
@@ -323,7 +352,11 @@ export const bodyCopy = {
     useLabel: "アイデア",
     guideLabel: "製作ガイド",
     communityLabel: "コミュニティ作例",
-    reachyHeading: "ロボットから始めるなら: Reachy Mini",
+    stackchanHeading: "写真のロボット: M5Stack StackChan",
+    stackchanBody:
+      "StackChan は M5Stack の 99 ドルの卓上ロボットです。CoreS3 の画面が頭になり、2 つのサーボで首を振ったりうなずいたりします。ファームウェアはオープンソース（MIT）で、Muse Gadget SDK には Muse が聞いて話すあいだに動く StackChan 用ビルドがあります。",
+    stackchanLink: "StackChan を Muse の体にする方法",
+    reachyHeading: "もっと大きなロボットなら: Reachy Mini",
     reachyBody:
       "Reachy Mini は Hugging Face と Pollen Robotics によるオープンソースの卓上ロボットです。アンテナ付きの頭が小さな台座の上で動きます。Muse 対応ボードではありませんが、4 つの感覚をすべて備えています。",
     reachySource: "出典: Reachy Mini 公式ページ（確認日",

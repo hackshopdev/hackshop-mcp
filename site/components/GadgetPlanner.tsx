@@ -14,6 +14,7 @@ import {
   type PlanBuildGuide,
   type PlanPick,
   type PlanResponse,
+  type PlanUseCase,
 } from "@/lib/plan-api";
 import { parseDifficulty, type Difficulty } from "@/lib/ui/difficulty";
 import {
@@ -373,6 +374,7 @@ function Results({
           <span className={ui.pill}>{ja ? "Muse が動くボード" : "Anything that runs Muse"}</span>
         )}
       </div>
+      {result.use_case ? <UseCaseLink useCase={result.use_case} ja={ja} source={source} /> : null}
       {result.warnings?.map((warning) => (
         <div className={styles.warning} key={warning}>
           {ja ? <details><summary>{warningSummaryJa(warning)}（原文）</summary><span lang="en">{warning}</span></details> : warning}
@@ -404,6 +406,19 @@ function Results({
         <p className={styles.askMore}>{ja ? "上の質問で条件を追加すると、候補を絞り込めます。" : "Not quite right? Pick an answer above to narrow it down."}</p>
       ) : null}
     </div>
+  );
+}
+
+/** The /uses page the idea describes, with its featured board and build steps. */
+export function UseCaseLink({ useCase, ja, source }: { useCase: PlanUseCase; ja: boolean; source: string }) {
+  const href = pathOf(ja ? useCase.page_url_ja : useCase.page_url);
+  return (
+    <p className={styles.note}>
+      {ja ? "このアイデアに近い使い方：" : "This sounds like: "}
+      <Link href={href} onClick={() => track("plan_use_case_clicked", { use_case: useCase.slug, cta_surface: source })}>
+        {ja ? useCase.label_ja : useCase.label} →
+      </Link>
+    </p>
   );
 }
 

@@ -85,6 +85,21 @@ describe("/body and /ja/body pages", () => {
     expect(bodyHeroItems("en").map((i) => i.phrase)).toEqual(["eyes.", "ears.", "a voice.", "a body."]);
   });
 
+  it("pictures the StackChan it names: no Reachy Mini button in the hero, a StackChan card in the robot section", () => {
+    for (const locale of ["en", "ja"] as const) {
+      const html = renderToStaticMarkup(createElement(BodyPage, { locale, rows }));
+      const prefix = locale === "ja" ? "/ja" : "";
+      const robotTab = bodyHeroItems(locale).at(-1)!;
+      expect(robotTab.image.src).toBe("/body/robot.webp");
+      expect(html).not.toContain('href="#reachy-mini"');
+      expect(html).not.toMatch(/About Reachy Mini|Reachy Mini について/);
+      const stackchan = html.indexOf('id="stackchan"');
+      expect(stackchan, locale).toBeGreaterThan(-1);
+      expect(html).toContain(`href="${prefix}/reverse-engineering/m5stack-stackchan-muse-body"`);
+      expect(stackchan).toBeLessThan(html.indexOf('id="reachy-mini"'));
+    }
+  });
+
   it("have short titles, descriptions, canonicals and an hreflang pair", () => {
     for (const locale of ["en", "ja"] as const) {
       const meta = bodyMetadata(locale);

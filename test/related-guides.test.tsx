@@ -171,6 +171,14 @@ describe("build guide block", () => {
     }
   });
 
+  it("shows nothing on a device page when no guide uses that device", () => {
+    const html = render({ locale: "en", from: "device", device: "apple-ipad-mini-4", matchedOnly: true });
+    expect(html).toBe("");
+    const matched = render({ locale: "en", from: "device", device: "m5stack-stopwatch", matchedOnly: true });
+    expect(matched).toContain("Build guides that use an ESP32 board");
+    expect(readFileSync("site/components/device-feedback/DevicePages.tsx", "utf8")).toMatch(/<RelatedGuides[^>]*matchedOnly/);
+  });
+
   it("stays off the guide pages", () => {
     for (const file of [
       "site/app/(en)/guides/page.tsx",

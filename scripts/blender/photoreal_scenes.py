@@ -49,9 +49,18 @@ SLUGS = [
     "old-echo-muse-speaker",
 ]
 
+# Product shots for the /body hero (studio sweep, one device each): slug -> site/public/body/<name>.webp.
+# The use-case scenes above live in site/public/scenes; these never overwrite /renders/*.
+BODY = {
+    "body-camera": "camera",          # Seeed SenseCAP Watcher
+    "body-microphone": "microphone",  # Seeed reSpeaker Lite with a XIAO ESP32-S3 fitted
+    "body-speaker": "speaker",        # Home Assistant Voice Preview Edition
+    "body-robot": "robot",            # M5Stack StackChan (K151)
+}
+
 # Poly Haven assets (all CC0). type: hdri | texture | model. Resolution tier per type.
 POLYHAVEN = {
-    "hdri": ["small_empty_house", "lythwood_room", "lebombo", "hotel_room"],
+    "hdri": ["small_empty_house", "lythwood_room", "lebombo", "hotel_room", "studio_small_09"],
     "texture": ["oak_veneer_01", "american_walnut_veneer", "natural_walnut_veneer", "denim_fabric_04",
                 "painted_plaster_wall", "rough_linen"],
     "model": ["potted_plant_04", "stationery_supplies", "round_spectacles",
@@ -66,6 +75,9 @@ M5_SHA = "1f54026e3fa736d183f0f625e8ee3f4015b672d3"
 M5_RAW = f"https://raw.githubusercontent.com/m5stack/M5_Hardware/{M5_SHA}/Products"
 M5_LICENCE = {"spdx": "MIT", "text": f"https://github.com/m5stack/M5_Hardware/blob/{M5_SHA}/LICENSE",
               "holder": "M5Stack"}
+WATCHER_SHA = "3ca69aefa8441f57d38993a39df714048633d032"
+M5_STACKCHAN_SHA = "70fb127275ef0e2da21218d1f01cd305754d35fa"
+M5_STACKCHAN = f"https://raw.githubusercontent.com/m5stack/M5_Hardware/{M5_STACKCHAN_SHA}/Products/K151_StackChan/Structures"
 CAD = [
     dict(id="m5stack-cores3", file="CoreS3.stl", url=f"{M5_RAW}/K128_CoreS3/Structures/CoreS3.stl",
          sha256="e113f76db8d829b8737cfcc79c1835fa98274a9fc828ef5df5173b1c9c58e585", licence=M5_LICENCE),
@@ -92,6 +104,39 @@ CAD = [
          # The STEP holds the AMOLED module + PCB only (no enclosure); the CNC case is built from the
          # 2D drawing in the same zip (55.0 mm diameter, 15.05 mm thick).
          convert=dict(member="ESP32-S3-TOUCH-AMOLED-1_75C.stp", obj="waveshare-amoled-1-75c.obj", keep="1", size=1.0)),
+    # /body product shots
+    dict(id="sensecap-watcher", file="SenseCAP_Watcher-3D-Shell_v1.stp",
+         url=f"https://raw.githubusercontent.com/Seeed-Studio/OSHW-SenseCAP-Watcher/{WATCHER_SHA}/Hardware/SenseCAP_Watcher-3D-Shell_v1.stp",
+         sha256="c123f49ee20133c77394214cce417cd8ea0fd76afec69f1bcfe7c85948e87c3e",
+         licence={"spdx": "Apache-2.0", "holder": "Seeed Studio",
+                  "text": f"https://github.com/Seeed-Studio/OSHW-SenseCAP-Watcher/blob/{WATCHER_SHA}/LICENSE"},
+         # 1-21 repeat the assembly; 22-45 are the V1 shell, glass, display, PCBA, wheel and stand.
+         convert=dict(obj="sensecap-watcher.obj", keep="22-45", size=1.2)),
+    dict(id="respeaker-lite", file="ReSpeakerLitev1.1.step",
+         url="https://files.seeedstudio.com/wiki/respeakerv3/ReSpeakerLitev1.1.step",
+         sha256="4a9585d0177dbcfc0efa7d740c8731d0848484c89ee47e4a0cc919afd65d1528",
+         licence={"spdx": "CC-BY-SA-4.0", "text": "https://wiki.seeedstudio.com/License/", "holder": "Seeed Studio",
+                  "page": "https://wiki.seeedstudio.com/respeaker_lite_faq/"},
+         convert=dict(obj="respeaker-lite.obj", keep="1-484", size=0.6)),
+    dict(id="xiao-esp32s3", file="seeed-studio-xiao-esp32s3-3d_model.zip",
+         url="https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/seeed-studio-xiao-esp32s3-3d_model.zip",
+         sha256="0d552ed2cc7359ea132601f4f7fe2c9d816e2dfe4f58f6463e83f84a901d3650",
+         licence={"spdx": "CC-BY-SA-4.0", "text": "https://wiki.seeedstudio.com/License/", "holder": "Seeed Studio",
+                  "page": "https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/"},
+         convert=dict(member="XIAO-ESP32S3 v2.step", obj="xiao-esp32s3.obj", keep="1-37", size=0.4)),
+    # Nabu Casa's own enclosure file, linked from their "Enclosure design files" support article; the
+    # same parts are published by the official Home Assistant account on Printables under CC BY 4.0.
+    dict(id="ha-voice-pe", file="voice_preview_edition_enclosure_all_parts.stl",
+         url="https://raw.githubusercontent.com/NabuCasa/support/b64926cd7d0087e3c9a2f22844ab06fdaf542cc4/static/docs/voice/voice_preview_edition_enclosure_all_parts.stl",
+         sha256="dac6aef6dc2c026776e1ad21ef241a605ca625bc7cf4993c02c8e77f9e3c8265",
+         licence={"spdx": "CC-BY-4.0", "holder": "Nabu Casa / Home Assistant",
+                  "text": "https://creativecommons.org/licenses/by/4.0/",
+                  "page": "https://www.printables.com/model/1110526"}),
+] + [
+    dict(id="m5stack-stackchan", file=f"StackChan-{part}.stl", url=f"{M5_STACKCHAN}/StackChan-{part}.stl", sha256=sha,
+         licence={"spdx": "MIT", "holder": "M5Stack",
+                  "text": f"https://github.com/m5stack/M5_Hardware/blob/{M5_STACKCHAN_SHA}/LICENSE"})
+    for part, sha in (("Base", "46990c8941eca02082eca9b11b7dfdefd03d435142c52daee3dc95e1196271c8"), ("MainBody", "5495cd313847c2c135fa0309ee64747b93794e3d464a08e76d518b73b13a3107"), ("ServoBody", "c21e35ad812b71aa44933055d3873090ae8c184479edf8e66e1fe595df598e1b"))
 ]
 
 
@@ -396,7 +441,166 @@ def paint_all(dest: Path) -> None:
         d.text((110 if i else 120, 70 + i * 140), item, font=_font(82 if i == 0 else 72, "Bradley"),
                fill=(36, 52, 120))
     img.save(dest / "paper-list.png")
+    # 8. SenseCAP Watcher 1.45" 412x412 round LCD: the idle face (two eyes on black).
+    s = 1024
+    img = Image.new("RGB", (s, s), (0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for cx in (s / 2 - 150, s / 2 + 150):
+        d.rounded_rectangle([cx - 62, 330, cx + 62, 600], radius=62, fill=(244, 246, 250))
+    d.arc([s / 2 - 90, 600, s / 2 + 90, 740], 30, 150, fill=(244, 246, 250), width=22)
+    _glow(img, 10, 0.25).save(dest / "screen-body-camera.png")
+
+    paint_pcbs(dest)
     print(f"[paint] wrote {dest}")
+
+
+def _obj_boxes(path: Path):
+    """name, colour, (min xyz), (max xyz) for each object in a step_to_obj OBJ."""
+    boxes, cur, col, lo, hi = [], None, None, None, None
+    with open(path) as fh:
+        for line in fh:
+            if line.startswith("o "):
+                if cur and lo:
+                    boxes.append((cur, col, lo, hi))
+                cur, col, lo, hi = line[2:].strip(), None, None, None
+            elif line.startswith("usemtl"):
+                col = line.split()[1]
+            elif line.startswith("v "):
+                v = [float(t) for t in line.split()[1:4]]
+                lo = v if lo is None else [min(a, b) for a, b in zip(lo, v)]
+                hi = v if hi is None else [max(a, b) for a, b in zip(hi, v)]
+    if cur and lo:
+        boxes.append((cur, col, lo, hi))
+    return boxes
+
+
+# reSpeaker Lite board outline (mm, from the STEP) and where the XIAO ESP32-S3 sits on it (Seeed's photos:
+# top side, left end, USB-C over the board edge).
+RS_PCB = (40.2, -108.0, 82.02, 34.01)
+RS_XIAO = (40.2, -101.0, 20.96, 17.78)
+
+
+def paint_pcbs(dest: Path) -> None:
+    """Soldermask, pads, traces and silkscreen for the reSpeaker Lite top side and the XIAO.
+
+    Seeed's STEP has the board outline and parts but no copper or silkscreen, so this is drawn from the
+    parts' footprints (pads under every lead), with traces routed between neighbouring pads and the
+    labels as printed on Seeed's photos of the v1 board. An approximation, not the real artwork."""
+    import random
+
+    from PIL import Image, ImageDraw
+
+    obj = dest.parent / "cad" / "respeaker-lite.obj"
+    if not obj.exists():
+        return
+    rnd = random.Random(11)
+    px = 40  # pixels per mm
+    x0, y0, w, h = RS_PCB
+    W, H = int(w * px), int(h * px)
+    col = Image.new("RGB", (W, H), (14, 14, 15))      # matte black soldermask
+    hgt = Image.new("L", (W, H), 60)                   # bump: traces/pads raised, mask flat
+    dc, dh = ImageDraw.Draw(col), ImageDraw.Draw(hgt)
+
+    def P(x, y):
+        return ((x - x0) * px, (y0 + h - y) * px)  # image y down = board -y
+
+    def rect(x1, y1, x2, y2):
+        (a, b), (c, e) = P(x1, y2), P(x2, y1)
+        return [a, b, c, e]
+
+    gold = (196, 158, 84)
+    pads = []
+    boxes = [b for b in _obj_boxes(obj) if "PCB" not in b[0]]
+    for name, colour, lo, hi in boxes:
+        if lo[2] < 1.4:  # bottom side or through-board parts
+            continue
+        sx, sy = hi[0] - lo[0], hi[1] - lo[1]
+        label = name.split("_", 1)[1] if "_" in name else name
+        if label[:2] in ("R_", "C_") or label.startswith("LED_"):
+            along_x = sx >= sy
+            ln = sx if along_x else sy
+            pw = ln * 0.38
+            for e in (0, 1):
+                if along_x:
+                    xa = lo[0] - 0.08 if e == 0 else hi[0] - pw + 0.08
+                    pads.append((xa, lo[1] - 0.05, xa + pw, hi[1] + 0.05))
+                else:
+                    ya = lo[1] - 0.08 if e == 0 else hi[1] - pw + 0.08
+                    pads.append((lo[0] - 0.05, ya, hi[0] + 0.05, ya + pw))
+        elif hi[2] - lo[2] <= 0.25 and sx < 2.5 and sy < 2.5 or colour == "c_d35412":
+            pads.append((lo[0] - 0.06, lo[1] - 0.06, hi[0] + 0.06, hi[1] + 0.06))
+        elif sx > 2.4 and sy > 2.4 and hi[2] - lo[2] < 3.0:
+            # silkscreen corner marks around ICs
+            m = 0.45
+            for cx, cy, dx, dy in ((lo[0] - m, lo[1] - m, 1, 1), (hi[0] + m, lo[1] - m, -1, 1),
+                                   (lo[0] - m, hi[1] + m, 1, -1), (hi[0] + m, hi[1] + m, -1, -1)):
+                dc.line([P(cx, cy), P(cx + dx * 0.9, cy)], fill=(222, 222, 216), width=5)
+                dc.line([P(cx, cy), P(cx, cy + dy * 0.9)], fill=(222, 222, 216), width=5)
+            dc.ellipse(rect(lo[0] - 1.0, hi[1] + 0.3, lo[0] - 0.6, hi[1] + 0.7), fill=(222, 222, 216))
+    # XIAO castellations: 7 a side, 2.54 mm pitch, along the long edges
+    xx, xy, xw, xh = RS_XIAO
+    for k in range(7):
+        cx = xx + xw / 2 + (k - 3) * 2.54
+        for ey in (xy, xy + xh):
+            pads.append((cx - 0.75, ey - 1.1, cx + 0.75, ey + 1.1))
+    # the two external pad rows and the JTAG fingers under the XIAO (Seeed's photo of the v1 board)
+    for k in range(8):
+        cx = 44.6 + k * 2.0
+        pads.append((cx - 0.65, -106.6, cx + 0.65, -105.1))
+    for k in range(5):
+        cx = 63.6 + k * 2.0
+        pads.append((cx - 0.65, -106.6, cx + 0.65, -105.1))
+    # traces: short Manhattan runs between nearby pads, plus vias
+    centres = [((a + c) / 2, (b + e) / 2) for a, b, c, e in pads]
+    for i, (ax, ay) in enumerate(centres):
+        if rnd.random() < 0.15:
+            continue
+        near = sorted(centres, key=lambda q: (q[0] - ax) ** 2 + (q[1] - ay) ** 2)[1:9]
+        bx, by = rnd.choice(near)
+        if (bx - ax) ** 2 + (by - ay) ** 2 > 144:
+            continue
+        mid = (bx, ay) if rnd.random() < 0.5 else (ax, by)
+        for img, fill in ((dc, (24, 24, 26)), (dh, 120)):
+            img.line([P(ax, ay), P(*mid), P(bx, by)], fill=fill, width=int(0.22 * px), joint="curve")
+        if rnd.random() < 0.25:
+            vx, vy = mid
+            for img, fill in ((dc, (30, 30, 32)), (dh, 140)):
+                img.ellipse(rect(vx - 0.3, vy - 0.3, vx + 0.3, vy + 0.3), fill=fill)
+    for a, b, c, e in pads:
+        dc.rectangle(rect(a, b, c, e), fill=gold)
+        dh.rectangle(rect(a, b, c, e), fill=150)
+    silk = (226, 226, 220)
+    f = _font(int(1.1 * px), "HelveticaBold")
+    fs = _font(int(0.85 * px), "Helvetica")
+    dc.text(P(44.0, -103.3), "Mute D3 D2 Usr  +  3V3", font=fs, fill=silk)
+    dc.text(P(63.0, -103.3), "43 42 36 35 33", font=fs, fill=silk)
+    dc.text(P(41.6, -101.9), "V1.1", font=fs, fill=silk)
+    dc.text(P(96.0, -76.4), "ReSpeaker Lite", font=f, fill=silk)
+    dc.text(P(108.5, -96.8), "SPK", font=fs, fill=silk)
+    dc.text(P(99.0, -100.5), "GND  5V", font=fs, fill=silk)
+    col.save(dest / "pcb-respeaker-lite.png")
+    hgt.save(dest / "pcb-respeaker-lite-height.png")
+
+    # XIAO ESP32-S3 top: black mask with the castellated pads along both long edges
+    xw_px, xh_px = int(20.96 * px), int(17.78 * px)
+    img = Image.new("RGB", (xw_px, xh_px), (16, 16, 17))
+    d = ImageDraw.Draw(img)
+    for k in range(7):
+        cx = (20.96 / 2 + (k - 3) * 2.54) * px
+        for ey in (0, xh_px):
+            d.rectangle([cx - 0.7 * px, ey - 1.3 * px, cx + 0.7 * px, ey + 1.3 * px], fill=gold)
+            d.ellipse([cx - 0.5 * px, ey - 0.5 * px, cx + 0.5 * px, ey + 0.5 * px], fill=(8, 8, 8))
+    img.save(dest / "pcb-xiao.png")
+    # the printed label on the XIAO's RF shield
+    lab = Image.new("RGB", (1060, 1000), (238, 238, 234))
+    d = ImageDraw.Draw(lab)
+    d.text((70, 90), "seeed", font=_font(150, "HelveticaBold"), fill=(20, 20, 20))
+    d.text((70, 250), "studio", font=_font(120, "Helvetica"), fill=(20, 20, 20))
+    d.text((70, 470), "XIAO ESP32S3", font=_font(100, "HelveticaBold"), fill=(20, 20, 20))
+    d.text((70, 610), "Model: XIAO-ESP32S3", font=_font(56), fill=(40, 40, 40))
+    d.text((70, 690), "FCC ID / CE / IC", font=_font(56), fill=(40, 40, 40))
+    d.rectangle([780, 820, 980, 940], outline=(30, 30, 30), width=10)
+    lab.save(dest / "label-xiao.png")
 
 
 # ===========================================================================
@@ -407,7 +611,7 @@ def cmd_render(argv: list[str]) -> None:
     import argparse
 
     p = argparse.ArgumentParser(prog="photoreal_scenes.py render")
-    p.add_argument("slugs", nargs="*", default=SLUGS)
+    p.add_argument("slugs", nargs="*", default=SLUGS + list(BODY))
     p.add_argument("--samples", type=int, default=768)
     p.add_argument("--res", default="1600x1200")
     p.add_argument("--preview", action="store_true", help="800x600 @ 64 spp")
@@ -419,7 +623,7 @@ def cmd_render(argv: list[str]) -> None:
         args.samples, args.res = 64, "800x600"
     cache = cache_dir()
     for slug in args.slugs:
-        if slug not in SLUGS:
+        if slug not in SLUGS and slug not in BODY:
             raise SystemExit(f"unknown slug {slug}")
         out = cache / "out" / slug
         out.mkdir(parents=True, exist_ok=True)
@@ -458,14 +662,15 @@ def finish(src: Path, dest: Path) -> None:
 def cmd_publish(argv: list[str]) -> None:
     from PIL import Image
 
-    slugs = argv or SLUGS
-    dest = PUBLIC / "scenes"
+    slugs = argv or SLUGS + list(BODY)
     for slug in slugs:
+        dest, stem = (PUBLIC / "body", BODY[slug]) if slug in BODY else (PUBLIC / "scenes", slug)
+        dest.mkdir(parents=True, exist_ok=True)
         src = cache_dir() / "out" / slug / "final.png"
         img = Image.open(src).convert("RGB")
         if img.size != (1600, 1200):
             raise SystemExit(f"{slug}: final render is {img.size}, expected 1600x1200")
-        for name, im in ((f"{slug}.webp", img), (f"{slug}-960.webp", img.resize((960, 720), Image.LANCZOS))):
+        for name, im in ((f"{stem}.webp", img), (f"{stem}-960.webp", img.resize((960, 720), Image.LANCZOS))):
             q = 92
             while True:
                 im.save(dest / name, "WEBP", quality=q, method=6)
@@ -1084,15 +1289,16 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
             o.matrix_world = Matrix.Scale(0.001, 4) @ o.matrix_world
         bpy.context.view_layer.update()
 
-    def device_cores3():
+    def cores3_parts(shell_hex, screen_png):
+        """CoreS3 front module in the STL's own frame (mm): screen towards +Y, top +Z, centre x = 248.39."""
         # Main housing (exploded copy in the STL, 54 x 15.5 x 54 mm frame; front at y = -6.7 mm).
         parts = stl_parts(CACHE / "cad/m5stack-cores3/CoreS3.stl", index=[2])
         shell = parts[0][0]
-        finish_shell(shell, plastic("cores3-shell", "#2b2d31", 0.5, coat=0.0))
+        finish_shell(shell, plastic("cores3-shell", shell_hex, 0.5, coat=0.0))
         cx, fy = 248.39, -6.7
         objs = [shell]
         # back plate (the stacking base side) and the full-face black glass over the 51.25 mm opening
-        back = rrect_slab("cores3-back", 52.0, 52.0, 1.2, 4.0, plastic("cores3-back", "#2b2d31", 0.5))
+        back = rrect_slab("cores3-back", 52.0, 52.0, 1.2, 4.0, plastic("cores3-back", shell_hex, 0.5))
         back.rotation_euler = (math.radians(90), 0, 0)
         back.location = (cx, -21.0, 0)
         glass = rrect_slab("cores3-glass", 51.1, 51.1, 1.1, 3.2, glass_black("cores3-glass", 0.07), bevel=0.25)
@@ -1100,7 +1306,7 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         glass.location = (cx, fy - 1.25, 0)
         objs += [back, glass]
         # 2.0" 320x240 IPS active area 40.8 x 30.6 mm, upper part of the glass; camera + sensor below
-        scr = quad("cores3-screen", 40.8, 30.6, screen_mat("cores3-screen", PAINT / "screen-desk-buddy.png", 4.5))
+        scr = quad("cores3-screen", 40.8, 30.6, screen_mat("cores3-screen", PAINT / screen_png, 4.5))
         for lp in scr.data.uv_layers[0].data:  # the -90 deg X turn puts image-up at -Z; turn it 180
             lp.uv = (1 - lp.uv[0], 1 - lp.uv[1])
         scr.rotation_euler = (math.radians(-90), 0, 0)
@@ -1112,6 +1318,10 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         prox = cyl("cores3-prox", 0.7, 0.2, (cx + 4.2, fy - 0.06, -19.2), plastic("cores3-prox", "#0c0b10", 0.2),
                    rot=(math.radians(90), 0, 0))
         objs += [scr, cam_ring, lens, prox]
+        return objs
+
+    def device_cores3():
+        objs = cores3_parts("#2b2d31", "screen-desk-buddy.png")
         mm(objs)
         _, c = orient(objs, (0, 1, 0), (0, 0, 1))
         return objs, Vector((0, -0.0001, (4.6 - 0) * 0.001 - c.z + 0.0))
@@ -1376,12 +1586,284 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         _, c = orient(objs, (0, -1, 0), (0, 0, 1))
         return objs, None
 
+    # ------------------------------------------------------------ /body product shots
+
+    def stl_whole(path, mat, bevel=0.00012):
+        before = set(bpy.data.objects)
+        bpy.ops.wm.stl_import(filepath=str(path))
+        o = [x for x in bpy.data.objects if x not in before][0]
+        finish_shell(o, mat, bevel)
+        return o
+
+    def obj_parts(path):
+        before = set(bpy.data.objects)
+        bpy.ops.wm.obj_import(filepath=str(path), forward_axis="Y", up_axis="Z")
+        return {int(o.name.split("_")[0][1:]): o for o in bpy.data.objects if o not in before}
+
+    def planar_mat(name, col_png, x0, w, y0, h, axes=(0, 1), height_png=None, edge_hex="#2a2721", normal_axis=2):
+        """Board material: a painted top (object-space planar map, mm) over FR-4 edges. Gold where the
+        paint is gold (metallic), soldermask elsewhere; optional height map for traces and pads."""
+        m = Mat(name)
+        tc = m.node("ShaderNodeTexCoord")
+        sep = m.node("ShaderNodeSeparateXYZ")
+        m.link(tc.outputs["Object"], sep.inputs[0])
+
+        def norm(sock, o, d):
+            a = m.node("ShaderNodeMath", operation="SUBTRACT")
+            m.link(sock, a.inputs[0])
+            a.inputs[1].default_value = o
+            b = m.node("ShaderNodeMath", operation="DIVIDE")
+            m.link(a.outputs[0], b.inputs[0])
+            b.inputs[1].default_value = d
+            return b.outputs[0]
+
+        comb = m.node("ShaderNodeCombineXYZ")
+        m.link(norm(sep.outputs[axes[0]], x0, w), comb.inputs[0])
+        m.link(norm(sep.outputs[axes[1]], y0, h), comb.inputs[1])
+
+        def tex(png, cs):
+            t = m.node("ShaderNodeTexImage")
+            t.image = image(PAINT / png, cs)
+            t.extension = "EXTEND"
+            t.interpolation = "Cubic"
+            m.link(comb.outputs[0], t.inputs["Vector"])
+            return t
+
+        col = tex(col_png, "sRGB")
+        geo = m.node("ShaderNodeNewGeometry")
+        sepn = m.node("ShaderNodeSeparateXYZ")
+        m.link(geo.outputs["Normal"], sepn.inputs[0])
+        ab = m.node("ShaderNodeMath", operation="ABSOLUTE")
+        m.link(sepn.outputs[normal_axis], ab.inputs[0])
+        top = m.node("ShaderNodeMath", operation="GREATER_THAN")
+        m.link(ab.outputs[0], top.inputs[0])
+        top.inputs[1].default_value = 0.6
+        mix = m.node("ShaderNodeMix", data_type="RGBA")
+        m.link(top.outputs[0], mix.inputs["Factor"])
+        mix.inputs["A"].default_value = lin(edge_hex)
+        m.link(col.outputs["Color"], mix.inputs["B"])
+        m.link(mix.outputs["Result"], m.bsdf.inputs["Base Color"])
+        # gold = red well above blue in the paint
+        rgb = m.node("ShaderNodeSeparateColor")
+        m.link(col.outputs["Color"], rgb.inputs[0])
+        diff = m.node("ShaderNodeMath", operation="SUBTRACT")
+        m.link(rgb.outputs[0], diff.inputs[0])
+        m.link(rgb.outputs[2], diff.inputs[1])
+        isgold = m.node("ShaderNodeMath", operation="GREATER_THAN")
+        m.link(diff.outputs[0], isgold.inputs[0])
+        isgold.inputs[1].default_value = 0.25
+        gold_top = m.node("ShaderNodeMath", operation="MULTIPLY")
+        m.link(isgold.outputs[0], gold_top.inputs[0])
+        m.link(top.outputs[0], gold_top.inputs[1])
+        m.link(gold_top.outputs[0], m.bsdf.inputs["Metallic"])
+        m.link(maprange(m, gold_top.outputs[0], 0, 1, 0.42, 0.22), m.bsdf.inputs["Roughness"])
+        m.set(Coat_Weight=0.25, Coat_Roughness=0.3)
+        if height_png:
+            ht = tex(height_png, "Non-Color")
+            b = bump(m, ht.outputs["Color"], 0.35, 0.00004)
+            m.link(b.outputs["Normal"], m.bsdf.inputs["Normal"])
+        return m
+
+    def device_stackchan():
+        """M5Stack StackChan (K151): M5Stack's own body, servo and base STLs with the CoreS3 head.
+        The STLs are exploded; the offsets seat each part on its mating face (servo disc on the base
+        turntable, the servo column centred in the head shell, CoreS3 on the shell's open front), which
+        gives M5Stack's drawing: 54 wide, 61.5 deep, 70.5 mm tall."""
+        d = CACHE / "cad/m5stack-stackchan"
+        light = plastic("sc-light", "#d3d4d6", 0.45)
+        dark = plastic("sc-dark", "#45484d", 0.55)
+        base = stl_whole(d / "StackChan-Base.stl", dark)
+        servo = stl_whole(d / "StackChan-ServoBody.stl", light)
+        servo.location = (-123.0, -0.24, 0.8)
+        body = stl_whole(d / "StackChan-MainBody.stl", light)
+        body.location = (-369.03, 11.71, 1.6)
+        head = cores3_parts("#d3d4d6", "screen-desk-buddy.png")
+        bpy.context.view_layer.update()
+        M = Matrix.Translation((355.09, -362.49, 10.9)) @ Matrix.Rotation(math.pi, 4, "Z")
+        for o in head:
+            o.matrix_world = M @ o.matrix_world
+        objs = [base, servo, body] + head
+        bpy.context.view_layer.update()
+        for o in objs:
+            o.matrix_world = Matrix.Translation((-106.73, 324.56, 32.6)) @ o.matrix_world
+        mm(objs)
+        orient(objs, (0, -1, 0), (0, 0, 1))
+        return objs, None
+
+    def device_voicepe():
+        """Home Assistant Voice PE from Nabu Casa's enclosure STL (all parts, exploded). Lid, dial,
+        LED diffuser and centre button are stacked into the base; the dial sits flush with the lid."""
+        ids = [0, 2, 3, 4, 5, 6, 8, 9, 10, 11]  # 1 and 7 are internal light guides
+        parts = stl_parts(CACHE / "cad/ha-voice-pe/voice_preview_edition_enclosure_all_parts.stl", index=ids)
+        P = {i: ob for i, (ob, _) in zip(ids, parts)}
+        white = plastic("vpe-white", "#f1f1ee", 0.4, var=0.05)
+        led = Mat("vpe-led")
+        led.set(Base_Color=(0.85, 0.9, 0.95, 1), Roughness=0.35, Emission_Color=(0.18, 0.55, 1.0, 1),
+                Emission_Strength=3.0)
+        foot = plastic("vpe-foot", "#3b3b3b", 0.8)
+        top = 24.0
+        for i, ob in P.items():
+            if i in (0, 2, 3, 5, 6):
+                finish_shell(ob, white, 0.00012 if i in (0, 3) else 0.00006)
+            elif i == 4:
+                finish_shell(ob, led, 0.00004)
+            else:
+                finish_shell(ob, foot, 0.00008)
+        P[3].location = (0, 0, top - 203.6)
+        P[2].location = (-70.0, 0, top - 0.3 - 124.0)
+        P[4].location = (70.0, 0, top - 0.4 - 123.6)
+        P[5].location = (0, 0, top - 0.35 - 124.0)
+        P[6].location = (0, 0, 47.45)
+        for i in (8, 9, 10, 11):
+            P[i].location = (0, 0, 149.5)
+        inside = rbox("vpe-inside", (72.0, 72.0, 13.0), (0, 0, 11.0), plastic("vpe-pcb", "#1d1f22", 0.6), bevel=0)
+        objs = list(P.values()) + [inside]
+        mm(objs)
+        orient(objs, (0, -1, 0), (0, 0, 1))
+        return objs, None
+
+    def device_watcher():
+        """Seeed SenseCAP Watcher from Seeed's own shell STEP (V1): front and back shell, round touch
+        glass, camera window, light window and scroll wheel; the 1.45" round LCD shows its idle face."""
+        P = obj_parts(CACHE / "cad/sensecap-watcher.obj")
+        keep = {22: plastic("watcher-shell", "#ebeae6", 0.42), 26: plastic("watcher-back", "#ebeae6", 0.45),
+                23: glass_black("watcher-lens-win", 0.03), 25: plastic("watcher-light", "#2a2c30", 0.25),
+                29: glass_black("watcher-glass", 0.06), 38: plastic("watcher-wheel", "#2e3034", 0.55),
+                40: plastic("watcher-cam", "#111114", 0.4)}
+        objs = []
+        for vid, o in P.items():
+            if vid in keep:
+                finish_shell(o, keep[vid], 0.00008)
+                objs.append(o)
+            else:
+                bpy.data.objects.remove(o, do_unlink=True)
+        scr = disc("watcher-screen", 18.4, screen_mat("watcher-screen", PAINT / "screen-body-camera.png", 4.0))
+        scr.rotation_euler = (math.radians(-90), 0, 0)  # faces +Y; image up -> -Z, the Watcher's top
+        scr.location = (0.0, 17.04, 0.0)
+        lens = cyl("watcher-lens", 1.5, 0.12, (-23.9, 17.26, -28.4), metal("watcher-lens-in", "#1a2030", 0.08),
+                   rot=(math.radians(90), 0, 0))
+        objs += [scr, lens]
+        mm(objs)
+        orient(objs, (0, 1, 0), (0, 0, -1))
+        return objs, None
+
+    def device_respeaker():
+        """Seeed reSpeaker Lite (KiCad STEP, v1.1) with Seeed's XIAO ESP32-S3 STEP fitted at the left
+        end as shipped. The STEP carries no copper or silkscreen: the board top is painted from the
+        parts' footprints (see paint_pcbs)."""
+        P = obj_parts(CACHE / "cad/respeaker-lite.obj")
+        X = obj_parts(CACHE / "cad/xiao-esp32s3.obj")
+        epoxy = plastic("ic-epoxy", "#151517", 0.55, var=0.05)
+        cap = plastic("mlcc", "#8c7456", 0.5)
+        res = plastic("resistor", "#111111", 0.5)
+        tin = metal("tin", "#c9c9c4", 0.25)
+        goldm = metal("gold", "#d6aa5a", 0.25)
+        nylon = plastic("jst-nylon", "#efece2", 0.45, sss=0.2)
+        steel = metal("usb-shell", "#c4c6c8", 0.22)
+        orange = plastic("jack-orange", "#c96a12", 0.3, coat=0.5)
+        ledm = plastic("led", "#f4f1e6", 0.3)
+        objs = []
+        for vid, o in P.items():
+            name = o.name.split("_", 1)[1] if "_" in o.name else o.name
+            col = o.data.materials[0].name if o.data.materials else ""
+            lo, hi = bounds([o])
+            sz = hi - lo
+            if "PCB" in name:
+                mat = planar_mat("rs-pcb", "pcb-respeaker-lite.png", RS_PCB[0], RS_PCB[2], RS_PCB[1], RS_PCB[3],
+                                 height_png="pcb-respeaker-lite-height.png")
+            elif col.startswith("c_d35412"):
+                mat = tin
+            elif name.startswith("R_"):
+                mat = res
+            elif name.startswith("C_"):
+                mat = cap
+            elif name.startswith("LED_"):
+                mat = ledm
+            elif "Crystal" in name:
+                mat = steel
+            elif name == "PRT000A1":
+                mat = epoxy
+            elif name.startswith("PRT000A"):
+                mat = orange
+            elif vid in (168, 186):
+                mat = steel
+            elif vid in (159, 177):
+                mat = nylon
+            elif sz.z <= 0.26:
+                mat = tin
+            else:
+                mat = epoxy
+            finish_shell(o, mat, 0.00002)
+            objs.append(o)
+        xpcb = planar_mat("xiao-pcb", "pcb-xiao.png", -8.7, 20.96, -15.0, 17.78, axes=(0, 2), normal_axis=2)
+        xmat = {"c_a0a0a0": steel, "c_4c4c4c": epoxy, "c_4d4d4d": plastic("xiao-btn", "#cfcfcb", 0.4),
+                "c_0000ff": tin, "c_fbfaf5": goldm}
+        xiao = []
+        for vid, o in X.items():
+            col = o.data.materials[0].name if o.data.materials else ""
+            mat = xpcb if vid == 37 else metal("xiao-shield", "#c3c5c6", 0.3, blast=0.05) if vid == 25 else \
+                xmat.get(col.split(".")[0], tin)
+            finish_shell(o, mat, 0.00002)
+            xiao.append(o)
+        lab = quad("xiao-label", 9.2, 8.6, paper_mat("xiao-label", PAINT / "label-xiao.png"))
+        lab.rotation_euler = (math.radians(-90), 0, 0)
+        lab.location = (0.3, 3.02, -6.1)
+        xiao.append(lab)
+        bpy.context.view_layer.update()
+        R = Matrix(((-1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+        T = Matrix.Translation((RS_XIAO[0] + 12.26, RS_XIAO[1] + 15.0, 1.71))
+        for o in xiao:
+            o.matrix_world = T @ R @ o.matrix_world
+        objs += xiao
+        mm(objs)
+        orient(objs, (0, -1, 0), (0, 0, 1))
+        return objs, None
+
+    def studio(paper_hex, key=110.0, rim=30.0, fill=14.0, hdri=0.35, gain=0.22):
+        """Seamless paper sweep (floor curving up into a wall behind), soft key from front-left,
+        a strip rim from behind-right, a low fill and a studio HDRI for reflections."""
+        prof = [(-1.6, 0.0), (0.05, 0.0)]
+        R = 0.26
+        for i in range(1, 25):
+            a = math.pi / 2 * i / 24
+            prof.append((0.05 + R * math.sin(a), R - R * math.cos(a)))
+        prof.append((0.05 + R, 1.6))
+        bm = bmesh.new()
+        rows = [[bm.verts.new((x, y, z)) for y, z in prof] for x in (-1.6, 1.6)]
+        for i in range(len(prof) - 1):
+            bm.faces.new((rows[0][i], rows[1][i], rows[1][i + 1], rows[0][i + 1]))
+        m = Mat("sweep")
+        m.set(Base_Color=lin(paper_hex), Roughness=0.8, Specular_IOR_Level=0.25)
+        vec = coord(m, "Object", 1.0)
+        b = bump(m, noise(m, vec, 2500.0, 3.0), 0.03, 0.00002)
+        m.link(b.outputs["Normal"], m.bsdf.inputs["Normal"])
+        mesh_obj("sweep", bm, m, smooth=True, sharp=80)
+        world_hdri("studio_small_09", hdri * gain, rot=40)
+        area("key", (-0.38, -0.36, 0.46), (0, 0, 0.03), (0.55, 0.55), key * gain, (1.0, 0.98, 0.95))
+        area("rim", (0.32, 0.2, 0.26), (0, 0, 0.03), (0.09, 0.6), rim * gain, (0.95, 0.97, 1.0))
+        area("fill", (0.5, -0.35, 0.1), (0, 0, 0.03), (0.7, 0.4), fill * gain, (0.96, 0.98, 1.0))
+
+    def product_camera(az, el, frac=0.62, lens=90.0, fstop=8.0, dz=0.0, dx=0.0):
+        bpy.context.view_layer.update()
+        a, b = bounds(objs)
+        c = (a + b) / 2
+        r = (b - a).length / 2
+        tgt = Vector((c.x + dx, c.y, c.z + dz))
+        d = 2 * r / (frac * 27.0 / lens)
+        az_, el_ = math.radians(az), math.radians(el)
+        loc = tgt + d * Vector((math.sin(az_) * math.cos(el_), -math.cos(az_) * math.cos(el_), math.sin(el_)))
+        fwd = (tgt - loc).normalized()
+        focus = tgt + fwd * (-r * 0.35)
+        return camera(loc, tgt, lens=lens, fstop=fstop, focus=focus)
+
     # ------------------------------------------------------------ scenes
 
     slug = args.scene
     DEV = {"fridge-calendar": device_reterminal, "desk-buddy": device_cores3, "ai-charm": device_waveshare,
            "muse-stopwatch": device_stopwatch, "claude-lamp": lambda: device_stick("plus2"),
-           "push-to-talk-remote": lambda: device_stick("sticks3"), "old-echo-muse-speaker": device_echo}
+           "push-to-talk-remote": lambda: device_stick("sticks3"), "old-echo-muse-speaker": device_echo,
+           "body-camera": device_watcher, "body-microphone": device_respeaker, "body-speaker": device_voicepe,
+           "body-robot": device_stackchan}
     objs, _ = DEV[slug]()
     rig = parent_all(objs, "device")
     lo, hi = bounds(objs)
@@ -1771,6 +2253,28 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         world_hdri("small_empty_house", 1.0, rot=120)
         area("window", (1.3, -0.7, 1.1), (0, 0.05, 0.05), (1.2, 1.4), 160, (1.0, 0.96, 0.9))
         camera((0.17, -0.47, 0.11), (0.045, 0.04, 0.045), lens=55, fstop=2.8, focus=(0.04, -0.02, 0.045))
+
+    elif slug in BODY:
+        turn = {"body-camera": -14, "body-microphone": -24, "body-speaker": 180, "body-robot": -10}[slug]
+        rig.rotation_euler = (0, 0, math.radians(turn))
+        drop_to(0.0)
+        bpy.context.view_layer.update()
+        a, b = bounds(objs)
+        rig.location.x -= (a.x + b.x) / 2
+        rig.location.y -= (a.y + b.y) / 2
+        bpy.context.view_layer.update()
+        if slug == "body-camera":
+            studio("#5e615f", key=110, rim=40, fill=12)
+            product_camera(-26, 10, frac=0.86, fstop=8.0)
+        elif slug == "body-microphone":
+            studio("#646866", key=100, rim=30, fill=10)
+            product_camera(-14, 30, frac=1.38, fstop=16.0, lens=100.0)
+        elif slug == "body-speaker":
+            studio("#5b5e5c", key=90, rim=34, fill=10)
+            product_camera(-32, 24, frac=0.98, fstop=8.0)
+        else:
+            studio("#5e615f", key=110, rim=40, fill=12)
+            product_camera(-28, 9, frac=0.86, fstop=8.0)
 
     # ------------------------------------------------------------ render
     if os.environ.get("HS_CAM"):  # debug: "x,y,z,tx,ty,tz,lens" overrides the shot (no depth of field)

@@ -23,11 +23,14 @@ export function RelatedGuides({
   family,
   article,
   contained,
+  matchedOnly,
 }: {
   locale: Locale;
   from: GuideLinkEvent["from"];
   /** Set where the page around the block has no width limit of its own. */
   contained?: boolean;
+  /** Render nothing rather than the generic fallback guides, e.g. on a device page no guide uses. */
+  matchedOnly?: boolean;
 } & Pick<GuideContext, "device" | "family" | "article">) {
   const ja = locale === "ja";
   const chip = device
@@ -36,7 +39,7 @@ export function RelatedGuides({
         .find((b) => b.device_id === device)?.chip
     : undefined;
   const { guides, match } = relatedGuides({ device, chip, family, article });
-  if (!guides.length) return null;
+  if (!guides.length || (matchedOnly && match === "fallback")) return null;
   const event = { from, match: guideLinkMatch(match) } as const;
   return (
     <section className={contained ? `${s.block} ${s.contained}` : s.block} aria-labelledby="related-build-guides">

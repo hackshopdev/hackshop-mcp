@@ -48,7 +48,18 @@ export interface PlanBuildGuide {
   difficulty?: number;
 }
 
+/** The /uses page behind a plan: chosen by the caller or matched from the idea. */
+export interface PlanUseCase {
+  slug: string;
+  label: string;
+  label_ja: string;
+  matched_from: "input" | "idea";
+  page_url: string;
+  page_url_ja: string;
+}
+
 export interface PlanResponse {
+  use_case?: PlanUseCase | null;
   inferred_needs: string[];
   fit?: "all" | "partial" | "none" | "unknown";
   notes?: string[];

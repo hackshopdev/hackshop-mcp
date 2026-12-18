@@ -7,6 +7,7 @@ const partNames: Record<string, string> = {
   "Micro-USB power supply (5 V / 2.5 A)": "Micro-USB 電源（5 V / 2.5 A）",
   "Mono enclosed speaker (4 ohm / 5 W)": "ケース入りモノラルスピーカー（4 Ω / 5 W）",
   "Official 27 W USB-C power supply": "純正 27 W USB-C 電源",
+  "Printed desk stand": "3D プリントの卓上スタンド",
   "Pick the D1S or D1Pro variant for air sensors": "空気質センサーを使う場合は D1S または D1Pro を選択",
   "USB Bluetooth LE adapter": "USB Bluetooth LE アダプター",
   "USB Bluetooth LE adapter (only if yours has none)": "USB Bluetooth LE アダプター（本体非搭載時のみ）",
