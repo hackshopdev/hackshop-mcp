@@ -283,5 +283,53 @@
       "ロボットカー",
       "テレプレゼンス"
     ]
+  },
+  {
+    "id": "sticky-calendar",
+    "kind": "hackshop_guide",
+    "title": "Sticky family calendar",
+    "subject": "Seeed reTerminal Sticky",
+    "summary": "Open firmware that shows today and the next days from private iCal feeds on the $49.90 Seeed reTerminal Sticky's 3.97-inch e-paper screen, with a Claude Code brief and a back-up-first flashing guide.",
+    "url": "/displays/sticky-calendar",
+    "status": "digital_prototype",
+    "evidence": "compiles; parser tests pass; host render; not yet run on a physical Sticky by Hackshop",
+    "device_ids": [
+      "seeed-reterminal-sticky"
+    ],
+    "needs": [
+      "e-ink",
+      "screen"
+    ],
+    "tags": [
+      "e-paper",
+      "calendar",
+      "esp32-s3",
+      "firmware",
+      "ical"
+    ],
+    "keywords": [
+      "sticky calendar",
+      "reterminal sticky",
+      "family calendar",
+      "fridge calendar",
+      "kitchen calendar",
+      "e-paper calendar",
+      "epaper calendar",
+      "e-ink calendar",
+      "eink calendar",
+      "small e-paper",
+      "small e-ink",
+      "ical display",
+      "ics calendar",
+      "calendar display",
+      "google calendar display"
+    ],
+    "keywords_ja": [
+      "家族カレンダー",
+      "予定表",
+      "電子ペーパー カレンダー",
+      "電子ペーパーの予定表",
+      "冷蔵庫 カレンダー"
+    ]
   }
 ]

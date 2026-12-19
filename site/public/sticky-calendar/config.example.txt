@@ -1,0 +1,35 @@
+# Sticky Calendar settings. Save as sticky-calendar/config.txt on the
+# microSD card. Lines starting with # are ignored.
+#
+# The calendar address below is secret: anyone who has it can read every
+# event. Keep this file on the card only. Never commit, paste or share it.
+
+# Your 2.4 GHz Wi-Fi network.
+wifi_ssid = Home Wi-Fi
+wifi_password = replace with your Wi-Fi password
+
+# The secret iCal address (it usually ends in .ics). webcal:// also works.
+# Google Calendar: Settings > your calendar > Integrate calendar >
+#   Secret address in iCal format.
+ics_url = https://calendar.example.com/replace-with-your-secret-address/basic.ics
+# Up to two more calendars:
+# ics_url_2 = https://...
+# ics_url_3 = https://...
+
+# An IANA zone such as America/Chicago, Europe/London or Asia/Tokyo,
+# or a POSIX TZ string.
+timezone = America/Chicago
+
+# Optional. Remove the # to use a line.
+# Heading at the top of the screen:
+# title = Family calendar
+# Days shown, today included (1 to 7):
+# days = 4
+# Minutes between downloads (10 to 1440):
+# refresh_minutes = 30
+# 24-hour times:
+# clock = 24h
+# Turn the picture upside down:
+# rotate = 180
+# Skip screen detection (auto, ssd1677 or ssd2677):
+# panel = auto
