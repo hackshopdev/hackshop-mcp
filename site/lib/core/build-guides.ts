@@ -6,7 +6,8 @@ import { NEED_VALUES, type CoreContext, type Need } from "./types.js";
  *
  * Two kinds of entries share one shape so matching is data-only:
  * - `hackshop_guide`: Hackshop's own interactive guides. They are digital
- *   prototypes (designed and simulated in 3D, not physically built).
+ *   prototypes (designed and simulated in 3D, not physically built), or say
+ *   in `evidence` how else they were checked.
  * - `community_build`: third-party open-source projects. Hackshop has not
  *   built or tested them; `project_url`, `license`, `evidence` and
  *   `safety_notes` are required.
@@ -42,6 +43,11 @@ export const HackshopGuideEntry = BaseEntry.extend({
   kind: z.literal("hackshop_guide"),
   url: z.string().min(1).max(500),
   status: z.literal("digital_prototype"),
+  /**
+   * What was checked, for guides proven some other way than a 3D simulation
+   * (firmware that compiles and passes host tests, say). Replaces the default note.
+   */
+  evidence: z.string().min(1).max(200).optional(),
 });
 
 export const CommunityBuildEntry = BaseEntry.extend({
@@ -205,6 +211,9 @@ export function buildGuideResult(entry: BuildGuideEntry, siteUrl: string, matche
     matched,
   };
   if (entry.kind === "hackshop_guide") {
+    if (entry.evidence) {
+      return { ...common, prototype: true, status: "digital_prototype", note: `Digital prototype: ${entry.evidence}.`, evidence: entry.evidence };
+    }
     return { ...common, prototype: true, status: "digital_prototype", note: DIGITAL_PROTOTYPE_NOTE };
   }
   return {

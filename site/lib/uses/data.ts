@@ -159,6 +159,14 @@ export const USE_CASES: UseCase[] = [
         note: { en: "The color sibling: 7.3-inch, six-color E Ink Spectra 6.", ja: "カラー版。7.3インチ、6色のE Ink Spectra 6。" },
       },
       {
+        device: "seeed-reterminal-sticky",
+        href: "/displays/sticky-calendar",
+        note: {
+          en: "The small one: Hackshop's open calendar firmware for the $49.90 Sticky's 3.97-inch e-paper. Compiles and passes parser tests; not yet run on a physical Sticky.",
+          ja: "小さな選択肢。49.90ドルのStickyの3.97インチ電子ペーパー用に、Hackshopがカレンダーのファームウェアを公開しています。ビルドと解析テストは確認済みで、実機ではまだ動かしていません。",
+        },
+      },
+      {
         device: "apple-ipad-mini-4",
         href: "/displays/kitchen-calendar",
         note: {
