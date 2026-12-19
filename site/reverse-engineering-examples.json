@@ -2096,5 +2096,115 @@
       }
     ],
     "last_verified": "2026-12-17"
+  },
+  {
+    "id": "colorlight-5a-75b-led-stock-ticker",
+    "title": "Drive a Colorlight 5A-75B LED wall card as a stock ticker",
+    "device_name": "Colorlight 5A-75B LED receiving card with HUB75 panels",
+    "exact_models": [
+      "Colorlight 5A-75B (Lattice ECP5-25 FPGA, 8 HUB75 ports); revisions V6.1, V7.0, V8.0 and V8.2 differ in Ethernet PHY, SDRAM and pinout",
+      "Receiver firmware 13.17, as recorded in the author's notes",
+      "Eight 64x32 P3 HUB75 panels with FM6124 driver chips, chained into one 512x32 banner"
+    ],
+    "category": "display",
+    "summary": "Dave Plummer (Dave's Garage) runs a 512x32 LED stock-ticker banner from his NightDriver software through a Colorlight 5A-75B, the cheap receiving card used in LED video walls. The card keeps its factory firmware: a Mac or Raspberry Pi sends it raw Colorlight Ethernet frames. His notes record packet captures, timing audits and a test pattern read back from slow-motion video.",
+    "outcome": "The author's repository documents a working 60 Hz banner and the settings it needed: BGR colour order, horizontal flip, 497-pixel packets and one sync packet per refresh. On X, Plummer reports that a 12V PoE splitter on the 5V supply killed the first card, that the same-model replacement behaved differently, and that an AI agent watching the banner through a webcam iterated until it worked. That repair is described in the post, not the repository, and nobody else has reproduced the build yet.",
+    "method": "protocol",
+    "evidence": "author_demo",
+    "reproducibility": "limited",
+    "published_at": "2026-11-21",
+    "catalog_device_ids": [],
+    "tags": [
+      "colorlight",
+      "5a-75b",
+      "hub75",
+      "led-matrix",
+      "led-wall",
+      "ecp5",
+      "fpga",
+      "raw-ethernet",
+      "stock-ticker",
+      "nightdriver",
+      "ai-agent",
+      "no-declared-license"
+    ],
+    "design_ideas": [
+      {
+        "title": "Shop or office ticker",
+        "description": "Chain HUB75 panels behind one 5A-75B and scroll stock quotes, build status or the next appointment across a wall. Set the card up with LEDVISION first, then send frames from a Pi or Mac over a dedicated Ethernet port.",
+        "use_case": "info_panel"
+      },
+      {
+        "title": "A wall the agent can see",
+        "description": "Point a camera at the panels so an AI coding agent can check its own output while it tunes timing and geometry, as the author describes doing.",
+        "use_case": "ai_interface"
+      }
+    ],
+    "risk_level": "medium",
+    "warnings": [
+      "5V only. The card is rated 3.8 to 5.5V and a 12V supply destroys it. Many PoE splitters have a 5/9/12V switch: check it before you connect anything.",
+      "Power the panels from their own 5V supply sized for full brightness. A PoE splitter can run the card but not a chain of panels.",
+      "The panel settings (driver chip, scan mode, gamma, chain length) are stored on the card. A replacement 5A-75B arrives without them and must be set up again, even if it is the same model.",
+      "Cards sold as 5A-75B differ in hardware revision and firmware. Check both before you choose a profile; the author's code keeps separate legacy and v13 protocol profiles.",
+      "The frames are raw Ethernet, not IP traffic. Use a dedicated wired port to the card; Wi-Fi and routers cannot carry them.",
+      "NightDriver-Pi and NDSCPP have no licence file, the vendor panel profile is not published (make your own with LEDVISION) and the stock-quote server is private. chubby75, Falcon Player's ColorLight output and receiver75 are open alternatives."
+    ],
+    "sources": [
+      {
+        "label": "NightDriver-Pi Colorlight output notes: commissioning, settings and timing audits",
+        "url": "https://github.com/davepl/NightDriver-Pi/blob/main/docs/colorlight.md",
+        "kind": "guide",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "NightDriver-Pi repository (no licence file)",
+        "url": "https://github.com/davepl/NightDriver-Pi",
+        "kind": "repo",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "NDSCPP NightDriver server with the StockBanner effect (no licence file)",
+        "url": "https://github.com/PlummersSoftwareLLC/NDSCPP",
+        "kind": "repo",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "Dave Plummer on X (@davepl1968): December 2026 post on the blown card and the webcam-guided fix",
+        "url": "https://x.com/davepl1968",
+        "kind": "social_post",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "chubby75: 5A-75B hardware reverse-engineering, per-revision pinouts (CC0)",
+        "url": "https://github.com/q3k/chubby75/blob/master/5a-75b/README.md",
+        "kind": "repo",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "5A-75B input rating, 3.8 to 5.5V",
+        "url": "https://www.ledincloud.com/colorlight-5a/",
+        "kind": "guide",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "Falcon Player (FPP) with a stock-firmware ColorLight output",
+        "url": "https://github.com/FalconChristmas/fpp",
+        "kind": "repo",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "receiver75: open HUB75 gateware for the V8 5A-75B (MIT)",
+        "url": "https://github.com/dgym/receiver75",
+        "kind": "repo",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "ESP32-HUB75-MatrixPanel-DMA: drive HUB75 panels from an ESP32 directly (MIT)",
+        "url": "https://github.com/mrcodetastic/ESP32-HUB75-MatrixPanel-DMA",
+        "kind": "repo",
+        "checked_at": "2026-12-19"
+      }
+    ],
+    "last_verified": "2026-12-19"
   }
 ]
