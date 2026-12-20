@@ -444,6 +444,11 @@
     "detailJa": "液晶のみを搭載したC6モデル。金属枠の長方形ディスプレイの下に基板が重なり、縁にGPIOの端子が並びます。信号グラフは作例用に描き起こしました。",
     "source": "https://www.waveshare.com/img/devkit/ESP32-C6-LCD-1.47/ESP32-C6-LCD-1.47-details-1.jpg"
   },
+  "waveshare-esp32-p4-wifi6-touch-lcd-4-3": {
+    "detail": "The 4.3-inch board stands in portrait with a rounded glass face. The rear carrier shows the ESP32-P4, the C6 radio can, the 40-pin header and two USB-C ports. The voice-note screen is original sample content.",
+    "detailJa": "4.3インチのボードを縦向きに置き、角の丸いガラス面を見せています。背面の基板にはESP32-P4、C6無線モジュールのシールド、40ピンヘッダー、2つのUSB-C端子があります。画面の音声メモは作例用に描き起こしました。",
+    "source": "https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-4.3.htm"
+  },
   "waveshare-esp32-s3-touch-amoled-1-75": {
     "detail": "The round 1.75-inch model has a black case and side controls. The analog dial is an original illustration.",
     "detailJa": "黒い円形ケースと側面ボタンを備えた1.75インチモデルです。画面のアナログ時計は作例用にデザインしました。",
