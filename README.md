@@ -19,7 +19,7 @@ v0.0.8 is published on npm and hosted at `https://www.hackshop.dev/mcp`. The npm
 ### Changelog
 
 - **0.0.8**
-  - Use case first: `intake_gadget` asks "What do you want your AI to do for you?" (the seven use cases at hackshop.dev/uses, or something else) before the 4 hardware questions; `plan_gadget` and `/api/plan` take `use_case`.
+  - Use case first: `intake_gadget` asks "What do you want your AI to do for you?" (the thirteen use cases at hackshop.dev/uses, or something else) before the 4 hardware questions; `plan_gadget` and `/api/plan` take `use_case`.
   - Firmware Playbooks: fifteen curated playbooks spanning five supported TECHO5 Echo targets, OpenWrt, Tasmota, Thingino, a Wyze overlay, Hue/Zigbee, SoundTouch Reborn, dorita980 and Valetudo.
     - Exact, fail-closed compatibility checks for model, codename, hardware revision, SoC, sensor, radio and firmware where a playbook requires them.
     - Five deterministic MCP tools for discovery, compatibility, playbook retrieval, artifact-metadata verification and non-executing job preparation.

@@ -161,7 +161,7 @@ export const CORE_TOOLS = [
     name: "intake_gadget",
     title: "Get the intake questions",
     description:
-      "Return the intake questions in the order to ask them. First: what the person wants their AI to do, with the seven use cases from hackshop.dev/uses (family calendar on the fridge, desk buddy, keychain charm, Muse stopwatch in your pocket, a desk signal that lights up when Claude needs you, push-to-talk remote, old Echo as a Muse speaker) plus something else; each use case lists its page, featured board and the answers it settles. Then placement, interaction, room sensing and budget, with answer options and their planning meanings. No input.",
+      "Return the intake questions in the order to ask them. First: what the person wants their AI to do, with the thirteen use cases from hackshop.dev/uses (family calendar on the fridge, desk buddy, keychain charm, Muse stopwatch in your pocket, a desk signal that lights up when Claude needs you, push-to-talk remote, old Echo as a Muse speaker, pocket Muse phone, morning receipt printer, LED status board for agents, plane radar, touchscreen chess, CO2 room sensor) plus something else; each use case lists its page, featured board and the answers it settles. Then placement, interaction, room sensing and budget, with answer options and their planning meanings. No input.",
     inputSchema: {
       type: "object",
       properties: {},

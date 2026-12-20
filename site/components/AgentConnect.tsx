@@ -39,6 +39,12 @@ const USE_CASE_EXAMPLES: Record<UseSlug, string> = {
   "claude-lamp": "A desk signal that lights up when Claude needs me",
   "push-to-talk-remote": "A push-to-talk remote",
   "old-echo-muse-speaker": "My old Echo as a Muse speaker",
+  "pocket-muse-phone": "A pocket Muse phone",
+  "morning-printer": "A printer that prints my morning",
+  "agent-status-board": "An LED status board for my agents",
+  "plane-radar": "A radar of the planes overhead",
+  "touchscreen-chess": "Chess on a cheap touch screen",
+  "room-air-sensor": "A CO2 sensor for my room",
 };
 
 export type McpClientId =

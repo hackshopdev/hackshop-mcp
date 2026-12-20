@@ -5,9 +5,9 @@ import {
   INDEX_COPY,
   USES_INDEX,
   USE_CASES,
-  boardPriceLabel,
   hardwareFor,
   useCampaign,
+  useCasePriceLabel,
   usePath,
   usesIndexJsonLd,
   type UsesLocale,
@@ -35,7 +35,7 @@ export function UsesIndex({ locale }: { locale: UsesLocale }) {
           const hardware = hardwareFor(useCase.featured, locale);
           // Same price source as the use-case page: checked Japanese shop
           // price on /ja when there is one, otherwise the labelled US$ figure.
-          const price = boardPriceLabel(useCase.featured, locale);
+          const price = useCasePriceLabel(useCase, locale);
           return (
             <li key={useCase.slug}>
               <TrackedLink href={usePath(useCase.slug, locale)} cta="card" target={useCase.slug} className={styles.card}>

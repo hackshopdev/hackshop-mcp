@@ -1,8 +1,9 @@
 import data from "./community.json";
 
-// Community builds credited on the /uses pages. Every record in
-// community.json is copied unchanged from the research file usecases.json
-// (see its "source" note); test/uses-data.test.ts checks that. The short
+// Community builds credited on the /uses pages. Records below id 100 in
+// community.json are copied unchanged from the research file usecases.json
+// (see its "source" note); test/uses-data.test.ts checks that. Records 100 and
+// up come from the 2026-12-19 research pass ("source_2026_12_19"). The short
 // descriptions below are Hackshop's own words, not quotes from the posts.
 // None of these builds are by Hackshop.
 
@@ -108,6 +109,58 @@ const what: Record<number, Record<UsesLocale, string>> = {
     en: "A post about Anthropic's open-source desk buddy: an M5StickC Plus that shows what Claude is doing and approves or denies prompts.",
     ja: "Anthropicが公開したデスクバディの紹介。M5StickC PlusにClaudeの状況を表示し、許可・拒否をボタンで操作します。",
   },
+  100: {
+    en: "Tearoff: a skill that gives Claude Code or Hermes a receipt printer for briefings, lists and job receipts.",
+    ja: "Tearoff：Claude CodeやHermesにレシートプリンターを使わせるスキル。朝のまとめやリスト、作業の控えを印刷します。",
+  },
+  101: {
+    en: "Shortorder: a Go service with HTTP and MCP endpoints that prints receipts on a USB thermal printer from a Raspberry Pi.",
+    ja: "Shortorder：Raspberry PiにつないだUSBサーマルプリンターで印刷する、HTTPとMCPに対応したGo製のサービス。",
+  },
+  102: {
+    en: "Inkless: a wireless ESP32 receipt printer built around a QR204 58 mm thermal module, with Claude writing the slips.",
+    ja: "Inkless：ESP32とQR204（58mm）の感熱モジュールで作ったワイヤレスのレシートプリンター。印刷する内容はClaudeが書きます。",
+  },
+  103: {
+    en: "Claude Code session state on a Ulanzi TC001 running AWTRIX 3, driven by Claude Code hooks.",
+    ja: "AWTRIX 3を入れたUlanzi TC001に、Claude Codeのセッション状況をフック経由で表示します。",
+  },
+  104: {
+    en: "Claude's five-hour and weekly plan limits on an AWTRIX NG pixel clock, through the status line and MQTT.",
+    ja: "Claudeの5時間と週ごとの利用上限を、ステータスラインとMQTT経由でAWTRIX NGのピクセル時計に表示します。",
+  },
+  105: {
+    en: "Claude Code usage shown on a Tidbyt running the self-hosted Tronbyt firmware.",
+    ja: "自前で動かすTronbytのファームウェアを入れたTidbytに、Claude Codeの使用状況を表示します。",
+  },
+  106: {
+    en: "A standalone flight radar for the Cheap Yellow Display, using the free adsb.lol feed.",
+    ja: "無料のadsb.lolを使った、Cheap Yellow Display単体で動くフライトレーダー。",
+  },
+  107: {
+    en: "Contrail: the flights passing overhead, listed on a Cheap Yellow Display.",
+    ja: "Contrail：頭上を通過する便を、Cheap Yellow Displayに一覧表示します。",
+  },
+  108: {
+    en: "An ADS-B radar on a Cheap Yellow Display that reads a local dump1090 receiver instead of an online feed.",
+    ja: "オンラインのフィードではなく、手元のdump1090受信機のデータを表示するCheap Yellow DisplayのADS-Bレーダー。",
+  },
+  109: {
+    en: "Classic games for the CYD: chess, checkers, Othello, Connect Four and more, against the computer or other CYDs.",
+    ja: "CYD向けの定番ゲーム集。チェス、チェッカー、オセロ、四目並べなどを、コンピューターやほかのCYDと対戦できます。",
+  },
+  110: {
+    en: "Touchscreen chess on a CYD with a minimax engine that runs on the board.",
+    ja: "ボード上で動くミニマックスのエンジンと対戦する、CYDのタッチ画面チェス。",
+  },
+  111: {
+    en: "An ESPHome component that reads the Indicator's CO2 and tVOC sensors from its RP2040.",
+    ja: "IndicatorのRP2040からCO2とtVOCのセンサー値を読み取る、ESPHomeのコンポーネント。",
+  },
+  112: {
+    en: "A JSON config that turns the SenseCAP Indicator into a Home Assistant panel with its sensors and switches.",
+    ja: "JSONの設定で、SenseCAP Indicatorをセンサーとスイッチ付きのHome Assistant用パネルにします。",
+  },
 };
 
 // Japanese for the descriptive parts of the copied "device" and "ai" fields,
@@ -139,6 +192,18 @@ const jaFields: Record<number, { device?: string; ai?: string }> = {
   34: { device: "ESP32（M5Stack StickS3など）" },
   36: { device: "MoonsideのBLE LEDランプ" },
   37: { device: "M5StickC Plus（Cardputerでも可）", ai: "Claude（Cowork／Claude Code）" },
+  100: { device: "レシートプリンター", ai: "Claude CodeまたはHermes Agent（スキル）" },
+  101: { device: "Raspberry PiにつないだUSBサーマルプリンター", ai: "MCPクライアント（Go製のHTTP・MCPサービス）" },
+  102: { device: "ESP32とQR204（58mmの感熱プリンター）", ai: "プロジェクト独自のプロキシ経由のClaude" },
+  103: { device: "AWTRIX 3を入れたUlanzi TC001", ai: "Claude Code（フック）" },
+  104: { device: "AWTRIX NGを入れたUlanzi TC002", ai: "Claude Code（ステータスライン、MQTT）" },
+  105: { device: "Tronbytを入れたTidbyt" },
+  106: { device: "ESP32のCheap Yellow Display", ai: "なし（adsb.lolのデータ）" },
+  107: { device: "ESP32のCheap Yellow Display", ai: "なし（フライトデータのフィード）" },
+  108: { device: "手元のdump1090受信機とつないだCheap Yellow Display", ai: "なし（ローカルのADS-B）" },
+  109: { device: "ESP32のCheap Yellow Display", ai: "ボード上で動くゲームエンジン" },
+  110: { device: "ESP32のCheap Yellow Display", ai: "ボード上で動くミニマックスのエンジン" },
+  111: { ai: "ESPHomeとHome Assistant" },
 };
 
 export interface CommunityCredit extends CommunityRecord {
