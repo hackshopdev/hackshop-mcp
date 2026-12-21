@@ -2896,5 +2896,85 @@
     "cost_note": "Autonomous's listed price on 2026-12-15: $699 Lamp, $999 Lamp Pro, shown in stock. The hackathon needs no Lamp.",
     "last_activity": "2026-12-15",
     "checked_at": "2026-12-15"
+  },
+  {
+    "id": "heypcb-aura-ring-open-smart-ring",
+    "kind": "community_build",
+    "title": "Aura Ring: open smart-ring PCB design by HeyPCB",
+    "summary": "A concept smart ring: one four-layer flex PCB with an nRF54L15 Bluetooth LE radio, heart-rate optics, skin temperature, an accelerometer, an 18 mAh cell and wireless charging, wrapped in a titanium band. MIT-licensed design files.",
+    "needs": [],
+    "tags": [
+      "wearable",
+      "smart-ring",
+      "nrf54",
+      "bluetooth-le",
+      "flex-pcb",
+      "heart-rate",
+      "pcb-design"
+    ],
+    "keywords": [
+      "smart ring",
+      "open smart ring",
+      "health ring",
+      "oura alternative",
+      "ring wearable",
+      "heart rate ring",
+      "aura ring",
+      "heypcb"
+    ],
+    "keywords_ja": [
+      "スマートリング",
+      "指輪型デバイス",
+      "ヘルスリング"
+    ],
+    "project_url": "https://heypcb.ai/world/b/843104ae94ac",
+    "docs_url": "https://heypcb.ai/ring",
+    "license": "MIT (HeyPCB's original design and code; bundled KiCad library parts keep their own terms)",
+    "evidence": "documented",
+    "safety_notes": [
+      "This is a routed concept design for review, not a shipping product: HeyPCB calls it a concept, and the page lists the antenna match as awaiting tuning.",
+      "No firmware or schematic is published separately from the design zip, and the zip download needs a HeyPCB login.",
+      "Flex PCBs with 0.2 mm boards and fine-pitch parts need professional assembly; this is not a hand-soldering build.",
+      "A small lithium cell worn on a finger must not be crushed, punctured or overheated; read the warning list in the project README before manufacturing it.",
+      "HeyPCB says it is not affiliated with Oura or Sens Wear."
+    ],
+    "hardware": [
+      {
+        "name": "Nordic nRF54L15 (nRF54L15-QDAA) Bluetooth LE SoC",
+        "role": "controller"
+      },
+      {
+        "name": "ADPD4101 optical front end with 2 x SFH 7016 and 3 x SFH 2704A",
+        "role": "sensor"
+      },
+      {
+        "name": "TMP117 skin-temperature sensor",
+        "role": "sensor"
+      },
+      {
+        "name": "BMA530 accelerometer",
+        "role": "sensor"
+      },
+      {
+        "name": "18 mAh cell with MAX17262H fuel gauge",
+        "role": "power"
+      },
+      {
+        "name": "PTX30W wireless charger (PTX130W transmitter in the dock, 13.56 MHz)",
+        "role": "power"
+      }
+    ],
+    "difficulty": 5,
+    "skills": [
+      "pcb-design",
+      "flex-pcb",
+      "smt-assembly",
+      "nrf-connect-sdk"
+    ],
+    "est_cost_usd": null,
+    "cost_note": "No price published; HeyPCB lists no ring for sale.",
+    "last_activity": "2026-12-21",
+    "community": "small",
+    "checked_at": "2026-12-21"
   }
 ]

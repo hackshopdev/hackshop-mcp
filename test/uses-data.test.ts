@@ -30,6 +30,12 @@ const BRIEF_SLUGS = [
   "claude-lamp",
   "push-to-talk-remote",
   "old-echo-muse-speaker",
+  "pocket-muse-phone",
+  "morning-printer",
+  "agent-status-board",
+  "plane-radar",
+  "touchscreen-chess",
+  "room-air-sensor",
 ];
 
 /** Every site path a /uses page links to must be a page that exists. */
@@ -80,6 +86,11 @@ describe("/uses data", () => {
       const hw = hardwareFor(u.featured);
       if (u.slug === "old-echo-muse-speaker") {
         expect(hw.priceUsd).toBeNull(); // never invent a used-Echo price
+      } else if (u.priceNote) {
+        // No structured catalog price: the page shows a dated seller listing instead.
+        expect(hw.priceUsd, u.slug).toBeNull();
+        expect(u.priceNote.long.en, u.slug).toMatch(/US\$\d.*20\d\d/);
+        expect(u.priceNote.long.ja, u.slug).toMatch(/US\$\d/);
       } else {
         expect(hw.priceUsd, u.slug).toMatch(/^US\$\d/);
         expect(hw.buyUrl, u.slug).toMatch(/^https:\/\//);
@@ -90,7 +101,8 @@ describe("/uses data", () => {
   });
 
   it("uses the board's own Muse difficulty where the build is the Muse build", () => {
-    for (const u of USE_CASES.filter((x) => x.build.some((l) => l.href.startsWith("/build/") || l.href.startsWith("/muse/")) && x.slug !== "claude-lamp")) {
+    // Untimed use cases add work on top of the Muse build (other firmware, a printer script).
+    for (const u of USE_CASES.filter((x) => x.build.some((l) => l.href.startsWith("/build/") || l.href.startsWith("/muse/")) && !x.untimed)) {
       expect(u.difficulty.level, u.slug).toBe(difficultyFor(u.featured)?.level);
     }
     expect(USE_CASES.find((u) => u.slug === "old-echo-muse-speaker")?.difficulty.level).toBe("black");
@@ -131,9 +143,10 @@ describe("/uses data", () => {
 });
 
 describe("/uses community credits", () => {
-  it("credits 2 to 5 builds per page (1 for the old Echo, the only one researched)", () => {
+  it("credits 2 to 5 builds per page (1 for the old Echo, none yet for the experimental P4 phone)", () => {
+    const fewer: Record<string, number> = { "old-echo-muse-speaker": 1, "pocket-muse-phone": 0 };
     for (const u of USE_CASES) {
-      const [min, max] = u.slug === "old-echo-muse-speaker" ? [1, 5] : [2, 5];
+      const [min, max] = [fewer[u.slug] ?? 2, 5];
       expect(u.community.length, u.slug).toBeGreaterThanOrEqual(min);
       expect(u.community.length, u.slug).toBeLessThanOrEqual(max);
       for (const id of u.community) {
@@ -147,11 +160,16 @@ describe("/uses community credits", () => {
 
   it.skipIf(!existsSync(RESEARCH))("copies every record unchanged from usecases.json", () => {
     const research: { records: Record<string, unknown>[] } = JSON.parse(readFileSync(RESEARCH, "utf8"));
-    for (const record of COMMUNITY_RECORDS) {
+    // Records 100 and up come from the 2026-12-19 research pass, not usecases.json.
+    for (const record of COMMUNITY_RECORDS.filter((r) => r.id < 100)) {
       const source = research.records.find((r) => r.id === record.id);
       expect(source, String(record.id)).toBeTruthy();
       for (const [key, value] of Object.entries(record)) expect(source![key], `${record.id}.${key}`).toEqual(value);
     }
+  });
+
+  it("leaves out builds that started from another site's guide", () => {
+    expect(COMMUNITY_RECORDS.some((r) => /larsi-org\/cyd-chess/i.test(r.url + (r.repo ?? "")))).toBe(false);
   });
 
   it("keeps descriptions in Hackshop's own words, never long quotes", () => {

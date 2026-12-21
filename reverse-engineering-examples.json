@@ -2096,5 +2096,219 @@
       }
     ],
     "last_verified": "2026-12-17"
+  },
+  {
+    "id": "colorlight-5a-75b-led-stock-ticker",
+    "title": "Drive a Colorlight 5A-75B LED wall card as a stock ticker",
+    "device_name": "Colorlight 5A-75B LED receiving card with HUB75 panels",
+    "exact_models": [
+      "Colorlight 5A-75B (Lattice ECP5-25 FPGA, 8 HUB75 ports); revisions V6.1, V7.0, V8.0 and V8.2 differ in Ethernet PHY, SDRAM and pinout",
+      "Receiver firmware 13.17, as recorded in the author's notes",
+      "Eight 64x32 P3 HUB75 panels with FM6124 driver chips, chained into one 512x32 banner"
+    ],
+    "category": "display",
+    "summary": "Dave Plummer (Dave's Garage) runs a 512x32 LED stock-ticker banner from his NightDriver software through a Colorlight 5A-75B, the cheap receiving card used in LED video walls. The card keeps its factory firmware: a Mac or Raspberry Pi sends it raw Colorlight Ethernet frames. His notes record packet captures, timing audits and a test pattern read back from slow-motion video.",
+    "outcome": "The author's repository documents a working 60 Hz banner and the settings it needed: BGR colour order, horizontal flip, 497-pixel packets and one sync packet per refresh. On X, Plummer reports that a 12V PoE splitter on the 5V supply killed the first card, that the same-model replacement behaved differently, and that an AI agent watching the banner through a webcam iterated until it worked. That repair is described in the post, not the repository, and nobody else has reproduced the build yet.",
+    "method": "protocol",
+    "evidence": "author_demo",
+    "reproducibility": "limited",
+    "published_at": "2026-11-21",
+    "catalog_device_ids": [],
+    "tags": [
+      "colorlight",
+      "5a-75b",
+      "hub75",
+      "led-matrix",
+      "led-wall",
+      "ecp5",
+      "fpga",
+      "raw-ethernet",
+      "stock-ticker",
+      "nightdriver",
+      "ai-agent",
+      "no-declared-license"
+    ],
+    "design_ideas": [
+      {
+        "title": "Shop or office ticker",
+        "description": "Chain HUB75 panels behind one 5A-75B and scroll stock quotes, build status or the next appointment across a wall. Set the card up with LEDVISION first, then send frames from a Pi or Mac over a dedicated Ethernet port.",
+        "use_case": "info_panel"
+      },
+      {
+        "title": "A wall the agent can see",
+        "description": "Point a camera at the panels so an AI coding agent can check its own output while it tunes timing and geometry, as the author describes doing.",
+        "use_case": "ai_interface"
+      }
+    ],
+    "risk_level": "medium",
+    "warnings": [
+      "5V only. The card is rated 3.8 to 5.5V and a 12V supply destroys it. Many PoE splitters have a 5/9/12V switch: check it before you connect anything.",
+      "Power the panels from their own 5V supply sized for full brightness. A PoE splitter can run the card but not a chain of panels.",
+      "The panel settings (driver chip, scan mode, gamma, chain length) are stored on the card. A replacement 5A-75B arrives without them and must be set up again, even if it is the same model.",
+      "Cards sold as 5A-75B differ in hardware revision and firmware. Check both before you choose a profile; the author's code keeps separate legacy and v13 protocol profiles.",
+      "The frames are raw Ethernet, not IP traffic. Use a dedicated wired port to the card; Wi-Fi and routers cannot carry them.",
+      "NightDriver-Pi and NDSCPP have no licence file, the vendor panel profile is not published (make your own with LEDVISION) and the stock-quote server is private. chubby75, Falcon Player's ColorLight output and receiver75 are open alternatives."
+    ],
+    "sources": [
+      {
+        "label": "NightDriver-Pi Colorlight output notes: commissioning, settings and timing audits",
+        "url": "https://github.com/davepl/NightDriver-Pi/blob/main/docs/colorlight.md",
+        "kind": "guide",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "NightDriver-Pi repository (no licence file)",
+        "url": "https://github.com/davepl/NightDriver-Pi",
+        "kind": "repo",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "NDSCPP NightDriver server with the StockBanner effect (no licence file)",
+        "url": "https://github.com/PlummersSoftwareLLC/NDSCPP",
+        "kind": "repo",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "Dave Plummer on X (@davepl1968): December 2026 post on the blown card and the webcam-guided fix",
+        "url": "https://x.com/davepl1968",
+        "kind": "social_post",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "chubby75: 5A-75B hardware reverse-engineering, per-revision pinouts (CC0)",
+        "url": "https://github.com/q3k/chubby75/blob/master/5a-75b/README.md",
+        "kind": "repo",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "5A-75B input rating, 3.8 to 5.5V",
+        "url": "https://www.ledincloud.com/colorlight-5a/",
+        "kind": "guide",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "Falcon Player (FPP) with a stock-firmware ColorLight output",
+        "url": "https://github.com/FalconChristmas/fpp",
+        "kind": "repo",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "receiver75: open HUB75 gateware for the V8 5A-75B (MIT)",
+        "url": "https://github.com/dgym/receiver75",
+        "kind": "repo",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "ESP32-HUB75-MatrixPanel-DMA: drive HUB75 panels from an ESP32 directly (MIT)",
+        "url": "https://github.com/mrcodetastic/ESP32-HUB75-MatrixPanel-DMA",
+        "kind": "repo",
+        "checked_at": "2026-12-19"
+      }
+    ],
+    "last_verified": "2026-12-19"
+  },
+  {
+    "id": "openhaystack-esp32-find-my-tag",
+    "title": "Turn an ESP32 into a Find My tag with OpenHaystack",
+    "device_name": "ESP32 or nRF5x board as a DIY Find My tag",
+    "exact_models": [
+      "OpenHaystack firmware: BBC micro:bit v1 (nRF51822) and ESP32-WROOM / ESP32-WROVER",
+      "Macless Haystack v3.0.0 firmware: ESP32 (WROOM, WROVER) and ESP32-S3, or nRF5x; ESP32-C3 and C6 are not targets of that build",
+      "ESP32-C3 modules with 4 MB flash through the separate esp32c3-openhaystack port"
+    ],
+    "category": "other",
+    "summary": "OpenHaystack comes from the Secure Mobile Networking Lab (SEEMOO) at TU Darmstadt, who reverse-engineered Apple's offline finding (Find My) network. A tag broadcasts a Bluetooth LE advertisement carrying a NIST P-224 public key under Apple's company ID 0x004C. Nearby iPhones encrypt their own location with that key and upload the report to Apple, and only the holder of the private key can decrypt it. The firmware is open (AGPL-3.0), so a cheap ESP32 or nRF board can act as a homemade AirTag-style tag for things you own.",
+    "outcome": "The researchers published the protocol and a security analysis in a peer-reviewed paper (PETS 2021), which also found a flaw Apple fixed as CVE-2020-9986. The original OpenHaystack app needs a Mac on macOS 11 with an Apple Mail plug-in and Gatekeeper briefly disabled. Macless Haystack (AGPL-3.0, v3.0.0) drops the Mac: keys come from generate_keys.py, ESP32 or nRF5x firmware broadcasts them, a Docker endpoint fetches the encrypted reports with your Apple ID, and a web or Android app decrypts and maps them. The setup is real work, not a one-click flash.",
+    "method": "protocol",
+    "evidence": "documented",
+    "reproducibility": "repeatable",
+    "published_at": "2021-03-03",
+    "catalog_device_ids": [
+      "esp32-devkit-c",
+      "espressif-esp32-s3-devkitc-1"
+    ],
+    "tags": [
+      "openhaystack",
+      "find-my",
+      "airtag",
+      "apple",
+      "ble",
+      "bluetooth-le",
+      "esp32",
+      "esp32-c3",
+      "nrf5x",
+      "item-tracker",
+      "macless-haystack",
+      "agpl-3.0"
+    ],
+    "design_ideas": [
+      {
+        "title": "Tags for your own keys, bike or luggage",
+        "description": "Flash a spare ESP32 with Macless Haystack firmware, tuck it into a bag or a bike frame, and check its last reported position on the web frontend. Locations arrive only when an iPhone passes nearby, so it suits luggage and parked bikes better than live tracking.",
+        "use_case": "smart_home"
+      },
+      {
+        "title": "Find My inside a bigger build",
+        "description": "Run the tag code beside another ESP32 project, such as a sensor box or a robot you take outside, so it can be found if it goes missing. The owner keeps the private key; the device only ever broadcasts the public key.",
+        "use_case": "smart_home"
+      }
+    ],
+    "risk_level": "medium",
+    "warnings": [
+      "Only track things you own. Never hide a tag on another person, in someone else's bag or on a vehicle you do not own: covert tracking of people is illegal in many places and causes real harm.",
+      "These tags are not anti-stalking safe. They sit outside Apple's accessory program and its unwanted-tracking protections, so never use or present one as a covert tracker or as a way around those protections.",
+      "OpenHaystack tags broadcast a fixed public key, so the tag itself can be followed by other Bluetooth devices nearby. The authors state this in their own disclaimer.",
+      "Fetching reports means signing in with an Apple ID through private, unofficial Apple interfaces. Apple does not endorse this and could block it or act on the account; use an account you can afford to lose rather than your main one.",
+      "Macless Haystack's Docker endpoint (christld/macless-haystack, port 6176) needs an Apple ID with two-factor authentication, SMS or a trusted Apple device for the first sign-in (OSX-KVM if you have no Apple device), and Apple's proprietary x86_64 CoreADI library extracted from an iTunes installer, as its FAQ explains.",
+      "Keep the endpoint off the open internet. If it must be reachable from an untrusted network, put it behind HTTPS and turn on endpoint authentication, as the Macless Haystack README advises.",
+      "An ESP32 is a Wi-Fi-class chip. Even with the battery-optimised firmware it drains a coin cell quickly; plan on a Li-ion pack or USB power, or use an nRF5x board for a long-lived battery tag.",
+      "Bluetooth LE only: there is no ultra-wideband Precision Finding, no sound and no live tracking. A location appears only when an Apple device passes within range, it is approximate, and the Macless Haystack app keeps just the last seven days.",
+      "OpenHaystack is experimental research software, untested and incomplete in its authors' words, and not affiliated with or endorsed by Apple. The esp32c3-openhaystack port has no licence file."
+    ],
+    "sources": [
+      {
+        "label": "OpenHaystack by SEEMOO, TU Darmstadt: app, firmware and protocol notes (AGPL-3.0)",
+        "url": "https://github.com/seemoo-lab/openhaystack",
+        "kind": "repo",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "Who Can Find My Devices? Security and Privacy of Apple's Crowd-Sourced Bluetooth Location Tracking System (PETS 2021)",
+        "url": "https://www.petsymposium.org/2021/files/papers/issue3/popets-2021-0045.pdf",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "Macless Haystack: ESP32 and nRF5x firmware, Docker endpoint and web or Android app, no Apple device needed (AGPL-3.0)",
+        "url": "https://github.com/dchristl/macless-haystack",
+        "kind": "repo",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "Macless Haystack ESP32 firmware: supported chips and flashing steps",
+        "url": "https://github.com/dchristl/macless-haystack/blob/main/firmware/ESP32/README.md",
+        "kind": "guide",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "Macless Haystack FAQ: CoreADI, endpoint authentication and HTTPS",
+        "url": "https://github.com/dchristl/macless-haystack/blob/main/FAQ.md",
+        "kind": "guide",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "esp32c3-openhaystack: OpenHaystack port for ESP32-C3 modules (no licence file)",
+        "url": "https://github.com/timbeh/esp32c3-openhaystack",
+        "kind": "repo",
+        "checked_at": "2026-12-19"
+      },
+      {
+        "label": "@ardchain on X: ESP32 Find My tag post, December 2026",
+        "url": "https://x.com/ardchain/status/2133620519270223967",
+        "kind": "social_post",
+        "checked_at": "2026-12-19"
+      }
+    ],
+    "last_verified": "2026-12-19"
   }
 ]

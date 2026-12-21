@@ -11,7 +11,7 @@ const jsonLd = (html: string) =>
 
 describe("/uses pages", () => {
   for (const locale of ["en", "ja"] as UsesLocale[]) {
-    it(`renders the ${locale} index with one h1, all seven cards and a CollectionPage`, () => {
+    it(`renders the ${locale} index with one h1, all thirteen cards and a CollectionPage`, () => {
       const html = renderToStaticMarkup(createElement(UsesIndex, { locale }));
       expect(count(html, /<h1[\s>]/g)).toBe(1);
       expect(html).toContain(locale === "ja" ? "AIを、モノに。" : "Put your AI on something.");

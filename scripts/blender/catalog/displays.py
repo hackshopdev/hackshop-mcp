@@ -160,6 +160,48 @@ def waveshare_seven():
         block("Discrete capacitor",(x,.172,.09),(.13,.06,.07),"pale",.01)
     label("Rear silkscreen","ESP32-S3  /  LCD 7",.2,.167,-.43,.115,"ivory",(-pi/2,0,0))
 
+
+def waveshare_p4_43():
+    # Portrait 4.3-inch MIPI panel with rounded corners on an ESP32-P4 carrier. Illustrative only.
+    REAR = (pi / 2, 0, pi)  # rear markings read upright from behind
+    panel("Display module metal back",0,.016,0,2.36,3.94,.16,"silver",.085)
+    panel("Rounded capacitive face",0,-.073,0,2.44,4.04,.22,"glass",.12)
+    panel("480 by 800 active area",0,-.146,0,2.13,3.55,.12,"navy")
+    label("Sample heading","VOICE NOTE",0,-.163,1.42,.15,"mint")
+    label("Sample timer","00:12",0,-.163,1.02,.27)
+    for i,value in enumerate((.18,.34,.52,.30,.66,.44,.80,.58,.36,.62,.40,.24,.46,.28,.16)):
+        x=-.84+i*.12
+        panel("Waveform bar",x,-.168,.08,.07,value,.03,"amber" if i==6 else "blue")
+    disk("Talk button ring",0,-.166,-1.08,.34,.012,"ink")
+    disk("Talk button",0,-.176,-1.08,.25,.012,"clay")
+    label("Hint","HOLD TO TALK",0,-.178,-1.56,.10,"pale")
+    panel("Rear circuit board",0,.111,0,2.22,3.78,.12,"board",.075)
+    for sx in (-1,1):
+        for z in (-1.72,1.72):
+            disk("Rear mounting land",sx*.94,.155,z,.072,.015,"gold")
+            disk("Rear through hole",sx*.94,.166,z,.039,.01,"hole")
+    block("40-pin header housing",(-.84,.24,.12),(.25,.13,3.0),"rubber",.015)
+    for row in (-.90,-.78):
+        for i in range(20):
+            block("Header pin",(row,.33,-1.31+i*.1516),(.026,.09,.026),"gold",.004)
+    block("ESP32-P4 package",(.26,.18,.55),(.62,.07,.62),"socket",.02)
+    label("P4 package marking","P4",.26,.218,.55,.18,"silver",REAR)
+    block("ESP32-C6-MINI shielding can",(.42,.19,-.42),(.56,.09,.48),"silver",.02)
+    label("C6 can marking","C6",.42,.236,-.42,.15,"socket",REAR)
+    block("MIPI CSI camera connector",(.30,.18,1.42),(.92,.09,.16),"ivory",.01)
+    block("Audio codec",(-.30,.17,-.92),(.24,.05,.24),"socket",.01)
+    block("Echo cancellation ADC",(.12,.17,-.92),(.24,.05,.24),"socket",.01)
+    block("MX1.25 battery header",(.62,.19,-1.22),(.28,.12,.14),"ivory",.01)
+    block("Speaker header",(.18,.19,-1.22),(.28,.12,.14),"ivory",.01)
+    block("TF card slot",(-.34,.18,.02),(.52,.07,.50),"silver",.012)
+    for x in (-.30,.30):
+        block("USB-C socket",(x,.20,-1.86),(.40,.20,.25),"silver",.029)
+        block("USB-C tongue",(x,.20,-1.99),(.28,.105,.017),"hole",.006)
+    for z in (.92,.52,.12):
+        block("Edge key",(1.19,.14,z),(.08,.12,.22),"abs",.02)
+    label("Rear silkscreen","ESP32-P4  /  LCD 4.3",.30,.167,-1.58,.10,"ivory",REAR)
+
+
 def xy_contour(w, d, cy, radius, corner_samples=9):
     result=[]
     for corner,(sx,sy) in enumerate(((1,1),(-1,1),(-1,-1),(1,-1))):
@@ -468,6 +510,7 @@ def build(device_id):
         "waveshare-esp32-c6-lcd-1-47": waveshare_c6,
         "waveshare-esp32-s3-touch-amoled-1-75": waveshare_round,
         "waveshare-esp32-s3-touch-lcd-7": waveshare_seven,
+        "waveshare-esp32-p4-wifi6-touch-lcd-4-3": waveshare_p4_43,
         "amazon-echo-dot-2nd-gen-echocli": echo_dot,
         "bose-soundtouch-10-api": bose,
         "sonos-play-1-soco": sonos,

@@ -21,7 +21,7 @@ const { devices } = loadCatalog();
 const platforms = Platforms.parse(JSON.parse(readFileSync(join(process.cwd(), "platforms.json"), "utf8")));
 const runTool = createToolRunner({ devices, platforms });
 const SITE = "https://www.hackshop.dev";
-const COMMUNITY_COUNT = 43;
+const COMMUNITY_COUNT = 44;
 // Six robot guides plus the Sticky Calendar.
 const HACKSHOP_COUNT = 7;
 

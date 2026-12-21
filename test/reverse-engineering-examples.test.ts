@@ -188,6 +188,38 @@ describe("reverse-engineering MCP surface", () => {
     ]));
   });
 
+  it("finds the Colorlight 5A-75B ticker as an author demo with its 5V warning", () => {
+    const ctx = loadCoreContext();
+    const id = "colorlight-5a-75b-led-stock-ticker";
+    for (const query of ["5A-75B", "hub75", "stock ticker"]) {
+      const result = findReverseEngineeringExamples({ query, limit: 5 }, ctx);
+      expect(result.matches).toContainEqual(expect.objectContaining({ id, evidence: "author_demo" }));
+    }
+    const record = JSON.parse(readCoreResource("hackshop://reverse-engineering/" + id, ctx)?.text ?? "{}");
+    expect(record.reproducibility).toBe("limited");
+    expect(record.warnings.some((warning: string) => warning.startsWith("5V only"))).toBe(true);
+    expect(record.sources).toEqual(expect.arrayContaining([
+      expect.objectContaining({ url: "https://github.com/davepl/NightDriver-Pi/blob/main/docs/colorlight.md" }),
+    ]));
+  });
+
+  it("finds OpenHaystack as documented work that only tracks what you own", () => {
+    const ctx = loadCoreContext();
+    const id = "openhaystack-esp32-find-my-tag";
+    for (const query of ["openhaystack", "find my", "airtag"]) {
+      const result = findReverseEngineeringExamples({ query, limit: 5 }, ctx);
+      expect(result.matches).toContainEqual(expect.objectContaining({ id, evidence: "documented" }));
+    }
+    const record = JSON.parse(readCoreResource("hackshop://reverse-engineering/" + id, ctx)?.text ?? "{}");
+    expect(record.reproducibility).toBe("repeatable");
+    expect(record.warnings.some((warning: string) => warning.startsWith("Only track things you own"))).toBe(true);
+    expect(record.warnings.join(" ")).toMatch(/fixed public key/);
+    expect(record.warnings.join(" ")).toMatch(/Apple ID/);
+    expect(record.sources).toEqual(expect.arrayContaining([
+      expect.objectContaining({ url: "https://github.com/seemoo-lab/openhaystack" }),
+    ]));
+  });
+
   it("gives actionable errors for template and unknown example URIs", () => {
     const ctx = loadCoreContext();
     expect(resourceNotFoundMessage(

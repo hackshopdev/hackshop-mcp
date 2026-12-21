@@ -42,6 +42,12 @@ SLUGS = [
     "claude-lamp",
     "push-to-talk-remote",
     "old-echo-muse-speaker",
+    "pocket-muse-phone",
+    "morning-printer",
+    "agent-status-board",
+    "plane-radar",
+    "touchscreen-chess",
+    "room-air-sensor",
 ]
 
 # Screen texture size per slug (matches each face's aspect ratio).
@@ -53,6 +59,12 @@ SCREEN_SIZE = {
     "claude-lamp": (540, 966),
     "push-to-talk-remote": (540, 966),
     "old-echo-muse-speaker": (1600, 800),
+    "pocket-muse-phone": (600, 1000),
+    "morning-printer": (464, 1600),  # the printed receipt, not a screen
+    "agent-status-board": (1280, 320),  # 32 x 8 LEDs, 40 px each
+    "plane-radar": (1280, 960),
+    "touchscreen-chess": (1280, 960),
+    "room-air-sensor": (768, 768),
 }
 
 
@@ -190,6 +202,174 @@ def paint_screen(slug: str, path: Path) -> None:
             d.rounded_rectangle([x, 380 - bh / 2, x + 40, 380 + bh / 2], radius=20, fill=(96, 226, 236))
         _center_text(d, 1190, 640, "Listening…", _font(76, "bold"), (230, 240, 255))
         _center_text(d, 1190, 70, "“Hey Muse”", _font(66), (186, 196, 226))
+    elif slug == "pocket-muse-phone":
+        # Portrait chat: one question, one answer, a talk button.
+        img = _gradient(size, (22, 20, 44), (8, 8, 18))
+        d = ImageDraw.Draw(img)
+        _center_text(d, w // 2, 44, "Muse", _font(46, "bold"), (236, 232, 255))
+        d.line([40, 120, w - 40, 120], fill=(60, 58, 96), width=3)
+        d.rounded_rectangle([190, 170, w - 40, 290], radius=36, fill=(110, 92, 240))
+        d.text((222, 196), "What's on today?", font=_font(40, "bold"), fill=(255, 255, 255))
+        d.rounded_rectangle([40, 330, w - 110, 560], radius=36, fill=(44, 44, 72))
+        for i, line in enumerate(["Dentist at 3:00.", "Rain after 4, so", "take the umbrella."]):
+            d.text((74, 362 + i * 62), line, font=_font(40), fill=(232, 232, 246))
+        d.ellipse([w // 2 - 118, 690, w // 2 + 118, 926], fill=(64, 222, 190))
+        _mic(d, w // 2, 800, 30, (10, 34, 32), 14)
+        _center_text(d, w // 2, 600, "Hold BOOT or tap", _font(38), (160, 160, 196))
+    elif slug == "morning-printer":
+        # The printed receipt (58 mm thermal paper): top of the text is the top of the image.
+        paper, ink = (246, 245, 240), (28, 28, 30)
+        img = Image.new("RGB", size, paper)
+        d = ImageDraw.Draw(img)
+        _center_text(d, w // 2, 70, "GOOD MORNING", _font(52, "bold"), ink)
+        _center_text(d, w // 2, 140, "Tuesday 15 December", _font(34), ink)
+        y = 210
+
+        def dashes(y):
+            for x in range(24, w - 24, 22):
+                d.line([x, y, x + 12, y], fill=ink, width=3)
+
+        dashes(y)
+        d.text((28, y + 26), "WEATHER", font=_font(34, "bold"), fill=ink)
+        d.text((28, y + 76), "6°C, rain after 4 pm", font=_font(32), fill=ink)
+        y += 150
+        dashes(y)
+        d.text((28, y + 26), "TODAY", font=_font(34, "bold"), fill=ink)
+        for i, (t, what) in enumerate((("09:30", "Stand-up"), ("13:00", "Lunch, Ramen Ya"),
+                                       ("15:00", "Dentist"), ("19:00", "Pasta night"))):
+            d.text((28, y + 80 + i * 56), t, font=_font(32, "bold"), fill=ink)
+            d.text((140, y + 80 + i * 56), what, font=_font(32), fill=ink)
+        y += 330
+        dashes(y)
+        d.text((28, y + 26), "TO DO", font=_font(34, "bold"), fill=ink)
+        for i, what in enumerate(("Return library books", "Pay the power bill", "Buy coffee beans")):
+            yy = y + 80 + i * 56
+            d.rectangle([30, yy + 6, 54, yy + 30], outline=ink, width=3)
+            d.text((72, yy), what, font=_font(32), fill=ink)
+        y += 280
+        dashes(y)
+        _center_text(d, w // 2, y + 36, "One small thing:", _font(32, "bold"), ink)
+        _center_text(d, w // 2, y + 84, "drink a glass of water", _font(32), ink)
+        _center_text(d, w // 2, y + 124, "before the coffee.", _font(32), ink)
+        dashes(y + 200)
+        _center_text(d, w // 2, y + 230, "printed 07:00 by your AI", _font(26), (90, 90, 94))
+    elif slug == "agent-status-board":
+        # 32 x 8 LED matrix: an amber speech bubble and "YOU?" (the agent is waiting on you).
+        cols, rows, cell = 32, 8, 40
+        on = set()
+        amber = {(r, c) for r in range(1, 6) for c in range(0, 7)} - {(1, 0), (1, 6), (5, 0), (5, 6)}
+        amber |= {(6, 1), (6, 2), (7, 1)}
+        amber -= {(3, 1), (3, 3), (3, 5)}
+        glyphs = {
+            "Y": ["101", "101", "010", "010", "010"],
+            "O": ["111", "101", "101", "101", "111"],
+            "U": ["101", "101", "101", "101", "111"],
+            "?": ["111", "001", "010", "000", "010"],
+        }
+        x = 13
+        for ch in "YOU?":
+            for r, line in enumerate(glyphs[ch]):
+                for c, bit in enumerate(line):
+                    if bit == "1":
+                        on.add((r + 2, x + c))
+            x += len(glyphs[ch][0]) + 1
+        img = Image.new("RGB", size, (10, 10, 12))
+        d = ImageDraw.Draw(img)
+        for r in range(rows):
+            for c in range(cols):
+                cx, cy = c * cell + cell / 2, r * cell + cell / 2
+                col = (255, 170, 40) if (r, c) in amber else (246, 244, 236) if (r, c) in on else (34, 33, 36)
+                d.rounded_rectangle([cx - 15, cy - 15, cx + 15, cy + 15], radius=6, fill=col)
+    elif slug == "plane-radar":
+        # Landscape 320 x 240: a radar scope and the list of planes overhead.
+        img = Image.new("RGB", size, (6, 16, 22))
+        d = ImageDraw.Draw(img)
+        cx, cy, R = 470, 480, 420
+        for k in range(4, 0, -1):
+            r = R * k / 4
+            d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(30, 110, 80), width=4)
+        d.line([cx - R, cy, cx + R, cy], fill=(30, 110, 80), width=3)
+        d.line([cx, cy - R, cx, cy + R], fill=(30, 110, 80), width=3)
+        d.pieslice([cx - R, cy - R, cx + R, cy + R], -60, -20, fill=(20, 80, 56))
+        d.ellipse([cx - 12, cy - 12, cx + 12, cy + 12], fill=(120, 255, 190))
+        planes = [((cx + 190, cy - 210), "SKW5512", (120, 255, 190)), ((cx - 250, cy - 70), "N731PX", (255, 210, 90)),
+                  ((cx + 90, cy + 240), "JBU468", (120, 255, 190))]
+        for (px, py), _, col in planes:
+            d.polygon([(px, py - 22), (px - 16, py + 16), (px, py + 6), (px + 16, py + 16)], fill=col)
+        for (px, py), call, col in planes:
+            d.text((px + 24, py - 30), call, font=_font(34, "bold"), fill=col)
+        d.text((940, 40), "OVERHEAD", font=_font(44, "bold"), fill=(220, 240, 232))
+        rows_ = (("SKW5512", "11,200 ft"), ("N731PX", "3,400 ft"), ("JBU468", "34,000 ft"))
+        for i, (call, alt) in enumerate(rows_):
+            y = 140 + i * 230
+            d.rounded_rectangle([930, y, 1250, y + 200], radius=18, fill=(14, 36, 44))
+            d.text((954, y + 24), call, font=_font(44, "bold"), fill=(236, 246, 242))
+            d.text((954, y + 96), alt, font=_font(40), fill=(150, 200, 186))
+    elif slug == "touchscreen-chess":
+        # Landscape 320 x 240: the board on the left, the move list on the right.
+        img = Image.new("RGB", size, (24, 22, 20))
+        d = ImageDraw.Draw(img)
+        sq, ox, oy = 112, 24, 32
+        light, dark = (236, 217, 182), (176, 134, 98)
+        for r in range(8):
+            for c in range(8):
+                d.rectangle([ox + c * sq, oy + r * sq, ox + (c + 1) * sq, oy + (r + 1) * sq],
+                            fill=light if (r + c) % 2 == 0 else dark)
+        # after 1.e4 e5 2.Nf3 Nc6 3.Bb5: white at the bottom
+        position = {
+            0: "rnbqkbnr", 1: "pppp ppp", 3: "    p   ", 4: "    P   ",
+        }
+        position[0] = "r bqkbnr"
+        position[2] = "  n     "
+        position[3] = " B  p   "
+        position[5] = "     N  "
+        position[6] = "PPPP PPP"
+        position[7] = "RNBQK  R"
+        glyph = {"k": "\u265a", "q": "\u265b", "r": "\u265c", "b": "\u265d", "n": "\u265e", "p": "\u265f"}
+        pf = _font(1, "regular")
+        try:
+            from PIL import ImageFont
+            pf = ImageFont.truetype("/System/Library/Fonts/Apple Symbols.ttf", 104)
+        except OSError:
+            pass
+        for r, line in position.items():
+            for c, ch in enumerate(line):
+                if ch == " ":
+                    continue
+                g = glyph[ch.lower()]
+                x, y = ox + c * sq + sq / 2, oy + r * sq + sq / 2
+                box = d.textbbox((0, 0), g, font=pf)
+                tx, ty = x - (box[0] + box[2]) / 2, y - (box[1] + box[3]) / 2
+                if ch.isupper():
+                    # white piece: dark outline under a light fill
+                    for ddx, ddy in ((-3, 0), (3, 0), (0, -3), (0, 3)):
+                        d.text((tx + ddx, ty + ddy), g, font=pf, fill=(30, 26, 22))
+                    d.text((tx, ty), g, font=pf, fill=(250, 248, 240))
+                else:
+                    d.text((tx, ty), g, font=pf, fill=(28, 24, 22))
+        d.rectangle([ox + 1 * sq, oy + 3 * sq, ox + 2 * sq, oy + 4 * sq], outline=(120, 200, 120), width=6)
+        d.text((962, 40), "Your move", font=_font(40, "bold"), fill=(246, 240, 228))
+        for i, mv in enumerate(("1. e4   e5", "2. Nf3  Nc6", "3. Bb5  ...")):
+            d.text((962, 130 + i * 64), mv, font=_font(36), fill=(210, 200, 186))
+        d.rounded_rectangle([962, 820, 1250, 920], radius=20, fill=(70, 110, 70))
+        _center_text(d, 1106, 846, "Hint", _font(40, "bold"), (240, 250, 240))
+    elif slug == "room-air-sensor":
+        # Square 480 x 480: CO2 first, then tVOC and temperature / humidity.
+        img = _gradient(size, (16, 24, 30), (8, 12, 16))
+        d = ImageDraw.Draw(img)
+        d.text((48, 40), "Office air", font=_font(44, "bold"), fill=(226, 236, 240))
+        d.text((48, 130), "CO", font=_font(52, "bold"), fill=(140, 210, 190))
+        d.text((128, 156), "2", font=_font(34, "bold"), fill=(140, 210, 190))
+        d.text((48, 196), "812", font=_font(180, "bold"), fill=(246, 250, 250))
+        d.text((420, 300), "ppm", font=_font(52), fill=(170, 190, 196))
+        d.rounded_rectangle([48, 410, 720, 436], radius=13, fill=(40, 52, 58))
+        d.rounded_rectangle([48, 410, 330, 436], radius=13, fill=(84, 210, 150))
+        d.text((48, 452), "Fine. Open a window above 1000.", font=_font(30), fill=(170, 190, 196))
+        for i, (label, value) in enumerate((("tVOC index", "96"), ("Temp / RH", "21.4° · 43%"))):
+            x = 48 + i * 344
+            d.rounded_rectangle([x, 540, x + 328, 720], radius=24, fill=(24, 36, 42))
+            d.text((x + 26, 566), label, font=_font(30), fill=(150, 176, 182))
+            d.text((x + 26, 618), value, font=_font(52, "bold"), fill=(240, 246, 246))
     else:
         raise SystemExit(f"unknown slug {slug}")
     img.save(path)
@@ -654,7 +834,50 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 (one scene table)
         "m5stack-sticks3": dict(
             glb="renders/m5stack-sticks3/model.glb", flip_v=True, n=(0, -c15, s15), u=(0, s15, c15),
             drop=["printed-stand"], face="lcd-face", strength=2.2),
+        # Hide each model's own illustrated screen content; the scene paints its own.
+        "waveshare-esp32-p4-wifi6-touch-lcd-4-3": dict(
+            glb="renders/waveshare-esp32-p4-wifi6-touch-lcd-4-3/model.glb", n=(0, -1, 0), u=(0, 0, 1),
+            width_m=0.0645, width_of=None, drop=[],
+            hide=["Hint", "Sample heading", "Sample timer", "Talk button", "Talk button ring", "Waveform bar"],
+            plane="480 by 800 active area", strength=1.8),
+        "raspberry-pi-zero-2w": dict(
+            glb="renders/raspberry-pi-zero-2w/model.glb", n=(0, 0, 1), u=(0, 1, 0), drop=[]),
+        "ulanzi-tc001-awtrix-ng": dict(
+            glb="renders/ulanzi-tc001-awtrix-ng/model.glb", n=(0, -1, 0), u=(0, 0, 1), width_m=0.2,
+            width_of=None, drop=[], hide=["Diffused amber pixels", "Diffused clay pixels", "Diffused ivory pixels"],
+            plane="Diffused abs pixels", strength=2.4),
+        "sunton-esp32-2432s028r": dict(
+            glb="renders/sunton-esp32-2432s028r/model.glb", n=(0, 0, 1), u=(0, 1, 0), width_m=0.086,
+            width_of="ESP32-2432S028R yellow carrier", drop=[],
+            hide=["1", "2", "3", "TOUCH TEST", "Touch target field", "Touch target outline"],
+            plane="Touchscreen", strength=1.6),
+        "seeed-sensecap-indicator": dict(
+            glb="renders/seeed-sensecap-indicator/model.glb", flip_v=True, n=(0, -1, 0), u=(0, 0, 1),
+            drop=[], face="lcd-face", glass="touch-glass", strength=1.8),
     }
+
+    def cable(name, pts, radius, material):
+        """A round cable along a smooth path through pts."""
+        cu = bpy.data.curves.new(name, "CURVE")
+        cu.dimensions = "3D"
+        cu.bevel_depth = radius
+        cu.bevel_resolution = 4
+        cu.use_fill_caps = True
+        sp = cu.splines.new("BEZIER")
+        sp.bezier_points.add(len(pts) - 1)
+        for bp, q in zip(sp.bezier_points, pts):
+            bp.co = q
+            bp.handle_left_type = bp.handle_right_type = "AUTO"
+        cu.materials.append(material.mat if hasattr(material, "mat") else material)
+        return link(bpy.data.objects.new(name, cu))
+
+    def mug_at(mx, my, color, z0=0.0):
+        ceramic = plain(f"mug-{color}", color, 0.22, coat=0.5)
+        mug = cyl("mug", 0.04, 0.095, (mx, my, z0 + 0.0475), ceramic, verts=96, bevel=0.003)
+        inner = cyl("mug-in", 0.035, 0.092, (mx, my, z0 + 0.052), ceramic, verts=96)
+        boolean_cut(mug, inner)
+        cyl("coffee", 0.0352, 0.002, (mx, my, z0 + 0.078), plain("coffee", "#2a160b", 0.05, coat=1.0), verts=96)
+        torus("mug-handle", 0.022, 0.006, (mx + 0.043, my, z0 + 0.05), ceramic, rot=(math.radians(90), 0, 0))
 
     screen_image = bpy.data.images.load(os.path.abspath(args.screen))
 
@@ -1184,6 +1407,268 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 (one scene table)
         area("fill", (0.8, -0.9, 0.2), (0, 0.05, 0.05), (0.8, 0.8), 25, (0.9, 0.94, 1.0))
         area("top", (0.0, -0.2, 0.9), (0, 0.05, 0.05), (0.8, 0.3), 30, (1.0, 0.95, 0.9))
         camera((0.06, -0.55, 0.12), (0.0, 0.05, 0.05), lens=50, fstop=4.0, focus=(0.03, 0.0, 0.045))
+
+    elif slug == "pocket-muse-phone":
+        # The bare 4.3" board (no case: Hackshop has none for it) on a cafe table.
+        rig, parts, size = load_device("waveshare-esp32-p4-wifi6-touch-lcd-4-3")
+        oak = wood("table-oak", "#c8a27a", "#8d6542", coat=0.2)
+        rbox("table", (1.2, 0.8, 0.03), (0, 0.12, -0.015), oak, bevel=0.002)
+        place(rig, (0, 0, 0), (math.radians(-90), 0, math.radians(-14)))
+        lo, hi = bounds(parts)
+        rig.location.z -= lo.z
+        bpy.context.view_layer.update()
+        rbox("notebook", (0.15, 0.21, 0.012), (-0.17, 0.12, 0.006), plain("notebook", "#2f4b6e", 0.6), bevel=0.002,
+             rot=(0, 0, math.radians(12)))
+        cyl("pen", 0.0045, 0.14, (-0.15, 0.1, 0.0165), plain("pen", "#1b1b1d", 0.3, coat=0.5),
+            rot=(0, math.radians(90), math.radians(75)))
+        mug_at(0.15, 0.14, "#e3ddd2")
+        world("#2c2620", 0.1)
+        area("key", (-0.5, -0.4, 0.6), (0, 0.03, 0), (0.6, 0.6), 22, (1.0, 0.93, 0.85))
+        area("fill", (0.5, -0.4, 0.25), (0, 0.03, 0), (0.4, 0.4), 5, (0.85, 0.9, 1.0))
+        area("rim", (0.1, 0.6, 0.3), (0, 0.03, 0), (0.6, 0.2), 12, (1.0, 0.9, 0.8))
+        camera((0.03, -0.17, 0.21), (0.012, 0.02, 0.0), lens=45, fstop=5.6, focus=(0.0, 0.0, 0.008))
+
+    elif slug == "morning-printer":
+        # Kitchen counter at 7 am: a generic USB thermal receipt printer (prop, not a catalog
+        # item), the Pi Zero 2 W that drives it, and this morning's receipt torn off in front.
+        rig, parts, size = load_device("raspberry-pi-zero-2w")
+        stone = plain("counter", "#dcd6cb", 0.35, coat=0.2, bump=0.04, bump_scale=600.0)
+        rbox("counter", (1.4, 0.7, 0.04), (0, 0.15, -0.02), stone, bevel=0.003)
+        tile = plain("tile", "#f1efe9", 0.25, coat=0.4)
+        rbox("grout", (1.4, 0.01, 0.6), (0, 0.405, 0.3), plain("grout", "#bdb7ad", 0.9), bevel=0)
+        for row in range(8):
+            for col in range(-5, 6):
+                x = col * 0.152 + (0.076 if row % 2 else 0.0)
+                rbox("tile", (0.148, 0.01, 0.071), (x, 0.399, 0.038 + row * 0.075), tile, bevel=0.003, segments=2)
+        body = plain("printer", "#3b3e44", 0.45, coat=0.2)
+        px, py = -0.07, 0.09
+        rbox("printer-body", (0.105, 0.125, 0.068), (px, py, 0.034), body, bevel=0.008)
+        rbox("printer-lid-seam", (0.106, 0.002, 0.002), (px, py + 0.01, 0.0685), plain("seam", "#1c1d20", 0.6),
+             bevel=0)
+        rbox("printer-slot", (0.068, 0.004, 0.002), (px, py - 0.045, 0.0685), plain("slot", "#0c0c0e", 0.8), bevel=0)
+        paper = rp.Mat("receipt-stub")
+        paper.set(Base_Color=srgb("#f4f3ee"), Roughness=0.8)
+        rbox("receipt-stub", (0.058, 0.0006, 0.014), (px, py - 0.0455, 0.075), paper, bevel=0,
+             rot=(math.radians(-12), 0, 0))
+        cyl("feed-button", 0.006, 0.003, (px + 0.032, py + 0.035, 0.069), plain("button", "#d6d2c8", 0.4))
+        led = plain("led", "#000000", 0.3)
+        led.set(Emission_Color=(0.2, 1.0, 0.35, 1), Emission_Strength=8.0)
+        cyl("printer-led", 0.0018, 0.002, (px + 0.04, py - 0.0625, 0.05), led, rot=(math.radians(90), 0, 0))
+        # The receipt: a 58 mm strip, the top of the text away from the camera, its ends curling.
+        L, W_ = 0.2, 0.058
+        nu, nv = 6, 80
+        bm = bmesh.new()
+        uvl = bm.loops.layers.uv.new("UVMap")
+        grid = []
+        for i in range(nu + 1):
+            col_ = []
+            for j in range(nv + 1):
+                s_ = L * j / nv
+                lift = 0.0006 + 0.014 * max(0.0, (s_ - (L - 0.035)) / 0.035) ** 2 \
+                    + 0.006 * max(0.0, (0.02 - s_) / 0.02) ** 2
+                col_.append(bm.verts.new((-W_ / 2 + W_ * i / nu, s_ - L / 2, lift)))
+            grid.append(col_)
+        for i in range(nu):
+            for j in range(nv):
+                f = bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
+                for loop, (a, b) in zip(f.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))):
+                    loop[uvl].uv = (a / nu, b / nv)
+        receipt = mesh_obj("receipt", bm, emissive_image("receipt", screen_image, 0.12, paper=True), smooth=True)
+        receipt.location = (-0.005, -0.075, 0.0)
+        receipt.rotation_euler = (0, 0, math.radians(-8))
+        # The Pi on the counter to the printer's right, a USB cable into the printer.
+        place(rig, (0.07, -0.005, 0.0), (math.radians(-90), 0, math.radians(75)))
+        lo, hi = bounds(parts)
+        rig.location.z -= lo.z
+        bpy.context.view_layer.update()
+        black = plain("cable", "#1d1e21", 0.45)
+
+        def port(name):
+            o = next(o for o in parts if o.name == name)
+            a, b = bounds([o])
+            return (a + b) / 2
+
+        c = (bounds(parts)[0] + bounds(parts)[1]) / 2
+        for name, end in (("usb-otg", Vector((px + 0.053, py + 0.03, 0.02))),
+                          ("usb-power", Vector((0.32, 0.3, 0.004)))):
+            p0 = port(name)
+            out = (p0 - c)
+            out.z = 0
+            out.normalize()
+            plug = p0 + out * 0.008
+            rbox(f"{name}-plug", (0.011, 0.011, 0.006), plug, black, bevel=0.002,
+                 rot=(0, 0, math.atan2(out.y, out.x) + math.pi / 2))
+            mid = plug + out * 0.04
+            mid.z = 0.003
+            cable(f"{name}-cable", [plug + out * 0.006, mid, (mid + end) / 2 + Vector((0, 0, 0.0)), end], 0.0018,
+                  black)
+        mug_at(0.16, 0.2, "#c9b59a")
+        world("#e6dccd", 0.12)
+        area("window", (-0.9, -0.5, 0.8), (0, 0.05, 0.0), (1.0, 1.0), 120, (1.0, 0.9, 0.76))
+        area("fill", (0.7, -0.8, 0.3), (0, 0.05, 0.0), (0.8, 0.8), 18, (0.9, 0.94, 1.0))
+        area("top", (0.0, 0.0, 0.9), (0, 0.05, 0.0), (0.8, 0.4), 25, (1.0, 0.96, 0.9))
+        camera((0.04, -0.4, 0.3), (0.01, -0.01, 0.03), lens=48, fstop=7.1, focus=(0.0, -0.05, 0.0))
+
+    elif slug == "agent-status-board":
+        # A pixel clock under the monitor, showing that the coding agent is waiting on you.
+        rig, parts, size = load_device("ulanzi-tc001-awtrix-ng")
+        oak = wood("desk-oak", "#c99d6b", "#8a5d36")
+        rbox("desk", (1.6, 0.9, 0.03), (0, 0.15, -0.015), oak, bevel=0.002)
+        place(rig, (0.0, 0.12, 0.0), (0, 0, math.radians(-6)))
+        lo, hi = bounds(parts)
+        rig.location.z -= lo.z
+        bpy.context.view_layer.update()
+        mon = plain("monitor", "#1d1f22", 0.35, metal=0.3)
+        rbox("monitor-foot", (0.26, 0.18, 0.012), (0.02, 0.42, 0.006), mon, bevel=0.004)
+        rbox("monitor-neck", (0.05, 0.03, 0.32), (0.02, 0.46, 0.17), mon, bevel=0.006)
+        rbox("monitor", (0.62, 0.03, 0.36), (0.02, 0.45, 0.42), mon, bevel=0.006)
+        ed = rp.Mat("editor")
+        ed.set(Base_Color=(0.0, 0.0, 0.0, 1), Roughness=0.15, Emission_Color=srgb("#1d2230"), Emission_Strength=1.0)
+        rbox("monitor-screen", (0.6, 0.001, 0.34), (0.02, 0.4345, 0.42), ed, bevel=0)
+        kb = plain("kb-base", "#2b2d31", 0.5)
+        key = plain("keycap", "#e8e4dc", 0.55, bump=0.03)
+        kb_rot = math.radians(4)
+        kbx, kby = -0.05, -0.08
+        rbox("keyboard", (0.36, 0.12, 0.018), (kbx, kby, 0.009), kb, bevel=0.004, rot=(0, 0, kb_rot))
+        cr, sr = math.cos(kb_rot), math.sin(kb_rot)
+        for row in range(5):
+            for col in range(15):
+                lx = -0.165 + col * 0.0235 + (row % 2) * 0.006
+                ly = -0.045 + row * 0.0215
+                if lx > 0.17:
+                    continue
+                rbox("key", (0.019, 0.018, 0.009), (kbx + lx * cr - ly * sr, kby + lx * sr + ly * cr, 0.022),
+                     key, bevel=0.0025, segments=2, rot=(0, 0, kb_rot))
+        mug_at(0.25, 0.05, "#2f5d62")
+        world("#1c2230", 0.04)
+        area("window", (-0.8, -0.3, 0.7), (0, 0.1, 0), (0.7, 0.7), 22, (0.8, 0.86, 1.0))
+        area("fill", (0.6, -0.6, 0.3), (0, 0.1, 0), (0.5, 0.5), 6, (1.0, 0.9, 0.8))
+        glow = point("matrix-glow", (0.0, 0.08, (lo.z + hi.z) / 2 - lo.z), 0.8, radius=0.04,
+                     color=(1.0, 0.8, 0.55))
+        receivers = bpy.data.collections.new("glow-receivers")
+        receivers.objects.link(bpy.data.objects["desk"])
+        glow.light_linking.receiver_collection = receivers
+        camera((0.06, -0.36, 0.17), (0.0, 0.11, 0.04), lens=55, fstop=4.0, focus=(0.0, 0.1, 0.035))
+
+    elif slug == "plane-radar":
+        # The Cheap Yellow Display on a printed stand (prop) on a windowsill.
+        rig, parts, size = load_device("sunton-esp32-2432s028r")
+        tilt = math.radians(15)
+        place(rig, (0.0, 0.0, 0.0), (-tilt, 0, math.radians(-8)))
+        lo, hi = bounds(parts)
+        rig.location.z -= lo.z - 0.004
+        bpy.context.view_layer.update()
+        lo, hi = bounds(parts)
+        c = (lo + hi) / 2
+        sill = plain("sill", "#ecebe6", 0.4, coat=0.3)
+        rbox("sill", (1.0, 0.26, 0.03), (0, 0.06, -0.015), sill, bevel=0.003)
+        rbox("wall-below", (1.4, 0.02, 0.6), (0, -0.075, -0.33), plain("wall", "#d8d2c6", 0.9), bevel=0)
+        frame_m = plain("window-frame", "#f4f3ef", 0.35)
+        for x in (-0.42, 0.0, 0.42):
+            rbox("mullion", (0.045, 0.06, 0.8), (x, 0.17, 0.4), frame_m, bevel=0.004)
+        rbox("transom", (0.9, 0.06, 0.045), (0, 0.17, 0.02), frame_m, bevel=0.004)
+        glass = rp.mat_glass("window-glass")
+        pane = rbox("pane", (0.86, 0.004, 0.8), (0, 0.17, 0.42), glass, bevel=0)
+        pane.visible_shadow = False
+        sky = rp.Mat("sky")
+        sky.set(Base_Color=(0, 0, 0, 1), Emission_Color=srgb("#9cc6ea"), Emission_Strength=1.6)
+        rbox("sky", (6.0, 0.01, 3.0), (0, 2.5, 1.0), sky, bevel=0)
+        roof = plain("roofs", "#6f7c86", 0.8)
+        for k, (x, h_) in enumerate(((-1.2, 0.35), (-0.4, 0.55), (0.5, 0.3), (1.3, 0.5))):
+            rbox(f"roof-{k}", (0.75, 0.3, h_), (x, 2.2, h_ / 2 - 0.1), roof, bevel=0)
+        pla = plain("stand-pla", "#30353b", 0.55, bump=0.05, bump_scale=9000.0)
+        rbox("stand-base", (0.075, 0.05, 0.004), (c.x, c.y + 0.006, 0.002), pla, bevel=0.0012,
+             rot=(0, 0, math.radians(-8)))
+        back = Vector((0, math.cos(tilt), -math.sin(tilt)))
+        back.rotate(Matrix.Rotation(math.radians(-8), 3, "Z"))
+        rbox("stand-back", (0.05, 0.004, 0.045), c + back * 0.009 + Vector((0, 0, -0.006)), pla, bevel=0.0012,
+             rot=(-tilt, 0, math.radians(-8)))
+        pot_m = plain("terracotta", "#b8633f", 0.8)
+        cyl("pot", 0.04, 0.07, (-0.17, 0.08, 0.035), pot_m, radius2=0.032, verts=64, bevel=0.003)
+        leaf = plain("leaf", "#3f7a3a", 0.45, sheen=0.2)
+        for k in range(8):
+            a = 2 * math.pi * k / 8
+            L_ = 0.07 + (k % 3) * 0.015
+            extrude("leaf", [(0, -0.01), (L_ * 0.6, -0.015), (L_, 0), (L_ * 0.6, 0.015), (0, 0.01)],
+                    0.0015, (-0.17, 0.08, 0.066), leaf, rot=(0, math.radians(-40 - (k % 4) * 10), a))
+        world("#a8c4dc", 0.35)
+        area("room", (-0.4, -0.6, 0.4), (0, 0, 0.03), (0.6, 0.6), 14, (1.0, 0.95, 0.9))
+        area("window-light", (0.2, 0.9, 0.6), (0, 0, 0.03), (1.0, 0.8), 30, (0.85, 0.92, 1.0))
+        camera((-0.05, -0.28, 0.1), (0.0, 0.0, 0.035), lens=55, fstop=4.0, focus=c)
+
+    elif slug == "touchscreen-chess":
+        # The board flat on a table mid-game, two real pieces beside it.
+        rig, parts, size = load_device("sunton-esp32-2432s028r")
+        walnut = wood("table-walnut", "#6e4a2f", "#3b2414", coat=0.3, grain=2.5)
+        rbox("table", (1.2, 0.8, 0.03), (0, 0.1, -0.015), walnut, bevel=0.002)
+        place(rig, (0, 0, 0), (math.radians(-90), 0, math.radians(-6)))
+        lo, hi = bounds(parts)
+        rig.location.z -= lo.z
+        bpy.context.view_layer.update()
+
+        def sphere(name, r, loc, mat):
+            bm = bmesh.new()
+            bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=24, radius=r)
+            o = mesh_obj(name, bm, mat, smooth=True)
+            o.location = loc
+            return o
+
+        def piece(x, y, mat, king=False):
+            s = 1.25 if king else 1.0
+            cyl("piece-base", 0.013 * s, 0.005, (x, y, 0.0025), mat, verts=64, bevel=0.0015)
+            cyl("piece-body", 0.0095 * s, 0.03 * s, (x, y, 0.005 + 0.015 * s), mat, radius2=0.0045 * s, verts=64)
+            torus("piece-collar", 0.0065 * s, 0.0016 * s, (x, y, 0.005 + 0.03 * s), mat)
+            if king:
+                sphere("piece-crown", 0.008 * s, (x, y, 0.005 + 0.038 * s), mat)
+                rbox("cross-v", (0.003, 0.003, 0.012), (x, y, 0.005 + 0.054 * s), mat, bevel=0.0008)
+                rbox("cross-h", (0.009, 0.003, 0.003), (x, y, 0.005 + 0.055 * s), mat, bevel=0.0008)
+            else:
+                sphere("piece-head", 0.0075, (x, y, 0.005 + 0.039), mat)
+
+        ivory = plain("ivory", "#efe6d2", 0.3, coat=0.5)
+        ebony = plain("ebony", "#1c1714", 0.25, coat=0.6)
+        piece(0.1, 0.055, ivory, king=True)
+        piece(0.125, 0.015, ebony)
+        piece(0.085, 0.0, ivory)
+        mug_at(-0.12, 0.12, "#d8d2c4")
+        world("#30261f", 0.08)
+        area("key", (-0.45, -0.35, 0.55), (0, 0.03, 0), (0.5, 0.5), 18, (1.0, 0.93, 0.85))
+        area("fill", (0.5, -0.4, 0.25), (0, 0.03, 0), (0.4, 0.4), 5, (0.85, 0.9, 1.0))
+        area("rim", (0.1, 0.6, 0.3), (0, 0.03, 0), (0.6, 0.2), 12, (1.0, 0.9, 0.8))
+        camera((0.04, -0.14, 0.18), (0.04, 0.016, 0.01), lens=45, fstop=6.3, focus=(0.0, 0.0, 0.006))
+
+    elif slug == "room-air-sensor":
+        # SenseCAP Indicator (D1S / D1Pro) on an office desk, CO2 on screen.
+        rig, parts, size = load_device("seeed-sensecap-indicator")
+        place(rig, (0.0, 0.0, 0.0), (math.radians(-10), 0, math.radians(-12)))
+        lo, hi = bounds(parts)
+        rig.location.z -= lo.z
+        bpy.context.view_layer.update()
+        oak = wood("desk-oak", "#c99d6b", "#8a5d36")
+        rbox("desk", (1.6, 0.9, 0.03), (0, 0.2, -0.015), oak, bevel=0.002)
+        rbox("wall", (3, 0.02, 2), (0, 0.42, 0.6), plain("wall", "#c7d0cc", 0.9, bump=0.05, bump_scale=400.0),
+             bevel=0)
+        cols = ["#2f5d7c", "#d8b56a", "#8a3d36"]
+        z = 0.0
+        for k, col in enumerate(cols):
+            h_ = 0.026 + k * 0.003
+            rbox(f"book-{k}", (0.17 - k * 0.01, 0.23, h_), (-0.2, 0.15, z + h_ / 2), plain(f"book-{k}", col, 0.55),
+                 bevel=0.0015, rot=(0, 0, math.radians(8 - k * 6)))
+            z += h_
+        pot_m = plain("pot", "#e6e1d8", 0.3, coat=0.4)
+        cyl("pot", 0.055, 0.1, (0.17, 0.15, 0.05), pot_m, radius2=0.045, verts=64, bevel=0.003)
+        cyl("soil", 0.05, 0.004, (0.17, 0.15, 0.096), plain("soil", "#3a2a1e", 0.95), verts=48)
+        leaf = plain("leaf", "#3f7a3a", 0.45, sheen=0.2)
+        for k in range(11):
+            a = 2 * math.pi * k / 11
+            L_ = 0.11 + (k % 3) * 0.025
+            extrude("leaf", [(0, -0.014), (L_ * 0.6, -0.022), (L_, 0), (L_ * 0.6, 0.022), (0, 0.014)],
+                    0.0015, (0.17, 0.15, 0.095), leaf, rot=(0, math.radians(-30 - (k % 4) * 12), a))
+        mug_at(-0.19, -0.02, "#2f5d62")
+        world("#d6dcd8", 0.12)
+        area("window", (-1.1, -0.1, 0.5), (0, 0.05, 0.05), (1.0, 1.0), 120, (1.0, 0.96, 0.9))
+        area("fill", (0.8, -0.8, 0.2), (0, 0.05, 0.05), (0.8, 0.8), 20, (0.9, 0.94, 1.0))
+        camera((0.05, -0.36, 0.13), (0.0, 0.02, 0.05), lens=50, fstop=4.0, focus=(0.0, 0.0, 0.05))
 
     else:
         raise SystemExit(f"unknown scene {slug}")

@@ -6,6 +6,16 @@ No third-party model or texture file is committed to this repo. Every file is
 listed with its download URL and sha256 in `scripts/blender/scene-assets.json`,
 and `photoreal_scenes.py fetch` downloads it into a cache outside the repo.
 
+## The six scenes added on 2026-12-19
+
+`pocket-muse-phone`, `morning-printer`, `agent-status-board`, `plane-radar`,
+`touchscreen-chess` and `room-air-sensor` are rendered by
+`scripts/blender/use_case_scenes.py` from the site's own device models
+(`site/public/renders/<device>/model.glb`) and props modelled in that script
+(the receipt printer, cables, receipt, stand, chess pieces, books, plant and
+mugs). They use no downloaded model, texture, HDRI or photo. The receipt
+printer is a generic shape, not a specific product.
+
 ## Device models (manufacturer files)
 
 | Scene | Device | Source | Licence |

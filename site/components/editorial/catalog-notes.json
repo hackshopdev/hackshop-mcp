@@ -458,5 +458,9 @@
   "waveshare-esp32-s3-touch-lcd-4-3b": {
     "en": "This wide touchscreen gives CPU load and the current track enough room to be readable on a desk. ClawPal supplies a Windows companion and a print profile for the 4.3B. Check the B on the board before committing filament.",
     "ja": "横長の画面にCPUのグラフや再生中の曲を表示できる卓上パネルです。ClawPalにはWindows用コンパニオンと4.3B専用ケースの印刷データがあります。印刷を始める前に、基板の型番末尾のBを確認してください。"
+  },
+  "waveshare-esp32-p4-wifi6-touch-lcd-4-3": {
+    "en": "A phone-shaped 4.3-inch portrait touchscreen with two mics, a speaker codec, a battery header and a camera connector, which makes it a natural pocket Muse candidate. The Muse SDK lists it as experimental; Hackshop hasn't flashed it yet, so treat it as a project board, not a supported body.",
+    "ja": "スマートフォンのような縦長4.3インチのタッチ画面に、2つのマイク、スピーカー用コーデック、バッテリー端子、カメラ端子を備えています。ポケットサイズのMuseの候補ですが、Muse SDKでは実験的な扱いで、Hackshopはまだ書き込みを試していません。対応済みの本体ではなく、工作用のボードとして扱ってください。"
   }
 }

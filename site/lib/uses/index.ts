@@ -20,17 +20,17 @@ export const BODY_PATHS = { en: "/body", ja: "/ja/body" } as const;
 export const INDEX_COPY = {
   en: {
     title: "Put your AI on something.",
-    metaTitle: "Put your AI on something: 7 gadgets to build · Hackshop",
+    metaTitle: "Put your AI on something: 13 gadgets to build · Hackshop",
     description:
-      "Start with what you want your AI to do, then pick the hardware. Seven builds with the board, the price, the steps and real projects by other makers.",
+      "Start with what you want your AI to do, then pick the hardware. Thirteen builds with the board, the price, the steps and real projects by other makers.",
     intro:
       "Start with what you want the AI to do for you, then work back to the hardware. Each page has the board, the price, the build steps and real projects by other makers.",
   },
   ja: {
     title: "AIを、モノに。",
-    metaTitle: "AIを、モノに。身の回りに置けるAIガジェット7選 · Hackshop",
+    metaTitle: "AIを、モノに。身の回りに置けるAIガジェット13選 · Hackshop",
     description:
-      "AIに何をしてほしいかから始めて、ハードウェアを選びます。ボード、価格、作り方、ほかのメイカーの作例をまとめた7つの使い方。",
+      "AIに何をしてほしいかから始めて、ハードウェアを選びます。ボード、価格、作り方、ほかのメイカーの作例をまとめた13の使い方。",
     intro:
       "AIに何をしてほしいかから始めて、必要なハードウェアへさかのぼります。各ページに、ボード、価格、作り方、ほかのメイカーによる実例をまとめました。",
   },
@@ -130,6 +130,18 @@ export function boardPriceLabel(id: string, locale: UsesLocale): string {
   return hardware.priceUsd ?? (used ? "Used, price varies" : "Price not checked");
 }
 
+/**
+ * The board price a use case shows on its card and hero: the catalog or
+ * Japanese shop price when there is one, else the use case's own priceNote
+ * (a dated seller listing), else boardPriceLabel's fallback.
+ */
+export function useCasePriceLabel(useCase: Pick<UseCase, "featured" | "priceNote">, locale: UsesLocale): string {
+  const hardware = hardwareFor(useCase.featured);
+  const hasPrice = Boolean(hardware.priceUsd) || (locale === "ja" && japaneseSellersFor(useCase.featured).length > 0);
+  if (!hasPrice && useCase.priceNote) return useCase.priceNote.short[locale];
+  return boardPriceLabel(useCase.featured, locale);
+}
+
 export function hoursLabel(hours: UseHardware["hours"], locale: UsesLocale): string {
   if (!hours) return locale === "ja" ? "目安なし" : "Not timed yet";
   const range = hours.min === hours.max ? `${hours.min}` : `${hours.min}–${hours.max}`;
@@ -180,10 +192,18 @@ export const useCampaign = (slug: UseSlug | "index") => `uses_${slug}`;
 
 // ---------------------------------------------------------------- metadata
 
-function socialCard(id: string, locale: UsesLocale): string {
-  // Render-based share cards already exist for every featured board.
-  const nested = ["m5stack-cores3", "amazon-echo-show-5-2nd-gen-techo5"].includes(id);
-  return `/social/${locale}/${nested ? "devices/" : ""}${id}.jpg`;
+// Render-based share cards that live under /social/<locale>/devices/.
+const NESTED_CARDS = ["m5stack-cores3", "amazon-echo-show-5-2nd-gen-techo5", "ulanzi-tc001-awtrix-ng", "sunton-esp32-2432s028r"];
+// Featured boards with no share card yet: the page's own scene render is used.
+const NO_CARD = ["waveshare-esp32-p4-wifi6-touch-lcd-4-3"];
+
+function socialImage(useCase: UseCase, locale: UsesLocale): ShareImage {
+  const id = useCase.featured;
+  if (NO_CARD.includes(id)) {
+    return { url: useCase.image.src, width: useCase.image.width, height: useCase.image.height, type: "image/webp", alt: useCase.image.alt[locale] };
+  }
+  const url = `/social/${locale}/${NESTED_CARDS.includes(id) ? "devices/" : ""}${id}.jpg`;
+  return { url, width: 1200, height: 630, type: "image/jpeg", alt: useCase.image.alt[locale] };
 }
 
 function withAlternates(meta: Metadata, en: string, ja: string, locale: UsesLocale): Metadata {
@@ -203,10 +223,7 @@ export function usesIndexMetadata(locale: UsesLocale): Metadata {
 }
 
 export function useCaseMetadata(useCase: UseCase, locale: UsesLocale): Metadata {
-  const image: ShareImage = {
-    url: socialCard(useCase.featured, locale), width: 1200, height: 630, type: "image/jpeg",
-    alt: useCase.image.alt[locale],
-  };
+  const image = socialImage(useCase, locale);
   return withAlternates(
     pageMetadata(useCase.metaTitle[locale], useCase.description[locale], usePath(useCase.slug, locale), image),
     usePath(useCase.slug, "en"),

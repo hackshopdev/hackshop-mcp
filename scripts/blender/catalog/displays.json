@@ -14,6 +14,11 @@
     "detail": "The original 800 × 480 touch board has a flat black landscape face and an exposed rear carrier with wired interfaces. The screen shows a sample workshop readout.",
     "detailJa": "初代の800 × 480タッチモデル。前面は黒い横長パネルで、背面の基板には有線接続用の端子があります。画面には作例として作業場の計器を表示しています。"
   },
+  "waveshare-esp32-p4-wifi6-touch-lcd-4-3": {
+    "source": "https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-4.3.htm",
+    "detail": "The 4.3-inch board stands in portrait with a rounded glass face. The rear carrier shows the ESP32-P4, the C6 radio can, the 40-pin header and two USB-C ports. The voice-note screen is original sample content.",
+    "detailJa": "4.3インチのボードを縦向きに置き、角の丸いガラス面を見せています。背面の基板にはESP32-P4、C6無線モジュールのシールド、40ピンヘッダー、2つのUSB-C端子があります。画面の音声メモは作例用に描き起こしました。"
+  },
   "amazon-echo-dot-2nd-gen-echocli": {
     "source": "https://www.ifixit.com/Device/Amazon_Echo_Dot_2nd_Generation",
     "detail": "Second-generation puck with a glossy sidewall, a light ring, four top keys, micro-USB and a 3.5 mm output.",

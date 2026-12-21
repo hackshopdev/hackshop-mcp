@@ -16,7 +16,7 @@ const pairs = [
 describe("/uses indexing", () => {
   it("lists /uses, every use page and /body in the sitemap with reciprocal alternates", () => {
     const entries = sitemap();
-    expect(pairs).toHaveLength(9);
+    expect(pairs).toHaveLength(15);
     for (const [en, ja] of pairs) {
       const english = entries.filter((e) => e.url === site + en);
       const japanese = entries.filter((e) => e.url === site + ja);
@@ -63,7 +63,7 @@ describe("/uses indexing", () => {
     expect(indexNowUrls()).toEqual(usesIndexNowUrls());
     const payload = indexNowPayload();
     expect(payload).toMatchObject({ host: "www.hackshop.dev", key, keyLocation: `${site}/${key}.txt` });
-    expect(payload.urlList).toHaveLength(18);
+    expect(payload.urlList).toHaveLength(30);
     expect(() => indexNowPayload(["https://example.com/x"])).toThrow();
     const script = readFileSync("scripts/indexnow.mjs", "utf8");
     expect(script).toMatch(/const send = argv\.includes\("--send"\)/);

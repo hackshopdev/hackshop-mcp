@@ -17,7 +17,7 @@ Browse studio illustrations, device profiles and project references in the [hard
 
 Each guide includes a 3D print library at #printing with 3MF, STL, STEP, quantities, orientation, slicer settings, fit checks and hashes, plus a parts and tools checklist, drawings and a simulation. These are digital prototypes. Physical assembly and operation are unverified.
 
-`find_build_guides` also searches 43 community builds: third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate and ratgdo. They are not built or tested by Hackshop; each carries its project link, licence, evidence label (`documented` or `author_demo`) and safety notes.
+`find_build_guides` also searches 44 community builds: third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate and ratgdo. They are not built or tested by Hackshop; each carries its project link, licence, evidence label (`documented` or `author_demo`) and safety notes.
 
 ## Use cases: put your AI on something
 
@@ -32,6 +32,12 @@ Plan use-case first: ask "What do you want your AI to do for you?" and where the
 - [Claude desk signal](https://www.hackshop.dev/uses/claude-lamp): Anthropic's open-source desk buddy shows Claude Code and Cowork approvals over Bluetooth LE. Written for the M5StickC Plus; the StickC Plus2 needs a driver fork.
 - [Push-to-talk remote](https://www.hackshop.dev/uses/push-to-talk-remote): Muse on an M5Stack StickS3.
 - [On your old Echo](https://www.hackshop.dev/uses/old-echo-muse-speaker): Hey Muse on TECHO5 Linux for the Echo Show 5 (2nd gen, C76N8S). High brick risk; destructive steps are human-run only.
+- [Pocket Muse phone](https://www.hackshop.dev/uses/pocket-muse-phone): Muse on the Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3, a 4.3-inch touch board the Muse Gadget SDK supports experimentally. Hackshop hasn't flashed it and the planner doesn't offer it.
+- [Morning printer](https://www.hackshop.dev/uses/morning-printer): Muse on Linux on a Raspberry Pi Zero 2 W driving a USB thermal receipt printer. Hackshop hasn't tested a printer.
+- [Agent status board](https://www.hackshop.dev/uses/agent-status-board): Claude Code hooks send status to a Ulanzi TC001 pixel clock running AWTRIX NG over local HTTP or MQTT. Not Muse.
+- [Plane radar](https://www.hackshop.dev/uses/plane-radar): open-source flight-tracker firmware on the ESP32 Cheap Yellow Display (ESP32-2432S028R) using adsb.lol data (ODbL, 500 requests a day per IP without a key). No AI on the board.
+- [Touchscreen chess](https://www.hackshop.dev/uses/touchscreen-chess): open-source chess firmware on the same Cheap Yellow Display, with the engine on the ESP32. No AI service.
+- [Room air sensor](https://www.hackshop.dev/uses/room-air-sensor): Muse reads CO2, tVOC, temperature and humidity on a Seeed SenseCAP Indicator D1S or D1Pro (the D1 has no sensors).
 
 ## Kits: rebuild what other people made
 
@@ -113,7 +119,7 @@ Local npm server:
 - `intake_gadget`: the intake questions in order: first "What do you want your AI to do for you?" (`use_case`: the use cases above, each with its page and featured board, or something else), then where it lives, how you interact, room sensing and budget; why they matter and how answers map to `plan_gadget`.
 - `plan_gadget`: deterministic Muse board planner. Pass the human's `use_case` and `answers` (answers alone still work); it returns `use_case` (page and featured board), fit (`all`, `partial`, `none` or `unknown`; `none` also when the idea is out of scope and no need is met, so offer `see_also` instead of a build), warnings (for the person), `agent_hints` (for the agent), `out_of_scope`, notes, intake status, remaining questions, picks with difficulty and build links, and `see_also` (matching build guides plus firmware-playbook and reverse-engineering calls for reuse ideas).
 - `get_build_plan`: deterministic difficulty, flash warnings, parts, shopping list, assembly with verify checks, flashing, pairing and agent brief.
-- `find_build_guides`: search Hackshop's build guides (digital prototypes: designed and simulated, not physically built) and 43 community builds (third-party, not built or tested by Hackshop) by idea or keyword, English or Japanese.
+- `find_build_guides`: search Hackshop's build guides (digital prototypes: designed and simulated, not physically built) and 44 community builds (third-party, not built or tested by Hackshop) by idea or keyword, English or Japanese.
 - `assess_hackability`: catalog lookup with brick risk, firmware links and build-page URL.
 - `find_reverse_engineering_examples`: search current source-linked hardware projects and research methods. Results label independent reproductions, documented builds, author demos and analysis-only evidence separately. Optional use_case and max_device_price_usd filters return source-backed design starters with dated device-only prices and stock. Unknown prices are excluded by price filters; hosts, accessories, shipping and tax are extra.
 - `find_firmware_playbooks`: discover curated firmware, local-protocol and cloud-replacement paths, preferring the least invasive.
