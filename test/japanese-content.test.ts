@@ -30,7 +30,9 @@ describe.each(groups)("Japanese $prefix details", ({ pages, prefix, slugs, japan
       expect(meta.alternates?.languages?.en).toBe('/' + prefix + '/' + slug);
       expect(meta.title).toMatch(/[ぁ-んァ-ン一-龯]/);
       const markup = renderToStaticMarkup(await pages.default(props));
-      expect(markup).toContain("<h1>" + meta.title + "</h1>");
+      // The page heading is the title without the " · Hackshop" suffix.
+      expect(meta.title).toMatch(/ · Hackshop$/);
+      expect(markup).toContain("<h1>" + String(meta.title).replace(/ · Hackshop$/, "") + "</h1>");
       expect(markup).toMatch(/出典|参照する資料/);
       expect(markup).not.toMatch(/<main\b/);
       titles.add(meta.title);

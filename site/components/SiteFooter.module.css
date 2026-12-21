@@ -16,6 +16,7 @@
 .about p { max-width: 34ch; margin: .75rem 0 1rem; line-height: 1.55; }
 .socials, .legal { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; }
 .socials a, .legal a { padding: .45rem 0; }
+.socials a { min-width: 24px; }
 .footer a { text-decoration: none; color: #d1d8cf; }
 .footer a:hover { color: white; text-decoration: underline; text-underline-offset: .2em; }
 .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }

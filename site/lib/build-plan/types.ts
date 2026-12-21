@@ -62,7 +62,11 @@ export interface PlatformBoard {
   tier: string;
   kind: string;
   build: string;
-  chip?: "esp32" | "esp32c5" | "esp32c6" | "esp32s3";
+  chip?: "esp32" | "esp32c5" | "esp32c6" | "esp32s3" | "esp32p4" | "bk7258" | "nrf54l15";
+  sdk_status?: "official" | "experimental";
+  sdk_caveat?: string;
+  web_flasher?: boolean;
+  planner?: boolean;
   eol?: boolean;
   note: string;
   price_note?: string;
@@ -81,8 +85,10 @@ export interface Platform {
   sdk_repo: string;
   sdk_path: string;
   docs_url: string;
+  web_flasher_url?: string;
   toolchain: string;
   setup_steps: string[];
+  sources?: string[];
   tiers: Array<{
     id: string;
     label: string;

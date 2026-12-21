@@ -169,13 +169,21 @@ const IdeaSchema = z.preprocess(
 
 const UseCaseSchema = z.enum(USE_CASE_VALUES);
 
-/** `answers.use_case` is accepted as an alias for the top-level `use_case`. */
+/**
+ * `answers.use_case` is accepted as an alias for the top-level `use_case`, and
+ * `query` (find_build_guides' field) for `idea`, so a misnamed idea isn't
+ * silently dropped and planned as an empty request.
+ */
 function liftUseCase(raw: unknown): unknown {
   if (raw === undefined || raw === null) return {};
   if (typeof raw !== "object" || Array.isArray(raw)) return raw;
-  const record = raw as Record<string, unknown>;
+  let record = raw as Record<string, unknown>;
+  if (record.idea === undefined && typeof record.query === "string") {
+    const { query, ...rest } = record;
+    record = { ...rest, idea: query };
+  }
   const answers = record.answers;
-  if (!answers || typeof answers !== "object" || Array.isArray(answers) || !("use_case" in answers)) return raw;
+  if (!answers || typeof answers !== "object" || Array.isArray(answers) || !("use_case" in answers)) return record;
   const { use_case: nested, ...rest } = answers as Record<string, unknown>;
   return {
     ...record,
@@ -189,7 +197,7 @@ export const planGadgetInput = z.preprocess(
   z.object({
     idea: IdeaSchema,
     use_case: UseCaseSchema.optional(),
-    platform: z.enum(["muse-esp32", "muse-linux", "esphome-voice", "any"]).default("any"),
+    platform: z.enum(["muse-esp32", "muse-linux", "esphome-voice", "muse-beken", "muse-zephyr", "any"]).default("any"),
     budget_usd: z.number().positive().max(100000).optional(),
     owned_device_ids: z.array(z.string().min(1)).max(50).optional(),
     needs: z.array(NeedSchema).optional(),
@@ -297,6 +305,7 @@ export const SCOPE_LIMIT_IDS = [
   "led-lighting",
   "large-display",
   "outdoor",
+  "gps-cellular",
   "device-reuse",
 ] as const;
 export type ScopeLimitId = (typeof SCOPE_LIMIT_IDS)[number];
@@ -411,7 +420,15 @@ const NON_MUSE_ASSISTANTS: Array<[RegExp, string]> = [
 const MOVEMENT_KEYWORDS = [
   "move",
   "moves",
+  "moving around",
+  "moves around",
   "drive",
+  "drives",
+  "drives around",
+  "driving around",
+  "self-driving",
+  "roams",
+  "roaming",
   "wheels",
   "walk",
   "roll",
@@ -421,7 +438,11 @@ const MOVEMENT_KEYWORDS = [
   "grab",
   "gripper",
   "servo",
+  "servos",
   "motor",
+  "motors",
+  "motorized",
+  "motorised",
   "robot that moves",
   "wheel",
   "wheels",
@@ -461,10 +482,10 @@ const MOVEMENT_KEYWORDS = [
 ];
 const MOVEMENT_JA = /ドローン|芝刈り|車輪|ロボットカー|ラジコン|ロボット掃除機|自走|スケートボード|アニマトロニクス|階段を(?:上|登|昇)/g;
 const MOVEMENT_ROBOT_JA = /動く|動き|走る|走り|歩く|移動/;
-const NOT_MOVEMENT = /\b(hard|flash|usb|thumb|google|external|network|disk|ssd|nas|shared)\s+drive\b/gi;
+const NOT_MOVEMENT = /\b(hard|flash|usb|thumb|google|external|network|disk|ssd|nas|shared)\s+drives?\b/gi;
 
 export const MOVEMENT_WARNING =
-  "These agent-gadget boards can't move or use arms; they're screens, speakers, mics and sensors. Hackshop has no board plan for a moving robot, but its build guides and community builds cover some: rovers, robot arms, robot cars, mowers and drones.";
+  "These agent-gadget boards can't drive around or use arms; they're screens, speakers, mics and sensors (the M5Stack Stack-Chan's head only turns and nods). Hackshop has no board plan for a moving robot, but its build guides and community builds cover some: rovers, robot arms, robot cars, mowers and drones.";
 
 interface ScopeLimit {
   id: Exclude<ScopeLimitId, "movement" | "device-reuse">;
@@ -541,6 +562,16 @@ const SCOPE_LIMITS: ScopeLimit[] = [
     keywords_ja: ["屋外", "野外", "ベランダ", "裏庭", "中庭", "お庭", "庭で", "庭に", "庭の", "庭先"],
     warning:
       "These boards are indoor devices with no weatherproof enclosure or outdoor-rated power. Outdoors, mount it in a sealed, ventilated enclosure, or keep it inside and read an outdoor sensor.",
+  },
+  {
+    id: "gps-cellular",
+    keywords: [
+      "gps", "gnss", "gps tracker", "location tracker", "track my location", "live location", "cellular", "lte",
+      "4g", "sim card",
+    ],
+    keywords_ja: ["位置情報", "現在地", "モバイル回線", "SIMカード"],
+    warning:
+      "These boards have no GPS or cellular radio; they work over Wi-Fi in range of your network. Tracking a bike, car or pet away from home needs a dedicated GPS tracker with its own cellular plan.",
   },
 ];
 
@@ -669,6 +700,8 @@ export function planGadget(
       if (effectivePlatform === "any" && seenDevices.has(board.device_id)) continue;
       const device = catalogById.get(board.device_id);
       if (!device) continue;
+      // Boards the planner doesn't offer still plan when the human owns one or picks their platform.
+      if (board.planner === false && effectivePlatform === "any" && !owned.has(device.id)) continue;
       seenDevices.add(board.device_id);
       candidates.push(scoreBoard({
         device,
@@ -770,7 +803,9 @@ export function planGadget(
         anyWorkableWithinBudget,
         outOfScope: outOfScope.length > 0,
       });
-  const related = seeAlso({ idea, needs, reuse, outOfScope, scopeWords: scopeKeywords(idea, limits), ctx });
+  // GPS words would point at builds that merely contain a GPS (a robot mower), not at the idea.
+  const guideLimits = limits.filter((limit) => limit.id !== "gps-cellular");
+  const related = seeAlso({ idea, needs, reuse, outOfScope, scopeWords: scopeKeywords(idea, guideLimits), ctx });
   const reusePointers = related.tools.some((tool) => tool.tool !== "find_build_guides");
   const suggestedUseCase = chosenUseCase ? null : inferUseCase(idea);
   const useCase = chosenUseCase

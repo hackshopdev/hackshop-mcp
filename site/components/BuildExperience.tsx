@@ -198,7 +198,7 @@ function buildNextSteps({
     items.push({
       eyebrow: "Compare boards",
       title: "Compare all Muse boards",
-      description: "Filter 24 ESP32 boards and Linux boxes by price, voice, camera, and difficulty.",
+      description: "Compare ESP32 boards and Linux boxes by price, voice, camera, and difficulty, and see every board on the SDK list.",
       href: "/muse",
       cta: "Compare boards",
     });

@@ -449,6 +449,22 @@
   color: var(--muted);
 }
 
+.imageBox {
+  position: relative;
+}
+
+.renderTag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--text);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
 .imageBox img {
   display: block;
   width: 100%;

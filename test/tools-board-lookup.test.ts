@@ -3,68 +3,103 @@ import platforms from "../platforms.json";
 import { boardPath } from "../site/lib/board-slugs";
 import {
   BOARDS,
-  SDK_ESP32_BOARD_COUNT,
+  MUSE_WEB_FLASHER_URL,
   UNKNOWN_BOARD_CHECKS,
+  WEB_FLASHER_NOTE,
   boardById,
+  entryForSdkRow,
   lookupBoard,
   resolveLinks,
+  sdkBoardCounts,
+  sdkBoardRows,
+  sdkIndexEntries,
   searchBoards,
   whatWorks,
 } from "../site/lib/tools/board-lookup";
 import { BOARD_PRICES } from "../site/lib/tools/board-prices";
 
-// The fact sheet's "Supported board table" (esp32/README.md), in SDK order.
-const SDK_TABLE = [
-  "ESP32-C5 DevKitC-1",
-  "ESP32-C6 devkit",
-  "ESP32-S3-DevKitC-1",
-  "ideaspark ESP32",
-  "Waveshare ESP32-C6-LCD-1.47",
-  "Seeed SenseCAP Indicator",
-  "Seeed reTerminal E1001",
-  "Seeed reTerminal E1002",
-  "Home Assistant Voice",
-  "Seeed reSpeaker Lite with XIAO ESP32-S3",
-  "Waveshare ESP32-S3-Touch-AMOLED-1.75C",
-  "Waveshare ESP32-S3-Touch-AMOLED-1.75",
-  "Espressif ESP32-S3-BOX-3",
-  "AIPI Lite",
-  "Waveshare ESP32-C6-Touch-AMOLED-1.8",
-  "Seeed SenseCAP Watcher",
-  "M5Stack Cardputer ADV",
-  "M5Stack StickS3",
-  "M5Stack StopWatch",
-  "M5Stack CoreS3",
-  "Guition JC3248W535",
-  "M5Stack StickC Plus2",
-  "M5Stack Core2",
-  "Freenove FNK0104B",
-];
+type PlatformRow = {
+  id: string;
+  web_flasher_url?: string;
+  boards: Array<{ device_id: string; sdk_status?: string; web_flasher?: boolean }>;
+  sdk_boards?: Array<{ name: string; status: string; device_id?: string; web_flasher: boolean }>;
+};
+const allPlatforms = platforms as unknown as PlatformRow[];
+const esp32Platform = allPlatforms.find((platform) => platform.id === "muse-esp32")!;
+// The SDK's own ESP32 board list (esp32/README.md), as platforms.json records it.
+const sdkRows = sdkBoardRows(platforms);
+const indexEntries = sdkIndexEntries(platforms);
+const everyBoard = [...BOARDS, ...indexEntries];
 
 const listed = BOARDS.filter((entry) => entry.family === "esp32");
-const buildDeviceIds = new Set(
-  (platforms as Array<{ boards: Array<{ device_id: string }> }>).flatMap((platform) =>
-    platform.boards.map((board) => board.device_id),
-  ),
-);
+const buildDeviceIds = new Set(allPlatforms.flatMap((platform) => platform.boards.map((board) => board.device_id)));
 
 describe("board lookup data", () => {
-  it("lists exactly the 24 boards in the SDK table", () => {
-    expect(SDK_TABLE).toHaveLength(SDK_ESP32_BOARD_COUNT);
-    expect(listed).toHaveLength(SDK_ESP32_BOARD_COUNT);
-    for (const name of SDK_TABLE) {
-      const matches = listed.filter((entry) => entry.name.includes(name));
-      expect(matches.length, name).toBeGreaterThanOrEqual(1);
+  it("matches every detailed ESP32 entry to a row of the SDK's board list", () => {
+    expect(sdkRows.length).toBe(esp32Platform.sdk_boards!.length);
+    for (const entry of listed) {
+      const row = sdkRows.find(
+        (candidate) =>
+          (candidate.device_id && entry.deviceIds.includes(candidate.device_id)) || candidate.name === entry.name,
+      );
+      expect(row, entry.id).toBeDefined();
+      expect(entry.status, entry.id).toBe(row!.status === "experimental" ? "experimental" : "supported");
     }
     expect(new Set(BOARDS.map((entry) => entry.id)).size).toBe(BOARDS.length);
   });
 
-  it("marks the two experimental boards and nothing else", () => {
-    expect(listed.filter((entry) => entry.status === "experimental").map((entry) => entry.id).sort()).toEqual([
-      "cardputer-adv",
-      "respeaker-lite",
-    ]);
+  it("covers every row of the SDK's ESP32 list, detailed or from the index", () => {
+    const counts = sdkBoardCounts(platforms);
+    expect(counts.esp32).toBe(sdkRows.length);
+    expect(counts.experimental).toBe(sdkRows.filter((row) => row.status === "experimental").length);
+    expect(listed.length + indexEntries.length).toBe(counts.esp32);
+    for (const row of sdkRows) {
+      const entry = entryForSdkRow(row) ?? indexEntries.find((candidate) => candidate.name === row.name);
+      expect(entry, row.name).toBeDefined();
+      expect(entry!.status, row.name).toBe(row.status === "experimental" ? "experimental" : "supported");
+    }
+    expect(new Set(everyBoard.map((entry) => entry.id)).size).toBe(everyBoard.length);
+    expect(indexEntries.every((entry) => entry.indexOnly && entry.family === "esp32")).toBe(true);
     expect(listed.every((entry) => entry.status !== "not-listed")).toBe(true);
+  });
+
+  it("lists the Beken and Zephyr gadgets as experimental Bluetooth boards", () => {
+    for (const id of ["muse-beken", "muse-zephyr"]) {
+      const rows = sdkBoardRows(platforms, id);
+      expect(rows.length, id).toBeGreaterThan(0);
+      for (const row of rows) {
+        const entry = entryForSdkRow(row);
+        expect(entry?.family, row.name).toBe("ble");
+        expect(entry?.status, row.name).toBe("experimental");
+      }
+    }
+    const beken = whatWorks(lookupBoard("bk7258")!);
+    expect(beken.find((row) => row.label === "Connects through")?.value).toContain("Bluetooth LE");
+    expect(beken.find((row) => row.label === "Home-network tunnel")).toBeUndefined();
+    expect(beken.find((row) => row.label === "Camera")?.ok).toBe(true);
+  });
+
+  it("points boards in Meta's web flasher at it", () => {
+    expect(MUSE_WEB_FLASHER_URL).toBe(esp32Platform.web_flasher_url);
+    const flasher = new Map(esp32Platform.boards.map((board) => [board.device_id, board.web_flasher === true]));
+    for (const entry of listed) {
+      const inFlasher = entry.deviceIds.some((id) => flasher.get(id));
+      expect(entry.flashNotes.includes(WEB_FLASHER_NOTE), entry.id).toBe(inFlasher);
+    }
+    for (const entry of indexEntries) {
+      const row = sdkRows.find((candidate) => candidate.name === entry.name)!;
+      expect(entry.flashNotes.includes(WEB_FLASHER_NOTE), entry.id).toBe(row.web_flasher);
+    }
+  });
+
+  it("uses Meta's current SDK repo and ESP-IDF facts", () => {
+    for (const entry of everyBoard) {
+      expect(entry.sdkUrl, entry.id).not.toContain("facebookincubator");
+    }
+    const unknown = UNKNOWN_BOARD_CHECKS.map((check) => check.body).join(" ");
+    expect(unknown).toContain("ESP32-C3");
+    expect(unknown).toContain("ESP32-P4");
+    expect(unknown).toContain("by default");
   });
 
   it("covers the Linux SDK boards", () => {
@@ -126,10 +161,35 @@ describe("board search", () => {
       ["Dell Wyse 5070", "linux-computer"],
       ["ESP32-C3 SuperMini", "other-esp32-chips"],
       ["ESP32-WROOM-32E", "esp32-devkitc-wroom"],
+      ["Stack-Chan", "m5stack-stackchan"],
+      ["reTerminal E1003", "reterminal-e1003"],
+      ["reTerminal Sticky", "reterminal-sticky"],
+      ["Cheap Yellow Display", "esp32-2432s028-cyd"],
+      ["ESP32-2432S028R", "esp32-2432s028-cyd"],
+      ["Waveshare ESP32-S3-Touch-LCD-7", "waveshare-s3-touch-lcd-7"],
+      ["Waveshare ESP32-P4-WIFI6-Touch-LCD-3.5", "waveshare-p4-touch-lcd-3-5"],
+      ["Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3", "waveshare-p4-touch-lcd-4-3"],
+      ["BK7258", "beken-bk7258-ai-toy"],
+      ["XIAO nRF54L15 Sense", "seeed-xiao-nrf54l15-sense"],
     ];
     for (const [query, id] of cases) {
       expect(lookupBoard(query)?.id, query).toBe(id);
+      expect(lookupBoard(query, everyBoard)?.id, `${query} (with the SDK list)`).toBe(id);
     }
+  });
+
+  it("finds the SDK's other listed boards instead of calling them unlisted", () => {
+    expect(lookupBoard("Waveshare ESP32-S3-Touch-LCD-1.85C", everyBoard)?.status).toBe("supported");
+    expect(lookupBoard("185c", everyBoard)?.name).toBe("Waveshare ESP32-S3-Touch-LCD-1.85C");
+    const mosaico = lookupBoard("ESP-Mosaico", everyBoard)!;
+    expect(mosaico.status).toBe("experimental");
+    expect(mosaico.chip).toBe("ESP32-S31");
+    expect(lookupBoard("ESP32-C3 0.42 OLED", everyBoard)?.status).toBe("supported");
+    // Chips the SDK now lists don't land on the "not listed" entry.
+    for (const query of ["esp32-c3", "esp32-p4", "p4", "c3"]) {
+      expect(lookupBoard(query, everyBoard)?.status, query).not.toBe("not-listed");
+    }
+    expect(whatWorks(lookupBoard("185c", everyBoard)!)).toHaveLength(1);
   });
 
   it("returns nothing for boards it doesn't know", () => {
@@ -148,6 +208,8 @@ describe("board search", () => {
   it("explains what works in plain words", () => {
     const watcher = whatWorks(boardById("sensecap-watcher")!);
     expect(watcher.find((row) => row.label === "Camera")?.ok).toBe(true);
+    const p4 = whatWorks(boardById("waveshare-p4-touch-lcd-3-5")!);
+    expect(p4.find((row) => row.label === "Camera")?.ok).toBe(true);
     const c6 = whatWorks(boardById("esp32-c6-devkit")!);
     expect(c6.find((row) => row.label === "Home-network tunnel")?.ok).toBe(false);
     expect(c6.find((row) => row.label === "Shows")?.value).toBe("Status light only");

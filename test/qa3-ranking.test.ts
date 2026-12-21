@@ -168,7 +168,7 @@ describe("HS-RANK-004: movement and arms", () => {
 
   it("uses the exact warning and note copy", () => {
     expect(MOVEMENT_WARNING).toBe(
-      "These agent-gadget boards can't move or use arms; they're screens, speakers, mics and sensors. Hackshop has no board plan for a moving robot, but its build guides and community builds cover some: rovers, robot arms, robot cars, mowers and drones.",
+      "These agent-gadget boards can't drive around or use arms; they're screens, speakers, mics and sensors (the M5Stack Stack-Chan's head only turns and nods). Hackshop has no board plan for a moving robot, but its build guides and community builds cover some: rovers, robot arms, robot cars, mowers and drones.",
     );
     expect(MOVEMENT_DIFFICULTY_NOTE).toBe("Better to buy: moving robots need a robot kit.");
   });

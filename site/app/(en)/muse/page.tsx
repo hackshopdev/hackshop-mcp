@@ -3,6 +3,7 @@ import { DifficultyBadge, DifficultyLegend } from "@/components/DifficultyBadge"
 import { GadgetPlanner } from "@/components/GadgetPlanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { SdkBoardIndex } from "@/components/muse/SdkBoardIndex";
 import { StartBuildButton } from "@/components/StartBuildButton";
 import { TellMyAgent } from "@/components/TellMyAgent";
 import { GENERAL_AGENT_PROMPT } from "@/lib/agent-prompts";
@@ -20,7 +21,7 @@ import renderStyles from "@/components/renders/renders.module.css";
 import styles from "./muse.module.css";
 
 const DESCRIPTION =
-  "Compare all 24 ESP32 boards and Linux boxes supported by Meta's Muse Gadgets SDK: prices, voice, camera, touch specs, difficulty, and free 3D stands.";
+  "Every board on Meta's Muse Gadgets SDK list with its status, plus ESP32 boards and Linux boxes compared by price, voice, camera, touch and difficulty.";
 
 const SITE_URL = "https://www.hackshop.dev";
 
@@ -228,6 +229,18 @@ export default function MusePage() {
           </div>
           <BoardGroup title={plainTierLabel("full-ui") ?? "Full UI"} rows={fullUiRows} />
           <BoardGroup title={plainTierLabel("status") ?? "Status"} rows={statusRows} />
+        </section>
+
+        <section className={styles.section} aria-labelledby="sdk-boards">
+          <div className={styles.sectionHeader}>
+            <p className={styles.eyebrow}>The SDK&apos;s own list</p>
+            <h2 id="sdk-boards">Every board the Muse SDK lists</h2>
+            <p>
+              Status and caveats are in the SDK&apos;s words. Hackshop has a page for the boards
+              linked here; the rest link to Meta&apos;s docs.
+            </p>
+          </div>
+          <SdkBoardIndex index={data.sdkIndex} />
         </section>
 
         <section className={styles.section} aria-labelledby="build">
@@ -454,6 +467,7 @@ function BoardCard({ row }: { row: MuseBoardRow }) {
         ) : (
           <span>No image</span>
         )}
+        {still ? <span className={styles.renderTag}>3D render</span> : null}
       </div>
       <div className={styles.cardBody}>
         <div className={styles.cardTop}>

@@ -104,7 +104,7 @@ describe("Japanese originals: hreflang and metadata", () => {
     for (const article of japaneseOriginals) {
       const meta = await articlePage.generateMetadata(props(article.slug));
       const path = "/ja/resources/" + article.slug;
-      expect(meta.title).toBe(article.title);
+      expect(meta.title).toBe(`${article.title} · Hackshop`);
       expect(meta.description).toBe(article.summary);
       expect(meta.alternates).toEqual({ canonical: path, languages: { ja: path } });
       expect(meta.openGraph).toMatchObject({

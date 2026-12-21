@@ -110,8 +110,8 @@ const scene = (slug: UseSlug, en: string, ja: string) => ({
 });
 
 const MUSE_PAIR: Text = {
-  en: "Flash the Muse gadget firmware over USB-C, then pair the board in the Muse app (Settings → Devices, with developer mode on).",
-  ja: "USB-CでMuse用のファームウェアを書き込み、Museアプリの「Settings → Devices」で開発者モードを有効にしてペアリングします。",
+  en: "Flash the Muse gadget firmware over USB-C, then pair the board in the Muse app (Settings → Devices, after turning on Allow community devices under Developer mode).",
+  ja: "USB-CでMuse用のファームウェアを書き込み、Museアプリの「Settings → Devices → Developer mode」で「Allow community devices」をオンにしてからペアリングします。",
 };
 /** The CYD has no structured catalog price: its one checked listing is gone. */
 const CYD_PRICE: { short: Text; long: Text } = {
@@ -236,33 +236,33 @@ export const USE_CASES: UseCase[] = [
       ja: "机の上にAIの相棒を｜M5Stack CoreS3でスタックチャン風に · Hackshop",
     },
     description: {
-      en: "Give Muse a body on your desk: an M5Stack CoreS3 with a touch screen, speaker and mics. Board price, build steps and Stack-chan builds by other makers.",
-      ja: "M5Stack CoreS3で、Museに机の上の体を。タッチ画面、スピーカー、マイク付き。ボードの価格、作り方、スタックチャンの作例を紹介します。",
+      en: "Give Muse a body on your desk: an M5Stack CoreS3 with a touch screen, speaker and mics. Board price, build steps, and official and community Stack-chan builds.",
+      ja: "M5Stack CoreS3で、Museに机の上の体を。タッチ画面、スピーカー、マイク付き。ボードの価格、作り方、公式のスタックチャン対応、スタックチャンの作例を紹介します。",
     },
     whatYouGet: {
       en: [
         "A palm-size M5Stack cube with a 2-inch touch screen, a 1 W speaker and microphones.",
         "The full Muse interface: hold the power button to talk, settings on the touch screen.",
-        "A start toward a Stack-chan robot. Community builders add servos so it nods and looks at you.",
+        "A start toward a Stack-chan robot. M5Stack's Stack-Chan kit is now an official Muse board: its head turns and nods while Muse listens, thinks and talks.",
       ],
       ja: [
         "2インチのタッチ画面、1Wスピーカー、マイクを備えた手のひらサイズのM5Stack。",
         "Museの全機能が使えます。電源ボタンを押して話し、設定はタッチ画面で。",
-        "スタックチャンへの第一歩。コミュニティではサーボを足して、うなずいたりこちらを見たりさせています。",
+        "スタックチャンへの第一歩。M5StackのStack-Chanキットは、いまではMuseの公式対応ボードです。Museが聞く、考える、話すのに合わせて頭が向きを変え、うなずきます。",
       ],
     },
     howItWorks: {
       en: [
         MUSE_PAIR.en,
-        "Hold PWR and speak. The CoreS3 sends your voice to Muse and plays the answer on its speaker.",
+        "Hold PWR and speak. The CoreS3 sends your voice to Muse and shows the answer as captions. Turn on live voice calls in the build to hear Muse talk back on its speaker.",
         "The camera, motion sensor and SD card aren't used by the Muse build yet.",
-        "Moving Stack-chan bodies (servos and a printed shell) are community projects with their own firmware. See the builds below.",
+        "For a moving head, the M5Stack Stack-Chan kit runs the official Muse build (tools/muse/board.sh build stackchan) and its servos follow what Muse is doing. See its board page. The other Stack-chan bodies below are community projects with their own firmware.",
       ],
       ja: [
         MUSE_PAIR.ja,
-        "PWRボタンを押しながら話すと、CoreS3が声をMuseに送り、返事をスピーカーで再生します。",
+        "PWRボタンを押しながら話すと、CoreS3が声をMuseに送り、返事を字幕で表示します。ビルドでライブ音声通話を有効にすれば、Museの声をスピーカーで聞けます。",
         "カメラ、モーションセンサー、SDカードは、Museのビルドではまだ使われていません。",
-        "動くスタックチャン（サーボと3Dプリントの外装）は、独自のファームウェアを使うコミュニティのプロジェクトです。下の作例をご覧ください。",
+        "頭を動かしたいなら、M5StackのStack-ChanキットでMuseの公式ビルド（tools/muse/board.sh build stackchan）が動き、サーボがMuseの状態に合わせて動きます。ボードのページをご覧ください。下にあるほかのスタックチャンは、独自のファームウェアを使うコミュニティのプロジェクトです。",
       ],
     },
     ai: {
@@ -272,9 +272,14 @@ export const USE_CASES: UseCase[] = [
     featured: "m5stack-cores3",
     alternatives: [
       {
+        device: "m5stack-stackchan",
+        href: "/muse/stackchan",
+        note: { en: "The Stack-Chan kit: a CoreS3 on a pan/tilt base. An official Muse board whose head moves with Muse.", ja: "CoreS3をパン・チルト台に載せたStack-Chanキット。Museの公式対応ボードで、Museに合わせて頭が動きます。" },
+      },
+      {
         device: "m5stack-core2-v1-0",
         href: "/muse/core2-v1-0",
-        note: { en: "The older M5Stack core that many Stack-chan builds use. Check its board page for Muse support.", ja: "多くのスタックチャンで使われている旧モデル。Museの対応状況はボードのページで確認してください。" },
+        note: { en: "The older M5Stack core that many community Stack-chan builds use. Muse supports it, with push-to-talk on its touch strip.", ja: "コミュニティのスタックチャンで多く使われている旧モデル。Museに対応しており、タッチストリップでプッシュ・トゥ・トークできます。" },
       },
       {
         device: "waveshare-esp32-s3-touch-amoled-1-75c",
@@ -285,11 +290,11 @@ export const USE_CASES: UseCase[] = [
     extras: {
       en: [
         DATA_CABLE.en,
-        "Optional: a Stack-chan kit, or servos and a printed shell, for a moving head. These are community designs that Hackshop hasn't tested.",
+        "Optional: for a moving head, get M5Stack's Stack-Chan kit instead, which includes a CoreS3 and is an official Muse board, or add servos and a printed shell from a community design Hackshop hasn't tested.",
       ],
       ja: [
         DATA_CABLE.ja,
-        "任意：頭を動かすなら、スタックチャンのキット、またはサーボと3Dプリントの外装。いずれもコミュニティの設計で、Hackshopでは試していません。",
+        "任意：頭を動かすなら、代わりにCoreS3入りでMuseの公式対応ボードでもあるM5StackのStack-Chanキットを選ぶか、コミュニティの設計によるサーボと3Dプリントの外装を足します（コミュニティの設計はHackshopでは試していません）。",
       ],
     },
     difficulty: {
@@ -417,13 +422,13 @@ export const USE_CASES: UseCase[] = [
     howItWorks: {
       en: [
         "Flash the Muse gadget firmware over the StopWatch's own USB with one command.",
-        "Pair it in the Muse app: Settings → Devices, turn on developer mode, then Add Device.",
+        "Pair it in the Muse app: under Settings → Devices → Developer mode, turn on Allow community devices, then Add Device.",
         "Hold blue, talk, let go. Muse answers on the screen and the speaker.",
         "Live-call and BLE builds swap the blue and yellow buttons.",
       ],
       ja: [
         "StopWatch本体のUSBポートにつなぎ、コマンドを1回実行してMuse用のファームウェアを書き込みます。",
-        "Museアプリの「Settings → Devices」で開発者モードを有効にし、「Add Device」でペアリングします。",
+        "Museアプリの「Settings → Devices → Developer mode」で「Allow community devices」をオンにし、「Add Device」でペアリングします。",
         "青ボタンを押して話し、離します。Museが画面とスピーカーで答えます。",
         "通話版とBLE版では、青と黄のボタンの役割が逆になります。",
       ],
@@ -831,7 +836,7 @@ export const USE_CASES: UseCase[] = [
     },
     build: [
       {
-        href: "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/waveshare-p4-lcd43.md",
+        href: "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/waveshare-p4-lcd43.md",
         label: { en: "Muse SDK notes for this board", ja: "Muse SDKのボード別資料（英語）" },
       },
       { href: "/devices/waveshare-esp32-p4-wifi6-touch-lcd-4-3", label: { en: "Board specs and price", ja: "ボードの仕様と価格" } },
