@@ -58,6 +58,7 @@ interface CatalogDevice {
   est_setup_hours_min?: number | null;
   est_setup_hours_max?: number | null;
   buy_url?: string | null;
+  firmware_links?: string[];
 }
 const catalog = catalogJson as CatalogDevice[];
 
@@ -163,6 +164,97 @@ export function relatedUses(useCase: UseCase): UseCase[] {
     const found = useCaseFor(slug);
     if (!found) throw new Error(`Unknown related use ${slug}`);
     return found;
+  });
+}
+
+// ---------------------------------------------------------------- home projects
+
+/**
+ * The project cards near the top of the home page, in order. Chosen for
+ * appeal and range: a screen, a buddy, a signal, paper, a new board, a
+ * sensor, a hack and a pocket device. Every fact on a card comes from the
+ * use case and catalog.json, the same sources the /uses pages read.
+ */
+export const HOME_PROJECTS: readonly UseSlug[] = [
+  "fridge-calendar",
+  "desk-buddy",
+  "claude-lamp",
+  "morning-printer",
+  "pocket-muse-phone",
+  "room-air-sensor",
+  "plane-radar",
+  "muse-stopwatch",
+];
+
+const MUSE_SDK_LINK = "github.com/facebookincubator/muse-gadget-sdk";
+
+/**
+ * Where to buy the featured board, matching the price the card shows: on
+ * /ja the first checked Japanese shop when there is one, otherwise the
+ * catalog's seller link. Null when there is no seller link (a used device,
+ * or a listing that has gone). Never an affiliate or search link.
+ */
+export function projectBuyLink(useCase: Pick<UseCase, "featured">, locale: UsesLocale): { href: string; seller: string } | null {
+  if (locale === "ja") {
+    const shop = japaneseSellersFor(useCase.featured)[0];
+    if (shop) return { href: shop.url, seller: shop.seller };
+  }
+  const hardware = hardwareFor(useCase.featured);
+  return hardware.buyUrl && hardware.seller ? { href: hardware.buyUrl, seller: hardware.seller } : null;
+}
+
+/**
+ * The firmware or source code a project runs: the use case's own GitHub
+ * build link when it has one (claude-desktop-buddy, AWTRIX NG, a CYD repo),
+ * otherwise the Muse Gadget SDK link the catalog lists for the featured board.
+ * Null when the data has neither.
+ */
+export function projectSourceLink(useCase: Pick<UseCase, "build" | "featured">): string | null {
+  const own = useCase.build.find((link) => /^https:\/\/github\.com\//.test(link.href));
+  if (own) return own.href;
+  return catalogDevice(useCase.featured)?.firmware_links?.find((link) => link.includes(MUSE_SDK_LINK)) ?? null;
+}
+
+export interface ProjectCard {
+  slug: UseSlug;
+  title: string;
+  sentence: string;
+  board: string;
+  price: string;
+  experimental: boolean;
+  href: string;
+  image: { src: string; width: number; height: number; alt: string };
+  credit: { text: string; href: string } | null;
+  buy: { href: string; seller: string } | null;
+  source: string | null;
+}
+
+export function projectCard(useCase: UseCase, locale: UsesLocale): ProjectCard {
+  return {
+    slug: useCase.slug,
+    title: useCase.projectTitle[locale],
+    sentence: useCase.tagline[locale],
+    board: hardwareFor(useCase.featured, locale).name,
+    price: useCasePriceLabel(useCase, locale),
+    experimental: useCase.experimental === true,
+    href: usePath(useCase.slug, locale),
+    image: {
+      src: useCase.image.poster,
+      width: useCase.image.posterWidth,
+      height: Math.round((useCase.image.posterWidth * useCase.image.height) / useCase.image.width),
+      alt: useCase.image.alt[locale],
+    },
+    credit: useCase.image.credit ? { text: useCase.image.credit.text[locale], href: useCase.image.credit.href } : null,
+    buy: projectBuyLink(useCase, locale),
+    source: projectSourceLink(useCase),
+  };
+}
+
+export function homeProjectCards(locale: UsesLocale): ProjectCard[] {
+  return HOME_PROJECTS.map((slug) => {
+    const useCase = useCaseFor(slug);
+    if (!useCase) throw new Error(`Unknown home project ${slug}`);
+    return projectCard(useCase, locale);
   });
 }
 
