@@ -302,7 +302,7 @@ export default function Esp32PortFinderPage() {
                 eyebrow: "Hardware catalog",
                 title: "Browse all Muse boards",
                 description:
-                  "Compare 24 supported ESP32 boards and Linux boxes by price, screen, mic, and difficulty.",
+                  "Compare ESP32 boards and Linux boxes by price, screen, mic, and difficulty, and see every board on the SDK list.",
                 href: "/muse",
                 cta: "Browse boards",
               },

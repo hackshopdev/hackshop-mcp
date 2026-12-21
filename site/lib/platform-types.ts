@@ -61,13 +61,40 @@ export const FlashOverlay = z.object({
   source: z.string().url(),
 }).strict();
 
+export const SdkStatus = z.enum(["official", "experimental"]);
+
+// One row of the SDK's own board list. Every board the SDK names is here,
+// including the long tail Hackshop has no device page for. device_id links
+// the row to a catalog device when Hackshop has one.
+export const SdkBoard = z.object({
+  name: z.string().min(1),
+  status: SdkStatus,
+  caveat: z.string().min(1).nullable(),
+  chip: z.string().min(1),
+  display: z.string().min(1),
+  build: z.string().min(1).nullable(),
+  doc_url: z.string().url(),
+  web_flasher: z.boolean(),
+  device_id: z.string().min(1).optional(),
+}).strict();
+
 export const PlatformBoard = z.object({
   device_id: z.string().min(1),
   support: z.enum(["official", "possible"]),
   tier: z.string().min(1),
   kind: z.string().min(1),
   build: z.string().min(1),
-  chip: z.enum(["esp32", "esp32c5", "esp32c6", "esp32s3"]).optional(),
+  chip: z.enum(["esp32", "esp32c5", "esp32c6", "esp32s3", "esp32p4", "bk7258", "nrf54l15"]).optional(),
+  // The board's status in the Muse SDK's own list, and its caveat in the SDK's
+  // words. support stays "possible" for experimental SDK boards.
+  sdk_status: SdkStatus.optional(),
+  sdk_caveat: z.string().min(1).optional(),
+  // Installs from Meta's browser web flasher (web-flasher/boards.json).
+  web_flasher: z.boolean().optional(),
+  // false: listed on board pages and in get_build_plan, but plan_gadget doesn't
+  // offer it (experimental in the SDK and Hackshop hasn't flashed one) unless
+  // the human owns one or asks for its platform.
+  planner: z.boolean().optional(),
   fits: z.array(FitSize).optional(),
   eol: z.boolean().optional(),
   note: z.string().min(1),
@@ -114,6 +141,10 @@ export const Platform = z.object({
   }),
   community_url: z.string().url(),
   boards: z.array(PlatformBoard).min(1),
+  // Prebuilt firmware that installs from Chrome or Edge, no toolchain.
+  web_flasher_url: z.string().url().optional(),
+  // The SDK's full board list for this platform, as of last_verified.
+  sdk_boards: z.array(SdkBoard).optional(),
   sources: z.array(z.string().url()),
   last_verified: IsoDate,
 });
@@ -125,3 +156,4 @@ export type PlatformBoard = z.infer<typeof PlatformBoard>;
 export type PlatformBoardPart = z.infer<typeof PlatformBoardPart>;
 export type FlashOverlay = z.infer<typeof FlashOverlay>;
 export type BoardDifficulty = z.infer<typeof BoardDifficulty>;
+export type SdkBoard = z.infer<typeof SdkBoard>;

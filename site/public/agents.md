@@ -65,9 +65,9 @@ https://www.hackshop.dev/kits lists community kits: one kit.md each (format: htt
 
 ## Difficulty
 
-Each board has a level: green = Beginner (no tools), blue = Intermediate (extra steps), black = Expert (needs a pro, or better to buy). If the human wants the body to move or use arms, say so plainly: Muse boards are screens, speakers, mics and sensors, and can't move.
+Each board has a level: green = Beginner (no tools), blue = Intermediate (extra steps), black = Expert (needs a pro, or better to buy). If the human wants the body to move or use arms, say so plainly: Muse boards are screens, speakers, mics and sensors, and can't move around or use arms (the M5Stack Stack-chan's head only turns and nods with Muse).
 
-Muse replies are text. Boards with screens show them as captions; others show them in the Muse app. Spoken replies need a text-to-speech service you add yourself.
+Muse replies are text by default. Boards with screens show them as captions; others show them in the Muse app. Spoken replies are opt-in: a text-to-speech service you add yourself, or the experimental live voice calls on supported boards.
 
 ## Endpoints
 

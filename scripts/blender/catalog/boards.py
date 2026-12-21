@@ -300,7 +300,7 @@ def freenove():
     with transform_parts(Matrix.Rotation(pi,4,"X")):
         freenove_back()
 
-def m5core(s3):
+def m5core(s3, din_base=True, face=False):
     shell=mat("CoreS3 graphite","#46494B") if s3 else mat("Core2 porcelain","#E1E2DE")
     main_h=1.62 if s3 else 1.37
     tile("Housing",0,0,main_h/2,5.4,5.4,main_h,shell,.22)
@@ -308,20 +308,26 @@ def m5core(s3):
     z=main_h+.093
     tile("IPS active area",0,.13,z,4.32,3.23,.030,paper if s3 else mask,.035)
     if s3:
-        tile("S3 boot tile",0,-.23,z+.022,1.84,1.04,.018,blue,.078)
-        legend("CORE",0,.62,z+.022,.53,mask)
-        legend("S3",0,-.23,z+.037,.87,white)
+        if face:
+            # Stack-chan's face: two round eyes and a mouth on a light screen.
+            for x in (-1.05,1.05):round_top("Avatar eye",x,.45,z+.030,.27,.02,ink)
+            tile("Avatar mouth",0,-.45,z+.030,.95,.12,.02,ink,.05)
+        else:
+            tile("S3 boot tile",0,-.23,z+.022,1.84,1.04,.018,blue,.078)
+            legend("CORE",0,.62,z+.022,.53,mask)
+            legend("S3",0,-.23,z+.037,.87,white)
         round_top("Camera barrel",0,-2.035,z+.016,.167,.035,mask)
         round_top("Camera lens",0,-2.035,z+.041,.098,.019,steel)
         round_top("Lens pupil",0,-2.035,z+.056,.063,.015,glass)
         for x in (-.39,.36,.56,.75):round_top("Optical aperture",x,-2.035,z+.024,.041,.012,ink)
-        tile("Battery base",0,.02,-.37,5.26,5.29,.78,mask,.17)
-        for x in (-1.54,1.54):
-            tile("Mounting lug",x,-2.75,-.66,.76,.93,.26,black,.18)
-            hole(x,-2.94,-.513,.155)
-        # The DIN base has a separate DC inlet and slide switch below the SD card.
-        tile("DIN DC input",-.84,-2.637,-.26,.89,.040,.48,ink,.026)
-        tile("DIN slide switch",.88,-2.638,-.27,.50,.046,.23,red,.023)
+        if din_base:
+            tile("Battery base",0,.02,-.37,5.26,5.29,.78,mask,.17)
+            for x in (-1.54,1.54):
+                tile("Mounting lug",x,-2.75,-.66,.76,.93,.26,black,.18)
+                hole(x,-2.94,-.513,.155)
+            # The DIN base has a separate DC inlet and slide switch below the SD card.
+            tile("DIN DC input",-.84,-2.637,-.26,.89,.040,.48,ink,.026)
+            tile("DIN slide switch",.88,-2.638,-.27,.50,.046,.23,red,.023)
         for x in (1.30,1.55,1.80): round_top("Front status light",x,-2.31,z+.008,.034,.012,green)
     else:
         legend("CORE",-.28,.12,z+.022,.68,white)
@@ -544,6 +550,74 @@ def sunton():
         for j in range(6):smd(1.81,-.99+j*.30)
         legend("ESP32-2432S028R",.14,-1.13,.096,.202,mask)
 
+def stackchan():
+    # A CoreS3 head on a pan/tilt servo body with a ring of RGB LEDs. Illustrative only.
+    body=mat("Stack-chan body","#E4E3DE"); servo=mat("Servo case","#2A2D31")
+    led=mat("Base LED glow","#7FD6E8",0.05,0.3)
+    tile("Body shell",0,0,1.55,5.30,4.90,3.10,body,.55)
+    tile("Body top plate",0,0,3.13,4.70,4.30,.10,body,.2)
+    tile("Front LED window",0,-2.46,.62,4.40,.03,.34,glass,.05)
+    for i in range(12):
+        round_top("RGB LED",-1.98+i*.36,-2.48,.62,.075,.02,led).rotation_euler=(pi/2,0,0)
+    tile("USB-C opening",2.66,0,.60,.03,.80,.30,ink,.03)
+    round_top("Pan servo horn",0,0,3.30,1.05,.26,servo)
+    tile("Pan servo",0,0,3.62,2.2,1.2,.46,servo,.08)
+    for x in (-2.48,2.48):
+        tile("Tilt bracket",x,.30,4.62,.16,1.30,2.40,body,.07)
+        round_top("Tilt servo hub",x+(.11 if x>0 else -.11),.30,5.30,.34,.06,servo).rotation_euler=(0,pi/2,0)
+    placement=Matrix.Translation(Vector((0,.55,6.05))) @ Matrix.Rotation(pi/2,4,"X")
+    with transform_parts(placement):
+        m5core(True, din_base=False, face=True)
+
+
+def bk7258_toy():
+    # Beken's AI Toy dev board: two round eye LCDs above three keys, camera, two USB-C ports.
+    tile("AI Toy carrier",0,0,0,7.20,4.60,.16,mask,.18)
+    for x in (-3.30,3.30):
+        for y in (-1.98,1.98):hole(x,y,r=.15)
+    for x in (-1.40,1.40):
+        round_top("Eye LCD bezel",x,.62,.24,.86,.16,black)
+        round_top("Eye LCD glass",x,.62,.33,.78,.03,glass)
+        round_top("Iris",x,.62,.355,.40,.02,blue)
+        round_top("Pupil",x,.62,.37,.19,.02,ink)
+        round_top("Highlight",x+.15,.78,.385,.07,.012,white)
+    round_top("Camera barrel",0,1.30,.26,.26,.24,black)
+    round_top("Camera lens",0,1.30,.39,.15,.02,glass)
+    for i,name in enumerate(("S1","S2","S3")):
+        button(-1.0+i*1.0,-1.45,name)
+    button(2.55,-1.45,"RST")
+    chip("BK7258",0,-.55,.17,.70,.62)
+    legend("BK7258",0,-.55,.235,.11,white)
+    chip("SD NAND",1.25,-.62,.16,.50,.40)
+    tile("Speaker connector",-2.55,-1.45,.24,.60,.40,.30,white,.03)
+    for i,y in enumerate((-.55,.55)):
+        tile("USB-C shell",-3.48,y,.24,.70,.88,.32,steel,.06)
+        tile("USB-C opening",-3.84,y,.24,.02,.72,.21,ink,.02)
+    legend("USB TO UART",-2.75,-.20,.087,.09)
+    tile("Battery connector",3.05,.10,.22,.42,.58,.26,white,.03)
+    round_top("MEMS microphone",2.75,1.55,.15,.11,.04,steel)
+    for i in range(4):smd(-1.25,-.85+i*.22)
+    legend("AIDK AI TOY",0,1.95,.087,.17)
+
+
+def xiao_nrf54l15():
+    # Thumb-size XIAO module: nRF54L15, PDM microphone, ceramic antenna and USB-C.
+    tile("XIAO carrier",0,0,0,2.10,1.78,.12,mask,.14)
+    for s in (-1,1):
+        for i in range(7):tile("XIAO castellations",-.88+i*.20,s*.84,.05,.11,.12,.06,gold,.009)
+    chip("nRF54L15",-.25,.14,.13,.56,.56)
+    legend("N54",-.25,.14,.195,.12,white)
+    tile("Ceramic antenna",-.88,-.30,.12,.22,.62,.10,white,.02)
+    tile("PDM microphone",.25,-.40,.11,.26,.20,.09,steel,.01)
+    round_top("Mic port",.25,-.40,.16,.04,.01,ink)
+    chip("Debug probe",.25,.38,.12,.30,.30)
+    tile("USB-C shell",.82,0,.20,.72,.88,.32,steel,.06)
+    tile("USB-C opening",1.19,0,.20,.02,.72,.21,ink,.02)
+    for x in (-.45,-.15):
+        tile("Tiny key",x,-.52,.10,.18,.13,.10,steel,.01)
+    round_top("User LED",.0,-.20,.075,.04,.01,green)
+    legend("XIAO nRF54L15",-.20,.62,.065,.08)
+
 CAMERAS={
     "m5stack-core2-v1-0":(-.47,-.67,1.12),
     "m5stack-cores3":(-.48,-.81,1.10),
@@ -562,4 +636,7 @@ DISPLAY_BUILDERS = {
     "espressif-esp32-s3-box-3":box3,
     "guition-jc3248w535":guition,
     "sunton-esp32-2432s028r":sunton,
+    "m5stack-stackchan":stackchan,
+    "beken-bk7258-ai-toy-dev-board":bk7258_toy,
+    "seeed-xiao-nrf54l15-sense":xiao_nrf54l15,
 }

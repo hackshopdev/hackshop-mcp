@@ -63,5 +63,15 @@
     "source": "https://itead.cc/product/sonoff-nspanel-smart-scene-wall-switch/",
     "detail": "The square original NSPanel EU combines a landscape touchscreen with two separate physical rockers. The room control screen is illustrative.",
     "detailJa": "正方形の初代NSPanel EU。横向きのタッチ画面の下に、独立した物理スイッチが2つあります。温度調節画面は作例です。"
+  },
+  "waveshare-esp32-p4-wifi6-touch-lcd-3-5": {
+    "source": "https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-3.5",
+    "detail": "Portrait 3.5-inch touch panel on an ESP32-P4 carrier with the ESP32-C6 radio, USB-C, side keys and an optional OV5647 camera on the back. The screen content is illustrative.",
+    "detailJa": "ESP32-P4基板に縦向きの3.5インチタッチ画面。ESP32-C6の無線、USB-C、側面のキー、背面に別売りのOV5647カメラを付けた姿です。画面の表示は説明用です。"
+  },
+  "seeed-reterminal-e1003": {
+    "source": "https://wiki.seeedstudio.com/getting_started_with_reterminal_e1003/",
+    "detail": "10.3-inch 4:3 e-paper frame with a green key on the top edge, side keys, USB-C and a rear stand. The calendar on screen is illustrative.",
+    "detailJa": "上端に緑のキー、側面にキーとUSB-C、背面にスタンドがある10.3インチ（4:3）の電子ペーパー。画面のカレンダーは説明用です。"
   }
 }

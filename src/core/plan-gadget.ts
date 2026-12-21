@@ -197,7 +197,7 @@ export const planGadgetInput = z.preprocess(
   z.object({
     idea: IdeaSchema,
     use_case: UseCaseSchema.optional(),
-    platform: z.enum(["muse-esp32", "muse-linux", "esphome-voice", "any"]).default("any"),
+    platform: z.enum(["muse-esp32", "muse-linux", "esphome-voice", "muse-beken", "muse-zephyr", "any"]).default("any"),
     budget_usd: z.number().positive().max(100000).optional(),
     owned_device_ids: z.array(z.string().min(1)).max(50).optional(),
     needs: z.array(NeedSchema).optional(),
@@ -485,7 +485,7 @@ const MOVEMENT_ROBOT_JA = /動く|動き|走る|走り|歩く|移動/;
 const NOT_MOVEMENT = /\b(hard|flash|usb|thumb|google|external|network|disk|ssd|nas|shared)\s+drives?\b/gi;
 
 export const MOVEMENT_WARNING =
-  "These agent-gadget boards can't move or use arms; they're screens, speakers, mics and sensors. Hackshop has no board plan for a moving robot, but its build guides and community builds cover some: rovers, robot arms, robot cars, mowers and drones.";
+  "These agent-gadget boards can't drive around or use arms; they're screens, speakers, mics and sensors (the M5Stack Stack-Chan's head only turns and nods). Hackshop has no board plan for a moving robot, but its build guides and community builds cover some: rovers, robot arms, robot cars, mowers and drones.";
 
 interface ScopeLimit {
   id: Exclude<ScopeLimitId, "movement" | "device-reuse">;
@@ -700,6 +700,8 @@ export function planGadget(
       if (effectivePlatform === "any" && seenDevices.has(board.device_id)) continue;
       const device = catalogById.get(board.device_id);
       if (!device) continue;
+      // Boards the planner doesn't offer still plan when the human owns one or picks their platform.
+      if (board.planner === false && effectivePlatform === "any" && !owned.has(device.id)) continue;
       seenDevices.add(board.device_id);
       candidates.push(scoreBoard({
         device,

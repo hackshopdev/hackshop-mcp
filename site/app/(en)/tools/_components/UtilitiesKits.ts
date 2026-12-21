@@ -66,7 +66,7 @@ export const MUSE_STARTER_KIT: HardwareKitItem[] = [
   {
     name: "USB-C Data Cable for Flashing",
     estPrice: "~$8",
-    why: "Required for ESP-IDF 6.0.1 flashing — many phone charging cords omit the USB data lines.",
+    why: "Required for ESP-IDF 6.0.3 flashing — many phone charging cords omit the USB data lines.",
     amazonQuery: "USB-C data sync cable braided 3ft",
     ebayQuery: "USB C data cable sync",
     buildHref: "/tools/esp32-port-finder",

@@ -23,11 +23,11 @@
     ],
     [
       "Muse board instructions",
-      "https://github.com/facebookincubator/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
+      "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
     ],
     [
       "Identify and back up the board",
-      "https://github.com/facebookincubator/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/AGENTS.md#flash"
+      "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/AGENTS.md#flash"
     ],
     [
       "Seeed firmware guide",
@@ -83,7 +83,7 @@
       "1",
       "Phone with Muse",
       "Confirm developer mode, private SDK token access and Wi-Fi. Keep the token private.",
-      "https://github.com/facebookincubator/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
+      "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
     ],
     "base": [
       "1 print",
@@ -242,7 +242,7 @@
       ],
       "link": [
         "Muse board instructions",
-        "https://github.com/facebookincubator/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
+        "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
       ],
       "files": []
     },
@@ -266,14 +266,14 @@
       ],
       "link": [
         "Identify and back up the board",
-        "https://github.com/facebookincubator/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/AGENTS.md#flash"
+        "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/AGENTS.md#flash"
       ],
       "files": []
     },
     {
       "title": "Pair and test a question",
       "actions": [
-        "In Muse, enable Settings → Devices → Developer mode. Add MuseGadget-respeaker-XXXXXX, tap XIAO BOOT when prompted and finish Wi-Fi setup.",
+        "In Muse, turn on Allow community devices under Settings → Devices → Developer mode. Add MuseGadget-respeaker-XXXXXX, tap XIAO BOOT when prompted and finish Wi-Fi setup.",
         "Once paired, hold BOOT, ask a short question and release. Before pairing, a five-second hold can clear setup."
       ],
       "check": "Look for the text reply on the phone. This test does not establish speaker playback.",
@@ -289,7 +289,7 @@
       ],
       "link": [
         "Muse board instructions",
-        "https://github.com/facebookincubator/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
+        "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
       ],
       "files": []
     },

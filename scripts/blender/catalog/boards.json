@@ -83,5 +83,20 @@
     "source": "https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display",
     "detail": "Single-Micro-USB 2.8-inch resistive CYD on a yellow carrier with four corner mounts, a rear ESP32 module and microSD. The touch targets are illustrative.",
     "detailJa": "Micro-USB端子が1つの2.8インチ抵抗膜式CYD。黄色い基板の四隅に取り付け穴があり、裏面にはESP32モジュールとmicroSDスロットがあります。タッチテスト画面は表示例です。"
+  },
+  "m5stack-stackchan": {
+    "source": "https://docs.m5stack.com/en/StackChan",
+    "detail": "Stack-chan CoreS3 Edition form: the CoreS3 head with an avatar face on a pan/tilt servo body, with a row of RGB LEDs on the base. Proportions are approximate.",
+    "detailJa": "Stack-chan CoreS3 Editionの外観。アバターの顔を表示したCoreS3の頭が、首振りとうなずき用サーボの胴体に乗り、土台の前面にRGB LEDが並びます。寸法はおおよそです。"
+  },
+  "beken-bk7258-ai-toy-dev-board": {
+    "source": "https://github.com/meta/muse-gadget-sdk/blob/main/beken/README.md",
+    "detail": "AI Toy dev board as the Muse SDK describes it: two round eye LCDs, a camera between them, S1 to S3 and RST keys, and two USB-C ports. The layout is approximate.",
+    "detailJa": "Muse SDKの説明にもとづくAI Toy開発ボード。目になる丸い液晶が2つ、その間にカメラ、S1〜S3とRSTのキー、USB-C端子が2つあります。配置はおおよそです。"
+  },
+  "seeed-xiao-nrf54l15-sense": {
+    "source": "https://wiki.seeedstudio.com/xiao_nrf54l15_sense_getting_started/",
+    "detail": "Thumb-size XIAO module with castellated edges, the nRF54L15, a ceramic antenna, a PDM microphone and USB-C. The part placement is approximate.",
+    "detailJa": "親指ほどのXIAOモジュール。端面スルーホールの縁、nRF54L15、セラミックアンテナ、PDMマイク、USB-C端子を再現しました。部品の配置はおおよそです。"
   }
 }

@@ -8,7 +8,7 @@ import type { Platform } from "../src/platforms/schema.js";
 import { loadFirmwarePlaybooks } from "../src/firmware/load.js";
 import { loadReverseEngineeringExamples } from "../src/reverse-engineering/load.js";
 
-const SDK_DOCS = "https://github.com/facebookincubator/muse-gadget-sdk/";
+const SDK_DOCS = "https://github.com/meta/muse-gadget-sdk/";
 
 /** Data rules the schema can't express on its own. */
 function platformDataProblems(platforms: Platform[]): string[] {

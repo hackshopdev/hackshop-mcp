@@ -22,7 +22,7 @@
    "build_page_url": "https://www.hackshop.dev/build/m5stack-sticks3",
    "agent_brief_url": "https://www.hackshop.dev/build/m5stack-sticks3/build.md",
    "links": [
-    "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32",
+    "https://github.com/meta/muse-gadget-sdk/tree/main/esp32",
     "https://docs.m5stack.com/en/core/StickS3",
     "https://github.com/m5stack/M5Unified"
    ],
@@ -30,7 +30,7 @@
    "setup_steps": [
     "Get an SDK token at https://gadgets.muse.ai/settings/sdk-tokens (never commit it or paste it into a public repo).",
     "Install ESP-IDF v6.0.1: git clone -b v6.0.1 --recursive https://github.com/espressif/esp-idf.git ~/esp/esp-idf-v6 && ~/esp/esp-idf-v6/install.sh esp32c5,esp32s3,esp32c6,esp32 && . ~/esp/esp-idf-v6/export.sh",
-    "git clone https://github.com/facebookincubator/muse-gadget-sdk && cd muse-gadget-sdk/esp32",
+    "git clone https://github.com/meta/muse-gadget-sdk && cd muse-gadget-sdk/esp32",
     "Set the token: idf.py menuconfig > ESP32 Device SDK > Muse Gadgets SDK token (or CONFIG_GADGET_SDK_TOKEN in the build's sdkconfig).",
     "Build and flash with the board's command below, then idf.py -p PORT flash monitor. If flashing can't connect: hold BOOT, tap RESET, release BOOT.",
     "In the Muse app: Settings > Devices > Add Device, pick MuseGadget-XXXXXX, press the board's button when the light breathes blue. Green = connected."
@@ -74,7 +74,7 @@
    "build_page_url": "https://www.hackshop.dev/build/seeed-sensecap-indicator",
    "agent_brief_url": "https://www.hackshop.dev/build/seeed-sensecap-indicator/build.md",
    "links": [
-    "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32",
+    "https://github.com/meta/muse-gadget-sdk/tree/main/esp32",
     "https://wiki.seeedstudio.com/Sensor/SenseCAP/SenseCAP_Indicator/Get_started_with_SenseCAP_Indicator/",
     "https://github.com/Seeed-Solution/SenseCAP_Indicator_ESP32"
    ],
@@ -82,7 +82,7 @@
    "setup_steps": [
     "Get an SDK token at https://gadgets.muse.ai/settings/sdk-tokens (never commit it or paste it into a public repo).",
     "Install ESP-IDF v6.0.1: git clone -b v6.0.1 --recursive https://github.com/espressif/esp-idf.git ~/esp/esp-idf-v6 && ~/esp/esp-idf-v6/install.sh esp32c5,esp32s3,esp32c6,esp32 && . ~/esp/esp-idf-v6/export.sh",
-    "git clone https://github.com/facebookincubator/muse-gadget-sdk && cd muse-gadget-sdk/esp32",
+    "git clone https://github.com/meta/muse-gadget-sdk && cd muse-gadget-sdk/esp32",
     "Set the token: idf.py menuconfig > ESP32 Device SDK > Muse Gadgets SDK token (or CONFIG_GADGET_SDK_TOKEN in the build's sdkconfig).",
     "Build and flash with the board's command below, then idf.py -p PORT flash monitor. If flashing can't connect: hold BOOT, tap RESET, release BOOT.",
     "In the Muse app: Settings > Devices > Add Device, pick MuseGadget-XXXXXX, press the board's button when the light breathes blue. Green = connected."
@@ -119,7 +119,7 @@
    "build_page_url": "https://www.hackshop.dev/build/aipi-lite",
    "agent_brief_url": "https://www.hackshop.dev/build/aipi-lite/build.md",
    "links": [
-    "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32",
+    "https://github.com/meta/muse-gadget-sdk/tree/main/esp32",
     "https://aipi.com/pages/manual",
     "https://github.com/sticks918/AIPI-Lite-ESPHome"
    ],
@@ -127,7 +127,7 @@
    "setup_steps": [
     "Get an SDK token at https://gadgets.muse.ai/settings/sdk-tokens (never commit it or paste it into a public repo).",
     "Install ESP-IDF v6.0.1: git clone -b v6.0.1 --recursive https://github.com/espressif/esp-idf.git ~/esp/esp-idf-v6 && ~/esp/esp-idf-v6/install.sh esp32c5,esp32s3,esp32c6,esp32 && . ~/esp/esp-idf-v6/export.sh",
-    "git clone https://github.com/facebookincubator/muse-gadget-sdk && cd muse-gadget-sdk/esp32",
+    "git clone https://github.com/meta/muse-gadget-sdk && cd muse-gadget-sdk/esp32",
     "Set the token: idf.py menuconfig > ESP32 Device SDK > Muse Gadgets SDK token (or CONFIG_GADGET_SDK_TOKEN in the build's sdkconfig).",
     "Build and flash with the board's command below, then idf.py -p PORT flash monitor. If flashing can't connect: hold BOOT, tap RESET, release BOOT.",
     "In the Muse app: Settings > Devices > Add Device, pick MuseGadget-XXXXXX, press the board's button when the light breathes blue. Green = connected."

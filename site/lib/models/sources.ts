@@ -162,10 +162,10 @@ export function outerFor(deviceId: string): { w: number; h: number; t: number } 
 
 /** Sources pages the part facts and lessons draw on. */
 export const FACT_SOURCES = {
-  museDevices: "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/README.md",
-  museEsp32Readme: "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/README.md",
-  museEsp32Agents: "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/AGENTS.md",
-  museLinuxReadme: "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/linux/README.md",
+  museDevices: "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md",
+  museEsp32Readme: "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/README.md",
+  museEsp32Agents: "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md",
+  museLinuxReadme: "https://github.com/meta/muse-gadget-sdk/blob/main/linux/README.md",
   pi5Product: "https://www.raspberrypi.com/products/raspberry-pi-5/",
   pi4Specs: "https://www.raspberrypi.com/products/raspberry-pi-4-model-b/specifications/",
   zero2wProduct: ZERO2W_PRODUCT,

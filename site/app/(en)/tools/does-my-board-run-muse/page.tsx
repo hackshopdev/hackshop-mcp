@@ -1,16 +1,25 @@
 import { MUSE_STARTER_KIT } from "../_components/UtilitiesKits";
-import { resolvedLinks } from "./UtilitiesInputs";
+import { resolvedLinks, sdkListBoards } from "./UtilitiesInputs";
 import { pageMetadata } from "@/lib/page-metadata";
-import { BOARDS, STATUS_LABEL, SDK_ESP32_BOARD_COUNT } from "@/lib/tools/board-lookup";
-import { BOARD_PRICES } from "@/lib/tools/board-prices";
-import { toolBySlug } from "@/lib/tools/catalog";
 import {
+  MUSE_WEB_FLASHER_URL,
+  REPLIES_TEXT,
+  SDK_BEKEN_README_URL,
   SDK_DEVICES_README_URL,
   SDK_ESP32_AGENTS_URL,
   SDK_ESP32_README_URL,
   SDK_LINUX_README_URL,
-  type SourceLink,
-} from "@/lib/tools/sources";
+  SDK_ZEPHYR_README_URL,
+  STATUS_LABEL,
+  WAKE_WORD_TEXT,
+  entryForSdkRow,
+  sdkBoardCounts,
+  sdkBoardRows,
+} from "@/lib/tools/board-lookup";
+import { BOARD_PRICES } from "@/lib/tools/board-prices";
+import { toolBySlug } from "@/lib/tools/catalog";
+import type { SourceLink } from "@/lib/tools/sources";
+import platformsJson from "@/platforms.json";
 import { ToolPage, type FaqItem } from "../_components/ToolPage";
 import { HardwareKitStrip } from "../_components/HardwareKitStrip";
 import { BoardChecker } from "./BoardChecker";
@@ -25,25 +34,21 @@ const TITLE = "Does my board run Meta's Muse?";
 
 export const metadata = pageMetadata(`${TITLE} Muse Gadgets board checker · Hackshop`, TOOL.description, TOOL.path);
 
-const SHOWS_SHORT: Record<string, string> = {
-  "full-ui": "Full UI (avatar, push-to-talk, settings)",
-  light: "Status light",
-  screen: "Status screen and images",
-  "e-paper": "E-paper status and images",
-  "led-ring": "LED ring, push-to-talk",
-  "rgb-led": "RGB LED, push-to-talk",
-  linux: "Commands and files",
-};
+// The SDK's ESP32 board list, from platforms.json (muse-esp32.sdk_boards).
+const SDK_ROWS = sdkBoardRows(platformsJson);
+const SDK_COUNTS = sdkBoardCounts(platformsJson);
+const SDK_LIST_BOARDS = sdkListBoards();
+const SDK_STATUS_LABEL: Record<string, string> = { official: STATUS_LABEL.supported, experimental: STATUS_LABEL.experimental };
 
 const FAQ: FaqItem[] = [
   {
     question: "Which boards does Meta's Muse support?",
-    answer: `The ESP32 Device SDK lists ${SDK_ESP32_BOARD_COUNT} boards, two of them experimental (the Seeed reSpeaker Lite with XIAO ESP32-S3 and the M5Stack Cardputer ADV). They range from the ESP32-C5 DevKitC-1 with a status light to full-UI boards like the SenseCAP Watcher and M5Stack StickS3. The Linux SDK runs on a Raspberry Pi 3B+, 4, 5 or Zero 2 W and on other Linux computers with Bluetooth LE.`,
+    answer: `The ESP32 Device SDK lists ${SDK_COUNTS.esp32} boards, ${SDK_COUNTS.experimental} of them experimental. They range from the ESP32-C5 DevKitC-1 with a status light to full-UI boards like the SenseCAP Watcher, M5Stack StickS3 and Stack-Chan, e-paper boards like the reTerminal E1003, and ESP32-P4 touch screens from Waveshare. Meta's Beken and Zephyr SDKs add two experimental Bluetooth gadgets: Beken's BK7258 AI Toy dev board and the Seeed XIAO nRF54L15 Sense. The Linux SDK runs on a Raspberry Pi 3B+, 4, 5 or Zero 2 W and on other Linux computers with Bluetooth LE.`,
   },
   {
     question: "Does Muse work on an ESP32-C3 or an ESP8266?",
     answer:
-      "Not out of the box. Every listed ESP32 board uses an ESP32, ESP32-S3, ESP32-C5 or ESP32-C6 chip. To add a board, the SDK says to copy the closest board's settings file and change the chip, button pin, status light and flash size.",
+      "Two ESP32-C3 boards are on the list: the ESP32-C3 with a 0.42\" OLED and the FoloToy AI Passport. Other C3 boards, such as the SuperMini, and the ESP8266 aren't. To add a board, the SDK says to copy the closest board's settings file and change the chip, button pin, status light and flash size.",
   },
   {
     question: "What does full UI mean?",
@@ -58,12 +63,20 @@ const FAQ: FaqItem[] = [
   {
     question: "What computer do I need to flash a board?",
     answer:
-      "The ESP32 SDK lists a computer running macOS or Linux, a USB cable that carries data, an SDK token and the Muse app. The BOX-3 setup page also has PowerShell commands for Windows.",
+      `The ESP32 SDK lists a computer running macOS or Linux, a USB cable that carries data, an SDK token and the Muse app. Many boards also install from your browser with Meta's web flasher (${MUSE_WEB_FLASHER_URL}) in Chrome or Edge, with no toolchain. The BOX-3 setup page also has PowerShell commands for Windows.`,
   },
   {
     question: "Which ESP-IDF version do I need?",
     answer:
-      "Exactly ESP-IDF 6.0.1. The SDK says other versions aren't supported, even though Espressif's stable docs now show 6.1. Don't install the latest by default.",
+      "Exactly ESP-IDF 6.0.3. The SDK says other versions aren't supported, so don't install the latest by default. The experimental ESP-Mosaico is the exception: its ESP32-S31 needs an ESP-IDF master build.",
+  },
+  {
+    question: "Does Muse answer out loud?",
+    answer: REPLIES_TEXT,
+  },
+  {
+    question: "Is there a \"Hey Muse\" wake word?",
+    answer: WAKE_WORD_TEXT,
   },
 ];
 
@@ -72,11 +85,14 @@ const SOURCES: SourceLink[] = [
   { label: "Muse ESP32 devices README (features, flashing)", url: SDK_DEVICES_README_URL },
   { label: "Muse ESP32 AGENTS.md (ports, Watcher, Voice PE)", url: SDK_ESP32_AGENTS_URL },
   { label: "Muse Linux SDK README", url: SDK_LINUX_README_URL },
+  { label: "Muse Beken SDK README (BK7258 AI Toy)", url: SDK_BEKEN_README_URL },
+  { label: "Muse Zephyr SDK README (XIAO nRF54L15 Sense)", url: SDK_ZEPHYR_README_URL },
+  { label: "Muse Gadget web flasher", url: MUSE_WEB_FLASHER_URL },
   ...Object.values(BOARD_PRICES).map((price) => ({ label: `${price.seller}: ${price.label}`, url: price.source })),
 ];
 
 export default function DoesMyBoardRunMusePage() {
-  const listed = BOARDS.filter((entry) => entry.family === "esp32");
+  const listed = SDK_ROWS.map((row) => ({ row, entry: entryForSdkRow(row) ?? SDK_LIST_BOARDS.find((board) => board.name === row.name) ?? null }));
   return (
     <ToolPage
       path={TOOL.path}
@@ -88,10 +104,11 @@ export default function DoesMyBoardRunMusePage() {
       intro={
         <>
           <p>
-            If it&apos;s one of the <strong>{SDK_ESP32_BOARD_COUNT} boards</strong> in Meta&apos;s Muse Gadgets ESP32
-            SDK, yes: from the ESP32-C5 DevKitC-1 to the SenseCAP Watcher and M5Stack StickS3. A{" "}
+            If it&apos;s one of the <strong>{SDK_COUNTS.esp32} boards</strong> in Meta&apos;s Muse Gadgets ESP32
+            SDK, yes: from the ESP32-C5 DevKitC-1 to the SenseCAP Watcher, M5Stack StickS3 and Stack-Chan, and many
+            of them install from your browser. A{" "}
             <strong>Raspberry Pi 3B+, 4, 5 or Zero 2 W</strong>, or any Linux computer with Bluetooth LE, runs the
-            Linux SDK.
+            Linux SDK, and Meta&apos;s Beken and Zephyr SDKs add two experimental Bluetooth gadgets.
           </p>
           <p>Search your board to see what works on it, how to build it and what to watch for when you flash.</p>
         </>
@@ -113,8 +130,9 @@ export default function DoesMyBoardRunMusePage() {
             such as backing up the SenseCAP Watcher&apos;s factory data first.
           </p>
           <p>
-            Two of the {SDK_ESP32_BOARD_COUNT} boards are marked experimental by the SDK. Boards that aren&apos;t on the
-            list may still be added with a new settings file, so the checker tells you what to look for.
+            {SDK_COUNTS.experimental} of the {SDK_COUNTS.esp32} boards are marked experimental by the SDK. Boards
+            that aren&apos;t on the list may still be added with a new settings file, so the checker tells you what to
+            look for.
           </p>
           <h3>Every board on the ESP32 SDK list</h3>
           <table className={shared.dataTable}>
@@ -123,17 +141,17 @@ export default function DoesMyBoardRunMusePage() {
               <tr>
                 <th scope="col">Board</th>
                 <th scope="col">Status</th>
-                <th scope="col">What you get</th>
+                <th scope="col">Chip</th>
+                <th scope="col">Display</th>
               </tr>
             </thead>
             <tbody>
-              {listed.map((entry) => (
-                <tr key={entry.id}>
-                  <td>
-                    <a href={`?board=${entry.id}#check`}>{entry.name}</a>
-                  </td>
-                  <td>{STATUS_LABEL[entry.status]}</td>
-                  <td>{SHOWS_SHORT[entry.shows] ?? entry.shows}</td>
+              {listed.map(({ row, entry }) => (
+                <tr key={row.name}>
+                  <td>{entry ? <a href={`?board=${entry.id}#check`}>{row.name}</a> : row.name}</td>
+                  <td>{SDK_STATUS_LABEL[row.status] ?? row.status}</td>
+                  <td>{row.chip}</td>
+                  <td>{row.display}</td>
                 </tr>
               ))}
             </tbody>
@@ -155,7 +173,7 @@ export default function DoesMyBoardRunMusePage() {
       }}
       sources={SOURCES}
     >
-      <BoardChecker links={resolvedLinks()} />
+      <BoardChecker links={resolvedLinks()} sdkBoards={SDK_LIST_BOARDS} />
     </ToolPage>
   );
 }

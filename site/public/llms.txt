@@ -61,7 +61,7 @@ Each tool runs in the browser, has a Japanese edition at the same path under `/j
 - Planner API: `POST https://www.hackshop.dev/api/plan` (OpenAPI: `https://www.hackshop.dev/openapi.json`)
 - Build JSON: `https://www.hackshop.dev/build/<device_id>/plan.json`
 - Build brief: `https://www.hackshop.dev/build/<device_id>/build.md`
-- Muse boards: `https://www.hackshop.dev/muse`
+- Muse boards: `https://www.hackshop.dev/muse` (Hackshop's detailed boards, plus every board on the Muse SDK's own list with its status, caveat, build command and an "Install from your browser" link to Meta's web flasher, https://meta.github.io/muse-gadget-sdk/, where it applies)
 - Store JSON (every board and part, seller links, difficulty, prices checked date): `https://www.hackshop.dev/store.json`
 - Firmware playbooks: `https://www.hackshop.dev/firmware`
 - Reverse-engineering library: `https://www.hackshop.dev/reverse-engineering`
@@ -132,7 +132,7 @@ Resources: `hackshop://muse/boards`, `hackshop://muse/sdk-terms`, `hackshop://ca
 
 ## Difficulty
 
-Every board has a ski-style level: green = Beginner (no tools), blue = Intermediate (extra steps such as a flash backup or a special port), black = Expert (needs a pro, or better to buy). Ideas that need the body to move or use arms get a warning: Muse boards can't move. So do ideas that need 3D scanning, pumps or valves, mains or garage-door switching, LED walls, outdoor mounting or a full-size mirror display; `fit` is then `partial` and `out_of_scope` names what's missing.
+Every board has a ski-style level: green = Beginner (no tools), blue = Intermediate (extra steps such as a flash backup or a special port), black = Expert (needs a pro, or better to buy). Ideas that need the body to move or use arms get a warning: Muse boards can't drive around or use arms (the M5Stack Stack-Chan's head only turns and nods). So do ideas that need 3D scanning, pumps or valves, mains or garage-door switching, LED walls, outdoor mounting or a full-size mirror display; `fit` is then `partial` and `out_of_scope` names what's missing.
 
 ## Agent Rule
 

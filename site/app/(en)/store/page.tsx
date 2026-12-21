@@ -159,15 +159,26 @@ export default async function StorePage() {
                 Connects Muse to your home Wi-Fi so it can reach compatible devices you already own, or anything you
                 build with a local HTTP API.
               </p>
+              <p>
+                Community-built skills can let Muse turn on a light, control your TV, send a document to a printer,
+                and more, depending on your setup.{" "}
+                <StoreLinkOut
+                  href="https://github.com/meta/muse-gadget-sdk/blob/main/skills/README.md"
+                  className={styles.textLink}
+                  event={{ kind: "meta_device", seller: "Meta" }}
+                >
+                  Browse the community skills
+                </StoreLinkOut>
+              </p>
               <p className={styles.finePrint}>
-                Free with an active Muse subscription, US only, one per subscriber. Ships in October.
+                Included with an active Muse subscription in the United States only, limit one per subscriber.
               </p>
               <StoreLinkOut
-                href="https://gadgets.muse.ai/home-link"
+                href="https://muse.ai/?settings_tab=general&pane=home-link"
                 className={styles.chipLink}
                 event={{ kind: "meta_device", seller: "Meta" }}
               >
-                Claim it on gadgets.muse.ai
+                Order on muse.ai
               </StoreLinkOut>
             </article>
             <article className={styles.metaCard}>

@@ -78,7 +78,7 @@ Move the pure link helpers from `site/lib/store-links.ts` into a new shared `src
 
 ## 7. build.md / steps a real agent can follow (P2)
 
-Verify every claim below against the Muse Gadgets SDK source (https://github.com/facebookincubator/muse-gadget-sdk: esp32/README, esp32/tools/board.sh or tools/muse/board.sh, the sdkconfig files in esp32/devices/, linux/install.sh). Do not guess; if something cannot be verified, say so in the text instead of inventing it.
+Verify every claim below against the Muse Gadgets SDK source (https://github.com/meta/muse-gadget-sdk: esp32/README, esp32/tools/board.sh or tools/muse/board.sh, the sdkconfig files in esp32/devices/, linux/install.sh). Do not guess; if something cannot be verified, say so in the text instead of inventing it.
 
 - Prerequisites per OS: macOS, Linux, Windows (ESP-IDF version the SDK needs, git, Python; Windows uses the ESP-IDF installer and the ESP-IDF shell).
 - Install only the chip target the board needs (e.g. `esp32s3` for StickS3) instead of all four. Add a `chip` field per ESP32 board in `platforms.json` if needed.

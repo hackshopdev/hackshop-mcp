@@ -215,6 +215,7 @@ const TIERS: Record<string, Copy> = {
   linux: { en: "Linux box", ja: "Linux 機" },
   "voice-ui": { en: "Voice and touch screen", ja: "音声とタッチ画面" },
   "voice-satellite": { en: "Voice satellite", ja: "音声サテライト" },
+  "ble-gadget": { en: "Bluetooth gadget", ja: "Bluetooth ガジェット" },
 };
 
 // Ski-style levels from lib/core/difficulty.ts, with the labels the Japanese build page uses.

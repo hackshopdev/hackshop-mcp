@@ -15,6 +15,8 @@ PALETTE = {
     "blue": ("#4c99c5", .03, .38), "silver": ("#c1c2bf", .72, .34),
     "pale": ("#d5d8d4", .18, .48), "board": ("#243d3c", .05, .56),
     "gold": ("#d3aa56", .72, .29), "socket": ("#232831", 0, .56),
+    "epaper": ("#d6d6cc", 0, .62), "graphite": ("#2b2d2f", 0, .45),
+    "leaf": ("#3e9b5c", 0, .4),
 }
 
 
@@ -200,6 +202,69 @@ def waveshare_p4_43():
     for z in (.92,.52,.12):
         block("Edge key",(1.19,.14,z),(.08,.12,.22),"abs",.02)
     label("Rear silkscreen","ESP32-P4  /  LCD 4.3",.30,.167,-1.58,.10,"ivory",REAR)
+
+
+def waveshare_p4_35():
+    # 3.5-inch 320x480 portrait panel on an ESP32-P4 carrier, with the optional
+    # OV5647 camera module on its MIPI-CSI ribbon at the back. Illustrative only.
+    REAR = (pi / 2, 0, pi)
+    panel("Display module metal back",0,.016,0,2.30,3.34,.14,"silver",.085)
+    panel("Capacitive face",0,-.073,0,2.38,3.44,.18,"glass",.12)
+    panel("320 by 480 active area",0,-.146,0,2.02,3.03,.08,"navy")
+    label("Sample heading","MUSE",0,-.163,1.18,.17,"mint")
+    disk("Avatar face",0,-.166,.38,.52,.012,"ink")
+    for x in (-.19,.19):
+        disk("Avatar eye",x,-.176,.48,.07,.012,"ivory")
+    panel("Avatar smile",0,-.176,.22,.34,.05,.02,"amber")
+    label("Status","LISTENING",0,-.168,-.30,.13,"pale")
+    for i,value in enumerate((.12,.26,.40,.22,.50,.34,.18,.30,.14)):
+        panel("Waveform bar",-.48+i*.12,-.168,-.70,.07,value,.03,"blue")
+    disk("Talk button",0,-.176,-1.24,.18,.012,"clay")
+    panel("Rear circuit board",0,.111,0,2.16,3.18,.10,"board",.075)
+    for sx in (-1,1):
+        for z in (-1.42,1.42):
+            disk("Rear mounting land",sx*.92,.155,z,.072,.015,"gold")
+            disk("Rear through hole",sx*.92,.166,z,.039,.01,"hole")
+    block("ESP32-P4 package",(-.40,.18,.62),(.58,.07,.58),"socket",.02)
+    label("P4 package marking","P4",-.40,.218,.62,.17,"silver",REAR)
+    block("ESP32-C6 shielding can",(-.42,.19,-.30),(.52,.09,.44),"silver",.02)
+    label("C6 can marking","C6",-.42,.236,-.30,.14,"socket",REAR)
+    block("Audio codec",(.42,.17,-.62),(.24,.05,.24),"socket",.01)
+    block("MX1.25 battery header",(.52,.19,-1.10),(.28,.12,.14),"ivory",.01)
+    block("Speaker header",(.10,.19,-1.10),(.28,.12,.14),"ivory",.01)
+    block("MIPI CSI connector",(.42,.18,1.30),(.80,.09,.14),"ivory",.01)
+    block("Camera ribbon",(.42,.20,1.02),(.62,.015,.50),"amber",.004)
+    panel("OV5647 camera board",.42,.24,.56,.86,.86,.06,"board",.04)
+    disk("Lens housing",.42,.30,.56,.22,.12,"rubber")
+    disk("Lens glass",.42,.365,.56,.13,.01,"glass")
+    block("USB-C socket",(0,.20,-1.56),(.40,.20,.25),"silver",.029)
+    block("USB-C tongue",(0,.20,-1.69),(.28,.105,.017),"hole",.006)
+    for z in (.72,.32):
+        block("Edge key",(1.17,.14,z),(.08,.12,.22),"abs",.02)
+    label("Rear silkscreen","ESP32-P4  /  LCD 3.5",-.30,.167,-1.38,.10,"ivory",REAR)
+
+
+def reterminal_e1003():
+    # A 10.3-inch, 4:3 e-paper frame with a green key on the top edge and a fold-out stand.
+    panel("Frame shell",0,0,0,5.40,4.26,.20,"graphite",.24)
+    panel("Bezel face",0,-.125,0,5.18,4.04,.16,"abs",.02)
+    panel("10.3-inch e-paper",0,-.14,0,4.62,3.47,.02,"epaper",.012)
+    label("Date heading","MONDAY 21",-1.35,-.152,1.42,.20,"graphite")
+    panel("Header rule",0,-.152,1.20,4.20,.025,.005,"graphite",.004)
+    for row,(time,what) in enumerate((("08:00","School run"),("12:30","Lunch with Sam"),("17:15","Swim class"),("19:00","Pick up groceries"))):
+        z=.86-row*.46
+        label("Agenda time",time,-1.70,-.152,z,.15,"graphite")
+        label("Agenda item",what,.08,-.152,z,.15,"graphite")
+    for i in range(7):
+        x=-1.98+i*.66
+        panel("Week cell",x,-.150,-1.20,.56,.56,.04,"pale",.004)
+        label("Week day","MTWTFSS"[i],x,-.156,-1.20,.16,"graphite")
+    block("Green key",( 1.92,0,2.16),(.40,.12,.08),"leaf",.03)
+    block("USB-C opening",(2.71,0,-1.20),(.03,.12,.30),"hole",.01)
+    for z in (-.30,.10):
+        block("Side key",(2.72,0,z),(.04,.10,.24),"abs",.01)
+    block("Rear stand",(0,.58,-.52),(2.4,.08,2.6),"graphite",.05,rotation=(.36,0,0))
+    block("Stand hinge",(0,.14,.62),(2.5,.10,.12),"abs",.03)
 
 
 def xy_contour(w, d, cy, radius, corner_samples=9):
@@ -511,6 +576,8 @@ def build(device_id):
         "waveshare-esp32-s3-touch-amoled-1-75": waveshare_round,
         "waveshare-esp32-s3-touch-lcd-7": waveshare_seven,
         "waveshare-esp32-p4-wifi6-touch-lcd-4-3": waveshare_p4_43,
+        "waveshare-esp32-p4-wifi6-touch-lcd-3-5": waveshare_p4_35,
+        "seeed-reterminal-e1003": reterminal_e1003,
         "amazon-echo-dot-2nd-gen-echocli": echo_dot,
         "bose-soundtouch-10-api": bose,
         "sonos-play-1-soco": sonos,
