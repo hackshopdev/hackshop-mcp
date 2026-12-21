@@ -15,8 +15,9 @@ import { allFirmwareSlugs } from "@/lib/firmware-pages";
 import { film, guide, metadataCopy, published } from "@/lib/kitchen-calendar";
 import { guide as stickyGuide, published as stickyPublished, render as stickyRender } from "@/lib/sticky-calendar";
 import { usesSitemapEntries } from "@/lib/uses";
-import { loadSeedKits } from "@/lib/kits/seeds";
-import { kitUrl } from "@/lib/kits/present";
+import catalogJson from "../catalog.json";
+import { duplicatesBuildPage } from "@/lib/devices/canonical";
+import { NOINDEX_JA_TWINS, NOINDEX_SECTIONS } from "@/lib/noindex";
 
 const site = "https://www.hackshop.dev";
 
@@ -27,7 +28,6 @@ const MUSE_UPDATED = new Date("2026-10-05T00:00:00Z");
 const STORE_UPDATED = new Date("2026-10-05T00:00:00Z");
 const TEMPLATES_UPDATED = new Date("2026-10-05T00:00:00Z");
 const RESOURCES_INDEX_UPDATED = new Date("2026-10-05T00:00:00Z");
-const INVENTORY_UPDATED = new Date("2026-07-13T00:00:00Z");
 const LEGAL_UPDATED = new Date("2026-10-05T00:00:00Z");
 const TOOLS_UPDATED = new Date("2026-10-05T00:00:00Z");
 const MODELS_UPDATED = new Date("2026-10-05T00:00:00Z");
@@ -38,6 +38,34 @@ const FIRMWARE_UPDATED = new Date("2026-12-07T00:00:00Z");
 const DISPLAYS_UPDATED = new Date(published);
 const COMMUNITY_UPDATED = new Date("2026-10-15T00:00:00Z");
 const KITS_UPDATED = new Date("2026-12-15T00:00:00Z");
+// The Japanese edition went live on this date. A /ja twin only takes its
+// English page's date when that date is on or after the launch; an older
+// date would predate the Japanese page, so its lastmod is left out.
+const JA_EDITION_PUBLISHED = new Date("2026-12-11T00:00:00Z");
+
+/** Device pages: the catalog's last_verified date for each device. */
+function deviceDates(): Map<string, Date> {
+  const catalog = catalogJson as Array<{ id: string; last_verified?: string }>;
+  return new Map(catalog.flatMap((device) => device.last_verified ? [[device.id, new Date(`${device.last_verified}T00:00:00Z`)] as const] : []));
+}
+
+function latest(dates: Iterable<Date>): Date | undefined {
+  let max: Date | undefined;
+  for (const date of dates) if (!Number.isNaN(date.getTime()) && (!max || date > max)) max = date;
+  return max;
+}
+
+/** Noindex sections (lib/noindex.ts) and their children never go in the sitemap. */
+function inNoindexSection(path: string): boolean {
+  const en = path.replace(/^\/ja(?=\/|$)/, "");
+  return NOINDEX_SECTIONS.some((section) => en === section || en.startsWith(section + "/"));
+}
+
+function japaneseLastModified(english: MetadataRoute.Sitemap[number]["lastModified"]): Date | undefined {
+  if (!english) return undefined;
+  const date = new Date(english);
+  return date >= JA_EDITION_PUBLISHED ? date : undefined;
+}
 
 function calendarVideo(locale: "en" | "ja") {
   const copy = metadataCopy[locale];
@@ -49,6 +77,10 @@ function calendarVideo(locale: "en" | "ja") {
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const devices = deviceDates();
+  // Device pages that duplicate a /build page are canonical to it
+  // (lib/devices/canonical.ts), so only the others are listed here.
+  const deviceIds = allBuildDeviceIds().filter((id) => !duplicatesBuildPage(id));
   const originals: MetadataRoute.Sitemap = [
     { url: site, lastModified: HOME_UPDATED, changeFrequency: "weekly", priority: 1 },
     { url: `${site}/muse`, lastModified: MUSE_UPDATED, changeFrequency: "weekly", priority: 0.9 },
@@ -63,9 +95,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       videos: [guideVideo(project, "en")],
     })),
     { url: site + "/gallery", lastModified: LIBRARY_UPDATED, changeFrequency: "weekly", priority: 0.8 },
-    { url: site + "/devices", changeFrequency: "weekly", priority: 0.8 },
-    ...allBuildDeviceIds().map(id => ({
-      url: site + "/devices/" + id, changeFrequency: "weekly" as const, priority: 0.65,
+    { url: site + "/devices", lastModified: latest(devices.values()), changeFrequency: "weekly", priority: 0.8 },
+    ...deviceIds.map(id => ({
+      url: site + "/devices/" + id, lastModified: devices.get(id), changeFrequency: "weekly" as const, priority: 0.65,
     })),
     ...allBoardSlugs().map((slug) => ({
       url: `${site}/muse/${slug}`,
@@ -94,14 +126,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${site}/store`, lastModified: STORE_UPDATED, changeFrequency: "daily", priority: 0.85 },
     { url: `${site}/templates`, lastModified: TEMPLATES_UPDATED, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${site}/ideas`, lastModified: new Date("2026-10-05T00:00:00Z"), changeFrequency: "daily", priority: 0.75 },
+    // Kit pages themselves are in /kits-sitemap.xml (lib/kits/sitemap.ts).
     { url: `${site}/kits`, lastModified: KITS_UPDATED, changeFrequency: "daily", priority: 0.75 },
-    ...loadSeedKits().map((entry) => ({
-      url: kitUrl(entry.slug),
-      lastModified: entry.published_at ? new Date(entry.published_at) : KITS_UPDATED,
-      changeFrequency: "monthly" as const,
-      priority: 0.65,
-    })),
     { url: `${site}/community`, lastModified: COMMUNITY_UPDATED, changeFrequency: "weekly", priority: 0.75 },
     { url: `${site}/learn`, lastModified: HOME_UPDATED, changeFrequency: "monthly", priority: 0.8 },
     ...communityEditorialEntries().map((entry) => ({
@@ -146,7 +172,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
-    { url: `${site}/inventory`, lastModified: INVENTORY_UPDATED, changeFrequency: "monthly", priority: 0.4 },
     ...["about", "contact", "privacy", "terms"].map((path) => ({
       url: `${site}/${path}`,
       lastModified: LEGAL_UPDATED,
@@ -155,9 +180,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   ];
 
-  return originals.flatMap((entry) => {
+  return originals.filter((entry) => !inNoindexSection(new URL(entry.url).pathname)).flatMap((entry) => {
     const paths = languagePaths(new URL(entry.url).pathname);
     if (!paths) return [entry];
+    // The English page stays; its /ja twin is noindex (lib/noindex.ts).
+    if ((NOINDEX_JA_TWINS as readonly string[]).includes(paths.en)) return [entry];
     const project = guides.find((g) => guidePath(g, "en") === paths.en);
     const onGuideLaunch = project || ["/", "/learn", "/guides"].includes(paths.en);
     const displayPage = paths.en === guide || paths.en === "/displays";
@@ -165,7 +192,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return [
       { ...entry, alternates },
       { ...entry, url: site + paths.ja, alternates,
-        lastModified: paths.en === "/studio" || paths.en === stickyGuide ? entry.lastModified : onGuideLaunch ? HOME_UPDATED : displayPage ? DISPLAYS_UPDATED : new Date("2026-12-11"),
+        lastModified: paths.en === stickyGuide ? entry.lastModified : onGuideLaunch ? HOME_UPDATED : displayPage ? DISPLAYS_UPDATED : japaneseLastModified(entry.lastModified),
         ...(paths.en === guide ? { videos: [calendarVideo("ja")] } : {}),
         ...(project ? { videos: [guideVideo(project, "ja")] } : {}),
       },

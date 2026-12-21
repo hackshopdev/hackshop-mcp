@@ -2,6 +2,7 @@ import { makerProjects, makerProjectPath } from "@/lib/maker-projects";
 import { DeviceEditorial } from "../editorial/DeviceEditorial";
 import { ModelTile } from "../renders/ModelTile";
 import { RelatedGuides } from "../robot-guides/RelatedGuides";
+import { MakeThis } from "../uses/MakeThis";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "../SiteHeader";
@@ -9,6 +10,7 @@ import { SiteFooter } from "../SiteFooter";
 import { loadCatalog } from "@/lib/catalog";
 import { boardPath } from "@/lib/board-slugs";
 import { deviceReference } from "@/lib/device-reference";
+import { deviceBuildAlternates } from "@/lib/devices/canonical";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 import { pageMetadata } from "@/lib/page-metadata";
 import { DeviceDirectory } from "./DeviceDirectory";
@@ -33,7 +35,10 @@ function getReference(id: string, locale: Locale) { return deviceReference(id, l
 export function deviceMetadata(id: string, locale: Locale) {
   const { title, description } = getReference(id, locale);
   const path = "/devices/" + id;
-  return locale === "ja" ? japaneseMetadata(path, title, description) : pageMetadata(title, description, path);
+  const meta = locale === "ja" ? japaneseMetadata(path, title, description) : pageMetadata(title, description, path);
+  // Muse boards: the build page is the canonical one (lib/devices/canonical.ts).
+  const build = deviceBuildAlternates(id, locale);
+  return build ? { ...meta, alternates: build, openGraph: { ...meta.openGraph, url: build.canonical } } : meta;
 }
 
 export function DeviceIndex({ locale }: { locale: Locale }) {
@@ -78,6 +83,7 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
           <span>{ja ? "ギャラリーでこの機種を見る" : "Inspect this device in the gallery"} ↗</span>
         </a>}
     </header>
+    <MakeThis deviceIds={[id]} locale={locale} surface="device_page" />
     <DeviceEditorial deviceId={id} locale={locale} />
     <DeviceSpecs reference={reference} locale={locale} />
     <DeviceRelated reference={reference} locale={locale} />

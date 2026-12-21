@@ -14,6 +14,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { StartBuildButton } from "@/components/StartBuildButton";
 import { TellMyAgent } from "@/components/TellMyAgent";
+import { MakeThis } from "@/components/uses/MakeThis";
 import ui from "@/components/ui.module.css";
 import { ASK_AGENT_TITLE, buildPlanToolHint, buildWithAgentPrompt } from "@/lib/agent-prompts";
 import { allBoardSlugs, boardPath, deviceIdForSlug } from "@/lib/board-slugs";
@@ -153,6 +154,7 @@ export default async function BoardPage({ params }: Props) {
             </div>
           </div>
         </section>
+        <MakeThis deviceIds={[row.device.id]} locale="en" surface="board_page" />
 
         </>}
 

@@ -1,4 +1,6 @@
 import { LanguageSwitchLink } from "@/components/lang/LanguageSwitchLink";
+import { MakeThis } from "@/components/uses/MakeThis";
+import { ARTICLE_PROJECTS } from "@/lib/uses";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContentPage, ContentSection } from "@/components/japanese/ContentPage";
@@ -60,6 +62,7 @@ export default async function Page({ params }: Props) {
   return <ContentPage category={clusters[post.cluster ?? "field-guides"]} title={title} intro={summary}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c") }} />
     <p className={styles.dateline}>原文更新 <time dateTime={post.updatedAt}>{post.updatedAt}</time> · <LanguageSwitchLink href={path} to="en">English</LanguageSwitchLink></p>
+    {ARTICLE_PROJECTS[post.slug] && <MakeThis projects={ARTICLE_PROJECTS[post.slug]} locale="ja" surface="article" boardName={null} />}
     {/* Only checked-in editorial HTML. The translation process escapes text and retains the source document markup. */}
     <div className={styles.body} dangerouslySetInnerHTML={{ __html: translation.bodyHtml }} />
     <RelatedGuides locale="ja" from="resource" article={post} />

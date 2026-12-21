@@ -1,5 +1,6 @@
 import { formatUsd } from "@/lib/tools/sources";
 import { GuideShelf } from "@/components/robot-guides/Guides";
+import { HomeProjects } from "@/components/home/HomeProjects";
 import { RotatingHero } from "@/components/hero/RotatingHero";
 import { heroCopy, heroItems } from "@/components/hero/hero-items";
 import Link from "next/link";
@@ -101,6 +102,9 @@ export default function Home() {
             Free and open source · No account needed to start · Never buys anything without your OK
           </p>
         </RotatingHero>
+
+        {/* Projects: what you can make, verb first, from the /uses data */}
+        <HomeProjects locale="en" />
 
         <section className={styles.agentStrip} aria-label="Ask your agent">
           <TellMyAgent variant="hero" prompt={GENERAL_AGENT_PROMPT} surface="home_hero" />

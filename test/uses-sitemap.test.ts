@@ -69,9 +69,9 @@ describe("/uses indexing", () => {
     expect(script).toMatch(/const send = argv\.includes\("--send"\)/);
   });
 
-  it("puts Uses in both headers next to Build", () => {
-    expect(NAV_LINKS.slice(0, 2).map((l) => l.href)).toEqual(["/muse", "/uses"]);
-    expect(JA_NAV_LINKS.slice(0, 2).map(([href]) => href)).toEqual(["/ja/muse", "/ja/uses"]);
-    expect(JA_NAV_LINKS.find(([href]) => href === "/ja/uses")?.[1]).toBe("活用例");
+  it("puts Projects (/uses) first in both headers, then Boards", () => {
+    expect(NAV_LINKS.slice(0, 2).map((l) => l.href)).toEqual(["/uses", "/muse"]);
+    expect(JA_NAV_LINKS.slice(0, 2).map(([href]) => href)).toEqual(["/ja/uses", "/ja/muse"]);
+    expect(JA_NAV_LINKS.find(([href]) => href === "/ja/uses")?.[1]).toBe("プロジェクト");
   });
 });

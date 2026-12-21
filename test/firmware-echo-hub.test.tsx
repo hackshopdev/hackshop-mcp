@@ -273,6 +273,8 @@ describe("Amazon Echo firmware hub pages", () => {
     const hrefs = expectFirmwareLinksResolve(english, "");
     for (const row of rows.supported) expect(hrefs).toContain(row.href.en);
     expect(hrefs).toContain("/firmware");
+    // The "Make this" block names the project page (/uses is the main page per project).
+    expect(hrefs).toContain("/uses/old-echo-muse-speaker");
     expect(echoHubInternalLinks(rows, "en").every((href) => hrefs.includes(href))).toBe(true);
     // Every internal link is one the pure link builder knows about.
     const known = new Set(echoHubInternalLinks(rows, "en"));
@@ -283,6 +285,7 @@ describe("Amazon Echo firmware hub pages", () => {
     const hrefs = expectFirmwareLinksResolve(japanese, "/ja");
     for (const row of rows.supported) expect(hrefs).toContain(row.href.ja);
     expect(hrefs).toContain("/ja/firmware");
+    expect(hrefs).toContain("/ja/uses/old-echo-muse-speaker");
     expect(echoHubInternalLinks(rows, "ja").every((href) => hrefs.includes(href))).toBe(true);
     const known = new Set(echoHubInternalLinks(rows, "ja"));
     expect(hrefs.filter((href) => !known.has(href))).toEqual([]);

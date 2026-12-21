@@ -8,6 +8,7 @@ import { track } from "@/lib/analytics";
 import { importLocalProjects } from "@/lib/projects/store";
 import { listLocalProjects, PROJECTS_CHANGED_EVENT } from "@/lib/projects/local";
 import { MY_BUILDS_LABEL, SIGN_IN_LABEL } from "@/lib/ui/nav";
+import { navLinkAttrs } from "@/lib/ui/nav-analytics";
 import styles from "./SiteHeader.module.css";
 
 type Variant = "inline" | "panel";
@@ -29,7 +30,12 @@ export function ProjectNav({
 
   return (
     <div className={`${variant === "panel" ? styles.projectPanel : styles.projectInline} ${className ?? ""}`}>
-      <Link href={locale === "ja" ? "/ja/projects" : "/projects"} onClick={onNavigate} prefetch={variant === "panel" ? false : undefined}>
+      <Link
+        href={locale === "ja" ? "/ja/projects" : "/projects"}
+        onClick={onNavigate}
+        prefetch={variant === "panel" ? false : undefined}
+        {...navLinkAttrs(variant === "panel" ? "menu" : "header", MY_BUILDS_LABEL, locale)}
+      >
         {locale === "ja" ? "マイプロジェクト" : MY_BUILDS_LABEL}
         {count > 0 ? (
           <span aria-label={locale === "ja" ? `保存済み ${count} 件` : `, ${count} saved build${count === 1 ? "" : "s"}`}>&nbsp;· {count}</span>

@@ -394,18 +394,14 @@ describe("site copy guards", () => {
 });
 
 describe("header nav (item 14)", () => {
-  it("keeps build, tools, library, community, learning and hardware entry points in the primary navigation", () => {
+  it("leads with projects: six primary links, then the utility items and Start a project", () => {
     expect(NAV_LINKS.map((link) => [link.label, link.href])).toEqual([
-      ["Build", "/muse"],
-      ["Uses", "/uses"],
-      ["Eyes & ears", "/body"],
+      ["Projects", "/uses"],
+      ["Boards", "/muse"],
+      ["Parts", "/store"],
       ["Tools", "/tools"],
       ["Library", "/reverse-engineering"],
       ["Community", "/community"],
-      ["Kits", "/kits"],
-      ["Learn", "/learn"],
-      ["Hardware", "/store"],
-      ["Devices", "/devices"],
     ]);
     const header = site("components/SiteHeaderBar.tsx");
     expect(header).toContain("aria-expanded={open}");
