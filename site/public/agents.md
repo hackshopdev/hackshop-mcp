@@ -19,7 +19,7 @@ Each guide includes a 3D print library at #printing with 3MF, STL, STEP, quantit
 
 Call `find_build_guides` (optional `query`, English or Japanese) or read `hackshop://guides` to search them by idea. `plan_gadget` also lists matching guides in `see_also.build_guides`.
 
-The same search covers 43 community builds: third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate and ratgdo. They are not built or tested by Hackshop; each carries its project link, licence, evidence label (`documented` or `author_demo`) and safety notes. Pass `kind: "community_build"` to list only those.
+The same search covers 44 community builds: third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate and ratgdo. They are not built or tested by Hackshop; each carries its project link, licence, evidence label (`documented` or `author_demo`) and safety notes. Pass `kind: "community_build"` to list only those.
 
 ## Use cases
 
@@ -126,7 +126,7 @@ Use the project's Arduino instructions. The board plan also describes a separate
 
 - `intake_gadget`: the intake questions in order: first what the AI should do (`use_case`, with each use case's page and featured board), then placement, interaction, room sensing and budget, and how each answer maps to `plan_gadget`.
 - `plan_gadget`: choose Muse boards (optionally from a `use_case`, returned with its page and featured board), report fit (`all`, `partial`, `none` or `unknown`; `none` also when the idea is out of scope and no need is met, so offer `see_also` instead of a build), notes, warnings (for the person), `agent_hints` (for you), `out_of_scope` (movement, 3D scanning, pumps, mains switching, LED walls, outdoor, device reuse), intake status and difficulty, link build pages, and list `see_also` build guides and tool calls (firmware playbooks, reverse-engineering examples) for the idea.
-- `find_build_guides`: search Hackshop's build guides (digital prototypes, not physically built) and 43 community builds (third-party, not built or tested by Hackshop) by idea or keyword.
+- `find_build_guides`: search Hackshop's build guides (digital prototypes, not physically built) and 44 community builds (third-party, not built or tested by Hackshop) by idea or keyword.
 - `get_build_plan`: return difficulty, flash warnings, parts, shopping list, assembly steps with checks, commands and agent brief.
 - `assess_hackability`: look up a catalog device and report firmware, brick risk, build page and agent-platform support.
 - `find_reverse_engineering_examples`: search source-linked hardware projects and methods with explicit evidence, repeatability, exact-model and risk labels. Filter `use_case` (calendar, ai_interface, info_panel, smart_home, art) and `max_device_price_usd` for dated device-only prices; accessories and host costs are extra. Unknown prices are excluded by price filters and stock is reported separately.
