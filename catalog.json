@@ -2942,5 +2942,33 @@
     "community_size_bucket": "active",
     "buy_url": "https://www.waveshare.com/esp32-s3-touch-lcd-4.3b.htm?sku=27848",
     "notes": "Standard 4.3B SKU 27848, 800 × 480 capacitive touch, 16 MB flash and 8 MB PSRAM. The ClawPal maintainer reports hardware testing on this panel. Its Windows x64 companion supplies PC load and local media controls. The Slim enclosure fits only the 4.3B without a battery. Waveshare listed the open board at US$36.99 before shipping and tax on Dec 11, 2026."
+  },
+  {
+    "id": "waveshare-esp32-p4-wifi6-touch-lcd-4-3",
+    "name": "Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3",
+    "category": "display",
+    "idea_fit_tags": [
+      "display",
+      "voice",
+      "audio-out",
+      "input",
+      "iot",
+      "creative-coding"
+    ],
+    "hack_difficulty": 3,
+    "brick_risk": 1,
+    "brick_provenance": "vendor-docs",
+    "last_verified": "2026-12-19",
+    "firmware_links": [
+      "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/waveshare-p4-lcd43.md",
+      "https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-4.3",
+      "https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-4.3"
+    ],
+    "community_size_bucket": "small",
+    "notes": "ESP32-P4 plus an ESP32-C6-MINI for Wi-Fi 6 and BLE 5. 4.3\" 480x800 portrait IPS, 5-point touch, 32 MB PSRAM, 32 MB flash, two mics, ES8311 codec, MIPI-CSI (OV5647 on the camera SKU), Li-ion header. Experimental Muse SDK board since 2026-12-18; the C6 may need an ESP-Hosted update first. Pocket Muse candidate: Hackshop hasn't flashed it and the planner doesn't offer it. Waveshare: $34.99, $43.99 with camera (2026-12-19).",
+    "est_used_price_usd_min": 34.99,
+    "est_used_price_usd_max": 43.99,
+    "buy_url": "https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-4.3.htm",
+    "image_url": "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-p4-wifi6-touch-lcd-4.3-1_2.jpg"
   }
 ]
