@@ -15,6 +15,9 @@ The device credits below still apply, because the references came from those
 manufacturer files. The Seeed (CC BY-SA 4.0) and Voice PE (CC BY 4.0) credits stay
 visible on the pages.
 
+The two project covers on `/community` (`site/public/builds/*/cover.webp`) were made the
+same way, from our own renders of those assemblies.
+
 The share cards in `site/public/social/<locale>/uses/` use the same scene pictures.
 
 ## Reference renders (before 2026-12-21)

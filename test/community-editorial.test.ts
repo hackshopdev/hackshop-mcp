@@ -12,9 +12,10 @@ describe("trusted team concept projection", () => {
     expect(orb?.recipe.version).toBe("0.1.0");
     expect(orb?.recipe.sdkCommit).toBe("b139b45064b4dcecf7bfe97e75bc7f99c10c28b6");
     expect(orb?.recipe.deviceId).toBe("waveshare-esp32-s3-touch-amoled-1-75c");
-    expect(orb?.cover.href).toBe("/builds/muse-desk-orb/concept-poster.webp");
+    expect(orb?.cover.href).toBe("/builds/muse-desk-orb/cover.webp");
     for (const entry of communityEditorialEntries()) {
       expect(existsSync(join(process.cwd(), "site/public", entry.cover.href))).toBe(true);
+      expect(entry.cover.alt).toMatch(/^Concept image: .*Not a photo of a finished build\.$/);
       expect(existsSync(join(process.cwd(), "site/public", entry.demo.href))).toBe(true);
       expect(entry.sources.length).toBeGreaterThan(0);
     }

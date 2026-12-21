@@ -37,8 +37,8 @@ export default function CommunityPage() {
       <SiteHeader />
       <div className={styles.shell}>
         <CommunityGallery />
-        <SiteFooter />
       </div>
+      <SiteFooter />
     </main>
   );
 }

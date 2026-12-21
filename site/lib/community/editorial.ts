@@ -7,7 +7,7 @@ export interface CommunityEditorialEntry {
   summary: string;
   maker: { kind: "team"; label: string };
   progress: "concept";
-  cover: { kind: "concept-render"; href: string; alt: string };
+  cover: { kind: "concept-image"; href: string; alt: string };
   demo: {
     role: "render_simulation";
     content: "concept_animation";
@@ -51,9 +51,9 @@ export function communityEditorialEntries(): CommunityEditorialEntry[] {
       maker: { kind: "team" as const, label: "Hackshop team" },
       progress: "concept" as const,
       cover: {
-        kind: "concept-render" as const,
-        href: `/${demo.poster_href}`,
-        alt: `${recipe.title} — concept render, not a physical-build photo`,
+        kind: "concept-image" as const,
+        href: `/builds/${recipe.slug}/cover.webp`,
+        alt: `Concept image: ${recipe.title}. Not a photo of a finished build.`,
       },
       demo: {
         role: "render_simulation" as const,
