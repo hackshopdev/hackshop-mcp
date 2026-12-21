@@ -8,6 +8,9 @@
 .wideNav { margin-left: auto; display: flex; gap: clamp(10px, 1.5vw, 24px); }
 .wideNav a, .compactMenu a { color: #d9d9d2; }
 .navbar a, .compactMenu summary { min-height: 44px; display: inline-flex; align-items: center; }
+.navbar a.headerCta { padding: .35rem .95rem; border-radius: 10px; background: #ff7a00; color: #111; font-weight: 800; white-space: nowrap; }
+.navbar a.headerCta:hover { background: #ff8f2b; text-decoration: none; }
+.ctaShort { display: none; }
 .compactMenu { display: none; }
 .compactMenu summary { cursor: pointer; color: #eee; }
 .compactMenu nav { position: absolute; inset: 100% 0 auto; background: #161617; border-block: 1px solid #444; padding: 10px 20px 18px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -40,6 +43,9 @@
 }
 @media(max-width: 550px) {
   .navbar, .page { width: calc(100% - 28px); }
+  .ctaLong { display: none; }
+  .ctaShort { display: inline; }
+  .navbar a.headerCta { padding: .3rem .75rem; font-size: .85rem; }
 }
 
 .boardFigure { margin: 0 0 20px; max-width: 580px; }

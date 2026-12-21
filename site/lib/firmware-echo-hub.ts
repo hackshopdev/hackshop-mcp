@@ -563,9 +563,16 @@ export function buildEchoHubFaqs(rows: EchoHubRows, locale: EchoHubLocale): SeoF
 }
 
 /** Every internal link the hub page renders, for the given language. */
+/** The /uses project the hub's "Make this" block links to (old-echo-muse-speaker). */
+export const ECHO_HUB_PROJECT_PATHS: Record<EchoHubLocale, string> = {
+  en: "/uses/old-echo-muse-speaker",
+  ja: "/ja/uses/old-echo-muse-speaker",
+};
+
 export function echoHubInternalLinks(rows: EchoHubRows, locale: EchoHubLocale): string[] {
   const playbookLinks = rows.supported.map((row) => row.href[locale]);
-  return locale === "ja" ? ["/ja/firmware", ...playbookLinks] : ["/", "/firmware", ...playbookLinks];
+  const project = ECHO_HUB_PROJECT_PATHS[locale];
+  return locale === "ja" ? ["/ja/firmware", project, ...playbookLinks] : ["/", "/firmware", project, ...playbookLinks];
 }
 
 /** CollectionPage + ItemList of the playbooks + FAQPage + BreadcrumbList. No ratings, no HowTo. */

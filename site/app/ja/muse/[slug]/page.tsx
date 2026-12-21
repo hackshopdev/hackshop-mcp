@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MakeThis } from "@/components/uses/MakeThis";
 import { notFound } from "next/navigation";
 import { AgentPageBar } from "@/components/AgentPageBar";
 import { HardwareLink, HardwarePage } from "@/components/japanese/HardwareUI";
@@ -47,6 +48,7 @@ export default async function Page({ params }: Props) {
     <StartBuildButton className={styles.primary} deviceId={device.id} source="board_page_ja" locale="ja" label="このビルドを保存" busyLabel="保存中…" />
     <TellMyAgent prompt={prompt} surface="board_page_ja" locale="ja" label="AIに渡す指示をコピー" />
   </div>
+  <MakeThis deviceIds={[device.id]} locale="ja" surface="board_page" />
   {render && <figure className={styles.boardFigure}>
     <EagerImage src={render.hero.src} width={render.hero.width} height={render.hero.height} alt={`${device.name} の外観を示す3Dレンダリング`} fetchPriority="high" />
     <figcaption><a href={`/ja/gallery#view=${device.id}`}>ギャラリーで外観を見る ↗</a></figcaption>

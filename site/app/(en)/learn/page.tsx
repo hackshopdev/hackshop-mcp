@@ -9,5 +9,5 @@ import { pageMetadata } from "@/lib/page-metadata";
 export const metadata = pageMetadata("Make your first hardware build | Hackshop", "A five-step hardware-first learning path: choose exact hardware, check risks, verify first success, add one ability and document what really worked.", "/learn");
 
 export default function LearnPage() {
-  return <main className={ui.page}><SiteHeader cta={{ href: "/muse", label: "Start a build" }} /><div className={styles.shell}><LearnContent /><GuideShelf locale="en" /><SiteFooter /></div></main>;
+  return <main className={ui.page}><SiteHeader /><div className={styles.shell}><LearnContent /><GuideShelf locale="en" /><SiteFooter /></div></main>;
 }

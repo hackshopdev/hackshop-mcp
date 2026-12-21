@@ -32,7 +32,7 @@ export default function FirmwareHubPage() {
 
   return (
     <main className={styles.page}>
-      <SiteHeader cta={{ label: "Start a build", href: "/#start" }} />
+      <SiteHeader />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }}

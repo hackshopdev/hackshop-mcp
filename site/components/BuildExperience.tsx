@@ -29,6 +29,7 @@ export function BuildExperience({
   has3dModel = false,
   seeInside,
   guides,
+  makeThis,
 }: {
   plan: BuildPlan;
   difficulty?: Difficulty;
@@ -38,6 +39,8 @@ export function BuildExperience({
   seeInside?: React.ReactNode;
   /** Server-rendered build guide cards. */
   guides?: React.ReactNode;
+  /** Server-rendered links to the /uses projects this board makes. */
+  makeThis?: React.ReactNode;
 }) {
   const isEsp32 = plan.platform_id === "muse-esp32";
   const isLinux = plan.platform_id === "muse-linux";
@@ -96,6 +99,7 @@ export function BuildExperience({
           </div>
           <PartsPreview plan={plan} />
         </header>
+        {makeThis}
 
         {seeInside}
 

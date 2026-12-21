@@ -1,4 +1,5 @@
 import { MakerGuide } from "@/components/maker-projects/MakerGuide";
+import { MakeThis } from "@/components/uses/MakeThis";
 import { makerProjects } from "@/lib/maker-projects";
 import { IpadMiniDashboard, ipadDashboardSlug } from "@/components/editorial/IpadMiniDashboard";
 import Link from "next/link";
@@ -46,10 +47,12 @@ export default async function Page({ params }: Props) {
   const maker = makerProjects.find(item => item.slug === p.id);
   if (maker) return <>
     <MakerGuide project={maker} example={p} locale="ja" />
+    <MakeThis deviceIds={p.catalog_device_ids} locale="ja" surface="library_page" />
     <RelatedGuides locale="ja" from="reverse-engineering" device={p.catalog_device_ids[0]} contained />
   </>;
   const related = getRelatedReverseEngineeringExamples(p, 3);
   return <ContentPage category={categories[p.category]} title={recordTitle(p)} intro={recordDescription(p)}>
+    <MakeThis deviceIds={p.catalog_device_ids} locale="ja" surface="library_page" />
     {bench && <BenchProjectGuide project={japaneseBench(bench)} locale="ja" />}
     {p.id === ipadDashboardSlug && <IpadMiniDashboard locale="ja" />}
     <ContentSection title="資料が扱う機器"><p>{p.device_name}</p>
