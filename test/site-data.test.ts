@@ -46,6 +46,8 @@ describe("site data mirrors", () => {
       "muse-esp32",
       "muse-linux",
       "esphome-voice",
+      "muse-beken",
+      "muse-zephyr",
     ]);
   });
 

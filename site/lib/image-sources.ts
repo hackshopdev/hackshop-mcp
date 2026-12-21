@@ -185,6 +185,13 @@ export const IMAGE_SOURCES: Record<string, string> = {
     "https://www.waveshare.com/img/devkit/ESP32-C6-Touch-AMOLED-1.8/ESP32-C6-Touch-AMOLED-1.8-1.jpg",
   "waveshare-esp32-s3-touch-amoled-1-75c":
     "https://www.waveshare.com/img/devkit/ESP32-S3-Touch-AMOLED-1.75C/ESP32-S3-Touch-AMOLED-1.75C-details-1.jpg",
+  // Muse SDK boards added 2026-12-21, curl-verified (200 + image/jpeg) that day.
+  "waveshare-esp32-p4-wifi6-touch-lcd-3-5":
+    "https://www.waveshare.com/media/catalog/product/cache/1/image/560x560/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-p4-wifi6-touch-lcd-3.5-1.jpg",
+  "waveshare-esp32-p4-wifi6-touch-lcd-4-3":
+    "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-p4-wifi6-touch-lcd-4.3-1_2.jpg",
+  "waveshare-esp32-s3-touch-lcd-7":
+    "https://www.waveshare.com/media/catalog/product/cache/1/image/560x560/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-s3-touch-lcd-7-1.jpg",
   // More Muse SDK boards, curl-verified (200 + image/*) on 2026-10-05.
   "espressif-esp32-c6-devkitc-1": "https://cdn-shop.adafruit.com/970x728/5672-00.jpg",
   "espressif-esp32-s3-devkitc-1": "https://cdn-shop.adafruit.com/970x728/5336-00.jpg",

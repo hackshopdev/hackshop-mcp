@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MakeThis } from "@/components/uses/MakeThis";
 import { ContentPage, ContentSection } from "@/components/japanese/ContentPage";
 import styles from "@/components/japanese/japanese.module.css";
 import {
@@ -51,6 +52,7 @@ export default function Page() {
   const noneVerified = rows.supported.every(row => row.compatibility !== "verified");
 
   return <ContentPage category={families["amazon-echo"]} title={copy.title} intro={intro}>
+    <MakeThis projects={["old-echo-muse-speaker"]} locale="ja" surface="firmware_page" boardName={null} />
     <ContentSection title="このページでわかること">
       <p>Hackshop に記録がある Echo は {rows.supported.length} 機種です。このほか {rows.upstreamOnly.length} 機種が上流プロジェクト（TECHO5）の対応機種一覧に掲載されていますが、Hackshop では内容を確認していません。どちらの表にも型番がない Echo は、非対応と考えてください。</p>
       <p>{noneVerified

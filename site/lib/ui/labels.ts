@@ -6,6 +6,7 @@ const TIER_BY_ID: Record<string, string> = {
   "full-ui": "Screen and voice",
   status: "Status screen",
   linux: "Linux box",
+  "ble-gadget": "Bluetooth gadget",
 };
 
 // Older payloads only carry the data label, not the tier id.

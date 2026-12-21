@@ -9,15 +9,15 @@ export interface SourceLink {
   url: string;
 }
 
-export const SDK_REPO_URL = "https://github.com/facebookincubator/muse-gadget-sdk";
+export const SDK_REPO_URL = "https://github.com/meta/muse-gadget-sdk";
 export const SDK_ESP32_README_URL =
-  "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/README.md";
+  "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/README.md";
 export const SDK_ESP32_AGENTS_URL =
-  "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/AGENTS.md";
+  "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md";
 export const SDK_DEVICES_README_URL =
-  "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/README.md";
+  "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md";
 export const SDK_LINUX_README_URL =
-  "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/linux/README.md";
+  "https://github.com/meta/muse-gadget-sdk/blob/main/linux/README.md";
 
 export const ESPRESSIF_SERIAL_GUIDE_URL =
   "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/get-started/establish-serial-connection.html";

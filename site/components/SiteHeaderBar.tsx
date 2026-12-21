@@ -2,163 +2,263 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { NAV_LINKS } from "@/lib/ui/nav";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type PointerEvent } from "react";
+import {
+  COMMUNITY_LINK,
+  HEADER_CTA,
+  NAV_GROUPS,
+  navCurrent,
+  navGroupFor,
+  navHref,
+  type Locale,
+  type NavGroup,
+  type NavPage,
+} from "@/lib/ui/nav";
+import { navLinkAttrs } from "@/lib/ui/nav-analytics";
+import { dismissOnEscapeOrOutside, hoverPanel, leavePanel, pressPanel, type OpenPanel } from "@/lib/ui/nav-disclosure";
 import { LanguageLink } from "./japanese/LanguageLink";
 import { ProjectNav } from "./ProjectNav";
 import styles from "./SiteHeader.module.css";
 
-type HeaderCta = { label: string; href: string } | null;
 type NavMode = "inline" | "menu";
+
+const MENU = "menu";
+// Long enough to cross a neighbouring button, or to slip off the panel's
+// edge, without anything opening or closing.
+const HOVER_OPEN_MS = 80;
+const HOVER_CLOSE_MS = 220;
+
+const COPY = {
+  en: { home: "hackshop home", primary: "Primary", menu: "Menu" },
+  ja: { home: "hackshop ホーム", primary: "メインナビゲーション", menu: "メニュー" },
+} as const;
 
 // useLayoutEffect warns during server rendering; this runs only in the browser.
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-// One flex row: brand (never shrinks), nav, Start a build. When the nav
-// doesn't fit next to the brand and CTA it collapses into a menu button
-// that opens a full-width panel. Before hydration a CSS breakpoint decides;
-// after it, the row is measured so longer labels (a build count, a signed-in
-// avatar) still never overlap the brand.
-export function SiteHeaderBar({ cta }: { cta: HeaderCta }) {
+// One flex row: brand (never shrinks), menu, utilities, Start a build. When
+// the row doesn't fit it collapses into a menu button that opens a full-width
+// panel. Before hydration a CSS breakpoint decides; after it, the row is
+// measured so longer labels (a build count, a signed-in avatar) still never
+// overlap the brand.
+//
+// Every panel is in the server HTML with `hidden`, so crawlers see all the
+// links and hydration never adds or removes elements.
+export function SiteHeaderBar({ locale, showCta }: { locale: Locale; showCta: boolean }) {
   const pathname = usePathname();
+  const copy = COPY[locale];
   const [mode, setMode] = useState<NavMode | null>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<OpenPanel>(null);
+  const openId = open?.id ?? null;
+  const headerRef = useRef<HTMLElement | null>(null);
   const innerRef = useRef<HTMLDivElement | null>(null);
-  const brandRef = useRef<HTMLAnchorElement | null>(null);
-  const navRef = useRef<HTMLElement | null>(null);
-  const ctaRef = useRef<HTMLAnchorElement | null>(null);
-  const buttonRef = useRef<HTMLButtonElement | null>(null);
-  const panelRef = useRef<HTMLDivElement | null>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useBrowserLayoutEffect(() => {
     const inner = innerRef.current;
-    const brand = brandRef.current;
-    const nav = navRef.current;
-    if (!inner || !brand || !nav) return;
+    if (!inner) return;
+    const part = (name: string) => inner.querySelector<HTMLElement>(`[data-header-${name}]`);
+    const brand = part("brand");
+    const links = part("links");
+    const utilities = part("utilities");
+    const cta = part("cta");
+    if (!brand || !links || !utilities) return;
+    // The links and utilities keep their natural width when collapsed, so
+    // the same sum answers "would it fit" in both modes.
+    const parts = [brand, links, utilities, cta].filter((node) => node !== null);
     const measure = () => {
-      const style = window.getComputedStyle(inner);
-      const gap = Number.parseFloat(style.columnGap) || 0;
-      const ctaWidth = ctaRef.current?.offsetWidth ?? 0;
-      const gaps = gap * (ctaWidth > 0 ? 2 : 1);
-      const available = inner.clientWidth - brand.offsetWidth - ctaWidth - gaps - 8;
-      setMode(nav.scrollWidth <= available ? "inline" : "menu");
+      const gap = Number.parseFloat(window.getComputedStyle(inner).columnGap) || 0;
+      const needed = parts.reduce((sum, node) => sum + node.offsetWidth, 0) + gap * (parts.length - 1);
+      setMode(needed + 8 <= inner.clientWidth ? "inline" : "menu");
     };
     measure();
     if (typeof ResizeObserver === "undefined") {
       window.addEventListener("resize", measure);
       return () => window.removeEventListener("resize", measure);
     }
-    // When collapsed the nav itself is 0x0, so watch its items too (a build
-    // count or a sign-in button changes how much room it needs).
     const observer = new ResizeObserver(measure);
-    observer.observe(inner);
-    for (const child of Array.from(nav.children)) observer.observe(child);
-    if (ctaRef.current) observer.observe(ctaRef.current);
+    for (const node of [inner, ...parts]) observer.observe(node);
     return () => observer.disconnect();
   }, []);
 
-  const close = useCallback((returnFocus: boolean) => {
-    setOpen(false);
-    if (returnFocus) buttonRef.current?.focus();
+  const change = useCallback((next: (current: OpenPanel) => OpenPanel, delay = 0) => {
+    clearTimeout(hoverTimer.current);
+    if (delay > 0) hoverTimer.current = setTimeout(() => setOpen(next), delay);
+    else setOpen(next);
   }, []);
+  const closeAll = useCallback(() => change(() => null), [change]);
 
-  // Close on navigation and when the nav fits again.
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
-  useEffect(() => {
-    if (mode === "inline") setOpen(false);
-  }, [mode]);
+  // Close on navigation, and when the row switches between menu and inline.
+  useEffect(() => closeAll(), [pathname, mode, closeAll]);
+  useEffect(() => () => clearTimeout(hoverTimer.current), []);
 
   useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        close(true);
-      }
-    };
-    const onPointer = (event: MouseEvent) => {
-      const target = event.target as Node;
-      if (panelRef.current?.contains(target) || buttonRef.current?.contains(target)) return;
-      close(false);
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("mousedown", onPointer);
-    const frame = window.requestAnimationFrame(() => {
-      panelRef.current?.querySelector<HTMLElement>("a[href], button:not([disabled])")?.focus();
+    if (!openId) return;
+    const header = headerRef.current;
+    return dismissOnEscapeOrOutside({
+      contains: (target) => [...(header?.querySelectorAll(`[data-disclosure="${openId}"]`) ?? [])].some((node) => node.contains(target)),
+      close: (returnFocus) => {
+        closeAll();
+        // Opened by hover while typing elsewhere: leave the caret alone.
+        const active = document.activeElement;
+        const elsewhere = active !== null && active !== document.body && !header?.contains(active);
+        if (returnFocus && !elsewhere) header?.querySelector<HTMLElement>(`[data-disclosure-button="${openId}"]`)?.focus();
+      },
     });
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("mousedown", onPointer);
-      window.cancelAnimationFrame(frame);
-    };
-  }, [open, close]);
+  }, [openId, closeAll]);
+
+  const closeOnBlur = (event: FocusEvent<HTMLElement>) => {
+    const next = event.relatedTarget;
+    if (next && !event.currentTarget.contains(next)) closeAll();
+  };
+
+  const currentGroup = navGroupFor(pathname);
+  const community = {
+    href: navHref(COMMUNITY_LINK, locale),
+    "aria-current": navCurrent(pathname, COMMUNITY_LINK.href),
+    onClick: closeAll,
+  };
 
   return (
-    <header className={styles.header} data-site-header>
+    <header className={styles.header} data-site-header ref={headerRef}>
       <div className={styles.inner} ref={innerRef} data-nav={mode ?? undefined}>
-        <Link className={styles.brand} href="/" aria-label="hackshop home" ref={brandRef} data-header-brand>
+        <Link className={styles.brand} href={locale === "ja" ? "/ja" : "/"} aria-label={copy.home} onClick={closeAll} data-header-brand>
           <span className={styles.mark} aria-hidden="true" />
           hackshop
         </Link>
-        <nav className={styles.nav} aria-label="Primary" ref={navRef} data-header-nav>
-          {NAV_LINKS.map((link) => (
-            <Link key={link.href} href={link.href} prefetch={link.prefetch} aria-current={isCurrent(pathname, link.href) ? "page" : undefined}>
-              {link.label}
+        <div className={styles.row} data-header-nav>
+          <nav className={styles.links} aria-label={copy.primary} data-header-links>
+            {NAV_GROUPS.map((group) => {
+              const expanded = openId === group.id;
+              const panelId = `nav-panel-${group.id}`;
+              return (
+                <div
+                  key={group.id}
+                  className={styles.group}
+                  data-disclosure={group.id}
+                  onPointerEnter={(event: PointerEvent) => {
+                    if (event.pointerType === "touch") return;
+                    change((current) => hoverPanel(current, group.id), HOVER_OPEN_MS);
+                  }}
+                  onPointerLeave={(event: PointerEvent) => {
+                    if (event.pointerType === "touch") return;
+                    change((current) => leavePanel(current, group.id), HOVER_CLOSE_MS);
+                  }}
+                  onBlur={closeOnBlur}
+                >
+                  <button
+                    type="button"
+                    className={styles.groupButton}
+                    aria-expanded={expanded}
+                    aria-controls={panelId}
+                    data-current={currentGroup === group.id || undefined}
+                    data-disclosure-button={group.id}
+                    onClick={() => change((current) => pressPanel(current, group.id))}
+                  >
+                    {group.label[locale]}
+                    <Chevron />
+                  </button>
+                  <div id={panelId} className={styles.panel} hidden={!expanded} data-header-panel={group.id}>
+                    <PanelLinks group={group} locale={locale} location="header" pathname={pathname} onNavigate={closeAll} />
+                  </div>
+                </div>
+              );
+            })}
+            <Link className={styles.topLink} {...community} {...navLinkAttrs("header", COMMUNITY_LINK.label.en, locale)}>
+              {COMMUNITY_LINK.label[locale]}
             </Link>
-          ))}
-          <LanguageLink to="ja" />
-          <ProjectNav className={styles.projectNav} />
-        </nav>
-        {cta ? (
-          <Link className={styles.cta} href={cta.href} data-testid="header-start-build" ref={ctaRef}>
-            {cta.label}
+          </nav>
+          <div className={styles.utilities} data-header-utilities>
+            <LanguageLink to={locale === "ja" ? "en" : "ja"} />
+            <ProjectNav locale={locale} />
+          </div>
+        </div>
+        {showCta ? (
+          <Link
+            className={styles.cta}
+            href={navHref(HEADER_CTA, locale)}
+            onClick={closeAll}
+            data-testid="header-start-build"
+            data-header-cta
+            {...navLinkAttrs("header", HEADER_CTA.label.en, locale)}
+          >
+            {HEADER_CTA.label[locale]}
           </Link>
         ) : null}
         <button
           type="button"
-          ref={buttonRef}
           className={styles.menuButton}
-          aria-expanded={open}
+          aria-expanded={openId === MENU}
           aria-controls="site-menu"
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => change((current) => pressPanel(current, MENU))}
+          data-disclosure={MENU}
+          data-disclosure-button={MENU}
           data-header-menu-button
         >
-          <MenuIcon open={open} />
-          <span>Menu</span>
+          <MenuIcon open={openId === MENU} />
+          <span>{copy.menu}</span>
         </button>
       </div>
-      <div
-        id="site-menu"
-        ref={panelRef}
-        className={styles.panel}
-        hidden={!open}
-        data-header-panel
-      >
-        <nav aria-label="Menu" className={styles.panelNav}>
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              prefetch={false}
-              onClick={() => setOpen(false)}
-              aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
-            >
-              {link.label}
-            </Link>
-          ))}
-          <LanguageLink to="ja" />
-          <ProjectNav variant="panel" className={styles.panelProjects} onNavigate={() => setOpen(false)} />
+      <div id="site-menu" className={styles.menu} hidden={openId !== MENU} data-disclosure={MENU} data-header-menu>
+        <nav aria-label={copy.menu} className={styles.menuNav}>
+          <div className={styles.menuGroups}>
+            {NAV_GROUPS.map((group) => (
+              <section key={group.id} aria-labelledby={`site-menu-${group.id}`}>
+                <div id={`site-menu-${group.id}`} className={styles.menuHeading} data-current={currentGroup === group.id || undefined}>
+                  {group.label[locale]}
+                </div>
+                <PanelLinks group={group} locale={locale} location="menu" pathname={pathname} onNavigate={closeAll} />
+              </section>
+            ))}
+          </div>
+          <Link className={styles.menuCommunity} {...community} prefetch={false} {...navLinkAttrs("menu", COMMUNITY_LINK.label.en, locale)}>
+            {COMMUNITY_LINK.label[locale]}
+          </Link>
+          <div className={styles.menuUtilities}>
+            <LanguageLink to={locale === "ja" ? "en" : "ja"} />
+            <ProjectNav locale={locale} variant="panel" onNavigate={closeAll} />
+          </div>
         </nav>
       </div>
     </header>
   );
 }
 
-function isCurrent(pathname: string | null, href: string): boolean {
-  if (!pathname) return false;
-  return pathname === href || pathname.startsWith(`${href}/`);
+function PanelLinks({ group, locale, location, pathname, onNavigate }: {
+  group: NavGroup;
+  locale: Locale;
+  location: "header" | "menu";
+  pathname: string | null;
+  onNavigate: () => void;
+}) {
+  return (
+    <ul className={styles.list}>
+      {group.links.map((link: NavPage) => (
+        <li key={link.href}>
+          <Link
+            className={styles.item}
+            href={navHref(link, locale)}
+            hrefLang={locale === "ja" && link.englishOnly ? "en" : undefined}
+            prefetch={location === "menu" ? false : undefined}
+            onClick={onNavigate}
+            aria-current={navCurrent(pathname, link.href)}
+            {...navLinkAttrs(location, link.label.en, locale)}
+          >
+            <span className={styles.itemLabel}>{link.label[locale]}</span>
+            <span className={styles.itemText}>{link.description[locale]}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Chevron() {
+  return (
+    <svg className={styles.chevron} width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+      <path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
 function MenuIcon({ open }: { open: boolean }) {

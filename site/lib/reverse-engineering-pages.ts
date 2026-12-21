@@ -371,7 +371,7 @@ export function buildReverseEngineeringHubJsonLd(entries: ReverseEngineeringExam
         "@type": "CollectionPage",
         "@id": `${canonical}#collection`,
         url: canonical,
-        name: "Reverse engineering library | hackshop",
+        name: "Hardware teardowns & reverse engineering library | Hackshop",
         description:
           "A source-linked library of hardware reverse-engineering projects, exact device targets, recovery warnings, author demos and reusable analysis methods.",
         isPartOf: { "@id": `${SITE_URL}/#site` },
@@ -396,7 +396,7 @@ export function buildReverseEngineeringHubJsonLd(entries: ReverseEngineeringExam
           {
             "@type": "ListItem",
             position: 2,
-            name: "Reverse engineering library",
+            name: "Teardowns & hacks",
             item: canonical,
           },
         ],
@@ -454,7 +454,7 @@ export function buildReverseEngineeringDetailJsonLd(
           {
             "@type": "ListItem",
             position: 2,
-            name: "Reverse engineering library",
+            name: "Teardowns & hacks",
             item: `${SITE_URL}/reverse-engineering`,
           },
           {

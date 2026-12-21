@@ -1,6 +1,5 @@
 import { PORT_FIX_KIT } from "../_components/UtilitiesKits";
 import { NextStepBar } from "@/components/NextStepBar";
-import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import { pageMetadata } from "@/lib/page-metadata";
 import { toolBySlug } from "@/lib/tools/catalog";
 import {
@@ -22,6 +21,7 @@ import { HardwareKitStrip } from "../_components/HardwareKitStrip";
 import { PortFinder } from "./PortFinder";
 
 
+import { PortText } from "./PortText";
 import styles from "./ports.module.css";
 import shared from "../tools.module.css";
 
@@ -285,7 +285,6 @@ export default function Esp32PortFinderPage() {
                 {" "}<a href="/models/m5stack-stickc-plus2">M5StickC Plus2 assembly</a> and select the CH9102 entry above.</p>
             </div>
           </section>
-          <RelatedGuides locale="en" from="tool" family="esp32" />
           <NextStepBar
             eyebrow="Next steps"
             heading="Port detected? Ready to flash"
@@ -302,7 +301,7 @@ export default function Esp32PortFinderPage() {
                 eyebrow: "Hardware catalog",
                 title: "Browse all Muse boards",
                 description:
-                  "Compare 24 supported ESP32 boards and Linux boxes by price, screen, mic, and difficulty.",
+                  "Compare ESP32 boards and Linux boxes by price, screen, mic, and difficulty, and see every board on the SDK list.",
                 href: "/muse",
                 cta: "Browse boards",
               },
@@ -335,7 +334,7 @@ export default function Esp32PortFinderPage() {
             docs.
           </p>
           <h3>Port names and USB IDs by chip</h3>
-          <table className={shared.dataTable}>
+          <table className={`${shared.dataTable} ${styles.portTable}`}>
             <caption className="sr-only">ESP32 serial port names and USB VID:PID by chip and operating system</caption>
             <thead>
               <tr>
@@ -351,13 +350,13 @@ export default function Esp32PortFinderPage() {
                 <tr key={row.chip}>
                   <td>{row.chip}</td>
                   <td>
-                    <code>{row.vidPid}</code>
+                    <code><PortText text={row.vidPid} /></code>
                   </td>
                   <td>
-                    <code>{row.mac}</code>
+                    <code><PortText text={row.mac} /></code>
                   </td>
                   <td>
-                    <code>{row.linux}</code>
+                    <code><PortText text={row.linux} /></code>
                   </td>
                   <td>{row.windows}</td>
                 </tr>

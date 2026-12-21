@@ -57,6 +57,7 @@ const topics: Record<string, string> = {
   "m5stack-stackchan-muse-body": "M5Stack StackChan を Muse の動く体にする",
   "waveshare-esp32-s3-rlcd-4-2-muse-display": "4.2インチ反射型液晶ボードに Muse を表示する",
   "colorlight-5a-75b-led-stock-ticker": "Colorlight 5A-75B の LED 受信カードで作る株価ティッカー",
+  "openhaystack-esp32-find-my-tag": "OpenHaystack で ESP32 を「探す」(Find My) 対応タグにする",
 };
 export const evidence = {
   reproduced: ["第三者による再現記録あり", "原著者とは別の人による再現記録があります。同一の販売名でも部品や基板の版が異なる場合があります。"],

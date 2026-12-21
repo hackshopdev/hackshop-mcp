@@ -182,7 +182,7 @@ export default function MuseBoardPickerPage() {
         { label: "Home Assistant Voice PE ($69)", url: BOARD_PRICES["home-assistant-voice-pe"]!.source },
         { label: "Raspberry Pi 5 list prices", url: BOARD_PRICES["raspberry-pi-5"]!.source },
         { label: "Raspberry Pi Zero 2 W ($15)", url: BOARD_PRICES["raspberry-pi-zero-2w"]!.source },
-        { label: "Muse ESP32 SDK README", url: "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/README.md" },
+        { label: "Muse ESP32 SDK README", url: "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/README.md" },
         { label: "Muse Gadget SDK terms", url: "https://gadgets.muse.ai/sdk-terms" },
       ]}
     >

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MakeThis } from "@/components/uses/MakeThis";
 import {
   ECHO_HUB_CHECKED,
   ECHO_HUB_COPY,
@@ -107,6 +108,7 @@ export function EchoHubContent() {
           <a href="#faq">FAQ</a>
         </div>
       </header>
+      <MakeThis projects={["old-echo-muse-speaker"]} locale="en" surface="firmware_page" boardName={null} />
 
       <section className={hub.section} id="find-model" aria-labelledby="find-model-title">
         <h2 className={styles.sectionHeading} id="find-model-title">

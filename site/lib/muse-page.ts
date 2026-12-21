@@ -1,10 +1,11 @@
 import "server-only";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { boardPath } from "./board-slugs";
 import { loadCatalog } from "./catalog";
 import { loadPlatforms } from "./platforms";
 import type { DeviceEntry } from "./types";
-import type { Platform, PlatformBoard } from "./platform-types";
+import type { Platform, PlatformBoard, SdkBoard } from "./platform-types";
 
 type PrintablePartKind = "desk-stand" | "enclosure";
 type FileKey = "stl" | "step" | "svg" | "fab";
@@ -62,8 +63,8 @@ export interface MuseBoardRow {
   printables: MusePrintablePart[];
   fabricationNote: string;
   whatWorks: string[];
-  // Muse replies are text (captions on screen boards); spoken replies need
-  // your own text-to-speech service.
+  // Muse replies are text by default (captions on screen boards); spoken
+  // replies and live voice calls are opt-in in the SDK.
   voiceLabel: "Voice in, text replies" | "Voice in, no speaker" | "Text replies" | null;
   imageLabel: "Color" | "B&W" | null;
 }
@@ -78,8 +79,60 @@ export interface MusePageData {
     officialBoards: MuseBoardRow[];
     possibleBoards: MuseBoardRow[];
   };
+  sdkIndex: MuseSdkIndex;
   faq: Array<{ question: string; answer: string }>;
   sources: string[];
+}
+
+/** One row of the SDK's own board list, with Hackshop's page when there is one. */
+export interface MuseSdkIndexRow extends SdkBoard {
+  /** "ESP32", "Beken" or "Zephyr": which SDK folder builds it. */
+  sdk: string;
+  /** Hackshop board or device page, when Hackshop has one. */
+  hackshopPath: string | null;
+}
+
+export interface MuseSdkIndex {
+  webFlasherUrl: string | null;
+  total: number;
+  experimental: number;
+  webFlasher: number;
+  official: MuseSdkIndexRow[];
+  experimentalRows: MuseSdkIndexRow[];
+}
+
+const SDK_INDEX_PLATFORMS: Array<[string, string]> = [
+  ["muse-esp32", "ESP32"],
+  ["muse-beken", "Beken"],
+  ["muse-zephyr", "Zephyr"],
+];
+
+function buildSdkIndex(platforms: Platform[], catalogById: Map<string, DeviceEntry>): MuseSdkIndex {
+  const rows: MuseSdkIndexRow[] = [];
+  let webFlasherUrl: string | null = null;
+  for (const [id, sdk] of SDK_INDEX_PLATFORMS) {
+    const platform = platforms.find((candidate) => candidate.id === id);
+    if (!platform) continue;
+    webFlasherUrl ??= platform.web_flasher_url ?? null;
+    for (const row of platform.sdk_boards ?? []) {
+      const deviceId = row.device_id && catalogById.has(row.device_id) ? row.device_id : null;
+      rows.push({
+        ...row,
+        sdk,
+        hackshopPath: deviceId ? (boardPath(deviceId) ?? `/devices/${deviceId}`) : null,
+      });
+    }
+  }
+  const official = rows.filter((row) => row.status === "official");
+  const experimentalRows = rows.filter((row) => row.status === "experimental");
+  return {
+    webFlasherUrl,
+    total: rows.length,
+    experimental: experimentalRows.length,
+    webFlasher: rows.filter((row) => row.web_flasher).length,
+    official,
+    experimentalRows,
+  };
 }
 
 export function getMusePageData(): MusePageData {
@@ -105,6 +158,7 @@ export function getMusePageData(): MusePageData {
       officialBoards: linuxRows.filter((row) => row.board.support === "official"),
       possibleBoards: linuxRows.filter((row) => row.board.support === "possible"),
     },
+    sdkIndex: buildSdkIndex(platforms, catalogById),
     faq: buildFaq(esp32, esp32Boards),
     sources: sourceLinks(esp32, linux, esp32Boards),
   };
@@ -154,6 +208,12 @@ function compareEsp32Rows(a: MuseBoardRow, b: MuseBoardRow): number {
   if (priceDelta !== 0) return priceDelta;
 
   return a.device.name.localeCompare(b.device.name);
+}
+
+/** Page order: boards with a checked price first, "Price unknown" last. Each part keeps the data order. */
+export function boardsForDisplay(rows: MuseBoardRow[]): MuseBoardRow[] {
+  const priced = (row: MuseBoardRow) => row.priceLabel !== "Price unknown";
+  return [...rows.filter(priced), ...rows.filter((row) => !priced(row))];
 }
 
 function tierRank(tier: string): number {
@@ -360,6 +420,20 @@ function buildFaq(
     {
       question: "Which boards can't do voice or images?",
       answer: `No voice: ${joinNames(noVoice)}. No images: ${joinNames(noImages)}.`,
+    },
+    {
+      question: "Can Muse talk back or play sounds?",
+      answer:
+        "Replies are text by default: captions on screen boards, and in the Muse app. Spoken replies are opt-in: the SDK's start_tts hook sends them to a text-to-speech service you add. Live voice calls with Muse are an experimental opt-in (CONFIG_MUSE_REALTIME_VOICE) on boards with the full UI and PSRAM. Most ESP32-S3 and P4 boards with a speaker and PSRAM can also play a sound Muse sends with sound.play (an MP3 up to 512 KB).",
+    },
+    {
+      question: "Is there a wake word?",
+      answer:
+        "Push-to-talk is the default. \"Hey Muse\" is opt-in: build with MUSE_WAKEWORD=1 on a board with PSRAM and the screen UI. It has run on the SenseCAP Watcher and ESP32-S3-BOX-3, the reSpeaker XVF3800 and Satellite1 builds compile it in, and the web flasher's images leave it out.",
+    },
+    {
+      question: "Can I install it without setting up ESP-IDF?",
+      answer: `On ${platform.sdk_boards?.filter((row) => row.web_flasher).length ?? 0} boards, yes: Meta's web flasher (${platform.web_flasher_url ?? "https://meta.github.io/muse-gadget-sdk/"}) installs a ready-made image from Chrome or Edge on a desktop computer, and you paste your SDK token there. Other boards build with ESP-IDF v6.0.3.`,
     },
     {
       question: "Do I need a paid Muse subscription?",

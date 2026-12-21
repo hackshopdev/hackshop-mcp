@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
 import sitemap from "../site/app/sitemap";
+import { duplicatesBuildPage } from "@/lib/devices/canonical";
 import * as articlePage from "../site/app/ja/resources/[slug]/page";
 import ResourcesIndex from "../site/app/ja/resources/page";
 import { editorialPosts } from "@/lib/editorial";
@@ -103,7 +104,7 @@ describe("Japanese originals: hreflang and metadata", () => {
     for (const article of japaneseOriginals) {
       const meta = await articlePage.generateMetadata(props(article.slug));
       const path = "/ja/resources/" + article.slug;
-      expect(meta.title).toBe(article.title);
+      expect(meta.title).toBe(`${article.title} · Hackshop`);
       expect(meta.description).toBe(article.summary);
       expect(meta.alternates).toEqual({ canonical: path, languages: { ja: path } });
       expect(meta.openGraph).toMatchObject({
@@ -275,7 +276,10 @@ describe("Japanese originals: content rules", () => {
       for (const href of internal) {
         const path = href.split(/[?#]/)[0];
         expect(path, article.slug).toMatch(/^\/ja(?:\/[a-z0-9-]+)*$/);
-        expect(published.has(site + path), article.slug + ": " + href + " is not a published URL").toBe(true);
+        // A Muse board's device page is canonical to its build page, which is the published URL.
+        const device = path.match(/^\/ja\/devices\/([a-z0-9-]+)$/);
+        const canonical = device && duplicatesBuildPage(device[1]) ? "/ja/build/" + device[1] : path;
+        expect(published.has(site + canonical), article.slug + ": " + href + " is not a published URL").toBe(true);
         expect(hasJapaneseRoute(path), article.slug + ": " + href + " has no page").toBe(true);
       }
       expect(hrefs(article.bodyHtml).some(href => /hackshop\.dev/.test(href)), article.slug).toBe(false);

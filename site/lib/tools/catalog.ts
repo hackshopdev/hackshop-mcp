@@ -28,7 +28,7 @@ export const TOOLS: readonly ToolInfo[] = [
     name: "Does my board run Muse?",
     blurb: "Check any board against the Muse Gadgets SDK list and see what works on it.",
     description:
-      "Check whether your ESP32 board or Raspberry Pi runs Meta's Muse. See what works (screen, voice, camera), the build command and flashing tips for all 24 SDK boards.",
+      "Check whether your ESP32 board or Raspberry Pi runs Meta's Muse. See what works (screen, voice, camera), the build command and flashing tips for every board on the SDK list.",
   },
   {
     slug: "esp32-port-finder",

@@ -22,7 +22,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: ["/", "/api/plan", "/api/img"],
-      disallow: [...PRIVATE_API_PATHS, "/projects/", "/ja/projects/", "/app/", "/dashboard/"],
+      // No trailing slash: "/projects" also covers the My builds index itself
+      // (and "/projects/<id>"). The pages are noindex too (lib/noindex.ts).
+      disallow: [...PRIVATE_API_PATHS, "/projects", "/ja/projects", "/app/", "/dashboard/"],
     },
     sitemap: ["https://www.hackshop.dev/sitemap.xml", "https://www.hackshop.dev/kits-sitemap.xml"],
     host: "https://www.hackshop.dev",

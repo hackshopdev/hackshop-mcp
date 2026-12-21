@@ -63,7 +63,7 @@ export const getBuildPlanInput = z.preprocess(
   },
   z.object({
     device_id: z.string().trim().min(1).max(200),
-    platform: z.enum(["muse-esp32", "muse-linux", "esphome-voice"]).optional(),
+    platform: z.enum(["muse-esp32", "muse-linux", "esphome-voice", "muse-beken", "muse-zephyr"]).optional(),
   }),
 );
 
@@ -161,7 +161,7 @@ export const CORE_TOOLS = [
     name: "intake_gadget",
     title: "Get the intake questions",
     description:
-      "Return the intake questions in the order to ask them. First: what the person wants their AI to do, with the seven use cases from hackshop.dev/uses (family calendar on the fridge, desk buddy, keychain charm, Muse stopwatch in your pocket, a desk signal that lights up when Claude needs you, push-to-talk remote, old Echo as a Muse speaker) plus something else; each use case lists its page, featured board and the answers it settles. Then placement, interaction, room sensing and budget, with answer options and their planning meanings. No input.",
+      "Return the intake questions in the order to ask them. First: what the person wants their AI to do, with the thirteen use cases from hackshop.dev/uses (family calendar on the fridge, desk buddy, keychain charm, Muse stopwatch in your pocket, a desk signal that lights up when Claude needs you, push-to-talk remote, old Echo as a Muse speaker, pocket Muse phone, morning receipt printer, LED status board for agents, plane radar, touchscreen chess, CO2 room sensor) plus something else; each use case lists its page, featured board and the answers it settles. Then placement, interaction, room sensing and budget, with answer options and their planning meanings. No input.",
     inputSchema: {
       type: "object",
       properties: {},
@@ -177,7 +177,7 @@ export const CORE_TOOLS = [
     description:
       "Deterministically plan a physical body for an AI agent using Meta Muse (ESP32/Linux) or local-first Home Assistant Voice & ESPHome boards. All inputs are optional: calling with {} or a free-text `idea` (such as \"desk voice assistant under $50\") infers partial needs, placement and budget, and returns preliminary picks plus remaining intake questions. Inputs: `idea` 3-2000 chars (optional); `use_case` one of " +
       `${USE_CASE_VALUES.join(", ")} ` +
-      "(the answer to the first intake question; it adds the use case's needs and placement, ranks its featured board first when it fits, and returns use_case with the /uses page); `answers` {size, interaction, sensing, budget} using the intake option values; `platform` one of muse-esp32, muse-linux, esphome-voice, any (default any); `budget_usd` number greater than 0, up to 100000; `owned_device_ids` up to 50 catalog ids; `needs` values: " +
+      "(the answer to the first intake question; it adds the use case's needs and placement, ranks its featured board first when it fits, and returns use_case with the /uses page); `answers` {size, interaction, sensing, budget} using the intake option values; `platform` one of muse-esp32, muse-linux, esphome-voice, muse-beken, muse-zephyr, any (default any; the Beken and Zephyr boards are experimental Bluetooth gadgets the planner only offers when you pick their platform or own one); `budget_usd` number greater than 0, up to 100000; `owned_device_ids` up to 50 catalog ids; `needs` values: " +
       `${NEED_VALUES.join(", ")}; ` +
       "`size` one of pocket, desk, wall, hidden, any (default any); `limit` 1-5 (default 3). Boards that meet the hard needs and the budget rank first, cheapest first. Returns ok, use_case (the /uses page and featured board when a use case was chosen or the idea matches one), fit (all, partial, none or unknown; none when the idea is out of scope and no need is met: offer see_also, not a build), notes, warnings (plain language for the human), agent_hints (instructions for you), out_of_scope (what these boards can't do, such as movement, 3D scanning, pumps or mains switching), see_also (matching build guides and other hackshop tools to call), intake status with remaining_questions, picks with difficulty, terms and next steps.",
     inputSchema: {
@@ -214,7 +214,7 @@ export const CORE_TOOLS = [
         },
         platform: {
           type: "string",
-          enum: ["muse-esp32", "muse-linux", "esphome-voice", "any"],
+          enum: ["muse-esp32", "muse-linux", "esphome-voice", "muse-beken", "muse-zephyr", "any"],
           default: "any",
           description:
             "Platform filter: muse-esp32, muse-linux, esphome-voice (local-first Home Assistant Voice & ESPHome), or any. Default any.",
@@ -246,7 +246,7 @@ export const CORE_TOOLS = [
           description: "Preferred size or placement: pocket, desk, wall, hidden, any. Default any.",
         },
         limit: {
-          type: "number",
+          type: "integer",
           minimum: 1,
           maximum: 5,
           default: 3,
@@ -269,7 +269,7 @@ export const CORE_TOOLS = [
     name: "get_build_plan",
     title: "Get a build plan",
     description:
-      "Return the complete deterministic build plan for a hardware board: difficulty, board-specific flash warnings, parts, shopping list with buy_options, prices checked date and purchase policy, steps, machine-readable assembly with verify checks, commands, links, caveats and an agent-ready brief. Input: `device_id` (1-200 chars) accepts canonical catalog ids, board slugs (e.g. sensecap-watcher, waveshare-amoled-1-75c, sticks3), display names, or close fuzzy matches; optional `platform` selects between muse-esp32, muse-linux, or esphome-voice when a board supports multiple platforms.",
+      "Return the complete deterministic build plan for a hardware board: difficulty, board-specific flash warnings, parts, shopping list with buy_options, prices checked date and purchase policy, steps, machine-readable assembly with verify checks, commands, links, caveats and an agent-ready brief. Input: `device_id` (1-200 chars) accepts canonical catalog ids, board slugs (e.g. sensecap-watcher, waveshare-amoled-1-75c, sticks3), display names, or close fuzzy matches; optional `platform` selects between muse-esp32, muse-linux, esphome-voice, muse-beken or muse-zephyr when a board supports multiple platforms.",
     inputSchema: {
       type: "object",
       properties: {
@@ -290,7 +290,7 @@ export const CORE_TOOLS = [
         },
         platform: {
           type: "string",
-          enum: ["muse-esp32", "muse-linux", "esphome-voice"],
+          enum: ["muse-esp32", "muse-linux", "esphome-voice", "muse-beken", "muse-zephyr"],
           description:
             "Optional platform id when a board supports multiple platforms (e.g. esphome-voice for Home Assistant Voice PE or ESP32-S3-BOX-3).",
         },
@@ -325,7 +325,7 @@ export const CORE_TOOLS = [
           enum: ["hackshop_guide", "community_build"],
           description: "Optional filter: hackshop_guide (Hackshop's digital-prototype guides) or community_build (third-party projects, not tested by Hackshop).",
         },
-        limit: { type: "number", minimum: 1, maximum: 50, default: 10 },
+        limit: { type: "integer", minimum: 1, maximum: 50, default: 10 },
       },
       examples: [
         {},
@@ -409,7 +409,7 @@ export const CORE_TOOLS = [
           description: "Maximum lowest-listed device price in USD; unknown prices excluded. Accessories, host, shipping and tax are extra; availability is returned separately.",
         },
         limit: {
-          type: "number",
+          type: "integer",
           minimum: 1,
           maximum: 50,
           default: 20,
@@ -440,7 +440,7 @@ export const CORE_TOOLS = [
           enum: ["official_local_api", "protocol_replacement", "cloud_replacement", "stock_firmware_overlay", "custom_userspace", "full_replacement", "research_only"],
         },
         risk_tolerance: { type: "string", enum: ["low", "moderate", "high"], default: "moderate" },
-        limit: { type: "number", minimum: 1, maximum: 10, default: 5 },
+        limit: { type: "integer", minimum: 1, maximum: 10, default: 5 },
       },
       required: ["query"],
       examples: [

@@ -1,0 +1,323 @@
+import Link from "next/link";
+import { partNameJa } from "@/app/(en)/tools/_components/UtilitiesParts";
+import { More } from "@/components/catalogue/Catalogue";
+import catalogue from "@/components/catalogue/catalogue.module.css";
+import { DifficultyBadge } from "@/components/DifficultyBadge";
+import { ProductTile } from "@/components/ProductTile";
+import { StartBuildButton } from "@/components/StartBuildButton";
+import { StoreLinkOut } from "@/components/StoreLinkOut";
+import { TellMyAgent } from "@/components/TellMyAgent";
+import ui from "@/components/ui.module.css";
+import { ASK_AGENT_TITLE, buildWithAgentPrompt } from "@/lib/agent-prompts";
+import type { EbayListing } from "@/lib/ebay";
+import { boardPromptJa } from "@/lib/japanese/PlannerCopy";
+import { storeLabelJa } from "@/lib/japanese/store-labels";
+import type { StoreBoard } from "@/lib/store";
+import { formatUsd } from "@/lib/tools/sources";
+import { difficultyFor } from "@/lib/ui/difficulty";
+import { humanNote, plainTierLabel } from "@/lib/ui/labels";
+import { boardAndTotalLabel } from "@/lib/ui/price";
+import styles from "./store-card.module.css";
+
+type Locale = "en" | "ja";
+
+const COPY = {
+  en: {
+    more: "More options",
+    build: "Build it",
+    busy: "Starting…",
+    otherSellers: "Other sellers",
+    used: "Used",
+    newest: "Newest on eBay",
+    seeAll: "See all",
+    allListings: "See all listings",
+    search: "Search eBay yourself",
+    need: "You'll also need",
+    optional: "optional",
+    reviews: "Owner reviews",
+    board: "Board details",
+    steps: "Build steps",
+    community: "Community path",
+  },
+  ja: {
+    more: "ほかの選択肢",
+    build: "工作を保存",
+    busy: "保存中…",
+    otherSellers: "ほかの販売店",
+    used: "中古",
+    newest: "eBay の新着",
+    seeAll: "すべて見る",
+    allListings: "すべての出品を見る",
+    search: "eBay で中古を探す",
+    need: "部品と数量",
+    optional: "任意",
+    reviews: "ユーザーの評価",
+    board: "ボードのページ",
+    steps: "製作手順",
+    community: "コミュニティによる構成案",
+  },
+} as const;
+
+/**
+ * One board on /store and /ja/store. Closed: picture, name, price, the main
+ * seller and "Build it". Everything else is in one <details>.
+ */
+export function StoreCard({
+  board,
+  listings,
+  ebayLive,
+  locale = "en",
+}: {
+  board: StoreBoard;
+  listings: EbayListing[] | null;
+  ebayLive: boolean;
+  locale?: Locale;
+}) {
+  const t = COPY[locale];
+  const ja = locale === "ja";
+  const root = ja ? "/ja" : "";
+  const name = ja ? storeLabelJa(board.name) : board.name;
+  // Used mini PCs aren't sold new anymore, so lead with eBay for them.
+  const usedFirst = board.group === "linux-community" && board.buy[0]?.kind === "search";
+  const [primary, ...others] = usedFirst
+    ? [{ label: "eBay", url: board.ebay.newest_url, kind: "search" as const, note: undefined }, ...board.buy]
+    : board.buy;
+  const parts = [
+    ...board.parts.filter((part) => part.required && part.qty > 0),
+    ...board.parts.filter((part) => !part.required && part.qty > 0),
+  ];
+  const pageHref = board.board_page ? `${root}/muse/${board.slug}` : `${root}/build/${board.device_id}`;
+  const [price, total] = priceLines(board, locale);
+
+  return (
+    <article className={catalogue.card} id={board.slug ?? board.device_id}>
+      <ProductTile
+        deviceId={board.device_id}
+        name={name}
+        hasPhoto={board.has_photo}
+        className={catalogue.thumb}
+        sizes="92px"
+      />
+      <div className={catalogue.body}>
+        <h3 className={catalogue.title}>
+          <Link href={pageHref}>{name}</Link>
+        </h3>
+        <p className={catalogue.price}>
+          {price}
+          {total ? <span className={catalogue.priceNote}>{total}</span> : null}
+        </p>
+        {board.support === "possible" ? (
+          <p className={catalogue.pills}>
+            <span className={ui.pillWarn}>{t.community}</span>
+          </p>
+        ) : null}
+      </div>
+
+      <div className={catalogue.cardButtons}>
+        {primary ? (
+          <StoreLinkOut
+            href={primary.url}
+            className={ui.btnPrimary}
+            title={primary.note}
+            event={{ kind: "board", seller: primary.label, device_id: board.device_id }}
+          >
+            {buyLabel(primary, usedFirst, locale)}
+          </StoreLinkOut>
+        ) : (
+          <span />
+        )}
+        <StartBuildButton
+          className={ui.btnSecondary}
+          deviceId={board.device_id}
+          source="store"
+          label={t.build}
+          busyLabel={t.busy}
+          locale={locale}
+        />
+      </div>
+
+      <More label={t.more}>
+        {ja ? null : (
+          <div>
+            <p className={catalogue.pills}>
+              {board.muse_featured ? <span className={ui.pillAccent}>On gadgets.muse.ai</span> : null}
+              <span className={ui.pill}>{plainTierLabel(board.tier_label) ?? board.tier_label}</span>
+              <DifficultyBadge difficulty={difficultyFor(board.device_id)} compact />
+            </p>
+            <p className={styles.desc}>{humanNote(board.description) || board.description}</p>
+            {board.capabilities.length > 0 ? (
+              <p className={catalogue.meta}>{board.capabilities.join(" · ")}</p>
+            ) : null}
+          </div>
+        )}
+        {ja && board.support === "official" ? <p>公式 SDK 対応</p> : null}
+
+        {others.length > 0 ? (
+          <div>
+            <h4>{t.otherSellers}</h4>
+            <div className={catalogue.links}>
+              {others.map((link) => (
+                <StoreLinkOut
+                  key={link.url}
+                  href={link.url}
+                  title={link.note}
+                  event={{ kind: "board", seller: link.label, device_id: board.device_id }}
+                >
+                  {ja ? `${storeLabelJa(link.label)} で見る` : link.label}
+                </StoreLinkOut>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        <Used board={board} listings={listings} ebayLive={ebayLive} locale={locale} />
+
+        {parts.length > 0 ? (
+          <div>
+            <h4>{t.need}</h4>
+            <ul className={styles.parts}>
+              {parts.map((part) => (
+                <li key={part.name}>
+                  <span>
+                    {part.qty} × {ja ? partNameJa(part.name) : part.name}
+                    {part.required ? "" : <span className={ui.muted}> ({t.optional})</span>}
+                    {part.est_price_usd !== null ? (
+                      <span className={ui.muted}> · ~{formatUsd(part.est_price_usd)}</span>
+                    ) : null}
+                  </span>
+                  <span className={catalogue.links}>
+                    {part.url ? (
+                      <StoreLinkOut
+                        href={part.url}
+                        event={{ kind: "part", seller: part.seller ?? "seller", device_id: board.device_id }}
+                      >
+                        {partSeller(part.url_kind === "buy" ? part.seller : "Amazon", locale)}
+                      </StoreLinkOut>
+                    ) : null}
+                    {part.ebay_url ? (
+                      <StoreLinkOut href={part.ebay_url} event={{ kind: "part", seller: "eBay", device_id: board.device_id }}>
+                        eBay
+                      </StoreLinkOut>
+                    ) : null}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        <TellMyAgent
+          className={styles.agent}
+          locale={locale}
+          prompt={ja ? boardPromptJa(board.name, board.device_id) : buildWithAgentPrompt({ name: board.name, deviceId: board.device_id })}
+          surface="store_card"
+          label={ja ? "エージェントに相談" : ASK_AGENT_TITLE}
+        />
+        <div className={catalogue.links}>
+          {board.board_page ? <Link href={pageHref}>{t.board}</Link> : null}
+          <Link href={`${root}/build/${board.device_id}`}>{t.steps}</Link>
+          <Link href={`${root}/devices/${board.device_id}#reviews`}>{t.reviews}</Link>
+        </div>
+      </More>
+    </article>
+  );
+}
+
+function Used({
+  board,
+  listings,
+  ebayLive,
+  locale,
+}: {
+  board: StoreBoard;
+  listings: EbayListing[] | null;
+  ebayLive: boolean;
+  locale: Locale;
+}) {
+  const t = COPY[locale];
+  const ja = locale === "ja";
+  const event = { kind: "ebay_search", seller: "eBay", device_id: board.device_id };
+  const found = listings && listings.length > 0;
+  return (
+    <div>
+      <h4>{ebayLive ? t.newest : t.used}</h4>
+      {found ? (
+        <ul className={styles.listings}>
+          {listings.map((listing) => (
+            <li key={listing.url}>
+              <StoreLinkOut
+                href={listing.url}
+                className={styles.listing}
+                event={{ kind: "ebay_listing", seller: "eBay", device_id: board.device_id }}
+              >
+                {listing.image_url ? (
+                  <img src={listing.image_url} alt="" width={56} height={56} loading="lazy" />
+                ) : (
+                  <span className={styles.listingNoImg} aria-hidden="true" />
+                )}
+                <span className={styles.listingText}>
+                  <span className={styles.listingTitle}>{listing.title}</span>
+                  {ja ? null : (
+                    <span className={ui.muted}>
+                      {[listing.condition, listedAgo(listing.listed_at)].filter(Boolean).join(" · ")}
+                    </span>
+                  )}
+                </span>
+                <span className={styles.listingPrice}>
+                  {listing.price_usd !== null ? formatUsd(Math.round(listing.price_usd)) : ""}
+                </span>
+              </StoreLinkOut>
+            </li>
+          ))}
+        </ul>
+      ) : ja ? null : (
+        <p>
+          {ebayLive && listings
+            ? "No Buy It Now listings right now."
+            : board.group === "featured" || board.group === "esp32"
+              ? "Sometimes cheaper used or open-box."
+              : "Often half the price used."}
+        </p>
+      )}
+      <div className={catalogue.links}>
+        <StoreLinkOut href={board.ebay.newest_url} event={event}>
+          {found ? t.seeAll : ebayLive ? t.allListings : t.search}
+        </StoreLinkOut>
+      </div>
+    </div>
+  );
+}
+
+function buyLabel(link: { label: string; kind: string }, usedFirst: boolean, locale: Locale): string {
+  if (usedFirst) return locale === "ja" ? "eBay で中古を探す" : "Shop used on eBay";
+  if (locale === "ja") return `${storeLabelJa(link.label)} で見る`;
+  return link.kind === "search" ? `Find on ${link.label}` : `Buy at ${link.label}`;
+}
+
+/** The board price, and the estimate with cable and parts on its own line. */
+function priceLines(board: StoreBoard, locale: Locale): [string, string | null] {
+  if (locale === "ja") {
+    return [
+      `本体 ${board.est_board_usd === null ? "価格未確認" : `約 ${formatUsd(board.est_board_usd)}`}`,
+      board.est_total_usd === null ? null : `必要部品を含む概算 ${formatUsd(board.est_total_usd)}`,
+    ];
+  }
+  const [price, total] = (boardAndTotalLabel(board.price_label, board.est_total_usd) ?? board.price_label).split(" · ");
+  return [price.replace(/^Board /, ""), total ?? null];
+}
+
+function partSeller(seller: string | null, locale: Locale): string {
+  if (!seller) return locale === "ja" ? "購入先" : "Buy";
+  return locale === "ja" ? storeLabelJa(seller) : seller;
+}
+
+function listedAgo(iso: string | null): string | null {
+  if (!iso) return null;
+  const then = Date.parse(iso);
+  if (!Number.isFinite(then)) return null;
+  const hours = Math.max(0, (Date.now() - then) / 3_600_000);
+  if (hours < 1) return "listed just now";
+  if (hours < 24) return `listed ${Math.round(hours)}h ago`;
+  const days = Math.round(hours / 24);
+  return `listed ${days}d ago`;
+}

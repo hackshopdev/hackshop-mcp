@@ -49,53 +49,15 @@ def render(group, device_id, output):
                               use_selection=True, export_apply=True, export_yup=True,
                               export_animations=False, export_extras=False)
 
-    palette = {"readers":"#899791", "boards":"#818f86", "home":"#90978c",
-               "computers":"#82929c", "wearables":"#a99a88", "displays":"#929a91"}
-    floor = studio.mat("Studio sweep", palette[group], roughness=.86)
-    bpy.ops.mesh.primitive_plane_add(size=span*180, location=(mid.x,mid.y,lo.z-span*.002))
-    bpy.context.object.data.materials.append(floor)
-    scene.world = bpy.data.worlds.new("Neutral ambient fill")
-    scene.world.use_nodes = True
-    bg = scene.world.node_tree.nodes.get("Background")
-    bg.inputs["Color"].default_value = (.65,.71,.75,1)
-    bg.inputs["Strength"].default_value = .36
-
-    def aim(obj):
-        obj.rotation_euler = (mid - obj.location).to_track_quat("-Z","Y").to_euler()
-
-    for pos, energy, size, color in [
-        ((-1.15,-1.5,2.2), 135, 1.75, (1,.94,.86)),
-        ((1.6,-.6,1.3), 68, 1.25, (.77,.88,1)),
-        ((-.35,1.65,1.8), 115, 1.36, (.88,.97,1))]:
-        bpy.ops.object.light_add(type="AREA", location=mid + Vector(pos)*span)
-        lamp = bpy.context.object
-        lamp.data.energy = energy*span*span
-        lamp.data.shape = "DISK"
-        lamp.data.size = size*span
-        lamp.data.color = color
-        aim(lamp)
+    studio.sweep(lo, hi, studio.FLOORS[group])
 
     # Face-up boards and handhelds need a higher viewing angle. Upright screens
     # and enclosures need a lower one. Modules may override the camera vector.
-    z_ratio = (hi.z-lo.z) / max(hi.x-lo.x,hi.y-lo.y)
-    direction = (.34,-.68,1.55) if z_ratio < .30 else (.45,-1.48,.76)
+    direction = studio.default_direction(lo, hi)
     direction = getattr(module, "CAMERAS", {}).get(device_id, direction)
-    bpy.ops.object.camera_add(location=mid + Vector(direction).normalized()*span*4)
-    cam = bpy.context.object
-    aim(cam)
-    cam.data.type = "ORTHO"
-    cam.data.clip_start = max(.00005,span*.0001)
-    cam.data.clip_end = span*220
-    inverse = cam.rotation_euler.to_matrix().inverted()
-    projected = [inverse @ (p-mid) for p in points]
-    xmin,xmax=min(p.x for p in projected),max(p.x for p in projected)
-    ymin,ymax=min(p.y for p in projected),max(p.y for p in projected)
-    cam.location += cam.rotation_euler.to_matrix() @ Vector(((xmin+xmax)/2,(ymin+ymax)/2,0))
-    cam.data.ortho_scale = max(xmax-xmin,(ymax-ymin)*4/3)*1.14
+    cam = studio.ortho_camera(points, mid, span, direction)
     scene.camera = cam
-    scene.render.engine = "CYCLES"
-    scene.view_settings.look = "AgX - Medium High Contrast"
-    scene.view_settings.exposure = -.65
+    studio.set_view(scene)
     scene.cycles.samples = 16
     scene.cycles.use_denoising = True
     scene.cycles.max_bounces = 5

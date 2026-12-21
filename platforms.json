@@ -6,26 +6,27 @@
     "kind": "agent-gadget",
     "launched": "2026-10-02",
     "homepage": "https://gadgets.muse.ai/",
-    "sdk_repo": "https://github.com/facebookincubator/muse-gadget-sdk",
+    "sdk_repo": "https://github.com/meta/muse-gadget-sdk",
     "sdk_path": "esp32",
-    "docs_url": "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32",
+    "docs_url": "https://github.com/meta/muse-gadget-sdk/tree/main/esp32",
     "license": "Apache-2.0 (third-party exceptions listed in the repo README; the Jollybot avatar is not covered)",
     "summary": "Open-source ESP32 firmware that turns an off-the-shelf board into a device for Muse, Meta's personal AI agent. The board pairs to the Muse app over BLE, joins Wi-Fi and holds an encrypted session to your Muse VM.",
-    "toolchain": "ESP-IDF v6.0.1 only (other versions unsupported); macOS or Linux host.",
+    "toolchain": "ESP-IDF v6.0.3 only (other versions unsupported; the ESP-Mosaico needs an ESP-IDF master build); macOS or Linux host. Supported boards can skip the toolchain: the web flasher installs prebuilt firmware from Chrome or Edge on a desktop computer.",
     "requires": [
-      "A Muse account and the Muse app (iOS/Android) with Settings > Devices > Developer mode on",
+      "A Muse account and the Muse app (iOS/Android) with Allow community devices on (Settings > Devices > Developer mode)",
       "An SDK token (mgst_...) from gadgets.muse.ai > Account > SDK tokens",
       "One of the supported boards below"
     ],
     "setup_steps": [
-      "Get an SDK token at https://gadgets.muse.ai/settings/sdk-tokens (never commit it or paste it into a public repo).",
-      "Install ESP-IDF v6.0.1 for your board's chip only: git clone -b v6.0.1 --recursive https://github.com/espressif/esp-idf.git ~/esp/esp-idf-v6 && ~/esp/esp-idf-v6/install.sh <chip> && . ~/esp/esp-idf-v6/export.sh",
-      "git clone https://github.com/facebookincubator/muse-gadget-sdk && cd muse-gadget-sdk/esp32",
-      "Set the token: idf.py menuconfig > ESP32 Device SDK > Muse Gadgets SDK token (or CONFIG_GADGET_SDK_TOKEN in the build's sdkconfig).",
-      "Build with the board's command below, set the token, build again, then flash with the board's flash command (tools/muse/board.sh flash <board> PORT). If flashing can't connect: hold BOOT, tap RESET, release BOOT.",
-      "In the Muse app, turn on Settings > Devices > Developer mode, then Settings > Devices > Add Device (+). Pick MuseGadget-XXXXXX and press the board's button (BOOT on dev kits) when the light breathes blue. Green = connected."
+      "Get an SDK token at https://gadgets.muse.ai/settings/sdk-tokens and read the Gadget SDK Terms (never commit the token or paste it into a public repo).",
+      "No toolchain: if the board is in the web flasher, open https://meta.github.io/muse-gadget-sdk/ in Chrome or Edge on a desktop computer, pick the board, install, then paste your token when the page asks (it sends it to the board over USB). The web flasher's images don't include the \"Hey Muse\" wake word.",
+      "Or build it yourself. Install ESP-IDF v6.0.3: git clone -b v6.0.3 --recursive https://github.com/espressif/esp-idf.git ~/esp/esp-idf-v6 && ~/esp/esp-idf-v6/install.sh esp32c5,esp32s3,esp32c6,esp32 && . ~/esp/esp-idf-v6/export.sh",
+      "git clone https://github.com/meta/muse-gadget-sdk && cd muse-gadget-sdk/esp32",
+      "Put the token in its own file outside the repository: ~/.config/muse-gadgets/sdkconfig.sdk_token (directory 0700, file 0600) holding one line, CONFIG_GADGET_SDK_TOKEN=\"mgst_...\". tools/board.sh and tools/muse/board.sh add it to every build. Never put it in a build directory's sdkconfig or in idf.py menuconfig.",
+      "Build with the board's command below, then flash with the board's flash command (tools/muse/board.sh flash <board> PORT or tools/board.sh <board> flash PORT). If flashing can't connect: hold BOOT, tap RESET, release BOOT.",
+      "In the Muse app, turn on Allow community devices under Settings > Devices > Developer mode, then add the device (Settings > Devices > Add Device, the + icon). Pick MuseGadget-XXXXXX and, when the device asks, briefly press its pairing button (on display boards, follow the on-screen prompt). Green = connected."
     ],
-    "agent_quickstart": "curl -fsSL https://dev.meta.ai/install.sh | sh && git clone https://github.com/facebookincubator/muse-gadget-sdk && cd muse-gadget-sdk/esp32 && muse --disable-sandbox   # then: \"Build this firmware for my <board> and flash it.\" Any coding agent that reads AGENTS.md can do the same.",
+    "agent_quickstart": "curl -fsSL https://dev.meta.ai/install.sh | sh && git clone https://github.com/meta/muse-gadget-sdk && cd muse-gadget-sdk/esp32 && muse --disable-sandbox   # then: \"Build this firmware for my <board> and flash it.\" Any coding agent that reads AGENTS.md can do the same.",
     "tiers": [
       {
         "id": "full-ui",
@@ -43,7 +44,11 @@
       "The home-network tunnel lets Muse reach devices on your LAN that expose a local HTTP API. Treat it like giving the agent a foothold on your network.",
       "Pairing has no manufacturer verification and can't prevent an active man-in-the-middle attack.",
       "Builds are signed with the included development key and never enable Secure Boot. Enable NVS encryption (CONFIG_HOMEHUB_NVS_ENCRYPTION).",
-      "Custom ESP32 commands are not a documented API yet: the command set (display.draw_url, sensors.read, camera.capture, ...) is hardcoded in main/app.c."
+      "To give Muse a command of its own (read a sensor, switch a relay), advertise it in link.register and handle it in main/app.c; esp32/AGENTS.md (Adding a command) walks through it.",
+      "Replies are text by default: boards with a screen show captions. Spoken replies are opt-in: send the reply text to a text-to-speech API of your choice (start_tts in components/muse/muse_chat_session.cpp), or build with experimental live voice calls (CONFIG_MUSE_REALTIME_VOICE) on full-UI boards with PSRAM and on the Voice PE and reSpeaker boards.",
+      "sound.play lets Muse play an MP3 it saved on its VM (up to 512 KB, cut at 30 s) on PSRAM boards with a speaker; it's on by default where the build allows it, not on a classic ESP32.",
+      "The \"Hey Muse\" wake word is opt-in: build a board with PSRAM and the LVGL UI (not e-paper) with MUSE_WAKEWORD=1 tools/muse/board.sh build <board>, then turn listening on at the device. It has run on the SenseCAP Watcher and the ESP32-S3-BOX-3; the reSpeaker XVF3800 and Satellite1 profiles compile it in. The web flasher's images don't include it, and listening shortens battery life.",
+      "Photos: camera.capture works on the SenseCAP Watcher (built-in camera, off by default), the ESP-Mosaico and the Waveshare P4-LCD-3.5 (optional camera modules) and the Beken BK7258 board."
     ],
     "terms": {
       "url": "https://gadgets.muse.ai/sdk-terms",
@@ -83,7 +88,7 @@
         },
         "flash": {
           "port": "Native USB on the C5: /dev/cu.usbmodem* on macOS or /dev/ttyACM* on Linux. On Linux, add yourself to the dialout (or uucp) group.",
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
         },
         "parts": [
           {
@@ -115,7 +120,9 @@
         "try_saying": [
           "What devices on my home network can you reach?",
           "Blink the gadget's light when my build finishes."
-        ]
+        ],
+        "sdk_status": "official",
+        "web_flasher": true
       },
       {
         "device_id": "ideaspark-esp32-1-9-lcd",
@@ -146,7 +153,7 @@
         "flash": {
           "port": "This board has a CH340 USB bridge. It shows up as /dev/cu.usbserial-* or /dev/cu.wchusbserial* on macOS and /dev/ttyUSB* on Linux, not as usbmodem or ttyACM. On Linux, add yourself to the dialout (or uucp) group.",
           "list_ports": "ls /dev/cu.usbserial-* /dev/cu.wchusbserial* 2>/dev/null || ls /dev/ttyUSB* 2>/dev/null",
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
         },
         "parts": [
           {
@@ -178,7 +185,9 @@
         "try_saying": [
           "Show a picture of a sunset on my gadget.",
           "Put today's top three tasks on the gadget's screen."
-        ]
+        ],
+        "sdk_status": "official",
+        "web_flasher": true
       },
       {
         "device_id": "seeed-sensecap-indicator",
@@ -209,7 +218,7 @@
         "flash": {
           "port": "This board has a CH340 USB bridge. It shows up as /dev/cu.usbserial-* or /dev/cu.wchusbserial* on macOS and /dev/ttyUSB* on Linux, not as usbmodem or ttyACM. On Linux, add yourself to the dialout (or uucp) group.",
           "list_ports": "ls /dev/cu.usbserial-* /dev/cu.wchusbserial* 2>/dev/null || ls /dev/ttyUSB* 2>/dev/null",
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/README.md",
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md",
           "warning": "Seeed SenseCAP Indicator: keep Seeed's stock RP2040 firmware. Muse reads the D1S and D1Pro sensors through the RP2040; the Muse build flashes only the ESP32-S3.",
           "before": [
             "Muse reads the D1S and D1Pro sensors through the RP2040, which needs Seeed's stock RP2040 firmware. Leave the RP2040 as it shipped; the Muse build flashes the ESP32-S3."
@@ -252,7 +261,9 @@
         "try_saying": [
           "What's the CO2 level in my office right now?",
           "Show my calendar for today on the Indicator."
-        ]
+        ],
+        "sdk_status": "official",
+        "web_flasher": true
       },
       {
         "device_id": "seeed-reterminal-e1001",
@@ -283,7 +294,7 @@
         "flash": {
           "port": "This board has a CH340 USB bridge. It shows up as /dev/cu.usbserial-* or /dev/cu.wchusbserial* on macOS and /dev/ttyUSB* on Linux, not as usbmodem or ttyACM. On Linux, add yourself to the dialout (or uucp) group.",
           "list_ports": "ls /dev/cu.usbserial-* /dev/cu.wchusbserial* 2>/dev/null || ls /dev/ttyUSB* 2>/dev/null",
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
         },
         "parts": [
           {
@@ -315,7 +326,9 @@
         "try_saying": [
           "Put this week's family calendar on the e-paper board.",
           "Show a black-and-white photo of the kids on the board."
-        ]
+        ],
+        "sdk_status": "official",
+        "web_flasher": true
       },
       {
         "device_id": "seeed-reterminal-e1002",
@@ -346,7 +359,7 @@
         "flash": {
           "port": "This board has a CH340 USB bridge. It shows up as /dev/cu.usbserial-* or /dev/cu.wchusbserial* on macOS and /dev/ttyUSB* on Linux, not as usbmodem or ttyACM. On Linux, add yourself to the dialout (or uucp) group.",
           "list_ports": "ls /dev/cu.usbserial-* /dev/cu.wchusbserial* 2>/dev/null || ls /dev/ttyUSB* 2>/dev/null",
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
         },
         "parts": [
           {
@@ -378,7 +391,9 @@
         "try_saying": [
           "Show a color status card for my day.",
           "Display the family calendar."
-        ]
+        ],
+        "sdk_status": "official",
+        "web_flasher": true
       },
       {
         "device_id": "home-assistant-voice-pe",
@@ -414,7 +429,7 @@
             "Never reflash the XMOS audio chip."
           ],
           "after": "Once voice chat is ready, the centre button is push-to-talk. Turn the mute switch on to get its setup role back (pairing confirmation and the 5 s reset hold).",
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
         },
         "parts": [
           {
@@ -446,7 +461,9 @@
         "try_saying": [
           "(Press the button) What's on my calendar tomorrow?",
           "(Press the button) Turn the volume down."
-        ]
+        ],
+        "sdk_status": "official",
+        "web_flasher": true
       },
       {
         "device_id": "waveshare-esp32-s3-touch-amoled-1-75c",
@@ -478,7 +495,7 @@
           "port": "Native USB: it shows up as /dev/cu.usbmodem* on macOS or /dev/ttyACM* on Linux. On Linux, add yourself to the dialout (or uucp) group.",
           "list_ports": "ls /dev/cu.usbmodem* 2>/dev/null || ls /dev/ttyACM* 2>/dev/null",
           "recovery": "If flashing cannot connect, close every serial monitor, hold BOOT, disconnect and reconnect USB power while still holding BOOT, then release BOOT and check the port again.",
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/AGENTS.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/AGENTS.md"
         },
         "parts": [
           {
@@ -519,7 +536,9 @@
         "try_saying": [
           "(Hold to talk) What are you working on?",
           "Show me the image you just found."
-        ]
+        ],
+        "sdk_status": "official",
+        "web_flasher": true
       },
       {
         "device_id": "aipi-lite",
@@ -550,7 +569,7 @@
         "flash": {
           "port": "Native USB: it shows up as /dev/cu.usbmodem* on macOS or /dev/ttyACM* on Linux. On Linux, add yourself to the dialout (or uucp) group.",
           "list_ports": "ls /dev/cu.usbmodem* 2>/dev/null || ls /dev/ttyACM* 2>/dev/null",
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
         },
         "parts": [
           {
@@ -582,7 +601,9 @@
         "try_saying": [
           "(Hold to talk) Remind me to call the dentist at 3.",
           "Show me today's weather icon."
-        ]
+        ],
+        "sdk_status": "official",
+        "web_flasher": true
       },
       {
         "device_id": "waveshare-esp32-c6-touch-amoled-1-8",
@@ -613,7 +634,7 @@
         "flash": {
           "port": "Native USB: it shows up as /dev/cu.usbmodem* on macOS or /dev/ttyACM* on Linux. On Linux, add yourself to the dialout (or uucp) group.",
           "list_ports": "ls /dev/cu.usbmodem* 2>/dev/null || ls /dev/ttyACM* 2>/dev/null",
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
         },
         "parts": [
           {
@@ -654,7 +675,9 @@
         "try_saying": [
           "(Hold to talk) Summarize my unread email.",
           "What's the status of the task you're running?"
-        ]
+        ],
+        "sdk_status": "official",
+        "web_flasher": false
       },
       {
         "device_id": "seeed-sensecap-watcher",
@@ -710,7 +733,7 @@
             "Never flash the Watcher with plain esptool or idf.py flash.",
             "Don't unplug the cable or stop the command while it flashes."
           ],
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
         },
         "parts": [
           {
@@ -742,7 +765,9 @@
         "try_saying": [
           "Take a picture of my 3D printer and tell me if the print failed.",
           "Is anyone at my desk right now?"
-        ]
+        ],
+        "sdk_status": "official",
+        "web_flasher": true
       },
       {
         "device_id": "m5stack-sticks3",
@@ -798,7 +823,7 @@
           },
           "recovery": "There is no BOOT button: the power chip drives the boot pin. If esptool can't find the stick on the first flash, turn USB serial on with the REPL snippet above.",
           "after": "Muse keeps the USB serial port on, so later flashes need none of this.",
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/README.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md"
         },
         "parts": [
           {
@@ -830,7 +855,9 @@
         "try_saying": [
           "(Hold to talk) Add milk to the grocery list.",
           "Show me the picture you made."
-        ]
+        ],
+        "sdk_status": "official",
+        "web_flasher": true
       },
       {
         "device_id": "m5stack-stickc-plus2",
@@ -878,7 +905,7 @@
               "python -m esptool --chip esp32 -p PORT -b 230400 write-flash 0 plus2.bin"
             ]
           },
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/README.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md"
         },
         "parts": [
           {
@@ -910,7 +937,9 @@
         "try_saying": [
           "(Hold to talk) Add milk to the grocery list.",
           "Show me the picture you made."
-        ]
+        ],
+        "sdk_status": "official",
+        "web_flasher": true
       },
       {
         "device_id": "espressif-esp32-c6-devkitc-1",
@@ -927,7 +956,7 @@
         },
         "flash": {
           "port": "Native USB on the C6: /dev/cu.usbmodem* on macOS or /dev/ttyACM* on Linux. On Linux, add yourself to the dialout (or uucp) group.",
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
         },
         "features": {
           "home_tunnel": false,
@@ -972,7 +1001,9 @@
         "try_saying": [
           "Blink the gadget's light when my build finishes.",
           "Is the gadget online right now?"
-        ]
+        ],
+        "sdk_status": "official",
+        "web_flasher": false
       },
       {
         "device_id": "espressif-esp32-s3-devkitc-1",
@@ -989,7 +1020,7 @@
         },
         "flash": {
           "port": "Native USB on the S3: /dev/cu.usbmodem* on macOS or /dev/ttyACM* on Linux. On Linux, add yourself to the dialout (or uucp) group.",
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
         },
         "features": {
           "home_tunnel": true,
@@ -1026,7 +1057,9 @@
         "try_saying": [
           "What devices on my home network can you reach?",
           "Blink the gadget's light when my build finishes."
-        ]
+        ],
+        "sdk_status": "official",
+        "web_flasher": true
       },
       {
         "device_id": "waveshare-esp32-c6-lcd-1-47",
@@ -1044,7 +1077,7 @@
         "flash": {
           "port": "Native USB: it shows up as /dev/cu.usbmodem* on macOS or /dev/ttyACM* on Linux. On Linux, add yourself to the dialout (or uucp) group.",
           "list_ports": "ls /dev/cu.usbmodem* 2>/dev/null || ls /dev/ttyACM* 2>/dev/null",
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
         },
         "features": {
           "home_tunnel": false,
@@ -1089,7 +1122,9 @@
         "try_saying": [
           "Show a picture of a sunset on my gadget.",
           "Put today's top three tasks on the gadget's screen."
-        ]
+        ],
+        "sdk_status": "official",
+        "web_flasher": false
       },
       {
         "device_id": "seeed-respeaker-lite-xiao-esp32s3",
@@ -1113,7 +1148,7 @@
             "If the XMOS doesn't already run Seeed's 16 kHz I2S firmware v1.0.9, install it through the larger board's USB port first. The USB audio and 48 kHz I2S images don't match this profile.",
             "Use a XIAO ESP32-S3 with 8 MB flash and 8 MB octal PSRAM, attach its external antenna, and use 2.4 GHz Wi-Fi."
           ],
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/seeed-respeaker-lite.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/seeed-respeaker-lite.md"
         },
         "features": {
           "home_tunnel": true,
@@ -1176,7 +1211,10 @@
         "try_saying": [
           "(Hold XIAO BOOT) What's on my calendar tomorrow?",
           "(Hold XIAO BOOT) Add milk to the grocery list."
-        ]
+        ],
+        "sdk_status": "experimental",
+        "sdk_caveat": "Experimental. Needs Seeed's 16 kHz XMOS I2S firmware v1.0.9; speaker playback, the mute toggle and setup reset are not verified on hardware.",
+        "web_flasher": false
       },
       {
         "device_id": "waveshare-esp32-s3-touch-amoled-1-75",
@@ -1194,7 +1232,7 @@
         "flash": {
           "port": "Native USB: it shows up as /dev/cu.usbmodem* on macOS or /dev/ttyACM* on Linux. On Linux, add yourself to the dialout (or uucp) group.",
           "list_ports": "ls /dev/cu.usbmodem* 2>/dev/null || ls /dev/ttyACM* 2>/dev/null",
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
         },
         "features": {
           "home_tunnel": true,
@@ -1239,7 +1277,9 @@
         "try_saying": [
           "(Hold to talk) What are you working on?",
           "Show me the image you just found."
-        ]
+        ],
+        "sdk_status": "official",
+        "web_flasher": true
       },
       {
         "device_id": "espressif-esp32-s3-box-3",
@@ -1262,7 +1302,7 @@
             "To keep the factory firmware, back up the full 16 MB flash first: python -m esptool --chip esp32s3 -p PORT read-flash 0 0x1000000 box3-factory.bin. Flashing Muse replaces the factory firmware and its partition layout."
           ],
           "recovery": "If the port is missing or flashing can't connect, hold BOOT/CONFIG, tap RESET, release BOOT/CONFIG, and check the ports again.",
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/esp32-s3-box-3.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/esp32-s3-box-3.md"
         },
         "features": {
           "home_tunnel": true,
@@ -1307,7 +1347,9 @@
         "try_saying": [
           "(Hold BOOT/CONFIG) What's next on my calendar?",
           "Show me the image you just found."
-        ]
+        ],
+        "sdk_status": "official",
+        "web_flasher": true
       },
       {
         "device_id": "m5stack-cardputer-adv",
@@ -1342,7 +1384,7 @@
             ]
           },
           "recovery": "If esptool can't connect, switch it off, hold GO while you connect USB, then release GO.",
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/README.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md"
         },
         "features": {
           "home_tunnel": false,
@@ -1392,7 +1434,10 @@
         "try_saying": [
           "(Hold Space/GO) Summarize my unread email.",
           "What's the status of the task you're running?"
-        ]
+        ],
+        "sdk_status": "experimental",
+        "sdk_caveat": "Experimental ADV-only port; no PSRAM, text replies.",
+        "web_flasher": false
       },
       {
         "device_id": "m5stack-stopwatch",
@@ -1410,7 +1455,7 @@
         "flash": {
           "port": "Native USB: it shows up as /dev/cu.usbmodem* on macOS or /dev/ttyACM* on Linux. On Linux, add yourself to the dialout (or uucp) group.",
           "list_ports": "ls /dev/cu.usbmodem* 2>/dev/null || ls /dev/ttyACM* 2>/dev/null",
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/README.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md"
         },
         "features": {
           "home_tunnel": true,
@@ -1455,7 +1500,9 @@
         "try_saying": [
           "(Hold the blue top-right button on the standard Wi-Fi build) What's next today?",
           "Show me the image you just found."
-        ]
+        ],
+        "sdk_status": "official",
+        "web_flasher": true
       },
       {
         "device_id": "m5stack-cores3",
@@ -1474,7 +1521,7 @@
           "port": "Native USB: it shows up as /dev/cu.usbmodem* on macOS or /dev/ttyACM* on Linux. On Linux, add yourself to the dialout (or uucp) group.",
           "list_ports": "ls /dev/cu.usbmodem* 2>/dev/null || ls /dev/ttyACM* 2>/dev/null",
           "recovery": "If esptool can't connect, hold RST for 3 s until the green LED lights to enter the bootloader.",
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/README.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md"
         },
         "features": {
           "home_tunnel": true,
@@ -1519,7 +1566,9 @@
         "try_saying": [
           "(Press PWR) What's on my calendar tomorrow?",
           "Show me the image you just found."
-        ]
+        ],
+        "sdk_status": "official",
+        "web_flasher": true
       },
       {
         "device_id": "guition-jc3248w535",
@@ -1553,7 +1602,7 @@
               "python -m esptool --chip esp32s3 -p PORT write-flash 0 jc3248w535.bin"
             ]
           },
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/README.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md"
         },
         "features": {
           "home_tunnel": true,
@@ -1603,7 +1652,9 @@
         "try_saying": [
           "Show my calendar for today on the screen.",
           "Show me the image you just found."
-        ]
+        ],
+        "sdk_status": "official",
+        "web_flasher": false
       },
       {
         "device_id": "m5stack-core2-v1-0",
@@ -1636,7 +1687,7 @@
               "python -m esptool --chip esp32 -p PORT -b 230400 write-flash 0 core2.bin"
             ]
           },
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/README.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md"
         },
         "features": {
           "home_tunnel": true,
@@ -1681,7 +1732,9 @@
         "try_saying": [
           "(Hold the middle touch zone) What's on my calendar tomorrow?",
           "Show me the image you just found."
-        ]
+        ],
+        "sdk_status": "official",
+        "web_flasher": true
       },
       {
         "device_id": "freenove-fnk0104b",
@@ -1699,7 +1752,7 @@
         "flash": {
           "port": "Native USB: it shows up as /dev/cu.usbmodem* on macOS or /dev/ttyACM* on Linux. On Linux, add yourself to the dialout (or uucp) group.",
           "list_ports": "ls /dev/cu.usbmodem* 2>/dev/null || ls /dev/ttyACM* 2>/dev/null",
-          "source": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md"
         },
         "features": {
           "home_tunnel": true,
@@ -1744,20 +1797,1253 @@
         "try_saying": [
           "(Hold BOOT) What's next today?",
           "Show me the image you just found."
+        ],
+        "sdk_status": "official",
+        "web_flasher": false
+      },
+      {
+        "device_id": "m5stack-stackchan",
+        "support": "official",
+        "tier": "full-ui",
+        "kind": "ui",
+        "build": "tools/muse/board.sh build stackchan",
+        "sdk_status": "official",
+        "web_flasher": false,
+        "chip": "esp32s3",
+        "fits": ["desk"],
+        "features": {
+          "home_tunnel": true,
+          "images": "color",
+          "push_to_talk": "voice",
+          "audio": "speaker-mic",
+          "touch": true,
+          "camera": false,
+          "air_sensors": false,
+          "ota": true,
+          "battery": "yes",
+          "round_display": false,
+          "display_in": 2
+        },
+        "note": "A CoreS3 on M5Stack's pan/tilt robot base: the head nods and turns with Muse's listening, thinking and speaking states, and 12 RGB LEDs in the base glow with them. PWR is push-to-talk. Servo torque lets go at idle to save the 550 mAh base battery.",
+        "difficulty": {
+          "level": "green",
+          "why": "A USB-C data cable and one flash command over the CoreS3's own USB."
+        },
+        "flash": {
+          "port": "Native USB: it shows up as /dev/cu.usbmodem* on macOS or /dev/ttyACM* on Linux. On Linux, add yourself to the dialout (or uucp) group.",
+          "list_ports": "ls /dev/cu.usbmodem* 2>/dev/null || ls /dev/ttyACM* 2>/dev/null",
+          "recovery": "If esptool can't connect, hold RST for 3 s until the green LED lights to enter the bootloader.",
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/m5stack-stackchan.md"
+        },
+        "parts": [
+          {
+            "name": "USB-C data cable",
+            "qty": 1,
+            "required": true,
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "buy_url": "https://www.adafruit.com/product/4199",
+            "search": "USB-C data cable",
+            "est_price_usd": 10,
+            "alternatives": [
+              {
+                "label": "Seeed Studio (USB-C to USB-A)",
+                "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "est_price_usd": 3
+              }
+            ]
+          },
+          {
+            "name": "USB-C power adapter (5 V / 2 A or more)",
+            "qty": 1,
+            "required": false,
+            "note": "Optional. Runs the gadget from a wall outlet instead of your computer. A phone charger that supplies 5 V / 2 A or more works.",
+            "search": "USB-C power adapter 5V 2A",
+            "est_price_usd": 10
+          }
+        ],
+        "try_saying": [
+          "(Press PWR) What's on my calendar tomorrow?",
+          "Look at me and tell me a joke."
+        ]
+      },
+      {
+        "device_id": "seeed-reterminal-e1003",
+        "support": "official",
+        "tier": "status",
+        "kind": "e-paper",
+        "build": "tools/board.sh reterminal-e1003 build",
+        "sdk_status": "official",
+        "web_flasher": false,
+        "chip": "esp32s3",
+        "fits": ["wall", "desk"],
+        "features": {
+          "home_tunnel": true,
+          "images": "black-and-white",
+          "push_to_talk": "none",
+          "audio": "none",
+          "touch": false,
+          "camera": false,
+          "air_sensors": false,
+          "ota": false,
+          "battery": "yes",
+          "round_display": false,
+          "display_in": 10.3
+        },
+        "note": "Status text and images on a 10.3\" 1872x1404 e-paper panel (IT8951), black and white or 16 gray levels. The SDK marks its home-network tunnel and battery percent unverified.",
+        "difficulty": {
+          "level": "green",
+          "why": "A USB-C data cable and one flash command."
+        },
+        "parts": [
+          {
+            "name": "USB-C data cable",
+            "qty": 1,
+            "required": true,
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Seeed cable is USB-C to USB-A and carries USB 3.1 data ($2.50 on 2026-10-05). If your computer has only USB-C ports, use the USB-C to USB-C option.",
+            "buy_url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
+            "search": "USB-C data cable",
+            "est_price_usd": 3,
+            "alternatives": [
+              {
+                "label": "Adafruit (USB-C to USB-C)",
+                "url": "https://www.adafruit.com/product/4199",
+                "note": "USB 3.1 cable with all data pins connected, 1 m, $9.95 on 2026-10-05.",
+                "est_price_usd": 10
+              }
+            ]
+          },
+          {
+            "name": "USB-C power adapter (5 V / 2 A or more)",
+            "qty": 1,
+            "required": false,
+            "note": "Optional. Runs the gadget from a wall outlet instead of your computer. A phone charger that supplies 5 V / 2 A or more works.",
+            "search": "USB-C power adapter 5V 2A",
+            "est_price_usd": 10
+          }
+        ],
+        "try_saying": [
+          "Put this week's family calendar on the big e-paper board.",
+          "Show today's to-do list on the board."
+        ]
+      },
+      {
+        "device_id": "waveshare-esp32-p4-wifi6-touch-lcd-3-5",
+        "support": "official",
+        "tier": "full-ui",
+        "kind": "ui",
+        "build": "tools/muse/board.sh build p4lcd35",
+        "sdk_status": "official",
+        "web_flasher": false,
+        "chip": "esp32p4",
+        "fits": ["desk", "pocket"],
+        "features": {
+          "home_tunnel": true,
+          "images": "color",
+          "push_to_talk": "voice",
+          "audio": "speaker-mic",
+          "touch": true,
+          "camera": true,
+          "air_sensors": false,
+          "ota": true,
+          "battery": "yes",
+          "round_display": false,
+          "display_in": 3.5
+        },
+        "note": "3.5\" touch avatar on an ESP32-P4, with Wi-Fi and BLE on its ESP32-C6 coprocessor. BOOT is push-to-talk. camera.capture is off by default: add an OV5647 module on the MIPI-CSI connector and the camera overlay for 1280x960 JPEG photos.",
+        "difficulty": {
+          "level": "blue",
+          "why": "The camera needs an extra module and a build with the camera overlay; the board itself flashes over USB-C."
+        },
+        "parts": [
+          {
+            "name": "USB-C data cable",
+            "qty": 1,
+            "required": true,
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "buy_url": "https://www.adafruit.com/product/4199",
+            "search": "USB-C data cable",
+            "est_price_usd": 10,
+            "alternatives": [
+              {
+                "label": "Seeed Studio (USB-C to USB-A)",
+                "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "est_price_usd": 3
+              }
+            ]
+          },
+          {
+            "name": "USB-C power adapter (5 V / 2 A or more)",
+            "qty": 1,
+            "required": false,
+            "note": "Optional. Runs the gadget from a wall outlet instead of your computer. A phone charger that supplies 5 V / 2 A or more works.",
+            "search": "USB-C power adapter 5V 2A",
+            "est_price_usd": 10
+          }
+        ],
+        "try_saying": [
+          "(Hold BOOT) What's on my calendar tomorrow?",
+          "Take a photo and tell me what's on my desk."
+        ]
+      },
+      {
+        "device_id": "waveshare-esp32-s3-touch-lcd-7",
+        "support": "official",
+        "tier": "full-ui",
+        "kind": "ui",
+        "build": "tools/muse/board.sh build lcd7",
+        "sdk_status": "official",
+        "web_flasher": false,
+        "chip": "esp32s3",
+        "fits": ["wall", "desk"],
+        "features": {
+          "home_tunnel": true,
+          "images": "color",
+          "push_to_talk": "none",
+          "audio": "none",
+          "touch": true,
+          "camera": false,
+          "air_sensors": false,
+          "ota": true,
+          "battery": "no",
+          "round_display": false,
+          "display_in": 7
+        },
+        "note": "7\" 800x480 touch avatar and images, with settings on the touch screen. No built-in audio, so no push-to-talk.",
+        "difficulty": {
+          "level": "green",
+          "why": "A USB-C data cable and one flash command."
+        },
+        "parts": [
+          {
+            "name": "USB-C data cable",
+            "qty": 1,
+            "required": true,
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "buy_url": "https://www.adafruit.com/product/4199",
+            "search": "USB-C data cable",
+            "est_price_usd": 10,
+            "alternatives": [
+              {
+                "label": "Seeed Studio (USB-C to USB-A)",
+                "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "est_price_usd": 3
+              }
+            ]
+          },
+          {
+            "name": "USB-C power adapter (5 V / 2 A or more)",
+            "qty": 1,
+            "required": false,
+            "note": "Optional. Runs the gadget from a wall outlet instead of your computer. A phone charger that supplies 5 V / 2 A or more works.",
+            "search": "USB-C power adapter 5V 2A",
+            "est_price_usd": 10
+          }
+        ],
+        "try_saying": [
+          "Show the weather for the week on the big screen.",
+          "Put a photo of the beach on the screen."
+        ]
+      },
+      {
+        "device_id": "sunton-esp32-2432s028r",
+        "support": "possible",
+        "tier": "status",
+        "kind": "status-screen",
+        "build": "tools/board.sh esp32-2432s028 build",
+        "sdk_status": "experimental",
+        "planner": false,
+        "sdk_caveat": "Experimental. The CYD port \"runs the status screen only\": 4 MB flash and no PSRAM.",
+        "web_flasher": false,
+        "chip": "esp32",
+        "fits": ["desk"],
+        "features": {
+          "home_tunnel": false,
+          "images": "color",
+          "push_to_talk": "none",
+          "audio": "none",
+          "touch": false,
+          "camera": false,
+          "air_sensors": false,
+          "ota": false,
+          "battery": "no",
+          "round_display": false,
+          "display_in": 2.8
+        },
+        "note": "Experimental in the Muse SDK. Status screen and images on the 2.8\" LCD; touch isn't used. No PSRAM, so no home-network tunnel.",
+        "difficulty": {
+          "level": "green",
+          "why": "A USB data cable and one flash command over its USB bridge."
+        },
+        "parts": [
+          {
+            "name": "Micro-USB data cable",
+            "qty": 1,
+            "required": true,
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. The ESP32-S3-DevKitC-1 has micro-USB ports. This Adafruit USB-A to Micro-B cable carries USB 2.0 data ($2.95 on 2026-10-05).",
+            "buy_url": "https://www.adafruit.com/product/592",
+            "search": "micro USB data cable",
+            "est_price_usd": 3
+          },
+          {
+            "name": "USB power adapter (5 V / 2 A or more)",
+            "qty": 1,
+            "required": false,
+            "note": "Optional. Runs the gadget from a wall outlet instead of your computer, with the same data cable. A phone charger that supplies 5 V / 2 A or more works.",
+            "search": "USB power adapter 5V 2A",
+            "est_price_usd": 10
+          }
+        ],
+        "try_saying": [
+          "Show a picture of a sunset on my gadget."
+        ]
+      },
+      {
+        "device_id": "seeed-reterminal-sticky",
+        "support": "possible",
+        "tier": "status",
+        "kind": "e-paper",
+        "build": "tools/board.sh reterminal-sticky build",
+        "sdk_status": "experimental",
+        "planner": false,
+        "sdk_caveat": "Experimental. Four-gray e-paper UI, touch and voice notes \"checked on one unit\"; no speaker.",
+        "web_flasher": true,
+        "chip": "esp32s3",
+        "fits": ["desk", "wall"],
+        "features": {
+          "home_tunnel": true,
+          "images": "black-and-white",
+          "push_to_talk": "text",
+          "audio": "mic",
+          "touch": true,
+          "camera": false,
+          "air_sensors": true,
+          "ota": true,
+          "battery": "yes",
+          "round_display": false,
+          "display_in": 3.97
+        },
+        "note": "Experimental in the Muse SDK. A 3.97\" e-paper UI with touch, voice notes on the AI key, temperature and humidity and a battery; images in four grays. No speaker, so replies are text. Installs from the web flasher.",
+        "difficulty": {
+          "level": "green",
+          "why": "Installs from the browser web flasher in Chrome or Edge."
+        },
+        "parts": [
+          {
+            "name": "USB-C data cable",
+            "qty": 1,
+            "required": true,
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Seeed cable is USB-C to USB-A and carries USB 3.1 data ($2.50 on 2026-10-05). If your computer has only USB-C ports, use the USB-C to USB-C option.",
+            "buy_url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
+            "search": "USB-C data cable",
+            "est_price_usd": 3,
+            "alternatives": [
+              {
+                "label": "Adafruit (USB-C to USB-C)",
+                "url": "https://www.adafruit.com/product/4199",
+                "note": "USB 3.1 cable with all data pins connected, 1 m, $9.95 on 2026-10-05.",
+                "est_price_usd": 10
+              }
+            ]
+          },
+          {
+            "name": "USB-C power adapter (5 V / 2 A or more)",
+            "qty": 1,
+            "required": false,
+            "note": "Optional. Runs the gadget from a wall outlet instead of your computer. A phone charger that supplies 5 V / 2 A or more works.",
+            "search": "USB-C power adapter 5V 2A",
+            "est_price_usd": 10
+          }
+        ],
+        "try_saying": [
+          "(Hold AI) Add milk to the grocery list.",
+          "What's the temperature in this room?"
+        ]
+      },
+      {
+        "device_id": "waveshare-esp32-p4-wifi6-touch-lcd-4-3",
+        "support": "possible",
+        "tier": "full-ui",
+        "kind": "ui",
+        "build": "tools/muse/board.sh build p4lcd43",
+        "sdk_status": "experimental",
+        "planner": false,
+        "sdk_caveat": "Experimental. Uses only the first 16 MB of the 32 MB flash; images and over-the-air updates are unverified.",
+        "web_flasher": false,
+        "chip": "esp32p4",
+        "fits": ["pocket", "desk"],
+        "features": {
+          "home_tunnel": true,
+          "images": "color",
+          "push_to_talk": "voice",
+          "audio": "speaker-mic",
+          "touch": true,
+          "camera": false,
+          "air_sensors": false,
+          "ota": true,
+          "battery": "yes",
+          "round_display": false,
+          "display_in": 4.3
+        },
+        "note": "Experimental in the Muse SDK. A phone-shaped 4.3\" portrait touch avatar on an ESP32-P4; BOOT is push-to-talk. Images, battery percent and over-the-air updates are unverified.",
+        "difficulty": {
+          "level": "blue",
+          "why": "Experimental port; read the board's setup page before flashing."
+        },
+        "parts": [
+          {
+            "name": "USB-C data cable",
+            "qty": 1,
+            "required": true,
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "buy_url": "https://www.adafruit.com/product/4199",
+            "search": "USB-C data cable",
+            "est_price_usd": 10,
+            "alternatives": [
+              {
+                "label": "Seeed Studio (USB-C to USB-A)",
+                "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "est_price_usd": 3
+              }
+            ]
+          },
+          {
+            "name": "USB-C power adapter (5 V / 2 A or more)",
+            "qty": 1,
+            "required": false,
+            "note": "Optional. Runs the gadget from a wall outlet instead of your computer. A phone charger that supplies 5 V / 2 A or more works.",
+            "search": "USB-C power adapter 5V 2A",
+            "est_price_usd": 10
+          }
+        ],
+        "try_saying": [
+          "(Hold BOOT) What's on my calendar tomorrow?"
         ]
       }
     ],
     "sources": [
       "https://gadgets.muse.ai/",
-      "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/README.md",
-      "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/README.md",
-      "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/AGENTS.md",
+      "https://meta.github.io/muse-gadget-sdk/",
+      "https://github.com/meta/muse-gadget-sdk/blob/main/README.md",
+      "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/README.md",
+      "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md",
+      "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md",
+      "https://github.com/meta/muse-gadget-sdk/blob/main/web-flasher/boards.json",
       "https://gadgets.muse.ai/sdk-terms",
       "https://www.engadget.com/2276312/meta-muse-gadgets-open-source-smart-home-link/",
-      "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/esp32-s3-box-3.md",
-      "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/seeed-respeaker-lite.md"
+      "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/esp32-s3-box-3.md",
+      "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/seeed-respeaker-lite.md",
+      "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/m5stack-stackchan.md",
+      "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/waveshare-p4-lcd35.md"
     ],
-    "last_verified": "2026-10-05"
+    "last_verified": "2026-12-21",
+    "web_flasher_url": "https://meta.github.io/muse-gadget-sdk/",
+    "sdk_boards": [
+      {
+        "name": "ESP32-C5 DevKitC-1",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-C5",
+        "display": "None (RGB status light)",
+        "build": "idf.py build",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/README.md#3-flash",
+        "web_flasher": true,
+        "device_id": "espressif-esp32-c5-devkitc-1"
+      },
+      {
+        "name": "ESP32-C6 devkit without PSRAM",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-C6",
+        "display": "None (RGB status light)",
+        "build": "tools/board.sh c6-nopsram build",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": false,
+        "device_id": "espressif-esp32-c6-devkitc-1"
+      },
+      {
+        "name": "Espressif ESP32-S3-DevKitC-1 (N8R8)",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "None (RGB status light)",
+        "build": "tools/board.sh espressif-s3-devkitc-1 build",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#esp32-s3-devkitc-1",
+        "web_flasher": true,
+        "device_id": "espressif-esp32-s3-devkitc-1"
+      },
+      {
+        "name": "ideaspark ESP32 with 1.9\" display",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32",
+        "display": "1.9\" 170×320 LCD",
+        "build": "tools/board.sh ideaspark build",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": true,
+        "device_id": "ideaspark-esp32-1-9-lcd"
+      },
+      {
+        "name": "OLIGHKER-ESP32-AIO-01-EPD420-4C-MUSE",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32",
+        "display": "4.2″ 400×300 four-color e-paper",
+        "build": "tools/board.sh olighker-esp32-aio-01-epd420-4c-muse build",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/olighker-esp32-aio-01-epd420-4c-muse.md",
+        "web_flasher": true
+      },
+      {
+        "name": "Waveshare ESP32-C6-LCD-1.47",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-C6",
+        "display": "1.47\" 172×320 LCD (ST7789)",
+        "build": "tools/board.sh waveshare-c6-lcd-147 build",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": false,
+        "device_id": "waveshare-esp32-c6-lcd-1-47"
+      },
+      {
+        "name": "ESP32-2432S028 Cheap Yellow Display",
+        "status": "experimental",
+        "caveat": "Experimental. The CYD port \"runs the status screen only\": 4 MB flash and no PSRAM.",
+        "chip": "ESP32",
+        "display": "2.8\" 240×320 LCD",
+        "build": "tools/board.sh esp32-2432s028 build",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": false,
+        "device_id": "sunton-esp32-2432s028r"
+      },
+      {
+        "name": "ESP32-C3 with 0.42\" OLED",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-C3",
+        "display": "0.42\" 72×40 OLED (SSD1306), text only",
+        "build": "tools/board.sh c3-oled-042 build",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": false
+      },
+      {
+        "name": "M5Stack CoreMatrix",
+        "status": "official",
+        "caveat": "Status and 1-bit images on a 16x16 LED matrix; no microphone or speaker for voice.",
+        "chip": "ESP32-C61",
+        "display": "16×16 white TM1680 LED matrix",
+        "build": "tools/board.sh m5stack-corematrix build",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/m5stack-corematrix.md",
+        "web_flasher": false
+      },
+      {
+        "name": "Seeed SenseCAP Indicator",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "4\" 480×480 LCD",
+        "build": "tools/board.sh sensecap-indicator build",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": true,
+        "device_id": "seeed-sensecap-indicator"
+      },
+      {
+        "name": "Waveshare ESP32-S3-1.54inch-ePaper V2",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "1.54\" 200×200 black and white e-paper (SSD1681)",
+        "build": "tools/board.sh waveshare-s3-epaper-154 build",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": false
+      },
+      {
+        "name": "Waveshare ESP32-S3-ePaper-1.54G",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "1.54\" 200×200 four-colour e-paper",
+        "build": "tools/board.sh waveshare-s3-epaper-154g build",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": false
+      },
+      {
+        "name": "Seeed reTerminal E1001",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "7.5\" 800×480 black and white e-paper",
+        "build": "tools/board.sh reterminal-e1001 build",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": true,
+        "device_id": "seeed-reterminal-e1001"
+      },
+      {
+        "name": "Seeed reTerminal E1002",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "7.3\" 800×480 six-colour e-paper (E Ink Spectra 6)",
+        "build": "tools/board.sh reterminal-e1002 build",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": true,
+        "device_id": "seeed-reterminal-e1002"
+      },
+      {
+        "name": "Seeed reTerminal E1003",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "10.3\" 1872×1404 e-paper (IT8951), black and white or 16 gray levels",
+        "build": "tools/board.sh reterminal-e1003 build",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": false,
+        "device_id": "seeed-reterminal-e1003"
+      },
+      {
+        "name": "Seeed reTerminal Sticky",
+        "status": "experimental",
+        "caveat": "Experimental. Four-gray e-paper UI, touch and voice notes \"checked on one unit\"; no speaker.",
+        "chip": "ESP32-S3",
+        "display": "3.97\" SSD1677 or SSD2677 e-paper (native 800×480; portrait 480×800, four gray levels for images/UI)",
+        "build": "tools/board.sh reterminal-sticky build",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": true,
+        "device_id": "seeed-reterminal-sticky"
+      },
+      {
+        "name": "Home Assistant Voice Preview Edition",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "None (12-LED ring)",
+        "build": "tools/board.sh home-assistant-voice build",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": true,
+        "device_id": "home-assistant-voice-pe"
+      },
+      {
+        "name": "Seeed reSpeaker Lite with XIAO ESP32-S3",
+        "status": "experimental",
+        "caveat": "Experimental. Needs Seeed's 16 kHz XMOS I2S firmware v1.0.9; speaker playback, the mute toggle and setup reset are not verified on hardware.",
+        "chip": "ESP32-S3",
+        "display": "None (single RGB LED)",
+        "build": "tools/board.sh seeed-respeaker-lite build",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/seeed-respeaker-lite.md",
+        "web_flasher": false,
+        "device_id": "seeed-respeaker-lite-xiao-esp32s3"
+      },
+      {
+        "name": "Seeed reSpeaker XVF3800 with XIAO ESP32-S3",
+        "status": "experimental",
+        "caveat": "Experimental, Link-only voice profile. Only the SKU with a pre-soldered XIAO ESP32-S3; needs Seeed's 16 kHz I2S-slave XMOS firmware. Replies appear as text in the Muse app. The profile compiles in the \"Hey Muse\" wake word; listening is turned on over USB.",
+        "chip": "ESP32-S3",
+        "display": "12-LED ring (vendor, over I2C)",
+        "build": "tools/board.sh seeed-respeaker-xvf3800 build",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/seeed-respeaker-xvf3800.md",
+        "web_flasher": false
+      },
+      {
+        "name": "Waveshare ESP32-S3-Touch-AMOLED-1.75C",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "1.75\" 466×466 round AMOLED, touch",
+        "build": "tools/muse/board.sh build s3",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/guides/muse-waveshare-s3-175c.md",
+        "web_flasher": true,
+        "device_id": "waveshare-esp32-s3-touch-amoled-1-75c"
+      },
+      {
+        "name": "Waveshare ESP32-S3-Touch-LCD-1.85B",
+        "status": "official",
+        "caveat": "Push-to-talk and images are unverified. Its pin map differs from the 1.85C: the profiles are not interchangeable.",
+        "chip": "ESP32-S3",
+        "display": "1.85\" 360×360 LCD, touch",
+        "build": "tools/muse/board.sh build 185b",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/waveshare-s3-185b.md",
+        "web_flasher": true
+      },
+      {
+        "name": "Waveshare ESP32-S3-Touch-LCD-1.85C",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "1.85\" 360x360 round LCD, touch",
+        "build": "tools/muse/board.sh build 185c",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#waveshare-esp32-s3-touch-lcd-185c",
+        "web_flasher": true
+      },
+      {
+        "name": "Waveshare ESP32-S3-Touch-LCD-1.46 (also 1.46B, 1.46C)",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "1.46\" 412x412 round LCD, touch",
+        "build": "tools/muse/board.sh build 146",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#waveshare-esp32-s3-touch-lcd-146",
+        "web_flasher": false
+      },
+      {
+        "name": "Waveshare ESP32-S3-Touch-AMOLED-1.43",
+        "status": "official",
+        "caveat": "UI, touch, settings and images; no built-in audio.",
+        "chip": "ESP32-S3",
+        "display": "1.43\" 466×466 round AMOLED, touch",
+        "build": "tools/muse/board.sh build 143",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#waveshare-esp32-s3-touch-amoled-143",
+        "web_flasher": false
+      },
+      {
+        "name": "Waveshare ESP32-S3-Touch-AMOLED-1.75",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "1.75\" 466×466 round AMOLED, touch",
+        "build": "tools/muse/board.sh build s3n",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md#boards-with-the-full-ui-by-hand",
+        "web_flasher": true,
+        "device_id": "waveshare-esp32-s3-touch-amoled-1-75"
+      },
+      {
+        "name": "Waveshare ESP32-S3-Touch-AMOLED-1.43C",
+        "status": "official",
+        "caveat": "\"Touch coordinates, the ES7210 mics and the battery gauge still need on-device checks.\"",
+        "chip": "ESP32-S3",
+        "display": "1.43\" 466×466 round AMOLED, touch",
+        "build": "tools/muse/board.sh build 143c",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#waveshare-esp32-s3-touch-amoled-143c",
+        "web_flasher": false
+      },
+      {
+        "name": "Waveshare ESP32-S3-Touch-AMOLED-2.16",
+        "status": "official",
+        "caveat": "Back up the factory demo before the first flash.",
+        "chip": "ESP32-S3",
+        "display": "2.16\" 480×480 AMOLED, touch",
+        "build": "tools/muse/board.sh build s3-216",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/waveshare-s3-216.md",
+        "web_flasher": true
+      },
+      {
+        "name": "Espressif ESP-Mosaico",
+        "status": "experimental",
+        "caveat": "Experimental. Needs an ESP-IDF master build (\"the S31 isn't in v6.0.3\") and installs through Espressif's Vibe Mode: \"Never flash with esptool or idf.py flash\". Optional camera module for photos.",
+        "chip": "ESP32-S31",
+        "display": "2.16\" 480×480 AMOLED, touch",
+        "build": "tools/muse/board.sh build mosaico",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#espressif-esp-mosaico-experimental",
+        "web_flasher": false
+      },
+      {
+        "name": "Waveshare ESP32-S3-Touch-AMOLED-2.06",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "2.06\" 410×502 AMOLED, touch",
+        "build": "tools/muse/board.sh build s3-206",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/waveshare-s3-206.md",
+        "web_flasher": false
+      },
+      {
+        "name": "OSTB EchoEar-2ST",
+        "status": "experimental",
+        "caveat": "Experimental. \"There's no software power-off\"; talking and pairing confirmation use the touch screen.",
+        "chip": "ESP32-S3",
+        "display": "1.85\" 360×360 round ST77916 LCD, touch",
+        "build": "tools/muse/board.sh build ostb-echoear-2st",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/echoear-setup.md#ostb-echoear-2st",
+        "web_flasher": false
+      },
+      {
+        "name": "Espressif ESP-VoCat v1.2",
+        "status": "experimental",
+        "caveat": "Experimental.",
+        "chip": "ESP32-S3",
+        "display": "1.85\" 360×360 round ST77916 LCD, touch",
+        "build": "tools/muse/board.sh build esp-vocat-1.2",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/echoear-setup.md#espressif-esp-vocat-v12",
+        "web_flasher": false
+      },
+      {
+        "name": "Espressif ESP32-S3-BOX-3",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "2.4\" 320×240 LCD, touch",
+        "build": "tools/muse/board.sh build box3",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/esp32-s3-box-3.md",
+        "web_flasher": true,
+        "device_id": "espressif-esp32-s3-box-3"
+      },
+      {
+        "name": "ALIENTEK ATK-DNESP32S3-BOX V1.1",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "2.4\" 320×240 LCD",
+        "build": "tools/muse/board.sh build atk-box",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/atk-dnesp32s3-box.md",
+        "web_flasher": false
+      },
+      {
+        "name": "ALIENTEK ATK-DNESP32S3-BOX2",
+        "status": "experimental",
+        "caveat": "\"The port is experimental: it runs on one unit.\"",
+        "chip": "ESP32-S3",
+        "display": "2.4\" 320×240 LCD",
+        "build": "tools/muse/board.sh build atk-box2",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/atk-dnesp32s3-box2.md",
+        "web_flasher": false
+      },
+      {
+        "name": "AIPI Lite",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "128×128 LCD",
+        "build": "tools/muse/board.sh build aipi",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md#boards-with-the-full-ui-by-hand",
+        "web_flasher": true,
+        "device_id": "aipi-lite"
+      },
+      {
+        "name": "Waveshare ESP32-C6-Touch-AMOLED-1.8",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-C6",
+        "display": "1.8\" 368×448 AMOLED, touch",
+        "build": "tools/muse/board.sh build c6",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md#boards-with-the-full-ui-by-hand",
+        "web_flasher": false,
+        "device_id": "waveshare-esp32-c6-touch-amoled-1-8"
+      },
+      {
+        "name": "Waveshare ESP32-S3-Touch-AMOLED-1.8",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "1.8\" 368×448 AMOLED, touch",
+        "build": "tools/muse/board.sh build s3-18",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": false
+      },
+      {
+        "name": "Waveshare ESP32-C6-Touch-AMOLED-2.06",
+        "status": "official",
+        "caveat": "\"Images, the home-network tunnel, and spoken replies are not supported by this profile.\"",
+        "chip": "ESP32-C6",
+        "display": "2.06\" 410×502 AMOLED, touch",
+        "build": "tools/muse/board.sh build c6-206",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#waveshare-esp32-c6-touch-amoled-206",
+        "web_flasher": false
+      },
+      {
+        "name": "Seeed SenseCAP Watcher",
+        "status": "official",
+        "caveat": "Back up the factory nvsfactory data first. The camera is off by default (CONFIG_MUSE_WATCHER_CAMERA).",
+        "chip": "ESP32-S3",
+        "display": "1.45\" 412×412 round LCD, touch",
+        "build": "tools/muse/board.sh build watcher",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md#boards-with-the-full-ui-by-hand",
+        "web_flasher": true,
+        "device_id": "seeed-sensecap-watcher"
+      },
+      {
+        "name": "M5Stack Cardputer ADV",
+        "status": "experimental",
+        "caveat": "Experimental ADV-only port; no PSRAM, text replies.",
+        "chip": "ESP32-S3",
+        "display": "1.14\" 240×135 LCD",
+        "build": "tools/muse/board.sh build cardputer-adv",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#cardputer-adv-port",
+        "web_flasher": false,
+        "device_id": "m5stack-cardputer-adv"
+      },
+      {
+        "name": "M5Stack Cardputer v1.1",
+        "status": "experimental",
+        "caveat": "Experimental v1.1-only port; no PSRAM, text replies.",
+        "chip": "ESP32-S3",
+        "display": "1.14\" 240×135 LCD",
+        "build": "tools/muse/board.sh build cardputer-v11",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#cardputer-v11-port",
+        "web_flasher": false
+      },
+      {
+        "name": "M5Stack AtomS3 + Atomic Voice Base",
+        "status": "experimental",
+        "caveat": "Experimental. No PSRAM: voice notes with text replies; no touch or menu key.",
+        "chip": "ESP32-S3",
+        "display": "0.85\" 128×128 LCD, ES8311 mic/speaker",
+        "build": "tools/muse/board.sh build atoms3",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": true
+      },
+      {
+        "name": "M5Stack StickS3",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "1.14\" 135×240 LCD",
+        "build": "tools/muse/board.sh build sticks3",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md#boards-with-the-full-ui-by-hand",
+        "web_flasher": true,
+        "device_id": "m5stack-sticks3"
+      },
+      {
+        "name": "M5Stack StopWatch",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "1.75\" 466×466 round AMOLED, touch",
+        "build": "tools/muse/board.sh build stopwatch",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md#boards-with-the-full-ui-by-hand",
+        "web_flasher": true,
+        "device_id": "m5stack-stopwatch"
+      },
+      {
+        "name": "M5Stack TriviaPOD",
+        "status": "experimental",
+        "caveat": "Experimental. Uses the StopWatch board file; \"sleep, wake and battery unverified\".",
+        "chip": "ESP32-S3",
+        "display": "1.75\" 466×466 round AMOLED, touch",
+        "build": "tools/muse/board.sh build triviapod",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": false
+      },
+      {
+        "name": "Seeed Wio Tracker L2 (IPS)",
+        "status": "experimental",
+        "caveat": "Experimental, \"hardware verification pending\". \"Installing Muse replaces the firmware\" (the stock Meshtastic firmware).",
+        "chip": "ESP32-S3",
+        "display": "3.2\" 320×240 IPS LCD, GT911 touch",
+        "build": "tools/muse/board.sh build l2",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/seeed-wio-tracker-l2.md",
+        "web_flasher": false
+      },
+      {
+        "name": "Seeed XIAO ESP32-S3 1.47 Touch Display",
+        "status": "official",
+        "caveat": "PDM mic, no speaker; USR1 is push-to-talk.",
+        "chip": "ESP32-S3",
+        "display": "1.47\" 172×320 IPS LCD (JD9853A), touch",
+        "build": "tools/muse/board.sh build xiao147",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/seeed-xiao-s3-147.md",
+        "web_flasher": true
+      },
+      {
+        "name": "Seeed XIAO AMOLED Display, 2.05\" module",
+        "status": "experimental",
+        "caveat": "Experimental.",
+        "chip": "ESP32-S3",
+        "display": "2.05\" 368×448 AMOLED (CO5300), touch",
+        "build": "tools/muse/board.sh build xiao-amoled-205",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": false
+      },
+      {
+        "name": "Seeed XIAO AMOLED Display, 1.75\" round module",
+        "status": "experimental",
+        "caveat": "Experimental.",
+        "chip": "ESP32-S3",
+        "display": "1.75\" 466×466 round AMOLED (CO5300), touch",
+        "build": "tools/muse/board.sh build xiao-amoled-175",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": false
+      },
+      {
+        "name": "Seeed XIAO AMOLED Display, 2.16\" square module",
+        "status": "experimental",
+        "caveat": "Experimental.",
+        "chip": "ESP32-S3",
+        "display": "2.16\" 480×480 AMOLED (CO5300), touch",
+        "build": "tools/muse/board.sh build xiao-amoled-216",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": false
+      },
+      {
+        "name": "M5Stack CoreS3",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "2\" 320×240 LCD, touch",
+        "build": "tools/muse/board.sh build cores3",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": true,
+        "device_id": "m5stack-cores3"
+      },
+      {
+        "name": "M5Stack CoreS3 Lite",
+        "status": "experimental",
+        "caveat": "Experimental. Boot, display, touch and gauge were checked on one unit; the rest is unverified.",
+        "chip": "ESP32-S3",
+        "display": "2\" 320×240 LCD, touch",
+        "build": "tools/muse/board.sh build cores3lite",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": false
+      },
+      {
+        "name": "M5Stack Stack-Chan",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "2\" 320×240 LCD, touch + 2x Servos",
+        "build": "tools/muse/board.sh build stackchan",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/m5stack-stackchan.md",
+        "web_flasher": false,
+        "device_id": "m5stack-stackchan"
+      },
+      {
+        "name": "Guition JC3248W535",
+        "status": "official",
+        "caveat": "Back up before flashing. No microphone: wire in an I2S mic for push-to-talk.",
+        "chip": "ESP32-S3",
+        "display": "3.5\" 320×480 IPS LCD, touch",
+        "build": "tools/muse/board.sh build jc3248w535",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#guition-jc3248w535",
+        "web_flasher": false,
+        "device_id": "guition-jc3248w535"
+      },
+      {
+        "name": "Waveshare ESP32-S3-Touch-LCD-1.28",
+        "status": "official",
+        "caveat": "No built-in audio.",
+        "chip": "ESP32-S3",
+        "display": "1.28\" 240×240 round LCD (GC9A01A), touch",
+        "build": "tools/muse/board.sh build lcd128",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": false
+      },
+      {
+        "name": "SpotPear ESP32-AI-1.28 v1.0",
+        "status": "experimental",
+        "caveat": "Experimental. Switching from Xiaozhi changes the partition layout: keep a full-flash backup.",
+        "chip": "ESP32-S3",
+        "display": "1.28\" 240×240 round LCD (GC9A01), no touch",
+        "build": "tools/muse/board.sh build spotpear",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/spotpear-esp32-ai-128.md",
+        "web_flasher": false
+      },
+      {
+        "name": "Waveshare ESP32-S3-Touch-LCD-7",
+        "status": "official",
+        "caveat": "No built-in audio.",
+        "chip": "ESP32-S3",
+        "display": "7\" 800×480 RGB LCD, touch",
+        "build": "tools/muse/board.sh build lcd7",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": false,
+        "device_id": "waveshare-esp32-s3-touch-lcd-7"
+      },
+      {
+        "name": "Waveshare ESP32-S3-Touch-LCD-3.49 V2",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "3.49\" 172×640 IPS LCD, touch",
+        "build": "tools/muse/board.sh build lcd349",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": false
+      },
+      {
+        "name": "FoloToy AI Passport",
+        "status": "experimental",
+        "caveat": "Experimental port; no PSRAM, text replies. Erase before the first flash.",
+        "chip": "ESP32-C3",
+        "display": "240×320 LCD, rounded corners",
+        "build": "tools/muse/board.sh build ai-passport",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#ai-passport-port",
+        "web_flasher": false
+      },
+      {
+        "name": "Waveshare ESP32-P4-WIFI6-Touch-LCD-3.5",
+        "status": "official",
+        "caveat": "Wi-Fi and BLE run on the board's ESP32-C6 coprocessor. camera.capture is off by default: add an OV5647 module and the camera overlay for photos.",
+        "chip": "ESP32-P4 (+ ESP32-C6)",
+        "display": "3.5\" 320×480 LCD, touch",
+        "build": "tools/muse/board.sh build p4lcd35",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/waveshare-p4-lcd35.md",
+        "web_flasher": false,
+        "device_id": "waveshare-esp32-p4-wifi6-touch-lcd-3-5"
+      },
+      {
+        "name": "Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3",
+        "status": "experimental",
+        "caveat": "Experimental. Uses only the first 16 MB of the 32 MB flash; images and over-the-air updates are unverified.",
+        "chip": "ESP32-P4 (+ ESP32-C6)",
+        "display": "4.3\" 480×800 MIPI-DSI LCD (ST7701), touch",
+        "build": "tools/muse/board.sh build p4lcd43",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/waveshare-p4-lcd43.md",
+        "web_flasher": false,
+        "device_id": "waveshare-esp32-p4-wifi6-touch-lcd-4-3"
+      },
+      {
+        "name": "M5Stack StickC Plus2",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32",
+        "display": "1.14\" 135×240 LCD",
+        "build": "tools/muse/board.sh build plus2",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md#boards-with-the-full-ui-by-hand",
+        "web_flasher": true,
+        "device_id": "m5stack-stickc-plus2"
+      },
+      {
+        "name": "Elecrow CrowPanel Advance 4.3 V1.3",
+        "status": "official",
+        "caveat": "No RGB status light: use the display and its BOOT button for setup.",
+        "chip": "ESP32-S3",
+        "display": "4.3\" 800×480 RGB LCD, GT911 touch",
+        "build": "tools/muse/board.sh build crowpanel-43",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": false
+      },
+      {
+        "name": "M5Stack Core2 (v1.0)",
+        "status": "official",
+        "caveat": "v1.0 only; v1.1 is not supported.",
+        "chip": "ESP32",
+        "display": "2.0\" 320×240 touch LCD",
+        "build": "tools/muse/board.sh build core2",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#m5stack-core2-port",
+        "web_flasher": true,
+        "device_id": "m5stack-core2-v1-0"
+      },
+      {
+        "name": "Freenove FNK0104B",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "2.8\" 240×320 LCD, touch",
+        "build": "tools/muse/board.sh build fnk0104b",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": false,
+        "device_id": "freenove-fnk0104b"
+      },
+      {
+        "name": "VN ESP32-S3 1.83-inch NV3023",
+        "status": "official",
+        "caveat": "Erase the flash before the first Muse flash.",
+        "chip": "ESP32-S3",
+        "display": "1.83\" 284×240 LCD (NV3023)",
+        "build": "tools/muse/board.sh build vn183",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#vn-esp32-s3-183-inch-nv3023",
+        "web_flasher": false
+      },
+      {
+        "name": "Deotaland RoRoLee",
+        "status": "official",
+        "caveat": "Back up and erase before the first Muse flash.",
+        "chip": "ESP32-S3",
+        "display": "240×120 AMOLED (SH8501)",
+        "build": "tools/muse/board.sh build rorolee",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#deotaland-rorolee",
+        "web_flasher": false
+      },
+      {
+        "name": "VIEWE SmartRing-Plus",
+        "status": "official",
+        "caveat": "\"Pairing with the Muse app and everything that needs it are untested on this board.\"",
+        "chip": "ESP32-S3",
+        "display": "1.85\" 360×360 round LCD (ST77916), touch",
+        "build": "tools/muse/board.sh build smartring-plus",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/viewe-smartring-plus.md",
+        "web_flasher": false
+      },
+      {
+        "name": "LilyGO T-Display-S3 AMOLED 1.75",
+        "status": "official",
+        "caveat": "Text replies, no audio.",
+        "chip": "ESP32-S3",
+        "display": "1.75\" 466×466 round AMOLED (CO5300), touch",
+        "build": "tools/muse/board.sh build lilygo175",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#lilygo-t-display-s3-amoled-175",
+        "web_flasher": false
+      },
+      {
+        "name": "Waveshare ESP32-S3-Touch-LCD-1.9",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "1.9\" 170×320 LCD, touch",
+        "build": "tools/muse/board.sh build lcd19",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": false
+      },
+      {
+        "name": "Waveshare ESP32-S3-Touch-LCD-3.5",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "3.5\" 320×480 LCD (ST7796), touch",
+        "build": "tools/muse/board.sh build s3lcd35",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#waveshare-esp32-s3-touch-lcd-35",
+        "web_flasher": false
+      },
+      {
+        "name": "DFRobot UNIHIKER K10",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "2.8\" 240×320 LCD (ILI9341), no touch",
+        "build": "tools/muse/board.sh build k10",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/dfrobot-unihiker-k10.md",
+        "web_flasher": false
+      },
+      {
+        "name": "WeatherXM WG1200",
+        "status": "official",
+        "caveat": "Muse installs into a reversible dual-boot slot; retail units enforce Secure Boot.",
+        "chip": "ESP32-S3",
+        "display": "4.0\" 480×480 RGB LCD (ST7701S), touch",
+        "build": "tools/muse/board.sh build wg1200",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/wxm-wg1200.md",
+        "web_flasher": false
+      },
+      {
+        "name": "OpenGND S1",
+        "status": "official",
+        "caveat": "Back up before the first flash.",
+        "chip": "ESP32-S3",
+        "display": "2.8\" 320×240 IPS LCD (NV3031A), touch, battery",
+        "build": "tools/muse/board.sh build opengnd-sku01",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#opengnd-s1",
+        "web_flasher": true
+      },
+      {
+        "name": "Waveshare ESP32-S3-RLCD-4.2",
+        "status": "official",
+        "caveat": "Voice is unverified; no touch.",
+        "chip": "ESP32-S3",
+        "display": "4.2\" 400×300 reflective LCD (ST7305), no touch",
+        "build": "tools/muse/board.sh build rlcd42",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": false
+      },
+      {
+        "name": "LilyGO T-Embed CC1101",
+        "status": "official",
+        "caveat": null,
+        "chip": "ESP32-S3",
+        "display": "1.9\" 320×170 IPS LCD (ST7789), rotary encoder, no touch",
+        "build": "tools/muse/board.sh build tembed-cc1101",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md#supported-devices",
+        "web_flasher": false
+      },
+      {
+        "name": "FutureProofHomes Satellite1",
+        "status": "experimental",
+        "caveat": "Experimental, Link-only profile. \"Flashing this firmware replaces ESPHome\": save an ESPHome binary first. Replies are text; opt-in \"Hey Muse\" wake word, turned on over USB.",
+        "chip": "ESP32-S3",
+        "display": "None (24-LED ring status)",
+        "build": "tools/board.sh satellite1 build",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/satellite1.md",
+        "web_flasher": false
+      }
+    ]
   },
   {
     "id": "muse-linux",
@@ -1766,22 +3052,22 @@
     "kind": "agent-gadget",
     "launched": "2026-10-02",
     "homepage": "https://gadgets.muse.ai/",
-    "sdk_repo": "https://github.com/facebookincubator/muse-gadget-sdk",
+    "sdk_repo": "https://github.com/meta/muse-gadget-sdk",
     "sdk_path": "linux",
-    "docs_url": "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/linux",
+    "docs_url": "https://github.com/meta/muse-gadget-sdk/tree/main/linux",
     "license": "Apache-2.0",
     "summary": "A Python service (musegadget) that turns a Linux box with Bluetooth LE into a Muse gadget. Muse gets shell, file and health commands on the machine and can push messages back to you.",
     "toolchain": "Python 3.9+, BlueZ, python3-dbus and python3-gi; Raspberry Pi OS Bullseye+, Debian 11+ or Ubuntu 22.04+ (32- or 64-bit); sudo.",
     "requires": [
-      "A Muse account and the Muse app with Settings > Devices > Developer mode on",
+      "A Muse account and the Muse app with Allow community devices on (Settings > Devices > Developer mode)",
       "An SDK token (mgst_...) from gadgets.muse.ai",
       "A Linux machine with Bluetooth LE on your network"
     ],
     "setup_steps": [
-      "curl -fsSL https://raw.githubusercontent.com/facebookincubator/muse-gadget-sdk/main/linux/install.sh -o install.sh",
+      "curl -fsSL https://raw.githubusercontent.com/meta/muse-gadget-sdk/main/linux/install.sh -o install.sh",
       "Read it first: less install.sh",
       "bash install.sh --sdk-token mgst_...   (installs to /opt/musegadget and starts the musegadget systemd service)",
-      "In the Muse app, turn on Settings > Devices > Developer mode, then Settings > Devices > Add Device (+). Pick MuseGadget-XXXXXX within 10 minutes of install. Green = connected; re-pair later with sudo musegadget pair.",
+      "In the Muse app, turn on Allow community devices under Settings > Devices > Developer mode, then add the device (Settings > Devices > Add Device, +). Pick MuseGadget-XXXXXX within 10 minutes of install. Green = connected; re-pair later with sudo musegadget pair.",
       "Optional: push messages to Muse from scripts with musegadget send-user-msg \"...\""
     ],
     "agent_quickstart": "Ask Muse (or any coding agent on the box) things like: \"Install Home Assistant on my Pi and tell me how to open it.\"",
@@ -2083,11 +3369,11 @@
       }
     ],
     "sources": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/linux/README.md",
-      "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/linux/AGENTS.md",
+      "https://github.com/meta/muse-gadget-sdk/blob/main/linux/README.md",
+      "https://github.com/meta/muse-gadget-sdk/blob/main/linux/AGENTS.md",
       "https://gadgets.muse.ai/sdk-terms"
     ],
-    "last_verified": "2026-10-02"
+    "last_verified": "2026-12-21"
   },
   {
     "id": "esphome-voice",
@@ -2341,5 +3627,254 @@
       "https://wiki.seeedstudio.com/xiao_respeaker/"
     ],
     "last_verified": "2026-10-05"
+  },
+  {
+    "id": "muse-beken",
+    "name": "Muse Gadgets: Beken Device SDK (experimental)",
+    "vendor": "Meta",
+    "kind": "agent-gadget",
+    "launched": "2026-12-20",
+    "homepage": "https://gadgets.muse.ai/",
+    "sdk_repo": "https://github.com/meta/muse-gadget-sdk",
+    "sdk_path": "beken",
+    "docs_url": "https://github.com/meta/muse-gadget-sdk/tree/main/beken",
+    "license": "Apache-2.0",
+    "summary": "Experimental Muse Gadget firmware for Beken's BK7258 AI Toy dev board, built on Beken's open source Armino SDK. It speaks the musegadgets Bluetooth LE protocol to the Muse app, and on Wi-Fi it holds its own Muse session.",
+    "toolchain": "A Linux x86_64 computer with git, curl, Python 3 and venv, CMake, Ninja and make; Beken's Armino SDK and Arm GCC 10.3-2021.10 at pinned revisions (tools/fetch_sdk.sh); Beken's own closed flash tool, BKFIL.",
+    "requires": [
+      "A Muse account and the Muse app with Allow community devices on (Settings > Devices > Developer mode)",
+      "An SDK token (mgst_...) from gadgets.muse.ai",
+      "A Linux x86_64 computer to build, and Beken's BKFIL flash tool"
+    ],
+    "setup_steps": [
+      "git clone https://github.com/meta/muse-gadget-sdk && cd muse-gadget-sdk/beken",
+      "tools/fetch_sdk.sh ~/beken-sdk && export BEKEN_SDK_ROOT=~/beken-sdk && tools/build.sh   (a release build; it prints all-app.bin)",
+      "Copy the SD card's files off over USB first: the first boot of this image formats the board's 128 MB SD NAND. Then back up the stock flash: python3 tools/bkflash.py --port /dev/ttyUSB0 dump stock.bin (press RST).",
+      "Flash all-app.bin with BKFIL on the USB TO UART port at address 0 (press RST when the tool waits for the chip).",
+      "Set the token over the USB TO UART console at 115200: ap_cmd sdktoken mgst_...",
+      "In the Muse app, turn on Allow community devices under Settings > Devices > Developer mode, add the device (MuseGadget-AIT1-...) and press its key when asked."
+    ],
+    "agent_quickstart": "git clone https://github.com/meta/muse-gadget-sdk && cd muse-gadget-sdk/beken   # then ask your coding agent to read AGENTS.md and build and flash the board.",
+    "tiers": [
+      {
+        "id": "ble-gadget",
+        "label": "Bluetooth gadget",
+        "description": "Push-to-talk to the Muse app over Bluetooth LE; replies play on its speaker. Photos, and on Wi-Fi its own Muse session."
+      }
+    ],
+    "caveats": [
+      "\"Experimental: BLE gadget support is experimental while the Muse apps gate it.\"",
+      "BKFIL is Beken's own closed tool, downloaded from Beken; the SDK doesn't pin a version or checksum for it.",
+      "The first boot formats the board's SD NAND when no owner is recorded; the flash backup doesn't cover the card.",
+      "Update files are signed with the committed development key unless you build with your own."
+    ],
+    "terms": {
+      "url": "https://gadgets.muse.ai/sdk-terms",
+      "summary": "Personal, non-commercial use with your own Muse account. A token can be linked to at most 50 devices. You may not put it in any device you sell, advertise, or list publicly or in a marketplace or app store; other distribution needs Meta's written permission. Provided as-is; Meta can change, withdraw or revoke access at any time.",
+      "personal_noncommercial_only": true,
+      "max_devices_per_token": 50,
+      "selling_allowed": false,
+      "revocable": true
+    },
+    "community_url": "https://discord.gg/3bhjCkZdd6",
+    "boards": [
+      {
+        "device_id": "beken-bk7258-ai-toy-dev-board",
+        "support": "possible",
+        "tier": "ble-gadget",
+        "kind": "ui",
+        "build": "cd beken && tools/fetch_sdk.sh ~/beken-sdk && export BEKEN_SDK_ROOT=~/beken-sdk && tools/build.sh",
+        "sdk_status": "experimental",
+        "planner": false,
+        "sdk_caveat": "\"Experimental: BLE gadget support is experimental while the Muse apps gate it.\" Builds on a Linux x86_64 computer and flashes with Beken's own closed tool, BKFIL. \"The SD card's files go\": the first boot formats the board's 128 MB SD NAND.",
+        "web_flasher": false,
+        "chip": "bk7258",
+        "fits": ["desk"],
+        "features": {
+          "home_tunnel": false,
+          "images": "none",
+          "push_to_talk": "voice",
+          "audio": "speaker-mic",
+          "touch": false,
+          "camera": true,
+          "air_sensors": false,
+          "ota": true,
+          "battery": "optional",
+          "round_display": true,
+          "display_in": null
+        },
+        "note": "Experimental in the Muse SDK. Beken's open-hardware AI Toy dev board: two round 160x160 screens are the avatar's eyes. Hold a key and talk; Muse answers out loud over Bluetooth, and camera.capture takes photos with its 2 MP camera. On Wi-Fi it also holds its own Muse session. Builds on Linux x86_64 only and flashes with Beken's closed BKFIL tool; the first boot formats the SD card.",
+        "difficulty": {
+          "level": "black",
+          "why": "Linux x86_64 build host, Beken's closed flash tool (BKFIL), a stock-firmware backup first, and the first boot wipes the 128 MB SD card."
+        },
+        "parts": [
+          {
+            "name": "USB-C data cable",
+            "qty": 1,
+            "required": true,
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "buy_url": "https://www.adafruit.com/product/4199",
+            "search": "USB-C data cable",
+            "est_price_usd": 10,
+            "alternatives": [
+              {
+                "label": "Seeed Studio (USB-C to USB-A)",
+                "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "est_price_usd": 3
+              }
+            ]
+          }
+        ],
+        "try_saying": [
+          "(Hold S2) What's on my calendar tomorrow?",
+          "Take a picture and tell me what you see."
+        ]
+      }
+    ],
+    "sdk_boards": [
+      {
+        "name": "Beken BK7258 AI Toy dev board",
+        "status": "experimental",
+        "caveat": "\"Experimental: BLE gadget support is experimental while the Muse apps gate it.\" Builds on a Linux x86_64 computer and flashes with Beken's own closed tool, BKFIL. \"The SD card's files go\": the first boot formats the board's 128 MB SD NAND.",
+        "chip": "BK7258",
+        "display": "Two 160x160 round LCDs (the avatar's eyes)",
+        "build": "cd beken && tools/fetch_sdk.sh ~/beken-sdk && export BEKEN_SDK_ROOT=~/beken-sdk && tools/build.sh",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/beken/README.md",
+        "web_flasher": false,
+        "device_id": "beken-bk7258-ai-toy-dev-board"
+      }
+    ],
+    "sources": [
+      "https://github.com/meta/muse-gadget-sdk/blob/main/beken/README.md",
+      "https://github.com/meta/muse-gadget-sdk/blob/main/README.md",
+      "https://gadgets.muse.ai/sdk-terms"
+    ],
+    "last_verified": "2026-12-21"
+  },
+  {
+    "id": "muse-zephyr",
+    "name": "Muse Gadgets: Zephyr Device SDK (experimental)",
+    "vendor": "Meta",
+    "kind": "agent-gadget",
+    "launched": "2026-12-20",
+    "homepage": "https://gadgets.muse.ai/",
+    "sdk_repo": "https://github.com/meta/muse-gadget-sdk",
+    "sdk_path": "zephyr",
+    "docs_url": "https://github.com/meta/muse-gadget-sdk/tree/main/zephyr",
+    "license": "Apache-2.0",
+    "summary": "An experimental push-to-talk Bluetooth gadget for the Seeed XIAO nRF54L15 Sense: hold the button and talk to Muse, even offline. A plain Zephyr application; other Zephyr boards with a button, an LED and a PDM microphone need a port.",
+    "toolchain": "Zephyr v4.4.2 with Zephyr SDK 1.0.1 (west), on macOS or Linux; pyOCD or OpenOCD to flash.",
+    "requires": [
+      "A Muse account and the Muse app with Allow community devices on (Settings > Devices > Developer mode)",
+      "An SDK token (mgst_...) from gadgets.muse.ai",
+      "A Seeed XIAO nRF54L15 Sense (the Sense variant has the microphone) and a USB-C data cable"
+    ],
+    "setup_steps": [
+      "Set up the Zephyr toolchain the way zephyr/AGENTS.md says (Zephyr v4.4.2, Zephyr SDK 1.0.1).",
+      "Put the token in ~/.config/muse-gadgets/zephyr-sdk-token.conf, outside the repository and readable only by you: one line, CONFIG_MG_SDK_TOKEN=\"mgst_...\". Never pass it with -D.",
+      "west build --sysbuild -b xiao_nrf54l15/nrf54l15/cpuapp path/to/muse-gadget-sdk/zephyr -d build-xiao -- -DEXTRA_CONF_FILE=$HOME/.config/muse-gadgets/zephyr-sdk-token.conf -DSB_EXTRA_CONF_FILE=sysbuild-dev.conf",
+      "python3 path/to/muse-gadget-sdk/zephyr/tools/flash_hex.py build-xiao -o mg-xiao.hex && pyocd flash -t nrf54l mg-xiao.hex",
+      "In the Muse app, turn on Allow community devices under Settings > Devices > Developer mode, add MuseGadget-XN54-XXXXXX and press the button to confirm."
+    ],
+    "agent_quickstart": "git clone https://github.com/meta/muse-gadget-sdk && cd muse-gadget-sdk/zephyr   # then ask your coding agent to read AGENTS.md and build and flash the board.",
+    "tiers": [
+      {
+        "id": "ble-gadget",
+        "label": "Bluetooth gadget",
+        "description": "Push-to-talk voice to the Muse app over Bluetooth LE; no Wi-Fi."
+      }
+    ],
+    "caveats": [
+      "\"Experimental: BLE gadget support is experimental while the Muse apps gate it.\"",
+      "No Wi-Fi: it talks to Muse through the Muse app over Bluetooth LE.",
+      "Offline clips live in the spare firmware slot, so a firmware update drops them: download first."
+    ],
+    "terms": {
+      "url": "https://gadgets.muse.ai/sdk-terms",
+      "summary": "Personal, non-commercial use with your own Muse account. A token can be linked to at most 50 devices. You may not put it in any device you sell, advertise, or list publicly or in a marketplace or app store; other distribution needs Meta's written permission. Provided as-is; Meta can change, withdraw or revoke access at any time.",
+      "personal_noncommercial_only": true,
+      "max_devices_per_token": 50,
+      "selling_allowed": false,
+      "revocable": true
+    },
+    "community_url": "https://discord.gg/3bhjCkZdd6",
+    "boards": [
+      {
+        "device_id": "seeed-xiao-nrf54l15-sense",
+        "support": "possible",
+        "tier": "ble-gadget",
+        "kind": "light",
+        "build": "west build --sysbuild -b xiao_nrf54l15/nrf54l15/cpuapp path/to/muse-gadget-sdk/zephyr -d build-xiao -- -DEXTRA_CONF_FILE=$HOME/.config/muse-gadgets/zephyr-sdk-token.conf -DSB_EXTRA_CONF_FILE=sysbuild-dev.conf",
+        "sdk_status": "experimental",
+        "planner": false,
+        "sdk_caveat": "\"Experimental: BLE gadget support is experimental while the Muse apps gate it.\" No Wi-Fi: it talks to the Muse app over Bluetooth LE.",
+        "web_flasher": false,
+        "chip": "nrf54l15",
+        "fits": ["pocket"],
+        "features": {
+          "home_tunnel": false,
+          "images": "none",
+          "push_to_talk": "voice",
+          "audio": "mic",
+          "touch": false,
+          "camera": false,
+          "air_sensors": false,
+          "ota": true,
+          "battery": "optional",
+          "round_display": false,
+          "display_in": null
+        },
+        "note": "Experimental in the Muse SDK. A thumb-size push-to-talk Bluetooth gadget: hold the button and it streams your voice to the Muse app; with no phone around it keeps about 90 seconds of clips until the app reconnects. No Wi-Fi, screen or speaker. The Sense variant has the microphone.",
+        "difficulty": {
+          "level": "blue",
+          "why": "Zephyr's west toolchain (Zephyr v4.4.2, Zephyr SDK 1.0.1) and pyOCD to flash through the on-board probe."
+        },
+        "parts": [
+          {
+            "name": "USB-C data cable",
+            "qty": 1,
+            "required": true,
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "buy_url": "https://www.adafruit.com/product/4199",
+            "search": "USB-C data cable",
+            "est_price_usd": 10,
+            "alternatives": [
+              {
+                "label": "Seeed Studio (USB-C to USB-A)",
+                "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "est_price_usd": 3
+              }
+            ]
+          }
+        ],
+        "try_saying": [
+          "(Hold the button) Remind me to call Mom at six.",
+          "(Hold the button) Add eggs to the grocery list."
+        ]
+      }
+    ],
+    "sdk_boards": [
+      {
+        "name": "Seeed XIAO nRF54L15 Sense",
+        "status": "experimental",
+        "caveat": "\"Experimental: BLE gadget support is experimental while the Muse apps gate it.\" No Wi-Fi: it talks to the Muse app over Bluetooth LE.",
+        "chip": "nRF54L15",
+        "display": "None (one LED)",
+        "build": "west build --sysbuild -b xiao_nrf54l15/nrf54l15/cpuapp path/to/muse-gadget-sdk/zephyr -d build-xiao -- -DEXTRA_CONF_FILE=$HOME/.config/muse-gadgets/zephyr-sdk-token.conf -DSB_EXTRA_CONF_FILE=sysbuild-dev.conf",
+        "doc_url": "https://github.com/meta/muse-gadget-sdk/blob/main/zephyr/README.md",
+        "web_flasher": false,
+        "device_id": "seeed-xiao-nrf54l15-sense"
+      }
+    ],
+    "sources": [
+      "https://github.com/meta/muse-gadget-sdk/blob/main/zephyr/README.md",
+      "https://github.com/meta/muse-gadget-sdk/blob/main/zephyr/AGENTS.md",
+      "https://github.com/meta/muse-gadget-sdk/blob/main/README.md",
+      "https://gadgets.muse.ai/sdk-terms"
+    ],
+    "last_verified": "2026-12-21"
   }
 ]

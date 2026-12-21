@@ -44,6 +44,8 @@ export interface PlanBuildGuide {
   url: string;
   prototype: boolean;
   note: string;
+  /** For a Hackshop guide checked some other way than a 3D simulation. */
+  evidence?: string;
   license?: string;
   difficulty?: number;
 }

@@ -15,6 +15,12 @@ export const USE_CASE_SLUGS = [
   "claude-lamp",
   "push-to-talk-remote",
   "old-echo-muse-speaker",
+  "pocket-muse-phone",
+  "morning-printer",
+  "agent-status-board",
+  "plane-radar",
+  "touchscreen-chess",
+  "room-air-sensor",
 ] as const;
 export type UseCaseSlug = (typeof USE_CASE_SLUGS)[number];
 
@@ -42,6 +48,16 @@ export interface UseCaseEntry {
    * ("a reading lamp" isn't the Claude desk signal; "a lamp for Claude" is).
    */
   requires_any?: string[];
+  /**
+   * Site path for the featured board when it has no /build page (boards the
+   * planner doesn't offer link to their /devices page instead).
+   */
+  featured_page_path?: string;
+  /**
+   * Said instead of "another answer ruled it out" when the featured board is
+   * missing from the picks because the planner doesn't offer it at all.
+   */
+  planner_note?: string;
 }
 
 export const USE_CASES: readonly UseCaseEntry[] = [
@@ -121,14 +137,97 @@ export const USE_CASES: readonly UseCaseEntry[] = [
     keywords: ["old echo", "echo show", "echo dot", "my echo", "old alexa"],
     keywords_ja: ["古いecho", "echo show", "エコー", "アレクサ"],
   },
+  {
+    slug: "pocket-muse-phone",
+    label: "A pocket Muse phone",
+    label_ja: "ポケットサイズのMuseフォン",
+    featured_device_id: "waveshare-esp32-p4-wifi6-touch-lcd-4-3",
+    answers: { size: "pocket", interaction: "touch" },
+    needs: ["voice"],
+    keywords: ["muse phone", "pocket phone", "phone-size", "phone size", "phone-like", "pocket muse", "esp32-p4"],
+    keywords_ja: ["Museフォン", "スマホサイズ", "スマホみたい", "携帯電話"],
+    featured_page_path: "/devices/waveshare-esp32-p4-wifi6-touch-lcd-4-3",
+    planner_note:
+      "The planner doesn't offer it yet: its Muse support is experimental and Hackshop hasn't flashed one, so the picks are supported boards with a touch screen.",
+  },
+  {
+    slug: "morning-printer",
+    label: "A printer that prints your morning",
+    label_ja: "朝の予定を印刷するプリンター",
+    featured_device_id: "raspberry-pi-zero-2w",
+    answers: { size: "hidden" },
+    needs: ["linux"],
+    keywords: ["receipt printer", "thermal printer", "printer", "print my day", "prints my day", "print my morning", "receipt"],
+    keywords_ja: ["レシートプリンター", "サーマルプリンター", "プリンター", "印刷", "レシート"],
+  },
+  {
+    slug: "agent-status-board",
+    label: "An LED status board for your AI agents",
+    label_ja: "AIエージェントの状況を表示するLEDボード",
+    featured_device_id: "ulanzi-tc001-awtrix-ng",
+    answers: { size: "desk", interaction: "light-button" },
+    needs: [],
+    keywords: [
+      "status board", "split-flap", "split flap", "led matrix", "pixel clock", "awtrix", "ulanzi", "tidbyt",
+      "agent status", "agents' status", "status display",
+    ],
+    keywords_ja: ["ステータスボード", "LEDマトリクス", "ピクセル時計", "パタパタ", "エージェントの状況"],
+    featured_page_path: "/devices/ulanzi-tc001-awtrix-ng",
+    planner_note:
+      "The planner doesn't offer it: it runs AWTRIX NG, not Muse, and shows what the human's agent sends over HTTP or MQTT.",
+  },
+  {
+    slug: "plane-radar",
+    label: "A radar of the planes overhead",
+    label_ja: "頭上の飛行機を表示するレーダー",
+    featured_device_id: "sunton-esp32-2432s028r",
+    answers: { size: "desk", interaction: "touch" },
+    needs: [],
+    keywords: ["plane", "planes", "airplane", "airplanes", "aircraft", "flight", "flights", "flight tracker", "ads-b", "adsb", "flight radar"],
+    keywords_ja: ["飛行機", "フライト", "航空機", "フライトレーダー"],
+    featured_page_path: "/devices/sunton-esp32-2432s028r",
+    planner_note:
+      "The planner doesn't offer it: the Cheap Yellow Display runs open-source tracker firmware with adsb.lol data, not Muse.",
+  },
+  {
+    slug: "touchscreen-chess",
+    label: "Chess on a cheap touch screen",
+    label_ja: "小さなタッチ画面でチェス",
+    featured_device_id: "sunton-esp32-2432s028r",
+    answers: { size: "desk", interaction: "touch" },
+    needs: [],
+    keywords: ["chess", "checkers", "othello", "connect four", "board game"],
+    keywords_ja: ["チェス", "オセロ", "ボードゲーム"],
+    featured_page_path: "/devices/sunton-esp32-2432s028r",
+    planner_note:
+      "The planner doesn't offer it: the Cheap Yellow Display runs open-source game firmware with the engine on the board, not Muse.",
+  },
+  {
+    slug: "room-air-sensor",
+    label: "A CO2 and air-quality sensor for your room",
+    label_ja: "部屋のCO2と空気の質を測るセンサー",
+    featured_device_id: "seeed-sensecap-indicator",
+    answers: { size: "desk" },
+    needs: ["air-sensors", "screen"],
+    keywords: ["co2", "co₂", "carbon dioxide", "air quality", "air-quality", "tvoc", "air sensor", "ventilation", "stuffy"],
+    keywords_ja: ["二酸化炭素", "空気の質", "空気質", "換気", "CO2"],
+  },
 ];
 
 // Most specific first: "stopwatch" beats "pocket", "old Echo" beats "speaker".
+// The six newer use cases name a thing (printer, planes, chess, CO2, an LED
+// board, a phone) and come before the broad remote and light words.
 // The Claude signal's light words are broad, so it comes after the gadgets
 // with a named form ("a Claude remote with an LED" is still a remote).
 const MATCH_ORDER: UseCaseSlug[] = [
   "old-echo-muse-speaker",
   "muse-stopwatch",
+  "morning-printer",
+  "plane-radar",
+  "touchscreen-chess",
+  "room-air-sensor",
+  "agent-status-board",
+  "pocket-muse-phone",
   "push-to-talk-remote",
   "ai-charm",
   "fridge-calendar",
@@ -183,7 +282,9 @@ export function useCaseSummary(
     featured: {
       device_id: useCase.featured_device_id,
       name: device?.name ?? null,
-      build_page_url: buildUrls(useCase.featured_device_id, site, false).build_page,
+      build_page_url: useCase.featured_page_path
+        ? `${site}${useCase.featured_page_path}`
+        : buildUrls(useCase.featured_device_id, site, false).build_page,
     },
   };
 }

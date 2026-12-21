@@ -1,0 +1,120 @@
+/* The Muse SDK board index. Colors inherit from the page so it works on the
+   dark /muse page and the light Japanese pages. */
+.index {
+  display: grid;
+  gap: 20px;
+}
+
+.summary,
+.flasher {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.flasher a,
+.flasherLink {
+  font-weight: 700;
+}
+
+.flasher span {
+  opacity: 0.75;
+}
+
+.group h3 {
+  margin: 8px 0 12px;
+  font-size: 1.2rem;
+}
+
+.count {
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0.7;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+}
+
+.row p {
+  margin: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.rowTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.official,
+.experimental {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.official {
+  background: color-mix(in srgb, #2f9e5b 22%, transparent);
+}
+
+.experimental {
+  background: color-mix(in srgb, #d9822b 24%, transparent);
+}
+
+.meta,
+.caveat,
+.buildLine {
+  font-size: 0.88rem;
+}
+
+.meta {
+  opacity: 0.75;
+}
+
+.label {
+  font-weight: 700;
+}
+
+.buildLine code {
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  font-size: 0.9rem;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

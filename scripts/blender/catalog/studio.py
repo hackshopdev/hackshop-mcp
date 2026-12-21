@@ -2,6 +2,7 @@
 import math
 import bpy
 import bmesh
+from mathutils import Vector
 
 _meshes = {}
 _materials = {}
@@ -93,3 +94,68 @@ def text(name, body, location, size, material, rotation=(0, 0, 0), align="CENTER
     bpy.context.collection.objects.link(obj)
     obj.location, obj.rotation_euler = location, rotation
     return obj
+
+
+# The pale studio shared by every gallery still: a matte colored sweep, three
+# soft disk lamps and an orthographic camera, all scaled to the model's span.
+FLOORS = {"readers": "#899791", "boards": "#818f86", "home": "#90978c",
+          "computers": "#82929c", "wearables": "#a99a88", "displays": "#929a91"}
+
+
+def aim(obj, target):
+    obj.rotation_euler = (target - obj.location).to_track_quat("-Z", "Y").to_euler()
+
+
+def sweep(lo, hi, hexcolor):
+    """Add the floor, ambient fill and lamps around bounds lo..hi."""
+    scene = bpy.context.scene
+    mid, span = (lo + hi) / 2, max(hi - lo)
+    floor = mat("Studio sweep", hexcolor, roughness=.86)
+    bpy.ops.mesh.primitive_plane_add(size=span*180, location=(mid.x,mid.y,lo.z-span*.002))
+    plane = bpy.context.object
+    plane.data.materials.append(floor)
+    scene.world = bpy.data.worlds.new("Neutral ambient fill")
+    scene.world.use_nodes = True
+    bg = scene.world.node_tree.nodes.get("Background")
+    bg.inputs["Color"].default_value = (.65,.71,.75,1)
+    bg.inputs["Strength"].default_value = .36
+    for pos, energy, size, color in [
+        ((-1.15,-1.5,2.2), 135, 1.75, (1,.94,.86)),
+        ((1.6,-.6,1.3), 68, 1.25, (.77,.88,1)),
+        ((-.35,1.65,1.8), 115, 1.36, (.88,.97,1))]:
+        bpy.ops.object.light_add(type="AREA", location=mid + Vector(pos)*span)
+        lamp = bpy.context.object
+        lamp.data.energy = energy*span*span
+        lamp.data.shape = "DISK"
+        lamp.data.size = size*span
+        lamp.data.color = color
+        aim(lamp, mid)
+    return plane
+
+
+def default_direction(lo, hi):
+    size = hi - lo
+    return (.34,-.68,1.55) if size.z / max(size.x, size.y) < .30 else (.45,-1.48,.76)
+
+
+def ortho_camera(points, mid, span, direction, margin=1.14):
+    """Orthographic camera fitted to world points, centered on their silhouette."""
+    bpy.ops.object.camera_add(location=mid + Vector(direction).normalized()*span*4)
+    cam = bpy.context.object
+    aim(cam, mid)
+    cam.data.type = "ORTHO"
+    cam.data.clip_start = max(.00005,span*.0001)
+    cam.data.clip_end = span*220
+    inverse = cam.rotation_euler.to_matrix().inverted()
+    projected = [inverse @ (p-mid) for p in points]
+    xmin,xmax=min(p.x for p in projected),max(p.x for p in projected)
+    ymin,ymax=min(p.y for p in projected),max(p.y for p in projected)
+    cam.location += cam.rotation_euler.to_matrix() @ Vector(((xmin+xmax)/2,(ymin+ymax)/2,0))
+    cam.data.ortho_scale = max(xmax-xmin,(ymax-ymin)*4/3)*margin
+    return cam
+
+
+def set_view(scene):
+    scene.render.engine = "CYCLES"
+    scene.view_settings.look = "AgX - Medium High Contrast"
+    scene.view_settings.exposure = -.65

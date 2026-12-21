@@ -14,6 +14,11 @@
     "detail": "The original 800 × 480 touch board has a flat black landscape face and an exposed rear carrier with wired interfaces. The screen shows a sample workshop readout.",
     "detailJa": "初代の800 × 480タッチモデル。前面は黒い横長パネルで、背面の基板には有線接続用の端子があります。画面には作例として作業場の計器を表示しています。"
   },
+  "waveshare-esp32-p4-wifi6-touch-lcd-4-3": {
+    "source": "https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-4.3.htm",
+    "detail": "The 4.3-inch board stands in portrait with a rounded glass face. The rear carrier shows the ESP32-P4, the C6 radio can, the 40-pin header and two USB-C ports. The voice-note screen is original sample content.",
+    "detailJa": "4.3インチのボードを縦向きに置き、角の丸いガラス面を見せています。背面の基板にはESP32-P4、C6無線モジュールのシールド、40ピンヘッダー、2つのUSB-C端子があります。画面の音声メモは作例用に描き起こしました。"
+  },
   "amazon-echo-dot-2nd-gen-echocli": {
     "source": "https://www.ifixit.com/Device/Amazon_Echo_Dot_2nd_Generation",
     "detail": "Second-generation puck with a glossy sidewall, a light ring, four top keys, micro-USB and a 3.5 mm output.",
@@ -58,5 +63,15 @@
     "source": "https://itead.cc/product/sonoff-nspanel-smart-scene-wall-switch/",
     "detail": "The square original NSPanel EU combines a landscape touchscreen with two separate physical rockers. The room control screen is illustrative.",
     "detailJa": "正方形の初代NSPanel EU。横向きのタッチ画面の下に、独立した物理スイッチが2つあります。温度調節画面は作例です。"
+  },
+  "waveshare-esp32-p4-wifi6-touch-lcd-3-5": {
+    "source": "https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-3.5",
+    "detail": "Portrait 3.5-inch touch panel on an ESP32-P4 carrier with the ESP32-C6 radio, USB-C, side keys and an optional OV5647 camera on the back. The screen content is illustrative.",
+    "detailJa": "ESP32-P4基板に縦向きの3.5インチタッチ画面。ESP32-C6の無線、USB-C、側面のキー、背面に別売りのOV5647カメラを付けた姿です。画面の表示は説明用です。"
+  },
+  "seeed-reterminal-e1003": {
+    "source": "https://wiki.seeedstudio.com/getting_started_with_reterminal_e1003/",
+    "detail": "10.3-inch 4:3 e-paper frame with a green key on the top edge, side keys, USB-C and a rear stand. The calendar on screen is illustrative.",
+    "detailJa": "上端に緑のキー、側面にキーとUSB-C、背面にスタンドがある10.3インチ（4:3）の電子ペーパー。画面のカレンダーは説明用です。"
   }
 }

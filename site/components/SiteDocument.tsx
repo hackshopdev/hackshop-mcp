@@ -3,6 +3,7 @@ import "@/app/globals.css";
 import { pageMetadata } from "@/lib/page-metadata";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { AuthProvider } from "@/components/auth/ClientAuth";
+import { NavTracking } from "@/components/NavTracking";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.hackshop.dev"),
@@ -64,6 +65,7 @@ export function SiteDocument({
       />
       {children}
       <GoogleAnalytics />
+      <NavTracking />
     </>
   );
 

@@ -174,7 +174,7 @@
       "last_verified": "2026-12-15",
       "firmware_links": [
         "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s31/esp-mosaico/index.html",
-        "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32"
+        "https://github.com/meta/muse-gadget-sdk/tree/main/esp32"
       ],
       "community_size_bucket": "small",
       "notes": "ESP32-S31 kit with a 480x480 QSPI square touch display, audio codec and amplifier, 6-axis IMU, dual magnetometers and magnetic module headers (camera, interaction modules). The Muse ESP32 SDK lists it as experimental (ESP-IDF master); Hackshop's planner doesn't include it yet. The store page was rate-limited on 2026-12-15, so no price.",

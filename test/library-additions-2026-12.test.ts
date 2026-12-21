@@ -166,7 +166,7 @@ describe("planner picks stay on Muse-supported boards", () => {
     ["a desk robot that talks", ["freenove-fnk0104b", "waveshare-esp32-s3-touch-amoled-1-75", "aipi-lite"]],
     ["desk buddy that shows my calendar", ["seeed-sensecap-indicator", "seeed-reterminal-e1001", "seeed-reterminal-e1002"]],
     ["desk voice assistant under $50", ["freenove-fnk0104b", "waveshare-esp32-s3-touch-amoled-1-75", "aipi-lite"]],
-    ["e-paper calendar on my fridge", ["seeed-reterminal-e1001", "seeed-reterminal-e1002", "seeed-sensecap-indicator"]],
+    ["e-paper calendar on my fridge", ["seeed-reterminal-e1001", "seeed-reterminal-e1002", "seeed-reterminal-e1003"]],
     ["round screen keychain that talks", ["m5stack-stopwatch", "waveshare-esp32-s3-touch-amoled-1-75", "waveshare-esp32-s3-touch-amoled-1-75c"]],
     ["pocket push-to-talk remote", ["m5stack-sticks3", "aipi-lite", "m5stack-stopwatch"]],
     ["voice assistant for home assistant", ["raspberry-pi-4b", "raspberry-pi-5", "m5stack-sticks3"]],

@@ -1,5 +1,6 @@
 {
  "source": "Hackshop research file usecases.json, generated 2026-12-15. Each record is copied unchanged from it (subset of fields). Grok CLI X search (10 queries) + WebSearch; every X URL checked via api.fxtwitter.com (metrics from that check); other URLs HTTP 200; GitHub stars via api.github.com",
+ "source_2026_12_19": "Records 100 and up: Hackshop research on 2026-12-19 for the six use cases added that day. GitHub repositories found by web search; owner, description and creation date (used as the date) read from api.github.com on 2026-12-19. larsi-org/cyd-chess left out: its README says it started from Schematik's guide.",
  "records": [
   {
    "id": 1,
@@ -30,7 +31,7 @@
    "date": "2026-10-14",
    "device": "Seeed reTerminal E1002 (7.3in color e-paper)",
    "ai": "Muse",
-   "repo": "https://github.com/facebookincubator/muse-gadget-sdk",
+   "repo": "https://github.com/meta/muse-gadget-sdk",
    "lang": "en",
    "use_case": "Living-room wall briefing"
   },
@@ -52,7 +53,7 @@
    "date": "2026-12-14",
    "device": "M5Stack Stopwatch",
    "ai": "Muse + Irodori TTS",
-   "repo": "https://github.com/facebookincubator/muse-gadget-sdk",
+   "repo": "https://github.com/meta/muse-gadget-sdk",
    "lang": "ja",
    "use_case": "Muse voice call on a Stopwatch"
   },
@@ -231,6 +232,149 @@
    "repo": "https://github.com/anthropics/claude-desktop-buddy",
    "lang": "en",
    "use_case": "Claude desk buddy (Anthropic)"
+  },
+  {
+   "id": 100,
+   "url": "https://github.com/bennybuoy/tearoff",
+   "author": "bennybuoy",
+   "date": "2026-11-16",
+   "device": "Receipt printer",
+   "ai": "Claude Code or Hermes Agent (skill)",
+   "repo": "https://github.com/bennybuoy/tearoff",
+   "lang": "en",
+   "use_case": "Agent receipt printer"
+  },
+  {
+   "id": 101,
+   "url": "https://github.com/aphexddb/shortorder",
+   "author": "aphexddb",
+   "date": "2026-06-08",
+   "device": "USB thermal printer on a Raspberry Pi",
+   "ai": "MCP clients (Go HTTP and MCP service)",
+   "repo": "https://github.com/aphexddb/shortorder",
+   "lang": "en",
+   "use_case": "Thermal receipt service"
+  },
+  {
+   "id": 102,
+   "url": "https://github.com/dreistudio/inkless",
+   "author": "dreistudio",
+   "date": "2026-03-16",
+   "device": "ESP32 + QR204 58 mm thermal printer",
+   "ai": "Claude through the project's own proxy",
+   "repo": "https://github.com/dreistudio/inkless",
+   "lang": "en",
+   "use_case": "Wireless receipt printer"
+  },
+  {
+   "id": 103,
+   "url": "https://github.com/ericsandine/awtrix-claude-monitor",
+   "author": "ericsandine",
+   "date": "2026-03-13",
+   "device": "Ulanzi TC001 with AWTRIX 3",
+   "ai": "Claude Code (hooks)",
+   "repo": "https://github.com/ericsandine/awtrix-claude-monitor",
+   "lang": "en",
+   "use_case": "Claude Code status on a pixel clock"
+  },
+  {
+   "id": 104,
+   "url": "https://github.com/f2daz/awtrix-claude-usage",
+   "author": "f2daz",
+   "date": "2026-10-08",
+   "device": "Ulanzi TC002 with AWTRIX NG",
+   "ai": "Claude Code (status line, MQTT)",
+   "repo": "https://github.com/f2daz/awtrix-claude-usage",
+   "lang": "en",
+   "use_case": "Claude plan limits on a pixel clock"
+  },
+  {
+   "id": 105,
+   "url": "https://github.com/taylorbird/tronbyt-claudecode",
+   "author": "taylorbird",
+   "date": "2026-07-21",
+   "device": "Tidbyt running Tronbyt",
+   "ai": "Claude Code",
+   "repo": "https://github.com/taylorbird/tronbyt-claudecode",
+   "lang": "en",
+   "use_case": "Claude usage on a Tidbyt"
+  },
+  {
+   "id": 106,
+   "url": "https://github.com/CaptD0nuts/Flight-Tracker-CYD",
+   "author": "CaptD0nuts",
+   "date": "2026-10-04",
+   "device": "ESP32 Cheap Yellow Display",
+   "ai": "None (adsb.lol data)",
+   "repo": "https://github.com/CaptD0nuts/Flight-Tracker-CYD",
+   "lang": "en",
+   "use_case": "Flight radar"
+  },
+  {
+   "id": 107,
+   "url": "https://github.com/ChristopherJacob/contrail",
+   "author": "ChristopherJacob",
+   "date": "2026-11-06",
+   "device": "ESP32 Cheap Yellow Display",
+   "ai": "None (flight data feed)",
+   "repo": "https://github.com/ChristopherJacob/contrail",
+   "lang": "en",
+   "use_case": "Flights overhead"
+  },
+  {
+   "id": 108,
+   "url": "https://github.com/leighklotz/cydradar",
+   "author": "leighklotz",
+   "date": "2025-12-10",
+   "device": "Cheap Yellow Display with a local dump1090 receiver",
+   "ai": "None (local ADS-B)",
+   "repo": "https://github.com/leighklotz/cydradar",
+   "lang": "en",
+   "use_case": "ADS-B radar"
+  },
+  {
+   "id": 109,
+   "url": "https://github.com/tomtombombadil/CYD-Classic-Games",
+   "author": "tomtombombadil",
+   "date": "2026-10-02",
+   "device": "ESP32 Cheap Yellow Display",
+   "ai": "On-device game engines",
+   "repo": "https://github.com/tomtombombadil/CYD-Classic-Games",
+   "lang": "en",
+   "use_case": "Chess and classic games"
+  },
+  {
+   "id": 110,
+   "url": "https://github.com/niksalyan/CYD_Chess",
+   "author": "niksalyan",
+   "date": "2026-10-10",
+   "device": "ESP32 Cheap Yellow Display",
+   "ai": "On-device minimax engine",
+   "repo": "https://github.com/niksalyan/CYD_Chess",
+   "lang": "en",
+   "use_case": "Touchscreen chess"
+  },
+  {
+   "id": 111,
+   "url": "https://github.com/tobi1449/esphome-sensecap-indicator-sensors",
+   "author": "tobi1449",
+   "date": "2024-11-19",
+   "device": "SenseCAP Indicator (SCD41, SGP40)",
+   "ai": "ESPHome and Home Assistant",
+   "repo": "https://github.com/tobi1449/esphome-sensecap-indicator-sensors",
+   "lang": "en",
+   "use_case": "Indicator air sensors in ESPHome"
+  },
+  {
+   "id": 112,
+   "url": "https://github.com/YooSHome/SenseCapConfig",
+   "author": "YooSHome",
+   "date": "2023-10-17",
+   "device": "SenseCAP Indicator",
+   "ai": "Home Assistant",
+   "repo": "https://github.com/YooSHome/SenseCapConfig",
+   "lang": "en",
+   "use_case": "Indicator as a Home Assistant panel"
   }
  ]
 }

@@ -446,7 +446,9 @@ export function RelatedBuilds({
           const onClick = () => track("plan_guide_clicked", { guide: guide.id, kind: guide.kind, cta_surface: source });
           const label = community
             ? ja ? "コミュニティ作例：Hackshop は製作・検証していません" : "Community project: not built or tested by Hackshop"
-            : ja ? "Hackshop のデジタル試作：3D で設計・シミュレーション済み、実機は未製作" : "Hackshop digital prototype: designed and simulated in 3D, not physically built";
+            : guide.evidence
+              ? ja ? "Hackshop のデジタル試作：ソフトウェア上でのみ確認、実機では未検証" : `Hackshop digital prototype: ${guide.evidence}`
+              : ja ? "Hackshop のデジタル試作：3D で設計・シミュレーション済み、実機は未製作" : "Hackshop digital prototype: designed and simulated in 3D, not physically built";
           return (
             <li className={styles.relatedItem} key={guide.id}>
               <span className={community ? ui.pill : ui.pillAccent}>{community ? (ja ? "コミュニティ作例" : "Community build") : (ja ? "Hackshop ガイド" : "Hackshop guide")}</span>

@@ -1,10 +1,46 @@
 # Use-case scene assets: credits and licences
 
-The seven use-case images in `site/public/scenes/` (`/uses/<slug>` pages and the
-homepage hero) are 3D renders made by `scripts/blender/photoreal_scenes.py`.
+## Concept images (since 2026-12-21)
+
+The pictures in `site/public/scenes/`, `site/public/body/` and `site/public/tools/`
+are **computer-generated concept images, not photos of finished builds**. They were
+made with an image model (Higgsfield: Nano Banana 3 and Seedream 5.5). For the scene
+and `/body` pictures, our own renders of each device were the reference, so the
+device keeps its real shape. The `/tools` pictures show generic parts.
+
+The site labels them "Concept image" (「イメージ画像」) and their alt text starts the
+same way. Screen content is illustrative. Names and calendar entries are made up.
+
+The device credits below still apply, because the references came from those
+manufacturer files. The Seeed (CC BY-SA 4.0) and Voice PE (CC BY 4.0) credits stay
+visible on the pages.
+
+The two project covers on `/community` (`site/public/builds/*/cover.webp`) were made the
+same way, from our own renders of those assemblies.
+
+The share cards in `site/public/social/<locale>/uses/` use the same scene pictures.
+
+## Reference renders (before 2026-12-21)
+
+The rest of this file describes the 3D renders these pictures replaced. The scripts
+still work and are the source of the device references. Do not run their
+`publish` step: it writes over the concept images in `site/public/scenes/` and
+`site/public/body/`.
+
+The first seven scenes were made by `scripts/blender/photoreal_scenes.py`.
 No third-party model or texture file is committed to this repo. Every file is
 listed with its download URL and sha256 in `scripts/blender/scene-assets.json`,
 and `photoreal_scenes.py fetch` downloads it into a cache outside the repo.
+
+## The six scenes added on 2026-12-19
+
+`pocket-muse-phone`, `morning-printer`, `agent-status-board`, `plane-radar`,
+`touchscreen-chess` and `room-air-sensor` are rendered by
+`scripts/blender/use_case_scenes.py` from the site's own device models
+(`site/public/renders/<device>/model.glb`) and props modelled in that script
+(the receipt printer, cables, receipt, stand, chess pieces, books, plant and
+mugs). They use no downloaded model, texture, HDRI or photo. The receipt
+printer is a generic shape, not a specific product.
 
 ## Device models (manufacturer files)
 
@@ -70,10 +106,10 @@ Marker Felt) when the textures are painted; no font files are shipped.
 
 ## /body product shots
 
-The four hero images on `/body` and `/ja/body` (`site/public/body/{camera,microphone,speaker,robot}.webp`,
-plus `-960` posters) are studio renders from the same script (slugs `body-camera`, `body-microphone`,
+The reference renders for the four hero images on `/body` and `/ja/body`
+(`site/public/body/{camera,microphone,speaker,robot}.webp`, plus `-960` posters) are studio renders from the same script (slugs `body-camera`, `body-microphone`,
 `body-speaker`, `body-robot`), each made from the manufacturer's own 3D model on a seamless grey sweep.
-They are labelled "3D render" on the page. The procedural device renders in `site/public/renders/` are
+The procedural device renders in `site/public/renders/` are
 separate and unchanged.
 
 | Image | Device | Source | Licence |

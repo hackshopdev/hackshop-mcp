@@ -2,6 +2,7 @@ import { makerProjects, makerProjectPath } from "@/lib/maker-projects";
 import { DeviceEditorial } from "../editorial/DeviceEditorial";
 import { ModelTile } from "../renders/ModelTile";
 import { RelatedGuides } from "../robot-guides/RelatedGuides";
+import { MakeThis } from "../uses/MakeThis";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "../SiteHeader";
@@ -9,6 +10,7 @@ import { SiteFooter } from "../SiteFooter";
 import { loadCatalog } from "@/lib/catalog";
 import { boardPath } from "@/lib/board-slugs";
 import { deviceReference } from "@/lib/device-reference";
+import { deviceBuildAlternates } from "@/lib/devices/canonical";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 import { pageMetadata } from "@/lib/page-metadata";
 import { DeviceDirectory } from "./DeviceDirectory";
@@ -33,7 +35,10 @@ function getReference(id: string, locale: Locale) { return deviceReference(id, l
 export function deviceMetadata(id: string, locale: Locale) {
   const { title, description } = getReference(id, locale);
   const path = "/devices/" + id;
-  return locale === "ja" ? japaneseMetadata(path, title, description) : pageMetadata(title, description, path);
+  const meta = locale === "ja" ? japaneseMetadata(path, title, description) : pageMetadata(title, description, path);
+  // Muse boards: the build page is the canonical one (lib/devices/canonical.ts).
+  const build = deviceBuildAlternates(id, locale);
+  return build ? { ...meta, alternates: build, openGraph: { ...meta.openGraph, url: build.canonical } } : meta;
 }
 
 export function DeviceIndex({ locale }: { locale: Locale }) {
@@ -65,6 +70,7 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
           <Link href={base + "/build/" + id}>{ja ? "製作計画・部品表" : "Build plan & parts"}</Link>
           {maker && <Link href={makerProjectPath(maker, locale)}>{maker[locale].title}</Link>}
           {board && <Link href={base + board}>{ja ? "ボードの詳細" : "Board guide"}</Link>}
+          {id === "seeed-reterminal-sticky" && <Link href={base + "/displays/sticky-calendar"}>{ja ? "家族カレンダーを作る" : "Make a family calendar"}</Link>}
           {id === "apple-ipad-mini-4" && <Link href={base + "/reverse-engineering/ipad-mini-4-browser-dashboard"}>{ja ? "卓上ダッシュボードを作る" : "Make a desk dashboard"}</Link>}
           <a href="#specs">{ja ? "仕様" : "Specifications"}</a>
           <a href="#reviews">{ja ? "ユーザーの評価" : "Owner reviews"}</a>
@@ -77,6 +83,7 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
           <span>{ja ? "ギャラリーでこの機種を見る" : "Inspect this device in the gallery"} ↗</span>
         </a>}
     </header>
+    <MakeThis deviceIds={[id]} locale={locale} surface="device_page" />
     <DeviceEditorial deviceId={id} locale={locale} />
     <DeviceSpecs reference={reference} locale={locale} />
     <DeviceRelated reference={reference} locale={locale} />

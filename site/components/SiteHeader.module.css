@@ -4,13 +4,25 @@
   z-index: 50;
   margin: 0;
   padding: 0;
-  border-bottom: 1px solid #242424;
+  border-bottom: 1px solid #262b27;
   background: rgba(13, 17, 14, 0.95);
   backdrop-filter: saturate(160%) blur(12px);
   -webkit-backdrop-filter: saturate(160%) blur(12px);
+  /* The same type in both languages and on every page, whatever it sits in. */
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: normal;
 }
 
-/* One flex row: brand | nav | Start a build | menu button. */
+/* Several pages hide sideways overflow on <main>, which turns it into a
+   scroll box and stops the header from sticking. Clipping does the same job
+   without that. */
+main:has(> .header) {
+  overflow-x: clip;
+}
+
+/* One flex row: brand | menu and utilities | Start a build | menu button. */
 .inner {
   position: relative;
   display: flex;
@@ -21,11 +33,12 @@
   margin: 0 auto;
 }
 
-.brand {
+.header .brand {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
   gap: 9px;
+  min-height: 44px;
   color: #f4f4f2;
   font-size: 19px;
   font-weight: 800;
@@ -34,55 +47,188 @@
   white-space: nowrap;
 }
 
-.brand:hover {
-  text-decoration: none;
-}
-
 .mark {
   width: 10px;
   height: 10px;
   border-radius: 3px;
   background: #ff7a00;
-
 }
 
-.nav {
+.row {
   display: flex;
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   align-items: center;
-  gap: 16px;
+  justify-content: space-between;
   min-width: 0;
-  margin-left: auto;
-  font-size: 15px;
   white-space: nowrap;
 }
 
-.nav > * {
+/* Natural width in both modes: SiteHeaderBar adds these up to decide. */
+.links,
+.utilities,
+.projectInline {
+  display: flex;
   flex: 0 0 auto;
+  align-items: center;
 }
 
-.nav a {
-  color: #c9c9c4;
+.links {
+  gap: 2px;
+}
+
+.utilities,
+.projectInline {
+  gap: 16px;
+}
+
+/* As tall as the header, so the mouse can reach the panel without a gap. */
+.group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 64px;
+}
+
+.header .groupButton,
+.header .topLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #d3d6d1;
+  font: inherit;
+  font-weight: 500;
   text-decoration: none;
+  cursor: pointer;
 }
 
-.nav a:hover,
-.nav a[aria-current="page"] {
+.header .groupButton:hover,
+.header .groupButton[aria-expanded="true"],
+.header .topLink:hover {
+  background: #1b201c;
   color: #fff;
   text-decoration: none;
 }
 
-.projectInline {
-  display: flex;
+/* Where you are: an orange line under the label. */
+.header .groupButton[data-current],
+.header .topLink[aria-current] {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: #ff7a00;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.5em;
+}
+
+.chevron {
+  flex: 0 0 auto;
+  color: #8f978f;
+  transition: transform 0.15s ease;
+}
+
+.groupButton[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+.header .utilities a {
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  white-space: nowrap;
+  min-height: 44px;
+  color: #b9beb8;
+  text-decoration: none;
+}
+
+.header .utilities a:hover,
+.header .utilities a[aria-current] {
+  color: #fff;
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% - 4px);
+  left: 0;
+  width: 336px;
+  padding: 8px;
+  border: 1px solid #2f3630;
+  border-radius: 14px;
+  background: #131713;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  white-space: normal;
+  animation: panel-in 0.14s ease-out;
+}
+
+.panel[hidden],
+.menu[hidden] {
+  display: none;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.header .list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.header .list li {
+  margin: 0;
+}
+
+.header .item {
+  display: block;
+  padding: 9px 12px;
+  border-radius: 9px;
+  color: #f4f4f2;
+  text-decoration: none;
+}
+
+.header .item:hover {
+  background: #1f2620;
+  text-decoration: none;
+}
+
+.header .item[aria-current] {
+  background: #1a1f1b;
+}
+
+.header .item[aria-current] .itemLabel {
+  color: #ff9a45;
+}
+
+/* keep-all: Japanese breaks at 、 and （, not in the middle of a word. */
+.itemLabel,
+.itemText {
+  display: block;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.itemLabel {
+  font-weight: 650;
+}
+
+.itemText {
+  margin-top: 1px;
+  color: #a5ada5;
+  font-size: 13px;
 }
 
 .signIn,
 .panelSignIn,
 .importButton {
-  min-height: 40px;
+  min-height: 44px;
   padding: 7px 12px;
   border: 1px solid #333;
   border-radius: 8px;
@@ -105,22 +251,22 @@
   background: #1a1a1a;
 }
 
-.cta {
+.header .cta {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 16px;
   border-radius: 10px;
   background: #ff7a00;
-  color: #111 !important;
+  color: #111;
   font-size: 15px;
   font-weight: 800;
   text-decoration: none;
   white-space: nowrap;
 }
 
-.cta:hover {
+.header .cta:hover {
   background: #ff8f2b;
   text-decoration: none;
 }
@@ -130,7 +276,7 @@
   flex: 0 0 auto;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 7px 11px;
   border: 1px solid #333;
   border-radius: 10px;
@@ -139,6 +285,7 @@
   font: inherit;
   font-size: 14px;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -150,16 +297,15 @@
   border-color: #ff7a00;
 }
 
-/* Collapsed: the nav leaves the row as an invisible 0x0 box (its
-   scrollWidth still reports the room it needs), the brand pushes the CTA
-   and menu button right, and the menu button shows. */
-.inner[data-nav="menu"] .nav {
+/* Collapsed: the menu leaves the row as an invisible 0x0 box (its parts
+   still report the room they need), the brand pushes the CTA and menu
+   button right, and the menu button shows. */
+.inner[data-nav="menu"] .row {
   position: absolute;
   top: 0;
   left: 0;
   width: 0;
   height: 0;
-  margin: 0;
   overflow: hidden;
   visibility: hidden;
   pointer-events: none;
@@ -173,16 +319,16 @@
   display: inline-flex;
 }
 
-/* Before the row is measured (server render), collapse by width. The
-   full nav with Sign in needs about 980px; the script corrects either way. */
-@media (max-width: 999px) {
-  .inner:not([data-nav]) .nav {
+/* Before the row is measured (server render), collapse by width. With Sign in,
+   the full row needs about 944px in English and 1048px in Japanese; the
+   script corrects either way. */
+@media (max-width: 1047px) {
+  .inner:not([data-nav]) .row {
     position: absolute;
     top: 0;
     left: 0;
     width: 0;
     height: 0;
-    margin: 0;
     overflow: hidden;
     visibility: hidden;
     pointer-events: none;
@@ -197,63 +343,169 @@
   }
 }
 
-.panel {
-  border-top: 1px solid #242424;
-  background: #0b0b0b;
-  max-height: calc(100dvh - 64px);
-  overflow-y: auto;
+/* Small laptops and sideways tablets: a little tighter, so the Japanese
+   labels fit on one row too. */
+@media (max-width: 1100px) {
+  .inner {
+    gap: 14px;
+  }
+
+  .utilities,
+  .projectInline {
+    gap: 12px;
+  }
+
+  .header .groupButton,
+  .header .topLink {
+    gap: 4px;
+    padding: 0 8px;
+  }
 }
 
-.panel[hidden] {
+/* The collapsed menu: every group at once, no second tap to open one. It
+   hangs over the page, so opening it moves nothing. */
+.menu {
+  position: absolute;
+  inset: 100% 0 auto;
+  max-height: calc(100vh - 65px);
+  max-height: calc(100dvh - 65px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-block: 1px solid #262b27;
+  background: #0e120f;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+
+.menuNav {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 14px 0 max(16px, env(safe-area-inset-bottom));
+}
+
+.menuGroups {
+  display: grid;
+  gap: 14px;
+}
+
+.menuHeading {
+  margin: 0;
+  padding: 4px 0;
+  color: #a5ada5;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.menuHeading[data-current] {
+  color: #ff9a45;
+}
+
+.menu .list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+  border-top: 1px solid #262b27;
+}
+
+.menu .item {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 0;
+  border-radius: 0;
+  font-size: 16px;
+}
+
+.menu .itemLabel {
+  font-weight: 600;
+}
+
+.menu .itemText {
   display: none;
 }
 
-.panelNav {
-  display: grid;
-  width: min(1120px, calc(100% - 32px));
-  margin: 0 auto;
-  padding: 8px 0 16px;
+.menu .item:hover,
+.menu .item[aria-current],
+.menuNav .menuCommunity:hover,
+.menuNav .menuCommunity[aria-current] {
+  background: transparent;
+  color: #ff9a45;
 }
 
-.panelNav a {
+.menuNav .menuCommunity {
   display: flex;
   align-items: center;
   min-height: 48px;
-  padding: 0 4px;
-  border-bottom: 1px solid #1d1d1d;
-  color: #e9e9e4;
-  font-size: 17px;
+  margin-top: 12px;
+  border-block: 1px solid #262b27;
+  color: #f4f4f2;
+  font-size: 16px;
   font-weight: 600;
   text-decoration: none;
 }
 
-.panelNav a:hover,
-.panelNav a[aria-current="page"] {
-  color: #ffb066;
-  text-decoration: none;
-}
-
+.menuUtilities,
 .projectPanel {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding-top: 0;
+  gap: 4px 20px;
 }
 
-.projectPanel > a {
-  flex: 1 1 100%;
+.menuUtilities {
+  padding-top: 12px;
+}
+
+.projectPanel {
+  flex: 1 1 auto;
+}
+
+.menuNav .menuUtilities a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #d3d6d1;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.menuNav .menuUtilities a:hover {
+  color: #fff;
 }
 
 .panelSignIn {
-  margin-top: 12px;
-  min-height: 44px;
+  margin-left: auto;
   padding: 9px 16px;
-  font-size: 16px;
 }
 
-.panelProjects {
-  min-width: 0;
+/* Tablets: the groups sit side by side, with their descriptions. */
+@media (min-width: 700px) {
+  .menuGroups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+  }
+
+  .menu .list {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 4px;
+  }
+
+  .menu .item {
+    display: block;
+    padding: 8px 0;
+  }
+
+  .menu .itemText {
+    display: block;
+  }
+}
+
+@media (max-width: 360px) {
+  .menu .list {
+    column-gap: 8px;
+  }
+
+  .menu .item {
+    font-size: 15px;
+  }
 }
 
 @media (max-width: 420px) {
@@ -261,7 +513,7 @@
     gap: 10px;
   }
 
-  .cta {
+  .header .cta {
     padding: 8px 12px;
     font-size: 14px;
   }
@@ -282,4 +534,12 @@
   }
 }
 
-.nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: .42em; text-decoration-color: #ff8830; }
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+
+  .chevron {
+    transition: none;
+  }
+}

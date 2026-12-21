@@ -43,9 +43,9 @@ describe("community-builds.json", () => {
   const raw = JSON.parse(readFileSync(join(process.cwd(), "community-builds.json"), "utf8")) as Array<Record<string, unknown>>;
   const community = loadBuildGuides().filter((entry) => entry.kind === "community_build");
 
-  it("holds 43 third-party builds that validate, with links, licence, evidence and safety notes", () => {
+  it("holds 44 third-party builds that validate, with links, licence, evidence and safety notes", () => {
     expect(BuildGuideCatalog.safeParse(raw).success).toBe(true);
-    expect(community).toHaveLength(43);
+    expect(community).toHaveLength(44);
     for (const entry of community) {
       if (entry.kind !== "community_build") continue;
       expect(entry.project_url, entry.id).toMatch(/^https:\/\//);

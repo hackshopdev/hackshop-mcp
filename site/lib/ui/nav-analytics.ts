@@ -1,0 +1,97 @@
+// Events for site navigation and missing pages. Pure logic: the caller passes
+// `track` from lib/analytics as `send` (see lib/uses/analytics.ts for the same
+// pattern). Properties come from attributes the site itself writes on its nav
+// links, never from page text a visitor typed.
+
+export const NAV_LOCATIONS = ["header", "menu", "footer"] as const;
+export type NavLocation = (typeof NAV_LOCATIONS)[number];
+export type NavLocale = "en" | "ja";
+
+export interface NavClick {
+  location: NavLocation;
+  /** The link's English label, the same in both languages. */
+  label: string;
+  href: string;
+  locale: NavLocale;
+}
+
+type Properties = Record<string, string>;
+export type NavSend = (event: string, properties: Properties) => void;
+
+const LOCATIONS = new Set<string>(NAV_LOCATIONS);
+
+const slug = (label: string) =>
+  label.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/**
+ * Attributes for a tracked nav link. data-attr is PostHog's stable element
+ * name (autocapture and toolbar); the data-nav-* attributes feed
+ * nav_link_clicked.
+ */
+export function navLinkAttrs(location: NavLocation, label: string, locale: NavLocale): Record<string, string> {
+  return {
+    "data-attr": `nav-${location}-${slug(label)}`,
+    "data-nav-location": location,
+    "data-nav-label": label,
+    "data-nav-locale": locale,
+  };
+}
+
+type AttributeReader = { getAttribute(name: string): string | null };
+type ClosestTarget = { closest?: (selector: string) => AttributeReader | null } | null;
+
+/** Site paths, hash links and https URLs only; nothing else is reported. */
+function cleanHref(href: string | null): string | null {
+  if (!href) return null;
+  if (href.startsWith("/") && !href.startsWith("//")) return href.split("?")[0];
+  if (href.startsWith("#")) return href;
+  if (/^https:\/\/[^\s]+$/.test(href)) return href.split("?")[0];
+  return null;
+}
+
+/** The nav link that contains a click target, as event properties, or null. */
+export function navClick(target: unknown): NavClick | null {
+  const element = target as ClosestTarget;
+  if (!element || typeof element.closest !== "function") return null;
+  const link = element.closest("[data-nav-location]");
+  if (!link) return null;
+  const location = link.getAttribute("data-nav-location");
+  const label = link.getAttribute("data-nav-label");
+  const locale = link.getAttribute("data-nav-locale");
+  const href = cleanHref(link.getAttribute("href"));
+  if (!location || !LOCATIONS.has(location) || !label || !href) return null;
+  if (locale !== "en" && locale !== "ja") return null;
+  return { location: location as NavLocation, label: label.slice(0, 60), href, locale };
+}
+
+export function sendNavClick(send: NavSend, click: NavClick): void {
+  send("nav_link_clicked", { location: click.location, label: click.label, href: click.href, locale: click.locale });
+}
+
+/**
+ * page_not_found properties: the missing path without its query string,
+ * where the visitor came from as origin + path (no query or hash, which can
+ * carry personal data; an empty referrer is reported as "direct"), and the
+ * locale of the missing URL (/ja paths are "ja").
+ */
+export function notFoundProperties(
+  pathname: string,
+  referrer: string,
+): { path: string; referrer: string; locale: "en" | "ja" } {
+  const path = (pathname || "/").split("?")[0].split("#")[0].slice(0, 300);
+  const locale = path === "/ja" || path.startsWith("/ja/") ? "ja" : "en";
+  let from = "direct";
+  if (referrer) {
+    try {
+      const url = new URL(referrer);
+      from = url.protocol === "http:" || url.protocol === "https:" ? (url.origin + url.pathname).slice(0, 300) : "other";
+    } catch {
+      from = "other";
+    }
+  }
+  return { path, referrer: from, locale };
+}
+
+export function sendNotFound(send: NavSend, pathname: string, referrer: string): void {
+  send("page_not_found", notFoundProperties(pathname, referrer));
+}

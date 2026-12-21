@@ -186,6 +186,29 @@ $BLENDER -b --factory-startup -P scripts/blender/render_product.py -- \
   --samples 256 --res 1600x1200 --dof 8 --frames 72 --turntable-res 960x720 --turntable-samples 64
 ```
 
+## Pale gallery stills for these boards (`catalog/legacy-batch.py`)
+
+Every published still uses the pale studio in `catalog/studio.py`: a matte
+colored sweep (one color per gallery group), three disk lamps, AgX at -0.65
+stops and an orthographic camera. `catalog/render.py` uses it for the catalog
+models; `catalog/legacy-render.py` uses it for the 15 boards exported by
+`export-glb.ts`, with the geometry and materials of `render_product.py`. The
+dark studio above is no longer published.
+
+```bash
+OUT=/tmp/hackshop-studio scripts/blender/render.sh --export-only
+python3 scripts/blender/catalog/legacy-batch.py /tmp/hackshop-studio/glb /tmp/hackshop-studio/pale   # [device ...] [--no-turntable]
+python3 scripts/blender/publish_renders.py --from /tmp/hackshop-studio/pale \
+  --glb /tmp/hackshop-studio/glb --dest site/public/renders
+```
+
+- `catalog/legacy_screens.py` paints one demo screen per device with Pillow.
+  They only appear in these renders; the site's 3D viewer draws its own.
+- Hackshop's printed desk stand and its cable are left out, so the device
+  fills the frame.
+- One Blender at a time by default (`--jobs`); allow about two minutes a board
+  on an M3 Max GPU.
+
 ## Use-case scenes (`photoreal_scenes.py`)
 
 One in-context render per `/uses/<slug>` page and homepage hero item, made to

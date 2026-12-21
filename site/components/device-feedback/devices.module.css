@@ -25,3 +25,11 @@
 
 .deviceVisual > img { display: block; width: 100%; height: auto; border-radius: 9px; }
 .deviceVisual > span { display: inline-flex; align-items: center; min-height: 44px; color: #c4e7c4; text-decoration: underline; text-underline-offset: .22em; }
+
+/* Device directory: a picture beside every name. */
+.panel label[for="device-search"] { display: block; margin-bottom: .5rem; font-weight: 650; }
+.directorySearch { display: block; width: 100%; max-width: 30rem; min-height: 48px; padding: .65rem .9rem; border-color: #41413c; border-radius: 10px; }
+.directory a { display: flex; align-items: center; gap: .9rem; min-height: 88px; padding: .5rem .8rem .5rem .5rem; border-color: #2f332f; border-radius: 12px; background: #131613; text-decoration: none; }
+.directory a > span { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.directoryThumb.directoryThumb { flex: 0 0 72px; width: 72px; height: 72px; aspect-ratio: 1 / 1; border-radius: 8px; }
+.directoryThumb.directoryThumb img { padding: 0; object-fit: cover; }

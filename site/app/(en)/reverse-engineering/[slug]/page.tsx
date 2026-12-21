@@ -1,4 +1,5 @@
 import { MakerGuide } from "@/components/maker-projects/MakerGuide";
+import { MakeThis } from "@/components/uses/MakeThis";
 import { makerProjects } from "@/lib/maker-projects";
 import { IpadMiniDashboard, ipadDashboardSlug } from "@/components/editorial/IpadMiniDashboard";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -77,9 +78,10 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
   const project = benchProjects.find((item) => item.slug === slug);
   const maker = makerProjects.find(item => item.slug === slug);
   if (maker) return <>
-    <SiteHeader cta={{ label: "Start a build", href: "/#start" }} />
+    <SiteHeader />
     <main className={styles.page}>
       <MakerGuide project={maker} example={example} locale="en" />
+      <MakeThis deviceIds={example.catalog_device_ids} locale="en" surface="library_page" />
       <RelatedGuides locale="en" from="reverse-engineering" device={example.catalog_device_ids[0]} contained />
     </main>
     <SiteFooter />
@@ -93,7 +95,7 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
 
   return (
     <main className={styles.page}>
-      <SiteHeader cta={{ label: "Start a build", href: "/#start" }} />
+      <SiteHeader />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }}
@@ -102,7 +104,7 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
         <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
           <Link href="/">Hackshop</Link>
           <span aria-hidden="true">/</span>
-          <Link href="/reverse-engineering">Reverse engineering library</Link>
+          <Link href="/reverse-engineering">Teardowns &amp; hacks</Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{example.device_name}</span>
         </nav>
@@ -145,6 +147,7 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
             <p>{evidenceBoundarySummary[example.evidence]}</p>
           </aside>
         </header>
+        <MakeThis deviceIds={example.catalog_device_ids} locale="en" surface="library_page" />
 
         {project && <BenchProjectGuide project={project} />}
         {slug === ipadDashboardSlug && <IpadMiniDashboard locale="en" />}

@@ -412,8 +412,8 @@
     "ja": "T-Display-S3は縦長の予定表示に向きます。まずメーカーの表示サンプルで試し、指で操作する設計なら、タッチ対応のH587かH589であることを確認してください。"
   },
   "waveshare-esp32-s3-touch-lcd-7": {
-    "en": "For a seven-inch touch calendar, select Waveshare SKU 27078 and design at 800 × 480. The 7B and non-touch boards need different layouts or controls, so the seller's SKU matters.",
-    "ja": "7インチのタッチ予定表ならWaveshareのSKU 27078を選び、800×480で設計しましょう。7Bや非タッチ版では配置や操作が変わるため、販売ページのSKUまで確認してください。"
+    "en": "For a seven-inch touch calendar, select Waveshare SKU 27078 and design at 800 × 480. The 7B and non-touch boards need different layouts or controls, so the seller's SKU matters. It's also an official Muse board: the full touch UI and images, but no microphone or speaker.",
+    "ja": "7インチのタッチ予定表ならWaveshareのSKU 27078を選び、800×480で設計しましょう。7Bや非タッチ版では配置や操作が変わるため、販売ページのSKUまで確認してください。Museの公式対応ボードでもあり、タッチ操作の画面と画像に対応します。マイクとスピーカーはありません。"
   },
   "lilygo-t5-epaper-s3": {
     "en": "The S3 T5 is well suited to a daily grayscale briefing prepared by a host. Select the ESP32-S3 examples for its 960 × 540 panel and build around occasional full refreshes.",
@@ -428,8 +428,8 @@
     "ja": "TC001はローカルMQTTで動くカウントダウンや短い状態表示に向きます。画面は32×8ドットです。業務で展開する場合は、AWTRIX NGの非商用ライセンス条件も確認してください。"
   },
   "sunton-esp32-2432s028r": {
-    "en": "A 2432S028R can make an affordable touch panel for room status. Ask for a PCB photo before choosing an example, since similar-looking boards can have different display controllers or USB layouts.",
-    "ja": "部屋の状態を操作する小型パネルには2432S028Rが候補です。似た外観でも表示コントローラーやUSB端子の構成が違うため、作例を選ぶ前に基板写真を確認しましょう。"
+    "en": "A 2432S028R can make an affordable touch panel for room status. Ask for a PCB photo before choosing an example, since similar-looking boards can have different display controllers or USB layouts. The Muse SDK runs an experimental status screen on it, without voice.",
+    "ja": "部屋の状態を操作する小型パネルには2432S028Rが候補です。似た外観でも表示コントローラーやUSB端子の構成が違うため、作例を選ぶ前に基板写真を確認しましょう。Muse SDKでは試験段階の状態表示に対応していますが、音声は使えません。"
   },
   "sonoff-nspanel-original": {
     "en": "For a wall-mounted Home Assistant controller, match the original NSPanel's EU or US version to its Nextion screen files. Budget for installation by a qualified professional when planning the wall location.",
@@ -452,11 +452,35 @@
     "ja": "キーボードと正方形の画面が一体になった、持ち歩けるBASIC実験機です。標準のPico 1 HではPicoMiteでSDカード上のプログラムを読み込めます。別の処理系を試す際は、先にコアの型番を確認してください。"
   },
   "seeed-reterminal-sticky": {
-    "en": "This little e-paper panel earns its place on a fridge when one tap reliably changes a familiar light. Check the screen controller and prove the lamp works in Home Assistant before you set up the panel.",
-    "ja": "照明をひと押しで操作できる、冷蔵庫に付ける電子ペーパーです。手元の画面コントローラーを確認し、先にHome Assistant側で照明を切り替えてから設定すると、問題を切り分けやすくなります。"
+    "en": "This little e-paper panel earns its place on a fridge when one tap reliably changes a familiar light. Check the screen controller and prove the lamp works in Home Assistant before you set up the panel. For Muse instead, the SDK's experimental build installs from the browser and takes voice notes; it has no speaker.",
+    "ja": "照明をひと押しで操作できる、冷蔵庫に付ける電子ペーパーです。手元の画面コントローラーを確認し、先にHome Assistant側で照明を切り替えてから設定すると、問題を切り分けやすくなります。Museで使う場合は、SDKの試験段階のビルドをブラウザから書き込めて、音声メモに対応します。スピーカーはありません。"
   },
   "waveshare-esp32-s3-touch-lcd-4-3b": {
     "en": "This wide touchscreen gives CPU load and the current track enough room to be readable on a desk. ClawPal supplies a Windows companion and a print profile for the 4.3B. Check the B on the board before committing filament.",
     "ja": "横長の画面にCPUのグラフや再生中の曲を表示できる卓上パネルです。ClawPalにはWindows用コンパニオンと4.3B専用ケースの印刷データがあります。印刷を始める前に、基板の型番末尾のBを確認してください。"
+  },
+  "waveshare-esp32-p4-wifi6-touch-lcd-4-3": {
+    "en": "A phone-shaped 4.3-inch portrait touchscreen with two mics, a speaker codec, a battery header and a camera connector, which makes it a natural pocket Muse candidate. The Muse SDK lists it as experimental; Hackshop hasn't flashed it yet, so treat it as a project board, not a supported body.",
+    "ja": "スマートフォンのような縦長4.3インチのタッチ画面に、2つのマイク、スピーカー用コーデック、バッテリー端子、カメラ端子を備えています。ポケットサイズのMuseの候補ですが、Muse SDKでは実験的な扱いで、Hackshopはまだ書き込みを試していません。対応済みの本体ではなく、工作用のボードとして扱ってください。"
+  },
+  "m5stack-stackchan": {
+    "en": "Choose Stack-chan when you want Muse to move: it's a CoreS3 on M5Stack's servo body, and the official Muse build turns its head as Muse listens and answers. The base battery and LEDs come with it, so there's nothing to wire.",
+    "ja": "Museに動きがほしいならStack-chanです。M5Stackのサーボ付きの胴体にCoreS3が載り、公式のMuseビルドでは聞いているときや答えるときに頭が動きます。電池とLEDは土台に入っているので、配線は不要です。"
+  },
+  "seeed-reterminal-e1003": {
+    "en": "Pick the E1003 when the E1001's 7.5 inches is too small for a family board. It shows Muse's status and images on 10.3 inches of e-paper, but it has no microphone or speaker, so you talk to Muse on your phone.",
+    "ja": "E1001の7.5インチでは家族の掲示板に小さいときはE1003を選びましょう。10.3インチの電子ペーパーにMuseの状態や画像を表示します。マイクとスピーカーはないので、話しかけるのはスマートフォンからです。"
+  },
+  "waveshare-esp32-p4-wifi6-touch-lcd-3-5": {
+    "en": "This is the officially supported P4 board, and the one to choose if you want Muse to take photos: add an OV5647 camera module and the SDK's camera overlay. Without the camera it's a 3.5-inch touch Muse with push-to-talk.",
+    "ja": "公式対応のP4ボードで、Museに写真を撮らせたいならこれです。OV5647カメラモジュールを付け、SDKのカメラ用設定を加えてビルドします。カメラなしでも、押して話せる3.5インチのタッチ式Muse端末になります。"
+  },
+  "beken-bk7258-ai-toy-dev-board": {
+    "en": "Only for experimenters: the Muse port is experimental, builds on a Linux x86_64 PC, and flashes with Beken's closed tool. The first boot wipes its SD storage. In return you get two eye screens, a camera and spoken replies over Bluetooth.",
+    "ja": "試してみたい人向けです。Museへの対応は試験段階で、ビルドにはLinux（x86_64）のPC、書き込みにはBekenの非公開ツールが必要です。初回起動でSDストレージが消去されます。そのかわり、目になる画面2つとカメラがあり、Bluetooth経由で声で返事をします。"
+  },
+  "seeed-xiao-nrf54l15-sense": {
+    "en": "Choose the Sense version, which has the microphone, for a tiny push-to-talk button for Muse. It has no Wi-Fi: it talks to Muse through the Muse app over Bluetooth and keeps short clips when your phone is away. The Muse port is experimental.",
+    "ja": "マイク付きのSense版を選べば、Museに話しかける小さなボタンになります。Wi-Fiはなく、BluetoothでスマートフォンのMuseアプリと通信し、近くにないときは短い録音を保存します。Museへの対応は試験段階です。"
   }
 }

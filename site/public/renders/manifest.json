@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T03:28:16+00:00",
+  "generatedAt": "2026-12-21T22:47:25+00:00",
   "generator": "scripts/blender (export-glb.ts -> render_product.py + detail.py, Cycles)",
   "files": [
     "hero.webp",
@@ -12,19 +12,19 @@
       "id": "aipi-lite",
       "files": {
         "hero.webp": {
-          "bytes": 34372,
+          "bytes": 23668,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 15628,
+          "bytes": 12720,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 393161,
+          "bytes": 310878,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -32,7 +32,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 192699,
+          "bytes": 153738,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -40,7 +40,7 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 635860,
+      "totalBytes": 501004,
       "sourceGlb": {
         "sha256": "147a10ed0d84405f1f39d78253e61cfab8e5082a26c877a3b17b72db74dbd2e5",
         "bytes": 3016196
@@ -53,41 +53,40 @@
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
         "hero": {
           "res": "1600x1200",
-          "samples": 256,
-          "seconds": 4.0,
-          "dof_fstop": 32.0
+          "samples": 128,
+          "seconds": 20.7
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 64,
-          "seconds": 33.9,
-          "seconds_per_frame": 0.47
+          "samples": 32,
+          "seconds": 201.9,
+          "seconds_per_frame": 2.8
         },
-        "seconds": 43.8
+        "seconds": 235.2
       }
     },
     {
       "id": "espressif-esp32-c5-devkitc-1",
       "files": {
         "hero.webp": {
-          "bytes": 39990,
+          "bytes": 37024,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 17008,
+          "bytes": 14342,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 689922,
+          "bytes": 580724,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -95,7 +94,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 424195,
+          "bytes": 347144,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -103,7 +102,7 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 1171115,
+      "totalBytes": 979234,
       "sourceGlb": {
         "sha256": "088570c06cb7050a568500e25a0212be43c1b72ea7c92fd5dfbc78f16aea3d33",
         "bytes": 2074504
@@ -116,41 +115,40 @@
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
         "hero": {
           "res": "1600x1200",
-          "samples": 256,
-          "seconds": 4.0,
-          "dof_fstop": 32.0
+          "samples": 128,
+          "seconds": 8.3
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 64,
-          "seconds": 32.8,
-          "seconds_per_frame": 0.46
+          "samples": 32,
+          "seconds": 208.6,
+          "seconds_per_frame": 2.9
         },
-        "seconds": 39.5
+        "seconds": 217.7
       }
     },
     {
       "id": "home-assistant-voice-pe",
       "files": {
         "hero.webp": {
-          "bytes": 26772,
+          "bytes": 17794,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 12140,
+          "bytes": 8592,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 412182,
+          "bytes": 242540,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -158,7 +156,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 195214,
+          "bytes": 91104,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -166,7 +164,7 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 646308,
+      "totalBytes": 360030,
       "sourceGlb": {
         "sha256": "410f5aa97effe0c6c70dd2e812f96924f0a35f82a77a70ddabcacabcfb074a02",
         "bytes": 3205684
@@ -179,41 +177,40 @@
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
         "hero": {
           "res": "1600x1200",
-          "samples": 256,
-          "seconds": 4.0,
-          "dof_fstop": 32.0
+          "samples": 128,
+          "seconds": 7.6
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 64,
-          "seconds": 33.0,
-          "seconds_per_frame": 0.46
+          "samples": 32,
+          "seconds": 60.4,
+          "seconds_per_frame": 0.84
         },
-        "seconds": 42.8
+        "seconds": 73.9
       }
     },
     {
       "id": "ideaspark-esp32-1-9-lcd",
       "files": {
         "hero.webp": {
-          "bytes": 28634,
+          "bytes": 24292,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 14690,
+          "bytes": 11100,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 386848,
+          "bytes": 259113,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -221,7 +218,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 200606,
+          "bytes": 162714,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -229,7 +226,7 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 630778,
+      "totalBytes": 457219,
       "sourceGlb": {
         "sha256": "28e4dbc4a3110af480379213a21ca6fa3ba1db74f882a79900d48474bc400467",
         "bytes": 1680756
@@ -242,41 +239,40 @@
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
         "hero": {
           "res": "1600x1200",
-          "samples": 256,
-          "seconds": 4.1,
-          "dof_fstop": 32.0
+          "samples": 128,
+          "seconds": 6.8
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 64,
-          "seconds": 33.2,
-          "seconds_per_frame": 0.46
+          "samples": 32,
+          "seconds": 54.2,
+          "seconds_per_frame": 0.75
         },
-        "seconds": 39.8
+        "seconds": 61.5
       }
     },
     {
       "id": "m5stack-stickc-plus2",
       "files": {
         "hero.webp": {
-          "bytes": 39366,
+          "bytes": 22968,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 13180,
+          "bytes": 11508,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 463993,
+          "bytes": 266313,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -284,7 +280,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 278451,
+          "bytes": 136359,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -292,54 +288,53 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 794990,
+      "totalBytes": 437148,
       "sourceGlb": {
-        "sha256": "cf649e3e474f0c7ba03b6d80d084437a605687b0e00c0515fc781c67ca7bbab9",
-        "bytes": 5938836
+        "sha256": "e4fa3805422d00a3ff813127058ecc71d36bf44b38d2ddbcba13e180c88083b1",
+        "bytes": 6088056
       },
       "name": "M5Stack StickC Plus2",
       "sizeMm": [
-        32,
-        87.1,
-        57.3
+        57.6,
+        103.3,
+        124.5
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
         "hero": {
           "res": "1600x1200",
-          "samples": 256,
-          "seconds": 4.0,
-          "dof_fstop": 32.0
+          "samples": 128,
+          "seconds": 6.6
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 64,
-          "seconds": 33.5,
-          "seconds_per_frame": 0.47
+          "samples": 32,
+          "seconds": 61.4,
+          "seconds_per_frame": 0.85
         },
-        "seconds": 44.4
+        "seconds": 72.9
       }
     },
     {
       "id": "m5stack-sticks3",
       "files": {
         "hero.webp": {
-          "bytes": 33812,
+          "bytes": 20784,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 11360,
+          "bytes": 10316,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 441315,
+          "bytes": 250724,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -347,7 +342,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 265676,
+          "bytes": 157365,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -355,54 +350,53 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 752163,
+      "totalBytes": 439189,
       "sourceGlb": {
-        "sha256": "bedb6d583b2719cc4d5518d8e4dc98d23052989dd1515cb46f603f1baf9dde02",
-        "bytes": 6518864
+        "sha256": "b23b751a2daeb061c6a36c6c5374921318cb9131fdb4978ae307efff589e6eab",
+        "bytes": 6668084
       },
       "name": "M5Stack StickS3",
       "sizeMm": [
-        32,
-        87.7,
-        58.8
+        57.6,
+        103.9,
+        126
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
         "hero": {
           "res": "1600x1200",
-          "samples": 256,
-          "seconds": 3.9,
-          "dof_fstop": 32.0
+          "samples": 128,
+          "seconds": 6.2
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 64,
-          "seconds": 33.5,
-          "seconds_per_frame": 0.47
+          "samples": 32,
+          "seconds": 57.8,
+          "seconds_per_frame": 0.8
         },
-        "seconds": 44.5
+        "seconds": 69.5
       }
     },
     {
       "id": "raspberry-pi-4b",
       "files": {
         "hero.webp": {
-          "bytes": 54448,
+          "bytes": 46232,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 24954,
+          "bytes": 20680,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 633700,
+          "bytes": 579122,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -410,7 +404,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 538743,
+          "bytes": 425375,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -418,7 +412,7 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 1251845,
+      "totalBytes": 1071409,
       "sourceGlb": {
         "sha256": "2d4736d0a5b1acfed140195fa0944b6d606e3d85dc651ddba6de4fa7dd5ec3af",
         "bytes": 2264256
@@ -431,41 +425,40 @@
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
         "hero": {
           "res": "1600x1200",
-          "samples": 256,
-          "seconds": 4.0,
-          "dof_fstop": 32.0
+          "samples": 128,
+          "seconds": 13.1
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 64,
-          "seconds": 33.2,
-          "seconds_per_frame": 0.46
+          "samples": 32,
+          "seconds": 110.3,
+          "seconds_per_frame": 1.53
         },
-        "seconds": 40.3
+        "seconds": 125.8
       }
     },
     {
       "id": "raspberry-pi-5",
       "files": {
         "hero.webp": {
-          "bytes": 49960,
+          "bytes": 43768,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 22514,
+          "bytes": 18944,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 570671,
+          "bytes": 527127,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -473,7 +466,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 466114,
+          "bytes": 362331,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -481,7 +474,7 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 1109259,
+      "totalBytes": 952170,
       "sourceGlb": {
         "sha256": "a6dec4c63bfc23b1d79b1034cb18d50a5c42fb4a1770cd26286eb0f36363eda2",
         "bytes": 2168612
@@ -494,41 +487,40 @@
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
         "hero": {
           "res": "1600x1200",
-          "samples": 256,
-          "seconds": 4.0,
-          "dof_fstop": 32.0
+          "samples": 128,
+          "seconds": 14.2
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 64,
-          "seconds": 33.1,
-          "seconds_per_frame": 0.46
+          "samples": 32,
+          "seconds": 76.7,
+          "seconds_per_frame": 1.07
         },
-        "seconds": 40.0
+        "seconds": 93.5
       }
     },
     {
       "id": "raspberry-pi-zero-2w",
       "files": {
         "hero.webp": {
-          "bytes": 44388,
+          "bytes": 40682,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 23514,
+          "bytes": 17764,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 795638,
+          "bytes": 484498,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -536,7 +528,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 561284,
+          "bytes": 332878,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -544,7 +536,7 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 1424824,
+      "totalBytes": 875822,
       "sourceGlb": {
         "sha256": "808802e629d35d05455bcfb67942962a0bc8134b0d361441cd20d0b670f4c9a5",
         "bytes": 627268
@@ -557,41 +549,40 @@
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
         "hero": {
           "res": "1600x1200",
-          "samples": 256,
-          "seconds": 3.9,
-          "dof_fstop": 32.0
+          "samples": 128,
+          "seconds": 5.8
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 64,
-          "seconds": 32.3,
-          "seconds_per_frame": 0.45
+          "samples": 32,
+          "seconds": 58.2,
+          "seconds_per_frame": 0.81
         },
-        "seconds": 38.9
+        "seconds": 64.4
       }
     },
     {
       "id": "seeed-reterminal-e1001",
       "files": {
         "hero.webp": {
-          "bytes": 30328,
+          "bytes": 34860,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 13356,
+          "bytes": 19812,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 349993,
+          "bytes": 333633,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -599,7 +590,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 166315,
+          "bytes": 188771,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -607,7 +598,7 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 559992,
+      "totalBytes": 577076,
       "sourceGlb": {
         "sha256": "8b9b60298933d841211b562cd482c6417a3991c4dd1611f0c5bce3226548e6ac",
         "bytes": 4800708
@@ -620,41 +611,40 @@
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
         "hero": {
           "res": "1600x1200",
-          "samples": 256,
-          "seconds": 3.6,
-          "dof_fstop": 32.0
+          "samples": 128,
+          "seconds": 9.0
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 64,
-          "seconds": 34.5,
-          "seconds_per_frame": 0.48
+          "samples": 32,
+          "seconds": 73.4,
+          "seconds_per_frame": 1.02
         },
-        "seconds": 44.0
+        "seconds": 88.2
       }
     },
     {
       "id": "seeed-reterminal-e1002",
       "files": {
         "hero.webp": {
-          "bytes": 32616,
+          "bytes": 35602,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 14400,
+          "bytes": 19974,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 352349,
+          "bytes": 311808,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -662,7 +652,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 163093,
+          "bytes": 167956,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -670,7 +660,7 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 562458,
+      "totalBytes": 535340,
       "sourceGlb": {
         "sha256": "58c3da10433e6645065241536e6c506fa9b4770f7cbc3a4c376e43510cf8ed1f",
         "bytes": 4801016
@@ -683,41 +673,40 @@
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
         "hero": {
           "res": "1600x1200",
-          "samples": 256,
-          "seconds": 3.6,
-          "dof_fstop": 32.0
+          "samples": 128,
+          "seconds": 7.6
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 64,
-          "seconds": 34.6,
-          "seconds_per_frame": 0.48
+          "samples": 32,
+          "seconds": 59.5,
+          "seconds_per_frame": 0.83
         },
-        "seconds": 44.2
+        "seconds": 73.1
       }
     },
     {
       "id": "seeed-sensecap-indicator",
       "files": {
         "hero.webp": {
-          "bytes": 31454,
+          "bytes": 32120,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 14058,
+          "bytes": 16650,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 404587,
+          "bytes": 354488,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -725,7 +714,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 196836,
+          "bytes": 203632,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -733,7 +722,7 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 646935,
+      "totalBytes": 606890,
       "sourceGlb": {
         "sha256": "2a5c2c66c24523a12e8d3556c19c7994d6f2151119abdbdfd9bad0a147774196",
         "bytes": 5011396
@@ -746,41 +735,40 @@
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
         "hero": {
           "res": "1600x1200",
-          "samples": 256,
-          "seconds": 4.6,
-          "dof_fstop": 32.0
+          "samples": 128,
+          "seconds": 10.0
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 64,
-          "seconds": 35.3,
-          "seconds_per_frame": 0.49
+          "samples": 32,
+          "seconds": 57.7,
+          "seconds_per_frame": 0.8
         },
-        "seconds": 51.3
+        "seconds": 80.5
       }
     },
     {
       "id": "seeed-sensecap-watcher",
       "files": {
         "hero.webp": {
-          "bytes": 30854,
+          "bytes": 18324,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 13588,
+          "bytes": 9032,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 384185,
+          "bytes": 296940,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -788,7 +776,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 198556,
+          "bytes": 159071,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -796,7 +784,7 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 627183,
+      "totalBytes": 483367,
       "sourceGlb": {
         "sha256": "2c5105f09f52e614afd0bb3b1f3cbc32bb95d56a39aae0f5bcf9f3c00a18bc05",
         "bytes": 4204800
@@ -809,41 +797,40 @@
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
         "hero": {
           "res": "1600x1200",
-          "samples": 256,
-          "seconds": 4.2,
-          "dof_fstop": 32.0
+          "samples": 128,
+          "seconds": 7.7
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 64,
-          "seconds": 34.4,
-          "seconds_per_frame": 0.48
+          "samples": 32,
+          "seconds": 77.8,
+          "seconds_per_frame": 1.08
         },
-        "seconds": 46.2
+        "seconds": 92.9
       }
     },
     {
       "id": "waveshare-esp32-c6-touch-amoled-1-8",
       "files": {
         "hero.webp": {
-          "bytes": 41220,
+          "bytes": 27242,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 16752,
+          "bytes": 13284,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 574404,
+          "bytes": 333894,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -851,7 +838,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 360273,
+          "bytes": 211869,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -859,54 +846,53 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 992649,
+      "totalBytes": 586289,
       "sourceGlb": {
-        "sha256": "8ce80e57a27ced29ed039b23600cd6a99011885b059b770a749808641557c72d",
-        "bytes": 5556084
+        "sha256": "794ff527ab4b57410c490811810ee2d53b05b93b27209e72f6dfe707077033c1",
+        "bytes": 5717312
       },
       "name": "Waveshare ESP32-C6-Touch-AMOLED-1.8",
       "sizeMm": [
-        41.6,
-        65.9,
-        53.7
+        110,
+        73.5,
+        87
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
         "hero": {
           "res": "1600x1200",
-          "samples": 256,
-          "seconds": 4.3,
-          "dof_fstop": 32.0
+          "samples": 128,
+          "seconds": 11.5
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 64,
-          "seconds": 35.1,
-          "seconds_per_frame": 0.49
+          "samples": 32,
+          "seconds": 71.6,
+          "seconds_per_frame": 0.99
         },
-        "seconds": 45.9
+        "seconds": 99.8
       }
     },
     {
       "id": "waveshare-esp32-s3-touch-amoled-1-75c",
       "files": {
         "hero.webp": {
-          "bytes": 44686,
+          "bytes": 43584,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 15664,
+          "bytes": 21432,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 481314,
+          "bytes": 463174,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -914,7 +900,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 306603,
+          "bytes": 306423,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -922,35 +908,34 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 848267,
+      "totalBytes": 834613,
       "sourceGlb": {
-        "sha256": "73b36690d652c27de434d672ad194113fa0a978eae341d6d14c25f9d5f96bb8f",
-        "bytes": 4406392
+        "sha256": "f4df7a9e6d9850138f13e4fd6bdb171a897e5bca3c0f93ce19b959011f0d3fcc",
+        "bytes": 4555612
       },
       "name": "Waveshare ESP32-S3-Touch-AMOLED-1.75C (round)",
       "sizeMm": [
-        70.7,
-        95.6,
-        60
+        72,
+        110.3,
+        127.1
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "OPTIX: NVIDIA GeForce RTX 4090",
+        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
         "hero": {
           "res": "1600x1200",
-          "samples": 256,
-          "seconds": 4.2,
-          "dof_fstop": 32.0
+          "samples": 128,
+          "seconds": 13.0
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 64,
-          "seconds": 34.4,
-          "seconds_per_frame": 0.48
+          "samples": 32,
+          "seconds": 77.3,
+          "seconds_per_frame": 1.07
         },
-        "seconds": 42.1
+        "seconds": 92.1
       }
     }
   ]

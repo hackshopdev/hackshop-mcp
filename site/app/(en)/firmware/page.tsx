@@ -32,7 +32,7 @@ export default function FirmwareHubPage() {
 
   return (
     <main className={styles.page}>
-      <SiteHeader cta={{ label: "Start a build", href: "/#start" }} />
+      <SiteHeader />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }}
@@ -53,7 +53,7 @@ export default function FirmwareHubPage() {
                 {group.label}
               </a>
             ))}
-            <Link href="/reverse-engineering">Reverse engineering library</Link>
+            <Link href="/reverse-engineering">Teardowns &amp; hacks</Link>
           </div>
         </header>
 

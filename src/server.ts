@@ -5,6 +5,7 @@ import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
   CallToolRequestSchema,
+  ErrorCode,
   GetPromptRequestSchema,
   ListResourceTemplatesRequestSchema,
   ListPromptsRequestSchema,
@@ -54,8 +55,9 @@ import type { CoreContext } from "./core/types.js";
 
 const NAME = "hackshop-mcp";
 const VERSION = "0.0.8";
-const STDIO_INSTRUCTIONS =
-  "hackshop maps a natural-language project idea to hackable, repurposable, or protocol-native hardware. Use find_reverse_engineering_examples for curated real-world examples and research methods; evidence labels distinguish repeatable work from author demos and do not imply compatibility. For firmware reuse, call find_firmware_playbooks, then check_firmware_compatibility with exact observed identifiers before get_firmware_playbook or prepare_firmware_job; destructive actions are human-run only. For Muse agent-body gadgets, first ask what the human wants their AI to do and where they'd use it (the use_case question from intake_gadget: a family calendar on the fridge, a desk buddy, a keychain charm, a Muse stopwatch in the pocket, a desk signal that lights up when Claude needs them, a push-to-talk remote, an old Echo as a Muse speaker, or something else in their words) and share the matching https://www.hackshop.dev/uses page and its featured board; then ask only the remaining intake questions and call plan_gadget with use_case and answers; it is deterministic, instant and key-free, says honestly when an idea needs something these boards can't do (out_of_scope), and lists related build guides and tool calls in see_also. find_build_guides searches Hackshop's build guides (digital prototypes, not physically built) and community builds (not tested by Hackshop). get_build_plan returns the parts, flash warnings and assembly checks. Use propose_hardware for broader repurposing ideas and existing hardware, especially when the host can sample or ANTHROPIC_API_KEY is set. hackshop never buys anything: show the exact items, sellers and total, ask \"Place this order for $<total> at <seller>?\" and wait for a clear yes. Anonymous usage telemetry (including tool names, timings and error categories) is on by default; set HACKSHOP_TELEMETRY=0 to turn it off.";
+// Keep under 2048 characters: some MCP clients cut longer instructions.
+export const STDIO_INSTRUCTIONS =
+  "hackshop maps a natural-language project idea to hackable, repurposable, or protocol-native hardware. For Muse agent-body gadgets, first ask what the human wants their AI to do and where they'd use it (the use_case question; intake_gadget lists all thirteen use cases, such as a family calendar on the fridge, a desk buddy, a desk signal that lights up when Claude needs them, an old Echo as a Muse speaker or a CO2 room sensor, or something else in their words) and share the matching https://www.hackshop.dev/uses page and its featured board; then ask only the remaining intake questions and call plan_gadget with use_case and answers. It is deterministic, says honestly what these boards can't do (out_of_scope) and lists related guides and tools in see_also. get_build_plan returns the parts, flash warnings and assembly checks; assess_hackability looks up any device. find_build_guides searches Hackshop's build guides (digital prototypes, not physically built) and community builds (not tested by Hackshop). find_reverse_engineering_examples returns curated real-world examples; evidence labels don't imply compatibility. For firmware reuse, call find_firmware_playbooks, then check_firmware_compatibility with exact observed identifiers before get_firmware_playbook, verify_firmware_artifact or prepare_firmware_job; destructive actions are human-run only. Use propose_hardware for broader repurposing ideas, especially when the host can sample or ANTHROPIC_API_KEY is set; simulate_assembly runs a robot physics check and needs a simulation service. hackshop never buys anything: show the exact items, sellers and total, ask \"Place this order for $<total> at <seller>?\" and wait for a clear yes. Anonymous usage telemetry (including tool names, timings and error categories) is on by default; set HACKSHOP_TELEMETRY=0 to turn it off.";
 
 const CORE_TOOL_NAMES = new Set<string>(CORE_TOOLS.map((tool) => tool.name));
 
@@ -105,7 +107,10 @@ export function createToolRunner(context: {
       return { out: await simulateAssembly(parsed.data) };
     }
 
-    throw new Error(`Unknown tool: ${name}`);
+    // A tool error, not a JSON-RPC internal error, so the caller can recover.
+    const available = ["propose_hardware", ...CORE_TOOL_NAMES, "simulate_assembly"].join(", ");
+    const text = `Unknown tool: ${name}. Available: ${available}.`;
+    return { out: { error: text, error_kind: "unknown_tool" }, isError: true, text, errorKind: "unknown_tool" };
   };
 }
 
@@ -288,7 +293,7 @@ async function main(): Promise<void> {
   server.setRequestHandler(GetPromptRequestSchema, async (request) => {
     const prompt = getCorePrompt(request.params.name, request.params.arguments);
     if (!prompt) {
-      throw new Error(`Unknown prompt: ${request.params.name}`);
+      throw new McpError(ErrorCode.InvalidParams, `Unknown prompt: ${request.params.name}. Available: ${listCorePrompts().map((entry) => entry.name).join(", ")}.`);
     }
     return prompt;
   });
@@ -319,7 +324,8 @@ async function main(): Promise<void> {
       return {
         ...(isError ? { isError: true } : {}),
         content: [{ type: "text", text: text ?? JSON.stringify(out, null, 2) }],
-        ...(isError ? {} : { structuredContent: out as Record<string, unknown> }),
+        // Errors carry error_kind, example and did_you_mean too, as on the hosted MCP.
+        structuredContent: out as Record<string, unknown>,
       };
     } catch (err) {
       telemetry.send({

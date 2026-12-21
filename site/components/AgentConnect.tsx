@@ -39,6 +39,12 @@ const USE_CASE_EXAMPLES: Record<UseSlug, string> = {
   "claude-lamp": "A desk signal that lights up when Claude needs me",
   "push-to-talk-remote": "A push-to-talk remote",
   "old-echo-muse-speaker": "My old Echo as a Muse speaker",
+  "pocket-muse-phone": "A pocket Muse phone",
+  "morning-printer": "A printer that prints my morning",
+  "agent-status-board": "An LED status board for my agents",
+  "plane-radar": "A radar of the planes overhead",
+  "touchscreen-chess": "Chess on a cheap touch screen",
+  "room-air-sensor": "A CO2 sensor for my room",
 };
 
 export type McpClientId =
@@ -245,6 +251,8 @@ export function AgentConnect({ initialTab = "chatgpt" }: { initialTab?: McpClien
           ))}
         </ul>
 
+        <details className={styles.more}>
+          <summary>Example prompts, a connection check and the tool list</summary>
         <div className={styles.goal}>
           <h3 className={styles.checkTitle}>Start from what you want</h3>
           <p className={styles.checkText}>
@@ -306,8 +314,6 @@ export function AgentConnect({ initialTab = "chatgpt" }: { initialTab?: McpClien
             in a browser to see that the server is up.
           </p>
         </div>
-      </div>
-
       <div className={styles.tools}>
         {TOOLS.map((tool) => (
           <span className={styles.tool} key={tool.name} title={tool.note}>
@@ -315,6 +321,8 @@ export function AgentConnect({ initialTab = "chatgpt" }: { initialTab?: McpClien
             {tool.npmOnly ? <em>npm only</em> : null}
           </span>
         ))}
+      </div>
+        </details>
       </div>
     </div>
   );

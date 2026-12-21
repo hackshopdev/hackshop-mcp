@@ -8,9 +8,6 @@
 .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 22px 0; }
 .crumbs { margin: 0; color: #c2c7c2; font-size: .86rem; }
 .crumbs a { color: #c2c7c2; }
-.languages { display: flex; gap: 3px; padding: 3px; border: 1px solid #414642; border-radius: 99px; flex-shrink: 0; }
-.page .languages a { padding: 5px 14px; border-radius: 99px; color: #c2c7c2; font-size: .83rem; text-decoration: none; }
-.page .languages a[aria-current] { background: #e5eee7; color: #19241d; }
 
 /* Detail hero */
 .hero { display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: clamp(24px, 4.5vw, 64px); }
@@ -44,7 +41,7 @@
 .facts span { color: #a6afa8; font-size: .76rem; font-weight: 500; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 6px; }
 .page .primary, .page .secondary { display: inline-flex; align-items: center; min-height: 44px; border-radius: 9px; font-weight: 680; padding: 10px 16px; text-decoration: none; }
-.page .primary { background: #cef1d9; color: #13261b; }
+.page .primary { background: #ff7a00; color: #111; }
 .page .secondary { border: 1px solid #56615b; color: #ebf2ec; }
 
 .section { padding: clamp(30px, 5vw, 52px) 0 0; scroll-margin-top: 72px; }
@@ -120,12 +117,14 @@
 .cardTitle { font-size: 1.28rem; font-weight: 750; letter-spacing: -.02em; line-height: 1.2; }
 .cardTagline { color: #c4cbc5; font-size: .94rem; }
 .cardMeta { margin-top: auto; color: #a6afa8; font-size: .8rem; padding-top: 6px; }
-.bodyPanel { margin-top: clamp(28px, 5vw, 48px); padding: 22px; border-radius: 16px; border: 1px solid #3f5a47; background: #1b2a20; }
+.pictureNote { margin: 14px 0 0; }
+.bodyPanel { grid-column: span 2; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(18px, 3vw, 36px); border-radius: 16px; border: 1px solid #3f5a47; background: #1b2a20; }
 .page .bodyPanel h2 { margin-bottom: 6px; }
 .bodyPanel p { margin: 0 0 14px; color: #c9d6cc; }
 
 @media (max-width: 960px) {
   .grid, .credits, .related { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bodyPanel { grid-column: auto; }
 }
 @media (max-width: 760px) {
   .toolbar { margin: 12px 0 16px; align-items: flex-start; }
@@ -133,6 +132,13 @@
   .figure img { max-height: min(36svh, 340px); object-fit: cover; }
   .intro h1 { font-size: clamp(2.2rem, 10vw, 3.2rem); margin-bottom: 10px; }
   .tagline { font-size: 1rem; }
-  .getList, .needGrid, .grid, .credits, .related { grid-template-columns: 1fr; }
+  .getList, .needGrid, .credits, .related { grid-template-columns: 1fr; }
+  /* Two compact cards a row, so thirteen projects are not thirteen screens. */
+  .grid { gap: 12px; }
+  .cardBody { padding: 10px 12px 12px; }
+  .cardTitle { font-size: 1rem; }
+  .cardTagline { display: none; }
+  .page .bodyPanel h2 { font-size: 1.15rem; }
+  .bodyPanel p { font-size: .9rem; }
   .buildBand, .bodyPanel { padding: 18px; }
 }

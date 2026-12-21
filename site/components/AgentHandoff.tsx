@@ -159,7 +159,7 @@ function McpPanel({ plan, resource }: { plan: BuildPlan; resource?: string }) {
 function MuseCodePanel({ plan }: { plan: BuildPlan }) {
   const code = [
     "curl -fsSL https://dev.meta.ai/install.sh | sh",
-    "git clone https://github.com/facebookincubator/muse-gadget-sdk",
+    "git clone https://github.com/meta/muse-gadget-sdk",
     "cd muse-gadget-sdk/esp32",
     "muse --disable-sandbox",
   ].join("\n");

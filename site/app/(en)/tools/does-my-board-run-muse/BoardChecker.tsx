@@ -5,6 +5,8 @@ import { useEffect, useId, useMemo, useRef, useState, type RefObject } from "rea
 import { track } from "@/lib/analytics";
 import {
   BOARDS,
+  SDK_DEVICES_README_URL,
+  SDK_REPO_URL,
   STATUS_LABEL,
   UNKNOWN_BOARD_CHECKS,
   boardById,
@@ -15,7 +17,7 @@ import {
 } from "@/lib/tools/board-lookup";
 import { BOARD_PRICES } from "@/lib/tools/board-prices";
 import { FAMILY_LABEL } from "@/lib/tools/serial-ports";
-import { PRICES_CHECKED_LABEL, SDK_DEVICES_README_URL, SDK_REPO_URL } from "@/lib/tools/sources";
+import { PRICES_CHECKED_LABEL } from "@/lib/tools/sources";
 import { CopyCommand } from "../_components/CopyCommand";
 import { japaneseFeatures } from "./UtilitiesBoardCopy";
 import shared from "../tools.module.css";
@@ -32,10 +34,12 @@ type Selection = { kind: "board"; entry: BoardEntry } | { kind: "unknown"; query
 
 const GROUPS: Array<{ title: string; test: (entry: BoardEntry) => boolean }> = [
   { title: "ESP32 boards on the SDK list", test: (e) => e.family === "esp32" && e.status === "supported" },
-  { title: "Experimental ESP32 boards", test: (e) => e.status === "experimental" },
+  { title: "Experimental boards", test: (e) => e.status === "experimental" },
   { title: "Raspberry Pi and Linux", test: (e) => e.family === "linux" },
   { title: "Popular boards that aren't listed", test: (e) => e.status === "not-listed" },
 ];
+
+const NO_BOARDS: BoardEntry[] = [];
 
 const STATUS_CLASS: Record<SupportStatus, string> = {
   supported: styles.statusSupported ?? "",
@@ -43,8 +47,18 @@ const STATUS_CLASS: Record<SupportStatus, string> = {
   "not-listed": styles.statusNotListed ?? "",
 };
 
-export function BoardChecker({ links, locale = "en" }: { locale?: "en" | "ja"; links: Record<string, ResolvedLink[]> }) {
+export function BoardChecker({
+  links,
+  sdkBoards = NO_BOARDS,
+  locale = "en",
+}: {
+  locale?: "en" | "ja";
+  links: Record<string, ResolvedLink[]>;
+  /** The SDK's other listed ESP32 boards, without a detailed entry (UtilitiesInputs.sdkListBoards). */
+  sdkBoards?: BoardEntry[];
+}) {
   const ja = locale === "ja";
+  const boards = useMemo(() => [...BOARDS, ...sdkBoards], [sdkBoards]);
   const statusNames = { supported: "対応", experimental: "試験対応", "not-listed": "SDK 一覧に記載なし" };
   const [query, setQuery] = useState("");
   const [selection, setSelection] = useState<Selection>(null);
@@ -53,7 +67,7 @@ export function BoardChecker({ links, locale = "en" }: { locale?: "en" | "ja"; l
   const inputId = useId();
   const listId = useId();
 
-  const matches = useMemo(() => (query.trim() ? searchBoards(query).slice(0, 8) : []), [query]);
+  const matches = useMemo(() => (query.trim() ? searchBoards(query, boards).slice(0, 8) : []), [query, boards]);
 
   const syncUrl = (params: Record<string, string>) => {
     try {
@@ -75,7 +89,7 @@ export function BoardChecker({ links, locale = "en" }: { locale?: "en" | "ja"; l
   const submit = () => {
     const text = query.trim();
     if (!text) return;
-    const top = searchBoards(text)[0];
+    const top = searchBoards(text, boards)[0];
     if (top) {
       pick(top);
       return;
@@ -89,7 +103,7 @@ export function BoardChecker({ links, locale = "en" }: { locale?: "en" | "ja"; l
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
-      const fromId = boardById(params.get("board"));
+      const fromId = boardById(params.get("board"), boards);
       if (fromId) {
         setSelection({ kind: "board", entry: fromId });
         setQuery(fromId.name);
@@ -98,13 +112,13 @@ export function BoardChecker({ links, locale = "en" }: { locale?: "en" | "ja"; l
       const q = params.get("q")?.trim();
       if (q) {
         setQuery(q);
-        const top = searchBoards(q)[0];
+        const top = searchBoards(q, boards)[0];
         setSelection(top ? { kind: "board", entry: top } : { kind: "unknown", query: q });
       }
     } catch {
       // ignore malformed URLs
     }
-  }, []);
+  }, [boards]);
 
   useEffect(() => {
     if (!focusResult.current) return;
@@ -170,13 +184,13 @@ export function BoardChecker({ links, locale = "en" }: { locale?: "en" | "ja"; l
         </div>
 
         <details className={styles.browse}>
-          <summary>{ja ? `全 ${BOARDS.length} 機種を見る` : `Browse all ${BOARDS.length} boards`}</summary>
+          <summary>{ja ? `全 ${boards.length} 機種を見る` : `Browse all ${boards.length} boards`}</summary>
           {GROUPS.map((group, index) => {
-            const entries = BOARDS.filter(group.test);
+            const entries = boards.filter(group.test);
             return (
               <div key={group.title} className={styles.group}>
                 <h3>
-                  {ja ? ["SDK 対応 ESP32", "試験対応 ESP32", "Raspberry Pi と Linux", "SDK 未掲載"][index] : group.title} <span>({entries.length})</span>
+                  {ja ? ["SDK 対応 ESP32", "試験対応ボード", "Raspberry Pi と Linux", "SDK 未掲載"][index] : group.title} <span>({entries.length})</span>
                 </h3>
                 <ul>
                   {entries.map((entry) => (
@@ -267,7 +281,7 @@ function BoardResult({
           {entry.buildNote ? <p className={shared.hint}>{entry.buildNote}</p> : null}
           {entry.family === "esp32" ? (
             <p className={shared.hint}>
-              Run it in the SDK&apos;s esp32 folder with ESP-IDF 6.0.1 and your SDK token set.
+              Run it in the SDK&apos;s esp32 folder with ESP-IDF 6.0.3 and your SDK token set.
             </p>
           ) : null}
         </div>

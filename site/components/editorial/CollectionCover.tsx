@@ -13,19 +13,20 @@ const covers = {
     name: "SmallTV Ultra", en: "Build a desk sign", ja: "卓上サインを作る",
   },
   tools: {
-    image: "/renders/raspberry-pi-zero-2w/hero.webp", href: "/tools/does-my-board-run-muse",
-    name: "Raspberry Pi Zero 2 W", en: "Check board compatibility", ja: "ボードの対応状況を調べる",
+    image: "/tools/workbench.webp", href: "/tools/muse-board-picker", photo: true,
+    name: "Muse board picker", en: "Find your board in four questions", ja: "4つの質問でボードを選ぶ",
   },
 };
 
 export type Collection = keyof typeof covers;
 export function CollectionCover({ kind, locale = "en", children }: { kind: Collection; locale?: "en" | "ja"; children: ReactNode }) {
   const item = covers[kind];
+  const name = kind === "tools" && locale === "ja" ? "Muse ボード選び" : item.name;
   return <div className={styles.cover}>
     <div className={styles.intro}>{children}</div>
-    <Link className={styles.visual} href={(locale === "ja" ? "/ja" : "") + item.href}>
+    <Link className={"photo" in item ? `${styles.visual} ${styles.scene}` : styles.visual} href={(locale === "ja" ? "/ja" : "") + item.href}>
       <EagerImage src={item.image} alt="" width="800" height="450" />
-      <span className={styles.caption}><strong>{item.name}</strong><span>{item[locale]} <span aria-hidden="true">↗</span></span></span>
+      <span className={styles.caption}><strong>{name}</strong><span>{item[locale]} <span aria-hidden="true">↗</span></span></span>
     </Link>
   </div>;
 }

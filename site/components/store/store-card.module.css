@@ -1,0 +1,68 @@
+.desc.desc {
+  margin: 10px 0 6px;
+}
+
+.parts.parts,
+.listings.listings {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.parts.parts li {
+  display: grid;
+  gap: 0 12px;
+  margin: 0;
+  padding: 8px 0 0;
+}
+
+.parts.parts li + li {
+  border-top: 1px solid var(--line);
+}
+
+.agent {
+  justify-self: start;
+}
+
+.listing {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.listing:hover .listingTitle {
+  text-decoration: underline;
+}
+
+.listing img,
+.listingNoImg {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  background: #f1f1ee;
+  object-fit: contain;
+}
+
+.listingText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.listingTitle {
+  overflow: hidden;
+  color: #e8e8e4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.listingPrice {
+  color: var(--text);
+  font-weight: 800;
+}

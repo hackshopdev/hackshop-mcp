@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import sitemap from "../site/app/sitemap";
-import { JA_NAV_LINKS, NAV_LINKS } from "../site/lib/ui/nav";
+import { NAV_GROUPS, navHref } from "../site/lib/ui/nav";
 import { USE_CASES, useCaseMetadata, usesIndexMetadata, usesIndexNowUrls, usePath } from "../site/lib/uses";
 // @ts-expect-error plain ESM script without types
 import { indexNowKey, indexNowPayload, indexNowUrls } from "../scripts/indexnow.mjs";
@@ -16,7 +16,7 @@ const pairs = [
 describe("/uses indexing", () => {
   it("lists /uses, every use page and /body in the sitemap with reciprocal alternates", () => {
     const entries = sitemap();
-    expect(pairs).toHaveLength(9);
+    expect(pairs).toHaveLength(15);
     for (const [en, ja] of pairs) {
       const english = entries.filter((e) => e.url === site + en);
       const japanese = entries.filter((e) => e.url === site + ja);
@@ -63,15 +63,16 @@ describe("/uses indexing", () => {
     expect(indexNowUrls()).toEqual(usesIndexNowUrls());
     const payload = indexNowPayload();
     expect(payload).toMatchObject({ host: "www.hackshop.dev", key, keyLocation: `${site}/${key}.txt` });
-    expect(payload.urlList).toHaveLength(18);
+    expect(payload.urlList).toHaveLength(30);
     expect(() => indexNowPayload(["https://example.com/x"])).toThrow();
     const script = readFileSync("scripts/indexnow.mjs", "utf8");
     expect(script).toMatch(/const send = argv\.includes\("--send"\)/);
   });
 
-  it("puts Uses in both headers next to Build", () => {
-    expect(NAV_LINKS.slice(0, 2).map((l) => l.href)).toEqual(["/muse", "/uses"]);
-    expect(JA_NAV_LINKS.slice(0, 2).map(([href]) => href)).toEqual(["/ja/muse", "/ja/uses"]);
-    expect(JA_NAV_LINKS.find(([href]) => href === "/ja/uses")?.[1]).toBe("活用例");
+  it("puts Projects (/uses) first in both headers, then Hardware (/muse)", () => {
+    const [projects, hardware] = NAV_GROUPS;
+    expect([projects.links[0], hardware.links[0]].map((l) => navHref(l, "en"))).toEqual(["/uses", "/muse"]);
+    expect([projects.links[0], hardware.links[0]].map((l) => navHref(l, "ja"))).toEqual(["/ja/uses", "/ja/muse"]);
+    expect(projects.label.ja).toBe("プロジェクト");
   });
 });

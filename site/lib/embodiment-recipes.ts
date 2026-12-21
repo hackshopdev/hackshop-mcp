@@ -118,7 +118,7 @@ const MUSE_DESK_ORB: EmbodimentRecipe = {
     },
   ],
   software: {
-    sdk_repo: "https://github.com/facebookincubator/muse-gadget-sdk",
+    sdk_repo: "https://github.com/meta/muse-gadget-sdk",
     sdk_commit: "b139b45064b4dcecf7bfe97e75bc7f99c10c28b6",
     esp_idf: "v6.0.1",
     board_profile: "waveshare-s3-175c",
@@ -210,11 +210,11 @@ const MUSE_DESK_ORB: EmbodimentRecipe = {
   sources: [
     {
       label: "Muse SDK instructions at reviewed commit",
-      url: "https://github.com/facebookincubator/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/AGENTS.md",
+      url: "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/AGENTS.md",
     },
     {
       label: "Muse ESP32 behavior and limitations",
-      url: "https://github.com/facebookincubator/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/README.md",
+      url: "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/README.md",
     },
     {
       label: "Waveshare board documentation",
@@ -291,7 +291,7 @@ const MUSE_RESPEAKER_VOICE_NODE: EmbodimentRecipe = {
     },
   ],
   software: {
-    sdk_repo: "https://github.com/facebookincubator/muse-gadget-sdk",
+    sdk_repo: "https://github.com/meta/muse-gadget-sdk",
     sdk_commit: "b139b45064b4dcecf7bfe97e75bc7f99c10c28b6",
     esp_idf: "v6.0.1",
     board_profile: "seeed-respeaker-lite",
@@ -392,11 +392,11 @@ const MUSE_RESPEAKER_VOICE_NODE: EmbodimentRecipe = {
   sources: [
     {
       label: "Muse reSpeaker Lite setup at reviewed commit",
-      url: "https://github.com/facebookincubator/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md",
+      url: "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md",
     },
     {
       label: "Muse ESP32 instructions at reviewed commit",
-      url: "https://github.com/facebookincubator/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/AGENTS.md",
+      url: "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/AGENTS.md",
     },
     {
       label: "Seeed reSpeaker Lite specification and firmware guide",

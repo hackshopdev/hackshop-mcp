@@ -184,7 +184,7 @@ export default function DisplaysPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }}
       />
-      <SiteHeader cta={{ label: "Start a build", href: "/#start" }} />
+      <SiteHeader />
       <div className={styles.shell}>
         <header className={styles.hero}>
           <h1>Put a useful screen anywhere.</h1>
@@ -194,6 +194,7 @@ export default function DisplaysPage() {
           </p>
           <div className={styles.heroLinks}>
             <Link href="/displays/kitchen-calendar">Make an iPad kitchen calendar →</Link>
+            <Link href="/displays/sticky-calendar">Put a family calendar on a $49.90 Sticky →</Link>
             <a href="#comparison">Compare device prices</a>
             <a href="#designs">Explore design starters</a>
             <Link href="/reverse-engineering">Browse all hardware hacks</Link>

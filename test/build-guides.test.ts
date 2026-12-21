@@ -21,7 +21,9 @@ const { devices } = loadCatalog();
 const platforms = Platforms.parse(JSON.parse(readFileSync(join(process.cwd(), "platforms.json"), "utf8")));
 const runTool = createToolRunner({ devices, platforms });
 const SITE = "https://www.hackshop.dev";
-const COMMUNITY_COUNT = 43;
+const COMMUNITY_COUNT = 44;
+// Six robot guides plus the Sticky Calendar.
+const HACKSHOP_COUNT = 7;
 
 async function rpc(method: string, params?: unknown) {
   const response = await POST(new Request(`${SITE}/mcp`, {
@@ -38,7 +40,8 @@ describe("build-guides.json", () => {
 
   it("lists exactly the six published guides with their site titles and hardware", () => {
     expect(BUILD_GUIDE_FILES).toEqual(["build-guides.json", "community-builds.json"]);
-    const hackshop = entries.filter((entry) => entry.kind === "hackshop_guide");
+    // The robot guides; the Sticky Calendar firmware guide is checked in sticky-calendar.test.ts.
+    const hackshop = entries.filter((entry) => entry.kind === "hackshop_guide" && entry.url.startsWith("/guides/"));
     expect(hackshop.map((entry) => entry.id).sort()).toEqual(guides.map((guide) => guide.slug).sort());
     for (const entry of hackshop) {
       const guide = guides.find((candidate) => candidate.slug === entry.id)!;
@@ -110,7 +113,7 @@ describe("find_build_guides", () => {
     const result = await runTool("find_build_guides", { limit: 50 });
     expect(result.isError).toBeUndefined();
     const out = result.out as ReturnType<typeof findBuildGuides>;
-    expect(out.total).toBe(6 + COMMUNITY_COUNT);
+    expect(out.total).toBe(HACKSHOP_COUNT + COMMUNITY_COUNT);
     expect(out.note).toMatch(/Digital prototype/);
     expect(out.note).toMatch(/not built or tested by Hackshop/);
     expect(out.matches.slice(0, 6).map((match) => match.id).sort()).toEqual(guides.map((guide) => guide.slug).sort());
@@ -118,7 +121,9 @@ describe("find_build_guides", () => {
       expect(match.url).toBe(`${SITE}/guides/${match.id}`);
       expect(match).toMatchObject({ prototype: true, tested_by_hackshop: false, status: "digital_prototype" });
     }
-    for (const match of out.matches.slice(6)) {
+    expect(out.matches[6]).toMatchObject({ id: "sticky-calendar", url: `${SITE}/displays/sticky-calendar`, prototype: true, tested_by_hackshop: false });
+    expect(out.matches[6].note).toMatch(/not yet run on a physical Sticky/);
+    for (const match of out.matches.slice(HACKSHOP_COUNT)) {
       expect(match).toMatchObject({ kind: "community_build", prototype: false, tested_by_hackshop: false, status: "community_project" });
       expect(match.note).toMatch(/not built or tested by Hackshop/);
       expect(match.url).toBe(match.project_url);
@@ -167,7 +172,7 @@ describe("find_build_guides", () => {
     const read = await rpc("resources/read", { uri: "hackshop://guides" });
     const body = JSON.parse(read.result.contents[0].text);
     const ids = body.matches.map((match: { id: string }) => match.id);
-    expect(ids).toHaveLength(6 + COMMUNITY_COUNT);
+    expect(ids).toHaveLength(HACKSHOP_COUNT + COMMUNITY_COUNT);
     expect(ids.slice(0, 6)).toEqual(guides.map((guide) => guide.slug));
 
     const plan = await rpc("tools/call", { name: "plan_gadget", arguments: { idea: "desktop 3D scanner" } });

@@ -96,7 +96,7 @@ describe("ESP32 troubleshooting tool pages", () => {
       [japaneseFixer, "/ja/tools/esp32-usb-driver-finder"],
     ] as const) {
       const markup = renderToStaticMarkup(page.default());
-      expect(markup).toContain(`<h1>${page.metadata.title}</h1>`);
+      expect(markup).toContain(`<h1>${String(page.metadata.title).replace(/ · Hackshop$/, "")}</h1>`);
       expect(markup).toContain("出典");
       expect(markup).toContain("よくある質問");
       expect(markup).toContain(`href="${other}"`);
@@ -118,8 +118,8 @@ describe("ESP32 troubleshooting tool pages", () => {
 
   it("fixes the port finder's chip table and links it to the other two tools", () => {
     const markup = renderToStaticMarkup(englishPorts.default());
-    expect(markup).toMatch(/CH342 bridge[^<]*<\/td><td><code>1a86:55d2<\/code>/);
-    expect(markup).toMatch(/CH343 bridge[^<]*<\/td><td><code>1a86:55d3<\/code>/);
+    expect(markup).toMatch(/CH342 bridge[^<]*<\/td><td><code><span class="[^"]*portName[^"]*">1a86:55d2<\/span><\/code>/);
+    expect(markup).toMatch(/CH343 bridge[^<]*<\/td><td><code><span class="[^"]*portName[^"]*">1a86:55d3<\/span><\/code>/);
     expect(markup).not.toContain("CH342 bridge (1a86:55d3)");
     expect(markup).toContain("ESP32-S3, C3, C5, C6, C61, H2 and P4");
     expect(markup).toContain("303a:0002");
@@ -127,8 +127,8 @@ describe("ESP32 troubleshooting tool pages", () => {
     expect(markup).toContain('href="/tools/esp32-failed-to-connect"');
 
     const ja = renderToStaticMarkup(japanesePorts.default());
-    expect(ja).toMatch(/CH342（2 ポート）<\/th><td><code>1a86:55d2<\/code>/);
-    expect(ja).toMatch(/CH343<\/th><td><code>1a86:55d3<\/code>/);
+    expect(ja).toMatch(/CH342（2 ポート）<\/th><td><code><span class="[^"]*portName[^"]*">1a86:55d2<\/span><\/code>/);
+    expect(ja).toMatch(/CH343<\/th><td><code><span class="[^"]*portName[^"]*">1a86:55d3<\/span><\/code>/);
     expect(ja).toContain('href="/ja/tools/esp32-usb-driver-finder"');
     expect(ja).toContain('href="/ja/tools/esp32-failed-to-connect"');
   });
@@ -162,7 +162,7 @@ describe("ESP32 troubleshooting tool pages", () => {
   it("dates esptool's newer wording to v3.2 on the pages and in the FAQ data", () => {
     for (const page of [englishFixer, japaneseFixer]) {
       const markup = renderToStaticMarkup(page.default());
-      expect(markup).not.toMatch(/v3\.3/);
+      expect(markup).not.toMatch(/v3\.3(?!\d)/);
       expect(markup).toMatch(/v3\.2/);
       expect(markup).toContain("esptool/blob/v3.2/esptool.py");
       expect(markup).toContain("esptool/blob/v4.7.0/esptool/loader.py");

@@ -1,37 +1,111 @@
-import { formatUsd } from "@/lib/tools/sources";
-import { partNameJa } from "@/app/(en)/tools/_components/UtilitiesParts";
 import Link from "next/link";
+import { partNameJa } from "@/app/(en)/tools/_components/UtilitiesParts";
+import { CardList } from "@/components/catalogue/Catalogue";
+import catalogue from "@/components/catalogue/catalogue.module.css";
+import { HashOpen } from "@/components/catalogue/HashOpen";
 import { StoreLinkOut } from "@/components/StoreLinkOut";
-import { ProductTile } from "@/components/ProductTile";
-import { StartBuildButton } from "@/components/StartBuildButton";
-import { TellMyAgent } from "@/components/TellMyAgent";
-import styles from "@/components/japanese/japanese.module.css";
-import { boardPromptJa } from "@/lib/japanese/PlannerCopy";
+import { StoreCard } from "@/components/store/StoreCard";
+import ui from "@/components/ui.module.css";
+import { fetchEbayListingsMany, isEbayConfigured } from "@/lib/ebay";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 import { storeLabelJa } from "@/lib/japanese/store-labels";
-import { storeBoards, commonParts } from "@/lib/store";
-import { fetchEbayListingsMany, isEbayConfigured } from "@/lib/ebay";
+import { commonParts, storeBoards, storeBoardsByGroup, type StoreGroup } from "@/lib/store";
+import { formatUsd } from "@/lib/tools/sources";
+import styles from "../../(en)/store/store.module.css";
 
 export const metadata = japaneseMetadata("/store", "Muse ボードと部品を探す", "Muse ガジェット用のボードと必要な部品を確認し、新品の販売店や中古の出品を比較できます。");
 export const revalidate = 3600;
 
+const GROUP_TITLES: Record<StoreGroup, string> = {
+  featured: "gadgets.muse.ai 掲載のボード",
+  esp32: "そのほかの Muse 対応ボード",
+  linux: "Linux 機",
+  "linux-community": "中古ミニPC（コミュニティによる構成案）",
+};
+
 export default async function Page() {
   const boards = storeBoards();
-  const listings = isEbayConfigured() ? await fetchEbayListingsMany(Object.fromEntries(boards.map(b => [b.device_id, b.ebay.query])), 3) : {};
-  return <div className={styles.page}><header className={styles.hero}><h1>Muse ボードと部品を探す</h1>
-    <p>ボード本体と追加部品をまとめて確認できます。価格は米ドルの目安です。送料、在庫、付属品は購入先でご確認ください。</p>
-    <p>購入手続きは各販売店で行います。一部のリンクを通じて購入すると Hackshop に紹介料が入る場合があります。</p>
-    <div className={styles.actions}><Link className={styles.primary} href="/ja/tools/muse-board-picker">用途からボードを選ぶ</Link><a href="#parts">共通の部品を見る</a></div></header>
-    <section className={styles.grid}>{boards.map(b => <article key={b.device_id} id={b.slug ?? b.device_id} className={styles.card}>
-      <ProductTile deviceId={b.device_id} name={storeLabelJa(b.name)} hasPhoto={b.has_photo} /><h2>{storeLabelJa(b.name)}</h2><p>{b.support === "official" ? "公式 SDK 対応" : "コミュニティによる構成案"}</p>
-      <p>本体 {b.est_board_usd === null ? "価格未確認" : `約 ${formatUsd(b.est_board_usd)}`}{b.est_total_usd !== null && ` · 必要部品を含む概算 ${formatUsd(b.est_total_usd)}`}</p>
-      <div className={styles.actions}>{b.buy.map(l => <StoreLinkOut key={l.url} href={l.url} event={{ kind: "board", seller: l.label, device_id: b.device_id }}>{storeLabelJa(l.label)} で見る</StoreLinkOut>)}
-        <StoreLinkOut href={b.ebay.newest_url} event={{ kind: "ebay_search", seller: "eBay", device_id: b.device_id }}>eBay で中古を探す</StoreLinkOut></div>
-      {listings[b.device_id]?.map(l => <p key={l.url}><StoreLinkOut href={l.url} event={{ kind: "ebay_listing", seller: "eBay", device_id: b.device_id }}>{l.title}</StoreLinkOut></p>)}
-      <details><summary>部品と数量</summary><ul>{b.parts.filter(p => p.qty > 0).map(p => <li key={p.name}>{p.qty} × {p.url ?
-        <StoreLinkOut href={p.url} event={{ kind: "part", seller: p.seller ?? "seller", device_id: b.device_id }}>{partNameJa(p.name)}</StoreLinkOut> : partNameJa(p.name)}（{p.required ? "必須" : "任意"}）</li>)}</ul></details>
-      <div className={styles.actions}><StartBuildButton deviceId={b.device_id} source="store" label="この工作を保存" busyLabel="保存中…" className={styles.primary} /><Link href={`/ja/build/${b.device_id}`}>製作手順</Link><Link href={`/ja/devices/${b.device_id}#reviews`}>ユーザーの評価</Link></div>
-      <TellMyAgent locale="ja" label="エージェントに相談" surface="store_card" prompt={boardPromptJa(b.name, b.device_id)} />
-    </article>)}</section>
-    <section id="parts" className={styles.section}><h2>複数の工作で使う部品</h2><ul>{commonParts().map(p => <li key={p.name}>{partNameJa(p.name)}　{p.links.map(l => <StoreLinkOut key={l.url} href={l.url} event={{ kind: "part", seller: l.label }}>{storeLabelJa(l.label)}　</StoreLinkOut>)}</li>)}</ul></section></div>;
+  const groups = storeBoardsByGroup();
+  const ebayLive = isEbayConfigured();
+  const listings = ebayLive
+    ? await fetchEbayListingsMany(Object.fromEntries(boards.map((board) => [board.device_id, board.ebay.query])), 3)
+    : {};
+  return (
+    <div className={`${ui.page} ${catalogue.page}`}>
+      <HashOpen />
+      <div className={`${ui.shell} ${catalogue.shell}`}>
+        <header className={catalogue.hero}>
+          <p className={ui.eyebrow}>部品と販売店</p>
+          <h1>Muse ボードと部品を探す</h1>
+          <p className={catalogue.lede}>
+            ボード本体と追加部品をまとめて確認できます。価格は米ドルの目安です。送料、在庫、付属品は購入先でご確認ください。
+          </p>
+          <div className={catalogue.heroActions}>
+            <a className={ui.btnPrimary} href="#featured">
+              ボードを見る
+            </a>
+            <Link className={ui.btnSecondary} href="/ja/tools/muse-board-picker">
+              用途からボードを選ぶ
+            </Link>
+          </div>
+          <p className={catalogue.note}>
+            購入手続きは各販売店で行います。一部のリンクを通じて購入すると Hackshop に紹介料が入る場合があります。
+          </p>
+        </header>
+
+        <nav className={styles.jump} aria-label="ページ内の項目">
+          {groups.map((group) => (
+            <a key={group.id} href={`#${group.id}`}>
+              {GROUP_TITLES[group.id]} <span>{group.boards.length}</span>
+            </a>
+          ))}
+          <a href="#parts">共通の部品</a>
+        </nav>
+
+        {groups.map((group) => (
+          <section className={`${catalogue.section} ${styles.group}`} id={group.id} key={group.id} aria-labelledby={`${group.id}-h`}>
+            <div className={catalogue.head}>
+              <h2 id={`${group.id}-h`}>{GROUP_TITLES[group.id]}</h2>
+            </div>
+            <CardList
+              locale="ja"
+              label={GROUP_TITLES[group.id]}
+              cards={group.boards.map((board) => (
+                <StoreCard
+                  key={board.device_id}
+                  board={board}
+                  listings={listings[board.device_id] ?? null}
+                  ebayLive={ebayLive}
+                  locale="ja"
+                />
+              ))}
+            />
+          </section>
+        ))}
+
+        <section className={`${catalogue.section} ${styles.group}`} id="parts" aria-labelledby="parts-h">
+          <div className={catalogue.head}>
+            <h2 id="parts-h">複数の工作で使う部品</h2>
+          </div>
+          <ul className={styles.parts}>
+            {commonParts().map((part) => (
+              <li key={part.name}>
+                <div>
+                  <strong>{partNameJa(part.name)}</strong>
+                  {part.est_price_usd !== null ? <span className={ui.muted}>約 {formatUsd(part.est_price_usd)}</span> : null}
+                </div>
+                <div className={catalogue.links}>
+                  {part.links.map((link) => (
+                    <StoreLinkOut key={link.url} href={link.url} event={{ kind: "part", seller: link.label }}>
+                      {storeLabelJa(link.label)}
+                    </StoreLinkOut>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
 }

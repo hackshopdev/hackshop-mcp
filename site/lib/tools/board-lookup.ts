@@ -1,36 +1,63 @@
-// "Does my board run Muse?" data. The 24 ESP32 boards and their features
-// come from the Muse Gadgets SDK board tables (esp32/README.md,
-// esp32/devices/README.md, esp32/AGENTS.md); the Linux entries come from
-// linux/README.md. All read 2026-10-05 from facebookincubator/muse-gadget-sdk.
+// "Does my board run Muse?" data. The detailed ESP32 entries and their
+// features come from the Muse Gadgets SDK board tables (esp32/README.md,
+// esp32/devices/README.md and the per-board pages, esp32/AGENTS.md); the
+// Linux entries come from linux/README.md, the Bluetooth gadgets from
+// beken/README.md and zephyr/README.md. Re-read 2026-12-21 from
+// meta/muse-gadget-sdk at dfff3ea. The SDK's full ESP32 board list lives in
+// platforms.json (`muse-esp32.sdk_boards`); sdkIndexEntries() turns the rows
+// without a detailed entry here into search results.
 
-import {
-  SDK_DEVICES_README_URL,
-  SDK_ESP32_AGENTS_URL,
-  SDK_ESP32_README_URL,
-  SDK_LINUX_README_URL,
-  SDK_REPO_URL,
-} from "./sources";
+import type { SdkBoard } from "../platform-types";
+
+const SDK_BLOB = "https://github.com/meta/muse-gadget-sdk/blob/main";
+export const SDK_REPO_URL = "https://github.com/meta/muse-gadget-sdk";
+export const SDK_ESP32_README_URL = `${SDK_BLOB}/esp32/README.md`;
+export const SDK_ESP32_AGENTS_URL = `${SDK_BLOB}/esp32/AGENTS.md`;
+export const SDK_DEVICES_README_URL = `${SDK_BLOB}/esp32/devices/README.md`;
+export const SDK_LINUX_README_URL = `${SDK_BLOB}/linux/README.md`;
+export const SDK_BEKEN_README_URL = `${SDK_BLOB}/beken/README.md`;
+export const SDK_ZEPHYR_README_URL = `${SDK_BLOB}/zephyr/README.md`;
+/** Meta's browser installer (platforms.json `muse-esp32.web_flasher_url`). */
+export const MUSE_WEB_FLASHER_URL = "https://meta.github.io/muse-gadget-sdk/";
 
 export type SupportStatus = "supported" | "experimental" | "not-listed";
 export type PortKind = "native" | "ch340" | "ch342" | "ch9102" | "cp2104-or-ch9102";
-export type ShowsOn = "full-ui" | "light" | "screen" | "e-paper" | "led-ring" | "rgb-led" | "linux" | "unknown";
+export type ShowsOn =
+  | "full-ui"
+  | "light"
+  | "screen"
+  | "e-paper"
+  | "led-ring"
+  | "rgb-led"
+  | "eyes"
+  | "linux"
+  | "unknown";
 export type VoiceSupport =
   | "push-to-talk"
   | "buzzer"
   | "text-replies"
   | "app-replies"
+  | "spoken-replies"
   | "needs-mic"
   | "none"
   | "unknown";
-export type CameraSupport = "off-by-default" | "unused" | "none" | "unknown";
+export type CameraSupport = "on" | "off-by-default" | "add-on" | "unused" | "none" | "unknown";
 
 export interface BoardEntry {
   /** URL key for ?board= */
   id: string;
   name: string;
   aliases: string[];
-  family: "esp32" | "linux" | "other";
+  /** "ble": the Bluetooth gadgets on Meta's Beken and Zephyr SDKs. */
+  family: "esp32" | "linux" | "ble" | "other";
   status: SupportStatus;
+  /**
+   * A row of the SDK's board list that hackshop hasn't written up: the
+   * result shows the SDK's own words and links to its board page.
+   */
+  indexOnly?: boolean;
+  /** How the board reaches Muse, when it isn't Wi-Fi (the Bluetooth gadgets). */
+  connection?: string;
   /** One plain sentence that answers "does it run Muse?" */
   verdict: string;
   chip?: string;
@@ -55,9 +82,21 @@ export interface BoardEntry {
   sdkUrl: string;
 }
 
-export const SDK_ESP32_BOARD_COUNT = 24;
+/** The chips the SDK's ESP32 board list uses (esp32/devices/README.md). */
+const LISTED_CHIPS =
+  "Listed ESP32 boards use an ESP32, ESP32-S3, ESP32-C3, ESP32-C5, ESP32-C6, ESP32-C61, ESP32-P4 (with an ESP32-C6 for Wi-Fi) or ESP32-S31 chip.";
+/** How Muse answers (esp32/README.md, esp32/AGENTS.md, main/Kconfig.projbuild). */
+export const REPLIES_TEXT =
+  "Replies from Muse are text by default. Spoken replies need a text-to-speech service you add (the SDK's start_tts hook), live voice calls are an opt-in build setting (CONFIG_MUSE_REALTIME_VOICE), and on boards with PSRAM and a speaker Muse can play a short MP3 (sound.play, up to 512 KB, cut at 30 seconds).";
+/** The opt-in wake word (esp32/README.md, components/muse_wakeword). */
+export const WAKE_WORD_TEXT =
+  "Yes, as an opt-in build: MUSE_WAKEWORD=1 adds \"Hey Muse\" on boards with PSRAM and the full screen UI (not e-paper). It has run on the SenseCAP Watcher and the ESP32-S3-BOX-3, and the reSpeaker XVF3800 and Satellite1 profiles compile it in. The web flasher's images don't include it, and listening keeps the mic on, so battery life is much shorter.";
 
 const BACKUP_FIRST = "Back up the stock firmware before the first flash so you can go back.";
+/** For boards in Meta's web flasher (platforms.json `web_flasher: true`). */
+export const WEB_FLASHER_NOTE = `Install from your browser: Meta's web flasher (${MUSE_WEB_FLASHER_URL}) has this board, in Chrome or Edge on a computer. Its images don't include the "Hey Muse" wake word.`;
+const CH340_PORT = "It uses a CH340 USB bridge, so the port name says usbserial, not usbmodem.";
+const CH343_PORT = "It flashes through a CH343 USB bridge (1a86:55d3), not the chip's own USB.";
 
 export const BOARDS: readonly BoardEntry[] = [
   // ---- Status light boards ----
@@ -81,6 +120,7 @@ export const BOARDS: readonly BoardEntry[] = [
     port: "native",
     flashNotes: [
       "If the light shows green as red, its LED takes green first. Turn off the RGB order option in idf.py menuconfig and rebuild.",
+      WEB_FLASHER_NOTE,
     ],
     deviceIds: ["espressif-esp32-c5-devkitc-1"],
     sdkUrl: SDK_DEVICES_README_URL,
@@ -125,7 +165,7 @@ export const BOARDS: readonly BoardEntry[] = [
     tunnel: true,
     build: "tools/board.sh espressif-s3-devkitc-1 build",
     port: "native",
-    flashNotes: [],
+    flashNotes: [WEB_FLASHER_NOTE],
     deviceIds: ["espressif-esp32-s3-devkitc-1"],
     sdkUrl: SDK_DEVICES_README_URL,
   },
@@ -148,7 +188,7 @@ export const BOARDS: readonly BoardEntry[] = [
     tunnel: false,
     build: "tools/board.sh ideaspark build",
     port: "ch340",
-    flashNotes: ["It uses a CH340 USB bridge, so the port name says usbserial, not usbmodem."],
+    flashNotes: ["It uses a CH340 USB bridge, so the port name says usbserial, not usbmodem.", WEB_FLASHER_NOTE],
     deviceIds: ["ideaspark-esp32-1-9-lcd"],
     sdkUrl: SDK_DEVICES_README_URL,
   },
@@ -175,6 +215,33 @@ export const BOARDS: readonly BoardEntry[] = [
     sdkUrl: SDK_DEVICES_README_URL,
   },
   {
+    id: "esp32-2432s028-cyd",
+    name: "ESP32-2432S028 Cheap Yellow Display (CYD)",
+    aliases: ["cyd", "cheap yellow display", "2432s028", "2432s028r", "esp32-2432s028r", "sunton", "2.8 inch cyd"],
+    family: "esp32",
+    status: "experimental",
+    verdict:
+      "Experimental. It runs the status screen only: status and images on its 2.8\" screen. Touch isn't used, and with no PSRAM there's no home-network tunnel.",
+    chip: "ESP32 (classic)",
+    display: "2.8\" 240x320 LCD",
+    memory: "4 MB flash, no PSRAM",
+    shows: "screen",
+    voice: "none",
+    images: "Color",
+    touch: false,
+    camera: "none",
+    tunnel: false,
+    build: "tools/board.sh esp32-2432s028 build",
+    port: "ch340",
+    flashNotes: [
+      CH340_PORT,
+      "Its 4 MB of flash holds one app slot, so there are no over-the-air updates.",
+      "Its contributor reports a band of noise along the bottom of the screen, so the bottom status bar and the bottom of large images may not show.",
+    ],
+    deviceIds: ["sunton-esp32-2432s028r"],
+    sdkUrl: SDK_DEVICES_README_URL,
+  },
+  {
     id: "sensecap-indicator",
     name: "Seeed SenseCAP Indicator",
     aliases: ["indicator", "sensecap d1", "d1s", "d1pro", "d1 pro"],
@@ -195,6 +262,7 @@ export const BOARDS: readonly BoardEntry[] = [
     flashNotes: [
       "It uses a CH340 USB bridge, so the port name says usbserial, not usbmodem.",
       "The air sensors need Seeed's stock RP2040 firmware. Temperature and humidity come from the Grove AHT20 in the box; plug it in.",
+      WEB_FLASHER_NOTE,
     ],
     deviceIds: ["seeed-sensecap-indicator"],
     sdkUrl: SDK_DEVICES_README_URL,
@@ -220,6 +288,7 @@ export const BOARDS: readonly BoardEntry[] = [
     flashNotes: [
       "It uses a CH340 USB bridge, so the port name says usbserial, not usbmodem.",
       "Each screen refresh takes a second or two.",
+      WEB_FLASHER_NOTE,
     ],
     deviceIds: ["seeed-reterminal-e1001"],
     sdkUrl: SDK_DEVICES_README_URL,
@@ -245,8 +314,63 @@ export const BOARDS: readonly BoardEntry[] = [
     flashNotes: [
       "It uses a CH340 USB bridge, so the port name says usbserial, not usbmodem.",
       "Each screen refresh takes about 30 seconds and flashes. That's normal.",
+      WEB_FLASHER_NOTE,
     ],
     deviceIds: ["seeed-reterminal-e1002"],
+    sdkUrl: SDK_DEVICES_README_URL,
+  },
+  {
+    id: "reterminal-e1003",
+    name: "Seeed reTerminal E1003",
+    aliases: ["e1003", "reterminal e1003", "10.3 e-paper", "10.3 inch e-paper", "it8951"],
+    family: "esp32",
+    status: "supported",
+    verdict: "Yes. Status and images on a 10.3\" e-paper screen, in black and white or 16 grays.",
+    chip: "ESP32-S3",
+    display: "10.3\" 1872x1404 e-paper (IT8951), black and white or 16 gray levels",
+    memory: "32 MB flash, 8 MB PSRAM",
+    shows: "e-paper",
+    voice: "none",
+    images: "Black and white, or 16 grays",
+    touch: false,
+    camera: "none",
+    tunnel: true,
+    build: "tools/board.sh reterminal-e1003 build",
+    port: "ch340",
+    flashNotes: [
+      "It uses a CH340K USB bridge, so the port name says usbserial, not usbmodem.",
+      "Press the green button to confirm pairing.",
+      "The SDK marks its home-network tunnel and battery percent as unverified.",
+    ],
+    deviceIds: ["seeed-reterminal-e1003"],
+    sdkUrl: SDK_DEVICES_README_URL,
+  },
+  {
+    id: "reterminal-sticky",
+    name: "Seeed reTerminal Sticky",
+    aliases: ["sticky", "reterminal sticky", "3.97 e-paper", "3.97 inch e-paper"],
+    family: "esp32",
+    status: "experimental",
+    verdict:
+      "Experimental. An e-paper UI with touch and voice notes on the AI button, checked on one unit. It has no speaker, so replies are text.",
+    chip: "ESP32-S3",
+    display: "3.97\" e-paper (SSD1677 or SSD2677), portrait 480x800, touch",
+    memory: "32 MB flash, 8 MB PSRAM",
+    shows: "full-ui",
+    voice: "push-to-talk",
+    images: "Four grays",
+    touch: true,
+    camera: "none",
+    tunnel: true,
+    build: "tools/board.sh reterminal-sticky build",
+    port: null,
+    flashNotes: [
+      "Back up the factory firmware and any device-specific data before flashing.",
+      CH343_PORT,
+      "It also reads temperature and humidity (SHT40). The SDK marks its home-network tunnel as unverified.",
+      WEB_FLASHER_NOTE,
+    ],
+    deviceIds: ["seeed-reterminal-sticky"],
     sdkUrl: SDK_DEVICES_README_URL,
   },
   // ---- Voice boards without a screen ----
@@ -271,6 +395,7 @@ export const BOARDS: readonly BoardEntry[] = [
     flashNotes: [
       "Flash the ESP32-S3 only, through its own USB port (/dev/cu.usbmodem* on a Mac). Never reflash the XMOS audio chip.",
       "The centre button is push-to-talk. Turn the mute switch on to get its setup role back (pairing and the 5-second reset).",
+      WEB_FLASHER_NOTE,
     ],
     deviceIds: ["home-assistant-voice-pe"],
     sdkUrl: SDK_ESP32_AGENTS_URL,
@@ -294,7 +419,10 @@ export const BOARDS: readonly BoardEntry[] = [
     build: "tools/board.sh seeed-respeaker-lite build",
     buildNote: "Follow the SDK's reSpeaker Lite setup page first.",
     port: "native",
-    flashNotes: ["The XMOS chip needs 16 kHz I2S firmware. The SDK's setup page covers it."],
+    flashNotes: [
+      "The XMOS chip needs Seeed's 16 kHz I2S firmware v1.0.9. The SDK's setup page covers it.",
+      "Speaker playback, the mute toggle and setup reset aren't verified on hardware yet.",
+    ],
     deviceIds: ["seeed-respeaker-lite-xiao-esp32s3", "seeed-respeaker-lite"],
     sdkUrl: SDK_DEVICES_README_URL,
   },
@@ -317,7 +445,7 @@ export const BOARDS: readonly BoardEntry[] = [
     tunnel: true,
     build: "tools/muse/board.sh build s3",
     port: "native",
-    flashNotes: [],
+    flashNotes: [WEB_FLASHER_NOTE],
     deviceIds: ["waveshare-esp32-s3-touch-amoled-1-75c"],
     sdkUrl: SDK_ESP32_AGENTS_URL,
   },
@@ -337,10 +465,9 @@ export const BOARDS: readonly BoardEntry[] = [
     touch: true,
     camera: "none",
     tunnel: true,
-    build: null,
-    buildNote: "Built by hand. The SDK's AGENTS.md has the command for the full-UI boards.",
+    build: "tools/muse/board.sh build s3n",
     port: "native",
-    flashNotes: ["Not the same as the 1.75C. Check the model name on the box before you build."],
+    flashNotes: ["Not the same as the 1.75C. Check the model name on the box before you build.", WEB_FLASHER_NOTE],
     deviceIds: ["waveshare-esp32-s3-touch-amoled-1-75"],
     sdkUrl: SDK_ESP32_AGENTS_URL,
   },
@@ -363,7 +490,7 @@ export const BOARDS: readonly BoardEntry[] = [
     build: "tools/muse/board.sh build box3",
     buildNote: "The SDK's BOX-3 setup page also has PowerShell build and flash commands.",
     port: "native",
-    flashNotes: [],
+    flashNotes: [WEB_FLASHER_NOTE],
     deviceIds: ["espressif-esp32-s3-box-3"],
     sdkUrl: SDK_DEVICES_README_URL,
   },
@@ -385,7 +512,7 @@ export const BOARDS: readonly BoardEntry[] = [
     tunnel: true,
     build: "tools/muse/board.sh build aipi",
     port: "native",
-    flashNotes: [],
+    flashNotes: [WEB_FLASHER_NOTE],
     deviceIds: ["aipi-lite"],
     sdkUrl: SDK_ESP32_AGENTS_URL,
   },
@@ -417,7 +544,7 @@ export const BOARDS: readonly BoardEntry[] = [
     aliases: ["watcher", "sensecap watcher", "w1-a", "himax"],
     family: "esp32",
     status: "supported",
-    verdict: "Yes. Full UI on a round touch screen, and the only listed board whose camera Muse can use.",
+    verdict: "Yes. Full UI on a round touch screen, and Muse can use its camera once you turn it on.",
     chip: "ESP32-S3",
     display: "1.45\" 412x412 round LCD, touch",
     memory: "32 MB flash, 8 MB PSRAM",
@@ -436,6 +563,7 @@ export const BOARDS: readonly BoardEntry[] = [
       "Its USB-C port shows up as two ports. Use the second one, whose name ends in 3. The first is the Himax camera chip.",
       "A flash shows nothing for about three minutes. Don't interrupt it, or the board won't boot until a flash succeeds.",
       "If plain esptool already failed with 0107 or 0105, it erased the bootloader. The board is not bricked: flash again with the SDK's paced tool.",
+      WEB_FLASHER_NOTE,
     ],
     deviceIds: ["seeed-sensecap-watcher"],
     sdkUrl: SDK_ESP32_AGENTS_URL,
@@ -489,6 +617,7 @@ export const BOARDS: readonly BoardEntry[] = [
       "First flash only: it ships with UiFlow2, which turns off the chip's USB serial port, and it has no BOOT button. Paste the SDK's REPL snippet to turn USB serial back on.",
       "Pass --after no-reset to esptool until Muse is on, and back up the full 8 MB first (read-flash 0 0x800000 sticks3.bin).",
       "Later flashes need none of this.",
+      WEB_FLASHER_NOTE,
     ],
     deviceIds: ["m5stack-sticks3"],
     sdkUrl: SDK_DEVICES_README_URL,
@@ -511,7 +640,7 @@ export const BOARDS: readonly BoardEntry[] = [
     tunnel: true,
     build: "tools/muse/board.sh build stopwatch",
     port: "native",
-    flashNotes: ["It uses the chip's own USB port, so flashing needs nothing special."],
+    flashNotes: ["It uses the chip's own USB port, so flashing needs nothing special.", WEB_FLASHER_NOTE],
     deviceIds: ["m5stack-stopwatch"],
     sdkUrl: SDK_DEVICES_README_URL,
   },
@@ -533,9 +662,35 @@ export const BOARDS: readonly BoardEntry[] = [
     tunnel: true,
     build: "tools/muse/board.sh build cores3",
     port: "native",
-    flashNotes: ["If esptool can't connect, hold RST for 3 seconds until the green LED lights. That enters the bootloader."],
+    flashNotes: ["If esptool can't connect, hold RST for 3 seconds until the green LED lights. That enters the bootloader.", WEB_FLASHER_NOTE],
     deviceIds: ["m5stack-cores3"],
     sdkUrl: SDK_DEVICES_README_URL,
+  },
+  {
+    id: "m5stack-stackchan",
+    name: "M5Stack Stack-Chan",
+    aliases: ["stack-chan", "stackchan", "stack chan", "m5 stack-chan", "stackchan robot"],
+    family: "esp32",
+    status: "supported",
+    verdict:
+      "Yes. Full UI with touch and PWR push-to-talk, and the robot head nods and turns as Muse listens, thinks and speaks.",
+    chip: "ESP32-S3 (M5Stack CoreS3)",
+    display: "2\" 320x240 LCD, touch, on a pan/tilt base",
+    memory: "16 MB flash, 8 MB PSRAM",
+    shows: "full-ui",
+    voice: "push-to-talk",
+    images: "Color",
+    touch: true,
+    camera: "unused",
+    tunnel: true,
+    build: "tools/muse/board.sh build stackchan",
+    port: "native",
+    flashNotes: [
+      "Plug the cable into the base's USB-C port, so it doesn't pull against the head's motors.",
+      "If it doesn't restart into the bootloader, hold RST (next to the microSD slot) for 3 seconds until the green LED lights.",
+    ],
+    deviceIds: ["m5stack-stackchan"],
+    sdkUrl: `${SDK_BLOB}/esp32/devices/m5stack-stackchan.md`,
   },
   {
     id: "jc3248w535",
@@ -543,7 +698,7 @@ export const BOARDS: readonly BoardEntry[] = [
     aliases: ["guition", "jc3248", "jc3248w535c", "3.5 inch"],
     family: "esp32",
     status: "supported",
-    verdict: "Yes. Full UI with touch and a speaker. Push-to-talk needs a microphone you add.",
+    verdict: "Yes. Full UI with touch and a speaker. Push-to-talk needs a PDM or I2S microphone you add.",
     chip: "ESP32-S3",
     display: "3.5\" 320x480 IPS LCD, touch",
     memory: "16 MB flash, 8 MB PSRAM",
@@ -557,11 +712,88 @@ export const BOARDS: readonly BoardEntry[] = [
     backup: "python -m esptool --chip esp32s3 -p PORT read-flash 0 0x1000000 jc3248w535.bin",
     port: "native",
     flashNotes: [
-      "It has no microphone. Push-to-talk records silence until you wire in an I2S MEMS mic such as an INMP441.",
+      "It has no microphone. Push-to-talk records silence until you wire in a PDM mic (such as an MP34DT05) or an I2S mic (such as an INMP441) and pick it in menuconfig.",
       BACKUP_FIRST,
     ],
     deviceIds: ["guition-jc3248w535"],
     sdkUrl: SDK_DEVICES_README_URL,
+  },
+  {
+    id: "waveshare-s3-touch-lcd-7",
+    name: "Waveshare ESP32-S3-Touch-LCD-7",
+    aliases: ["lcd7", "lcd-7", "waveshare lcd 7", "waveshare 7 inch", "s3 touch lcd 7", "esp32-s3-touch-lcd-7"],
+    family: "esp32",
+    status: "supported",
+    verdict: "Yes. The full UI and images on a 7\" touch screen. It has no built-in audio, so there's no push-to-talk.",
+    chip: "ESP32-S3",
+    display: "7\" 800x480 RGB LCD, touch",
+    memory: "16 MB flash, 8 MB PSRAM",
+    shows: "full-ui",
+    voice: "none",
+    images: "Color",
+    touch: true,
+    camera: "none",
+    tunnel: true,
+    build: "tools/muse/board.sh build lcd7",
+    port: null,
+    flashNotes: [CH343_PORT, "BOOT is for flashing only. Settings open on the touch screen."],
+    deviceIds: ["waveshare-esp32-s3-touch-lcd-7"],
+    sdkUrl: SDK_DEVICES_README_URL,
+  },
+  {
+    id: "waveshare-p4-touch-lcd-3-5",
+    name: "Waveshare ESP32-P4-WIFI6-Touch-LCD-3.5",
+    aliases: ["p4 lcd 3.5", "p4lcd35", "p4 3.5", "esp32-p4 3.5", "esp32-p4-wifi6-touch-lcd-3.5"],
+    family: "esp32",
+    status: "supported",
+    verdict:
+      "Yes. Full UI on a 3.5\" touch screen with push-to-talk on BOOT. Wi-Fi and Bluetooth run on its ESP32-C6, and an add-on camera module can take photos.",
+    chip: "ESP32-P4 (plus an ESP32-C6 for Wi-Fi and Bluetooth)",
+    display: "3.5\" 320x480 LCD, touch",
+    memory: "16 MB flash, 32 MB PSRAM",
+    shows: "full-ui",
+    voice: "push-to-talk",
+    images: "Color",
+    touch: true,
+    camera: "add-on",
+    tunnel: true,
+    build: "tools/muse/board.sh build p4lcd35",
+    buildNote: "For photos, add an OV5647 module on the MIPI-CSI connector and build with the SDK's camera overlay.",
+    port: null,
+    flashNotes: [
+      "The ESP32-C6 has to run ESP-Hosted 2.12 (the SDK tested 2.12.13). One that shipped older failed Bluetooth pairing until it was updated once from the P4, as the SDK's setup page shows.",
+      "The build targets P4 silicon v3.x. Boards with v1.x silicon need other build settings, which the SDK hasn't tested.",
+      CH343_PORT,
+    ],
+    deviceIds: ["waveshare-esp32-p4-wifi6-touch-lcd-3-5"],
+    sdkUrl: `${SDK_BLOB}/esp32/devices/waveshare-p4-lcd35.md`,
+  },
+  {
+    id: "waveshare-p4-touch-lcd-4-3",
+    name: "Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3",
+    aliases: ["p4 lcd 4.3", "p4lcd43", "p4 4.3", "esp32-p4 4.3", "esp32-p4-wifi6-touch-lcd-4.3"],
+    family: "esp32",
+    status: "experimental",
+    verdict:
+      "Experimental. Full UI on a 4.3\" portrait touch screen, with push-to-talk on BOOT or the on-screen mic. Images and over-the-air updates are unverified.",
+    chip: "ESP32-P4 (plus an ESP32-C6 for Wi-Fi and Bluetooth)",
+    display: "4.3\" 480x800 MIPI-DSI LCD (ST7701), touch",
+    memory: "32 MB flash (Muse uses 16 MB), 32 MB PSRAM",
+    shows: "full-ui",
+    voice: "push-to-talk",
+    images: "Color (unverified)",
+    touch: true,
+    camera: "none",
+    tunnel: true,
+    build: "tools/muse/board.sh build p4lcd43",
+    port: null,
+    flashNotes: [
+      "As on the 3.5, the ESP32-C6 needs ESP-Hosted 2.12.13 before Wi-Fi and Bluetooth work.",
+      "Its POWER button isn't wired to the chip, so Muse can't switch the board off, and on USB the battery percentage reads near 100%.",
+      CH343_PORT,
+    ],
+    deviceIds: ["waveshare-esp32-p4-wifi6-touch-lcd-4-3"],
+    sdkUrl: `${SDK_BLOB}/esp32/devices/waveshare-p4-lcd43.md`,
   },
   {
     id: "stickc-plus2",
@@ -585,6 +817,7 @@ export const BOARDS: readonly BoardEntry[] = [
     flashNotes: [
       "Its CH9102 USB bridge drops out above 230400 baud. The SDK's flash script uses 230400.",
       `${BACKUP_FIRST} It ships with M5Stack's factory firmware.`,
+      WEB_FLASHER_NOTE,
     ],
     deviceIds: ["m5stack-stickc-plus2"],
     sdkUrl: SDK_DEVICES_README_URL,
@@ -612,6 +845,7 @@ export const BOARDS: readonly BoardEntry[] = [
       "Check the revision on the back sticker or the board. Only v1.0 (AXP192) works.",
       "Its USB bridge is a CP2104 or CH9102F, so the SDK flashes it at 230400 baud.",
       BACKUP_FIRST,
+      WEB_FLASHER_NOTE,
     ],
     deviceIds: ["m5stack-core2-v1-0", "m5stack-core2"],
     sdkUrl: SDK_DEVICES_README_URL,
@@ -637,6 +871,67 @@ export const BOARDS: readonly BoardEntry[] = [
     flashNotes: [],
     deviceIds: ["freenove-fnk0104b"],
     sdkUrl: SDK_DEVICES_README_URL,
+  },
+  // ---- Bluetooth gadgets: Meta's Beken and Zephyr SDKs ----
+  {
+    id: "beken-bk7258-ai-toy",
+    name: "Beken BK7258 AI Toy dev board",
+    aliases: ["bk7258", "beken", "beken ai toy", "ai toy dev board", "aidk ai toy", "bk7258-dev-board"],
+    family: "ble",
+    status: "experimental",
+    verdict:
+      "Experimental, on Meta's separate Beken SDK. Hold a key and talk: Muse answers out loud over Bluetooth while two round screens act as its eyes, and it can take photos.",
+    connection: "The Muse app over Bluetooth LE. On Wi-Fi it also holds its own Muse session",
+    chip: "Beken BK7258",
+    display: "Two 160x160 round LCDs (the avatar's eyes)",
+    memory: "8 MB flash, 16 MB PSRAM",
+    shows: "eyes",
+    voice: "spoken-replies",
+    images: null,
+    touch: false,
+    camera: "on",
+    tunnel: null,
+    build: "cd beken && tools/fetch_sdk.sh ~/beken-sdk && export BEKEN_SDK_ROOT=~/beken-sdk && tools/build.sh",
+    buildNote: "It builds on a Linux x86_64 computer only and flashes with Beken's own closed tool, BKFIL.",
+    backup: "python3 tools/bkflash.py --port /dev/ttyUSB0 dump stock.bin",
+    port: null,
+    flashNotes: [
+      "Bluetooth gadget support is experimental while the Muse apps gate it. Turn on Allow community devices in the Muse app (Settings > Devices, under Developer mode).",
+      "Copy the SD card's files off first: the first boot formats the board's 128 MB SD NAND, and the flash backup doesn't cover it.",
+      "Flash, back up and set the token on the USB TO UART port, a CH340 bridge. Press RST when a tool waits for the chip.",
+    ],
+    deviceIds: ["beken-bk7258-ai-toy-dev-board"],
+    sdkUrl: SDK_BEKEN_README_URL,
+  },
+  {
+    id: "seeed-xiao-nrf54l15-sense",
+    name: "Seeed XIAO nRF54L15 Sense",
+    aliases: ["nrf54l15", "xiao nrf54l15", "xiao nrf54", "nrf54", "zephyr"],
+    family: "ble",
+    status: "experimental",
+    verdict:
+      "Experimental, on Meta's separate Zephyr SDK. A thumb-size push-to-talk Bluetooth gadget: hold the button and it streams your voice to the Muse app. No Wi-Fi, screen or speaker.",
+    connection: "The Muse app over Bluetooth LE. No Wi-Fi",
+    chip: "Nordic nRF54L15",
+    display: "None (one LED)",
+    shows: "light",
+    voice: "app-replies",
+    images: null,
+    touch: false,
+    camera: "none",
+    tunnel: null,
+    build:
+      "west build --sysbuild -b xiao_nrf54l15/nrf54l15/cpuapp path/to/muse-gadget-sdk/zephyr -d build-xiao -- -DEXTRA_CONF_FILE=$HOME/.config/muse-gadgets/zephyr-sdk-token.conf -DSB_EXTRA_CONF_FILE=sysbuild-dev.conf",
+    buildNote:
+      "Set up Zephyr v4.4.2 and Zephyr SDK 1.0.1 first, and keep your token in that conf file, never on the command line. Then flash with tools/flash_hex.py and pyocd flash -t nrf54l.",
+    port: null,
+    flashNotes: [
+      "Bluetooth gadget support is experimental while the Muse apps gate it. Turn on Allow community devices in the Muse app (Settings > Devices, under Developer mode).",
+      "Get the Sense variant: it has the microphone. The plain XIAO nRF54L15 builds too, but sends a test tone.",
+      "With no phone around it can keep about 90 seconds of clips. A firmware update drops them, so let the app download them first.",
+    ],
+    deviceIds: ["seeed-xiao-nrf54l15-sense"],
+    sdkUrl: SDK_ZEPHYR_README_URL,
   },
   // ---- Linux SDK ----
   {
@@ -766,7 +1061,7 @@ export const BOARDS: readonly BoardEntry[] = [
     family: "other",
     status: "not-listed",
     verdict:
-      "Not on the list. The SDK does run on other classic ESP32 boards (the ideaspark, StickC Plus2 and Core2), and its devices README shows how to add a board.",
+      "Not on the list. The SDK does run on other classic ESP32 boards (the ideaspark, the CYD, the StickC Plus2 and the Core2 among them), and its devices README shows how to add a board.",
     chip: "ESP32 (classic)",
     shows: "unknown",
     voice: "unknown",
@@ -782,12 +1077,12 @@ export const BOARDS: readonly BoardEntry[] = [
   },
   {
     id: "other-esp32-chips",
-    name: "ESP32-C3, S2, H2 or P4 boards",
-    aliases: ["esp32-c3", "c3", "supermini", "esp32-s2", "s2", "esp32-h2", "esp32-p4", "p4", "xiao esp32c3"],
+    name: "ESP32-S2, ESP32-H2 or ESP32-C2 boards, or an unlisted ESP32-C3 board",
+    aliases: ["esp32-s2", "s2", "esp32-h2", "h2", "esp32-c2", "c2", "supermini", "xiao esp32c3"],
     family: "other",
     status: "not-listed",
     verdict:
-      "Not on the list. Every listed ESP32 board uses an ESP32, ESP32-S3, ESP32-C5 or ESP32-C6 chip.",
+      `Not on the list. ${LISTED_CHIPS} Two ESP32-C3 boards are listed (the one with a 0.42" OLED and the FoloToy AI Passport), but not the SuperMini or the XIAO ESP32C3.`,
     shows: "unknown",
     voice: "unknown",
     images: null,
@@ -805,7 +1100,7 @@ export const BOARDS: readonly BoardEntry[] = [
 export const UNKNOWN_BOARD_CHECKS: ReadonlyArray<{ title: string; body: string }> = [
   {
     title: "The chip",
-    body: "Every listed ESP32 board uses an ESP32, ESP32-S3, ESP32-C5 or ESP32-C6. The chip name is printed on the metal shield or in the seller's specs.",
+    body: `${LISTED_CHIPS} Meta's separate Beken and Zephyr SDKs add the BK7258 and the nRF54L15. The chip name is printed on the metal shield or in the seller's specs.`,
   },
   {
     title: "PSRAM",
@@ -813,11 +1108,11 @@ export const UNKNOWN_BOARD_CHECKS: ReadonlyArray<{ title: string; body: string }
   },
   {
     title: "Flash size",
-    body: "Boards with the full UI need 16 MB of flash or more. The StickS3, StickC Plus2 and Cardputer ADV use a special 8 MB layout.",
+    body: "Boards with the full UI usually have 16 MB of flash or more. A few 8 MB boards, such as the StickS3, StickC Plus2 and Cardputer ADV, use a special 8 MB layout.",
   },
   {
     title: "Screen and audio",
-    body: "A new kind of display, or running the full avatar UI, needs code as well as settings. Push-to-talk needs a microphone. Replies from Muse are text.",
+    body: `A new kind of display, or running the full avatar UI, needs code as well as settings. Push-to-talk needs a microphone. ${REPLIES_TEXT}`,
   },
   {
     title: "A Linux computer instead?",
@@ -872,23 +1167,25 @@ export function matchScore(entry: BoardEntry, query: string): number {
 /** Boards that match the query, best first. Empty query returns every board. */
 export function searchBoards(query: string, boards: readonly BoardEntry[] = BOARDS): BoardEntry[] {
   if (!normalize(query)) return [...boards];
+  // On a tie, a board on the SDK's lists beats a "not listed" catch-all.
+  const unlisted = (entry: BoardEntry) => (entry.status === "not-listed" ? 1 : 0);
   return boards
     .map((entry, index) => ({ entry, index, score: matchScore(entry, query) }))
     .filter((row) => row.score > 0)
-    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .sort((a, b) => b.score - a.score || unlisted(a.entry) - unlisted(b.entry) || a.index - b.index)
     .map((row) => row.entry);
 }
 
-export function boardById(id: string | null | undefined): BoardEntry | null {
+export function boardById(id: string | null | undefined, boards: readonly BoardEntry[] = BOARDS): BoardEntry | null {
   if (!id) return null;
-  return BOARDS.find((entry) => entry.id === id) ?? null;
+  return boards.find((entry) => entry.id === id) ?? null;
 }
 
 /** The answer for a free-text board name: the best match, or null for "not listed". */
-export function lookupBoard(query: string): BoardEntry | null {
-  const byId = boardById(query.trim());
+export function lookupBoard(query: string, boards: readonly BoardEntry[] = BOARDS): BoardEntry | null {
+  const byId = boardById(query.trim(), boards);
   if (byId) return byId;
-  return searchBoards(query)[0] ?? null;
+  return searchBoards(query, boards)[0] ?? null;
 }
 
 export const STATUS_LABEL: Record<SupportStatus, string> = {
@@ -910,22 +1207,26 @@ const SHOWS_TEXT: Record<ShowsOn, string> = {
   "e-paper": "Status on e-paper",
   "led-ring": "Status on the LED ring",
   "rgb-led": "Status on a single RGB LED",
+  eyes: "The avatar's eyes on two round screens",
   linux: "No screen needed. Muse runs commands on the machine",
   unknown: "Unknown until someone ports it",
 };
 
 const VOICE_TEXT: Record<VoiceSupport, string> = {
-  "push-to-talk": "Push-to-talk. Replies show as text on the screen",
+  "push-to-talk": "Push-to-talk. Replies show as text on the screen by default",
   buzzer: "Push-to-talk. Replies show as text; the speaker is a small buzzer",
   "text-replies": "Push-to-talk over the control session. Replies scroll past as text",
   "app-replies": "Push-to-talk. Replies show up in the Muse app",
-  "needs-mic": "Push-to-talk once you add an I2S microphone",
+  "spoken-replies": "Push-to-talk. Muse answers out loud on the speaker",
+  "needs-mic": "Push-to-talk once you add a PDM or I2S microphone",
   none: "No",
   unknown: "Unknown",
 };
 
 const CAMERA_TEXT: Record<CameraSupport, string> = {
+  on: "Yes. Ask Muse to take a picture",
   "off-by-default": "Yes. Turn on camera capture in the build settings (off by default)",
+  "add-on": "With an add-on camera module and the camera build settings (off by default)",
   unused: "It has a camera, but the SDK doesn't use it yet",
   none: "No",
   unknown: "Unknown",
@@ -943,7 +1244,18 @@ export function whatWorks(entry: BoardEntry): WorksRow[] {
   if (entry.status === "not-listed") {
     return [{ label: "What works", value: "Unknown. Nobody has added this board to the SDK yet", ok: null }];
   }
+  if (entry.indexOnly) {
+    return [
+      {
+        label: "What works",
+        value: "It's on the SDK's board list. hackshop hasn't written it up yet, so check the SDK's board page for its features",
+        ok: null,
+      },
+    ];
+  }
+  const camera = ["on", "off-by-default", "add-on"].includes(entry.camera);
   return [
+    ...(entry.connection ? [{ label: "Connects through", value: entry.connection, ok: null }] : []),
     { label: "Shows", value: SHOWS_TEXT[entry.shows], ok: entry.shows === "full-ui" ? true : null },
     { label: "Voice", value: VOICE_TEXT[entry.voice], ok: entry.voice === "none" ? false : true },
     {
@@ -952,12 +1264,16 @@ export function whatWorks(entry: BoardEntry): WorksRow[] {
       ok: entry.images !== null,
     },
     { label: "Touch", value: entry.touch ? "Yes" : "No", ok: entry.touch === true },
-    { label: "Camera", value: CAMERA_TEXT[entry.camera], ok: entry.camera === "off-by-default" },
-    {
-      label: "Home-network tunnel",
-      value: entry.tunnel ? "Yes" : "No (needs PSRAM). Muse can still reach and control it",
-      ok: entry.tunnel === true,
-    },
+    { label: "Camera", value: CAMERA_TEXT[entry.camera], ok: camera },
+    ...(entry.tunnel === null
+      ? []
+      : [
+          {
+            label: "Home-network tunnel",
+            value: entry.tunnel ? "Yes" : "No (needs PSRAM). Muse can still reach and control it",
+            ok: entry.tunnel,
+          },
+        ]),
   ];
 }
 
@@ -997,12 +1313,79 @@ export function resolveAllLinks(
     .filter((links) => links.boardPage !== null || links.buildPage !== null);
 }
 
-export function supportedCount(): { esp32: number; experimental: number } {
-  const esp32 = BOARDS.filter((entry) => entry.family === "esp32");
-  return {
-    esp32: esp32.length,
-    experimental: esp32.filter((entry) => entry.status === "experimental").length,
-  };
+/** The bits of a platforms.json platform the board list needs. */
+export interface SdkPlatformLike {
+  id: string;
+  sdk_boards?: ReadonlyArray<Pick<SdkBoard, "name" | "caveat" | "chip" | "display" | "build" | "doc_url" | "web_flasher" | "device_id"> & { status: string }>;
+}
+export type SdkBoardRow = NonNullable<SdkPlatformLike["sdk_boards"]>[number];
+
+/** The SDK's own ESP32 board list (platforms.json `muse-esp32.sdk_boards`). */
+export function sdkBoardRows(platforms: readonly SdkPlatformLike[], platformId = "muse-esp32"): SdkBoardRow[] {
+  return [...(platforms.find((platform) => platform.id === platformId)?.sdk_boards ?? [])];
 }
 
-export { SDK_REPO_URL };
+/** How many boards the SDK's ESP32 list names, and how many it marks experimental. */
+export function sdkBoardCounts(platforms: readonly SdkPlatformLike[]): { esp32: number; experimental: number } {
+  const rows = sdkBoardRows(platforms);
+  return { esp32: rows.length, experimental: rows.filter((row) => row.status === "experimental").length };
+}
+
+/** The detailed entry for a row of the SDK's list, if hackshop has one. */
+export function entryForSdkRow(row: SdkBoardRow, boards: readonly BoardEntry[] = BOARDS): BoardEntry | null {
+  if (row.device_id) {
+    const byDevice = boards.find((entry) => entry.deviceIds.includes(row.device_id!));
+    if (byDevice) return byDevice;
+  }
+  return null;
+}
+
+function slug(text: string): string {
+  return normalize(text).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+/**
+ * Search entries for the rows of the SDK's ESP32 list that have no detailed
+ * entry here, in the SDK's words: name, chip, display, build command, caveat.
+ */
+export function sdkIndexEntries(platforms: readonly SdkPlatformLike[], boards: readonly BoardEntry[] = BOARDS): BoardEntry[] {
+  return sdkBoardRows(platforms)
+    .filter((row) => entryForSdkRow(row, boards) === null)
+    .map((row) => {
+      const experimental = row.status === "experimental";
+      // The board.sh profile ("185c", "lcd128") is how the SDK's docs name a board.
+      const profile = row.build?.match(/board\.sh (?:build (\S+)|(\S+) build)/);
+      const caveat = row.caveat ? ` ${row.caveat}` : "";
+      const aliases = [
+        ...(profile ? [profile[1] ?? profile[2]!] : []),
+        // The name without its maker ("reSpeaker XVF3800 ..."), so it beats a shorter sibling's alias.
+        ...(row.name.includes(" ") ? [row.name.slice(row.name.indexOf(" ") + 1)] : []),
+        // Rarer chips ("ESP32-C61", "ESP32-S31"); the plain ESP32 and ESP32-S3 would match half the list.
+        ...(/^ESP32-(?!S3\b)[A-Z]\d+$/.test(row.chip) ? [row.chip] : []),
+      ];
+      return {
+        id: `sdk-${slug(row.name)}`,
+        name: row.name,
+        aliases,
+        family: "esp32" as const,
+        status: experimental ? ("experimental" as const) : ("supported" as const),
+        indexOnly: true,
+        verdict: experimental
+          ? `Experimental. It's on the SDK's board list.${caveat}`
+          : `Yes. It's on the SDK's board list.${caveat}`,
+        chip: row.chip,
+        display: row.display,
+        shows: "unknown" as const,
+        voice: "unknown" as const,
+        images: null,
+        touch: null,
+        camera: "unknown" as const,
+        tunnel: null,
+        build: row.build,
+        port: null,
+        flashNotes: row.web_flasher ? [WEB_FLASHER_NOTE] : [],
+        deviceIds: [],
+        sdkUrl: row.doc_url,
+      };
+    });
+}

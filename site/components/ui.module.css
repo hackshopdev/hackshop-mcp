@@ -52,6 +52,11 @@
   color: var(--muted);
 }
 
+.sectionHead .eyebrow {
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+
 .eyebrow {
   margin: 0 0 10px;
   color: var(--accent);

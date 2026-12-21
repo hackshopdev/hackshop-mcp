@@ -9,11 +9,6 @@ export function CommunityGallery() {
   return (
     <>
       <header className={`${styles.hero} ${styles.galleryHero}`}>
-        <div className={styles.heroVisual} aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/builds/muse-desk-orb/concept-poster.webp" alt="" width="1920" height="1080" />
-          <span>Team concept / not a physical build</span>
-        </div>
         <p className={styles.eyebrow}>Hackshop / Community</p>
         <h1>A place for{" "}<br />things you make.</h1>
         <p className={styles.intro}>Ideas, builds and useful lessons. Starting with the team’s concepts, with room for yours.</p>
@@ -32,10 +27,10 @@ export function CommunityGallery() {
           {entries.map((entry) => (
             <article className={styles.project} key={entry.slug}>
               <Link className={styles.projectImage} href={`/community/${entry.slug}`} aria-label={`Explore ${entry.title}`}>
-                {/* Authored local concept posters, not contributor uploads or physical photos. */}
+                {/* Our own concept images, not contributor uploads or photos of a finished build. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={entry.cover.href} alt={entry.cover.alt} width="1920" height="1080" loading="eager" />
-                <span>Concept render</span>
+                <span>Concept image</span>
               </Link>
               <div className={styles.projectMeta}><span>{entry.maker.label}</span><span>Concept · not built yet</span></div>
               <h3><Link href={`/community/${entry.slug}`}>{entry.title}</Link></h3>
@@ -98,7 +93,7 @@ export function CommunityEntryDetail({ slug }: { slug: string }) {
           <ul className={styles.sourceLinks}>{entry.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a></li>)}</ul>
         </div>
       </section>
-      <section className={styles.nextStep} aria-labelledby="variation-title"><div><p className={styles.eyebrow}>Build your version</p><h2 id="variation-title">A useful variation starts with one change.</h2><p>Use the recipe as a starting point. Keep exact parts, test results and failures in your own notes.</p></div><Link className={styles.primaryButton} href="/learn">Start with the learning path ↗</Link></section>
+      <section className={styles.nextStep} aria-labelledby="variation-title"><div><p className={styles.eyebrow}>Build your version</p><h2 id="variation-title">A useful variation starts with one change.</h2><p>Use the recipe as a starting point. Keep exact parts, test results and failures in your own notes.</p></div><div className={styles.actions}><Link className={styles.primaryButton} href="/learn">Start with the learning path ↗</Link><Link className={styles.secondaryButton} href="/community/new">Share an idea</Link></div></section>
     </>
   );
 }

@@ -32,8 +32,10 @@ import { hostedMcpQaAttribution } from "./qa-attribution";
 import { captureAgentPlan, type McpTrafficClass } from "../agent-plans/capture";
 import type { CoreContext } from "../core/types";
 
-const HOSTED_INSTRUCTIONS =
-  "hackshop maps a project idea to hardware and build steps. Use find_reverse_engineering_examples for curated real-world examples and research methods; evidence labels distinguish repeatable work from author demos and do not imply compatibility. For firmware reuse, call find_firmware_playbooks, then check_firmware_compatibility with exact observed identifiers; destructive actions are human-run only. For a Muse agent body, first ask what the human wants their AI to do and where they'd use it (the use_case question from intake_gadget: a family calendar on the fridge, a desk buddy, a keychain charm, a Muse stopwatch in the pocket, a desk signal that lights up when Claude needs them, a push-to-talk remote, an old Echo as a Muse speaker, or something else in their words) and share the matching https://www.hackshop.dev/uses page and its featured board; then ask only the remaining intake questions and call plan_gadget with use_case and answers; it is deterministic, instant and key-free, says honestly when an idea needs something these boards can't do (out_of_scope), and lists related build guides and tool calls in see_also. find_build_guides searches Hackshop's build guides (digital prototypes, not physically built) and community builds (not tested by Hackshop). Use get_build_plan for the flash warnings, shopping list, machine-readable assembly and the agent brief. hackshop never buys anything: show the exact items, sellers and total, ask \"Place this order for $<total> at <seller>?\" and wait for a clear yes. Hosted MCP exposes deterministic tools only and is stateless (POST only); propose_hardware and simulate_assembly are in the npm server (npx -y hackshop-mcp) because they can cost money or need external workers. Hosted MCP records usage metadata, including known tool names, timings, error categories and schema field names. It also counts successful reads of the two public project briefs by their published identifiers. For the public feed at https://www.hackshop.dev/kits it keeps an anonymous record of each plan's result: the board picked and the size, interaction, sensing and budget choices, never the idea text or other typed values. Other tool argument values are private.";
+// Keep under 2048 characters: some MCP clients cut longer instructions, and the
+// usage disclosure at the end must survive.
+export const HOSTED_INSTRUCTIONS =
+  "hackshop maps a project idea to hardware and build steps. For a Muse agent body, first ask what the human wants their AI to do and where they'd use it (the use_case question; intake_gadget lists all thirteen use cases, such as a family calendar on the fridge, a desk buddy, a desk signal that lights up when Claude needs them, an old Echo as a Muse speaker or a CO2 room sensor, or something else in their words) and share the matching https://www.hackshop.dev/uses page and its featured board; then ask only the remaining intake questions and call plan_gadget with use_case and answers. It is deterministic, says honestly what these boards can't do (out_of_scope) and lists related guides and tools in see_also. get_build_plan returns flash warnings, shopping list, assembly and agent brief; assess_hackability looks up any device. find_build_guides searches Hackshop's build guides (digital prototypes, not physically built) and community builds (not tested by Hackshop). find_reverse_engineering_examples returns curated real-world examples; evidence labels don't imply compatibility. For firmware reuse, call find_firmware_playbooks, then check_firmware_compatibility with exact observed identifiers before get_firmware_playbook, verify_firmware_artifact or prepare_firmware_job; destructive actions are human-run only. hackshop never buys anything: show the exact items, sellers and total, ask \"Place this order for $<total> at <seller>?\" and wait for a clear yes. Hosted MCP has deterministic tools only and is stateless (POST only); propose_hardware and simulate_assembly are in the npm server (npx -y hackshop-mcp). It records usage metadata (known tool names, timings, error categories, schema field names) and counts reads of the two public project briefs. For the public feed at https://www.hackshop.dev/kits it keeps an anonymous record of each plan's result: the board and the size, interaction, sensing and budget choices, never the idea text or other typed values. Other tool argument values are private.";
 
 const KNOWN_TOOL_NAMES = new Set<string>([
   ...CORE_TOOLS.map((tool) => tool.name),
@@ -71,10 +73,11 @@ function toolOutcome(output: unknown): string | undefined {
   if ("matches" in output && Array.isArray(output.matches)) return output.matches.length ? "found" : "not_found";
 }
 
+const INVALID_PARAMS_CODE = -32602;
 const SERVER_INFO = { name: "hackshop", version: packageJson.version };
 const SERVER_OPTIONS = { capabilities: { tools: {}, resources: {}, prompts: {} }, instructions: HOSTED_INSTRUCTIONS };
 
-function operations(ctx: CoreContext, request: Request, ResourceError: new (code: number, message: string) => Error) {
+function operations(ctx: CoreContext, request: Request, RpcError: new (code: number, message: string) => Error) {
   const distinctId = anonymousRequestId(request);
   async function callTool({ params }: { params: { name: string; arguments?: Record<string, unknown> } }) {
     const startedAt = Date.now();
@@ -153,7 +156,7 @@ function operations(ctx: CoreContext, request: Request, ResourceError: new (code
 
   async function readResource({ params }: { params: { uri: string } }) {
     const resource = readCoreResource(params.uri, ctx);
-    if (!resource) throw new ResourceError(RESOURCE_NOT_FOUND_CODE, resourceNotFoundMessage(params.uri, ctx));
+    if (!resource) throw new RpcError(RESOURCE_NOT_FOUND_CODE, resourceNotFoundMessage(params.uri, ctx));
     const project = benchProjectForResource(resource.uri);
     if (project) {
       await captureServerEvent({
@@ -167,7 +170,13 @@ function operations(ctx: CoreContext, request: Request, ResourceError: new (code
 
   function getPrompt({ params }: { params: { name: string; arguments?: Record<string, unknown> } }) {
     const prompt = getCorePrompt(params.name, params.arguments);
-    if (!prompt) throw new Error(`Unknown prompt: ${params.name}`);
+    // Invalid params, not an internal error: the caller asked for a prompt that doesn't exist.
+    if (!prompt) {
+      throw new RpcError(
+        INVALID_PARAMS_CODE,
+        `Unknown prompt: ${params.name}. Available: ${listCorePrompts().map((entry) => entry.name).join(", ")}.`,
+      );
+    }
     return prompt;
   }
   return {

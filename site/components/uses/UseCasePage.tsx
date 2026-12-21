@@ -5,7 +5,6 @@ import {
   BODY_PATHS,
   DIFFICULTY_TEXT,
   USES_INDEX,
-  boardPriceLabel,
   creditField,
   creditsFor,
   hardwareFor,
@@ -13,13 +12,14 @@ import {
   localHref,
   relatedUses,
   useCampaign,
+  useCasePriceLabel,
   useCaseJsonLd,
   usePath,
   type CommunityCredit,
   type UseCase,
   type UsesLocale,
 } from "@/lib/uses";
-import { LanguageSwitch, ShareRow, TrackedLink } from "./UsesParts";
+import { ShareRow, TrackedLink } from "./UsesParts";
 import { UsesTracking } from "./UsesTracking";
 import styles from "./uses.module.css";
 
@@ -31,10 +31,14 @@ const formatDate = (iso: string, locale: UsesLocale) =>
 export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: UsesLocale }) {
   const ja = locale === "ja";
   const hardware = hardwareFor(useCase.featured, locale);
+  // No timed build, no stat: an empty "Setup" figure tells the reader nothing.
+  const hours = useCase.untimed ? null : hardware.hours;
   const jpSellers = japaneseSellersFor(useCase.featured);
   const credits = creditsFor(useCase);
   const related = relatedUses(useCase);
   const [primary, ...moreBuild] = useCase.build;
+  // Hackshop has its own build page only when the primary link is one.
+  const hackshopBuild = primary.href.startsWith("/build/") || primary.href.startsWith("/muse/");
   const t = (en: string, jp: string) => (ja ? jp : en);
 
   return (
@@ -42,11 +46,10 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(useCaseJsonLd(useCase, locale)) }} />
       <div className={styles.toolbar}>
         <p className={styles.crumbs}>
-          <Link href={USES_INDEX[locale]} prefetch={false}>{t("Put your AI on something", "AIを、モノに。")}</Link>
+          <Link href={USES_INDEX[locale]} prefetch={false}>{t("Projects", "プロジェクト")}</Link>
           <span aria-hidden="true"> / </span>
           {hardware.name}
         </p>
-        <LanguageSwitch en={usePath(useCase.slug, "en")} ja={usePath(useCase.slug, "ja")} locale={locale} />
       </div>
 
       <section className={styles.hero}>
@@ -61,7 +64,7 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
             fetchPriority="high"
           />
           <figcaption>
-            {t("3D render, not a photo.", "3Dレンダリング（写真ではありません）。")}
+            {t("Concept image, not a photo of a finished build.", "イメージ画像（完成品の写真ではありません）。")}
             {useCase.image.credit ? (
               <>
                 {" "}
@@ -78,8 +81,8 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
           <p className={styles.tagline}>{useCase.tagline[locale]}</p>
           <ul className={styles.facts} aria-label={t("At a glance", "概要")}>
             <li><span>{t("Level", "難易度")}</span>{DIFFICULTY_TEXT[useCase.difficulty.level][locale]}</li>
-            <li><span>{t("Setup", "所要時間")}</span>{hoursLabel(useCase.untimed ? null : hardware.hours, locale)}</li>
-            <li><span>{t("Board", "ボード")}</span>{hardware.priceUsd || jpSellers[0] ? boardPriceLabel(useCase.featured, locale) : t("You already own it", "手持ちの機器")}</li>
+            {hours ? <li><span>{t("Setup", "所要時間")}</span>{hoursLabel(hours, locale)}</li> : null}
+            <li><span>{t("Board", "ボード")}</span>{hardware.priceUsd || jpSellers[0] || useCase.priceNote ? useCasePriceLabel(useCase, locale) : t("You already own it", "手持ちの機器")}</li>
           </ul>
           <div className={styles.actions}>
             <TrackedLink href={localHref(primary, locale)} cta="build" className={styles.primary}>
@@ -160,7 +163,11 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
 
       <section className={styles.buildBand} aria-labelledby="build">
         <h2 id="build">{t("Build it", "作ってみる")}</h2>
-        <p>{t("Hackshop's pages for this board have the parts list, the flash steps and the checks.", "このボードのページに、部品リスト、書き込み手順、確認項目があります。")}</p>
+        <p>
+          {hackshopBuild
+            ? t("Hackshop's pages for this board have the parts list, the flash steps and the checks.", "このボードのページに、部品リスト、書き込み手順、確認項目があります。")
+            : t("Start from the firmware's own instructions. Hackshop's pages add the board's specs and what to check first.", "まずはファームウェア側の手順から。Hackshopのページには、ボードの仕様と最初に確認することをまとめています。")}
+        </p>
         <div className={styles.actions}>
           <TrackedLink href={localHref(primary, locale)} cta="build" className={styles.primary}>
             {primary.label[locale]} {primary.href.startsWith("http") ? "↗" : "→"}
@@ -181,6 +188,14 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
             "ほかのメイカーが作って公開したもので、Hackshopの作品ではありません。写真や動画は転載せず、元の投稿にリンクしています。",
           )}
         </p>
+        {credits.length === 0 ? (
+          <p className={styles.note}>
+            {t(
+              "No community build for this board has been published yet. Hackshop will credit the first ones here when we find them.",
+              "このボードのコミュニティの作例は、まだ公開されていません。見つかり次第、ここで紹介します。",
+            )}
+          </p>
+        ) : null}
         <ul className={styles.credits}>
           {credits.map((credit) => (
             <li key={credit.id} className={styles.credit}>
@@ -193,7 +208,9 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
                 <CreditField credit={credit} field="device" locale={locale} /> · <CreditField credit={credit} field="ai" locale={locale} />
               </p>
               <p className={styles.creditLinks}>
-                <TrackedLink href={credit.url} cta="community">{t("Original post ↗", "元の投稿 ↗")}</TrackedLink>
+                <TrackedLink href={credit.url} cta="community">
+                  {/^https:\/\/github\.com\//.test(credit.url) ? t("Project on GitHub ↗", "GitHubのプロジェクト ↗") : t("Original post ↗", "元の投稿 ↗")}
+                </TrackedLink>
                 {credit.code ? <TrackedLink href={credit.code} cta="community">{t("Code they link to ↗", "公開コード ↗")}</TrackedLink> : null}
               </p>
             </li>
@@ -262,6 +279,18 @@ function BoardPrice({ useCase, locale }: { useCase: UseCase; locale: UsesLocale 
         {usd}
         {ja ? <p className={styles.small}>国内の販売店は、Hackshopではまだ確認していません。</p> : null}
       </>
+    );
+  }
+  if (useCase.priceNote) {
+    return (
+      <p className={styles.price}>
+        {hardware.buyUrl ? (
+          <TrackedLink href={hardware.buyUrl} cta="buy">
+            {ja ? `${hardware.seller}で見る ↗` : `View at ${hardware.seller} ↗`}
+          </TrackedLink>
+        ) : null}
+        <span>{useCase.priceNote.long[locale]}</span>
+      </p>
     );
   }
   return (

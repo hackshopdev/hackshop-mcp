@@ -67,6 +67,8 @@ describe("platforms loader", () => {
       "muse-esp32",
       "muse-linux",
       "esphome-voice",
+      "muse-beken",
+      "muse-zephyr",
     ]);
 
     const esphome = platforms.find((entry) => entry.id === "esphome-voice")!;

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { pageMetadata } from "@/lib/page-metadata";
 import { TOOLS } from "@/lib/tools/catalog";
+import { ToolPicture } from "@/components/tools/ToolPicture";
 import { ToolPage, type FaqItem } from "./_components/ToolPage";
 import styles from "./tools.module.css";
 
@@ -80,12 +81,16 @@ export default function ToolsIndexPage() {
       <div className={styles.toolCards}>
         {TOOLS.map((tool) => (
           <Link className={styles.toolCard} href={tool.path} key={tool.slug}>
-            <h2>{tool.name}</h2>
-            <p>{tool.blurb}</p>
-            <span aria-hidden="true">Open the tool →</span>
+            <ToolPicture slug={tool.slug} />
+            <span className={styles.toolCardBody}>
+              <h2>{tool.name}</h2>
+              <p>{tool.blurb}</p>
+              <span className={styles.toolCardLink} aria-hidden="true">Open the tool →</span>
+            </span>
           </Link>
         ))}
       </div>
+      <p className={styles.pictureNote}>Pictures are computer-generated concept images.</p>
     </ToolPage>
   );
 }

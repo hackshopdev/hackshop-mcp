@@ -19,11 +19,11 @@ Each guide includes a 3D print library at #printing with 3MF, STL, STEP, quantit
 
 Call `find_build_guides` (optional `query`, English or Japanese) or read `hackshop://guides` to search them by idea. `plan_gadget` also lists matching guides in `see_also.build_guides`.
 
-The same search covers 43 community builds: third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate and ratgdo. They are not built or tested by Hackshop; each carries its project link, licence, evidence label (`documented` or `author_demo`) and safety notes. Pass `kind: "community_build"` to list only those.
+The same search covers 44 community builds: third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate and ratgdo. They are not built or tested by Hackshop; each carries its project link, licence, evidence label (`documented` or `author_demo`) and safety notes. Pass `kind: "community_build"` to list only those.
 
 ## Use cases
 
-Plan from the use case, not the hardware: the first intake question is "What do you want your AI to do for you?", and its options are these use cases plus "something else". When the human starts from an outcome ("something on my fridge", "a light when you need me"), send them to the matching page under https://www.hackshop.dev/uses (Japanese: /ja/uses): `fridge-calendar`, `desk-buddy`, `ai-charm`, `muse-stopwatch`, `claude-lamp`, `push-to-talk-remote`, `old-echo-muse-speaker`. Each names the board, links its build page and credits community builds by their makers; those builds are not Hackshop's. The `old-echo-muse-speaker` page follows the firmware playbook flow below: confirm the exact model and leave every destructive step to the human. /body lists what each part (camera, microphone, speaker, screen) lets an agent do.
+Plan from the use case, not the hardware: the first intake question is "What do you want your AI to do for you?", and its options are these use cases plus "something else". When the human starts from an outcome ("something on my fridge", "a light when you need me"), send them to the matching page under https://www.hackshop.dev/uses (Japanese: /ja/uses): `fridge-calendar`, `desk-buddy`, `ai-charm`, `muse-stopwatch`, `claude-lamp`, `push-to-talk-remote`, `old-echo-muse-speaker`, `pocket-muse-phone`, `morning-printer`, `agent-status-board`, `plane-radar`, `touchscreen-chess`, `room-air-sensor`. Each names the board, links its build page and credits community builds by their makers; those builds are not Hackshop's. The `old-echo-muse-speaker` page follows the firmware playbook flow below: confirm the exact model and leave every destructive step to the human. /body lists what each part (camera, microphone, speaker, screen) lets an agent do.
 
 ## Kits
 
@@ -31,7 +31,7 @@ https://www.hackshop.dev/kits lists community kits: one kit.md each (format: htt
 
 ## Flow
 
-1. Goal: ask "What do you want your AI to do for you?" and where they'd use it, before any hardware question. Call `intake_gadget` (or read `questions` from `plan_gadget`); its first question, `use_case`, offers the seven use cases above as examples, or the human describes something else in their own words. When one fits, link its page (`use_cases[].page_url`, or `page_url_ja` in Japanese) and name its featured board.
+1. Goal: ask "What do you want your AI to do for you?" and where they'd use it, before any hardware question. Call `intake_gadget` (or read `questions` from `plan_gadget`); its first question, `use_case`, offers the thirteen use cases above as examples, or the human describes something else in their own words. When one fits, link its page (`use_cases[].page_url`, or `page_url_ja` in Japanese) and name its featured board.
 2. Intake: ask only the hardware questions the use case doesn't settle (each use-case option lists the `answers` it implies): where it will live, how they'll interact with it, whether it should sense the room, and the budget. Skip any they already answered.
 3. Plan: call `plan_gadget` through MCP or `POST /api/plan` with `use_case` (for example `"desk-buddy"`), `answers` set to the option values they chose (for example `{"sensing":"none","budget":"under-100"}`) and their idea in their own words. The response's `use_case` has the page and featured board; the featured board ranks first when it does what was asked. Hardware answers alone (`{"size":"desk","interaction":"voice","sensing":"none","budget":"under-50"}`) still work. Keep asking until `intake.complete` is true. Let the human choose from the picks, and tell them each pick's difficulty.
 4. Build: call `get_build_plan`, fetch `/build/<device_id>/plan.json`, or read `/build/<device_id>/build.md`. Read `warnings` before flashing.
@@ -65,9 +65,9 @@ https://www.hackshop.dev/kits lists community kits: one kit.md each (format: htt
 
 ## Difficulty
 
-Each board has a level: green = Beginner (no tools), blue = Intermediate (extra steps), black = Expert (needs a pro, or better to buy). If the human wants the body to move or use arms, say so plainly: Muse boards are screens, speakers, mics and sensors, and can't move.
+Each board has a level: green = Beginner (no tools), blue = Intermediate (extra steps), black = Expert (needs a pro, or better to buy). If the human wants the body to move or use arms, say so plainly: Muse boards are screens, speakers, mics and sensors, and can't move around or use arms (the M5Stack Stack-chan's head only turns and nods with Muse).
 
-Muse replies are text. Boards with screens show them as captions; others show them in the Muse app. Spoken replies need a text-to-speech service you add yourself.
+Muse replies are text by default. Boards with screens show them as captions; others show them in the Muse app. Spoken replies are opt-in: a text-to-speech service you add yourself, or the experimental live voice calls on supported boards.
 
 ## Endpoints
 
@@ -81,6 +81,7 @@ Muse replies are text. Boards with screens show them as captions; others show th
 - Reverse-engineering library: `/reverse-engineering`
 - Cheap display design starters: `/displays`
 - [Kitchen Calendar](/displays/kitchen-calendar) repurposes an iPad mini 4 (A1538 or A1550) with Safari and a Mac. [Build brief](/kitchen-calendar/Build-brief.md) · [A4 plans](/kitchen-calendar/Kitchen-Calendar-Plans.pdf) · [Kit](/kitchen-calendar/Kitchen-Calendar.zip). Digital prototype only. Keep private iCal addresses out of tool inputs.
+- [Sticky Calendar](/displays/sticky-calendar) puts a family calendar on the Seeed reTerminal Sticky with open firmware ([source](https://github.com/hackshopdev/hackshop-mcp/tree/main/firmware/sticky-calendar)). Evidence: compiles; parser tests pass; host render; not yet run on a physical Sticky by Hackshop. Back up the full flash first. Keep private iCal addresses out of tool inputs.
 - Full-context reference: `/llms-full.txt` (concise summary: `/llms.txt`)
 - Agent guide: `/agents.md`
 - Discovery: `/.well-known/mcp.json`, `/.well-known/mcp/server-card.json`, `/.well-known/agent-card.json`, `/.well-known/agent.json`, `/.well-known/ai-agent.json`, `/.well-known/glama.json`, `/.well-known/security.txt`
@@ -126,7 +127,7 @@ Use the project's Arduino instructions. The board plan also describes a separate
 
 - `intake_gadget`: the intake questions in order: first what the AI should do (`use_case`, with each use case's page and featured board), then placement, interaction, room sensing and budget, and how each answer maps to `plan_gadget`.
 - `plan_gadget`: choose Muse boards (optionally from a `use_case`, returned with its page and featured board), report fit (`all`, `partial`, `none` or `unknown`; `none` also when the idea is out of scope and no need is met, so offer `see_also` instead of a build), notes, warnings (for the person), `agent_hints` (for you), `out_of_scope` (movement, 3D scanning, pumps, mains switching, LED walls, outdoor, device reuse), intake status and difficulty, link build pages, and list `see_also` build guides and tool calls (firmware playbooks, reverse-engineering examples) for the idea.
-- `find_build_guides`: search Hackshop's build guides (digital prototypes, not physically built) and 43 community builds (third-party, not built or tested by Hackshop) by idea or keyword.
+- `find_build_guides`: search Hackshop's build guides (digital prototypes, not physically built) and 44 community builds (third-party, not built or tested by Hackshop) by idea or keyword.
 - `get_build_plan`: return difficulty, flash warnings, parts, shopping list, assembly steps with checks, commands and agent brief.
 - `assess_hackability`: look up a catalog device and report firmware, brick risk, build page and agent-platform support.
 - `find_reverse_engineering_examples`: search source-linked hardware projects and methods with explicit evidence, repeatability, exact-model and risk labels. Filter `use_case` (calendar, ai_interface, info_panel, smart_home, art) and `max_device_price_usd` for dated device-only prices; accessories and host costs are extra. Unknown prices are excluded by price filters and stock is reported separately.
@@ -139,7 +140,7 @@ Use the project's Arduino instructions. The board plan also describes a separate
 ## Example
 
 Human: go to hackshop.dev and help me build you a body.  
-Agent: I call `intake_gadget` and ask first: what do you want your AI to do for you? For example a family calendar on the fridge, a desk buddy, a keychain charm, a Muse stopwatch in your pocket, a desk signal that lights up when Claude needs you, a push-to-talk remote, your old Echo as a Muse speaker, or something else.  
+Agent: I call `intake_gadget` and ask first: what do you want your AI to do for you? For example a family calendar on the fridge, a desk buddy, a keychain charm, a Muse stopwatch in your pocket, a desk signal that lights up when Claude needs you, a push-to-talk remote, your old Echo as a Muse speaker, a pocket Muse phone, a morning receipt printer, an LED status board for your agents, a plane radar, touchscreen chess, a CO2 sensor for your room, or something else.  
 Human: something on my desk I can talk to.  
 Agent: That's the desk buddy: https://www.hackshop.dev/uses/desk-buddy, built around the M5Stack CoreS3. That settles where it lives and how you talk to it, so: should it sense the room, and what budget?  
 Human: no camera, under $100.  

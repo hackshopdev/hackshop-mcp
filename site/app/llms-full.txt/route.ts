@@ -71,6 +71,9 @@ function buildLlmsFullText(): string {
   lines.push(`- Kitchen Calendar guide for iPad mini 4 A1538 or A1550: ${SITE_URL}/displays/kitchen-calendar`);
   lines.push(`  Safari shows the next three events from a private Google Calendar via an awake Mac. No flashing or reset required. Concept animation, simulated feed tests only. Physical fit and live sync unverified. Never request a secret iCal URL in chat.`);
   lines.push(`  Brief: ${SITE_URL}/kitchen-calendar/Build-brief.md · A4 plans: ${SITE_URL}/kitchen-calendar/Kitchen-Calendar-Plans.pdf · Python helper, STL pair and Blender scene: ${SITE_URL}/kitchen-calendar/Kitchen-Calendar.zip`);
+  lines.push(`- Sticky Calendar guide for the Seeed reTerminal Sticky (SSD1677 or SSD2677 panel): ${SITE_URL}/displays/sticky-calendar`);
+  lines.push(`  Open MIT firmware (PlatformIO, ESP32-S3) shows today and the next days from up to three private iCal feeds on the 3.97-inch e-paper. Evidence: compiles; parser tests pass; host render; not yet run on a physical Sticky by Hackshop. Back up the full flash before flashing. Never request a secret iCal URL in chat. Not a Muse board.`);
+  lines.push(`  Firmware: https://github.com/hackshopdev/hackshop-mcp/tree/main/firmware/sticky-calendar · Settings template: ${SITE_URL}/sticky-calendar/config.example.txt`);
   lines.push(`- Concise agent summary: ${SITE_URL}/llms.txt`);
   lines.push(`- Agent operating manual: ${SITE_URL}/agents.md`);
   lines.push(
