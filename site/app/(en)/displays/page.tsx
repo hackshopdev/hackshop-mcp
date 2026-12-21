@@ -184,7 +184,7 @@ export default function DisplaysPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }}
       />
-      <SiteHeader cta={{ label: "Start a build", href: "/#start" }} />
+      <SiteHeader />
       <div className={styles.shell}>
         <header className={styles.hero}>
           <h1>Put a useful screen anywhere.</h1>

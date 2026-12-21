@@ -167,6 +167,46 @@ export function relatedUses(useCase: UseCase): UseCase[] {
   });
 }
 
+// ---------------------------------------------------------------- make this
+
+export interface DeviceProject {
+  useCase: UseCase;
+  /** The device is the project's featured board (false: a listed alternative). */
+  featured: boolean;
+}
+
+/**
+ * The /uses projects a device can make, for the "Make this" block on board,
+ * build, device and firmware pages: projects that feature the device first,
+ * then those that list it as an alternative, each in /uses order.
+ */
+export function projectsForDevice(deviceId: string): DeviceProject[] {
+  const featured = USE_CASES.filter((u) => u.featured === deviceId).map((useCase) => ({ useCase, featured: true }));
+  const alternative = USE_CASES.filter(
+    (u) => u.featured !== deviceId && u.alternatives.some((a) => a.device === deviceId),
+  ).map((useCase) => ({ useCase, featured: false }));
+  return [...featured, ...alternative];
+}
+
+/** Field guides that are about one project: the article links to its /uses page near the top. */
+export const ARTICLE_PROJECTS: Readonly<Record<string, readonly UseSlug[]>> = {
+  "muse-family-calendar-e-paper": ["fridge-calendar"],
+};
+
+/** Projects for several devices (a firmware playbook or library record), without repeats. */
+export function projectsForDevices(deviceIds: readonly string[]): DeviceProject[] {
+  const seen = new Set<string>();
+  const out: DeviceProject[] = [];
+  for (const id of deviceIds) {
+    for (const project of projectsForDevice(id)) {
+      if (seen.has(project.useCase.slug)) continue;
+      seen.add(project.useCase.slug);
+      out.push(project);
+    }
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- home projects
 
 /**

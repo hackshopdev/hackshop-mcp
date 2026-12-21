@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { FOOTER_GROUPS } from "@/lib/ui/footer";
+import { navLinkAttrs } from "@/lib/ui/nav-analytics";
 import styles from "./SiteFooter.module.css";
 
 function FooterGroup({ title, children }: { title: string; children: ReactNode }) {
@@ -8,7 +10,7 @@ function FooterGroup({ title, children }: { title: string; children: ReactNode }
 
 export function SiteFooter({ locale = "en" }: { locale?: "en" | "ja" }) {
   const ja = locale === "ja";
-  const local = (path: string) => ja ? "/ja" + path : path;
+  const local = (path: string) => ja ? (path.startsWith("/#") ? "/ja" + path.slice(1) : "/ja" + path) : path;
   return (
     <footer className={styles.footer}>
       <div className={styles.inner}>
@@ -24,40 +26,18 @@ export function SiteFooter({ locale = "en" }: { locale?: "en" | "ja" }) {
           </div>
         </div>
         <nav className={styles.cols} aria-label={ja ? "サイトマップ" : "Footer"}>
-          <FooterGroup title={ja ? "機器を探す" : "Hardware"}>
-            <Link href={local("/gallery")}>{ja ? "機器ギャラリー" : "Hardware gallery"}</Link>
-            <Link href={local("/devices")}>{ja ? "機器とレビュー" : "Devices & reviews"}</Link>
-            <Link href={local("/uses")}>{ja ? "活用例" : "Use cases"}</Link>
-            <Link href={local("/body")}>{ja ? "AIの感覚" : "What AI can sense"}</Link>
-            <Link href={local("/muse")}>{ja ? "Muse ボード" : "Muse boards"}</Link>
-            <Link href={local("/store")}>{ja ? "部品と販売店" : "Parts & sellers"}</Link>
-            <Link href={local("/models")}>{ja ? "3Dモデル" : "3D models"}</Link>
-            <Link href={local("/displays")}>{ja ? "ディスプレイ" : "Displays"}</Link>
-            <Link href={local("/inventory")}>{ja ? "手持ちの部品" : "My inventory"}</Link>
-          </FooterGroup>
-          <FooterGroup title={ja ? "工作する" : "Build"}>
-            <Link href={local("/studio")} prefetch={false}>{ja ? "3Dスタジオ（英語）" : "Hackshop Studio"}</Link>
-            <Link href={local("/guides")}>{ja ? "ロボット製作ガイド" : "Robot build guides"}</Link>
-            <Link href={local("/learn")}>{ja ? "工作を始める" : "Learn to build"}</Link>
-            <Link href={local("/reverse-engineering")}>{ja ? "解析事例" : "Reverse engineering"}</Link>
-            {ja ? <Link href="/ja/firmware">ファームウェア資料</Link> : <Link href="/firmware">Firmware playbooks</Link>}
-            <Link href={local("/tools")}>{ja ? "工作ツール" : "Workbench tools"}</Link>
-            <Link href={local("/templates")}>{ja ? "工作テンプレート" : "Templates"}</Link>
-            <Link href={local("/projects")}>{ja ? "マイプロジェクト" : "My builds"}</Link>
-          </FooterGroup>
-          <FooterGroup title={ja ? "コミュニティ" : "Community"}>
-            <Link href={local("/community")}>{ja ? "みんなの作例" : "Community builds"}</Link>
-            <Link href={local("/ideas")}>{ja ? "アイデア" : "Ideas"}</Link>
-            <Link href={local("/resources")}>{ja ? "技術ガイド" : "Field guides"}</Link>
-            <Link href={local("/about")}>{ja ? "Hackshopについて" : "About Hackshop"}</Link>
-            <Link href={local("/contact")}>{ja ? "お問い合わせ" : "Contact"}</Link>
-          </FooterGroup>
-          <FooterGroup title={ja ? "エージェント向け" : "For agents"}>
-            <Link href={ja ? "/ja#use-with-your-agent" : "/#use-with-your-agent"}>{ja ? "MCP 接続" : "MCP connector"}</Link>
-            <a href="https://www.npmjs.com/package/hackshop-mcp">npm</a>
-            <a href="/agents.md">agents.md</a>
-            <a href="/llms.txt">llms.txt</a>
-          </FooterGroup>
+          {FOOTER_GROUPS.map((group) => (
+            <FooterGroup key={group.title.en} title={group.title[locale]}>
+              {group.links.map((link) => {
+                const href = link.external || link.englishOnly ? link.href : local(link.href);
+                const attrs = navLinkAttrs("footer", link.label.en, locale);
+                const text = link.label[locale];
+                return link.external
+                  ? <a key={link.href} href={href} {...attrs}>{text}</a>
+                  : <Link key={link.href} href={href} hrefLang={ja && link.englishOnly ? "en" : undefined} {...attrs}>{text}</Link>;
+              })}
+            </FooterGroup>
+          ))}
         </nav>
         <div className={styles.legal}><span>{ja ? "オープンソース · MIT ライセンス" : "Open source · MIT license"}</span>
           <Link href={local("/privacy")}>{ja ? "プライバシー" : "Privacy"}</Link>

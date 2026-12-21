@@ -7,6 +7,8 @@ import slugs from "./slugs.json";
 
 export type UsesLocale = "en" | "ja";
 export type UsesSurface = "uses_index" | "use_page" | "home";
+/** Pages outside /uses that link to projects with the "Make this" block. */
+export type ProjectLinkSurface = "board_page" | "build_page" | "device_page" | "firmware_page" | "library_page" | "article" | "display_guide";
 
 export const USES_CTAS = [
   "card",
@@ -84,6 +86,20 @@ export function createHomeProjectsTracker(send: UsesSend, locale: UsesLocale) {
   return {
     clicked(click: { cta: UsesCta; target?: string }) {
       send("use_case_link_clicked", { use_case: click.target ?? "index", locale, cta_surface: "home", cta: click.cta });
+    },
+  };
+}
+
+/**
+ * Clicks on the "Make this" project links on board, build, device, firmware,
+ * library and article pages. Like the home cards: no view event, and the use
+ * case is the link's slug (data-uses-target).
+ */
+export function createProjectLinksTracker(send: UsesSend, locale: UsesLocale, surface: ProjectLinkSurface) {
+  return {
+    clicked(click: { cta: UsesCta; target?: string }) {
+      if (!click.target) return;
+      send("use_case_link_clicked", { use_case: click.target, locale, cta_surface: surface, cta: click.cta });
     },
   };
 }

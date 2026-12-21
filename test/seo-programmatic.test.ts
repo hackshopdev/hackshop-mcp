@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import sitemap from "../site/app/sitemap";
+import { FOOTER_GROUPS } from "../site/lib/ui/footer";
 import {
   MAX_SEO_DESCRIPTION_LENGTH,
   MAX_SEO_TITLE_LENGTH,
@@ -180,12 +181,12 @@ describe("sitemap and footer coverage for programmatic SEO routes", () => {
     }
   });
 
-  it("links /firmware in SiteFooter under Product", () => {
-    const footer = readFileSync(
-      join(process.cwd(), "site/components/SiteFooter.tsx"),
-      "utf8",
+  it("links /firmware in the footer's Learn group", () => {
+    const learn = FOOTER_GROUPS.find((group) => group.title.en === "Learn");
+    expect(learn?.links).toContainEqual(
+      expect.objectContaining({ href: "/firmware", label: { en: "Firmware playbooks", ja: "ファームウェア資料" } }),
     );
-    expect(footer).toContain('href="/firmware"');
-    expect(footer).toContain("Firmware playbooks");
+    const footer = readFileSync(join(process.cwd(), "site/components/SiteFooter.tsx"), "utf8");
+    expect(footer).toContain("FOOTER_GROUPS");
   });
 });

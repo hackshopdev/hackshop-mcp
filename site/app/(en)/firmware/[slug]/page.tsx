@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/lib/page-metadata";
+import { MakeThis } from "@/components/uses/MakeThis";
 import { AgentPageBar } from "@/components/AgentPageBar";
 import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -93,7 +94,7 @@ export default async function FirmwarePlaybookDetailPage({ params }: Props) {
 
   return (
     <main className={styles.page}>
-      <SiteHeader cta={{ label: "Start a build", href: "/#start" }} />
+      <SiteHeader />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }}
@@ -155,6 +156,7 @@ export default async function FirmwarePlaybookDetailPage({ params }: Props) {
             </p>
           </aside>
         </header>
+        <MakeThis deviceIds={[playbook.device_id]} locale="en" surface="firmware_page" />
 
         <div style={{ margin: "0 0 28px" }}>
           <AgentPageBar

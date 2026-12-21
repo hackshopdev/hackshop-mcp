@@ -16,7 +16,7 @@ export const metadata: Metadata = pageMetadata(
 export default function AmazonEchoFirmwareHubPage() {
   return (
     <main className={styles.page}>
-      <SiteHeader cta={{ label: "Start a build", href: "/#start" }} />
+      <SiteHeader />
       <EchoHubContent />
       <SiteFooter />
     </main>

@@ -1,4 +1,6 @@
 import { pageMetadata } from "@/lib/page-metadata";
+import { MakeThis } from "@/components/uses/MakeThis";
+import { ARTICLE_PROJECTS } from "@/lib/uses";
 import { ArticleConversionCard } from "@/components/ArticleConversionCard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -146,6 +148,9 @@ export default async function ResourceArticle({ params }: Props) {
             ))}
           </div>
         </header>
+        {ARTICLE_PROJECTS[post.slug] ? (
+          <MakeThis projects={ARTICLE_PROJECTS[post.slug]} locale="en" surface="article" boardName={null} />
+        ) : null}
         <div className={styles.articleLayout}>
           <article className={styles.article}>
             <HardwareGuideMedia slug={post.slug} />

@@ -10,6 +10,7 @@ import { StopwatchProjectsVideo } from "./StopwatchProjectsVideo";
 import { StopwatchRunning } from "./StopwatchRunning";
 import styles from "./stopwatch.module.css";
 import { EagerImage } from "@/components/renders/EagerImage";
+import { MakeThis } from "@/components/uses/MakeThis";
 
 const deviceId = "m5stack-stopwatch";
 const paths = { en: "/muse/stopwatch", ja: "/ja/muse/stopwatch" };
@@ -86,6 +87,7 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
           </div>
         </div>
       </section>
+      <MakeThis deviceIds={[deviceId]} locale={locale} surface="board_page" boardName="StopWatch" />
       {ja && <>
         <StopwatchProjects />
         <StopwatchProjectsVideo />

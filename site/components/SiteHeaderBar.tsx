@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NAV_LINKS } from "@/lib/ui/nav";
+import { navLinkAttrs } from "@/lib/ui/nav-analytics";
 import { LanguageLink } from "./japanese/LanguageLink";
 import { ProjectNav } from "./ProjectNav";
 import styles from "./SiteHeader.module.css";
@@ -14,7 +15,7 @@ type NavMode = "inline" | "menu";
 // useLayoutEffect warns during server rendering; this runs only in the browser.
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-// One flex row: brand (never shrinks), nav, Start a build. When the nav
+// One flex row: brand (never shrinks), nav, Start a project. When the nav
 // doesn't fit next to the brand and CTA it collapses into a menu button
 // that opens a full-width panel. Before hydration a CSS breakpoint decides;
 // after it, the row is measured so longer labels (a build count, a signed-in
@@ -104,7 +105,13 @@ export function SiteHeaderBar({ cta }: { cta: HeaderCta }) {
         </Link>
         <nav className={styles.nav} aria-label="Primary" ref={navRef} data-header-nav>
           {NAV_LINKS.map((link) => (
-            <Link key={link.href} href={link.href} prefetch={link.prefetch} aria-current={isCurrent(pathname, link.href) ? "page" : undefined}>
+            <Link
+              key={link.href}
+              href={link.href}
+              prefetch={link.prefetch}
+              aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
+              {...navLinkAttrs("header", link.label, "en")}
+            >
               {link.label}
             </Link>
           ))}
@@ -112,7 +119,13 @@ export function SiteHeaderBar({ cta }: { cta: HeaderCta }) {
           <ProjectNav className={styles.projectNav} />
         </nav>
         {cta ? (
-          <Link className={styles.cta} href={cta.href} data-testid="header-start-build" ref={ctaRef}>
+          <Link
+            className={styles.cta}
+            href={cta.href}
+            data-testid="header-start-build"
+            ref={ctaRef}
+            {...navLinkAttrs("header", cta.label, "en")}
+          >
             {cta.label}
           </Link>
         ) : null}
@@ -144,6 +157,7 @@ export function SiteHeaderBar({ cta }: { cta: HeaderCta }) {
               prefetch={false}
               onClick={() => setOpen(false)}
               aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
+              {...navLinkAttrs("menu", link.label, "en")}
             >
               {link.label}
             </Link>

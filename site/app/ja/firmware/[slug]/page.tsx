@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MakeThis } from "@/components/uses/MakeThis";
 import { notFound } from "next/navigation";
 import { ECHO_HUB_FAMILY, ECHO_HUB_PATHS } from "@/lib/firmware-echo-hub";
 import { allFirmwareSlugs, getFirmwarePlaybookBySlug, targetAllowedValues } from "@/lib/firmware-pages";
@@ -27,6 +28,7 @@ export default async function Page({ params }: Props) {
   if (!p) notFound();
   const restricted = p.family === "amazon-echo" || ["valetudo-dreame-l10-pro", "wz-mini-hacks-wyze-cam-v3"].includes(p.id);
   return <ContentPage category={families[p.family] ?? p.family} title={firmwareTitle(p)} intro={firmwareDescription(p)}>
+    <MakeThis deviceIds={[p.device_id]} locale="ja" surface="firmware_page" />
     <ContentSection title="対象機種と必須の識別情報">
       <p>{firmwareNote(p)}</p>
       {p.family === ECHO_HUB_FAMILY && <p>ほかの Echo については、<Link href={ECHO_HUB_PATHS.ja}>Amazon Echo の対応機種一覧</Link>で型番ごとに確認できます。</p>}

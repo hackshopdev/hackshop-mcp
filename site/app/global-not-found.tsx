@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SiteDocument } from "@/components/SiteDocument";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { NotFoundTracking } from "@/components/NotFoundTracking";
 import ui from "@/components/ui.module.css";
 
 export const metadata: Metadata = { title: "Page not found | Hackshop", robots: { index: false } };
@@ -14,6 +15,7 @@ export default function GlobalNotFound() {
   return (
     <SiteDocument lang="en">
       <main className={ui.page}>
+        <NotFoundTracking />
         <SiteHeader />
         <div className={ui.shell}>
           <section className={ui.section} aria-labelledby="not-found">

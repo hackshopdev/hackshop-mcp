@@ -2,6 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "hackshop-mcp.vercel.app" }],
+      "destination": "https://www.hackshop.dev/:path*",
+      "statusCode": 308
+    },
+    {
       "source": "/api/:path*",
       "has": [{ "type": "host", "value": "hackshop.dev" }],
       "destination": "https://www.hackshop.dev/api/:path*",

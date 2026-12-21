@@ -94,6 +94,11 @@ export function CalendarGuide({ locale }: { locale: Locale }) {
           <a href="#build">{t("Build it", "作り方")} ↘</a>
         </div>
         <p className={s.fine}>{t("Concept render · Not yet physically built", "CGによる完成イメージ・実機未製作")}</p>
+        <p className={s.fine}>
+          <Link href={prefix + "/uses/fridge-calendar"} data-attr="kitchen-calendar-project-link">
+            {t("Prefer e-paper on the fridge? See the family calendar project", "冷蔵庫に電子ペーパーで貼るなら：家族のカレンダーのプロジェクト")} →
+          </Link>
+        </p>
       </div>
       <Film ja={ja} />
     </div>
