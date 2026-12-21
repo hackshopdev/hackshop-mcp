@@ -104,7 +104,7 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
         <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
           <Link href="/">Hackshop</Link>
           <span aria-hidden="true">/</span>
-          <Link href="/reverse-engineering">Reverse engineering library</Link>
+          <Link href="/reverse-engineering">Teardowns &amp; hacks</Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{example.device_name}</span>
         </nav>

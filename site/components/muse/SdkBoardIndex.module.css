@@ -73,7 +73,7 @@
   flex: none;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -101,7 +101,7 @@
 }
 
 .buildLine code {
-  font-size: 0.82rem;
+  font-size: 0.88rem;
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -109,10 +109,12 @@
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 14px;
-  font-size: 0.88rem;
+  gap: 0 16px;
+  font-size: 0.9rem;
 }
 
 .links a {
-  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }

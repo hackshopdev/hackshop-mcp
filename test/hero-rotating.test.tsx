@@ -35,13 +35,13 @@ describe("rotating homepage hero", () => {
     expect(heroItems("ja").map((item) => item.phrase)).toEqual(["冷蔵庫に。", "机の上に。", "キーホルダーに。", "ポケットに。", "古いEchoに。"]);
   });
 
-  it("uses real image files and labels every picture as a render", () => {
+  it("uses real image files and labels every picture as a concept image", () => {
     for (const locale of ["en", "ja"] as const) {
       for (const item of heroItems(locale)) {
         expect(existsSync(join("site/public", item.image.src)), item.image.src).toBe(true);
-        expect(item.alt).toMatch(locale === "en" ? /render/i : /レンダリング|CG/);
-        expect(item.imageKind).toMatch(locale === "en" ? /render/i : /レンダリング|CG/);
-        // Each place shows the device in that place: an in-place scene render, 4:3.
+        expect(item.alt).toMatch(locale === "en" ? /^Concept image: / : /^イメージ画像：/);
+        expect(item.imageKind).toBe(locale === "en" ? "Concept image" : "イメージ画像");
+        // Each place shows the device in that place: an in-place scene, 4:3.
         expect(item.image.src).toBe(`/scenes/${item.slug}.webp`);
         expect(item.image.width * 3).toBe(item.image.height * 4);
       }

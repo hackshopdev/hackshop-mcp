@@ -5,25 +5,40 @@
   background: #101310;
   color: #b8c0b9;
   font-size: .94rem;
+  line-height: 1.5;
 }
 .inner {
   width: min(1120px, calc(100% - 40px)); margin-inline: auto;
-  padding-block: clamp(2rem, 5vw, 4rem) 1.2rem;
-  display: grid; grid-template-columns: 1fr 2.5fr; gap: 2.5rem;
+  padding-block: clamp(2rem, 5vw, 3.5rem) 1.2rem;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3.4fr); gap: 2.5rem;
 }
 .brand { display: inline-flex; align-items: center; gap: .55rem; font-size: 1.5rem; letter-spacing: -.05em; font-weight: 800; color: #f3f5ef; }
 .mark { width: .65rem; height: .65rem; border-radius: 3px; background: #ff7a00; }
-.about p { max-width: 34ch; margin: .75rem 0 1rem; line-height: 1.55; }
-.socials, .legal { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; }
-.socials a, .legal a { padding: .45rem 0; }
-.socials a { min-width: 24px; }
+.about p { max-width: 34ch; margin: .75rem 0 .5rem; line-height: 1.55; }
+.socials, .legal { display: flex; flex-wrap: wrap; align-items: center; }
+.legal { gap: .3rem 1rem; }
+.legal a { padding: .45rem 0; }
+/* 44px targets; the first icon lines up with the text above it. */
+.socials { margin-inline-start: -13px; }
+.socials a { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
 .footer a { text-decoration: none; color: #d1d8cf; }
 .footer a:hover { color: white; text-decoration: underline; text-underline-offset: .2em; }
-.cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
-.group { display: flex; flex-direction: column; align-items: start; }
-.group h2 { color: #e6ede4; font-size: .94rem; margin: 0 0 .55rem; }
-.group a { display: inline-block; padding: .32rem 0; line-height: 1.45; }
+.cols { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 1.25rem; }
+.group { display: flex; flex-direction: column; align-items: start; min-width: 0; }
+.group h2 { color: #e6ede4; font-size: .94rem; font-weight: 700; line-height: 1.5; margin: 0 0 .45rem; }
+.group a { display: inline-block; padding: .3rem 0; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
 .legal { grid-column: 1 / -1; border-top: 1px solid #353b35; padding-top: 1rem; font-size: .81rem; }
 .legal span { margin-inline-end: auto; }
-@media (max-width: 920px) { .inner { grid-template-columns: 1fr; } .about p { max-width: 46ch; } }
-@media (max-width: 580px) { .cols { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.75rem 1rem; } .group a { padding: .55rem 0; } }
+@media (max-width: 1020px) { .inner { grid-template-columns: 1fr; gap: 2rem; } .about p { max-width: 60ch; } }
+/* Phones: two columns, with the two short groups stacked beside Tools & guides. */
+@media (max-width: 700px) {
+  .inner { gap: 1.25rem; padding-block-start: 1.75rem; }
+  .about p { margin-block: .5rem .25rem; }
+  .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: normal; gap: 1.25rem 1rem; }
+  .group { grid-column: 1; }
+  .group[data-footer-group="hardware"], .group[data-footer-group="hackshop"], .group[data-footer-group="developers"] { grid-column: 2; }
+  .group[data-footer-group="projects"], .group[data-footer-group="hardware"] { grid-row: 1; }
+  .group[data-footer-group="tools"] { grid-row: 2 / span 2; }
+  .group h2 { margin-bottom: .2rem; }
+}
+@media (max-width: 360px) { .footer { font-size: .9rem; } .cols { column-gap: .5rem; } }

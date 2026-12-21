@@ -314,7 +314,7 @@ function DemoFormInner() {
           )}
         </button>
         <p className="hint">
-          Live API call. 5 requests / hour / IP. Costs ≈ $0.002 per call (Haiku).
+          Free to use, up to 5 searches an hour.
         </p>
       </form>
 

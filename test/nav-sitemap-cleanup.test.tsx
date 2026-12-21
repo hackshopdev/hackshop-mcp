@@ -1,11 +1,13 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createElement } from "../site/node_modules/react";
 import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import sitemap from "../site/app/sitemap";
 import robots from "../site/app/robots";
 import nextConfig from "../site/next.config";
+import { JapaneseHeader } from "../site/components/japanese/JapaneseNavigation";
 import { SiteFooter } from "../site/components/SiteFooter";
+import { SiteHeader } from "../site/components/SiteHeader";
 import { MakeThis } from "../site/components/uses/MakeThis";
 import { StopwatchGuide } from "../site/components/stopwatch/StopwatchGuide";
 import { CalendarGuide } from "../site/components/kitchen-calendar/CalendarGuide";
@@ -15,9 +17,9 @@ import { buildCanonicalDeviceIds, duplicatesBuildPage } from "../site/lib/device
 import { kitsSitemapXml } from "../site/lib/kits/sitemap";
 import { NOINDEX } from "../site/lib/noindex";
 import { FOOTER_GROUPS } from "../site/lib/ui/footer";
-import { HEADER_CTA, JA_NAV_LINKS, NAV_LINKS, navLabelFor } from "../site/lib/ui/nav";
+import { COMMUNITY_LINK, HEADER_CTA, NAV_GROUPS, navCurrent, navGroupFor, navHref, navLabelFor } from "../site/lib/ui/nav";
 import { navClick, navLinkAttrs, notFoundProperties, sendNavClick, sendNotFound } from "../site/lib/ui/nav-analytics";
-import { ARTICLE_PROJECTS, projectsForDevice } from "../site/lib/uses";
+import { ARTICLE_PROJECTS, projectsForDevice, USE_CASES } from "../site/lib/uses";
 import { createProjectLinksTracker, usesClick } from "../site/lib/uses/analytics";
 import * as enInventory from "../site/app/(en)/inventory/layout";
 import * as enIdeas from "../site/app/(en)/ideas/layout";
@@ -28,10 +30,12 @@ import * as jaProjects from "../site/app/ja/projects/layout";
 import * as jaStudio from "../site/app/ja/studio/layout";
 import * as enStudio from "../site/app/(en)/studio/page";
 
+const route = vi.hoisted(() => ({ pathname: "/muse/stopwatch" }));
 vi.mock("@/components/StartBuildButton", () => ({ StartBuildButton: () => null }));
-vi.mock("next/navigation", () => ({
+// By file: the bare name does not resolve from test/, so it would leave the real hooks in place.
+vi.mock("../site/node_modules/next/navigation", () => ({
   useRouter: () => ({ push: () => undefined }),
-  usePathname: () => "/muse/stopwatch",
+  usePathname: () => route.pathname,
   notFound: () => { throw new Error("not found"); },
 }));
 
@@ -45,56 +49,174 @@ function linkWith(attrs: Record<string, string>) {
   return { closest: (selector: string) => (selector.slice(1, -1) in attrs ? link : null) };
 }
 
+type Locale = "en" | "ja";
+const LOCALES: Locale[] = ["en", "ja"];
+const hrefsOf = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1].replaceAll("&amp;", "&"));
+/** Opening tags of links into one part of the site chrome. */
+const linkTags = (html: string, location: string) => [...html.matchAll(/<a [^>]*>/g)].map((m) => m[0]).filter((tag) => tag.includes(`data-nav-location="${location}"`));
+function header(locale: Locale, pathname: string): string {
+  route.pathname = pathname;
+  try {
+    return renderToStaticMarkup(locale === "ja" ? createElement(JapaneseHeader) : createElement(SiteHeader));
+  } finally {
+    route.pathname = "/muse/stopwatch";
+  }
+}
+/** The file that serves a page path, or null: site/app/(en)/uses/page.tsx, site/app/ja/uses/page.tsx. */
+function pageFile(href: string): string | null {
+  const path = href.split("#")[0].replace(/\/$/, "");
+  const ja = path === "/ja" || path.startsWith("/ja/");
+  const file = ja ? `site/app${path}/page.tsx` : `site/app/(en)${path}/page.tsx`;
+  return existsSync(file) ? file : null;
+}
+
 describe("header", () => {
-  it("has six project-first links in English and Japanese, in the same order", () => {
-    expect(NAV_LINKS.map((l) => [l.label, l.href])).toEqual([
-      ["Projects", "/uses"],
-      ["Boards", "/muse"],
-      ["Parts", "/store"],
-      ["Tools", "/tools"],
-      ["Library", "/reverse-engineering"],
-      ["Community", "/community"],
+  it("has three groups and Community, in English and Japanese", () => {
+    const labels = (locale: Locale) => [...NAV_GROUPS, COMMUNITY_LINK].map((item) => item.label[locale]);
+    expect(labels("en")).toEqual(["Projects", "Hardware", "Tools & guides", "Community"]);
+    expect(labels("ja")).toEqual(["プロジェクト", "機器と部品", "ツールとガイド", "みんなの作例"]);
+    expect(NAV_GROUPS.map((group) => group.links.map((link) => link.href))).toEqual([
+      ["/uses", "/guides", "/templates", "/kits", "/body"],
+      ["/muse", "/store", "/devices", "/gallery", "/displays"],
+      ["/tools", "/learn", "/resources", "/reverse-engineering", "/firmware"],
     ]);
-    expect(JA_NAV_LINKS).toEqual([
-      ["/ja/uses", "プロジェクト"],
-      ["/ja/muse", "ボード"],
-      ["/ja/store", "部品"],
-      ["/ja/tools", "工作ツール"],
-      ["/ja/reverse-engineering", "解析事例"],
-      ["/ja/community", "みんなの作例"],
-    ]);
-    for (const gone of ["/body", "/learn", "/devices", "/kits"]) {
-      expect(NAV_LINKS.some((l) => l.href === gone), gone).toBe(false);
+    for (const link of NAV_GROUPS.flatMap((group) => group.links)) {
+      for (const locale of LOCALES) {
+        expect(link.label[locale], link.href).toBeTruthy();
+        expect(link.description[locale], link.href).toBeTruthy();
+        expect(link.label[locale] + link.description[locale], link.href).not.toContain("—");
+      }
+      expect(link.label.ja + link.description.ja, link.href).toMatch(/[ぁ-んァ-ヶ一-龠]/);
     }
   });
 
-  it("relabels the button Start a project and keeps it on the planner", () => {
-    expect(HEADER_CTA).toEqual({
-      en: { label: "Start a project", href: "/#start" },
-      ja: { label: "プロジェクトを始める", href: "/ja#start" },
-    });
-    expect(read("site/components/SiteHeader.tsx")).toContain("cta = HEADER_CTA.en");
-    expect(read("site/components/japanese/JapaneseNavigation.tsx")).toContain("cta.href");
-    // No page overrides the header button with the old label.
-    for (const file of ["firmware/page.tsx", "displays/page.tsx", "learn/page.tsx", "reverse-engineering/page.tsx"]) {
-      expect(read(`site/app/(en)/${file}`), file).not.toContain('label: "Start a build"');
+  it("links only to pages that exist, in both languages", () => {
+    for (const locale of LOCALES) {
+      const hrefs = hrefsOf(header(locale, "/about")).filter((href) => href.startsWith("/"));
+      expect(hrefs.length).toBeGreaterThan(30);
+      for (const href of hrefs) expect(pageFile(href), href).not.toBeNull();
+    }
+    // Kits have no Japanese edition: the Japanese menu goes straight to the English page and says so.
+    expect(header("ja", "/ja/about")).not.toContain('href="/ja/kits"');
+    expect(NAV_GROUPS.flatMap((group) => group.links).filter((link) => link.englishOnly).map((link) => [link.href, link.label.ja.includes("英語")])).toEqual([["/kits", true]]);
+  });
+
+  it("puts every panel, closed, in the server HTML with a button that controls it", () => {
+    for (const locale of LOCALES) {
+      const html = header(locale, locale === "ja" ? "/ja/about" : "/about");
+      for (const group of NAV_GROUPS) {
+        const id = `nav-panel-${group.id}`;
+        expect(html, id).toMatch(new RegExp(`<button type="button"[^>]*aria-expanded="false" aria-controls="${id}"`));
+        const start = html.indexOf(`<div id="${id}"`);
+        expect(start, id).toBeGreaterThan(-1);
+        expect(html.slice(start, html.indexOf(">", start)), id).toContain('hidden=""');
+        const panel = html.slice(start, html.indexOf("</ul>", start));
+        expect(hrefsOf(panel), id).toEqual(group.links.map((link) => navHref(link, locale)));
+        for (const link of group.links) {
+          expect(panel).toContain(`>${link.label[locale].replaceAll("&", "&amp;")}<`);
+          expect(panel).toContain(`>${link.description[locale]}<`);
+        }
+      }
+      expect(html).toMatch(/<button type="button"[^>]*aria-expanded="false" aria-controls="site-menu"/);
+      expect(html).toMatch(/<div id="site-menu"[^>]*hidden=""/);
+      expect(html).not.toContain('aria-expanded="true"');
+      const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+      expect(new Set(ids).size).toBe(ids.length);
     }
   });
 
-  it("renders the same links in the menu as in the header, both tagged for tracking", () => {
-    const bar = read("site/components/SiteHeaderBar.tsx");
-    expect(bar.match(/NAV_LINKS\.map/g)).toHaveLength(2);
-    expect(bar).toContain('navLinkAttrs("header", link.label, "en")');
-    expect(bar).toContain('navLinkAttrs("menu", link.label, "en")');
-    expect(read("site/components/japanese/JapaneseMenu.tsx")).toContain('navLinkAttrs("menu"');
-    expect(read("site/components/ProjectNav.tsx")).toContain("navLinkAttrs(variant === \"panel\" ? \"menu\" : \"header\"");
+  it("renders the same links in the phone menu as in the header, both tagged for tracking", () => {
+    for (const locale of LOCALES) {
+      const html = header(locale, "/about");
+      const links = (location: string) => linkTags(html, location)
+        .map((tag) => [hrefsOf(tag)[0], /data-nav-label="([^"]+)"/.exec(tag)![1].replaceAll("&amp;", "&"), /data-nav-locale="([^"]+)"/.exec(tag)![1]]);
+      const expected = [...NAV_GROUPS.flatMap((group) => group.links), COMMUNITY_LINK].map((link) => [navHref(link, locale), link.label.en, locale]);
+      const builds = [locale === "ja" ? "/ja/projects" : "/projects", "My builds", locale];
+      expect(links("menu")).toEqual([...expected, builds]);
+      expect(links("header")).toEqual([...expected, builds, [navHref(HEADER_CTA, locale), "Start a build", locale]]);
+      for (const [href, label] of expected) expect(navLabelFor(href)).toBe(label);
+    }
+  });
+
+  it("says Start a build on every page and keeps it on the planner", () => {
+    expect(HEADER_CTA).toEqual({ href: "/#start", label: { en: "Start a build", ja: "作り始める" } });
+    expect(header("en", "/community")).toMatch(/href="\/#start"[^>]*>Start a build</);
+    expect(header("ja", "/ja/community")).toMatch(/href="\/ja#start"[^>]*>作り始める</);
+    // Pages can leave the button out, but not change it; sharing an idea lives in the page.
+    for (const file of ["community/page.tsx", "community/[slug]/page.tsx"]) {
+      expect(read(`site/app/(en)/${file}`), file).toContain("<SiteHeader />");
+    }
+    expect(read("site/components/SiteHeader.tsx")).toContain("cta?: null");
+    expect(read("site/components/community/CommunityContent.tsx").match(/href="\/community\/new">Share an idea</g)).toHaveLength(2);
+  });
+
+  it("marks the current page and its group, the same way in both languages", () => {
+    for (const [locale, path] of [["en", "/learn"], ["ja", "/ja/learn"]] as const) {
+      const html = header(locale, path);
+      const current = [...html.matchAll(/<a [^>]*aria-current="page"[^>]*>/g)].map((m) => hrefsOf(m[0])[0]);
+      expect(current).toEqual([path, path]);
+      expect([...html.matchAll(/<button[^>]*data-current="true"[^>]*data-disclosure-button="([^"]+)"/g)].map((m) => m[1])).toEqual(["tools"]);
+    }
+    expect(navCurrent("/ja/uses/desk-buddy", "/uses")).toBe("true");
+    expect(navCurrent("/users", "/uses")).toBeUndefined();
+    expect(navGroupFor("/build/m5stack-stopwatch")).toBe("hardware");
+    expect(navGroupFor("/ja/builds/desk-orb")).toBe("projects");
+    // Vercel can report the home page as "/index" on the server: neither form marks anything, so hydration agrees.
+    for (const home of ["/", "/index", "/ja", null]) expect(navGroupFor(home), String(home)).toBeNull();
+    expect(header("en", "/index")).toBe(header("en", "/"));
+  });
+
+  it("switches language from the bar and from the phone menu on every /uses page", () => {
+    for (const path of ["/uses", ...USE_CASES.map((useCase) => `/uses/${useCase.slug}`)]) {
+      for (const [locale, from, to, other] of [["en", path, `/ja${path}`, "ja"], ["ja", `/ja${path}`, path, "en"]] as const) {
+        const html = header(locale, from);
+        const [bar, menu] = [html.slice(0, html.indexOf('id="site-menu"')), html.slice(html.indexOf('id="site-menu"'))];
+        for (const part of [bar, menu]) {
+          const switches = [...part.matchAll(/<a [^>]*data-language-switch="([^"]+)"[^>]*>/g)];
+          expect(switches.map((m) => [hrefsOf(m[0])[0], m[1]]), from).toEqual([[to, other]]);
+        }
+      }
+    }
   });
 });
 
 describe("footer", () => {
-  const hrefsOf = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  it("repeats the header's groups in the same order with the same labels", () => {
+    expect(FOOTER_GROUPS.map((group) => group.title.en)).toEqual(["Projects", "Hardware", "Tools & guides", "Hackshop", "For developers"]);
+    NAV_GROUPS.forEach((group, i) => {
+      expect(FOOTER_GROUPS[i].title).toEqual(group.label);
+      const links = FOOTER_GROUPS[i].links.slice(0, group.links.length);
+      expect(links.map((link) => [link.href, link.label])).toEqual(group.links.map((link) => [link.href, link.label]));
+      const extra = FOOTER_GROUPS[i].links.slice(group.links.length).map((link) => link.label.en);
+      expect(extra).toEqual({ projects: ["Community builds"], hardware: ["3D models"], tools: [] }[group.id]);
+    });
+    expect(FOOTER_GROUPS[3].links.map((link) => link.href)).toEqual(["/about", "/contact"]);
+    // No page is listed twice.
+    const hrefs = FOOTER_GROUPS.flatMap((group) => group.links.map((link) => link.href));
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+    expect(FOOTER_GROUPS[4].links.map((link) => link.label.en)).toEqual(["MCP connector", "npm", "agents.md", "llms.txt"]);
+  });
 
-  it("gives the links that left the header a home, in both languages", () => {
+  it("links only to pages and files that exist, in both languages", () => {
+    for (const locale of LOCALES) {
+      const html = renderToStaticMarkup(createElement(SiteFooter, { locale }));
+      for (const href of hrefsOf(html).filter((h) => h.startsWith("/"))) {
+        expect(pageFile(href) ?? (existsSync(`site/public${href}`) || null), href).not.toBeNull();
+      }
+    }
+    for (const home of ["site/app/(en)/page.tsx", "site/app/ja/page.tsx"]) {
+      for (const id of ["start", "use-with-your-agent"]) expect(read(home), `${home} #${id}`).toContain(`id="${id}"`);
+    }
+  });
+
+  it("names its social icons", () => {
+    const html = renderToStaticMarkup(createElement(SiteFooter, { locale: "en" }));
+    for (const name of ["X", "Facebook", "GitHub"]) {
+      expect(html).toMatch(new RegExp(`<a [^>]*rel="me"[^>]*aria-label="${name}"[^>]*><svg`));
+    }
+  });
+
+  it("keeps a home for pages outside the first menu level, in both languages", () => {
     const en = renderToStaticMarkup(createElement(SiteFooter, { locale: "en" }));
     const ja = renderToStaticMarkup(createElement(SiteFooter, { locale: "ja" }));
     for (const href of ["/body", "/learn", "/devices", "/kits", "/uses", "/muse", "/store", "/firmware"]) {
@@ -128,10 +250,10 @@ describe("nav_link_clicked", () => {
     const sent: [string, Record<string, string>][] = [];
     const send = (event: string, props: Record<string, string>) => void sent.push([event, props]);
     const attrs = navLinkAttrs("header", navLabelFor("/ja/uses")!, "ja");
-    expect(attrs["data-attr"]).toBe("nav-header-projects");
+    expect(attrs["data-attr"]).toBe("nav-header-all-projects");
     const click = navClick(linkWith({ ...attrs, href: "/ja/uses" }));
     sendNavClick(send, click!);
-    expect(sent).toEqual([["nav_link_clicked", { location: "header", label: "Projects", href: "/ja/uses", locale: "ja" }]]);
+    expect(sent).toEqual([["nav_link_clicked", { location: "header", label: "All projects", href: "/ja/uses", locale: "ja" }]]);
   });
 
   it("ignores clicks outside nav links and drops queries and unsafe hrefs", () => {

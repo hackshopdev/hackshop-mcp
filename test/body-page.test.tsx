@@ -69,6 +69,9 @@ describe("/body and /ja/body pages", () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html).toContain("Give your AI eyes, ears, a voice and a body.");
     expect(html).toContain('href="/muse/');
+    // Every board stays on the page; long lists fold after the first six.
+    for (const sense of SENSES) for (const board of boardsForSense(sense.id, rows)) expect(html).toContain(`>${board.name.replace(/"/g, "&quot;")}</a>`);
+    expect(html).toMatch(/<summary>Show \d+ more boards<\/summary>/);
     expect(html).toContain('href="/uses/desk-buddy"');
     expect(html).toContain('href="https://pollen-robotics.com/reachy-mini/"');
     expect(html).toContain(REACHY_MINI.checked);

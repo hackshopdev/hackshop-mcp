@@ -30,7 +30,7 @@ import {
   plainTierLabel,
   projectStatusLabel,
 } from "../site/lib/ui/labels";
-import { NAV_LINKS } from "../site/lib/ui/nav";
+import { COMMUNITY_LINK, HEADER_CTA, NAV_GROUPS } from "../site/lib/ui/nav";
 import { boardAndTotalLabel, boardPriceRange } from "../site/lib/ui/price";
 import { summarizeProject } from "../site/lib/ui/project-summary";
 
@@ -366,7 +366,7 @@ describe("site copy guards", () => {
     expect(site("components/StartBuildButton.tsx")).toContain('label = "Start this build"');
     expect(site("components/GadgetPlanner.tsx")).toContain('ja ? "作りたいものに合うボードを探す" : "Find your board"');
     expect(site("app/(en)/page.tsx")).toContain('href="#start"');
-    expect(site("app/(en)/page.tsx")).toContain("Use the planner on this page");
+    expect(site("app/(en)/page.tsx")).toContain("Use the planner below");
   });
 
   it("puts the effort line on build pages (UX-008)", () => {
@@ -394,18 +394,19 @@ describe("site copy guards", () => {
 });
 
 describe("header nav (item 14)", () => {
-  it("leads with projects: six primary links, then the utility items and Start a project", () => {
-    expect(NAV_LINKS.map((link) => [link.label, link.href])).toEqual([
-      ["Projects", "/uses"],
-      ["Boards", "/muse"],
-      ["Parts", "/store"],
-      ["Tools", "/tools"],
-      ["Library", "/reverse-engineering"],
-      ["Community", "/community"],
+  it("leads with projects: three groups and Community, then the utility items and Start a build", () => {
+    expect([...NAV_GROUPS, COMMUNITY_LINK].map((item) => item.label.en)).toEqual(["Projects", "Hardware", "Tools & guides", "Community"]);
+    expect(NAV_GROUPS.map((group) => group.links.map((link) => [link.label.en, link.href]))).toEqual([
+      [["All projects", "/uses"], ["Build guides", "/guides"], ["Templates", "/templates"], ["Starter kits", "/kits"], ["Eyes & ears", "/body"]],
+      [["Muse boards", "/muse"], ["Parts & sellers", "/store"], ["All devices", "/devices"], ["3D gallery", "/gallery"], ["Displays", "/displays"]],
+      [["Free tools", "/tools"], ["Learn to build", "/learn"], ["Field guides", "/resources"], ["Teardowns & hacks", "/reverse-engineering"], ["Firmware playbooks", "/firmware"]],
     ]);
+    expect(COMMUNITY_LINK.href).toBe("/community");
+    expect(HEADER_CTA.label.en).toBe("Start a build");
     const header = site("components/SiteHeaderBar.tsx");
-    expect(header).toContain("aria-expanded={open}");
-    expect(header).toContain('event.key === "Escape"');
+    expect(header).toContain("aria-expanded={expanded}");
+    expect(header).toContain("aria-expanded={openId === MENU}");
+    expect(site("lib/ui/nav-disclosure.ts")).toContain('event.key !== "Escape"');
     expect(site("components/ProjectNav.tsx")).toContain("MY_BUILDS_LABEL");
   });
 });

@@ -53,7 +53,7 @@ export default function FirmwareHubPage() {
                 {group.label}
               </a>
             ))}
-            <Link href="/reverse-engineering">Reverse engineering library</Link>
+            <Link href="/reverse-engineering">Teardowns &amp; hacks</Link>
           </div>
         </header>
 

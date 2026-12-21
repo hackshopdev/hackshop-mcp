@@ -84,7 +84,7 @@ describe("home project cards data", () => {
 
 describe("home Projects section", () => {
   for (const locale of ["en", "ja"] as UsesLocale[]) {
-    it(`renders eight ${locale} cards with build, buy and source links and render labels`, () => {
+    it(`renders eight ${locale} cards with build, buy and source links and concept image labels`, () => {
       const html = renderToStaticMarkup(createElement(HomeProjects, { locale }));
       const prefix = locale === "ja" ? "/ja" : "";
       expect(count(html, /<article[\s>]/g)).toBe(8);
@@ -93,7 +93,7 @@ describe("home Projects section", () => {
       expect(html).toContain(locale === "ja" ? "作りたいものから選ぶ" : "Pick a project");
       expect(html).toContain(`href="${prefix}/uses"`);
       expect(html).toContain(locale === "ja" ? `${USE_CASES.length}のプロジェクトをすべて見る` : `See all ${USE_CASES.length} projects`);
-      expect(count(html, new RegExp(`>${locale === "ja" ? "3Dレンダリング" : "3D render"}</figcaption>`, "g"))).toBe(8);
+      expect(count(html, new RegExp(`>${locale === "ja" ? "イメージ画像" : "Concept image"}</figcaption>`, "g"))).toBe(8);
       expect(count(html, /data-uses-cta="build"/g)).toBe(8);
       expect(count(html, /data-uses-cta="card"/g)).toBe(8);
 
@@ -111,9 +111,9 @@ describe("home Projects section", () => {
       expect(count(html, /data-uses-cta="source"/g)).toBe(homeProjectCards(locale).filter((c) => c.source).length);
       // The experimental board keeps its note; nothing else is flagged.
       expect(count(html, new RegExp(`>${locale === "ja" ? "試験的" : "Experimental"}</span>`, "g"))).toBe(1);
-      // Every image is a local scene render, described as a render.
+      // Every image is a local scene, described as a concept image.
       for (const [, src] of html.matchAll(/<img[^>]* src="([^"]+)"/g)) expect(src).toMatch(/^\/scenes\/[a-z-]+-960\.webp$/);
-      for (const [, alt] of html.matchAll(/<img[^>]* alt="([^"]+)"/g)) expect(alt).toMatch(locale === "ja" ? /3Dレンダリング/ : /^3D render/);
+      for (const [, alt] of html.matchAll(/<img[^>]* alt="([^"]+)"/g)) expect(alt).toMatch(locale === "ja" ? /^イメージ画像：/ : /^Concept image: /);
       // The CC BY-SA model credit travels with the fridge render.
       expect(html).toContain('href="https://creativecommons.org/licenses/by-sa/4.0/"');
     });

@@ -113,8 +113,28 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+}
+
+.boardBlock {
+  margin-bottom: 20px;
+}
+
+.boardBlock h3 {
+  margin: 0 0 12px;
+  color: #f4f4f2;
+  font-size: 16px;
+}
+
+.more > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .panel {
@@ -130,7 +150,40 @@
   font-size: 16px;
 }
 
-.boards,
+.boards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+
+.boards li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+  background: #141414;
+}
+
+.boards li:hover {
+  border-color: #555;
+}
+
+/* The whole tile is the link. */
+.boards a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
 .addOns,
 .related {
   display: grid;
@@ -141,7 +194,11 @@
   font-size: 15px;
 }
 
-.boards a,
+.boards a {
+  color: #f4f4f2;
+  text-decoration: none;
+}
+
 .related a {
   color: #f4f4f2;
   text-decoration: underline;
@@ -156,7 +213,6 @@
 
 .tag {
   display: inline-block;
-  margin-left: 8px;
   padding: 1px 8px;
   border: 1px solid #3a3a3a;
   border-radius: 999px;
@@ -259,9 +315,32 @@
   white-space: nowrap;
 }
 
+@media (min-width: 861px) {
+  .related {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 20px;
+    align-items: start;
+  }
+}
+
 @media (max-width: 860px) {
   .grid {
     grid-template-columns: 1fr;
+  }
+
+  .boards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .boards {
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .boards li {
+    padding: 8px 12px;
   }
 }
 

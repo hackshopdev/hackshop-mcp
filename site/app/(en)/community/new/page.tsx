@@ -8,5 +8,5 @@ import { pageMetadata } from "@/lib/page-metadata";
 export const metadata = { ...pageMetadata("Contribute an idea | Hackshop", "Share a text-only idea on the existing Ideas board. Image uploads and rich community build submissions are not open yet.", "/community/new"), robots: { index: false, follow: true } };
 
 export default function CommunityNewPage() {
-  return <main className={ui.page}><SiteHeader cta={null} /><div className={styles.shell}><ContributionStart /><SiteFooter /></div></main>;
+  return <main className={ui.page}><SiteHeader cta={null} /><div className={styles.shell}><ContributionStart /></div><SiteFooter /></main>;
 }

@@ -1,18 +1,14 @@
 import { formatUsd } from "@/lib/tools/sources";
-import { GuideShelf } from "@/components/robot-guides/Guides";
 import { HomeProjects } from "@/components/home/HomeProjects";
 import { RotatingHero } from "@/components/hero/RotatingHero";
 import { heroCopy, heroItems } from "@/components/hero/hero-items";
 import Link from "next/link";
-import { BenchProjectLinks } from "@/components/bench/BenchProjectLinks";
 import { AgentConnect } from "@/components/AgentConnect";
 import { DemoForm } from "@/components/DemoForm";
 import { GadgetPlanner } from "@/components/GadgetPlanner";
 import { ProductTile } from "@/components/ProductTile";
 import { SiteFooter } from "@/components/SiteFooter";
-import { TopIdeas } from "@/components/ideas/TopIdeas";
 import { SiteHeader } from "@/components/SiteHeader";
-import { StartBuildButton } from "@/components/StartBuildButton";
 import { TellMyAgent } from "@/components/TellMyAgent";
 import ui from "@/components/ui.module.css";
 import { GENERAL_AGENT_PROMPT } from "@/lib/agent-prompts";
@@ -20,8 +16,6 @@ import { pageMetadata } from "@/lib/page-metadata";
 import { hasImage } from "@/lib/image-sources";
 import { boardPath } from "@/lib/board-slugs";
 import { getMusePageData, type MuseBoardRow } from "@/lib/muse-page";
-import { TEMPLATES } from "@/lib/templates";
-import { embodimentRecipe } from "@/lib/embodiment-recipes";
 import { difficultyMap } from "@/lib/ui/difficulty";
 import { plainTierLabel } from "@/lib/ui/labels";
 import styles from "./home.module.css";
@@ -41,13 +35,18 @@ export const dynamic = "force-static";
 // test/hero-hydration.test.tsx guards this.
 
 
+/** One row of boards; the rest are on /muse. */
+const POPULAR_BOARDS = [
+  "m5stack-sticks3",
+  "m5stack-stopwatch",
+  "seeed-reterminal-e1001",
+  "waveshare-esp32-s3-touch-amoled-1-75c",
+];
+
 export default function Home() {
   const data = getMusePageData();
   const esp32 = data.esp32.boards;
-  const pi5 = data.linux.officialBoards.find((row) => row.device.id === "raspberry-pi-5");
-  const boardGrid = pi5 ? [...esp32, pi5] : esp32;
-  const rowsById = new Map([...esp32, ...data.linux.officialBoards].map((row) => [row.device.id, row]));
-  const museTemplates = TEMPLATES.filter((template) => template.category === "agents");
+  const popular = POPULAR_BOARDS.flatMap((id) => esp32.find((row) => row.device.id === id) ?? []);
   const cheapest = Math.min(
     ...esp32.map((row) => row.device.est_used_price_usd_min ?? Number.POSITIVE_INFINITY),
   );
@@ -92,10 +91,7 @@ export default function Home() {
               Start a build
             </a>
             <Link className={ui.btnSecondary} href="/uses">
-              See what you can build
-            </Link>
-            <Link className={ui.btnSecondary} href="/body">
-              Give it eyes and ears
+              See all projects
             </Link>
           </div>
           <p className={styles.trust}>
@@ -106,51 +102,38 @@ export default function Home() {
         {/* Projects: what you can make, verb first, from the /uses data */}
         <HomeProjects locale="en" />
 
-        <section className={styles.agentStrip} aria-label="Ask your agent">
-          <TellMyAgent variant="hero" prompt={GENERAL_AGENT_PROMPT} surface="home_hero" />
-        </section>
-
-        {/* How it works */}
-        <GuideShelf locale="en" />
+        {/* How it works: the agent route and the do-it-yourself route, side by side */}
         <section className={ui.section} aria-labelledby="how">
           <div className={ui.sectionHead}>
             <p className={ui.eyebrow}>How it works</p>
             <h2 id="how">Two ways to build it</h2>
-            <p>Let your agent drive, or do it yourself here. Both end with a saved build.</p>
+            <p>Let your agent drive, or do it yourself here. Both end with a parts list and steps.</p>
           </div>
           <div className={ui.grid2}>
-            <article className={styles.path}>
-              <span className={styles.pathBadge}>With your agent</span>
-              <h3>Point your agent at hackshop.dev</h3>
-              <ol>
-                <li>Paste the prompt into Claude, ChatGPT or your coding agent.</li>
-                <li>It asks you a few questions: size, features, budget.</li>
-                <li>It finds the build and makes the shopping list for you to approve.</li>
-                <li>It walks you through assembly, flashing and pairing.</li>
-              </ol>
-            </article>
+            <TellMyAgent
+              variant="hero"
+              className={styles.agentPath}
+              prompt={GENERAL_AGENT_PROMPT}
+              surface="home_hero"
+              badge="With your agent"
+              title="Point your agent at hackshop.dev"
+              blurb="Copy the prompt into Claude, ChatGPT or your coding agent. It asks what you want your AI to do, picks the board, makes the shopping list for you to approve and walks you through the build."
+              showPrompt={false}
+              headingLevel={3}
+            />
             <article className={styles.path}>
               <span className={styles.pathBadgeAlt}>On your own</span>
-              <h3>
-                <a className={styles.pathLink} href="#start">
-                  Use the planner on this page
-                </a>
-              </h3>
+              <h3>Use the planner below</h3>
               <ol>
                 <li>Answer a few quick questions, or describe the gadget.</li>
                 <li>Compare the boards that can do it, with prices.</li>
-                <li>Press Start this build: parts, steps and a checklist save to My builds.</li>
-                <li>Hand any step to your agent with one click.</li>
+                <li>Press Start this build. Parts, steps and a checklist save to My builds.</li>
               </ol>
               <a className={ui.linkArrow} href="#start">
                 Find your board →
               </a>
             </article>
           </div>
-          <Flow />
-          <p className={styles.next}>
-            Next: the assembly steps are machine-readable, so a robot can follow them too.
-          </p>
         </section>
 
         {/* Planner */}
@@ -160,70 +143,24 @@ export default function Home() {
           </div>
         </section>
 
-        <BenchProjectLinks />
-
-        {/* Templates */}
-        <section className={ui.section} aria-labelledby="gadgets">
-          <div className={ui.sectionHead}>
-            <p className={ui.eyebrow}>Ideas</p>
-            <h2 id="gadgets">Gadgets you can build this weekend</h2>
-            <p>Each one starts from an officially supported board. Press Start this build to save it.</p>
-          </div>
-          <div className={ui.grid3}>
-            {museTemplates.map((template) => {
-              const row = template.device_id ? rowsById.get(template.device_id) : undefined;
-              const recipe = embodimentRecipe(template.slug);
-              return (
-                <article className={styles.ideaCard} key={template.slug}>
-                  {template.device_id ? (
-                    <ProductTile deviceId={template.device_id} name={row?.device.name ?? template.title} hasPhoto={hasImage(template.device_id)} />
-                  ) : null}
-                  <h3>{template.title}</h3>
-                  <p className={ui.muted}>{template.blurb}</p>
-                  <p className={styles.ideaMeta}>
-                    {row?.device.name ?? "Linux mini PC"} · ~{formatUsd(template.est_cost_usd.min)}
-                    {template.est_cost_usd.max !== template.est_cost_usd.min
-                      ? `-${formatUsd(template.est_cost_usd.max).slice(1)}`
-                      : ""}
-                  </p>
-                  {template.device_id ? (
-                    <div className={ui.actions}>
-                      <StartBuildButton
-                        className={`${ui.btnPrimary} ${ui.btnSmall}`}
-                        deviceId={template.device_id}
-                        idea={template.prompt}
-                        source="home_template"
-                        label="Start this build"
-                      />
-                      <Link className={ui.linkArrow} href={recipe ? `/builds/${recipe.slug}` : `/build/${template.device_id}`}>
-                        {recipe ? "See full recipe" : "See the steps"}
-                      </Link>
-                    </div>
-                  ) : null}
-                </article>
-              );
-            })}
-          </div>
-        </section>
-
         {/* Boards */}
         <section className={ui.section} aria-labelledby="boards">
           <div className={ui.sectionHead}>
-            <p className={ui.eyebrow}>Supported boards</p>
-            <h2 id="boards">Pick a board</h2>
-            <p>Every board Meta&apos;s Muse SDK supports today, plus the Raspberry Pi.</p>
+            <p className={ui.eyebrow}>Hardware</p>
+            <h2 id="boards">Popular boards</h2>
+            <p>Four of the {esp32.length} boards Meta&apos;s Muse SDK supports today. Any Raspberry Pi works too.</p>
           </div>
-          <div className={ui.grid4}>
-            {boardGrid.map((row) => (
+          <div className={`${ui.grid4} ${styles.boardRow}`}>
+            {popular.map((row) => (
               <BoardCard row={row} key={row.device.id} />
             ))}
           </div>
           <p className={ui.actions} style={{ marginTop: 20, gap: "10px 24px" }}>
-            <Link className={ui.linkArrow} href="/store">
-              Shop every board and part →
-            </Link>
             <Link className={ui.linkArrow} href="/muse#compare">
               Compare every board →
+            </Link>
+            <Link className={ui.linkArrow} href="/store">
+              Parts and sellers →
             </Link>
           </p>
         </section>
@@ -273,10 +210,6 @@ export default function Home() {
         </section>
 
         {/* FAQ */}
-        <section className={ui.section} aria-label="Top ideas">
-          <TopIdeas />
-        </section>
-
         <section className={ui.section} aria-labelledby="faq">
           <div className={ui.sectionHead}>
             <p className={ui.eyebrow}>Questions</p>
@@ -311,11 +244,6 @@ function BoardCard({ row }: { row: MuseBoardRow }) {
         <span className={ui.pill}>{row.priceLabel}</span>
       </div>
       <p className={styles.boardFeatures}>{featureChips(row).join(" · ") || "Status light and button"}</p>
-      <StartBuildButton
-        className={`${ui.btnSecondary} ${ui.btnSmall}`}
-        deviceId={row.device.id}
-        source="home_board"
-      />
     </article>
   );
 }
@@ -335,38 +263,6 @@ function featureChips(row: MuseBoardRow): string[] {
     return ["Shell and files", f.compute === "light" ? "Light tasks" : "Server-ready"];
   }
   return chips.slice(0, 3);
-}
-
-function Flow() {
-  const nodes: Array<{ label: string; sub: string; accent?: boolean }> = [
-    { label: "You", sub: "what it should do" },
-    { label: "Your agent", sub: "asks a few questions" },
-    { label: "hackshop", sub: "boards, parts, steps", accent: true },
-    { label: "Shopping list", sub: "you approve" },
-    { label: "Assemble + flash", sub: "step by step" },
-    { label: "Muse app", sub: "pair and say hi" },
-  ];
-  return (
-    <ol className={styles.flow} aria-label="How a build flows">
-      {nodes.map((node, index) => (
-        <li key={node.label} className={styles.flowItem}>
-          <span className={node.accent ? styles.flowNodeAccent : styles.flowNode}>
-            <strong>{node.label}</strong>
-            <span>{node.sub}</span>
-          </span>
-          {index < nodes.length - 1 ? (
-            <svg className={styles.flowArrow} viewBox="0 0 40 16" aria-hidden="true">
-              {index < 2 ? (
-                <path d="M4 5h30m-5-4 5 4-5 4M36 11H6m5-4-5 4 5 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              ) : (
-                <path d="M4 8h30m-6-5 6 5-6 5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              )}
-            </svg>
-          ) : null}
-        </li>
-      ))}
-    </ol>
-  );
 }
 
 function homeFaq(cheapest: number, boardCount: number) {

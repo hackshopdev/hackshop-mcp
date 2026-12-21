@@ -17,6 +17,9 @@ import { copyFor, guidePath, guides } from "@/lib/robot-guides";
 import { SEO_SITE_URL as origin } from "@/lib/seo-schema";
 import styles from "./body.module.css";
 
+/** Boards listed before the "Show more" control. */
+const BOARDS_SHOWN = 6;
+
 export function bodyHeroItems(locale: BodyLocale): RotatingHeroItem[] {
   return SENSES.map((sense) => ({
     slug: sense.id,
@@ -81,16 +84,18 @@ export function BodyPage({ locale, rows }: { locale: BodyLocale; rows: SenseBoar
         accessible={copy.accessible}
         labels={{ pause: copy.pause, play: copy.play, list: copy.list, see: copy.see }}
         lang={locale}
-        before={<p className={styles.eyebrow}>{ja ? "カメラ・マイク・スピーカー・モーター" : "Camera · microphone · speaker · motors"}</p>}
+        before={<p key="eyebrow" className={styles.eyebrow}>{ja ? "カメラ・マイク・スピーカー・モーター" : "Camera · microphone · speaker · motors"}</p>}
       >
+        <div key="intro">
         <p className={styles.lede}>{copy.lede}</p>
         <div className={styles.actions}>
           <Link className={styles.primary} href={ja ? "/ja#start" : "/#start"}>
             {ja ? "条件からボードを探す" : "Find a board"}
           </Link>
           <a className={styles.secondary} href="#stackchan">
-            {ja ? "写真のロボット: StackChan" : "The robot pictured: StackChan"}
+            {ja ? "StackChanロボットを見る" : "See the StackChan robot"}
           </a>
+        </div>
         </div>
       </RotatingHero>
 
@@ -104,23 +109,21 @@ export function BodyPage({ locale, rows }: { locale: BodyLocale; rows: SenseBoar
               <p className={styles.does}>{sense.does[locale]}</p>
               <p className={styles.status}>{sense.status[locale]}</p>
             </div>
-            <div className={styles.grid}>
-              <div className={styles.panel}>
+            {boards.length ? (
+              <div className={styles.boardBlock}>
                 <h3>{copy.boardsHave}</h3>
-                {boards.length ? (
-                  <ul className={styles.boards}>
-                    {boards.map((board) => (
-                      <li key={board.id}>
-                        <Link href={boardHref(board.id, locale)}>{board.name}</Link>
-                        {!board.museUses ? <span className={styles.tag}>{copy.museUsesNot}</span> : null}
-                        {!board.official ? <span className={styles.tag}>{copy.experimental}</span> : null}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className={styles.muted}>{copy.noBoards}</p>
-                )}
+                <BoardList boards={boards.slice(0, BOARDS_SHOWN)} locale={locale} />
+                {boards.length > BOARDS_SHOWN ? (
+                  <details className={styles.more}>
+                    <summary>
+                      {ja ? `ほか${boards.length - BOARDS_SHOWN}枚のボードを見る` : `Show ${boards.length - BOARDS_SHOWN} more boards`}
+                    </summary>
+                    <BoardList boards={boards.slice(BOARDS_SHOWN)} locale={locale} />
+                  </details>
+                ) : null}
               </div>
+            ) : null}
+            <div className={styles.grid}>
               <div className={styles.panel}>
                 <h3>{copy.add}</h3>
                 <ul className={styles.addOns}>
@@ -169,6 +172,21 @@ export function BodyPage({ locale, rows }: { locale: BodyLocale; rows: SenseBoar
         );
       })}
     </div>
+  );
+}
+
+function BoardList({ boards, locale }: { boards: ReturnType<typeof boardsForSense>; locale: BodyLocale }) {
+  const copy = bodyCopy[locale];
+  return (
+    <ul className={styles.boards}>
+      {boards.map((board) => (
+        <li key={board.id}>
+          <Link href={boardHref(board.id, locale)}>{board.name}</Link>
+          {!board.museUses ? <span className={styles.tag}>{copy.museUsesNot}</span> : null}
+          {!board.official ? <span className={styles.tag}>{copy.experimental}</span> : null}
+        </li>
+      ))}
+    </ul>
   );
 }
 

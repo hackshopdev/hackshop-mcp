@@ -13,7 +13,7 @@ export interface RotatingHeroItem {
   device: string;
   image: { src: string; width: number; height: number };
   alt: string;
-  /** "3D render", "Concept render"... always shown next to the picture. */
+  /** "Concept image"... always shown next to the picture. */
   imageKind: string;
   credit?: { label: string; href: string };
   href: string;

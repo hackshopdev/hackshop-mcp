@@ -14,7 +14,7 @@ export interface SenseImage {
   width: number;
   height: number;
   alt: Text;
-  /** Shown beside the picture: "3D render", "Illustration". */
+  /** Shown beside the picture: "Concept image", "Illustration". */
   kind: Text;
   /** Licence credit for the 3D model the render is made from, when its licence asks for one. */
   credit?: { text: Text; href: string };
@@ -78,7 +78,7 @@ export const CORE_S3_CAMERA = "m5stack-cores3";
 // Studio renders of each device made from the manufacturer's own 3D model (scripts/blender/photoreal_scenes.py,
 // slugs body-*; sources and licences in docs/scene-asset-credits.md).
 const bodyRender = (name: string) => ({ src: `/body/${name}.webp`, width: 1600, height: 1200 });
-const RENDER: Text = { en: "3D render", ja: "3D レンダリング" };
+const CONCEPT: Text = { en: "Concept image", ja: "イメージ画像" };
 const CC_BY_SA_4 = "https://creativecommons.org/licenses/by-sa/4.0/";
 const CC_BY_4 = "https://creativecommons.org/licenses/by/4.0/";
 
@@ -98,10 +98,10 @@ export const SENSES: Sense[] = [
     image: {
       ...bodyRender("camera"),
       alt: {
-        en: "3D render of the Seeed SenseCAP Watcher standing on a grey studio sweep: a white rounded body with a round black touch screen showing two eyes, the camera at top left and the scroll wheel at top right",
-        ja: "グレーの撮影背景に立つ Seeed SenseCAP Watcher の 3D レンダリング。白く丸い本体に目を表示した丸い黒のタッチ画面、左上にカメラ、右上にスクロールホイール",
+        en: "Concept image: a Seeed SenseCAP Watcher on a workbench watching a 3D printer, a white rounded body with a round black touch screen showing a smiling face and the camera at top left",
+        ja: "イメージ画像：作業台で3Dプリンターを見守る Seeed SenseCAP Watcher。白く丸い本体に笑顔を表示した丸い黒のタッチ画面、左上にカメラ",
       },
-      kind: RENDER,
+      kind: CONCEPT,
     },
     imageDevice: { en: "Seeed SenseCAP Watcher", ja: "Seeed SenseCAP Watcher" },
     addOns: [
@@ -139,10 +139,10 @@ export const SENSES: Sense[] = [
     image: {
       ...bodyRender("microphone"),
       alt: {
-        en: "3D render of the Seeed reSpeaker Lite board lying on a grey studio sweep: a black circuit board with the XIAO ESP32-S3 module and its USB-C port at the left end and the 3.5 mm audio jack at the right",
-        ja: "グレーの撮影背景に置いた Seeed reSpeaker Lite ボードの 3D レンダリング。黒い基板の左端に USB-C 付きの XIAO ESP32-S3 モジュール、右端に 3.5 mm オーディオジャック",
+        en: "Concept image: fingertips holding a Seeed reSpeaker Lite board over a green cutting mat, a black circuit board with the XIAO ESP32-S3 module and its USB-C port at the left end",
+        ja: "イメージ画像：緑のカッティングマットの上で指先に持った Seeed reSpeaker Lite ボード。黒い基板の左端に USB-C 付きの XIAO ESP32-S3 モジュール",
       },
-      kind: RENDER,
+      kind: CONCEPT,
       credit: {
         text: { en: "reSpeaker Lite and XIAO models: Seeed Studio, CC BY-SA 4.0", ja: "reSpeaker Lite と XIAO のモデル：Seeed Studio（CC BY-SA 4.0）" },
         href: CC_BY_SA_4,
@@ -177,10 +177,10 @@ export const SENSES: Sense[] = [
     image: {
       ...bodyRender("speaker"),
       alt: {
-        en: "3D render of the Home Assistant Voice Preview Edition on a grey studio sweep: a white square puck with a rotary dial on top, a thin blue LED ring around it and speaker holes along the side",
-        ja: "グレーの撮影背景に置いた Home Assistant Voice Preview Edition の 3D レンダリング。上面に回転ダイヤルと細い青の LED リング、側面にスピーカー穴がある白い四角い端末",
+        en: "Concept image: a Home Assistant Voice Preview Edition on a side table by a sofa, a white square puck with a rotary dial on top, a lit LED ring around it and speaker holes along the side",
+        ja: "イメージ画像：ソファ横のサイドテーブルに置いた Home Assistant Voice Preview Edition。上面に回転ダイヤルと光る LED リング、側面にスピーカー穴がある白い四角い端末",
       },
-      kind: RENDER,
+      kind: CONCEPT,
       credit: {
         text: { en: "Voice PE enclosure model: Nabu Casa / Home Assistant, CC BY 4.0", ja: "Voice PE 筐体モデル：Nabu Casa / Home Assistant（CC BY 4.0）" },
         href: CC_BY_4,
@@ -215,10 +215,10 @@ export const SENSES: Sense[] = [
     image: {
       ...bodyRender("robot"),
       alt: {
-        en: "3D render of the M5Stack StackChan on a grey studio sweep: a light grey cube head with a black screen showing two round eyes and a short mouth, on a servo neck and a dark grey base",
-        ja: "グレーの撮影背景に立つ M5Stack StackChan の 3D レンダリング。丸い目と短い口を表示した黒い画面の明るいグレーの立方体の頭が、サーボの首と濃いグレーの台座に載っている",
+        en: "Concept image: an M5Stack StackChan on a wooden workbench, a light grey cube head with a black screen showing two round eyes and a short mouth, on a servo neck and a dark grey base",
+        ja: "イメージ画像：木の作業台に置いた M5Stack StackChan。丸い目と短い口を表示した黒い画面の明るいグレーの立方体の頭が、サーボの首と濃いグレーの台座に載っている",
       },
-      kind: RENDER,
+      kind: CONCEPT,
     },
     imageDevice: { en: "M5Stack StackChan", ja: "M5Stack StackChan（スタックチャン）" },
     addOns: [
@@ -313,7 +313,6 @@ export const bodyCopy = {
     boardsHave: "Boards that already have it",
     museUsesNot: "on the board, not used by Muse yet",
     experimental: "experimental",
-    noBoards: "No Muse board has this built in.",
     add: "If your board doesn't have it",
     related: "Ideas and guides",
     useLabel: "Idea",
@@ -346,7 +345,6 @@ export const bodyCopy = {
     boardsHave: "最初から備えているボード",
     museUsesNot: "搭載済み・Muse は未対応",
     experimental: "試験的",
-    noBoards: "これを内蔵した Muse 対応ボードはありません。",
     add: "ボードに無い場合は",
     related: "アイデアとガイド",
     useLabel: "アイデア",

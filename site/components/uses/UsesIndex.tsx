@@ -1,3 +1,5 @@
+import { BenchProjectLinks } from "@/components/bench/BenchProjectLinks";
+import { GuideShelf } from "@/components/robot-guides/Guides";
 import { jsonForScript } from "@/lib/seo-schema";
 import {
   BODY_PATHS,
@@ -12,7 +14,7 @@ import {
   usesIndexJsonLd,
   type UsesLocale,
 } from "@/lib/uses";
-import { LanguageSwitch, ShareRow, TrackedLink } from "./UsesParts";
+import { ShareRow, TrackedLink } from "./UsesParts";
 import { UsesTracking } from "./UsesTracking";
 import styles from "./uses.module.css";
 
@@ -23,8 +25,7 @@ export function UsesIndex({ locale }: { locale: UsesLocale }) {
     <UsesTracking useCase="index" locale={locale} surface="uses_index" className={styles.page}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(usesIndexJsonLd(locale)) }} />
       <div className={styles.toolbar}>
-        <p className={styles.crumbs}>{ja ? "活用例" : "Uses"}</p>
-        <LanguageSwitch en={USES_INDEX.en} ja={USES_INDEX.ja} locale={locale} />
+        <p className={styles.crumbs}>{ja ? "プロジェクト" : "Projects"}</p>
       </div>
       <div className={styles.indexHead}>
         <h1>{copy.title}</h1>
@@ -57,19 +58,25 @@ export function UsesIndex({ locale }: { locale: UsesLocale }) {
             </li>
           );
         })}
+        <li className={styles.bodyPanel}>
+          <h2>{ja ? "AIに、体を。" : "Give your AI a body."}</h2>
+          <p>
+            {ja
+              ? "カメラ、マイク、スピーカー、画面。部品ごとに、AIができるようになることをまとめました。"
+              : "A camera, a microphone, a speaker, a screen. See what each part lets your AI do."}
+          </p>
+          <TrackedLink href={BODY_PATHS[locale]} cta="body" className={styles.secondary}>
+            {ja ? "部品とできることを見る →" : "See the parts →"}
+          </TrackedLink>
+        </li>
       </ul>
-      <p className={styles.note}>{ja ? "画像はすべて3Dレンダリングで、写真ではありません。" : "All images are 3D renders, not photos."}</p>
-      <aside className={styles.bodyPanel}>
-        <h2>{ja ? "AIに、体を。" : "Give your AI a body."}</h2>
-        <p>
-          {ja
-            ? "カメラ、マイク、スピーカー、画面。部品ごとに、AIができるようになることをまとめました。"
-            : "A camera, a microphone, a speaker, a screen. See what each part lets your AI do."}
-        </p>
-        <TrackedLink href={BODY_PATHS[locale]} cta="body" className={styles.secondary}>
-          {ja ? "部品とできることを見る →" : "See the parts →"}
-        </TrackedLink>
-      </aside>
+      <p className={`${styles.note} ${styles.pictureNote}`}>
+        {ja
+          ? "画像はコンピューターで作成したイメージで、完成品の写真ではありません。"
+          : "Pictures are computer-generated concept images, not photos of finished builds."}
+      </p>
+      <GuideShelf locale={locale} />
+      <BenchProjectLinks locale={locale} />
       <ShareRow path={USES_INDEX[locale]} text={copy.title} campaign={useCampaign("index")} locale={locale} />
     </UsesTracking>
   );

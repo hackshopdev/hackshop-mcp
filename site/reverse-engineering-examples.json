@@ -2017,7 +2017,9 @@
     "evidence": "documented",
     "reproducibility": "limited",
     "published_at": "2026-12-04",
-    "catalog_device_ids": [],
+    "catalog_device_ids": [
+      "m5stack-stackchan"
+    ],
     "tags": [
       "m5stack",
       "stackchan",

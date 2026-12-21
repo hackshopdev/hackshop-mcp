@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import sitemap from "../site/app/sitemap";
-import { JA_NAV_LINKS, NAV_LINKS } from "../site/lib/ui/nav";
+import { NAV_GROUPS, navHref } from "../site/lib/ui/nav";
 import { USE_CASES, useCaseMetadata, usesIndexMetadata, usesIndexNowUrls, usePath } from "../site/lib/uses";
 // @ts-expect-error plain ESM script without types
 import { indexNowKey, indexNowPayload, indexNowUrls } from "../scripts/indexnow.mjs";
@@ -69,9 +69,10 @@ describe("/uses indexing", () => {
     expect(script).toMatch(/const send = argv\.includes\("--send"\)/);
   });
 
-  it("puts Projects (/uses) first in both headers, then Boards", () => {
-    expect(NAV_LINKS.slice(0, 2).map((l) => l.href)).toEqual(["/uses", "/muse"]);
-    expect(JA_NAV_LINKS.slice(0, 2).map(([href]) => href)).toEqual(["/ja/uses", "/ja/muse"]);
-    expect(JA_NAV_LINKS.find(([href]) => href === "/ja/uses")?.[1]).toBe("プロジェクト");
+  it("puts Projects (/uses) first in both headers, then Hardware (/muse)", () => {
+    const [projects, hardware] = NAV_GROUPS;
+    expect([projects.links[0], hardware.links[0]].map((l) => navHref(l, "en"))).toEqual(["/uses", "/muse"]);
+    expect([projects.links[0], hardware.links[0]].map((l) => navHref(l, "ja"))).toEqual(["/ja/uses", "/ja/muse"]);
+    expect(projects.label.ja).toBe("プロジェクト");
   });
 });

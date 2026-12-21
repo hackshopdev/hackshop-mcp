@@ -272,3 +272,27 @@
   color: #8c8c86;
   font-style: normal;
 }
+
+.more > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: #f4f4f2;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.more > summary::before {
+  content: "+";
+  width: 20px;
+  color: #ff7a00;
+}
+
+.more[open] > summary::before {
+  content: "\2212";
+}
+
+.more > summary::-webkit-details-marker {
+  display: none;
+}
