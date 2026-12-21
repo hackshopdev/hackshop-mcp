@@ -55,6 +55,7 @@ const topics: Record<string, string> = {
   "siri-remote-a1962-linux-events": "初代 Siri Remote A1962 の Linux 入力イベント",
   "echo-dot-3rd-gen-localdot-board": "Echo Dot 第3世代の基板を LocalDot に替えて Home Assistant で使う",
   "m5stack-stackchan-muse-body": "M5Stack StackChan を Muse の動く体にする",
+  "waveshare-esp32-s3-rlcd-4-2-muse-display": "4.2インチ反射型液晶ボードに Muse を表示する",
   "colorlight-5a-75b-led-stock-ticker": "Colorlight 5A-75B の LED 受信カードで作る株価ティッカー",
   "openhaystack-esp32-find-my-tag": "OpenHaystack で ESP32 を「探す」(Find My) 対応タグにする",
 };
