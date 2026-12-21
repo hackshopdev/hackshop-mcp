@@ -152,15 +152,16 @@ describe("nav_link_clicked", () => {
 
 describe("page_not_found", () => {
   it("sends the path and referrer without query strings", () => {
-    expect(notFoundProperties("/kits/new", "")).toEqual({ path: "/kits/new", referrer: "direct" });
+    expect(notFoundProperties("/kits/new", "")).toEqual({ path: "/kits/new", referrer: "direct", locale: "en" });
     expect(notFoundProperties("/muse/nope?x=1", "https://x.com/hackshopdev/status/1?s=20")).toEqual({
       path: "/muse/nope",
       referrer: "https://x.com/hackshopdev/status/1",
+      locale: "en",
     });
     expect(notFoundProperties("/a", "not a url").referrer).toBe("other");
     const sent: unknown[] = [];
     sendNotFound((event, props) => sent.push([event, props]), "/x", "");
-    expect(sent).toEqual([["page_not_found", { path: "/x", referrer: "direct" }]]);
+    expect(sent).toEqual([["page_not_found", { path: "/x", referrer: "direct", locale: "en" }]]);
   });
 
   it("fires from every not-found page", () => {

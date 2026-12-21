@@ -77,10 +77,9 @@ export function findFirmwarePlaybooks(
   const limit = input.limit ?? 5;
   const devices = new Map(ctx.catalog.map((device) => [device.id, device]));
 
-  const matches = (ctx.firmwarePlaybooks ?? [])
+  const scored = (ctx.firmwarePlaybooks ?? [])
     .filter((playbook) => !input.device_id || playbook.device_id === input.device_id)
     .filter((playbook) => !input.intervention || playbook.intervention === input.intervention)
-    .filter((playbook) => withinRisk(playbook, tolerance))
     .map((playbook) => {
       const device = devices.get(playbook.device_id);
       const searchable = tokens([
@@ -96,6 +95,7 @@ export function findFirmwarePlaybooks(
       );
       return {
         score,
+        withinRisk: withinRisk(playbook, tolerance),
         playbook_id: playbook.id,
         device_id: playbook.device_id,
         device_name: device?.name ?? playbook.targets[0]?.marketing_name ?? playbook.device_id,
@@ -108,17 +108,27 @@ export function findFirmwarePlaybooks(
         last_verified: playbook.last_verified,
       };
     })
-    .filter((match) => match.score > 0 || Boolean(input.device_id) || Boolean(input.intervention))
+    .filter((match) => match.score > 0 || Boolean(input.device_id) || Boolean(input.intervention));
+  const matches = scored
+    .filter((match) => match.withinRisk)
     .sort((a, b) =>
       b.score - a.score ||
       INTERVENTION_ORDER[a.intervention] - INTERVENTION_ORDER[b.intervention] ||
       a.title.localeCompare(b.title)
     )
     .slice(0, limit)
-    .map(({ score: _score, ...match }) => match);
+    .map(({ score: _score, withinRisk: _withinRisk, ...match }) => match);
+  // Say when the risk filter hid matching playbooks, so "no matches" isn't read as "no playbook".
+  const hidden = scored.filter((match) => !match.withinRisk).length;
 
   return {
     matches,
+    ...(hidden > 0
+      ? {
+        hidden_by_risk_tolerance: hidden,
+        note: `${hidden} matching playbook${hidden === 1 ? " is" : "s are"} not listed because ${hidden === 1 ? "its" : "their"} risk is above risk_tolerance "${tolerance}"${tolerance === "moderate" ? " (high electrical or physical-safety risk, such as mains wiring)" : ""}. Pass a higher risk_tolerance only if the owner accepts that risk; destructive steps stay human-run only.`,
+      }
+      : {}),
     policy: "Prefer the least-invasive compatible path. Compatibility is not confirmed until check_firmware_compatibility matches every required identifier.",
   };
 }

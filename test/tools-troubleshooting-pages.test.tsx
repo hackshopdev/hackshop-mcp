@@ -96,7 +96,7 @@ describe("ESP32 troubleshooting tool pages", () => {
       [japaneseFixer, "/ja/tools/esp32-usb-driver-finder"],
     ] as const) {
       const markup = renderToStaticMarkup(page.default());
-      expect(markup).toContain(`<h1>${page.metadata.title}</h1>`);
+      expect(markup).toContain(`<h1>${String(page.metadata.title).replace(/ · Hackshop$/, "")}</h1>`);
       expect(markup).toContain("出典");
       expect(markup).toContain("よくある質問");
       expect(markup).toContain(`href="${other}"`);

@@ -246,7 +246,7 @@ export const CORE_TOOLS = [
           description: "Preferred size or placement: pocket, desk, wall, hidden, any. Default any.",
         },
         limit: {
-          type: "number",
+          type: "integer",
           minimum: 1,
           maximum: 5,
           default: 3,
@@ -325,7 +325,7 @@ export const CORE_TOOLS = [
           enum: ["hackshop_guide", "community_build"],
           description: "Optional filter: hackshop_guide (Hackshop's digital-prototype guides) or community_build (third-party projects, not tested by Hackshop).",
         },
-        limit: { type: "number", minimum: 1, maximum: 50, default: 10 },
+        limit: { type: "integer", minimum: 1, maximum: 50, default: 10 },
       },
       examples: [
         {},
@@ -409,7 +409,7 @@ export const CORE_TOOLS = [
           description: "Maximum lowest-listed device price in USD; unknown prices excluded. Accessories, host, shipping and tax are extra; availability is returned separately.",
         },
         limit: {
-          type: "number",
+          type: "integer",
           minimum: 1,
           maximum: 50,
           default: 20,
@@ -440,7 +440,7 @@ export const CORE_TOOLS = [
           enum: ["official_local_api", "protocol_replacement", "cloud_replacement", "stock_firmware_overlay", "custom_userspace", "full_replacement", "research_only"],
         },
         risk_tolerance: { type: "string", enum: ["low", "moderate", "high"], default: "moderate" },
-        limit: { type: "number", minimum: 1, maximum: 10, default: 5 },
+        limit: { type: "integer", minimum: 1, maximum: 10, default: 5 },
       },
       required: ["query"],
       examples: [
