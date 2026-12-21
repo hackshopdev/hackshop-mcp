@@ -6,7 +6,7 @@
 import slugs from "./slugs.json";
 
 export type UsesLocale = "en" | "ja";
-export type UsesSurface = "uses_index" | "use_page";
+export type UsesSurface = "uses_index" | "use_page" | "home";
 
 export const USES_CTAS = [
   "card",
@@ -19,6 +19,8 @@ export const USES_CTAS = [
   "body",
   "share_x",
   "share_line",
+  "source",
+  "see_all",
 ] as const;
 export type UsesCta = (typeof USES_CTAS)[number];
 
@@ -69,6 +71,19 @@ export function createUsesTracker(send: UsesSend, useCase: string, locale: UsesL
     },
     clicked(click: { cta: UsesCta; target?: string }) {
       send("use_case_link_clicked", { ...base, cta: click.cta, ...(click.target ? { target_use_case: click.target } : {}) });
+    },
+  };
+}
+
+/**
+ * Clicks on the home page's project cards. No view event: the home page has
+ * its own. The use case is the card's slug (data-uses-target), or "index" for
+ * the link to every project.
+ */
+export function createHomeProjectsTracker(send: UsesSend, locale: UsesLocale) {
+  return {
+    clicked(click: { cta: UsesCta; target?: string }) {
+      send("use_case_link_clicked", { use_case: click.target ?? "index", locale, cta_surface: "home", cta: click.cta });
     },
   };
 }

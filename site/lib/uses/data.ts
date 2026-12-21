@@ -41,6 +41,10 @@ export interface UseCase {
   word: Text;
   /** The page's h1. */
   title: Text;
+  /** Verb-first project name for the home page's project cards ("Make a family calendar"). */
+  projectTitle: Text;
+  /** The Muse SDK supports the featured board only as experimental: cards say so. */
+  experimental?: boolean;
   tagline: Text;
   /** <title>, under 70 characters with the suffix. */
   metaTitle: Text;
@@ -127,6 +131,7 @@ export const USE_CASES: UseCase[] = [
     slug: "fridge-calendar",
     word: { en: "on your fridge", ja: "冷蔵庫に" },
     title: { en: "Put your AI on your fridge.", ja: "AIを、冷蔵庫に。" },
+    projectTitle: { en: "Make a family calendar", ja: "家族のカレンダーを作る" },
     tagline: {
       en: "A paper-like screen for the family's day that your AI keeps up to date.",
       ja: "家族の一日を、紙のように読める画面に。更新はAIにまかせます。",
@@ -213,6 +218,7 @@ export const USE_CASES: UseCase[] = [
     slug: "desk-buddy",
     word: { en: "on your desk", ja: "机の上に" },
     title: { en: "Put your AI on your desk.", ja: "AIを、机の上に。" },
+    projectTitle: { en: "Build a desk buddy you can talk to", ja: "話しかけられる机の相棒を作る" },
     tagline: {
       en: "A small desk companion you can talk to, with a face on its screen.",
       ja: "話しかけられる小さな相棒を机に。画面に顔が出ます。",
@@ -295,6 +301,7 @@ export const USE_CASES: UseCase[] = [
     slug: "ai-charm",
     word: { en: "on your keychain", ja: "キーホルダーに" },
     title: { en: "Put your AI on your keychain.", ja: "AIを、キーホルダーに。" },
+    projectTitle: { en: "Hang your AI on your keys", ja: "AIをキーホルダーにする" },
     tagline: {
       en: "A round, glowing charm with an animated face. Press, talk, and it answers.",
       ja: "丸く光るお守りに、動く顔。押して話せば答えてくれます。",
@@ -374,6 +381,7 @@ export const USE_CASES: UseCase[] = [
     slug: "muse-stopwatch",
     word: { en: "in your pocket", ja: "ポケットに" },
     title: { en: "Put your AI in your pocket.", ja: "AIを、ポケットに。" },
+    projectTitle: { en: "Carry Muse in your pocket", ja: "Museをポケットに入れて持ち歩く" },
     tagline: {
       en: "A round-screen pocket remote for Muse, with real buttons.",
       ja: "ボタン付きの丸い画面で、Museをポケットに。",
@@ -446,6 +454,7 @@ export const USE_CASES: UseCase[] = [
     slug: "claude-lamp",
     word: { en: "on a desk signal", ja: "卓上サインに" },
     title: { en: "A desk signal that lights up when Claude needs you.", ja: "Claudeに呼ばれたら光って知らせる卓上サイン。" },
+    projectTitle: { en: "Know when Claude needs you", ja: "Claudeに呼ばれたらすぐ気づく" },
     tagline: {
       en: "A tiny desk buddy that shows what Claude is doing and lets you approve a prompt with a button.",
       ja: "Claudeの作業状況を小さな画面に。確認が必要なときは、ボタンで許可・拒否できます。",
@@ -540,6 +549,7 @@ export const USE_CASES: UseCase[] = [
     slug: "push-to-talk-remote",
     word: { en: "on a button", ja: "ボタンひとつに" },
     title: { en: "Talk to your AI with one button.", ja: "ボタンひとつで、AIと話す。" },
+    projectTitle: { en: "Hold a button to talk to Muse", ja: "ボタンを押してMuseに話しかける" },
     tagline: {
       en: "A pocket stick you hold to talk. Muse answers through its speaker.",
       ja: "押して話すだけのポケットリモコン。Museがスピーカーで答えます。",
@@ -615,6 +625,7 @@ export const USE_CASES: UseCase[] = [
     slug: "old-echo-muse-speaker",
     word: { en: "on your old Echo", ja: "古いEchoに" },
     title: { en: "Put your AI on your old Echo.", ja: "AIを、古いEchoに。" },
+    projectTitle: { en: "Turn an old Echo into a Muse speaker", ja: "古いEchoをMuseのスピーカーにする" },
     tagline: {
       en: "Replace Alexa with Muse on an Echo Show 5 (2nd gen). Expert only: the unlock can brick it.",
       ja: "Echo Show 5（第2世代）のAlexaをMuseに置き換えます。上級者向け：アンロックで起動しなくなるおそれがあります。",
@@ -721,6 +732,8 @@ export const USE_CASES: UseCase[] = [
     slug: "pocket-muse-phone",
     word: { en: "on a phone-size screen", ja: "スマホサイズの画面に" },
     title: { en: "Put your AI on a phone-size screen.", ja: "AIを、スマホサイズの画面に。" },
+    projectTitle: { en: "Give your Muse a phone-size screen", ja: "Museをスマホサイズの画面で使う" },
+    experimental: true,
     tagline: {
       en: "A 4.3-inch touch board that runs Muse like a little phone. New and experimental.",
       ja: "4.3インチのタッチ画面で、小さなスマホのようにMuseを。新しく、まだ試験的なボードです。",
@@ -823,6 +836,7 @@ export const USE_CASES: UseCase[] = [
     slug: "morning-printer",
     word: { en: "on paper", ja: "紙に" },
     title: { en: "Let your AI print your morning.", ja: "AIに、朝の一枚を印刷させる。" },
+    projectTitle: { en: "Print your morning", ja: "朝の予定を印刷する" },
     tagline: {
       en: "A small receipt printer in the kitchen that prints your day: plans, weather and a short to-do list.",
       ja: "キッチンの小さなレシートプリンターに、今日の予定、天気、短いToDoリストを印刷させます。",
@@ -915,6 +929,7 @@ export const USE_CASES: UseCase[] = [
     slug: "agent-status-board",
     word: { en: "on a status board", ja: "ステータスボードに" },
     title: { en: "An LED status board for your AI agents.", ja: "AIエージェントの状況を、LEDボードに。" },
+    projectTitle: { en: "Watch your agent on a pixel clock", ja: "エージェントの様子をピクセル時計に出す" },
     tagline: {
       en: "A pixel clock on your desk that shows what Claude Code is doing and when it needs you.",
       ja: "Claude Codeが何をしているか、いつ呼んでいるかを、机の上のピクセル時計に表示します。",
@@ -1016,6 +1031,7 @@ export const USE_CASES: UseCase[] = [
     slug: "plane-radar",
     word: { en: "on your windowsill", ja: "窓辺に" },
     title: { en: "See the planes flying over your home.", ja: "家の上を飛ぶ飛行機を、窓辺の画面に。" },
+    projectTitle: { en: "See the planes flying overhead", ja: "頭上を飛ぶ飛行機を見る" },
     tagline: {
       en: "A cheap 2.8-inch touch screen on the windowsill that shows the flights overhead.",
       ja: "窓辺に置いた安価な2.8インチのタッチ画面に、頭上を飛ぶ飛行機を表示します。",
@@ -1112,6 +1128,7 @@ export const USE_CASES: UseCase[] = [
     slug: "touchscreen-chess",
     word: { en: "on a chessboard", ja: "チェス盤に" },
     title: { en: "Play chess on a cheap touch screen.", ja: "小さなタッチ画面で、チェスを。" },
+    projectTitle: { en: "Play chess on a pocket touchscreen", ja: "手のひらの画面でチェスを指す" },
     tagline: {
       en: "The same Cheap Yellow Display as a chessboard you can carry. Tap to move; the computer answers.",
       ja: "同じCheap Yellow Displayを、持ち運べるチェス盤に。タップで指すと、コンピューターが応じます。",
@@ -1192,6 +1209,7 @@ export const USE_CASES: UseCase[] = [
     slug: "room-air-sensor",
     word: { en: "in your room's air", ja: "部屋の空気に" },
     title: { en: "Let your AI watch the air in your room.", ja: "部屋の空気を、AIが見守る。" },
+    projectTitle: { en: "Check the air in your room", ja: "部屋の空気を見える化する" },
     tagline: {
       en: "A 4-inch screen on the desk that shows CO₂ and air quality, with sensors Muse can read.",
       ja: "机の上の4インチ画面にCO₂と空気の質を表示。センサーの値はMuseも読み取れます。",
