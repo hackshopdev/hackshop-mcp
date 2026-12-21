@@ -102,8 +102,10 @@ function compareNewestFirst(a: ReverseEngineeringExample, b: ReverseEngineeringE
   return a.id.localeCompare(b.id);
 }
 
+// Letters and digits in any script: an ASCII-only pattern erased a Japanese
+// query to "", which then matched every example.
 function normalize(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
 function tokens(value: string): string[] {

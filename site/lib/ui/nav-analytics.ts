@@ -69,12 +69,17 @@ export function sendNavClick(send: NavSend, click: NavClick): void {
 }
 
 /**
- * page_not_found properties: the missing path without its query string, and
+ * page_not_found properties: the missing path without its query string,
  * where the visitor came from as origin + path (no query or hash, which can
- * carry personal data). An empty referrer is reported as "direct".
+ * carry personal data; an empty referrer is reported as "direct"), and the
+ * locale of the missing URL (/ja paths are "ja").
  */
-export function notFoundProperties(pathname: string, referrer: string): { path: string; referrer: string } {
+export function notFoundProperties(
+  pathname: string,
+  referrer: string,
+): { path: string; referrer: string; locale: "en" | "ja" } {
   const path = (pathname || "/").split("?")[0].split("#")[0].slice(0, 300);
+  const locale = path === "/ja" || path.startsWith("/ja/") ? "ja" : "en";
   let from = "direct";
   if (referrer) {
     try {
@@ -84,7 +89,7 @@ export function notFoundProperties(pathname: string, referrer: string): { path: 
       from = "other";
     }
   }
-  return { path, referrer: from };
+  return { path, referrer: from, locale };
 }
 
 export function sendNotFound(send: NavSend, pathname: string, referrer: string): void {
