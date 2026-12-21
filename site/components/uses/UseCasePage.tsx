@@ -19,7 +19,7 @@ import {
   type UseCase,
   type UsesLocale,
 } from "@/lib/uses";
-import { LanguageSwitch, ShareRow, TrackedLink } from "./UsesParts";
+import { ShareRow, TrackedLink } from "./UsesParts";
 import { UsesTracking } from "./UsesTracking";
 import styles from "./uses.module.css";
 
@@ -31,6 +31,8 @@ const formatDate = (iso: string, locale: UsesLocale) =>
 export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: UsesLocale }) {
   const ja = locale === "ja";
   const hardware = hardwareFor(useCase.featured, locale);
+  // No timed build, no stat: an empty "Setup" figure tells the reader nothing.
+  const hours = useCase.untimed ? null : hardware.hours;
   const jpSellers = japaneseSellersFor(useCase.featured);
   const credits = creditsFor(useCase);
   const related = relatedUses(useCase);
@@ -44,11 +46,10 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(useCaseJsonLd(useCase, locale)) }} />
       <div className={styles.toolbar}>
         <p className={styles.crumbs}>
-          <Link href={USES_INDEX[locale]} prefetch={false}>{t("Put your AI on something", "AIを、モノに。")}</Link>
+          <Link href={USES_INDEX[locale]} prefetch={false}>{t("Projects", "プロジェクト")}</Link>
           <span aria-hidden="true"> / </span>
           {hardware.name}
         </p>
-        <LanguageSwitch en={usePath(useCase.slug, "en")} ja={usePath(useCase.slug, "ja")} locale={locale} />
       </div>
 
       <section className={styles.hero}>
@@ -63,7 +64,7 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
             fetchPriority="high"
           />
           <figcaption>
-            {t("3D render, not a photo.", "3Dレンダリング（写真ではありません）。")}
+            {t("Concept image, not a photo of a finished build.", "イメージ画像（完成品の写真ではありません）。")}
             {useCase.image.credit ? (
               <>
                 {" "}
@@ -80,7 +81,7 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
           <p className={styles.tagline}>{useCase.tagline[locale]}</p>
           <ul className={styles.facts} aria-label={t("At a glance", "概要")}>
             <li><span>{t("Level", "難易度")}</span>{DIFFICULTY_TEXT[useCase.difficulty.level][locale]}</li>
-            <li><span>{t("Setup", "所要時間")}</span>{hoursLabel(useCase.untimed ? null : hardware.hours, locale)}</li>
+            {hours ? <li><span>{t("Setup", "所要時間")}</span>{hoursLabel(hours, locale)}</li> : null}
             <li><span>{t("Board", "ボード")}</span>{hardware.priceUsd || jpSellers[0] || useCase.priceNote ? useCasePriceLabel(useCase, locale) : t("You already own it", "手持ちの機器")}</li>
           </ul>
           <div className={styles.actions}>

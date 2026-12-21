@@ -34,7 +34,7 @@ export default function CommunityPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }}
       />
-      <SiteHeader cta={{ href: "/community/new", label: "Share an idea" }} />
+      <SiteHeader />
       <div className={styles.shell}>
         <CommunityGallery />
         <SiteFooter />

@@ -67,6 +67,7 @@ def main() -> int:
     os.makedirs(args.dest, exist_ok=True)
     only = {x for x in args.only.split(",") if x}
     reports: dict[str, dict] = {}
+    published: set[str] = set()
     if args.src:
         for bid in sorted(os.listdir(args.src)):
             src = os.path.join(args.src, bid)
@@ -86,6 +87,7 @@ def main() -> int:
             if os.path.exists(rep):
                 with open(rep) as fh:
                     reports[bid] = json.load(fh)
+            published.add(bid)
             print(f"published {bid}")
 
     old_render = {}
@@ -98,6 +100,10 @@ def main() -> int:
     for bid in sorted(os.listdir(args.dest)):
         dst = os.path.join(args.dest, bid)
         if not os.path.isdir(dst):
+            continue
+        # The catalog models (catalog/batch.py) share this folder but are not
+        # studio boards: list only what is already here or was just published.
+        if old_render and bid not in old_render and bid not in published:
             continue
         files = {}
         for f in WEB_FILES:

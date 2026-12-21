@@ -251,6 +251,8 @@ export function AgentConnect({ initialTab = "chatgpt" }: { initialTab?: McpClien
           ))}
         </ul>
 
+        <details className={styles.more}>
+          <summary>Example prompts, a connection check and the tool list</summary>
         <div className={styles.goal}>
           <h3 className={styles.checkTitle}>Start from what you want</h3>
           <p className={styles.checkText}>
@@ -312,8 +314,6 @@ export function AgentConnect({ initialTab = "chatgpt" }: { initialTab?: McpClien
             in a browser to see that the server is up.
           </p>
         </div>
-      </div>
-
       <div className={styles.tools}>
         {TOOLS.map((tool) => (
           <span className={styles.tool} key={tool.name} title={tool.note}>
@@ -321,6 +321,8 @@ export function AgentConnect({ initialTab = "chatgpt" }: { initialTab?: McpClien
             {tool.npmOnly ? <em>npm only</em> : null}
           </span>
         ))}
+      </div>
+        </details>
       </div>
     </div>
   );

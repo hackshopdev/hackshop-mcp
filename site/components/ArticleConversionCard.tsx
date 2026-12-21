@@ -59,7 +59,7 @@ export function ArticleConversionCard({
         </p>
         <div className={styles.convToolList}>
           <Link className={styles.convToolLink} href="/reverse-engineering">
-            <span className={styles.convToolTitle}>Reverse-engineering library</span>
+            <span className={styles.convToolTitle}>Teardowns &amp; hacks</span>
             <span className={styles.convToolDesc}>Teardowns, chip notes, and protocol references.</span>
           </Link>
           <Link className={styles.convToolLink} href="/tools/esp32-port-finder">

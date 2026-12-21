@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { LanguageSwitchLink } from "@/components/lang/LanguageSwitchLink";
 import {
   isExternal,
   shareLinks,
@@ -35,15 +34,6 @@ export function TrackedLink({
     <Link href={href} className={className} prefetch={false} {...data}>
       {children}
     </Link>
-  );
-}
-
-export function LanguageSwitch({ en, ja, locale }: { en: string; ja: string; locale: UsesLocale }) {
-  return (
-    <nav aria-label={locale === "ja" ? "表示言語" : "Page language"} className={styles.languages}>
-      <LanguageSwitchLink href={en} to="en" current={locale === "en"}>English</LanguageSwitchLink>
-      <LanguageSwitchLink href={ja} to="ja" current={locale === "ja"}>日本語</LanguageSwitchLink>
-    </nav>
   );
 }
 

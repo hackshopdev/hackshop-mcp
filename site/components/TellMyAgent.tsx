@@ -37,6 +37,7 @@ export function TellMyAgent({
   label = "Ask my agent",
   badge = "Ask my agent",
   showPrompt = true,
+  collapsePrompt = false,
   headingLevel = 2,
   className,
 }: {
@@ -49,11 +50,14 @@ export function TellMyAgent({
   label?: string;
   badge?: string;
   showPrompt?: boolean;
+  /** Hero only: show the first lines of the prompt (three on phones) with a button for the rest. */
+  collapsePrompt?: boolean;
   headingLevel?: 2 | 3;
   className?: string;
 }) {
   const [copied, setCopied] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [promptOpen, setPromptOpen] = useState(false);
   const timer = useRef<number | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
@@ -99,8 +103,13 @@ export function TellMyAgent({
         </div>
         {showPrompt ? (
           <pre className={styles.prompt}>
-            <code>{prompt}</code>
+            <code className={collapsePrompt && !promptOpen ? styles.promptPreview : undefined}>{prompt}</code>
           </pre>
+        ) : null}
+        {showPrompt && collapsePrompt ? (
+          <button type="button" className={styles.promptToggle} aria-expanded={promptOpen} onClick={() => setPromptOpen((open) => !open)}>
+            {promptOpen ? (ja ? "依頼文をたたむ" : "Show less") : (ja ? "依頼文をすべて表示" : "Show the full prompt")}
+          </button>
         ) : null}
         <div className={styles.heroActions}>
           <button type="button" className={styles.primary} onClick={onCopy}>

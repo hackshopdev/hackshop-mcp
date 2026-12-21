@@ -210,6 +210,12 @@ function compareEsp32Rows(a: MuseBoardRow, b: MuseBoardRow): number {
   return a.device.name.localeCompare(b.device.name);
 }
 
+/** Page order: boards with a checked price first, "Price unknown" last. Each part keeps the data order. */
+export function boardsForDisplay(rows: MuseBoardRow[]): MuseBoardRow[] {
+  const priced = (row: MuseBoardRow) => row.priceLabel !== "Price unknown";
+  return [...rows.filter(priced), ...rows.filter((row) => !priced(row))];
+}
+
 function tierRank(tier: string): number {
   if (tier === "full-ui") return 0;
   if (tier === "status") return 1;

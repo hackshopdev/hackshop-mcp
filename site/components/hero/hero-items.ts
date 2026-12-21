@@ -1,10 +1,10 @@
 // Homepage hero cycle: "Put your AI <place>." Each place links to its use-case
-// page and shows the featured device in that place. Every picture here is a 3D
-// render (scripts/blender/use_case_scenes.py puts the device's site model in a
-// procedural scene); captions and alt text say so. Nothing here is a photo of a
-// finished build.
+// page and shows the featured device in that place. Every picture is the use
+// case's own concept image (lib/uses/data.ts; how they were made is in
+// docs/scene-asset-credits.md); captions and alt text say so. Nothing here is a
+// photo of a finished build.
 
-import { SEEED_MODEL_CREDIT } from "../../lib/uses/data";
+import { SEEED_MODEL_CREDIT, useCaseFor } from "../../lib/uses/data";
 
 export type HeroLocale = "en" | "ja";
 
@@ -25,7 +25,7 @@ export interface HeroItem {
   device: string;
   image: HeroImage;
   alt: string;
-  /** "3D render" / "Concept render", always shown beside the image. */
+  /** "Concept image", always shown beside the image. */
   imageKind: string;
   /** Licence attribution shown beside the picture, when its licence needs one. */
   credit?: { label: string; href: string };
@@ -36,14 +36,12 @@ const scene = (slug: string): HeroImage => ({ src: `/scenes/${slug}.webp`, width
 
 const SLUGS = ["fridge-calendar", "desk-buddy", "ai-charm", "muse-stopwatch", "old-echo-muse-speaker"] as const;
 
-const EN: Array<Omit<HeroItem, "slug" | "href">> = [
+const EN: Array<Omit<HeroItem, "slug" | "href" | "alt" | "imageKind">> = [
   {
     phrase: "on your fridge.",
     label: "Fridge calendar",
     device: "Seeed reTerminal E1001",
     image: scene("fridge-calendar"),
-    alt: "3D render of a Seeed reTerminal E1001 e-paper display showing a family calendar on a fridge door, resting on a printed ledge",
-    imageKind: "3D render",
     credit: { label: SEEED_MODEL_CREDIT.text.en, href: SEEED_MODEL_CREDIT.href },
   },
   {
@@ -51,71 +49,53 @@ const EN: Array<Omit<HeroItem, "slug" | "href">> = [
     label: "Desk buddy",
     device: "M5Stack CoreS3",
     image: scene("desk-buddy"),
-    alt: "3D render of an M5Stack CoreS3 with a face on its screen, on a wooden desk beside a keyboard and a mug",
-    imageKind: "3D render",
   },
   {
     phrase: "on your keychain.",
     label: "AI charm",
     device: "Waveshare ESP32-S3 Touch AMOLED 1.75C",
     image: scene("ai-charm"),
-    alt: "3D render of the round Waveshare 1.75-inch AMOLED board on a key ring with two keys (the keyring loop is illustrative)",
-    imageKind: "3D render",
   },
   {
     phrase: "in your pocket.",
     label: "Muse Stopwatch",
     device: "M5Stack StopWatch",
     image: scene("muse-stopwatch"),
-    alt: "3D render of an M5Stack StopWatch peeking out of a jeans back pocket, its screen showing Hold to talk",
-    imageKind: "3D render",
   },
   {
     phrase: "on your old Echo.",
     label: "Old Echo speaker",
     device: "Echo Show 5 (2nd gen)",
     image: scene("old-echo-muse-speaker"),
-    alt: "3D render of an Amazon Echo Show 5 (2nd gen) on a bookshelf, showing the time and a listening wave",
-    imageKind: "3D render",
   },
 ];
 
-const JA: Array<Pick<HeroItem, "phrase" | "label" | "device" | "alt" | "imageKind" | "credit">> = [
+const JA: Array<Pick<HeroItem, "phrase" | "label" | "device" | "credit">> = [
   {
     phrase: "冷蔵庫に。",
     label: "冷蔵庫カレンダー",
     device: "Seeed reTerminal E1001",
-    alt: "冷蔵庫のドアで印刷した台に載せ、家族の予定を表示した Seeed reTerminal E1001（電子ペーパー）の 3D レンダリング",
-    imageKind: "3D レンダリング",
     credit: { label: SEEED_MODEL_CREDIT.text.ja, href: SEEED_MODEL_CREDIT.href },
   },
   {
     phrase: "机の上に。",
     label: "デスクの相棒",
     device: "M5Stack CoreS3",
-    alt: "木の机でキーボードとマグカップの横に置き、画面に顔を表示した M5Stack CoreS3 の 3D レンダリング",
-    imageKind: "3D レンダリング",
   },
   {
     phrase: "キーホルダーに。",
     label: "AI チャーム",
     device: "Waveshare ESP32-S3 Touch AMOLED 1.75C",
-    alt: "2 本の鍵と一緒にキーリングに付けた Waveshare の 1.75 インチ丸型 AMOLED ボード（キーリング用の輪は想定）の 3D レンダリング",
-    imageKind: "3D レンダリング",
   },
   {
     phrase: "ポケットに。",
     label: "Muse ストップウォッチ",
     device: "M5Stack StopWatch",
-    alt: "ジーンズの後ろポケットから顔を出し、画面に「Hold to talk」と表示した M5Stack StopWatch の 3D レンダリング",
-    imageKind: "3D レンダリング",
   },
   {
     phrase: "古いEchoに。",
     label: "古い Echo をスピーカーに",
     device: "Echo Show 5（第2世代）",
-    alt: "本棚に置き、時刻と音声待ちの波形を表示した Amazon Echo Show 5（第2世代）の 3D レンダリング",
-    imageKind: "3D レンダリング",
   },
 ];
 
@@ -124,7 +104,8 @@ export function heroItems(locale: HeroLocale): HeroItem[] {
   return SLUGS.map((slug, index) => {
     const base = EN[index];
     const copy = locale === "ja" ? { ...base, ...JA[index] } : base;
-    return { ...copy, slug, href: `${prefix}/uses/${slug}` };
+    const alt = useCaseFor(slug)!.image.alt[locale];
+    return { ...copy, slug, alt, imageKind: locale === "ja" ? "イメージ画像" : "Concept image", href: `${prefix}/uses/${slug}` };
   });
 }
 

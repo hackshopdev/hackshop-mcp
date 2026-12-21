@@ -181,9 +181,9 @@ describe("sitemap and footer coverage for programmatic SEO routes", () => {
     }
   });
 
-  it("links /firmware in the footer's Learn group", () => {
-    const learn = FOOTER_GROUPS.find((group) => group.title.en === "Learn");
-    expect(learn?.links).toContainEqual(
+  it("links /firmware in the footer's Tools & guides group", () => {
+    const tools = FOOTER_GROUPS.find((group) => group.title.en === "Tools & guides");
+    expect(tools?.links).toContainEqual(
       expect.objectContaining({ href: "/firmware", label: { en: "Firmware playbooks", ja: "ファームウェア資料" } }),
     );
     const footer = readFileSync(join(process.cwd(), "site/components/SiteFooter.tsx"), "utf8");

@@ -98,7 +98,7 @@ export function CommunityEntryDetail({ slug }: { slug: string }) {
           <ul className={styles.sourceLinks}>{entry.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a></li>)}</ul>
         </div>
       </section>
-      <section className={styles.nextStep} aria-labelledby="variation-title"><div><p className={styles.eyebrow}>Build your version</p><h2 id="variation-title">A useful variation starts with one change.</h2><p>Use the recipe as a starting point. Keep exact parts, test results and failures in your own notes.</p></div><Link className={styles.primaryButton} href="/learn">Start with the learning path ↗</Link></section>
+      <section className={styles.nextStep} aria-labelledby="variation-title"><div><p className={styles.eyebrow}>Build your version</p><h2 id="variation-title">A useful variation starts with one change.</h2><p>Use the recipe as a starting point. Keep exact parts, test results and failures in your own notes.</p></div><div className={styles.actions}><Link className={styles.primaryButton} href="/learn">Start with the learning path ↗</Link><Link className={styles.secondaryButton} href="/community/new">Share an idea</Link></div></section>
     </>
   );
 }

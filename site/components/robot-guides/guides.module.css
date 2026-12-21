@@ -1,10 +1,20 @@
 .page,
-.shelf {
+.page .shelf {
   --ink: #142932;
   --dim: #475e66;
   --rule: #d8e1e0;
   --green: #006752;
   --accent: #c84118;
+  --card: #fff;
+}
+/* On the site's dark pages (/uses, /learn) the shelf takes the dark card style. */
+.shelf {
+  --ink: #f4f4f2;
+  --dim: #b9c0ba;
+  --rule: #414b43;
+  --green: #ff9a3d;
+  --accent: #ff9a3d;
+  --card: #151a16;
 }
 .page {
   color-scheme: light;
@@ -415,12 +425,56 @@
   grid-template-columns: 1fr 1fr;
   gap: 24px;
 }
+@media (min-width: 961px) {
+  .shelf:not(.page .shelf) .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+.shelf:not(.page .shelf) {
+  width: 100%;
+}
+.shelf:not(.page .shelf) .cards h3 {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+.shelf:not(.page .shelf) .cards p {
+  font-size: 15px;
+}
+.shelf:not(.page .shelf) .cards a > div {
+  padding: 14px 16px 16px;
+}
+.shelf:not(.page .shelf) .cards small {
+  margin-top: 10px;
+  color: #a6afa8;
+  font-size: 13px;
+}
+@media (max-width: 640px) {
+  .shelf:not(.page .shelf) .cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .shelf:not(.page .shelf) .cards > a {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+  }
+  .shelf:not(.page .shelf) .cards img {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .shelf:not(.page .shelf) .cards p {
+    display: none;
+  }
+  .shelf:not(.page .shelf) .cards h3 {
+    font-size: 17px;
+  }
+}
 .cards > a,
 .page .cards > a {
   display: block;
   overflow: hidden;
   border-radius: 15px;
-  background: white;
+  background: var(--card);
   color: var(--ink);
   border: 1px solid var(--rule);
   text-decoration: none;

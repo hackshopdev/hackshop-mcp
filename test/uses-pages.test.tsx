@@ -17,7 +17,7 @@ describe("/uses pages", () => {
       expect(html).toContain(locale === "ja" ? "AIを、モノに。" : "Put your AI on something.");
       for (const u of USE_CASES) expect(html).toContain(`href="${locale === "ja" ? "/ja" : ""}/uses/${u.slug}"`);
       expect(html).toContain(`href="${locale === "ja" ? "/ja" : ""}/body"`);
-      expect(html).toMatch(locale === "ja" ? /3Dレンダリング/ : /3D renders, not photos/);
+      expect(html).toMatch(locale === "ja" ? /コンピューターで作成したイメージ/ : /computer-generated concept images, not photos/);
       const graph = jsonLd(html)[0]["@graph"];
       expect(graph.map((n: { "@type": string }) => n["@type"])).toEqual(["CollectionPage", "ItemList", "BreadcrumbList"]);
       expect(html).toContain("utm_campaign%3Duses_index");
@@ -36,7 +36,7 @@ describe("/uses pages", () => {
         expect(positions.every((p) => p > 0), positions.join()).toBe(true);
         expect([...positions].sort((a, b) => a - b)).toEqual(positions);
         expect(html).toMatch(locale === "ja" ? /Hackshopの作品ではありません/ : /not by Hackshop/);
-        expect(html).toMatch(locale === "ja" ? /3Dレンダリング（写真ではありません）/ : /3D render, not a photo/);
+        expect(html).toMatch(locale === "ja" ? /イメージ画像（完成品の写真ではありません）/ : /Concept image, not a photo/);
         for (const id of useCase.community) {
           const credit = communityCredit(id);
           expect(html).toContain(`href="${credit.url}"`);
@@ -47,7 +47,7 @@ describe("/uses pages", () => {
         expect(html).toContain('data-uses-cta="build"');
         const types = jsonLd(html)[0]["@graph"].map((n: { "@type": string }) => n["@type"]);
         expect(types).toEqual(["Article", "BreadcrumbList"]);
-        // Never hotlink community photos: every image is a local render (studio or in-place scene).
+        // Never hotlink community photos: every image is a local file (studio render or in-place scene).
         for (const [, src] of html.matchAll(/<img[^>]* src="([^"]+)"/g)) expect(src).toMatch(/^\/(?:renders|scenes)\//);
       });
     }

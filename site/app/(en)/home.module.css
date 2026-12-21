@@ -1,19 +1,3 @@
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 48px;
-  align-items: center;
-  padding: 72px 0 40px;
-}
-
-.heroCopy h1 {
-  margin: 18px 0 18px;
-  color: #f4f4f2;
-  font-size: clamp(40px, 6.2vw, 68px);
-  line-height: 1.02;
-  letter-spacing: -0.035em;
-}
-
 .lede {
   max-width: 560px;
   margin: 0 0 26px;
@@ -54,51 +38,6 @@
   font-size: 14px;
 }
 
-/* Product strip under the hero */
-.strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-  padding: 8px 0 24px;
-}
-
-.stripItem > div {
-  aspect-ratio: 3 / 2;
-}
-
-.stripItem {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  color: inherit;
-  text-decoration: none;
-  transition: transform 0.2s ease;
-}
-
-.stripItem:hover {
-  transform: translateY(-3px);
-}
-
-.stripOffset {
-  margin-top: 28px;
-}
-
-.stripCaption {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.stripCaption strong {
-  color: #f4f4f2;
-  font-size: 17px;
-}
-
-.stripCaption span {
-  color: #9a9a95;
-  font-size: 14px;
-}
-
 /* How it works */
 .path {
   position: relative;
@@ -121,17 +60,6 @@
   padding-left: 20px;
   color: #c4c4be;
   font-size: 16px;
-}
-
-.pathLink {
-  color: #f4f4f2;
-  text-decoration: underline;
-  text-decoration-color: rgba(255, 122, 0, 0.6);
-  text-underline-offset: 4px;
-}
-
-.pathLink:hover {
-  color: #ffb066;
 }
 
 .plannerSection {
@@ -157,114 +85,6 @@
 .pathBadgeAlt {
   background: #ff7a00;
   color: #111;
-}
-
-.flow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0;
-  margin: 28px 0 0;
-  padding: 22px;
-  border: 1px solid #242424;
-  border-radius: 16px;
-  background:
-    radial-gradient(60% 120% at 50% 0%, rgba(255, 122, 0, 0.07), transparent 70%),
-    #0f0f0f;
-  list-style: none;
-}
-
-.flowItem {
-  display: flex;
-  flex: 1 1 0;
-  align-items: center;
-  min-width: 0;
-}
-
-.flowNode,
-.flowNodeAccent {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  padding: 12px 10px;
-  border: 1px solid #333;
-  border-radius: 12px;
-  background: #161616;
-  text-align: center;
-}
-
-.flowNodeAccent {
-  border-color: rgba(255, 122, 0, 0.6);
-  background: #20160d;
-}
-
-.flowNode strong,
-.flowNodeAccent strong {
-  color: #f4f4f2;
-  font-size: 15px;
-  line-height: 1.25;
-}
-
-.flowNode span,
-.flowNodeAccent span {
-  color: #8c8c86;
-  font-size: 12.5px;
-  line-height: 1.3;
-}
-
-.flowArrow {
-  flex: 0 0 34px;
-  width: 34px;
-  height: 16px;
-  margin: 0 4px;
-  color: #ff7a00;
-}
-
-.next {
-  margin: 14px 0 0;
-  color: #8c8c86;
-  font-size: 14px;
-}
-
-/* Idea cards */
-.ideaCard {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-  padding: 16px;
-  border: 1px solid #2a2a2a;
-  border-radius: 16px;
-  background: #141414;
-}
-
-.ideaCard h3 {
-  margin: 6px 0 0;
-  color: #f4f4f2;
-  font-size: 19px;
-  line-height: 1.3;
-}
-
-.ideaCard p {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.55;
-}
-
-.ideaMeta {
-  color: #d6d6d2 !important;
-  font-weight: 600;
-}
-
-.ideaCard > div:last-child {
-  margin-top: auto;
-  padding-top: 6px;
-}
-
-.ideaCard > div:last-child a {
-  font-size: 15px;
 }
 
 /* Board cards */
@@ -302,11 +122,6 @@
   margin: 0;
   color: #9a9a95;
   font-size: 14px;
-}
-
-.boardCard > button {
-  margin-top: auto;
-  align-self: flex-start;
 }
 
 /* Agents */
@@ -364,60 +179,26 @@
 }
 
 @media (max-width: 960px) {
-  .hero,
   .agentGrid {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
   }
-
-  .hero {
-    padding-top: 48px;
-  }
 }
 
-@media (max-width: 860px) {
-  .flow {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-  }
-
-  .flowItem {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .flowArrow {
-    align-self: center;
-    flex-basis: auto;
-    width: 34px;
-    height: 26px;
-    margin: 4px 0;
-    transform: rotate(90deg);
-  }
+/* The agent card sits next to .path, so it takes the same frame. */
+.agentPath {
+  border-color: #2a2a2a;
+  border-radius: 16px;
+  box-shadow: none;
 }
 
 @media (max-width: 640px) {
-  .strip {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
+  .boardRow.boardRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 
-  .stripOffset {
-    margin-top: 0;
+  .boardCard {
+    padding: 10px;
   }
-
-  .stripCaption strong {
-    font-size: 14px;
-  }
-
-  .stripCaption span {
-    display: none;
-  }
-
-}
-
-/* "Tell my agent" panel, under the rotating hero */
-.agentStrip {
-  padding: 8px 0 24px;
 }

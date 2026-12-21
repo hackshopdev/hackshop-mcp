@@ -55,6 +55,38 @@
   overflow-wrap: anywhere;
 }
 
+/* collapsePrompt: five lines, three on phones. */
+.promptPreview {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+.promptToggle {
+  align-self: flex-start;
+  min-height: 44px;
+  margin: -10px 0 -8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ffb066;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.promptToggle:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .promptPreview {
+    -webkit-line-clamp: 3;
+  }
+}
+
 .heroActions {
   display: flex;
   flex-wrap: wrap;

@@ -2,7 +2,6 @@ import { PORT_FIX_KIT } from "@/app/(en)/tools/_components/UtilitiesKits";
 import { HardwareKitStrip } from "@/app/(en)/tools/_components/HardwareKitStrip";
 import { UtilitiesPortReference } from "./UtilitiesPortReference";
 import Link from "next/link";
-import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import styles from "@/components/japanese/japanese.module.css";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 import { toolCopy, UtilitiesDirectory } from "../UtilitiesDirectory";
@@ -29,7 +28,6 @@ export default function Page() {
     <section className={styles.section}><h2>次の工作に進む</h2><div className={styles.actions}><Link className={styles.primary} href="/ja/#start">製作プランを作る</Link><Link className={styles.secondary} href="/ja/store">必要な部品を探す</Link></div></section>
     <UtilitiesPortReference />
     <HardwareKitStrip locale="ja" heading="必要な機器と部品を探す" intro="手持ちの機器で足りるか確認してから、型番・付属品・価格を販売店で比較してください。" items={PORT_FIX_KIT} />
-    <RelatedGuides locale="ja" from="tool" family="esp32" />
     <UtilitiesDirectory except={slug} />
   </div>;
 }

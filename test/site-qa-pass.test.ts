@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { japaneseMetadata, japaneseTitle } from "../site/lib/japanese/metadata";
-import { dismissDetailsOnEscapeOrOutside } from "../site/lib/ui/dismiss-details";
 import { notFoundProperties } from "../site/lib/ui/nav-analytics";
+import { dismissOnEscapeOrOutside, hoverPanel, leavePanel, pressPanel } from "../site/lib/ui/nav-disclosure";
 
 type Handler = (event: unknown) => void;
 
@@ -19,69 +19,101 @@ function fakeDocument() {
   };
 }
 
-function fakeMenu() {
-  const summary = { focus: vi.fn() };
+/** An open panel (its button and links) the way SiteHeaderBar wires it: focus goes back only on Escape. */
+function fakePanel() {
+  const button = { focus: vi.fn() };
   const inside = { id: "inside" };
-  const details = {
-    open: true,
-    contains: (node: unknown) => node === inside || node === summary,
-    querySelector: (selector: string) => (selector === "summary" ? summary : null),
+  const panel = { open: true };
+  const options = {
+    contains: (node: unknown) => node === inside || node === button,
+    close: (returnFocus: boolean) => {
+      panel.open = false;
+      if (returnFocus) button.focus();
+    },
   };
-  return { details, summary, inside };
+  return { panel, button, inside, options };
 }
 
 const key = (k: string) => ({ key: k, preventDefault: vi.fn() });
 
-describe("Japanese mobile menu dismissal", () => {
+describe("header menu dismissal, both languages", () => {
   it("closes on Escape and returns focus to the menu button", () => {
     const doc = fakeDocument();
-    const { details, summary } = fakeMenu();
-    dismissDetailsOnEscapeOrOutside(details as unknown as HTMLDetailsElement, doc as unknown as Document);
-    doc.fire("keydown", key("Tab"));
-    expect(details.open).toBe(true);
+    const { panel, button, options } = fakePanel();
+    dismissOnEscapeOrOutside(options, doc as unknown as Document);
+    const tab = key("Tab");
+    doc.fire("keydown", tab);
+    expect(panel.open).toBe(true);
+    expect(tab.preventDefault).not.toHaveBeenCalled();
     const esc = key("Escape");
     doc.fire("keydown", esc);
-    expect(details.open).toBe(false);
+    expect(panel.open).toBe(false);
     expect(esc.preventDefault).toHaveBeenCalled();
-    expect(summary.focus).toHaveBeenCalledTimes(1);
+    expect(button.focus).toHaveBeenCalledTimes(1);
   });
 
-  it("leaves Escape alone while the menu is closed", () => {
+  it("closes on a press outside the panel but not inside it, without moving focus", () => {
     const doc = fakeDocument();
-    const { details, summary } = fakeMenu();
-    details.open = false;
-    dismissDetailsOnEscapeOrOutside(details as unknown as HTMLDetailsElement, doc as unknown as Document);
-    const esc = key("Escape");
-    doc.fire("keydown", esc);
-    expect(esc.preventDefault).not.toHaveBeenCalled();
-    expect(summary.focus).not.toHaveBeenCalled();
-  });
-
-  it("closes on a press outside the menu but not inside it", () => {
-    const doc = fakeDocument();
-    const { details, inside } = fakeMenu();
-    dismissDetailsOnEscapeOrOutside(details as unknown as HTMLDetailsElement, doc as unknown as Document);
+    const { panel, button, inside, options } = fakePanel();
+    dismissOnEscapeOrOutside(options, doc as unknown as Document);
     doc.fire("mousedown", { target: inside });
-    expect(details.open).toBe(true);
+    expect(panel.open).toBe(true);
     doc.fire("mousedown", { target: { id: "page" } });
-    expect(details.open).toBe(false);
+    expect(panel.open).toBe(false);
+    expect(button.focus).not.toHaveBeenCalled();
   });
 
-  it("removes its listeners on cleanup", () => {
+  it("removes its listeners on cleanup, so Escape is left alone while everything is closed", () => {
     const doc = fakeDocument();
-    const { details } = fakeMenu();
-    const cleanup = dismissDetailsOnEscapeOrOutside(details as unknown as HTMLDetailsElement, doc as unknown as Document);
+    const { button, options } = fakePanel();
+    const cleanup = dismissOnEscapeOrOutside(options, doc as unknown as Document);
     expect(doc.count("keydown")).toBe(1);
     expect(doc.count("mousedown")).toBe(1);
     cleanup();
     expect(doc.count("keydown")).toBe(0);
     expect(doc.count("mousedown")).toBe(0);
+    const esc = key("Escape");
+    doc.fire("keydown", esc);
+    expect(esc.preventDefault).not.toHaveBeenCalled();
+    expect(button.focus).not.toHaveBeenCalled();
   });
 
-  it("is wired into the Japanese header menu", () => {
-    const source = readFileSync(new URL("../site/components/japanese/JapaneseMenu.tsx", import.meta.url), "utf8");
-    expect(source).toContain("dismissDetailsOnEscapeOrOutside(ref.current)");
-    expect(source).toContain("ref={ref}");
+  it("is wired into the one header both languages use, only while a panel is open", () => {
+    const read = (path: string) => readFileSync(new URL(`../site/${path}`, import.meta.url), "utf8");
+    const bar = read("components/SiteHeaderBar.tsx");
+    expect(bar).toMatch(/if \(!openId\) return;[\s\S]{0,80}return dismissOnEscapeOrOutside\(/);
+    expect(bar).toMatch(/if \(returnFocus && !elsewhere\)[^\n]*data-disclosure-button="\$\{openId\}"[^\n]*\.focus\(\)/);
+    expect(read("components/japanese/JapaneseNavigation.tsx")).toContain('<SiteHeader locale="ja" />');
+  });
+});
+
+describe("header panels: hover, click and one at a time", () => {
+  it("opens on hover and closes when the mouse leaves", () => {
+    const open = hoverPanel(null, "projects");
+    expect(open?.id).toBe("projects");
+    expect(leavePanel(open, "projects")).toBeNull();
+  });
+
+  it("keeps a hovered panel open on the first click, and closes it on the next", () => {
+    const clicked = pressPanel(hoverPanel(null, "projects"), "projects");
+    expect(clicked?.id).toBe("projects");
+    expect(leavePanel(clicked, "projects")).toBe(clicked);
+    expect(hoverPanel(clicked, "projects")).toBe(clicked);
+    expect(pressPanel(clicked, "projects")).toBeNull();
+  });
+
+  it("opens and closes with the keyboard alone", () => {
+    const open = pressPanel(null, "tools");
+    expect(open?.id).toBe("tools");
+    expect(pressPanel(open, "tools")).toBeNull();
+  });
+
+  it("replaces the open panel, and a late mouse-out never closes the new one", () => {
+    const first = pressPanel(null, "projects");
+    expect(pressPanel(first, "hardware")?.id).toBe("hardware");
+    const hovered = hoverPanel(first, "hardware");
+    expect(hovered?.id).toBe("hardware");
+    expect(leavePanel(hovered, "projects")).toBe(hovered);
   });
 });
 
@@ -90,14 +122,15 @@ describe("tap targets", () => {
 
   it("keeps the mobile header controls at least 44px tall", () => {
     const header = css("components/SiteHeader.module.css");
-    for (const selector of [".cta {", ".menuButton {", ".importButton {"]) {
+    for (const selector of [".header .cta {", ".menuButton {", ".importButton {", ".panelSignIn,", ".menu .item {", ".menuNav .menuUtilities a {"]) {
       const block = header.slice(header.indexOf(selector), header.indexOf("}", header.indexOf(selector)));
       expect(block, selector).toContain("min-height: 44px");
     }
   });
 
-  it("gives the one-letter X footer link a 24px-wide target", () => {
-    expect(css("components/SiteFooter.module.css")).toMatch(/\.socials a \{ min-width: 24px; \}/);
+  it("gives the footer's social icons 44px targets and names", () => {
+    expect(css("components/SiteFooter.module.css")).toMatch(/\.socials a \{[^}]*width: 44px; height: 44px; \}/);
+    expect(css("components/SiteFooter.tsx")).toContain("aria-label={name}");
   });
 });
 

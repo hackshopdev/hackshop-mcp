@@ -324,18 +324,9 @@ export const useCampaign = (slug: UseSlug | "index") => `uses_${slug}`;
 
 // ---------------------------------------------------------------- metadata
 
-// Render-based share cards that live under /social/<locale>/devices/.
-const NESTED_CARDS = ["m5stack-cores3", "amazon-echo-show-5-2nd-gen-techo5", "ulanzi-tc001-awtrix-ng", "sunton-esp32-2432s028r"];
-// Featured boards with no share card yet: the page's own scene render is used.
-const NO_CARD = ["waveshare-esp32-p4-wifi6-touch-lcd-4-3"];
-
+/** Each project's own share card: its concept image next to the project name. */
 function socialImage(useCase: UseCase, locale: UsesLocale): ShareImage {
-  const id = useCase.featured;
-  if (NO_CARD.includes(id)) {
-    return { url: useCase.image.src, width: useCase.image.width, height: useCase.image.height, type: "image/webp", alt: useCase.image.alt[locale] };
-  }
-  const url = `/social/${locale}/${NESTED_CARDS.includes(id) ? "devices/" : ""}${id}.jpg`;
-  return { url, width: 1200, height: 630, type: "image/jpeg", alt: useCase.image.alt[locale] };
+  return { url: `/social/${locale}/uses/${useCase.slug}.jpg`, width: 1200, height: 630, type: "image/jpeg", alt: useCase.image.alt[locale] };
 }
 
 function withAlternates(meta: Metadata, en: string, ja: string, locale: UsesLocale): Metadata {
@@ -349,7 +340,7 @@ export function usesIndexMetadata(locale: UsesLocale): Metadata {
   const copy = INDEX_COPY[locale];
   const image: ShareImage = {
     url: `/social/${locale}/home.jpg`, width: 1200, height: 630, type: "image/jpeg",
-    alt: locale === "ja" ? "M5Stack StopWatchの3Dレンダリング" : "3D rendering of the M5Stack StopWatch",
+    alt: useCaseFor("fridge-calendar")!.image.alt[locale],
   };
   return withAlternates(pageMetadata(copy.metaTitle, copy.description, USES_INDEX[locale], image), USES_INDEX.en, USES_INDEX.ja, locale);
 }

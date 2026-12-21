@@ -1,5 +1,6 @@
 import Link from "next/link";
 import styles from "@/components/japanese/japanese.module.css";
+import { ToolPicture } from "@/components/tools/ToolPicture";
 import { TOOLS } from "@/lib/tools/catalog";
 
 export const toolCopy: Record<string, [string, string]> = {
@@ -14,6 +15,7 @@ export const toolCopy: Record<string, [string, string]> = {
 export function UtilitiesDirectory({ except }: { except?: string }) {
   return <div className={styles.grid}>{TOOLS.filter(tool => tool.slug !== except).map(tool =>
     <article key={tool.slug} className={styles.card}>
+      {except ? null : <ToolPicture slug={tool.slug} />}
       <h2><Link href={"/ja" + tool.path}>{toolCopy[tool.slug]?.[0]}</Link></h2>
       <p>{toolCopy[tool.slug]?.[1]}</p>
     </article>)}</div>;

@@ -19,5 +19,5 @@ export async function generateMetadata({ params }: Props) {
 export default async function CommunityDetailPage({ params }: Props) {
   const { slug } = await params;
   if (!communityEditorialEntry(slug)) notFound();
-  return <main className={ui.page}><SiteHeader cta={{ href: "/community/new", label: "Share an idea" }} /><div className={styles.shell}><CommunityEntryDetail slug={slug} /><SiteFooter /></div></main>;
+  return <main className={ui.page}><SiteHeader /><div className={styles.shell}><CommunityEntryDetail slug={slug} /><SiteFooter /></div></main>;
 }

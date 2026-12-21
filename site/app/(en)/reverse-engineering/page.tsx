@@ -1,198 +1,132 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { CardList, Fold } from "@/components/catalogue/Catalogue";
+import catalogue from "@/components/catalogue/catalogue.module.css";
+import { HashOpen } from "@/components/catalogue/HashOpen";
 import { MakerLinks } from "@/components/maker-projects/MakerLinks";
-import { pageMetadata } from "@/lib/page-metadata";
+import { EvidenceCard, EvidenceLegend } from "@/components/reverse-engineering/EvidenceCard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import ui from "@/components/ui.module.css";
+import type { ReverseEngineeringExample } from "@/lib/core/reverse-engineering";
+import { pageMetadata } from "@/lib/page-metadata";
 import {
   allReverseEngineeringExamples,
   buildReverseEngineeringHubJsonLd,
-  evidenceLabels,
-  formatIsoDate,
   jsonForScript,
-  methodLabels,
 } from "@/lib/reverse-engineering-pages";
-import type { ReverseEngineeringExample } from "@/lib/core/reverse-engineering";
-import type { Metadata } from "next";
-import Link from "next/link";
-import styles from "./reverse-engineering.module.css";
 
 const DESCRIPTION =
   "A source-linked library of current hardware reverse-engineering projects, exact device targets, recovery warnings, author demos and reusable analysis methods.";
 
-export const metadata: Metadata = pageMetadata("Reverse engineering library | Hackshop", DESCRIPTION, "/reverse-engineering");
+export const metadata: Metadata = pageMetadata(
+  "Hardware teardowns & reverse engineering library | Hackshop",
+  DESCRIPTION,
+  "/reverse-engineering",
+);
 
 const examples = allReverseEngineeringExamples();
-type Example = ReverseEngineeringExample;
 
-function EvidenceRow({ example }: { example: Example }) {
-  return (
-    <article id={example.id} className={`${styles.entry} ${styles[example.evidence]}`}>
-      <span className={styles.node} aria-hidden="true" />
-      <div className={styles.story}>
-        <div className={styles.entryMeta}>
-          <span className={styles.status}>{evidenceLabels[example.evidence]}</span>
-          <time dateTime={example.published_at}>{formatIsoDate(example.published_at)}</time>
-        </div>
-        <h3>
-          <Link className={styles.titleLink} href={`/reverse-engineering/${example.id}`}>
-            {example.title}
-          </Link>
-        </h3>
-        <p className={styles.device}>{example.device_name}</p>
-        <p className={styles.summary}>{example.summary}</p>
-        <p className={styles.outcome}>
-          <strong>Outcome</strong>
-          {example.outcome}
-        </p>
-        <div className={styles.sources} aria-label="Sources">
-          <Link className={styles.detailLink} href={`/reverse-engineering/${example.id}`}>
-            Exact targets &amp; full notes →
-          </Link>
-          {example.sources.map((source) => (
-            <a href={source.url} key={`${example.id}-${source.url}`} rel="noreferrer" target="_blank">
-              {source.label}
-              <span aria-hidden="true">↗</span>
-            </a>
-          ))}
-        </div>
-      </div>
-      <aside className={styles.facts} aria-label={`${example.title} compatibility and risk`}>
-        <div>
-          <span className={styles.factLabel}>Exact target</span>
-          {example.exact_models.length > 0 ? (
-            <ul className={styles.models}>
-              {example.exact_models.map((model) => <li key={model}>{model}</li>)}
-            </ul>
-          ) : (
-            <p className={styles.unknown}>Not published</p>
-          )}
-        </div>
-        <div className={styles.compactFacts}>
-          <p><span>Method</span>{methodLabels[example.method]}</p>
-          <p><span>Risk</span><b data-risk={example.risk_level}>{example.risk_level}</b></p>
-          <p><span>Repeatability</span>{example.reproducibility.replace("_", " ")}</p>
-        </div>
-        {example.warnings.length > 0 && (
-          <details className={styles.warnings}>
-            <summary>{example.warnings.length} compatibility &amp; safety note{example.warnings.length === 1 ? "" : "s"}</summary>
-            <ul>
-              {example.warnings.map((warning) => <li key={warning}>{warning}</li>)}
-            </ul>
-          </details>
-        )}
-      </aside>
-    </article>
-  );
-}
+const EVIDENCE_ORDER = ["reproduced", "documented", "author_demo", "analysis_method"] as const;
 
-function EvidenceSection({
-  id,
-  title,
-  description,
-  entries,
-}: {
+const SECTIONS: Array<{
   id: string;
   title: string;
   description: string;
-  entries: Example[];
-}) {
-  return (
-    <section className={styles.section} id={id} aria-labelledby={`${id}-title`}>
-      <header className={styles.sectionHead}>
-        <div>
-          <p>{String(entries.length).padStart(2, "0")} entries</p>
-          <h2 id={`${id}-title`}>{title}</h2>
-        </div>
-        <p>{description}</p>
-      </header>
-      <div className={styles.timeline}>
-        {entries.map((example) => <EvidenceRow example={example} key={example.id} />)}
-      </div>
-    </section>
-  );
-}
+  kinds: Array<ReverseEngineeringExample["evidence"]>;
+}> = [
+  {
+    id: "builds",
+    title: "Builds with public code or a guide",
+    description: "Check the exact target and the warnings before you change a device.",
+    kinds: ["reproduced", "documented"],
+  },
+  {
+    id: "demos",
+    title: "Author demos",
+    description: "Shown working on real hardware, without enough detail to repeat yet.",
+    kinds: ["author_demo"],
+  },
+  {
+    id: "methods",
+    title: "Analysis methods",
+    description: "Saved firmware and signal files you can inspect yourself.",
+    kinds: ["analysis_method"],
+  },
+];
 
 export default function ReverseEngineeringPage() {
-  const builds = examples.filter(
-    (example) => example.evidence === "reproduced" || example.evidence === "documented",
-  );
-  const demos = examples.filter((example) => example.evidence === "author_demo");
-  const methods = examples.filter((example) => example.evidence === "analysis_method");
   const jsonLd = buildReverseEngineeringHubJsonLd(examples);
+  const kinds = EVIDENCE_ORDER.filter((kind) => examples.some((example) => example.evidence === kind));
 
   return (
-    <main className={styles.page}>
+    <main className={`${ui.page} ${catalogue.page}`}>
       <SiteHeader />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }}
-      />
-      <div className={styles.shell}>
-        <header className={styles.hero}>
-          <p className={styles.eyebrow}>The hardware field notebook</p>
-          <h1>What people are actually hacking right now.</h1>
-          <p className={styles.lede}>
-            Source-linked projects for reclaiming displays, speakers, appliances and abandoned hubs. Every entry says
-            what was really tested, which exact model it applies to, and where the dangerous assumptions begin.
+      <HashOpen />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }} />
+      <div className={`${ui.shell} ${catalogue.shell}`}>
+        <header className={catalogue.hero}>
+          <p className={ui.eyebrow}>Teardowns &amp; hacks</p>
+          <h1>Hardware teardowns and hacks, with sources</h1>
+          <p className={catalogue.lede}>
+            {examples.length} projects that reuse displays, speakers, appliances and abandoned hubs. Each one says
+            which models it covers, what can go wrong and where it was published.
           </p>
-          <div className={styles.indexLine}>
-            <span>{examples.length} curated entries</span>
-            <a href="#builds">Documented builds</a>
-            <a href="#demos">Author demos</a>
-            <a href="#methods">Analysis methods</a>
-            <Link href="/firmware">Firmware playbooks</Link>
-            <Link href="/displays">Cheap display designs</Link>
+          <div className={catalogue.heroActions}>
+            <a className={ui.btnPrimary} href="#builds">
+              Browse the builds
+            </a>
+            <Link className={ui.btnSecondary} href="/firmware">
+              Firmware playbooks
+            </Link>
           </div>
         </header>
 
-        <MakerLinks locale="en" />
-        <section className={styles.readingKey} aria-labelledby="evidence-key">
-          <div>
-            <p className={styles.keyLabel} id="evidence-key">Read the evidence, not the vibe</p>
-            <p>
-              A demo is useful inspiration. It is not a compatibility promise. “Documented” means there is an
-              inspectable implementation or guide; only “independently reproduced” cites a separate reproduction.
-            </p>
-          </div>
-          <dl>
-            <div><dt data-kind="reproduced">Reproduced</dt><dd>Independent build cited</dd></div>
-            <div><dt data-kind="documented">Documented</dt><dd>Inspectable repo or guide</dd></div>
-            <div><dt data-kind="author_demo">Demo</dt><dd>Author-reported result</dd></div>
-            <div><dt data-kind="analysis_method">Method</dt><dd>Saved evidence or analysis tool</dd></div>
-          </dl>
+        <section aria-label="What the badges mean">
+          <EvidenceLegend kinds={kinds} locale="en" />
         </section>
 
-        <aside className={styles.fieldNote}>
-          <span>FIELD NOTE / 2026-10-14</span>
-          <p>
-            The two $50 photo frames sold under one Amazon listing contain incompatible Rockchip and Allwinner boards.
-            They stay separate here. REA&apos;s public showcase contains software cases—not hardware—but its corpus does
-            contain three hardware artifacts: an Archer C7 image, a Wii Nunchuk I²C capture and a MAX3232E UART capture.
+        {SECTIONS.map((section) => {
+          const entries = examples.filter((example) => section.kinds.includes(example.evidence));
+          return (
+            <section className={catalogue.section} id={section.id} aria-labelledby={`${section.id}-title`} key={section.id}>
+              <div className={catalogue.head}>
+                <h2 id={`${section.id}-title`}>
+                  {section.title} <span>{entries.length}</span>
+                </h2>
+                <p>{section.description}</p>
+              </div>
+              <CardList
+                label={section.title}
+                cards={entries.map((example) => (
+                  <EvidenceCard example={example} key={example.id} />
+                ))}
+              />
+            </section>
+          );
+        })}
+
+        <div className={catalogue.section}>
+          <MakerLinks locale="en" />
+        </div>
+
+        <section className={catalogue.section} aria-label="Notes">
+          <div className={catalogue.folds}>
+            <Fold level={3} title="Field note, October 14, 2026: one listing, two different boards">
+              <p>
+                The two $50 photo frames sold under one Amazon listing contain incompatible Rockchip and Allwinner
+                boards. They stay separate here. REA&apos;s public showcase contains software cases, not hardware, but
+                its corpus does contain three hardware artifacts: an Archer C7 image, a Wii Nunchuk I²C capture and a
+                MAX3232E UART capture.
+              </p>
+            </Fold>
+          </div>
+          <p className={catalogue.note}>
+            Checked October 14, 2026. Sources are linked per entry. See also{" "}
+            <Link href="/displays">cheap display designs</Link>. For agent access, use the MCP tool{" "}
+            <code>find_reverse_engineering_examples</code> or read <code>hackshop://reverse-engineering/examples</code>.
           </p>
-        </aside>
-
-        <EvidenceSection
-          id="builds"
-          title="Documented builds"
-          description="Projects with a public implementation or guide. Exact targets and recovery notes still outrank popularity, stars or a polished video."
-          entries={builds}
-        />
-        <EvidenceSection
-          id="demos"
-          title="Author demos"
-          description="Interesting interfaces shown against real hardware, but without enough model, protocol or recovery detail to hand to another builder yet."
-          entries={demos}
-        />
-        <EvidenceSection
-          id="methods"
-          title="Analysis methods"
-          description="Saved firmware and signal evidence you can inspect reproducibly. These records deliberately do not claim physical acquisition, flashing or runtime proof."
-          entries={methods}
-        />
-
-        <footer className={styles.updateNote}>
-          Checked October 14, 2026. Sources are linked per entry. For agent access, use the MCP tool{` `}
-          <code>find_reverse_engineering_examples</code> or read <code>hackshop://reverse-engineering/examples</code>.
-        </footer>
+        </section>
       </div>
       <SiteFooter />
     </main>

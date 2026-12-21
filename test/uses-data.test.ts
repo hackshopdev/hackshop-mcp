@@ -108,12 +108,12 @@ describe("/uses data", () => {
     expect(USE_CASES.find((u) => u.slug === "old-echo-muse-speaker")?.difficulty.level).toBe("black");
   });
 
-  it("uses existing renders, labelled as renders", () => {
+  it("uses existing scenes, labelled as concept images", () => {
     for (const u of USE_CASES) {
       expect(existsSync("site/public" + u.image.src), u.image.src).toBe(true);
       expect(existsSync("site/public" + u.image.poster), u.image.poster).toBe(true);
-      expect(u.image.alt.en).toMatch(/^3D render/);
-      expect(u.image.alt.ja).toMatch(/3Dレンダリング/);
+      expect(u.image.alt.en).toMatch(/^Concept image: /);
+      expect(u.image.alt.ja).toMatch(/^イメージ画像：/);
       // The lead image shows the device in its place, 4:3 for the related cards.
       expect(u.image.src).toBe(`/scenes/${u.slug}.webp`);
       expect(u.image.width * 3).toBe(u.image.height * 4);

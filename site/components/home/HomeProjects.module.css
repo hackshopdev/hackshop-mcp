@@ -277,15 +277,40 @@
   font-size: 13px;
 }
 
-/* One column on phones: a wider crop keeps eight cards from becoming a very
-   long scroll. The devices sit in the middle of every scene render. */
+/* Two compact cards a row on phones: picture, title and price. The whole card
+   opens the project, where the board, seller and source links are. */
 @media (max-width: 639px) {
-  .figure {
-    aspect-ratio: 16 / 10;
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .head {
     align-items: flex-start;
+  }
+
+  .body {
+    padding: 10px 12px 12px;
+  }
+
+  .title {
+    font-size: 15.5px;
+  }
+
+  .title:lang(ja) {
+    font-size: 14.5px;
+  }
+
+  .sentence,
+  .board,
+  .links {
+    display: none;
+  }
+
+  .renderLabel {
+    left: 6px;
+    bottom: 6px;
+    font-size: 10px;
   }
 }
 

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { ProductTile } from "../ProductTile";
 import styles from "./devices.module.css";
 
 export function DeviceDirectory({ devices, locale }: {
@@ -10,11 +11,14 @@ export function DeviceDirectory({ devices, locale }: {
   const ja = locale === "ja";
   const search = query.normalize("NFKC").trim().toLowerCase();
   const results = devices.filter(d => [d.name, d.id, d.category].join(" ").toLowerCase().includes(search));
-  return <section className={styles.panel}><label htmlFor="device-search">{ja ? "機種名・型番を検索" : "Find a model"}</label>{" "}
-    <input id="device-search" className={styles.search} type="search" value={query} onChange={e => filter(e.target.value)} />
+  return <section className={styles.panel}><label htmlFor="device-search">{ja ? "機種名・型番を検索" : "Find a model"}</label>
+    <input id="device-search" className={`${styles.search} ${styles.directorySearch}`} placeholder={ja ? "例：M5Stack" : "Name or brand, such as M5Stack or Kindle"} type="search" value={query} onChange={e => filter(e.target.value)} />
     <p role="status">{ja ? `${results.length} 件` : `${results.length} devices`}</p>
-    <ul className={styles.list}>{results.map(d => <li key={d.id}>
-      <Link href={`${ja ? "/ja" : ""}/devices/${d.id}`} prefetch={false}>{d.name}</Link>
+    <ul className={`${styles.list} ${styles.directory}`}>{results.map(d => <li key={d.id}>
+      <Link href={`${ja ? "/ja" : ""}/devices/${d.id}`} prefetch={false}>
+        <ProductTile deviceId={d.id} name="" alt="" className={styles.directoryThumb} sizes="72px" />
+        <span>{d.name}</span>
+      </Link>
     </li>)}</ul>
     {results.length === 0 && <a href="#suggest">{ja ? "この機器を提案する" : "Suggest this model"}</a>}
   </section>;

@@ -1,7 +1,5 @@
-import { GuideShelf } from "@/components/robot-guides/Guides";
 import Image from "next/image";
 import Link from "next/link";
-import { BenchProjectLinks } from "@/components/bench/BenchProjectLinks";
 import { GadgetPlanner } from "@/components/GadgetPlanner";
 import { HomeProjects } from "@/components/home/HomeProjects";
 import { TellMyAgent } from "@/components/TellMyAgent";
@@ -38,18 +36,19 @@ export default function JapaneseHome() {
         <p className={home.lede}>置きたい場所を選ぶだけ。Hackshop が使えるボード、必要な部品、組み立て手順を探し、コーディングエージェントに渡せる指示書も用意します。Meta の Muse に対応した {esp32.boards.length} 種類の ESP32 ボードと Raspberry Pi に対応しています。</p>
         <div className={styles.actions}>
           <a className={styles.primary} href="#start">条件からボードを探す</a>
-          <Link className={styles.secondary} href="/ja/uses">作れるものを見る</Link>
-          <Link className={styles.secondary} href="/ja/body">AIに目と耳を</Link>
+          <Link className={styles.secondary} href="/ja/uses">プロジェクトをすべて見る</Link>
         </div>
         <p className={styles.meta}>無料・オープンソース。アカウントなしで始められます。</p>
       </RotatingHero>
       <HomeProjects locale="ja" />
+      <section className={styles.section}>
+        <TellMyAgent locale="ja" variant="hero" surface="home_hero_ja" badge="AI と一緒に作る"
+          title="使い慣れた AI に製作を相談する" blurb="依頼文を渡すと、AI がまず「AIに何をしてほしいか、どこで使いたいか」を聞き、合う使い方とボード、必要な部品を日本語で提案します。"
+          prompt={generalPromptJa} showPrompt={false} />
+      </section>
       <section className={`${styles.section} ${home.plannerSection}`} id="start">
         <GadgetPlanner locale="ja" source="home_ja" readQuery difficulties={difficultyMap()} />
       </section>
-      <GuideShelf locale="ja" />
-        <BenchProjectLinks locale="ja" />
-      <p><Link href="/ja/displays/kitchen-calendar">古いiPad mini 4でキッチン用の家族カレンダーを作る →</Link></p>
       <section className={styles.section} id="boards">
         <h2>作りたいものからボードを見る</h2>
         <div className={styles.grid}>
@@ -66,11 +65,6 @@ export default function JapaneseHome() {
           })}
         </div>
         <Link className={styles.secondary} href="/ja/muse">Muse 対応ボードを比較する</Link>
-      </section>
-      <section className={styles.section}>
-        <TellMyAgent locale="ja" variant="hero" surface="home_hero_ja" badge="AI と一緒に作る"
-          title="使い慣れた AI に製作を相談する" blurb="依頼文を渡すと、AI がまず「AIに何をしてほしいか、どこで使いたいか」を聞き、合う使い方とボード、必要な部品を日本語で提案します。"
-          prompt={generalPromptJa} />
       </section>
       <section className={styles.section} id="use-with-your-agent">
         <h2>MCP で Hackshop に接続する</h2>

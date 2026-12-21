@@ -124,9 +124,11 @@ describe("/ja/store labels", () => {
     expect(storeLabelJa("Dell Wyse 5070 (thin client)")).toBe("Dell Wyse 5070（シンクライアント）");
     expect(storeLabelJa("Seeed Studio (USB-C to USB-A)")).toBe("Seeed Studio（USB-C – USB-A ケーブル）");
     expect(storeLabelJa("M5Stack Core2 (v1.0)")).toBe("M5Stack Core2 (v1.0)");
-    const page = site("app/ja/store/page.tsx");
-    expect(page).toContain("<h2>{storeLabelJa(b.name)}</h2>");
-    expect(page).toContain("{storeLabelJa(l.label)} で見る");
+    // Both labels are rendered by the card /store and /ja/store share; catalogue-pages.test.tsx checks the HTML.
+    const card = site("components/store/StoreCard.tsx");
+    expect(card).toContain("const name = ja ? storeLabelJa(board.name) : board.name;");
+    expect(card).toContain("{storeLabelJa(link.label)} で見る");
+    expect(site("app/ja/store/page.tsx")).toMatch(/<StoreCard[^>]*locale="ja"/);
   });
 });
 

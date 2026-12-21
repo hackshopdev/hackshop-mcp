@@ -1,0 +1,203 @@
+/* The /muse comparison table. It fits the 1120px page without scrolling;
+   narrower windows scroll it sideways, with a hint line and edge shadows.
+   Phones hide it and show the board cards. */
+.table {
+  margin-bottom: 14px;
+}
+
+.scrollHint {
+  display: none;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.scroller {
+  /* Contains the visually hidden yes/no labels, which are absolutely positioned:
+     without this they stretch the page sideways instead of scrolling here. */
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.table table {
+  width: 100%;
+  min-width: 1080px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 8px 9px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.table thead th {
+  position: sticky;
+  top: 65px;
+  z-index: 3;
+  background: #101411;
+  color: #d9ded8;
+  font-weight: 650;
+  line-height: 1.25;
+  vertical-align: bottom;
+}
+
+.table thead th:first-child {
+  border-top-left-radius: 13px;
+}
+
+.table thead th:last-child {
+  border-top-right-radius: 13px;
+}
+
+.table tbody th {
+  width: 236px;
+  font-weight: 650;
+}
+
+.table tbody th > a {
+  display: block;
+  color: var(--text);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.table tbody th > a:hover,
+.table td a:hover {
+  text-decoration: underline;
+}
+
+.table td a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: #ffb066;
+}
+
+.table tbody tr:hover > * {
+  background: #1b211c;
+}
+
+.start {
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ffb066;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.start:hover {
+  text-decoration: underline;
+}
+
+.price {
+  min-width: 104px;
+  font-weight: 650;
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+
+.table .short {
+  white-space: nowrap;
+}
+
+.total {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.check {
+  color: var(--ok);
+  font-weight: 800;
+}
+
+.dim {
+  color: var(--muted);
+}
+
+@media (max-width: 1151px) {
+  .scrollHint {
+    display: block;
+  }
+
+  .scroller {
+    overflow-x: auto;
+    /* Shadows at the edges while there is more table to scroll to. */
+    background:
+      linear-gradient(90deg, var(--panel) 40%, transparent) 0 0 / 48px 100% no-repeat local,
+      linear-gradient(270deg, var(--panel) 40%, transparent) 100% 0 / 48px 100% no-repeat local,
+      linear-gradient(90deg, rgba(255, 176, 102, 0.28), transparent) 0 0 / 18px 100% no-repeat scroll,
+      linear-gradient(270deg, rgba(255, 176, 102, 0.28), transparent) 100% 0 / 18px 100% no-repeat scroll,
+      var(--panel);
+  }
+
+  /* Inside a sideways scroller the header can only stick to the scroller. */
+  .table thead th {
+    top: 0;
+    background: transparent;
+  }
+
+  .table tbody th,
+  .table thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    width: 200px;
+    background: var(--panel);
+  }
+}
+
+@media (max-width: 767px) {
+  .table {
+    display: none;
+  }
+}
+
+.dev > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: #dfe4de;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.dev h4 {
+  margin-top: 12px;
+}
+
+.print {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.print img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #0f0f0f;
+  object-fit: contain;
+}

@@ -348,3 +348,13 @@
 .compare code { overflow-wrap: anywhere; }
 .compare strong code { color: var(--accent); }
 .compare form button { margin-top: .75rem; }
+
+/* The chip and port table: IDs and port names such as 303a:1001 and
+   /dev/cu.usbmodem* stay in one piece; the table scrolls sideways if needed. */
+.portTable.portTable { display: block; max-width: 100%; overflow-x: auto; }
+.portTable.portTable :is(th, td, code) { overflow-wrap: normal; word-break: normal; }
+.portTable.portTable code { white-space: normal; }
+.portTable .portName { white-space: nowrap; }
+.portTable tbody > tr > :first-child { min-width: 9em; }
+/* Japanese text can break between any two characters, so give it room. */
+.portTableJa :is(th, td) { min-width: 7em; }
