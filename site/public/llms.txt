@@ -17,7 +17,7 @@ Browse studio illustrations, device profiles and project references in the [hard
 
 Each guide includes a 3D print library at #printing with 3MF, STL, STEP, quantities, orientation, slicer settings, fit checks and hashes, plus a parts and tools checklist, drawings and a simulation. These are digital prototypes. Physical assembly and operation are unverified.
 
-`find_build_guides` also searches 43 community builds: third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate and ratgdo. They are not built or tested by Hackshop; each carries its project link, licence, evidence label (`documented` or `author_demo`) and safety notes.
+`find_build_guides` also searches 44 community builds: third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate and ratgdo. They are not built or tested by Hackshop; each carries its project link, licence, evidence label (`documented` or `author_demo`) and safety notes.
 
 ## Use cases: put your AI on something
 
@@ -118,7 +118,7 @@ Local npm server:
 - `intake_gadget`: the intake questions in order: first "What do you want your AI to do for you?" (`use_case`: the use cases above, each with its page and featured board, or something else), then where it lives, how you interact, room sensing and budget; why they matter and how answers map to `plan_gadget`.
 - `plan_gadget`: deterministic Muse board planner. Pass the human's `use_case` and `answers` (answers alone still work); it returns `use_case` (page and featured board), fit (`all`, `partial`, `none` or `unknown`; `none` also when the idea is out of scope and no need is met, so offer `see_also` instead of a build), warnings (for the person), `agent_hints` (for the agent), `out_of_scope`, notes, intake status, remaining questions, picks with difficulty and build links, and `see_also` (matching build guides plus firmware-playbook and reverse-engineering calls for reuse ideas).
 - `get_build_plan`: deterministic difficulty, flash warnings, parts, shopping list, assembly with verify checks, flashing, pairing and agent brief.
-- `find_build_guides`: search Hackshop's build guides (digital prototypes: designed and simulated, not physically built) and 43 community builds (third-party, not built or tested by Hackshop) by idea or keyword, English or Japanese.
+- `find_build_guides`: search Hackshop's build guides (digital prototypes: designed and simulated, not physically built) and 44 community builds (third-party, not built or tested by Hackshop) by idea or keyword, English or Japanese.
 - `assess_hackability`: catalog lookup with brick risk, firmware links and build-page URL.
 - `find_reverse_engineering_examples`: search current source-linked hardware projects and research methods. Results label independent reproductions, documented builds, author demos and analysis-only evidence separately. Optional use_case and max_device_price_usd filters return source-backed design starters with dated device-only prices and stock. Unknown prices are excluded by price filters; hosts, accessories, shipping and tax are extra.
 - `find_firmware_playbooks`: discover curated firmware, local-protocol and cloud-replacement paths, preferring the least invasive.
