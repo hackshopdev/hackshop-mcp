@@ -194,6 +194,7 @@ export default function DisplaysPage() {
           </p>
           <div className={styles.heroLinks}>
             <Link href="/displays/kitchen-calendar">Make an iPad kitchen calendar →</Link>
+            <Link href="/displays/sticky-calendar">Put a family calendar on a $49.90 Sticky →</Link>
             <a href="#comparison">Compare device prices</a>
             <a href="#designs">Explore design starters</a>
             <Link href="/reverse-engineering">Browse all hardware hacks</Link>

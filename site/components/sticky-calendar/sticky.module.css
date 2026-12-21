@@ -1,0 +1,12 @@
+.render { margin:0; }
+.render img { display:block; width:100%; height:auto; border:10px solid #27302d; border-radius:18px; background:#fff; image-rendering:pixelated; }
+.render figcaption { margin-top:12px; font-size:.9rem; color:#a1ada5; }
+.evidence { margin-top:22px !important; font-size:.95rem !important; color:#f5cfb3 !important; border-left:2px solid #ff873f; padding-left:14px; }
+.prompt { max-height:420px; overflow:auto; }
+.prompt code { white-space:pre-wrap !important; }
+@media(max-width:780px) {
+  .render img { border-width:6px; border-radius:12px; }
+}
+@media print {
+  .render img { border:1px solid #000; }
+}

@@ -50,6 +50,7 @@ export default function Page() {
     .sort((a,b) => (a.price?.min_usd ?? Infinity) - (b.price?.min_usd ?? Infinity));
   return <HardwarePage title={title} intro={intro}>
     <p><Link href="/ja/displays/kitchen-calendar">古いiPad mini 4で家族の予定表を作る →</Link></p>
+    <p><Link href="/ja/displays/sticky-calendar">49.90ドルのStickyで家族カレンダーを作る →</Link></p>
     <MakerLinks locale="ja" />
     <section className={styles.section}><h2>型番別の表示アイデア</h2>
     <p>価格は米ドル建ての確認時点の記録です。購入前に型番とタッチ対応の有無を販売ページで確認してください。</p>

@@ -13,6 +13,7 @@ import { allReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
 import { ECHO_HUB_CHECKED, ECHO_HUB_PATHS } from "@/lib/firmware-echo-hub";
 import { allFirmwareSlugs } from "@/lib/firmware-pages";
 import { film, guide, metadataCopy, published } from "@/lib/kitchen-calendar";
+import { guide as stickyGuide, published as stickyPublished, render as stickyRender } from "@/lib/sticky-calendar";
 import { usesSitemapEntries } from "@/lib/uses";
 import catalogJson from "../catalog.json";
 import { duplicatesBuildPage } from "@/lib/devices/canonical";
@@ -153,6 +154,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: site + guide, lastModified: DISPLAYS_UPDATED, changeFrequency: "monthly", priority: 0.8,
       images: [site + film.poster_href], videos: [calendarVideo("en")] },
+    { url: site + stickyGuide, lastModified: new Date(stickyPublished), changeFrequency: "monthly", priority: 0.78,
+      images: [site + stickyRender.href] },
     { url: `${site}/displays`, lastModified: DISPLAYS_UPDATED, changeFrequency: "weekly", priority: 0.8 },
     ...editorialPosts.map((post) => ({
       url: `${site}/resources/${post.slug}`,
@@ -189,7 +192,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return [
       { ...entry, alternates },
       { ...entry, url: site + paths.ja, alternates,
-        lastModified: onGuideLaunch ? HOME_UPDATED : displayPage ? DISPLAYS_UPDATED : japaneseLastModified(entry.lastModified),
+        lastModified: paths.en === stickyGuide ? entry.lastModified : onGuideLaunch ? HOME_UPDATED : displayPage ? DISPLAYS_UPDATED : japaneseLastModified(entry.lastModified),
         ...(paths.en === guide ? { videos: [calendarVideo("ja")] } : {}),
         ...(project ? { videos: [guideVideo(project, "ja")] } : {}),
       },

@@ -50,7 +50,7 @@ function sitePathExists(path: string): boolean {
     case "reverse-engineering": return allReverseEngineeringExamples().some((r) => r.id === slug);
     case "guides": return guides.some((g) => guidePath(g, "en") === path);
     case "tools": return TOOLS.some((t) => t.path === path);
-    case "displays": return slug === "kitchen-calendar";
+    case "displays": return slug === "kitchen-calendar" || slug === "sticky-calendar";
     default: return false;
   }
 }
