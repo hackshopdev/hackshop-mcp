@@ -49,6 +49,12 @@
                 "claude-lamp",
                 "push-to-talk-remote",
                 "old-echo-muse-speaker",
+                "pocket-muse-phone",
+                "morning-printer",
+                "agent-status-board",
+                "plane-radar",
+                "touchscreen-chess",
+                "room-air-sensor",
                 "something-else"
               ]
             }
@@ -316,6 +322,12 @@
               "claude-lamp",
               "push-to-talk-remote",
               "old-echo-muse-speaker",
+              "pocket-muse-phone",
+              "morning-printer",
+              "agent-status-board",
+              "plane-radar",
+              "touchscreen-chess",
+              "room-air-sensor",
               "something-else"
             ],
             "description": "Answer to the first intake question, \"What do you want your AI to do for you?\". Adds the use case's needs and placement, ranks its featured board first when it fits, and returns use_case with the /uses page. something-else: pass the human's words as idea."
@@ -609,7 +621,13 @@
                   "muse-stopwatch",
                   "claude-lamp",
                   "push-to-talk-remote",
-                  "old-echo-muse-speaker"
+                  "old-echo-muse-speaker",
+                  "pocket-muse-phone",
+                  "morning-printer",
+                  "agent-status-board",
+                  "plane-radar",
+                  "touchscreen-chess",
+                  "room-air-sensor"
                 ]
               },
               "label": {

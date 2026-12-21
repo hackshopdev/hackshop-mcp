@@ -14,7 +14,13 @@ export type UseSlug =
   | "muse-stopwatch"
   | "claude-lamp"
   | "push-to-talk-remote"
-  | "old-echo-muse-speaker";
+  | "old-echo-muse-speaker"
+  | "pocket-muse-phone"
+  | "morning-printer"
+  | "agent-status-board"
+  | "plane-radar"
+  | "touchscreen-chess"
+  | "room-air-sensor";
 
 export const USE_SLUGS = slugList as UseSlug[];
 
@@ -51,6 +57,12 @@ export interface UseCase {
   difficulty: { level: DifficultyLevel; note: Text };
   /** The catalog's setup time is for the Muse build, not this firmware. */
   untimed?: boolean;
+  /**
+   * Price wording for a featured board whose catalog entry has no structured
+   * price (a seller listing in its notes, or a listing that has gone). Short
+   * for the hero fact and index card, long for the board card.
+   */
+  priceNote?: { short: Text; long: Text };
   /** Honest caveats shown under "What you need". */
   caveats?: List;
   /** Primary build link first. */
@@ -96,6 +108,14 @@ const scene = (slug: UseSlug, en: string, ja: string) => ({
 const MUSE_PAIR: Text = {
   en: "Flash the Muse gadget firmware over USB-C, then pair the board in the Muse app (Settings → Devices, with developer mode on).",
   ja: "USB-CでMuse用のファームウェアを書き込み、Museアプリの「Settings → Devices」で開発者モードを有効にしてペアリングします。",
+};
+/** The CYD has no structured catalog price: its one checked listing is gone. */
+const CYD_PRICE: { short: Text; long: Text } = {
+  short: { en: "About US$14, often out of stock", ja: "約US$13.90（米ドル、在庫切れが多い）" },
+  long: {
+    en: "Makerfabs listed it at US$13.90 on Oct 14, 2026, out of stock, and the page was gone by Dec 15, 2026. Other shops sell look-alike boards: check for 2432S028R and the PCB revision before you buy.",
+    ja: "Makerfabsでは2026年10月14日にUS$13.90（在庫切れ）で、12月15日には商品ページがなくなっていました。ほかの店では似たボードも売られているので、購入前に2432S028Rの型番と基板リビジョンを確認してください。",
+  },
 };
 const DATA_CABLE: Text = {
   en: "A USB-C data cable and a computer for the first flash. A charge-only cable won't work.",
@@ -697,6 +717,549 @@ export const USE_CASES: UseCase[] = [
     image: scene("old-echo-muse-speaker", "an Amazon Echo Show 5 (2nd gen) on a bookshelf, showing the time and a listening wave", "本棚に置き、時刻と音声待ちの波形を表示した Amazon Echo Show 5（第2世代）"),
     community: [1],
     related: ["fridge-calendar", "desk-buddy", "push-to-talk-remote"],
+  },  {
+    slug: "pocket-muse-phone",
+    word: { en: "on a phone-size screen", ja: "スマホサイズの画面に" },
+    title: { en: "Put your AI on a phone-size screen.", ja: "AIを、スマホサイズの画面に。" },
+    tagline: {
+      en: "A 4.3-inch touch board that runs Muse like a little phone. New and experimental.",
+      ja: "4.3インチのタッチ画面で、小さなスマホのようにMuseを。新しく、まだ試験的なボードです。",
+    },
+    metaTitle: {
+      en: "Pocket Muse phone on an ESP32-P4 4.3-inch screen · Hackshop",
+      ja: "AIをスマホサイズの画面に｜ESP32-P4の4.3インチでMuse · Hackshop",
+    },
+    description: {
+      en: "An experimental Muse build for Waveshare's ESP32-P4 4.3-inch touch board: what already works, what doesn't yet, the price and the build steps.",
+      ja: "WaveshareのESP32-P4 4.3インチタッチボードで動く、試験的なMuseのビルド。動くこと、まだできないこと、価格、作り方をまとめました。",
+    },
+    whatYouGet: {
+      en: [
+        "A 4.3-inch portrait touch screen (480 × 800) with two microphones and a speaker codec, on an ESP32-P4 board.",
+        "The Muse interface on a bigger screen: it draws smoothly and takes touch.",
+        "Push-to-talk on the BOOT button or on the screen's microphone button.",
+        "A connector for a Li-ion battery. Muse estimates the charge from its voltage.",
+      ],
+      ja: [
+        "ESP32-P4ボードに、4.3インチの縦長タッチ画面（480×800）、マイク2つ、スピーカー用のコーデック。",
+        "大きな画面でMuseの画面が使えます。表示はなめらかで、タッチにも反応します。",
+        "BOOTボタン、または画面のマイクボタンで話せます。",
+        "Li-ionバッテリー用のコネクター。残量は電圧からMuseが推定します。",
+      ],
+    },
+    howItWorks: {
+      en: [
+        "The Muse Gadget SDK added this board as experimental on Dec 18, 2026. Hackshop hasn't flashed one yet.",
+        "First update the board's ESP32-C6, which handles Wi-Fi and Bluetooth, to ESP-Hosted 2.12.13. That update overwrites Muse's settings partition, so erase it before flashing Muse again.",
+        "Build Muse with ESP-IDF v6.0.3 (tools/muse/board.sh build p4lcd43), flash it over USB and pair it in the Muse app.",
+        "Hold BOOT, or tap the microphone on the screen, and talk. Muse's reply shows on the screen.",
+      ],
+      ja: [
+        "Muse Gadget SDKは2026年12月18日に、このボードを試験的な対応機種として追加しました。Hackshopではまだ書き込んでいません。",
+        "まず、Wi-FiとBluetoothを担当するESP32-C6をESP-Hosted 2.12.13に更新します。この更新でMuseの設定用パーティションが上書きされるため、Museを書き込み直す前に消去します。",
+        "ESP-IDF v6.0.3でMuseをビルドし（tools/muse/board.sh build p4lcd43）、USBで書き込んで、Museアプリでペアリングします。",
+        "BOOTボタンを押すか画面のマイクをタップして話すと、Museの返事が画面に表示されます。",
+      ],
+    },
+    ai: {
+      en: "Muse through the Muse Gadget SDK, where this board is still experimental.",
+      ja: "Muse Gadget SDK経由のMuse。このボードの対応は、まだ試験的です。",
+    },
+    featured: "waveshare-esp32-p4-wifi6-touch-lcd-4-3",
+    untimed: true,
+    alternatives: [
+      {
+        device: "freenove-fnk0104b",
+        href: "/muse/fnk0104b",
+        note: { en: "A 2.8-inch ESP32-S3 touch board with a supported Muse build. BOOT is push-to-talk.", ja: "Museに正式対応した、2.8インチのESP32-S3タッチボード。BOOTボタンで話せます。" },
+      },
+      {
+        device: "m5stack-cores3",
+        href: "/muse/cores3",
+        note: { en: "A smaller 2-inch touch screen in a finished case, with a supported Muse build.", ja: "ケース入りの2インチタッチ画面。Museに正式対応しています。" },
+      },
+    ],
+    extras: {
+      en: [
+        "A USB data cable and a computer with ESP-IDF v6.0.3 for the build and the flash.",
+        "Optional: a Li-ion cell for the BAT connector. Check Waveshare's documentation for the type.",
+      ],
+      ja: [
+        "ビルドと書き込みに使う、ESP-IDF v6.0.3を入れたパソコンとデータ通信対応のUSBケーブル。",
+        "任意：BATコネクター用のLi-ionバッテリー。種類はWaveshareの資料で確認してください。",
+      ],
+    },
+    caveats: {
+      en: [
+        "Muse's notes come from one board with P4 silicon v3.2. Check your chip revision before you flash.",
+        "POWER switches the 5 V rail directly, so Muse can't see the button or switch the board off. On USB the battery percentage reads near 100%.",
+        "Hackshop's planner doesn't offer this board yet, and no community build has been published for it yet.",
+      ],
+      ja: [
+        "Museの資料は、P4シリコンv3.2のボード1台での結果です。書き込む前にチップのリビジョンを確認してください。",
+        "POWERボタンは5V電源を直接切り替えるため、Museはボタンを検知できず、電源を切ることもできません。USB給電中のバッテリー残量は100%近くを示します。",
+        "Hackshopのプランナーはまだこのボードを提案しません。公開されたコミュニティの作例もまだありません。",
+      ],
+    },
+    difficulty: {
+      level: "blue",
+      note: {
+        en: "ESP-IDF v6.0.3, a coprocessor update and a settings erase before the Muse flash.",
+        ja: "ESP-IDF v6.0.3の環境、コプロセッサーの更新、Museを書き込む前の設定領域の消去が必要です。",
+      },
+    },
+    build: [
+      {
+        href: "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/waveshare-p4-lcd43.md",
+        label: { en: "Muse SDK notes for this board", ja: "Muse SDKのボード別資料（英語）" },
+      },
+      { href: "/devices/waveshare-esp32-p4-wifi6-touch-lcd-4-3", label: { en: "Board specs and price", ja: "ボードの仕様と価格" } },
+    ],
+    image: scene("pocket-muse-phone", "a Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3 lying on a wooden table, its screen showing a Muse conversation and a microphone button", "木のテーブルに置き、画面にMuseとの会話とマイクボタンを表示した Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3"),
+    community: [],
+    related: ["muse-stopwatch", "desk-buddy", "touchscreen-chess"],
+  },
+  {
+    slug: "morning-printer",
+    word: { en: "on paper", ja: "紙に" },
+    title: { en: "Let your AI print your morning.", ja: "AIに、朝の一枚を印刷させる。" },
+    tagline: {
+      en: "A small receipt printer in the kitchen that prints your day: plans, weather and a short to-do list.",
+      ja: "キッチンの小さなレシートプリンターに、今日の予定、天気、短いToDoリストを印刷させます。",
+    },
+    metaTitle: {
+      en: "AI morning printer on a Raspberry Pi Zero 2 W · Hackshop",
+      ja: "AIが朝の予定を印刷｜Raspberry Pi Zero 2 Wとレシートプリンター · Hackshop",
+    },
+    description: {
+      en: "Have your AI print the day on a thermal receipt printer: a Raspberry Pi Zero 2 W running Muse on Linux, the parts, and printer builds by other makers.",
+      ja: "AIに今日の予定をレシートプリンターで印刷させます。Linux版のMuseを動かすRaspberry Pi Zero 2 W、必要な部品、ほかのメイカーの作例を紹介します。",
+    },
+    whatYouGet: {
+      en: [
+        "A strip of paper each morning with the day's plans, the weather and a to-do list, written by your AI.",
+        "Paper instead of a screen: nothing glows on the counter, and the list goes in your pocket.",
+        "A Raspberry Pi Zero 2 W small enough to hide next to the printer.",
+      ],
+      ja: [
+        "毎朝、今日の予定、天気、ToDoリストをAIがまとめた紙が1枚出てきます。",
+        "画面ではなく紙なので、キッチンで光るものはなく、リストはそのままポケットに入れて持ち歩けます。",
+        "プリンターの横に隠せる小さなRaspberry Pi Zero 2 W。",
+      ],
+    },
+    howItWorks: {
+      en: [
+        "Install Muse's Linux build on the Pi Zero 2 W. Hackshop's build page covers the SD card and the install script.",
+        "Connect a USB thermal printer. The Pi Zero's data port is micro-USB, so the printer needs an OTG adapter.",
+        "Muse on Linux can run commands and read and write files (system.run, file.read, file.write), so it can send your morning text to the printer.",
+        "Prefer Claude Code or another agent? The community builds below give an agent a receipt printer directly.",
+      ],
+      ja: [
+        "Pi Zero 2 WにLinux版のMuseを入れます。SDカードの準備とインストールスクリプトの手順は、Hackshopのビルドページにあります。",
+        "USB接続のサーマルプリンターをつなぎます。Pi ZeroのデータポートはmicroUSBなので、OTGアダプターが必要です。",
+        "Linux版のMuseはコマンドの実行やファイルの読み書き（system.run、file.read、file.write）ができるので、朝のテキストをプリンターに送れます。",
+        "Claude Codeなどのエージェントを使いたい場合は、下のコミュニティの作例が、エージェントから直接レシートプリンターを使えるようにしています。",
+      ],
+    },
+    ai: {
+      en: "Muse through its Linux build on the Pi. The community printers below use Claude Code or Hermes skills, an MCP server, or Claude through a proxy.",
+      ja: "Pi上のLinux版Muse。下のコミュニティの作例では、Claude CodeやHermesのスキル、MCPサーバー、プロキシ経由のClaudeが使われています。",
+    },
+    featured: "raspberry-pi-zero-2w",
+    untimed: true,
+    alternatives: [
+      {
+        device: "raspberry-pi-4b",
+        href: "/muse/raspberry-pi-4b",
+        note: { en: "Full-size USB-A ports, so the printer plugs in without an adapter.", ja: "標準サイズのUSB-Aポートがあるので、アダプターなしでプリンターをつなげます。" },
+      },
+    ],
+    extras: {
+      en: [
+        "A microSD card and a 5 V micro-USB power supply for the Pi.",
+        "A USB thermal receipt printer and paper. Hackshop hasn't tested a printer and has no checked price for one.",
+        "A micro-USB OTG adapter for the printer's cable.",
+      ],
+      ja: [
+        "Pi用のmicroSDカードと、5VのmicroUSB電源。",
+        "USB接続のサーマルレシートプリンターと用紙。Hackshopではプリンターを試しておらず、価格も確認していません。",
+        "プリンターのケーブルをつなぐmicroUSBのOTGアダプター。",
+      ],
+    },
+    caveats: {
+      en: [
+        "Hackshop hasn't printed from this setup yet. Printer commands differ between models; the community builds below show ones that work.",
+        "Muse's commands run as the user that installed it, so give that user only the access it needs.",
+      ],
+      ja: [
+        "Hackshopはまだこの構成で印刷していません。プリンターへの命令は機種によって違うので、下のコミュニティの作例を参考にしてください。",
+        "Museのコマンドはインストールしたユーザーの権限で動きます。そのユーザーには必要な権限だけを与えてください。",
+      ],
+    },
+    difficulty: {
+      level: "blue",
+      note: {
+        en: "Muse's Linux install is simple; the printer script is yours to write and test.",
+        ja: "Linux版Museのインストールは簡単ですが、プリンター用のスクリプトは自分で書いて試す必要があります。",
+      },
+    },
+    build: [
+      { href: "/build/raspberry-pi-zero-2w", label: { en: "Open the Pi Zero 2 W build", ja: "Pi Zero 2 Wの作り方を見る" } },
+      { href: "/muse/raspberry-pi-zero-2w", label: { en: "Board specs and Muse support", ja: "ボードの仕様とMuse対応状況" } },
+    ],
+    image: scene("morning-printer", "a thermal receipt printer on a white kitchen counter with a Good morning list printed out, a Raspberry Pi Zero 2 W cabled beside it and a mug (the printer is a generic model)", "白いキッチンカウンターで「Good morning」のリストを印刷したレシートプリンターと、その横にケーブルでつないだ Raspberry Pi Zero 2 W、マグカップ（プリンターは一般的な形の想定）"),
+    community: [100, 101, 102],
+    related: ["fridge-calendar", "agent-status-board", "room-air-sensor"],
+  },
+  {
+    slug: "agent-status-board",
+    word: { en: "on a status board", ja: "ステータスボードに" },
+    title: { en: "An LED status board for your AI agents.", ja: "AIエージェントの状況を、LEDボードに。" },
+    tagline: {
+      en: "A pixel clock on your desk that shows what Claude Code is doing and when it needs you.",
+      ja: "Claude Codeが何をしているか、いつ呼んでいるかを、机の上のピクセル時計に表示します。",
+    },
+    metaTitle: {
+      en: "AI agent status board on a Ulanzi pixel clock (AWTRIX) · Hackshop",
+      ja: "AIエージェントの状況をLED表示｜Ulanzi TC001とAWTRIX · Hackshop",
+    },
+    description: {
+      en: "Show Claude Code's state on a 32 × 8 LED pixel clock: the Ulanzi TC001 with AWTRIX NG over local HTTP or MQTT, and status boards by other makers.",
+      ja: "Claude Codeの状況を32×8ドットのLEDピクセル時計に。AWTRIX NGを入れたUlanzi TC001をローカルのHTTPやMQTTで動かします。ほかのメイカーの作例も紹介します。",
+    },
+    whatYouGet: {
+      en: [
+        "A 32 × 8 LED matrix clock on your desk that you can read from across the room.",
+        "Short status text and icons: working, done, waiting for you, or how much of your plan's limit is left.",
+        "No cloud in between: AWTRIX NG takes messages over your local network by HTTP or MQTT.",
+      ],
+      ja: [
+        "部屋の向こうからでも読める、32×8ドットのLEDマトリクス時計。",
+        "作業中、完了、確認待ち、プランの残り使用量などを、短い文字とアイコンで表示します。",
+        "クラウドを通しません。AWTRIX NGはローカルネットワークのHTTPやMQTTでメッセージを受け取ります。",
+      ],
+    },
+    howItWorks: {
+      en: [
+        "Back up the stock firmware, then flash AWTRIX NG from the browser or with esptool.",
+        "A small script on your computer posts messages to the clock over HTTP or MQTT.",
+        "Claude Code's hooks or status line run that script when a session starts, finishes or waits for you. The community builds below do exactly this.",
+        "The clock has no AI of its own. It shows what your agent sends it.",
+      ],
+      ja: [
+        "純正ファームウェアをバックアップしてから、ブラウザーまたはesptoolでAWTRIX NGを書き込みます。",
+        "パソコン上の小さなスクリプトが、HTTPやMQTTで時計にメッセージを送ります。",
+        "Claude Codeのフックやステータスラインから、セッションの開始、完了、確認待ちのたびにそのスクリプトを実行します。下のコミュニティの作例がこの仕組みです。",
+        "時計自体にAIはありません。エージェントが送った内容を表示します。",
+      ],
+    },
+    ai: {
+      en: "Claude Code, through its hooks or status line. Not Muse: the clock only shows what your computer sends.",
+      ja: "Claude Code（フックまたはステータスライン経由）。Museではありません。時計はパソコンから送られた内容を表示するだけです。",
+    },
+    featured: "ulanzi-tc001-awtrix-ng",
+    untimed: true,
+    priceNote: {
+      short: { en: "US$45.99 at Ulanzi (Oct 2026)", ja: "約US$45.99（米ドル）" },
+      long: {
+        en: "Ulanzi listed it new at US$45.99 on Oct 14, 2026, before shipping and tax.",
+        ja: "Ulanziでの新品価格はUS$45.99でした（2026年10月14日確認、送料・税別）。",
+      },
+    },
+    alternatives: [
+      {
+        device: "tidbyt-gen1",
+        href: "/devices/tidbyt-gen1",
+        note: { en: "A bigger 64 × 32 matrix that runs self-hosted Tronbyt apps. Used only; Hackshop estimates US$120–200.", ja: "64×32ドットの大きなマトリクスで、自前で動かすTronbytのアプリが使えます。中古のみで、Hackshopの推定はUS$120〜200です。" },
+      },
+    ],
+    extras: {
+      en: [
+        "A USB data cable and a computer for the backup and the first flash.",
+        "A computer that runs your agent and can reach the clock on your local network.",
+      ],
+      ja: [
+        "バックアップと最初の書き込みに使う、パソコンとデータ通信対応のUSBケーブル。",
+        "エージェントを動かし、ローカルネットワークで時計とつながるパソコン。",
+      ],
+    },
+    caveats: {
+      en: [
+        "AWTRIX NG uses the PolyForm Noncommercial license. Check it before any commercial use.",
+        "Hackshop hasn't flashed a TC001. Back up the stock firmware before you write anything.",
+        "Want a bigger panel? Hackshop's Colorlight 5A-75B record drives LED wall panels, with more wiring.",
+      ],
+      ja: [
+        "AWTRIX NGはPolyForm Noncommercialライセンスです。業務で使う前に条件を確認してください。",
+        "HackshopではまだTC001に書き込んでいません。書き換える前に、純正ファームウェアをバックアップしてください。",
+        "もっと大きな表示にしたい場合は、HackshopのColorlight 5A-75Bの記録で、配線を増やしてLEDパネルを動かせます。",
+      ],
+    },
+    difficulty: {
+      level: "blue",
+      note: {
+        en: "A firmware backup, a browser or esptool flash, and a short script for your agent's hooks.",
+        ja: "ファームウェアのバックアップ、ブラウザーかesptoolでの書き込み、エージェントのフック用の短いスクリプトが必要です。",
+      },
+    },
+    build: [
+      { href: "/reverse-engineering/ulanzi-tc001-awtrix-ng-designs", label: { en: "Reflash a Ulanzi pixel clock into a ticker", ja: "Ulanziのピクセル時計を表示板に書き換える" } },
+      { href: "/devices/ulanzi-tc001-awtrix-ng", label: { en: "Ulanzi TC001 specs and firmware links", ja: "Ulanzi TC001の仕様とファームウェア" } },
+      { href: "/reverse-engineering/colorlight-5a-75b-led-stock-ticker", label: { en: "Bigger panels: the Colorlight 5A-75B ticker", ja: "大きなパネルに：Colorlight 5A-75Bの表示板" } },
+      { href: "https://github.com/Blueforcer/awtrix-ng", label: { en: "AWTRIX NG firmware", ja: "AWTRIX NGのファームウェア（英語）" } },
+    ],
+    image: scene("agent-status-board", "a Ulanzi TC001 pixel clock on a desk under a monitor, its LED matrix showing an amber speech-bubble icon and YOU?, with a keyboard out of focus in front", "モニターの下の机に置き、LEDマトリクスにオレンジの吹き出しアイコンと「YOU?」を表示した Ulanzi TC001（手前にぼやけたキーボード）"),
+    community: [103, 104, 105],
+    related: ["claude-lamp", "morning-printer", "desk-buddy"],
+  },
+  {
+    slug: "plane-radar",
+    word: { en: "on your windowsill", ja: "窓辺に" },
+    title: { en: "See the planes flying over your home.", ja: "家の上を飛ぶ飛行機を、窓辺の画面に。" },
+    tagline: {
+      en: "A cheap 2.8-inch touch screen on the windowsill that shows the flights overhead.",
+      ja: "窓辺に置いた安価な2.8インチのタッチ画面に、頭上を飛ぶ飛行機を表示します。",
+    },
+    metaTitle: {
+      en: "Plane radar on a Cheap Yellow Display (ESP32-2432S028R) · Hackshop",
+      ja: "頭上の飛行機を表示｜Cheap Yellow Displayのフライトレーダー · Hackshop",
+    },
+    description: {
+      en: "A flight radar on the ESP32 Cheap Yellow Display with the free adsb.lol feed: what it shows, the board, the data limits and open-source builds to start from.",
+      ja: "ESP32のCheap Yellow Displayと無料のadsb.lolで作るフライトレーダー。表示できること、ボード、データの利用制限、元にできるオープンソースの作例を紹介します。",
+    },
+    whatYouGet: {
+      en: [
+        "A 2.8-inch touch screen with a radar view and the flights nearby, by callsign and altitude.",
+        "It runs on its own over Wi-Fi. No computer is needed once it's flashed.",
+        "Data from adsb.lol, a free, community-run ADS-B feed.",
+      ],
+      ja: [
+        "2.8インチのタッチ画面に、レーダー表示と近くを飛ぶ便のコールサインと高度。",
+        "書き込んだ後はWi-Fiだけで単独で動き、パソコンは要りません。",
+        "データは、無料でコミュニティが運営するADS-Bのフィード、adsb.lolから取得します。",
+      ],
+    },
+    howItWorks: {
+      en: [
+        "Check your board's PCB revision, then flash one of the open-source trackers below over USB with your Wi-Fi and location set.",
+        "The board asks adsb.lol for the aircraft within a radius of your location and draws them.",
+        "Without a key, adsb.lol allows 500 requests a day per IP address (checked Dec 19, 2026), so poll every few minutes, not every second.",
+        "Want your own design? A coding agent such as Claude Code can write the firmware. The board itself runs no AI.",
+      ],
+      ja: [
+        "ボードの基板リビジョンを確認してから、下のオープンソースのトラッカーにWi-Fiと位置を設定し、USBで書き込みます。",
+        "ボードがadsb.lolに、現在地から一定の範囲内にいる航空機を問い合わせて表示します。",
+        "キーなしの場合、adsb.lolの上限はIPアドレスごとに1日500リクエストです（2026年12月19日確認）。毎秒ではなく、数分おきに問い合わせてください。",
+        "自分でデザインしたい場合は、Claude Codeなどのコーディングエージェントにファームウェアを書かせられます。ボード自体はAIを動かしません。",
+      ],
+    },
+    ai: {
+      en: "None on the board. A coding agent such as Claude Code can write the firmware; the flight data comes from adsb.lol.",
+      ja: "ボード上のAIはありません。ファームウェアはClaude Codeなどのコーディングエージェントに書かせられます。飛行データはadsb.lolから取得します。",
+    },
+    featured: "sunton-esp32-2432s028r",
+    untimed: true,
+    priceNote: CYD_PRICE,
+    alternatives: [
+      {
+        device: "freenove-fnk0104b",
+        href: "/muse/fnk0104b",
+        note: { en: "A 2.8-inch ESP32-S3 touch board with a full Muse build. These trackers are written for the CYD, not this board.", ja: "Museに正式対応した2.8インチのESP32-S3タッチボード。上のトラッカーはCYD用で、このボードには対応していません。" },
+      },
+    ],
+    extras: {
+      en: [
+        "A USB data cable and a computer for the first flash.",
+        "A 5 V USB power supply where it will sit.",
+        "Optional: a printed stand. Hackshop hasn't tested one.",
+      ],
+      ja: [
+        "最初の書き込みに使う、パソコンとデータ通信対応のUSBケーブル。",
+        "置き場所で使う5VのUSB電源。",
+        "任意：3Dプリントのスタンド。Hackshopでは試していません。",
+      ],
+    },
+    caveats: {
+      en: [
+        "adsb.lol's data is under the ODbL 1.0 license. Credit it if you publish screenshots or data.",
+        "Over the free limit, adsb.lol answers 429 with a Retry-After header. Good firmware waits that long before asking again.",
+        "OpenSky is another source, with 400 anonymous credits a day.",
+      ],
+      ja: [
+        "adsb.lolのデータはODbL 1.0ライセンスです。画面写真やデータを公開するときは出典を示してください。",
+        "無料の上限を超えると、adsb.lolはRetry-Afterヘッダー付きで429を返します。ファームウェアはその時間だけ待ってから問い合わせ直すようにします。",
+        "別のデータ源として、匿名で1日400クレジットまで使えるOpenSkyもあります。",
+      ],
+    },
+    difficulty: {
+      level: "blue",
+      note: {
+        en: "Building open-source firmware with your Wi-Fi and location, after a PCB revision check.",
+        ja: "基板リビジョンを確認したうえで、Wi-Fiと位置を設定したオープンソースのファームウェアをビルドします。",
+      },
+    },
+    build: [
+      { href: "https://github.com/CaptD0nuts/Flight-Tracker-CYD", label: { en: "Start from Flight-Tracker-CYD (MIT, adsb.lol)", ja: "Flight-Tracker-CYDから始める（MIT、adsb.lol、英語）" } },
+      { href: "/devices/sunton-esp32-2432s028r", label: { en: "Board specs and revision notes", ja: "ボードの仕様とリビジョンの注意" } },
+      { href: "/reverse-engineering/sunton-cyd-native-panel", label: { en: "Build a native touch UI on a CYD", ja: "CYDで独自のタッチ画面を作る" } },
+    ],
+    image: scene("plane-radar", "a Cheap Yellow Display (ESP32-2432S028R) on a stand on a windowsill, showing a radar view and three flights overhead (the stand is illustrative)", "窓辺のスタンドに立て、レーダー表示と頭上の3便を表示した Cheap Yellow Display（ESP32-2432S028R、スタンドは想定）"),
+    community: [106, 107, 108],
+    related: ["touchscreen-chess", "room-air-sensor", "agent-status-board"],
+  },
+  {
+    slug: "touchscreen-chess",
+    word: { en: "on a chessboard", ja: "チェス盤に" },
+    title: { en: "Play chess on a cheap touch screen.", ja: "小さなタッチ画面で、チェスを。" },
+    tagline: {
+      en: "The same Cheap Yellow Display as a chessboard you can carry. Tap to move; the computer answers.",
+      ja: "同じCheap Yellow Displayを、持ち運べるチェス盤に。タップで指すと、コンピューターが応じます。",
+    },
+    metaTitle: {
+      en: "Touchscreen chess on a Cheap Yellow Display (ESP32) · Hackshop",
+      ja: "小さなタッチ画面でチェス｜Cheap Yellow Display · Hackshop",
+    },
+    description: {
+      en: "Play chess against the computer on the ESP32 Cheap Yellow Display, with the engine on the board itself. The board, what to check and open-source builds to flash.",
+      ja: "ESP32のCheap Yellow Displayで、コンピューターとチェス。思考エンジンはボード上で動きます。ボード、確認すること、書き込めるオープンソースの作例を紹介します。",
+    },
+    whatYouGet: {
+      en: [
+        "A chessboard on a 2.8-inch touch screen: tap a piece, then tap a square.",
+        "A computer opponent that runs on the ESP32 itself, with no internet or account.",
+        "One community build adds checkers, Othello, Connect Four and more, and can play other CYD owners.",
+      ],
+      ja: [
+        "2.8インチのタッチ画面がチェス盤に。駒をタップしてから、マスをタップします。",
+        "相手のコンピューターはESP32の上で動くので、ネット接続もアカウントも要りません。",
+        "コミュニティの作例の一つは、チェッカー、オセロ、四目並べなども入っていて、ほかのCYDの持ち主とも対戦できます。",
+      ],
+    },
+    howItWorks: {
+      en: [
+        "Check your board's PCB revision, then flash one of the open-source builds below over USB.",
+        "The chess engine runs on the ESP32. One build uses a small minimax search; no AI service is involved.",
+        "The touch screen is resistive: press firmly, or use a stylus.",
+        "Want a different game or look? A coding agent such as Claude Code can change the firmware for you.",
+      ],
+      ja: [
+        "ボードの基板リビジョンを確認してから、下のオープンソースの作例をUSBで書き込みます。",
+        "チェスのエンジンはESP32の上で動きます。作例の一つは小さなミニマックス探索で、AIサービスは使いません。",
+        "タッチ画面は抵抗膜式です。しっかり押すか、スタイラスを使ってください。",
+        "ほかのゲームや見た目にしたい場合は、Claude Codeなどのコーディングエージェントにファームウェアを書き換えさせられます。",
+      ],
+    },
+    ai: {
+      en: "A small chess engine on the board, not an AI service. A coding agent can help you change the firmware.",
+      ja: "ボード上の小さなチェスエンジンで、AIサービスではありません。ファームウェアの書き換えにはコーディングエージェントが使えます。",
+    },
+    featured: "sunton-esp32-2432s028r",
+    untimed: true,
+    priceNote: CYD_PRICE,
+    alternatives: [
+      {
+        device: "freenove-fnk0104b",
+        href: "/muse/fnk0104b",
+        note: { en: "A 2.8-inch ESP32-S3 touch board with a full Muse build. These chess builds are written for the CYD, not this board.", ja: "Museに正式対応した2.8インチのESP32-S3タッチボード。下のチェスの作例はCYD用で、このボードには対応していません。" },
+      },
+    ],
+    extras: {
+      en: ["A USB data cable and a computer for the first flash.", "Optional: a stylus for the resistive screen."],
+      ja: ["最初の書き込みに使う、パソコンとデータ通信対応のUSBケーブル。", "任意：抵抗膜式の画面用のスタイラス。"],
+    },
+    caveats: {
+      en: ["Hackshop hasn't flashed these games. They're written for the CYD's exact pins, so check your board's revision first."],
+      ja: ["Hackshopではまだこれらのゲームを書き込んでいません。CYDのピン配置に合わせて書かれているので、先にボードのリビジョンを確認してください。"],
+    },
+    difficulty: {
+      level: "blue",
+      note: {
+        en: "Building open-source firmware after a PCB revision check.",
+        ja: "基板リビジョンを確認したうえで、オープンソースのファームウェアをビルドします。",
+      },
+    },
+    build: [
+      { href: "https://github.com/tomtombombadil/CYD-Classic-Games", label: { en: "Start from CYD Classic Games (MIT)", ja: "CYD Classic Gamesから始める（MIT、英語）" } },
+      { href: "/devices/sunton-esp32-2432s028r", label: { en: "Board specs and revision notes", ja: "ボードの仕様とリビジョンの注意" } },
+      { href: "/reverse-engineering/sunton-cyd-native-panel", label: { en: "Build a native touch UI on a CYD", ja: "CYDで独自のタッチ画面を作る" } },
+    ],
+    image: scene("touchscreen-chess", "a Cheap Yellow Display (ESP32-2432S028R) lying on a wooden table with a chess game in progress on its screen, next to oversized chess pieces", "木のテーブルに置き、対局中のチェスを表示した Cheap Yellow Display（ESP32-2432S028R）と、大きめのチェスの駒"),
+    community: [109, 110],
+    related: ["plane-radar", "desk-buddy", "pocket-muse-phone"],
+  },
+  {
+    slug: "room-air-sensor",
+    word: { en: "in your room's air", ja: "部屋の空気に" },
+    title: { en: "Let your AI watch the air in your room.", ja: "部屋の空気を、AIが見守る。" },
+    tagline: {
+      en: "A 4-inch screen on the desk that shows CO₂ and air quality, with sensors Muse can read.",
+      ja: "机の上の4インチ画面にCO₂と空気の質を表示。センサーの値はMuseも読み取れます。",
+    },
+    metaTitle: {
+      en: "CO2 and air-quality sensor for Muse (SenseCAP Indicator) · Hackshop",
+      ja: "CO2と空気の質をMuseで｜SenseCAP Indicator · Hackshop",
+    },
+    description: {
+      en: "A SenseCAP Indicator D1S or D1Pro on your desk: CO2, tVOC, temperature and humidity that Muse can read and show. The board, the build and community builds.",
+      ja: "SenseCAP Indicator D1SまたはD1Proを机に。CO2、tVOC、温度、湿度をMuseが読み取って表示します。ボード、作り方、コミュニティの作例を紹介します。",
+    },
+    whatYouGet: {
+      en: [
+        "A 4-inch 480 × 480 touch screen in a finished case with a kickstand.",
+        "CO2, tVOC, temperature and humidity sensors on the D1S and D1Pro. The plain D1 has none.",
+        "Muse reads the sensors (sensors.read) and can put the numbers or a short status on the screen.",
+        "A buzzer, but no microphone or speaker: you talk to Muse on your phone.",
+      ],
+      ja: [
+        "スタンド付きのケースに入った、4インチ480×480のタッチ画面。",
+        "D1SとD1ProはCO2、tVOC、温度、湿度のセンサーを搭載。無印のD1にはセンサーがありません。",
+        "Museがセンサーを読み取り（sensors.read）、数値や短い状態を画面に表示できます。",
+        "ブザーはありますが、マイクとスピーカーはありません。Museにはスマートフォンで話しかけます。",
+      ],
+    },
+    howItWorks: {
+      en: [
+        "Keep Seeed's stock RP2040 firmware: it reads the air sensors.",
+        "Flash the Muse gadget firmware to the ESP32-S3 and pair the Indicator in the Muse app.",
+        "Ask Muse how the air is. It reads CO2, tVOC, temperature and humidity and can show them on the screen.",
+        "Want the readings in Home Assistant instead? The community builds below use ESPHome or a JSON config.",
+      ],
+      ja: [
+        "Seeed純正のRP2040のファームウェアはそのまま残します。空気センサーを読み取るのはこちらです。",
+        "ESP32-S3にMuse用のファームウェアを書き込み、Museアプリでペアリングします。",
+        "Museに部屋の空気について聞くと、CO2、tVOC、温度、湿度を読み取り、画面にも表示できます。",
+        "Home Assistantで値を使いたい場合は、ESPHomeやJSONの設定を使った下のコミュニティの作例があります。",
+      ],
+    },
+    ai: {
+      en: "Muse through the Muse Gadget SDK, reading the sensors with sensors.read. The community builds below feed Home Assistant instead.",
+      ja: "Muse Gadget SDK経由のMuse（sensors.readでセンサーを読み取り）。下のコミュニティの作例は、代わりにHome Assistantに値を送ります。",
+    },
+    featured: "seeed-sensecap-indicator",
+    alternatives: [],
+    extras: {
+      en: [DATA_CABLE.en, "Buy the D1S or D1Pro. The Seeed link on this page opens the D1, which has no air sensors."],
+      ja: [DATA_CABLE.ja, "D1SかD1Proを選んでください。このページの海外ストアのリンクはセンサーのないD1のページです。"],
+    },
+    caveats: {
+      en: ["Hackshop hasn't checked the sensors' accuracy against a reference meter."],
+      ja: ["Hackshopでは、センサーの精度を基準の測定器と比べて確かめていません。"],
+    },
+    difficulty: {
+      level: "blue",
+      note: {
+        en: "Its air sensors need Seeed's stock RP2040 firmware, which you keep while flashing the ESP32-S3.",
+        ja: "空気センサーにはSeeed純正のRP2040ファームウェアが必要です。ESP32-S3に書き込むときも、そのまま残します。",
+      },
+    },
+    build: [
+      { href: "/build/seeed-sensecap-indicator", label: { en: "Open the SenseCAP Indicator build", ja: "SenseCAP Indicatorの作り方を見る" } },
+      { href: "/muse/sensecap-indicator", label: { en: "Board specs and Muse support", ja: "ボードの仕様とMuse対応状況" } },
+    ],
+    image: scene("room-air-sensor", "a Seeed SenseCAP Indicator on a wooden desk between a stack of books and a potted plant, its screen showing Office air, CO2 at 812 ppm, a tVOC index of 96, 21.4 degrees and 43% humidity", "木の机で本の山と鉢植えのあいだに置き、画面に「Office air」、CO2 812 ppm、tVOC指数96、21.4度・湿度43%を表示した Seeed SenseCAP Indicator"),
+    community: [111, 112],
+    related: ["fridge-calendar", "morning-printer", "plane-radar"],
   },
 ];
 

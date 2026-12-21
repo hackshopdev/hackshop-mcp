@@ -32,6 +32,12 @@ Plan use-case first: ask "What do you want your AI to do for you?" and where the
 - [Claude desk signal](https://www.hackshop.dev/uses/claude-lamp): Anthropic's open-source desk buddy shows Claude Code and Cowork approvals over Bluetooth LE. Written for the M5StickC Plus; the StickC Plus2 needs a driver fork.
 - [Push-to-talk remote](https://www.hackshop.dev/uses/push-to-talk-remote): Muse on an M5Stack StickS3.
 - [On your old Echo](https://www.hackshop.dev/uses/old-echo-muse-speaker): Hey Muse on TECHO5 Linux for the Echo Show 5 (2nd gen, C76N8S). High brick risk; destructive steps are human-run only.
+- [Pocket Muse phone](https://www.hackshop.dev/uses/pocket-muse-phone): Muse on the Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3, a 4.3-inch touch board the Muse Gadget SDK supports experimentally. Hackshop hasn't flashed it and the planner doesn't offer it.
+- [Morning printer](https://www.hackshop.dev/uses/morning-printer): Muse on Linux on a Raspberry Pi Zero 2 W driving a USB thermal receipt printer. Hackshop hasn't tested a printer.
+- [Agent status board](https://www.hackshop.dev/uses/agent-status-board): Claude Code hooks send status to a Ulanzi TC001 pixel clock running AWTRIX NG over local HTTP or MQTT. Not Muse.
+- [Plane radar](https://www.hackshop.dev/uses/plane-radar): open-source flight-tracker firmware on the ESP32 Cheap Yellow Display (ESP32-2432S028R) using adsb.lol data (ODbL, 500 requests a day per IP without a key). No AI on the board.
+- [Touchscreen chess](https://www.hackshop.dev/uses/touchscreen-chess): open-source chess firmware on the same Cheap Yellow Display, with the engine on the ESP32. No AI service.
+- [Room air sensor](https://www.hackshop.dev/uses/room-air-sensor): Muse reads CO2, tVOC, temperature and humidity on a Seeed SenseCAP Indicator D1S or D1Pro (the D1 has no sensors).
 
 ## Kits: rebuild what other people made
 

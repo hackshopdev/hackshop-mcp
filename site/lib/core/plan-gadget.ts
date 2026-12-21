@@ -909,7 +909,11 @@ function useCaseHint(useCase: UseCaseSummary, featuredPicked: boolean, reusesDev
   if (reusesDevice) {
     return `${lead} This use case reflashes the human's own ${board} instead of buying a board: confirm the exact model, then follow the firmware path in see_also.tools. The picks are new boards to offer only if they'd rather not reflash.`;
   }
-  return lead + (featuredPicked ? "" : ` The ${board} isn't among the picks because another answer ruled it out; say so before offering the picks.`);
+  if (featuredPicked) return lead;
+  const note = useCaseFor(useCase.slug)?.planner_note;
+  return lead + (note
+    ? ` The ${board} isn't among the picks. ${note} Say so before offering the picks.`
+    : ` The ${board} isn't among the picks because another answer ruled it out; say so before offering the picks.`);
 }
 
 /** Map intake answers to needs, size and budget exactly as the options declare. */

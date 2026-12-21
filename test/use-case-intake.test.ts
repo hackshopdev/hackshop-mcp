@@ -109,6 +109,19 @@ describe("use-case-first intake", () => {
       expect(out.intake.missing, slug).not.toContain("size");
       expect(out.agent_hints.join(" "), slug).toContain(`${SITE}/uses/${slug}`);
     }
+    // Boards the planner doesn't offer link to their /devices page and say why they're missing.
+    for (const slug of ["pocket-muse-phone", "agent-status-board", "plane-radar", "touchscreen-chess"]) {
+      const out = run({ use_case: slug });
+      expect(out.use_case?.featured.build_page_url, slug).toMatch(new RegExp(`^${SITE}/devices/`));
+      expect(out.picks.some((pick) => pick.device_id === out.use_case?.featured.device_id), slug).toBe(false);
+      expect(out.agent_hints.join(" "), slug).toMatch(/planner doesn't offer it/);
+      expect(out.agent_hints.join(" "), slug).not.toMatch(/another answer ruled it out/);
+    }
+    for (const [slug, first] of [["room-air-sensor", "seeed-sensecap-indicator"], ["morning-printer", "raspberry-pi-zero-2w"]] as const) {
+      const out = run({ use_case: slug });
+      expect(out.use_case?.featured.build_page_url, slug).toBe(`${SITE}/build/${first}`);
+      expect(out.picks.map((pick) => pick.device_id), slug).toContain(first);
+    }
     // The use case answers where it lives and how you talk to it; the rest is still asked.
     expect(run({ use_case: "desk-buddy" }).intake.missing).toEqual(["sensing", "budget"]);
   });
@@ -165,7 +178,17 @@ describe("use-case-first intake", () => {
       ["ボタンひとつで話せるリモコン", "push-to-talk-remote"],
       ["reuse my old Echo Show as a Muse speaker", "old-echo-muse-speaker"],
       ["古いEchoをMuseのスピーカーにしたい", "old-echo-muse-speaker"],
-      ["a CO2 monitor for my office", null],
+      ["a CO2 monitor for my office", "room-air-sensor"],
+      ["部屋の二酸化炭素を見たい", "room-air-sensor"],
+      ["a pocket Muse phone on the ESP32-P4", "pocket-muse-phone"],
+      ["a thermal printer that prints my day", "morning-printer"],
+      ["レシートプリンターで朝の予定を印刷", "morning-printer"],
+      ["an LED matrix status board for my Claude Code agents", "agent-status-board"],
+      ["a radar of the planes flying over my house", "plane-radar"],
+      ["家の上を飛ぶ飛行機を表示したい", "plane-radar"],
+      ["chess on a cheap touch screen", "touchscreen-chess"],
+      ["タッチ画面でチェスをしたい", "touchscreen-chess"],
+      ["a reading lamp for my bedroom", null],
     ];
     for (const [idea, slug] of cases) expect(inferUseCase(idea), idea).toBe(slug);
 

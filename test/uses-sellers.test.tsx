@@ -17,8 +17,8 @@ describe("Japanese sellers on /ja/uses", () => {
 
   it("every featured board with a Japanese seller shows the shop, yen price, stock and check date", () => {
     const withSeller = USE_CASES.filter((u) => japaneseSellersFor(u.featured).length > 0);
-    // The StopWatch, CoreS3 desk buddy and StickS3 remote all have checked Japanese shops.
-    expect(withSeller.map((u) => u.slug).sort()).toEqual(["desk-buddy", "muse-stopwatch", "push-to-talk-remote"]);
+    // The StopWatch, CoreS3, StickS3, Pi Zero 2 W and SenseCAP Indicator D1S have checked Japanese shops.
+    expect(withSeller.map((u) => u.slug).sort()).toEqual(["desk-buddy", "morning-printer", "muse-stopwatch", "push-to-talk-remote", "room-air-sensor"]);
     for (const useCase of USE_CASES) {
       const html = unescape(renderToStaticMarkup(createElement(UseCasePage, { useCase, locale: "ja" })));
       const sellers = japaneseSellersFor(useCase.featured);

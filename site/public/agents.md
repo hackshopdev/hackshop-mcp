@@ -23,7 +23,7 @@ The same search covers 43 community builds: third-party open-source projects suc
 
 ## Use cases
 
-Plan from the use case, not the hardware: the first intake question is "What do you want your AI to do for you?", and its options are these use cases plus "something else". When the human starts from an outcome ("something on my fridge", "a light when you need me"), send them to the matching page under https://www.hackshop.dev/uses (Japanese: /ja/uses): `fridge-calendar`, `desk-buddy`, `ai-charm`, `muse-stopwatch`, `claude-lamp`, `push-to-talk-remote`, `old-echo-muse-speaker`. Each names the board, links its build page and credits community builds by their makers; those builds are not Hackshop's. The `old-echo-muse-speaker` page follows the firmware playbook flow below: confirm the exact model and leave every destructive step to the human. /body lists what each part (camera, microphone, speaker, screen) lets an agent do.
+Plan from the use case, not the hardware: the first intake question is "What do you want your AI to do for you?", and its options are these use cases plus "something else". When the human starts from an outcome ("something on my fridge", "a light when you need me"), send them to the matching page under https://www.hackshop.dev/uses (Japanese: /ja/uses): `fridge-calendar`, `desk-buddy`, `ai-charm`, `muse-stopwatch`, `claude-lamp`, `push-to-talk-remote`, `old-echo-muse-speaker`, `pocket-muse-phone`, `morning-printer`, `agent-status-board`, `plane-radar`, `touchscreen-chess`, `room-air-sensor`. Each names the board, links its build page and credits community builds by their makers; those builds are not Hackshop's. The `old-echo-muse-speaker` page follows the firmware playbook flow below: confirm the exact model and leave every destructive step to the human. /body lists what each part (camera, microphone, speaker, screen) lets an agent do.
 
 ## Kits
 
@@ -31,7 +31,7 @@ https://www.hackshop.dev/kits lists community kits: one kit.md each (format: htt
 
 ## Flow
 
-1. Goal: ask "What do you want your AI to do for you?" and where they'd use it, before any hardware question. Call `intake_gadget` (or read `questions` from `plan_gadget`); its first question, `use_case`, offers the seven use cases above as examples, or the human describes something else in their own words. When one fits, link its page (`use_cases[].page_url`, or `page_url_ja` in Japanese) and name its featured board.
+1. Goal: ask "What do you want your AI to do for you?" and where they'd use it, before any hardware question. Call `intake_gadget` (or read `questions` from `plan_gadget`); its first question, `use_case`, offers the thirteen use cases above as examples, or the human describes something else in their own words. When one fits, link its page (`use_cases[].page_url`, or `page_url_ja` in Japanese) and name its featured board.
 2. Intake: ask only the hardware questions the use case doesn't settle (each use-case option lists the `answers` it implies): where it will live, how they'll interact with it, whether it should sense the room, and the budget. Skip any they already answered.
 3. Plan: call `plan_gadget` through MCP or `POST /api/plan` with `use_case` (for example `"desk-buddy"`), `answers` set to the option values they chose (for example `{"sensing":"none","budget":"under-100"}`) and their idea in their own words. The response's `use_case` has the page and featured board; the featured board ranks first when it does what was asked. Hardware answers alone (`{"size":"desk","interaction":"voice","sensing":"none","budget":"under-50"}`) still work. Keep asking until `intake.complete` is true. Let the human choose from the picks, and tell them each pick's difficulty.
 4. Build: call `get_build_plan`, fetch `/build/<device_id>/plan.json`, or read `/build/<device_id>/build.md`. Read `warnings` before flashing.
@@ -139,7 +139,7 @@ Use the project's Arduino instructions. The board plan also describes a separate
 ## Example
 
 Human: go to hackshop.dev and help me build you a body.  
-Agent: I call `intake_gadget` and ask first: what do you want your AI to do for you? For example a family calendar on the fridge, a desk buddy, a keychain charm, a Muse stopwatch in your pocket, a desk signal that lights up when Claude needs you, a push-to-talk remote, your old Echo as a Muse speaker, or something else.  
+Agent: I call `intake_gadget` and ask first: what do you want your AI to do for you? For example a family calendar on the fridge, a desk buddy, a keychain charm, a Muse stopwatch in your pocket, a desk signal that lights up when Claude needs you, a push-to-talk remote, your old Echo as a Muse speaker, a pocket Muse phone, a morning receipt printer, an LED status board for your agents, a plane radar, touchscreen chess, a CO2 sensor for your room, or something else.  
 Human: something on my desk I can talk to.  
 Agent: That's the desk buddy: https://www.hackshop.dev/uses/desk-buddy, built around the M5Stack CoreS3. That settles where it lives and how you talk to it, so: should it sense the room, and what budget?  
 Human: no camera, under $100.  
