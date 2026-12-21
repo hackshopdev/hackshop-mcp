@@ -69,6 +69,11 @@
     "detailJa": "BNRV300の丸みを帯びた幅広のグリップ、左右2個ずつのページ送りボタン、中央のホームキーを再現。くぼんだ画面にはオリジナルの等高線図を表示しています。",
     "source": "https://docs.nook.com/uk/en/support/guides/QuickStartGuide_NOOKSimpleTouch_EU.pdf"
   },
+  "beken-bk7258-ai-toy-dev-board": {
+    "detail": "AI Toy dev board as the Muse SDK describes it: two round eye LCDs, a camera between them, S1 to S3 and RST keys, and two USB-C ports. The layout is approximate.",
+    "detailJa": "Muse SDKの説明にもとづくAI Toy開発ボード。目になる丸い液晶が2つ、その間にカメラ、S1〜S3とRSTのキー、USB-C端子が2つあります。配置はおおよそです。",
+    "source": "https://github.com/meta/muse-gadget-sdk/blob/main/beken/README.md"
+  },
   "boox-poke-3": {
     "detail": "Poke3 flat glass front, narrow black sides, BOOX chin, top wake key and USB-C opening. Original landform illustration.",
     "detailJa": "Poke3の段差のないガラス面、細い黒縁、画面下のBOOXロゴ、上端の電源キーとUSB-C開口部を再現。地形図はオリジナルです。",
@@ -259,6 +264,11 @@
     "detailJa": "濃いグレーのCoreS3。前面カメラ、固定用の穴が付いたDINベース、左側面のUSB-CとGrove端子を再現しました。液晶下の側面にはmicroSDスロットとリセットボタンがあります。",
     "source": "https://docs.m5stack.com/en/core/CoreS3"
   },
+  "m5stack-stackchan": {
+    "detail": "Stack-chan CoreS3 Edition form: the CoreS3 head with an avatar face on a pan/tilt servo body, with a row of RGB LEDs on the base. Proportions are approximate.",
+    "detailJa": "Stack-chan CoreS3 Editionの外観。アバターの顔を表示したCoreS3の頭が、首振りとうなずき用サーボの胴体に乗り、土台の前面にRGB LEDが並びます。寸法はおおよそです。",
+    "source": "https://docs.m5stack.com/en/StackChan"
+  },
   "mikrotik-hap-ac2": {
     "detail": "Black hAP ac² on its upright stand, with five Ethernet jacks along the exposed edge and internal antennas.",
     "detailJa": "アンテナ内蔵の黒い hAP ac² をスタンドで縦置きにした状態。手前の端面に Ethernet ポートが5口並ぶ。",
@@ -369,6 +379,16 @@
     "detailJa": "ReSpeaker Lite v1.1にXIAO ESP32-S3を取り付けた構成。XMOSの音声処理チップ、2つのマイク、独立したUSB端子、スピーカー端子と3.5 mmジャックを再現しました。",
     "source": "https://wiki.seeedstudio.com/xiao_respeaker/"
   },
+  "seeed-reterminal-e1003": {
+    "detail": "10.3-inch 4:3 e-paper frame with a green key on the top edge, side keys, USB-C and a rear stand. The calendar on screen is illustrative.",
+    "detailJa": "上端に緑のキー、側面にキーとUSB-C、背面にスタンドがある10.3インチ（4:3）の電子ペーパー。画面のカレンダーは説明用です。",
+    "source": "https://wiki.seeedstudio.com/getting_started_with_reterminal_e1003/"
+  },
+  "seeed-xiao-nrf54l15-sense": {
+    "detail": "Thumb-size XIAO module with castellated edges, the nRF54L15, a ceramic antenna, a PDM microphone and USB-C. The part placement is approximate.",
+    "detailJa": "親指ほどのXIAOモジュール。端面スルーホールの縁、nRF54L15、セラミックアンテナ、PDMマイク、USB-C端子を再現しました。部品の配置はおおよそです。",
+    "source": "https://wiki.seeedstudio.com/xiao_nrf54l15_sense_getting_started/"
+  },
   "shelly-1": {
     "detail": "First-generation blue Shelly 1 casing with its flat five-terminal edge.",
     "detailJa": "初代 Shelly 1 の青い筐体。丸みのある本体の一辺が平らになり、そこに5極の端子台が収まる。",
@@ -443,6 +463,11 @@
     "detail": "The LCD-only C6 has a metal-edged rectangular display stacked above the exposed carrier and GPIO lands. The signal plot is original sample content.",
     "detailJa": "液晶のみを搭載したC6モデル。金属枠の長方形ディスプレイの下に基板が重なり、縁にGPIOの端子が並びます。信号グラフは作例用に描き起こしました。",
     "source": "https://www.waveshare.com/img/devkit/ESP32-C6-LCD-1.47/ESP32-C6-LCD-1.47-details-1.jpg"
+  },
+  "waveshare-esp32-p4-wifi6-touch-lcd-3-5": {
+    "detail": "Portrait 3.5-inch touch panel on an ESP32-P4 carrier with the ESP32-C6 radio, USB-C, side keys and an optional OV5647 camera on the back. The screen content is illustrative.",
+    "detailJa": "ESP32-P4基板に縦向きの3.5インチタッチ画面。ESP32-C6の無線、USB-C、側面のキー、背面に別売りのOV5647カメラを付けた姿です。画面の表示は説明用です。",
+    "source": "https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-3.5"
   },
   "waveshare-esp32-p4-wifi6-touch-lcd-4-3": {
     "detail": "The 4.3-inch board stands in portrait with a rounded glass face. The rear carrier shows the ESP32-P4, the C6 radio can, the 40-pin header and two USB-C ports. The voice-note screen is original sample content.",

@@ -83,12 +83,15 @@
             "name": "platform",
             "in": "query",
             "required": false,
-            "description": "muse-esp32, muse-linux or any.",
+            "description": "muse-esp32, muse-linux, esphome-voice, muse-beken, muse-zephyr or any. The Beken and Zephyr boards are experimental Bluetooth gadgets the planner offers only on their own platform.",
             "schema": {
               "type": "string",
               "enum": [
                 "muse-esp32",
                 "muse-linux",
+                "esphome-voice",
+                "muse-beken",
+                "muse-zephyr",
                 "any"
               ]
             }
@@ -340,6 +343,9 @@
             "enum": [
               "muse-esp32",
               "muse-linux",
+              "esphome-voice",
+              "muse-beken",
+              "muse-zephyr",
               "any"
             ],
             "default": "any"

@@ -74,6 +74,7 @@ export function gapJa(gap: string) {
 
 // One natural line per planner warning type, keyed by how the English warning starts.
 const WARNING_SUMMARIES_JA: Array<[string, string]> = [
+  ["These agent-gadget boards can't drive around", "この一覧のボードは走り回ったりアームを動かしたりできません（M5Stack Stack-Chan の頭は向きを変えてうなずくだけです）。移動するロボットは、ビルドガイドやコミュニティ作例に一部の例があります。"],
   ["These agent-gadget boards can't move", "この一覧のボードは移動やアーム操作ができません。移動するロボットは、ビルドガイドやコミュニティ作例に一部の例があります。"],
   ["These Muse boards can't move", "この一覧のボードには、移動やアーム操作の機構がありません。"],
   ["These boards can't 3D-scan", "このボードでは3Dスキャンはできません。Hackshop の卓上3Dスキャナーのビルドガイドを参照してください。"],

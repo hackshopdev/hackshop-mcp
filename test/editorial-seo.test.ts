@@ -51,7 +51,7 @@ describe("editorial Wave-2 FAQs and striking-distance SEO upgrades", () => {
 
     for (const post of [setups, pi, desk]) {
       expect(post).toBeDefined();
-      expect(post!.updatedAt).toBe("2026-12-07");
+      expect(post!.updatedAt).toBe("2026-12-21");
     }
 
     expect(setups!.bodyHtml).toContain("Guition JC3248W535");

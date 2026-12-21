@@ -1,6 +1,7 @@
 import { boardPath } from "@/lib/board-slugs";
 import { deviceNameFor, platformBuildDeviceIds } from "@/lib/build-plan-data";
-import { BOARDS, resolveAllLinks } from "@/lib/tools/board-lookup";
+import { BOARDS, resolveAllLinks, sdkIndexEntries, type BoardEntry } from "@/lib/tools/board-lookup";
+import platformsJson from "@/platforms.json";
 import type { ResolvedLink } from "./BoardChecker";
 
 export function resolvedLinks(): Record<string, ResolvedLink[]> {
@@ -15,4 +16,9 @@ export function resolvedLinks(): Record<string, ResolvedLink[]> {
     }));
   }
   return out;
+}
+
+/** The rows of the SDK's ESP32 board list without a detailed entry, as search results. */
+export function sdkListBoards(): BoardEntry[] {
+  return sdkIndexEntries(platformsJson);
 }

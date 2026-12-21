@@ -46,6 +46,10 @@ export const BOARD_SLUGS: Record<string, string> = {
   "guition-jc3248w535": "jc3248w535",
   "m5stack-core2-v1-0": "core2-v1-0",
   "freenove-fnk0104b": "fnk0104b",
+  "m5stack-stackchan": "stackchan",
+  "seeed-reterminal-e1003": "reterminal-e1003",
+  "waveshare-esp32-p4-wifi6-touch-lcd-3-5": "waveshare-p4-lcd-3-5",
+  "waveshare-esp32-s3-touch-lcd-7": "waveshare-lcd-7",
 };
 
 const DEVICE_BY_SLUG = new Map(
@@ -109,6 +113,10 @@ export const EBAY_QUERIES: Readonly<Record<string, string>> = {
   "guition-jc3248w535": "JC3248W535",
   "m5stack-core2-v1-0": "M5Stack Core2",
   "freenove-fnk0104b": "Freenove FNK0104B",
+  "m5stack-stackchan": "M5Stack Stack-Chan CoreS3",
+  "seeed-reterminal-e1003": "Seeed reTerminal E1003",
+  "waveshare-esp32-p4-wifi6-touch-lcd-3-5": "Waveshare ESP32-P4 Touch LCD 3.5",
+  "waveshare-esp32-s3-touch-lcd-7": "Waveshare ESP32-S3-Touch-LCD-7",
 };
 
 const RETAILERS: Array<[RegExp, string]> = [

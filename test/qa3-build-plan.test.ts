@@ -238,6 +238,43 @@ describe("HS-DATA-002: parts and prices", () => {
   });
 });
 
+describe("SDK links in every plan", () => {
+  it("point at meta/muse-gadget-sdk, never the old facebookincubator repo", () => {
+    for (const { board } of allBoards) {
+      const text = JSON.stringify(planFor(board.device_id));
+      expect(text, board.device_id).not.toContain("facebookincubator");
+      if (/muse-gadget-sdk/.test(text)) expect(text, board.device_id).toContain("github.com/meta/muse-gadget-sdk");
+    }
+  });
+
+  it("uses ESP-IDF v6.0.3, the token file and Allow community devices for ESP32 boards", () => {
+    const text = JSON.stringify(planFor("aipi-lite"));
+    expect(text).toContain("v6.0.3");
+    expect(text).not.toContain("v6.0.1");
+    expect(text).toContain("~/.config/muse-gadgets/sdkconfig.sdk_token");
+    expect(text).toContain("Allow community devices");
+  });
+
+  it("offers the browser web flasher only on boards it lists", () => {
+    const flasher = "https://meta.github.io/muse-gadget-sdk/";
+    for (const { platform, board } of allBoards) {
+      if (platform.sdk_path !== "esp32") continue;
+      const text = JSON.stringify(planFor(board.device_id));
+      expect(text.includes(flasher), board.device_id).toBe(board.web_flasher === true);
+    }
+  });
+
+  it("plans the Beken and Zephyr boards with their own SDK steps", () => {
+    const beken = JSON.stringify(planFor("beken-bk7258-ai-toy-dev-board"));
+    expect(beken).toContain("ap_cmd sdktoken mgst_YOUR_TOKEN");
+    expect(beken).not.toContain("idf.py");
+    const zephyr = JSON.stringify(planFor("seeed-xiao-nrf54l15-sense"));
+    expect(zephyr).toContain("zephyr-sdk-token.conf");
+    expect(zephyr).toContain("west build");
+    expect(zephyr).not.toContain("idf.py");
+  });
+});
+
 describe("item 17: every board in the SDK's supported table", () => {
   const SDK_BOARDS: Record<string, string> = {
     "ESP32-C5 DevKitC-1": "espressif-esp32-c5-devkitc-1",
@@ -264,11 +301,25 @@ describe("item 17: every board in the SDK's supported table", () => {
     "M5Stack StickC Plus2": "m5stack-stickc-plus2",
     "M5Stack Core2 (v1.0)": "m5stack-core2-v1-0",
     "Freenove FNK0104B": "freenove-fnk0104b",
+    // Added from the SDK table at meta/muse-gadget-sdk dfff3ea.
+    "M5Stack Stack-Chan": "m5stack-stackchan",
+    "Seeed reTerminal E1003": "seeed-reterminal-e1003",
+    "Waveshare ESP32-P4-WIFI6-Touch-LCD-3.5": "waveshare-esp32-p4-wifi6-touch-lcd-3-5",
+    "Waveshare ESP32-S3-Touch-LCD-7": "waveshare-esp32-s3-touch-lcd-7",
+    "ESP32-2432S028 Cheap Yellow Display (experimental)": "sunton-esp32-2432s028r",
+    "Seeed reTerminal Sticky (experimental)": "seeed-reterminal-sticky",
+    "Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3 (experimental)": "waveshare-esp32-p4-wifi6-touch-lcd-4-3",
   };
   const esp32 = platforms.find((platform) => platform.id === "muse-esp32")!;
 
-  it("lists all 24 boards", () => {
-    expect(Object.keys(SDK_BOARDS)).toHaveLength(24);
+  it("details 31 of the SDK's boards and indexes every row", () => {
+    expect(Object.keys(SDK_BOARDS)).toHaveLength(31);
+    const index = esp32.sdk_boards ?? [];
+    for (const [label, id] of Object.entries(SDK_BOARDS)) {
+      const row = index.find((entry) => entry.device_id === id);
+      expect(row, id).toBeDefined();
+      expect(row!.status, id).toBe(label.includes("(experimental)") ? "experimental" : "official");
+    }
     expect(esp32.boards.map((board) => board.device_id).sort()).toEqual(Object.values(SDK_BOARDS).sort());
   });
 
@@ -291,7 +342,8 @@ describe("item 17: every board in the SDK's supported table", () => {
       expect(board.difficulty, board.device_id).toBeDefined();
       expect(planFor(board.device_id).steps.map((step) => step.id)).toContain("flash");
       const device = devices.find((candidate) => candidate.id === board.device_id)!;
-      if (device.buy_url) expect(hasImage(board.device_id), board.device_id).toBe(true);
+      // Experimental boards may lack a photo: Seeed's reTerminal Sticky page blocks automated checks.
+      if (device.buy_url && board.support === "official") expect(hasImage(board.device_id), board.device_id).toBe(true);
       if (board.support === "official") expect(boardSlug(board.device_id), board.device_id).not.toBeNull();
     }
   });

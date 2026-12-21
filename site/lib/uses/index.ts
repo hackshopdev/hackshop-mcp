@@ -226,7 +226,7 @@ export const HOME_PROJECTS: readonly UseSlug[] = [
   "muse-stopwatch",
 ];
 
-const MUSE_SDK_LINK = "github.com/facebookincubator/muse-gadget-sdk";
+const MUSE_SDK_LINK = "github.com/meta/muse-gadget-sdk";
 
 /**
  * Where to buy the featured board, matching the price the card shows: on

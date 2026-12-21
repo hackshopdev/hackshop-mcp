@@ -40,11 +40,11 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
   const steps = ja ? [
     ["必要なものをそろえる", "StopWatch本体、パソコン、データ通信対応のUSB-Cケーブルを用意します。充電専用ケーブルでは、パソコンが本体を認識できません。"],
     ["接続と機種を確認する", "USBで接続し、書き込み先がStopWatchであることを確認します。ファームウェアの書き込みは現在のソフトウェアを置き換えます。先にビルドガイドの注意事項を確認してください。"],
-    ["Museとペアリングする", "Muse用ファームウェアを書き込んだら、Museアプリの「Settings → Devices」で開発者モードを有効にし、「Add Device」で端末を選びます。標準のWi-Fi版では、USB端子を下にして右上の青ボタンで確認します。"],
+    ["Museとペアリングする", "Muse用ファームウェアを書き込んだら、Museアプリの「Settings → Devices → Developer mode」で「Allow community devices」をオンにし、「Add Device」で端末を選びます。標準のWi-Fi版では、USB端子を下にして右上の青ボタンで確認します。"],
   ] : [
     ["Gather the parts", "You need the StopWatch, a computer and a USB-C data cable. A charge-only cable powers the board but won’t expose a serial port."],
     ["Check the connection", "Connect over USB and identify the StopWatch port. Read the build guide before writing firmware. Flashing replaces the software currently on the device."],
-    ["Pair with Muse", "After installing the Muse firmware, enable developer mode in the Muse app under Settings → Devices. Choose Add Device, select the gadget and confirm with the blue top-right button on the standard Wi-Fi build (USB at the bottom)."],
+    ["Pair with Muse", "After installing the Muse firmware, turn on Allow community devices in the Muse app under Settings → Devices → Developer mode. Choose Add Device, select the gadget and confirm with the blue top-right button on the standard Wi-Fi build (USB at the bottom)."],
   ];
   return (
     <div lang={locale} className={styles.guide}>

@@ -23,7 +23,7 @@ export default function JapaneseStopwatchPage() {
           <ul>
             <li><a href="https://docs.m5stack.com/ja/core/StopWatch">M5Stack公式の仕様・ハードウェア版の違い ↗</a></li>
             <li><Link href="/ja/tools/esp32-port-finder">USBポートが見つからないとき →</Link></li>
-            <li><a href="https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/README.md">Muse Gadgets SDKの対応機種と手順（英語） ↗</a></li>
+            <li><a href="https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md">Muse Gadgets SDKの対応機種と手順（英語） ↗</a></li>
             <li><Link href="/build/m5stack-stopwatch/build.md">AIに渡せるビルド手順（Markdown・英語） →</Link></li>
           </ul>
         </section>

@@ -393,6 +393,17 @@ function buildSteps(args: {
     ];
   }
 
+  if (args.platform.sdk_path === "beken" || args.platform.sdk_path === "zephyr") {
+    const sdk = args.platform.sdk_path;
+    return [
+      partsStep(args.parts),
+      tokenStep(args.platform, sdk, args.board),
+      bleSdkFlashStep(args.platform, args.board, sdk),
+      bleSdkPairStep(args.platform, sdk),
+      tryStep(args.trySaying, true),
+    ];
+  }
+
   const steps = [
     partsStep(args.parts),
     tokenStep(args.platform, "esp32", args.board),
@@ -416,16 +427,28 @@ function partsStep(parts: BuildPlanPart[]): BuildPlanStep {
   };
 }
 
+// Where each SDK takes the token (esp32/README.md "2. Build",
+// beken/README.md "Set it up", zephyr/README.md).
+export const ESP32_TOKEN_FILE = "~/.config/muse-gadgets/sdkconfig.sdk_token";
+const ZEPHYR_TOKEN_FILE = "~/.config/muse-gadgets/zephyr-sdk-token.conf";
+
 function tokenStep(
   platform: Platform,
-  mode: "esp32" | "linux",
+  mode: "esp32" | "linux" | "beken" | "zephyr",
   board?: PlatformBoard,
 ): BuildPlanStep {
-  const configPath = board ? sdkconfigPathFor(board) : "build/sdkconfig";
-  const menuconfig = board ? menuconfigCommandFor(board) : "idf.py menuconfig";
+  const create = "Create a token at gadgets.muse.ai > Account > SDK tokens (https://gadgets.muse.ai/settings/sdk-tokens). It starts with `mgst_`.";
+  const never = "Never commit the real token or paste it anywhere public.";
+  const webFlasher = board?.web_flasher && platform.web_flasher_url
+    ? ` If you install from the web flasher instead, it asks for the token and sends it to the board over USB.`
+    : "";
   const body = mode === "linux"
-    ? "Create a token at gadgets.muse.ai > Account > SDK tokens (https://gadgets.muse.ai/settings/sdk-tokens). It starts with `mgst_`. The Linux installer takes it as `--sdk-token mgst_YOUR_TOKEN`. Never commit the real token or paste it anywhere public."
-    : `Create a token at gadgets.muse.ai > Account > SDK tokens (https://gadgets.muse.ai/settings/sdk-tokens). It starts with \`mgst_\`. For this ESP32 build, set \`CONFIG_GADGET_SDK_TOKEN="mgst_YOUR_TOKEN"\` in \`${configPath}\` after the board build command has created that file, then run the build command again. \`${menuconfig}\` > ESP32 Device SDK > Muse Gadgets SDK token is the interactive alternative. Never commit the real token or paste it anywhere public.`;
+    ? `${create} The Linux installer takes it as \`--sdk-token mgst_YOUR_TOKEN\`. ${never}`
+    : mode === "beken"
+      ? `${create} The BK7258 keeps it on the board, not in the image: after flashing, send \`ap_cmd sdktoken mgst_YOUR_TOKEN\` on the USB TO UART console at 115200 baud. ${never}`
+      : mode === "zephyr"
+        ? `${create} Keep it in a conf file outside the repository, readable only by you: \`${ZEPHYR_TOKEN_FILE}\`, one line, \`CONFIG_MG_SDK_TOKEN="mgst_YOUR_TOKEN"\`. The build reads it as EXTRA_CONF_FILE; never pass the token with -D. ${never}`
+        : `${create} Put it in its own file outside the repository, readable only by you: \`${ESP32_TOKEN_FILE}\` (directory 0700, file 0600), holding one line, \`CONFIG_GADGET_SDK_TOKEN="mgst_YOUR_TOKEN"\`. \`tools/board.sh\` and \`tools/muse/board.sh\` add it to every build. Never put it in a build directory's sdkconfig, in \`idf.py menuconfig\` or in a file in the repository.${webFlasher} ${never}`;
 
   return {
     id: "token",
@@ -446,7 +469,6 @@ function esp32FlashStep(
   urls: BuildPlan["urls"],
 ): BuildPlanStep {
   const chip = board.chip ?? "esp32s3";
-  const configPath = sdkconfigPathFor(board);
   const flashCommand = flashCommandFor(board);
   const overlay = board.flash;
   const listPorts = overlay?.list_ports ?? DEFAULT_LIST_PORTS;
@@ -459,34 +481,104 @@ function esp32FlashStep(
   const backupHint = overlay?.backup
     ? ` Before the first flash, it must back up ${overlay.backup.what}.`
     : "";
+  const webFlasher = board.web_flasher && platform.web_flasher_url
+    ? `### Or install from your browser\nThis board is in Meta's web flasher: open ${platform.web_flasher_url} in Chrome or Edge on a desktop computer, pick the board, install, then paste your token when the page asks. No toolchain needed. Its images don't include the "Hey Muse" wake word.\n\n`
+    : "";
   return {
     id: "flash",
     title: "Flash the firmware",
     why: "The board needs the Muse ESP32 firmware configured with your SDK token.",
     body_md:
       boardSection +
+      webFlasher +
       "### Let your agent do it\n" +
       `Give your coding agent the build brief at ${urls.build_md}. Tell it to keep the token private, use \`mgst_YOUR_TOKEN\` as the placeholder, and find the serial port before flashing. ${portHint}; on Windows, use Device Manager to find the COM port, then run commands in the ESP-IDF shell.${backupHint}\n\n` +
       "### Do it yourself\n" +
-      `Install ESP-IDF v6.0.1 and only the \`${chip}\` target for this board. Muse's ESP32 README verifies macOS and Linux. Windows is not documented by the Muse SDK; if you use it, install ESP-IDF v6.0.1 with Espressif's Windows installer and run commands in the ESP-IDF shell. Clone the Muse Gadget SDK, run \`${board.build}\` once to create \`${configPath}\`, set \`CONFIG_GADGET_SDK_TOKEN="mgst_YOUR_TOKEN"\` in that file, run \`${board.build}\` again, then flash. ${recoveryHint(overlay)}`,
+      `Install ESP-IDF v6.0.3 (the SDK supports no other version) with the \`${chip}\` target for this board. Muse's ESP32 README verifies macOS and Linux. Windows is not documented by the Muse SDK; if you use it, install ESP-IDF v6.0.3 with Espressif's Windows installer and run commands in the ESP-IDF shell. Put your token in \`${ESP32_TOKEN_FILE}\`, clone the Muse Gadget SDK, run \`${board.build}\`, then flash. ${recoveryHint(overlay)}`,
     commands: [
-      "git clone -b v6.0.1 --recursive https://github.com/espressif/esp-idf.git ~/esp/esp-idf-v6",
+      "git clone -b v6.0.3 --recursive https://github.com/espressif/esp-idf.git ~/esp/esp-idf-v6",
       `~/esp/esp-idf-v6/install.sh ${chip}`,
       ". ~/esp/esp-idf-v6/export.sh",
-      "git clone https://github.com/facebookincubator/muse-gadget-sdk",
+      "mkdir -p ~/.config/muse-gadgets && chmod 700 ~/.config/muse-gadgets",
+      `printf 'CONFIG_GADGET_SDK_TOKEN="mgst_YOUR_TOKEN"\\n' > ${ESP32_TOKEN_FILE} && chmod 600 ${ESP32_TOKEN_FILE}`,
+      "git clone https://github.com/meta/muse-gadget-sdk",
       "cd muse-gadget-sdk/esp32",
-      board.build,
-      `printf '\\nCONFIG_GADGET_SDK_TOKEN="mgst_YOUR_TOKEN"\\n' >> ${configPath}`,
       board.build,
       listPorts,
       ...(overlay?.backup?.commands ?? []),
       flashCommand,
     ],
     links: [
+      ...(board.web_flasher && platform.web_flasher_url
+        ? [{ label: "Install from your browser (web flasher)", url: platform.web_flasher_url }]
+        : []),
       { label: "Muse Gadget SDK", url: platform.sdk_repo },
       { label: "ESP32 SDK docs", url: platform.docs_url },
       ...(overlay ? [{ label: "Board flashing notes", url: overlay.source }] : []),
     ],
+  };
+}
+
+// The Beken and Zephyr SDKs: one experimental Bluetooth board each.
+function bleSdkFlashStep(
+  platform: Platform,
+  board: PlatformBoard,
+  sdk: "beken" | "zephyr",
+): BuildPlanStep {
+  const caveat = board.sdk_caveat ? `${board.sdk_caveat}\n\n` : "";
+  if (sdk === "beken") {
+    return {
+      id: "flash",
+      title: "Build and flash the firmware",
+      why: "The board needs the Muse Beken firmware.",
+      body_md:
+        caveat +
+        "Build on a Linux x86_64 computer. Copy the SD card's files off over USB first: the first boot of this image formats the board's 128 MB SD NAND, and the flash backup doesn't cover it. Back up the stock 8 MB flash (press RST when the tool waits), then write `all-app.bin` with Beken's BKFIL tool on the USB TO UART port at address 0.",
+      commands: [
+        "git clone https://github.com/meta/muse-gadget-sdk",
+        "cd muse-gadget-sdk/beken",
+        "tools/fetch_sdk.sh ~/beken-sdk",
+        "export BEKEN_SDK_ROOT=~/beken-sdk",
+        "tools/build.sh",
+        "python3 tools/bkflash.py --port /dev/ttyUSB0 dump stock.bin",
+      ],
+      links: [
+        { label: "Beken SDK README", url: platform.sources?.[0] ?? platform.docs_url },
+        { label: "Muse Gadget SDK", url: platform.sdk_repo },
+      ],
+    };
+  }
+  return {
+    id: "flash",
+    title: "Build and flash the firmware",
+    why: "The board needs the Muse Zephyr firmware with your token built in.",
+    body_md:
+      caveat +
+      `Set up Zephyr v4.4.2 with Zephyr SDK 1.0.1 (west), as zephyr/AGENTS.md says. Build with MCUboot (\`--sysbuild\`; the board doesn't boot without it), turn the build into one hex file and flash it through the XIAO's on-board probe with pyOCD. The build reads your token from \`${ZEPHYR_TOKEN_FILE}\`.`,
+    commands: [
+      "git clone https://github.com/meta/muse-gadget-sdk",
+      board.build.replace("path/to/muse-gadget-sdk", "muse-gadget-sdk"),
+      "python3 muse-gadget-sdk/zephyr/tools/flash_hex.py build-xiao -o mg-xiao.hex",
+      "pyocd flash -t nrf54l mg-xiao.hex",
+    ],
+    links: [
+      { label: "Zephyr SDK README", url: platform.sources?.[0] ?? platform.docs_url },
+      { label: "Muse Gadget SDK", url: platform.sdk_repo },
+    ],
+  };
+}
+
+function bleSdkPairStep(platform: Platform, sdk: "beken" | "zephyr"): BuildPlanStep {
+  const body = sdk === "beken"
+    ? "In the Muse app, open Settings > Devices, turn on Allow community devices (under Developer mode) and add `MuseGadget-AIT1-...`. When the eyes ask, press any key to pair. The app then offers to put the gadget on 2.4 GHz Wi-Fi; skip it and it works over Bluetooth only."
+    : "In the Muse app, turn on Allow community devices under Settings > Devices > Developer mode, then add `MuseGadget-XN54-XXXXXX`. When the LED blinks very fast, press the button to confirm setup.";
+  return {
+    id: "pair",
+    title: "Pair it with the Muse app",
+    why: "Pairing links the board to your Muse account.",
+    body_md: body,
+    commands: [],
+    links: [{ label: "Muse Gadgets", url: platform.homepage }],
   };
 }
 
@@ -553,7 +645,7 @@ function esp32PairStep(platform: Platform, board?: PlatformBoard): BuildPlanStep
     title: "Pair it with the Muse app",
     why: "Pairing links the freshly flashed board to your Muse account.",
     body_md:
-      `In the Muse app, turn on Settings > Devices > Developer mode, then Settings > Devices > Add Device (+). Pick \`${name}\` and press ${button} when ${status} breathes blue. Green means connected. Status meanings: orange = ready for setup, blue breathing = press the button, blue = joining Wi-Fi and connecting, green = connected, yellow blinking = reconnecting, purple = unpaired, red blinking = error. ${reset}`,
+      `In the Muse app, turn on Allow community devices under Settings > Devices > Developer mode, then add the device (Settings > Devices > Add Device, the + icon). Pick \`${name}\` and press ${button} when ${status} breathes blue. Green means connected. Status meanings: orange = ready for setup, blue breathing = press the button, blue = joining Wi-Fi and connecting, green = connected, yellow blinking = reconnecting, purple = unpaired, red blinking = error. ${reset}`,
     commands: [],
     links: [
       { label: "Muse Gadgets", url: platform.homepage },
@@ -600,23 +692,6 @@ function printStep(printables: Printable[]): BuildPlanStep {
   };
 }
 
-function sdkconfigPathFor(board: PlatformBoard): string {
-  const museProfile = museProfileFor(board);
-  if (museProfile) return `build-muse-${museProfile}/sdkconfig`;
-  const boardSh = board.build.match(/^tools\/board\.sh\s+(\S+)\s+build$/);
-  if (boardSh?.[1]) return `build-${boardSh[1]}/sdkconfig`;
-  return "build/sdkconfig";
-}
-
-function menuconfigCommandFor(board: PlatformBoard): string {
-  const museProfile = museProfileFor(board);
-  if (museProfile) {
-    const target = board.chip ?? "esp32s3";
-    return `idf.py -B build-muse-${museProfile} -DIDF_TARGET=${target} -DSDKCONFIG=build-muse-${museProfile}/sdkconfig -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;devices/sdkconfig.muse;devices/sdkconfig.muse-${museProfile}" menuconfig`;
-  }
-  return "idf.py menuconfig";
-}
-
 function flashCommandFor(board: PlatformBoard): string {
   return flashCommandForBuild(board.build);
 }
@@ -628,42 +703,6 @@ export function flashCommandForBuild(build: string): string {
   const boardSh = build.match(/^tools\/board\.sh\s+(\S+)\s+build$/)?.[1];
   if (boardSh) return `tools/board.sh ${boardSh} flash-monitor PORT`;
   return "idf.py -p PORT flash monitor";
-}
-
-function museProfileFor(board: PlatformBoard): string | null {
-  const boardName = board.build.match(/^tools\/muse\/board\.sh\s+build\s+(\S+)$/)?.[1];
-  switch (boardName) {
-    case "s3":
-      return "waveshare-s3-175c";
-    case "s3n":
-      return "waveshare-s3-175";
-    case "aipi":
-      return "aipi";
-    case "c6":
-      return "waveshare-c6-18";
-    case "watcher":
-      return "sensecap-watcher";
-    case "sticks3":
-      return "m5stack-sticks3";
-    case "plus2":
-      return "m5stack-stickc-plus2";
-    case "cardputer-adv":
-      return "m5stack-cardputer-adv";
-    case "stopwatch":
-      return "m5stack-stopwatch";
-    case "cores3":
-      return "m5stack-cores3";
-    case "core2":
-      return "m5stack-core2";
-    case "box3":
-      return "espressif-box-3";
-    case "jc3248w535":
-      return "guition-jc3248w535";
-    case "fnk0104b":
-      return "fnk0104b";
-    default:
-      return null;
-  }
 }
 
 // Buttons per the Muse SDK's devices/README.md feature table.
@@ -815,7 +854,7 @@ function linuxInstallStep(platform: Platform): BuildPlanStep {
     body_md:
       "Download `install.sh`, read it, then run it with `mgst_YOUR_TOKEN`. Use `--run-as USER` with a dedicated low-privilege user unless you intentionally want Muse to have the install account's permissions.",
     commands: [
-      "curl -fsSL https://raw.githubusercontent.com/facebookincubator/muse-gadget-sdk/main/linux/install.sh -o install.sh",
+      "curl -fsSL https://raw.githubusercontent.com/meta/muse-gadget-sdk/main/linux/install.sh -o install.sh",
       "less install.sh",
       "bash install.sh --sdk-token mgst_YOUR_TOKEN",
     ],
@@ -832,7 +871,7 @@ function linuxPairStep(platform: Platform): BuildPlanStep {
     title: "Pair it with the Muse app",
     why: "The Linux device needs to pair with your Muse account before it can receive commands.",
     body_md:
-      "In the Muse app, turn on Settings > Devices > Developer mode, then Settings > Devices > Add Device (+). Pick the `MuseGadgetXXXXXX` name the installer printed, within 10 minutes of install. Muse warns that this is a community device; continue if it's yours. Green = connected. If you miss the window, run `sudo musegadget pair`, then add the device from the app again.",
+      "In the Muse app, turn on Allow community devices under Settings > Devices > Developer mode, then add the device (Settings > Devices > Add Device, +). Pick the `MuseGadgetXXXXXX` name the installer printed, within 10 minutes of install. Muse warns that this is a community device; continue if it's yours. Green = connected. If you miss the window, run `sudo musegadget pair`, then add the device from the app again.",
     commands: ["sudo musegadget pair"],
     links: [{ label: "Muse Gadgets", url: platform.homepage }],
   };
@@ -899,6 +938,9 @@ function buildAssembly(args: {
 
   if (args.platform.sdk_path === "esphome") return esphomeAssembly(args.board, args.trySaying);
   if (args.platform.sdk_path === "linux") return linuxAssembly(args.parts, args.trySaying);
+  if (args.platform.sdk_path === "beken" || args.platform.sdk_path === "zephyr") {
+    return bleSdkAssembly(args.board, args.trySaying, args.platform.sdk_path);
+  }
   return esp32Assembly(args.board, args.printables, args.trySaying);
 }
 
@@ -1062,7 +1104,7 @@ function esp32Assembly(
     action: "pair",
     part_ids: ["board"],
     tools: ["Muse app"],
-    instruction: `In the Muse app, turn on Developer mode, add ${name} and press ${boardButtonName(board)} when ${status} breathes blue.`,
+    instruction: `In the Muse app, turn on Allow community devices (Developer mode), add ${name} and press ${boardButtonName(board)} when ${status} breathes blue.`,
     check: "Status turns green and the app shows connected.",
     verify: [
       { method: "status_light", expect: `${capitalize(status)} is green.` },
@@ -1149,6 +1191,76 @@ function finalPromptCheck(board: PlatformBoard, trySaying: string[]): AssemblyVe
     method: "muse_app",
     expect: `Ask Muse something for this gadget${prompt}. Muse answers in the app and the gadget updates.`,
   };
+}
+
+function bleSdkAssembly(
+  board: PlatformBoard,
+  trySaying: string[],
+  sdk: "beken" | "zephyr",
+): AssemblyStep[] {
+  const cable = dataCableFor(board);
+  const beken = sdk === "beken";
+  const name = beken ? "MuseGadget-AIT1-..." : "MuseGadget-XN54-XXXXXX";
+  const prompt = trySaying[0] ? ` such as "${trySaying[0].replace(/[.?!]+$/, "")}"` : "";
+  return renumber([
+    assemblyStep({
+      action: "power",
+      part_ids: ["board"],
+      tools: [cable.name, "computer"],
+      instruction: beken
+        ? `Connect the board's USB TO UART port to the Linux computer with the ${cable.name}.`
+        : `Connect the XIAO to the computer with the ${cable.name}.`,
+      check: beken ? "A /dev/ttyUSB port appears." : "pyocd list shows the on-board probe.",
+      connector: cable.connector,
+      pose: cable.pose,
+      force_note: USB_C_FORCE,
+      verify: [beken
+        ? { method: "command", command: "ls /dev/ttyUSB*", expect: "A new /dev/ttyUSB port is listed." }
+        : { method: "command", command: "pyocd list", expect: "The XIAO's CMSIS-DAP probe is listed." }],
+      feasible: true,
+      notes: "USB-C insertion is feasible with a known connector pose.",
+    }),
+    assemblyStep({
+      action: "flash",
+      part_ids: ["board"],
+      tools: ["computer", cable.name],
+      instruction: beken
+        ? "Back up the stock flash, then write all-app.bin with BKFIL at address 0."
+        : "Flash mg-xiao.hex with pyOCD.",
+      check: "The tool reports success and the board restarts.",
+      connector: cable.connector,
+      force_note: "Don't touch or unplug the cable while it flashes.",
+      verify: [{ method: "visual", expect: beken ? "The eyes light up." : "The LED shows the board is waiting for setup." }],
+      feasible: false,
+      notes: "Requires a computer and software commands.",
+    }),
+    assemblyStep({
+      action: "pair",
+      part_ids: ["board"],
+      tools: ["Muse app"],
+      instruction: `In the Muse app, turn on Allow community devices (Developer mode), add ${name} and confirm on the board.`,
+      check: "The Muse app shows the gadget as connected.",
+      verify: [{ method: "muse_app", expect: `${name} shows as connected under Settings > Devices.` }],
+      feasible: false,
+      notes: "Pairing requires the human's Muse app and account.",
+    }),
+    assemblyStep({
+      action: "verify",
+      part_ids: ["board"],
+      tools: ["Muse app"],
+      instruction: "Run the final checks.",
+      check: "Every check below passes.",
+      verify: [
+        { method: "muse_app", expect: `${name} shows as connected under Settings > Devices.` },
+        beken
+          ? { method: "visual", expect: "The eyes show the ready face, not the setup prompt." }
+          : { method: "visual", expect: "The LED no longer blinks for setup." },
+        { method: "muse_app", expect: `Hold the talk ${beken ? "key (S2)" : "button"} and ask something${prompt}. Muse answers.` },
+      ],
+      feasible: false,
+      notes: "Requires the human's voice and Muse app.",
+    }),
+  ]);
 }
 
 function linuxAssembly(parts: BuildPlanPart[], trySaying: string[]): AssemblyStep[] {
@@ -1295,6 +1407,7 @@ function buildAgentBrief(args: Omit<BuildPlan, "agent_brief_md"> & {
   platform: Platform | null;
 }): string {
   const isEsphome = args.platform?.sdk_path === "esphome";
+  const isBleSdk = args.platform?.sdk_path === "beken" || args.platform?.sdk_path === "zephyr";
   const difficulty = difficultyLine(args.difficulty);
   const finalVerify = [...args.assembly].reverse().find((step) => step.action === "verify");
   const lines = [
@@ -1325,9 +1438,14 @@ function buildAgentBrief(args: Omit<BuildPlan, "agent_brief_md"> & {
         "- Keep Wi-Fi credentials and Home Assistant API keys in local ESPHome secrets; never commit them.",
         "- Find the serial port before flashing; only ask the human if the port check is empty or ambiguous.",
       ]
+      : isBleSdk
+      ? [
+        "- Use `mgst_YOUR_TOKEN` as the placeholder; never commit a real token.",
+        "- This board is experimental in the Muse SDK; follow its README exactly and stop if a step differs.",
+      ]
       : [
         "- Use `mgst_YOUR_TOKEN` as the placeholder; never commit a real token.",
-        "- ESP-IDF v6.0.1 only for ESP32 builds; do not substitute another ESP-IDF version.",
+        "- ESP-IDF v6.0.3 only for ESP32 builds; do not substitute another ESP-IDF version.",
         "- Find the serial port before flashing; only ask the human if the port check is empty or ambiguous.",
       ]),
     args.terms
@@ -1338,7 +1456,7 @@ function buildAgentBrief(args: Omit<BuildPlan, "agent_brief_md"> & {
     ...args.steps.flatMap((step, index) => [
       `${index + 1}. ${step.title}`,
       step.why,
-      ...briefStepBody(step, args.flash, isEsphome).map((line) => `   ${line}`),
+      ...briefStepBody(step, args.flash, isEsphome || isBleSdk).map((line) => `   ${line}`),
       ...step.commands.map((command) => `   - \`${command}\``),
     ]),
     "",
@@ -1396,7 +1514,7 @@ function briefStepBody(step: BuildPlanStep, overlay: FlashOverlay | null, isEsph
       ...lines.lead,
       ...(overlay ? snippetLines(overlay) : []),
       ...lines.rest,
-      "Run the board build once to create the build sdkconfig, set `CONFIG_GADGET_SDK_TOKEN=\"mgst_YOUR_TOKEN\"`, then run the board build again. `idf.py menuconfig` is the interactive alternative.",
+      `Put the token in \`${ESP32_TOKEN_FILE}\` (directory 0700, file 0600) as one line, \`CONFIG_GADGET_SDK_TOKEN="mgst_YOUR_TOKEN"\`; tools/board.sh and tools/muse/board.sh add it to every build. Never put it in a build directory's sdkconfig, in idf.py menuconfig or in the repository.`,
       portLine,
       recoveryHint(overlay),
     ];

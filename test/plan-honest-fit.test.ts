@@ -57,7 +57,7 @@ const IDEAS = [
 const STABLE_PICKS: Record<string, string[]> = {
   "desk voice assistant under $50": ["freenove-fnk0104b", "waveshare-esp32-s3-touch-amoled-1-75", "aipi-lite"],
   "pocket push-to-talk remote": ["m5stack-sticks3", "aipi-lite", "m5stack-stopwatch"],
-  "e-ink calendar on the fridge": ["seeed-reterminal-e1001", "seeed-reterminal-e1002", "seeed-sensecap-indicator"],
+  "e-ink calendar on the fridge": ["seeed-reterminal-e1001", "seeed-reterminal-e1002", "seeed-reterminal-e1003"],
   "air quality monitor for the bedroom": ["seeed-sensecap-indicator", "espressif-esp32-c6-devkitc-1", "ideaspark-esp32-1-9-lcd"],
   "wearable badge that shows my status": ["m5stack-stickc-plus2", "m5stack-sticks3", "aipi-lite"],
   "Raspberry Pi robot car with obstacle avoidance": ["raspberry-pi-zero-2w", "raspberry-pi-4b", "raspberry-pi-5"],

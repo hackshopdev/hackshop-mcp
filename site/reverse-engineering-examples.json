@@ -2084,7 +2084,7 @@
       },
       {
         "label": "Muse Gadget SDK StackChan board support and setup (Apache-2.0)",
-        "url": "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/m5stack-stackchan.md",
+        "url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/m5stack-stackchan.md",
         "kind": "repo",
         "checked_at": "2026-12-17"
       },

@@ -32,8 +32,8 @@ describe("Muse page data assembly", () => {
     const data = getMusePageData();
     const rows = data.esp32.boards;
 
-    // Every board in the Muse ESP32 SDK's supported table.
-    expect(rows).toHaveLength(24);
+    // Every ESP32 board Hackshop details; the rest of the SDK table is in data.esp32.sdkBoards.
+    expect(rows).toHaveLength(31);
 
     const firstStatus = rows.findIndex((row) => row.tier === "status");
     expect(firstStatus).toBeGreaterThan(0);

@@ -87,13 +87,29 @@ export interface PlatformBoardPart {
   alternatives?: PlatformBoardPartAlternative[];
 }
 
+export interface SdkBoard {
+  name: string;
+  status: "official" | "experimental";
+  caveat: string | null;
+  chip: string;
+  display: string;
+  build: string | null;
+  doc_url: string;
+  web_flasher: boolean;
+  device_id?: string;
+}
+
 export interface PlatformBoard {
   device_id: string;
   support: "official" | "possible";
   tier: string;
   kind: string;
   build: string;
-  chip?: "esp32" | "esp32c5" | "esp32c6" | "esp32s3";
+  chip?: "esp32" | "esp32c5" | "esp32c6" | "esp32s3" | "esp32p4" | "bk7258" | "nrf54l15";
+  sdk_status?: "official" | "experimental";
+  sdk_caveat?: string;
+  web_flasher?: boolean;
+  planner?: boolean;
   fits?: FitSize[];
   eol?: boolean;
   note: string;
@@ -130,6 +146,8 @@ export interface Platform {
     description: string;
   }>;
   caveats: string[];
+  web_flasher_url?: string;
+  sdk_boards?: SdkBoard[];
   terms: {
     url: string;
     summary: string;

@@ -1662,7 +1662,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-02",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32",
+      "https://github.com/meta/muse-gadget-sdk/tree/main/esp32",
       "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c5/esp32-c5-devkitc-1/user_guide.html"
     ],
     "community_size_bucket": "active",
@@ -1713,7 +1713,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-02",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32",
+      "https://github.com/meta/muse-gadget-sdk/tree/main/esp32",
       "https://manuals.plus/ae/1005007181435830"
     ],
     "community_size_bucket": "small",
@@ -1763,7 +1763,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-02",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32",
+      "https://github.com/meta/muse-gadget-sdk/tree/main/esp32",
       "https://wiki.seeedstudio.com/Sensor/SenseCAP/SenseCAP_Indicator/Get_started_with_SenseCAP_Indicator/",
       "https://github.com/Seeed-Solution/SenseCAP_Indicator_ESP32"
     ],
@@ -1818,7 +1818,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-05",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32",
+      "https://github.com/meta/muse-gadget-sdk/tree/main/esp32",
       "https://wiki.seeedstudio.com/getting_started_with_reterminal_e1001/",
       "https://github.com/Seeed-Projects/OSHW-reTerminal-Series-E-D"
     ],
@@ -1872,7 +1872,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-05",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32",
+      "https://github.com/meta/muse-gadget-sdk/tree/main/esp32",
       "https://www.seeedstudio.com/reTerminal-E1002-p-6533.html",
       "https://github.com/Seeed-Projects/OSHW-reTerminal-Series-E-D"
     ],
@@ -1901,7 +1901,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-05",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32",
+      "https://github.com/meta/muse-gadget-sdk/tree/main/esp32",
       "https://github.com/esphome/home-assistant-voice-pe",
       "https://www.home-assistant.io/voice-pe/"
     ],
@@ -1955,7 +1955,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-05",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32",
+      "https://github.com/meta/muse-gadget-sdk/tree/main/esp32",
       "https://docs.waveshare.com/ESP32-S3-Touch-AMOLED-1.75C",
       "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.75C"
     ],
@@ -2010,7 +2010,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-05",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32",
+      "https://github.com/meta/muse-gadget-sdk/tree/main/esp32",
       "https://aipi.com/pages/manual",
       "https://github.com/sticks918/AIPI-Lite-ESPHome"
     ],
@@ -2061,7 +2061,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-02",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32",
+      "https://github.com/meta/muse-gadget-sdk/tree/main/esp32",
       "https://docs.waveshare.com/ESP32-C6-Touch-AMOLED-1.8",
       "https://github.com/waveshareteam/ESP32-C6-Touch-AMOLED-1.8"
     ],
@@ -2116,7 +2116,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-05",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32",
+      "https://github.com/meta/muse-gadget-sdk/tree/main/esp32",
       "https://wiki.seeedstudio.com/watcher_hardware_overview/",
       "https://github.com/Seeed-Studio/OSHW-SenseCAP-Watcher"
     ],
@@ -2171,7 +2171,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-05",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32",
+      "https://github.com/meta/muse-gadget-sdk/tree/main/esp32",
       "https://docs.m5stack.com/en/core/StickS3",
       "https://github.com/m5stack/M5Unified"
     ],
@@ -2227,7 +2227,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-02",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32",
+      "https://github.com/meta/muse-gadget-sdk/tree/main/esp32",
       "https://docs.m5stack.com/en/core/M5StickC%20PLUS2",
       "https://github.com/m5stack/M5StickCPlus2"
     ],
@@ -2282,7 +2282,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-05",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/linux",
+      "https://github.com/meta/muse-gadget-sdk/tree/main/linux",
       "https://www.raspberrypi.com/documentation/"
     ],
     "community_size_bucket": "thriving",
@@ -2308,7 +2308,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-05",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32",
+      "https://github.com/meta/muse-gadget-sdk/tree/main/esp32",
       "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c6/esp32-c6-devkitc-1/user_guide.html"
     ],
     "community_size_bucket": "active",
@@ -2332,7 +2332,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-05",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32",
+      "https://github.com/meta/muse-gadget-sdk/tree/main/esp32",
       "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html"
     ],
     "community_size_bucket": "active",
@@ -2356,7 +2356,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-05",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32",
+      "https://github.com/meta/muse-gadget-sdk/tree/main/esp32",
       "https://www.waveshare.com/wiki/ESP32-C6-LCD-1.47"
     ],
     "community_size_bucket": "small",
@@ -2379,7 +2379,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-05",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/seeed-respeaker-lite.md",
+      "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/seeed-respeaker-lite.md",
       "https://wiki.seeedstudio.com/xiao_respeaker/"
     ],
     "community_size_bucket": "small",
@@ -2404,7 +2404,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-05",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/tree/main/esp32",
+      "https://github.com/meta/muse-gadget-sdk/tree/main/esp32",
       "https://docs.waveshare.com/ESP32-S3-Touch-AMOLED-1.75",
       "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.75"
     ],
@@ -2430,7 +2430,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-05",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/esp32-s3-box-3.md",
+      "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/esp32-s3-box-3.md",
       "https://github.com/espressif/esp-bsp/tree/master/bsp/esp-box-3",
       "https://github.com/espressif/esp-box"
     ],
@@ -2454,7 +2454,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-05",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/README.md",
+      "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md",
       "https://docs.m5stack.com/en/core/Cardputer-Adv"
     ],
     "community_size_bucket": "active",
@@ -2478,7 +2478,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-12-11",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/blob/25ca6534d8669629223b98c7df13b6860ceda063/esp32/devices/README.md",
+      "https://github.com/meta/muse-gadget-sdk/blob/25ca6534d8669629223b98c7df13b6860ceda063/esp32/devices/README.md",
       "https://docs.m5stack.com/en/core/StopWatch",
       "https://github.com/m5stack/M5StopWatch-UserDemo"
     ],
@@ -2503,7 +2503,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-05",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/README.md",
+      "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md",
       "https://docs.m5stack.com/en/core/CoreS3",
       "https://github.com/espressif/esp-bsp/tree/master/bsp/m5stack_core_s3"
     ],
@@ -2527,7 +2527,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-05",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/README.md",
+      "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md",
       "https://github.com/sirisakG2/JC3248W535C",
       "https://github.com/me-processware/JC3248W535-Driver"
     ],
@@ -2549,7 +2549,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-05",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/README.md",
+      "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md",
       "https://docs.m5stack.com/en/core/Core2",
       "https://github.com/m5stack/M5Unified"
     ],
@@ -2570,7 +2570,7 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-05",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/README.md",
+      "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md",
       "https://github.com/Freenove/Freenove_ESP32_S3_Display"
     ],
     "community_size_bucket": "small",
@@ -2714,15 +2714,15 @@
     "id": "waveshare-esp32-s3-touch-lcd-7",
     "name": "Waveshare ESP32-S3-Touch-LCD-7 (SKU27078)",
     "category": "display",
-    "idea_fit_tags": ["display", "kiosk", "input", "iot", "creative-coding"],
+    "idea_fit_tags": ["display", "kiosk", "input", "iot", "agent-gadget"],
     "hack_difficulty": 2,
     "brick_risk": 1,
     "brick_provenance": "vendor-docs",
-    "last_verified": "2026-10-14",
-    "firmware_links": ["https://github.com/waveshareteam/ESP32-S3-Touch-LCD-7", "https://docs.waveshare.com/ESP32-S3-Touch-LCD-7/Firmware-Flashing"],
+    "last_verified": "2026-12-21",
+    "firmware_links": ["https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md", "https://github.com/waveshareteam/ESP32-S3-Touch-LCD-7", "https://docs.waveshare.com/ESP32-S3-Touch-LCD-7/Firmware-Flashing"],
     "community_size_bucket": "active",
     "buy_url": "https://www.waveshare.com/esp32-s3-touch-lcd-7.htm?sku=27078",
-    "notes": "Original 7in 800x480 touch SKU27078, 16MB flash/8MB PSRAM. Official LVGL examples and factory reflash path. Do not conflate non-touch30406 or 7B1024x600. Seller new touch price $36.99 checked2026-10-14, before power/case/shipping/tax. Good kitchen calendar, room control or AI briefing renderer; trusted host supplies data/inference."
+    "notes": "Original 7in 800x480 touch SKU27078, 16MB flash/8MB PSRAM. Official Muse SDK board (lcd7): full touch UI and images, no built-in audio. Do not conflate non-touch 30406 or 7B 1024x600. Seller new touch price $36.99 checked 2026-10-14, before power/case/shipping/tax. Good kitchen calendar, room control or AI briefing screen."
   },
   {
     "id": "lilygo-t5-epaper-s3",
@@ -2777,7 +2777,7 @@
     "last_verified": "2026-10-14",
     "firmware_links": ["https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display", "https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display/blob/main/SETUP.md"],
     "community_size_bucket": "active",
-    "notes": "Exact2432S028R 2.8in resistive touch. Native TFT UI for agenda/room status, using a host data service. Check PCB/controller revision; similar two-USB boards differ. USB flash examples/recovery published. Makerfabs listed it new at $13.90 but out of stock on 2026-10-14 (before power/case/shipping/tax); its product page was gone by 2026-12-15. Do not assume another seller ships identical hardware."
+    "notes": "Exact 2432S028R 2.8in resistive touch. Experimental Muse SDK board (esp32-2432s028): the status screen and images only. Native TFT UI for agenda/room status, using a host data service. Check PCB/controller revision; similar two-USB boards differ. USB flash examples/recovery published. Makerfabs listed it new at $13.90 but out of stock on 2026-10-14 (before power/case/shipping/tax); its product page was gone by 2026-12-15. Do not assume another seller ships identical hardware."
   },
   {
     "id": "sonoff-nspanel-original",
@@ -2897,7 +2897,7 @@
       "https://github.com/jahirfiquitiva/sticky-crossnext/blob/v2.1.0-sticky.2/docs/flashing-sticky.md"
     ],
     "community_size_bucket": "small",
-    "notes": "Magnetic 3.97-inch, 800 × 480 monochrome touchscreen with ESP32-S3, 2.4 GHz Wi-Fi, microSD and a 750 mAh battery. Match the SSD1677 or SSD2677 panel revision before selecting community firmware. Sticky CrossNext adds local Home Assistant light and switch control.",
+    "notes": "Magnetic 3.97-inch, 800 × 480 monochrome touchscreen with ESP32-S3, 2.4 GHz Wi-Fi, microSD and a 750 mAh battery. Match the SSD1677 or SSD2677 panel revision before selecting community firmware. Experimental Muse SDK board (reterminal-sticky), installable from the web flasher: e-paper UI, voice notes, no speaker. Sticky CrossNext adds local Home Assistant control.",
     "buy_url": "https://www.seeedstudio.com/reTerminal-Sticky-p-6861.html",
     "physical": {
       "orientation": "upright",
@@ -2960,15 +2960,127 @@
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-12-19",
     "firmware_links": [
-      "https://github.com/facebookincubator/muse-gadget-sdk/blob/main/esp32/devices/waveshare-p4-lcd43.md",
+      "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/waveshare-p4-lcd43.md",
       "https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-4.3",
       "https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-4.3"
     ],
     "community_size_bucket": "small",
-    "notes": "ESP32-P4 plus an ESP32-C6-MINI for Wi-Fi 6 and BLE 5. 4.3\" 480x800 portrait IPS, 5-point touch, 32 MB PSRAM, 32 MB flash, two mics, ES8311 codec, MIPI-CSI (OV5647 on the camera SKU), Li-ion header. Experimental Muse SDK board since 2026-12-18; the C6 may need an ESP-Hosted update first. Pocket Muse candidate: Hackshop hasn't flashed it and the planner doesn't offer it. Waveshare: $34.99, $43.99 with camera (2026-12-19).",
+    "notes": "ESP32-P4 plus an ESP32-C6-MINI for Wi-Fi 6 and BLE 5. 4.3\" 480x800 portrait IPS, 5-point touch, 32 MB PSRAM, 32 MB flash, two mics, ES8311 codec, MIPI-CSI (OV5647 on the camera SKU), Li-ion header. Experimental Muse SDK board (p4lcd43) since 2026-12-18; the C6 may need an ESP-Hosted update first. Hackshop hasn't flashed it. Waveshare: $34.99, $43.99 with camera (2026-12-19).",
     "est_used_price_usd_min": 34.99,
     "est_used_price_usd_max": 43.99,
     "buy_url": "https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-4.3.htm",
     "image_url": "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-p4-wifi6-touch-lcd-4.3-1_2.jpg"
+  },
+  {
+    "id": "m5stack-stackchan",
+    "name": "M5Stack Stack-Chan (CoreS3 Edition)",
+    "category": "display",
+    "idea_fit_tags": [
+      "display",
+      "voice",
+      "audio-out",
+      "ambient",
+      "agent-gadget"
+    ],
+    "hack_difficulty": 2,
+    "brick_risk": 1,
+    "brick_provenance": "vendor-docs",
+    "last_verified": "2026-12-21",
+    "firmware_links": [
+      "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/m5stack-stackchan.md",
+      "https://docs.m5stack.com/en/StackChan"
+    ],
+    "community_size_bucket": "active",
+    "notes": "M5Stack's official Stack-chan: a CoreS3 (2\" 320x240 touch, 16 MB flash, 8 MB PSRAM, dual mics, speaker) on a motorized base with two Feetech SCS0009 servos for pan and tilt, 12 RGB LEDs and a 550 mAh battery. Official Muse SDK board (stackchan): the head moves with Muse's states and the servos let go at idle. Hackshop hasn't checked a seller price."
+  },
+  {
+    "id": "seeed-reterminal-e1003",
+    "name": "Seeed reTerminal E1003 (10.3\" e-paper)",
+    "category": "display",
+    "idea_fit_tags": [
+      "display",
+      "e-ink",
+      "ambient",
+      "low-power",
+      "agent-gadget"
+    ],
+    "hack_difficulty": 2,
+    "brick_risk": 1,
+    "brick_provenance": "vendor-docs",
+    "last_verified": "2026-12-21",
+    "firmware_links": [
+      "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md",
+      "https://wiki.seeedstudio.com/getting_started_with_reterminal_e1003/"
+    ],
+    "community_size_bucket": "small",
+    "notes": "ESP32-S3 with a 10.3\" 1872x1404 e-paper panel (IT8951 controller), black and white or 16 gray levels, 32 MB flash, 8 MB PSRAM and a battery. Official Muse SDK board (reterminal-e1003): status text and images; no mic, speaker or touch. The SDK marks its home-network tunnel and battery percent unverified. Hackshop hasn't checked a seller price."
+  },
+  {
+    "id": "waveshare-esp32-p4-wifi6-touch-lcd-3-5",
+    "name": "Waveshare ESP32-P4-WIFI6-Touch-LCD-3.5",
+    "category": "display",
+    "idea_fit_tags": [
+      "display",
+      "voice",
+      "audio-out",
+      "input",
+      "sensor",
+      "agent-gadget"
+    ],
+    "hack_difficulty": 2,
+    "brick_risk": 1,
+    "brick_provenance": "vendor-docs",
+    "last_verified": "2026-12-21",
+    "firmware_links": [
+      "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/waveshare-p4-lcd35.md",
+      "https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-3.5"
+    ],
+    "community_size_bucket": "small",
+    "notes": "ESP32-P4 with an ESP32-C6 coprocessor for Wi-Fi 6 and BLE, a 3.5\" 320x480 touch LCD, 16 MB flash, 32 MB PSRAM, ES8311 mic and speaker codec, battery header and a MIPI-CSI camera connector. Official Muse SDK board (p4lcd35): full UI and push-to-talk; with an OV5647 module and the camera overlay, Muse can take 1280x960 photos. Hackshop hasn't checked a seller price.",
+    "buy_url": "https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-3.5.htm"
+  },
+  {
+    "id": "beken-bk7258-ai-toy-dev-board",
+    "name": "Beken BK7258 AI Toy dev board (AIDK AI Toy)",
+    "category": "other",
+    "idea_fit_tags": [
+      "voice",
+      "audio-out",
+      "display",
+      "sensor",
+      "educational"
+    ],
+    "hack_difficulty": 4,
+    "brick_risk": 2,
+    "brick_provenance": "vendor-docs",
+    "last_verified": "2026-12-21",
+    "firmware_links": [
+      "https://github.com/meta/muse-gadget-sdk/blob/main/beken/README.md",
+      "https://docs.bekencorp.com/HW/BK7258/AIDK_AI_TOY_DEV_BOARD_SCH.pdf"
+    ],
+    "community_size_bucket": "tiny",
+    "notes": "BK7258 with 16 MB PSRAM, 8 MB flash, two round 160x160 LCDs as eyes, mic, speaker amp, 2 MP camera, motion sensor, 128 MB SD NAND and a Li-ion charger. Experimental Muse SDK board: builds on Linux x86_64 only, flashes with Beken's closed BKFIL tool, and the first boot formats the SD NAND. Digi-Key sells it as BK7258-DEV-BOARD; Hackshop hasn't checked a price.",
+    "buy_url": "https://www.digikey.com/en/products/detail/riselink-technologies-inc/BK7258-DEV-BOARD/28523198"
+  },
+  {
+    "id": "seeed-xiao-nrf54l15-sense",
+    "name": "Seeed XIAO nRF54L15 Sense",
+    "category": "wearable",
+    "idea_fit_tags": [
+      "voice",
+      "low-power",
+      "wearable",
+      "iot"
+    ],
+    "hack_difficulty": 3,
+    "brick_risk": 1,
+    "brick_provenance": "vendor-docs",
+    "last_verified": "2026-12-21",
+    "firmware_links": [
+      "https://github.com/meta/muse-gadget-sdk/blob/main/zephyr/README.md",
+      "https://wiki.seeedstudio.com/xiao_nrf54l15_sense_getting_started/"
+    ],
+    "community_size_bucket": "small",
+    "notes": "Thumb-size Nordic nRF54L15 board with a PDM microphone (the Sense variant), Bluetooth LE and a battery charger; no Wi-Fi. Experimental Muse SDK board on Zephyr: a push-to-talk Bluetooth gadget that streams voice to the Muse app and keeps about 90 seconds of clips offline. Flashed with pyOCD through its on-board probe. Hackshop hasn't checked a seller price."
   }
 ]

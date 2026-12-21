@@ -10,7 +10,7 @@ A tinkerer has an idea. The idea would be cooler with the right piece of hardwar
 
 This is a hardware-knowledge layer on top of LLMs. Thirteen tools, six build guides, 44 third-party community builds (not tested by Hackshop), 110 researched devices, 15 curated firmware playbooks, 55 source-linked reverse-engineering examples, one closed-set tag vocabulary, and safety rules that fail closed when brick risk or exact firmware compatibility is unknown. `simulate_assembly` drops a proposed robot into a MuJoCo physics world and tells you, honestly, whether it would actually move.
 
-hackshop knows Meta's Muse Gadgets SDK: ESP32 boards and Linux machines that can become a physical body for Muse, Meta's personal AI agent. Muse recommendations include the SDK tier, a ski-style difficulty level, board-specific flash warnings, setup path, supported features, printable stand/enclosure links when available, and the required terms caveat: personal, non-commercial use only, at most 50 devices per token, no selling or public marketplace listing, and revocable access.
+hackshop knows Meta's Muse Gadgets SDK: ESP32 boards, Linux machines and the experimental Beken BK7258 and Zephyr (Seeed XIAO nRF54L15 Sense) Bluetooth gadgets that can become a physical body for Muse, Meta's personal AI agent. Muse recommendations include the SDK tier, a ski-style difficulty level, board-specific flash warnings, setup path, supported features, printable stand/enclosure links when available, and the required terms caveat: personal, non-commercial use only, at most 50 devices per token, no selling or public marketplace listing, and revocable access.
 
 ## Status
 
@@ -18,6 +18,10 @@ v0.0.8 is published on npm and hosted at `https://www.hackshop.dev/mcp`. The npm
 
 ### Changelog
 
+- **Unreleased**
+  - Muse SDK moved to `meta/muse-gadget-sdk`; build plans use ESP-IDF v6.0.3, the SDK token file in `~/.config/muse-gadgets/`, "Allow community devices" pairing and, on the boards it lists, Meta's web flasher.
+  - 31 detailed Muse ESP32 boards (new: M5Stack Stack-Chan, reTerminal E1003, Waveshare ESP32-P4 3.5" and S3 7" as official; Cheap Yellow Display, reTerminal Sticky and Waveshare ESP32-P4 4.3" as experimental), plus an index of every board on the SDK's list (`sdk_boards` in `platforms.json`).
+  - New platforms `muse-beken` (Beken BK7258 AI toy board) and `muse-zephyr` (Seeed XIAO nRF54L15 Sense): experimental Bluetooth gadgets. `plan_gadget` offers them, and the new experimental ESP32 boards, only on their own platform or when the human owns one.
 - **0.0.8**
   - Use case first: `intake_gadget` asks "What do you want your AI to do for you?" (the thirteen use cases at hackshop.dev/uses, or something else) before the 4 hardware questions; `plan_gadget` and `/api/plan` take `use_case`.
   - Firmware Playbooks: fifteen curated playbooks spanning five supported TECHO5 Echo targets, OpenWrt, Tasmota, Thingino, a Wyze overlay, Hue/Zigbee, SoundTouch Reborn, dorita980 and Valetudo.
@@ -129,7 +133,7 @@ Deterministically plans a physical gadget for an AI agent, with Meta Muse Gadget
 - English and common Japanese keywords (話せる, 机, カメラ, 水やり, ドローン...) are recognised
 - ranking: boards that meet the hard needs (voice, camera, air sensors, e-paper, Linux) first, then within budget, then cheapest all-in total, then size fit
 - each pick's Muse platform, support level, tier, `difficulty`, concrete `why`, gaps, `needs_met`, `within_budget`, price label, firmware/build links, setup steps, flash `warnings`, and caveats
-- `difficulty_note` and a warning when the idea needs the body to move or use arms; Muse boards can't
+- `difficulty_note` and a warning when the idea needs the body to move or use arms; Muse boards can't drive around (the Stack-Chan's head only turns and nods)
 - `fabrication.printables` with STL/STEP/SVG/fab.json URLs when a stand or enclosure exists
 - Muse SDK `terms` for every platform represented in the picks
 - concrete `next_steps`, starting with the build page where the human can save progress
