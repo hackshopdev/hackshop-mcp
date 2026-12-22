@@ -29,6 +29,18 @@ The test slice reads one geometry-only 3MF at a time. The 3MF vertices are copie
 
 Record each 12-second simulation demo separately from the browser at 1920 × 1080 when the controls change. Show the digital prototype label throughout. Compare bare and wide footprints at 25 degrees or change the pan speed during a sweep. Verify every step, drawing, proof and localized link on the built website. Check the PDF ruler against 100 mm at actual size before using a printed template.
 
+### Text-only changes
+
+The published bundle already holds what `publish_pair.py` needs from Blender, so one guide can be rebuilt after a text or drawing change. The PDF takes its pictures from the published JPEG files, which keeps the voice assistant pictures made by `scripts/blender/rooms/publish.py`.
+
+```sh
+p=site/public/robot-guides
+g=voice-assistant
+unzip -o "$p/$g/kit.zip" "$g.blend" -d "$REF"
+cp "$p/$g/model.bin" "$REF/$g.mesh.gz"
+python site/scripts/robot-guides/publish_pair.py "$REF" "$g"
+```
+
 ## Mini V1 and CoreS3 guides
 
 For the scanner and plant caretaker, keep the file names in the guide JSON, diagrams, viewer and print reports in sync. Use an empty scratch folder in `$REF`. These commands regenerate the Hackshop accessories and assembly shots. The shell geometry is illustrative. Only the named fixture solids feed the local slicer.
