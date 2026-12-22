@@ -5,6 +5,8 @@
 // features (camera, audio) — see boardsForSense — never typed in by hand,
 // except the one documented hardware-only exception (CORE_S3_CAMERA).
 
+import { RESPEAKER_MODEL_CREDIT, VOICE_PE_MODEL_CREDIT } from "../render-credits";
+
 export type BodyLocale = "en" | "ja";
 export type SenseId = "eyes" | "ears" | "voice" | "body";
 type Text = Record<BodyLocale, string>;
@@ -79,8 +81,6 @@ export const CORE_S3_CAMERA = "m5stack-cores3";
 // slugs body-*; sources and licences in docs/scene-asset-credits.md).
 const bodyRender = (name: string) => ({ src: `/body/${name}.webp`, width: 1600, height: 1200 });
 const CONCEPT: Text = { en: "Concept image", ja: "イメージ画像" };
-const CC_BY_SA_4 = "https://creativecommons.org/licenses/by-sa/4.0/";
-const CC_BY_4 = "https://creativecommons.org/licenses/by/4.0/";
 
 export const SENSES: Sense[] = [
   {
@@ -143,10 +143,7 @@ export const SENSES: Sense[] = [
         ja: "イメージ画像：青みがかった灰色のデスクマットに置いた Seeed reSpeaker Lite ボード。黒い基板の左端に USB-C 付きの XIAO ESP32-S3 モジュール",
       },
       kind: CONCEPT,
-      credit: {
-        text: { en: "reSpeaker Lite and XIAO models: Seeed Studio, CC BY-SA 4.0", ja: "reSpeaker Lite と XIAO のモデル：Seeed Studio（CC BY-SA 4.0）" },
-        href: CC_BY_SA_4,
-      },
+      credit: RESPEAKER_MODEL_CREDIT,
     },
     imageDevice: { en: "Seeed reSpeaker Lite (XIAO ESP32-S3)", ja: "Seeed reSpeaker Lite（XIAO ESP32-S3）" },
     addOns: [
@@ -181,10 +178,7 @@ export const SENSES: Sense[] = [
         ja: "イメージ画像：木の机で本の横に置いた Home Assistant Voice Preview Edition。上面に回転ダイヤルと光る LED リング、側面にスピーカー穴がある白い四角い端末",
       },
       kind: CONCEPT,
-      credit: {
-        text: { en: "Voice PE enclosure model: Nabu Casa / Home Assistant, CC BY 4.0", ja: "Voice PE 筐体モデル：Nabu Casa / Home Assistant（CC BY 4.0）" },
-        href: CC_BY_4,
-      },
+      credit: VOICE_PE_MODEL_CREDIT,
     },
     imageDevice: { en: "Home Assistant Voice Preview Edition", ja: "Home Assistant Voice Preview Edition" },
     addOns: [
