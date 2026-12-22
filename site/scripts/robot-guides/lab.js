@@ -75,6 +75,9 @@ function resize() {
   gl.setSize(w, h, false);
   paint();
 }
+/** Steps 3 to 5 work on the board before it goes in the case, turned over so the XIAO faces up. */
+const loose = () =>
+  voice && mode !== "simulate" && !!voiceParts[active]?.includes("board") && !voiceParts[active].includes("speaker");
 function reset() {
   if (!orbit) return;
   let dir = voice ? [0.58, -1.35, 0.73] : [0.52, -1.2, 0.57];
@@ -98,8 +101,8 @@ function reset() {
     }
     if (view === "ports") {
       focus.z = 70;
-      dir = [1.8, 0.76, 0.7];
-      span = 163;
+      dir = loose() ? [1.1, -0.8, 1] : [-1.8, 0.76, 0.7];
+      span = loose() ? 139 : 163;
     }
   } else {
     if (active === 2 || active === 9) {
@@ -144,7 +147,7 @@ function reset() {
     }
   }
   if (separated) {
-    focus.z += voice ? 56 : 48;
+    focus.z += loose() ? 20 : voice ? 56 : 48;
     span *= 1.54;
   }
   camera.zoom = 1;
@@ -335,7 +338,7 @@ function arrange() {
   for (const o of parts) {
     const d = o.userData;
     const shown = voice && !sim && voiceParts[active];
-    // The four screw heads belong to the board group, but go in last.
+    // The two screw heads belong to the board group, but go in last.
     const part = d.group === "board" && d.role === "illustration" ? "screws" : d.group;
     o.visible = shown ? shown.includes(part) : sim || !active || active === 1 || d.stage <= active;
     if (field) {
@@ -364,10 +367,15 @@ function arrange() {
       o.visible = false;
     if (!voice && !sim && active === 9) o.visible = ["tower", "target"].includes(d.group);
     o.position.copy(d.origin);
+    if (voice) {
+      o.rotation.x = loose() ? Math.PI : 0;
+      if (loose()) o.position.z += 164;
+    }
     if (separated)
       o.position.z +=
-        { board: 78, controller: 110, spacers: 46, speaker: 26, tilt: 100, pan: 54, target: 48 }[d.group] ||
-        0;
+        (loose()
+          ? { controller: 40 }
+          : { board: 98, controller: 70, spacers: 46, speaker: 26, tilt: 100, pan: 54, target: 48 })[d.group] || 0;
   }
   if (sim && !field) simulate(0);
   paint();
