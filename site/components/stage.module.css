@@ -1,0 +1,12 @@
+/* The studio backdrop behind every 3D viewer: one pale sage sweep that matches
+   the still renders in public/renders. Viewers draw on a transparent canvas
+   over it (see lib/models/studio.ts), and posters, skeletons and fallbacks use
+   it too, so nothing flashes dark while a model loads. */
+
+.studio {
+  background-color: #b3beb8;
+  background-image:
+    radial-gradient(62% 46% at 50% 66%, rgba(225, 232, 227, 0.72) 0%, rgba(225, 232, 227, 0) 100%),
+    radial-gradient(120% 90% at 50% 46%, rgba(120, 136, 128, 0) 52%, rgba(104, 121, 112, 0.42) 100%),
+    linear-gradient(180deg, #a1afa8 0%, #b0bcb5 48%, #bcc6c0 100%);
+}

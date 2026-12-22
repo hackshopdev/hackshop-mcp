@@ -322,19 +322,19 @@
       "id": "m5stack-sticks3",
       "files": {
         "hero.webp": {
-          "bytes": 20784,
+          "bytes": 21784,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 10316,
+          "bytes": 9292,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 250724,
+          "bytes": 242798,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -342,7 +342,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 157365,
+          "bytes": 138580,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -350,10 +350,10 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 439189,
+      "totalBytes": 412454,
       "sourceGlb": {
-        "sha256": "b23b751a2daeb061c6a36c6c5374921318cb9131fdb4978ae307efff589e6eab",
-        "bytes": 6668084
+        "sha256": "6ee5d17344c7c35d34a07d023d74f8168f70e7d71273ce5c82f82203474c161a",
+        "bytes": 844444
       },
       "name": "M5Stack StickS3",
       "sizeMm": [
@@ -366,18 +366,15 @@
         "device": "METAL: Apple M3 Max (GPU - 30 cores)",
         "hero": {
           "res": "1600x1200",
-          "samples": 128,
-          "seconds": 6.2
+          "samples": 256
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 32,
-          "seconds": 57.8,
-          "seconds_per_frame": 0.8
+          "samples": 64
         },
-        "seconds": 69.5
+        "generator": "scripts/blender/photoreal_scenes.py"
       }
     },
     {

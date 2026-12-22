@@ -139,8 +139,8 @@ export const SENSES: Sense[] = [
     image: {
       ...bodyRender("microphone"),
       alt: {
-        en: "Concept image: fingertips holding a Seeed reSpeaker Lite board over a green cutting mat, a black circuit board with the XIAO ESP32-S3 module and its USB-C port at the left end",
-        ja: "イメージ画像：緑のカッティングマットの上で指先に持った Seeed reSpeaker Lite ボード。黒い基板の左端に USB-C 付きの XIAO ESP32-S3 モジュール",
+        en: "Concept image: a Seeed reSpeaker Lite board on a blue-grey desk mat, a black circuit board with the XIAO ESP32-S3 module and its USB-C port at the left end",
+        ja: "イメージ画像：青みがかった灰色のデスクマットに置いた Seeed reSpeaker Lite ボード。黒い基板の左端に USB-C 付きの XIAO ESP32-S3 モジュール",
       },
       kind: CONCEPT,
       credit: {
@@ -177,8 +177,8 @@ export const SENSES: Sense[] = [
     image: {
       ...bodyRender("speaker"),
       alt: {
-        en: "Concept image: a Home Assistant Voice Preview Edition on a side table by a sofa, a white square puck with a rotary dial on top, a lit LED ring around it and speaker holes along the side",
-        ja: "イメージ画像：ソファ横のサイドテーブルに置いた Home Assistant Voice Preview Edition。上面に回転ダイヤルと光る LED リング、側面にスピーカー穴がある白い四角い端末",
+        en: "Concept image: a Home Assistant Voice Preview Edition on a wooden desk beside a stack of books, a white square puck with a rotary dial on top, a lit LED ring around it and speaker holes along the side",
+        ja: "イメージ画像：木の机で本の横に置いた Home Assistant Voice Preview Edition。上面に回転ダイヤルと光る LED リング、側面にスピーカー穴がある白い四角い端末",
       },
       kind: CONCEPT,
       credit: {
@@ -215,8 +215,8 @@ export const SENSES: Sense[] = [
     image: {
       ...bodyRender("robot"),
       alt: {
-        en: "Concept image: an M5Stack StackChan on a wooden workbench, a light grey cube head with a black screen showing two round eyes and a short mouth, on a servo neck and a dark grey base",
-        ja: "イメージ画像：木の作業台に置いた M5Stack StackChan。丸い目と短い口を表示した黒い画面の明るいグレーの立方体の頭が、サーボの首と濃いグレーの台座に載っている",
+        en: "Concept image: an M5Stack StackChan on a wooden desk, a light grey cube head with a black screen showing two eyes and a smile, on a servo neck and a dark grey base",
+        ja: "イメージ画像：木の机に置いた M5Stack StackChan。二つの目と笑った口を表示した黒い画面の明るいグレーの立方体の頭が、サーボの首と濃いグレーの台座に載っている",
       },
       kind: CONCEPT,
     },

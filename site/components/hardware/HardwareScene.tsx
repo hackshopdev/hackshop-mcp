@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { buildHardwareScene, disposeHardwareScene, type HardwareSceneKind } from "@/lib/hardware-preview";
+import { STUDIO_PRESETS, createStudio } from "@/lib/models/studio";
 import styles from "./hardware-media.module.css";
 
 type SceneApi = { rotate: (angle: number) => void; zoom: (factor: number) => void; reset: () => void; toggle: (active: boolean) => void };
@@ -12,20 +13,47 @@ function addSampleCalendar(model: THREE.Group) {
   const surface = model.getObjectByName("dashboard-surface") as THREE.Mesh | undefined;
   if (!surface) return;
   const canvas = document.createElement("canvas");
-  canvas.width = 960;
-  canvas.height = 560;
+  canvas.width = 1920;
+  canvas.height = 1164;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  ctx.fillStyle = "#e6eee5"; ctx.fillRect(0, 0, 960, 560);
-  ctx.fillStyle = "#163b3c"; ctx.font = "bold 86px system-ui"; ctx.fillText("Your day", 48, 115);
-  ctx.font = "28px system-ui"; ctx.fillText("Thursday · sample calendar", 48, 170);
-  ["09:00  Coffee + planning", "14:30  Project time", "18:00  Dinner with friends"].forEach((text, i) => {
-    ctx.fillStyle = i === 1 ? "#d4a86b" : "#c9d7cb"; ctx.fillRect(48, 213 + i * 86, 864, 70);
-    ctx.fillStyle = "#163b3c"; ctx.font = "30px system-ui"; ctx.fillText(text, 72, 258 + i * 86);
+  const sans = "system-ui, -apple-system, sans-serif";
+  const text = (value: string, x: number, y: number, font: string, color: string) => {
+    ctx.font = `${font} ${sans}`;
+    ctx.fillStyle = color;
+    ctx.fillText(value, x, y);
+  };
+  ctx.fillStyle = "#f4efe6";
+  ctx.fillRect(0, 0, 1920, 1164);
+  // Left panel: the date. Right: the day's plan on a time rail.
+  ctx.fillStyle = "#12323a";
+  ctx.fillRect(0, 0, 640, 1164);
+  text("Thursday", 88, 200, "500 64px", "#9ad7bd");
+  text("Your day", 88, 306, "700 104px", "#f4efe6");
+  text("Sample calendar", 88, 384, "400 42px", "#c9d9d3");
+  text("Illustrative data", 88, 1014, "400 36px", "#c9d9d3");
+  text("Not connected", 88, 1066, "400 36px", "#c9d9d3");
+  const events = [
+    ["09:00", "Coffee + planning", "#9ad7bd"],
+    ["14:30", "Project time", "#e9b872"],
+    ["18:00", "Dinner with friends", "#ee8b73"],
+  ] as const;
+  events.forEach(([time, title, color], i) => {
+    const y = 112 + i * 324;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.roundRect(728, y, 1104, 288, 36);
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(728, y, 24, 288, [36, 0, 0, 36]);
+    ctx.fill();
+    text(time, 808, y + 112, "600 52px", "#4b625c");
+    text(title, 808, y + 206, "650 76px", "#12323a");
   });
-  ctx.font = "22px system-ui"; ctx.fillText("Illustrative data · not connected", 48, 533);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
   (surface.material as THREE.MeshStandardMaterial).map = texture;
 }
 
@@ -42,19 +70,16 @@ export default function HardwareScene({ kind }: { kind: HardwareSceneKind }) {
     const stage = stageRef.current;
     if (!canvas || !stage) return;
     let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); }
+    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
     catch { setAvailable(false); return; }
     let disposed = false;
     let frame = 0;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#20292f");
     const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
     const initial = kind === "home" ? new THREE.Vector3(9, 8, 11) : new THREE.Vector3(7, 5.5, 12);
+    // Wide stages have room to spare: start closer.
+    if (stage.clientWidth > stage.clientHeight * 1.2) initial.multiplyScalar(0.74);
     camera.position.copy(initial);
     const controls = new OrbitControls(camera, canvas);
     controls.target.set(0, kind === "home" ? 0.8 : 2.3, 0);
@@ -62,24 +87,21 @@ export default function HardwareScene({ kind }: { kind: HardwareSceneKind }) {
     controls.minDistance = 5; controls.maxDistance = 25;
     controls.maxPolarAngle = Math.PI * 0.52;
     controls.update();
-    scene.add(new THREE.HemisphereLight("#e9f5ff", "#59616b", 3));
-    const light = new THREE.DirectionalLight("#fff0d7", 4);
-    light.position.set(4, 9, 6); light.castShadow = true;
-    light.shadow.mapSize.set(1024, 1024);
-    light.shadow.camera.left = -7; light.shadow.camera.right = 7;
-    light.shadow.camera.top = 7; light.shadow.camera.bottom = -7;
-    scene.add(light);
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), new THREE.MeshStandardMaterial({ color: "#20292f", roughness: 0.9 }));
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    scene.add(ground);
     let model = buildHardwareScene(kind, true);
     if (kind === "frame") addSampleCalendar(model);
     scene.add(model);
+    const bounds = new THREE.Box3().setFromObject(model);
+    const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+    const studio = createStudio(renderer, scene, {
+      ...STUDIO_PRESETS.recipe,
+      center: sphere.center,
+      radius: sphere.radius,
+      floorY: bounds.min.y,
+    });
     const render = () => {
       if (disposed) return;
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => { if (!disposed) renderer.render(scene, camera); });
+      frame = requestAnimationFrame(() => { if (disposed) return; studio.beforeRender(); renderer.render(scene, camera); });
     };
     const resize = () => {
       const width = stage.clientWidth;
@@ -106,7 +128,7 @@ export default function HardwareScene({ kind }: { kind: HardwareSceneKind }) {
         scene.remove(model); disposeHardwareScene(model);
         model = buildHardwareScene(kind, value);
         if (kind === "frame") addSampleCalendar(model);
-        scene.add(model); render();
+        scene.add(model); studio.invalidate(); render();
       },
     };
     const lost = (event: Event) => { event.preventDefault(); setAvailable(false); };
@@ -115,7 +137,7 @@ export default function HardwareScene({ kind }: { kind: HardwareSceneKind }) {
     return () => {
       disposed = true; cancelAnimationFrame(frame); observer.disconnect();
       canvas.removeEventListener("webglcontextlost", lost);
-      controls.dispose(); disposeHardwareScene(scene); renderer.dispose(); api.current = null;
+      controls.dispose(); studio.dispose(); disposeHardwareScene(scene); renderer.dispose(); api.current = null;
     };
   }, [kind]);
 

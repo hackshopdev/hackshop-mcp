@@ -197,6 +197,36 @@
   background: var(--panel);
 }
 
+.cardPicture {
+  width: calc(100% + 44px);
+  margin: -22px -22px 0;
+  border: 0;
+  border-radius: 11px 11px 0 0;
+}
+
+/* A family with one playbook gets a wide card, picture on the left. */
+@media (min-width: 860px) {
+  .playbookCard:only-child {
+    position: relative;
+    grid-column: 1 / -1;
+    min-height: 300px;
+    padding-left: 422px;
+  }
+
+  .playbookCard:only-child .cardPicture {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 400px;
+    margin: 0;
+    aspect-ratio: auto;
+    border-radius: 11px 0 0 11px;
+  }
+
+  .playbookCard:only-child .cardPicture img {
+    object-fit: cover;
+  }
+}
+
 .playbookCard:hover {
   border-color: var(--line-strong);
 }

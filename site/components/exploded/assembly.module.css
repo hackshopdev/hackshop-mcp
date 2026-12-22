@@ -91,17 +91,14 @@
 }
 
 .stage {
+  composes: studio from "../stage.module.css";
   position: relative;
   display: grid;
   grid-template-rows: auto 1fr auto;
   min-width: 0;
   height: clamp(440px, 52vw, 640px);
-  border: 1px solid #30343c;
   border-radius: 18px;
   overflow: hidden;
-  background:
-    radial-gradient(70% 65% at 54% 38%, rgba(116, 139, 255, 0.13) 0%, rgba(28, 32, 42, 0) 62%),
-    radial-gradient(85% 80% at 42% 44%, #252a35 0%, #13161c 58%, #07090d 100%);
 }
 
 .canvas {
@@ -124,23 +121,20 @@
   justify-self: start;
   display: grid;
   gap: 1px;
-  max-width: calc(100% - 24px);
-  margin: 12px;
-  padding: 8px 11px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-  background: rgba(8, 10, 14, 0.62);
-  backdrop-filter: blur(10px);
+  max-width: calc(100% - 32px);
+  margin: 16px;
+  color: #13231d;
   pointer-events: none;
 }
 
 .stageHint strong {
-  font-size: 14px;
+  font-size: 17px;
+  letter-spacing: -0.01em;
 }
 
 .stageHint span {
-  color: var(--ax-muted);
-  font-size: 12px;
+  color: #2f4239;
+  font-size: 13px;
 }
 
 .stageMessage {
@@ -152,8 +146,8 @@
   margin: 0;
   padding: 8px 12px;
   border-radius: 10px;
-  background: rgba(8, 10, 14, 0.7);
-  color: var(--ax-muted);
+  background: rgba(251, 252, 250, 0.86);
+  color: #263830;
   font-size: 13px;
   text-align: center;
   pointer-events: none;
@@ -178,10 +172,9 @@
   align-items: center;
   gap: 6px;
   padding: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
-  background: rgba(8, 10, 14, 0.7);
-  backdrop-filter: blur(10px);
+  background: rgba(251, 252, 250, 0.86);
+  color: #13231d;
   pointer-events: auto;
 }
 
@@ -203,10 +196,10 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border: 1px solid #3a3e47;
+  border: 1px solid rgba(19, 35, 29, 0.18);
   border-radius: 9px;
-  background: #1b1e25;
-  color: var(--ax-text);
+  background: #fbfcfa;
+  color: #13231d;
   font: inherit;
   font-size: 17px;
   line-height: 1;
@@ -214,7 +207,7 @@
 }
 
 .iconButton:hover:not(:disabled) {
-  border-color: #5a5f6a;
+  border-color: rgba(19, 35, 29, 0.5);
 }
 
 .iconButton:disabled {
@@ -223,9 +216,9 @@
 }
 
 .iconAccent:not(:disabled) {
-  border-color: var(--ax-accent);
-  background: #2a190b;
-  color: #ffd7b0;
+  border-color: #13231d;
+  background: #13231d;
+  color: #fff;
 }
 
 .labels {
@@ -236,37 +229,51 @@
 }
 
 .label {
+  --tone: #146b78;
   position: absolute;
   left: 0;
   top: 0;
-  max-width: 220px;
-  padding: 3px 8px;
-  border: 1px solid #3c3c3c;
-  border-left-width: 3px;
-  border-radius: 6px;
-  background: rgba(14, 14, 16, 0.88);
-  font-size: 12px;
-  font-weight: 650;
-  line-height: 1.35;
   opacity: 0;
   transition: opacity 0.15s ease;
-  will-change: transform;
-}
-
-.label[data-tone="mechanical-fit"] {
-  border-left-color: #7dd3fc;
 }
 
 .label[data-tone="usb-c"] {
-  border-left-color: #ff9d4d;
+  --tone: #c2482a;
 }
 
 .label[data-tone="cable-route"] {
-  border-left-color: #b4a5ff;
+  --tone: #8a5a0c;
 }
 
 .label[data-tone="endpoint"] {
-  border-left-color: #ffffff;
+  --tone: #13231d;
+}
+
+/* Leader line from the model to its label; set by the viewer each frame. */
+.labelLine {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  background: var(--tone);
+  transform-origin: 0 50%;
+}
+
+.labelText {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 3px 8px;
+  border-left: 3px solid var(--tone);
+  border-radius: 6px;
+  background: #fbfcfa;
+  box-shadow: 0 1px 4px rgba(20, 36, 30, 0.2);
+  color: #13231d;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
 }
 
 .panel {
@@ -408,7 +415,7 @@
 
 .checks li::before {
   content: "✓ ";
-  color: #4ade80;
+  color: #9ad7bd;
 }
 
 .edges li {
@@ -416,17 +423,17 @@
   gap: 2px;
   padding: 8px 10px;
   border: 1px solid var(--ax-line);
-  border-left: 3px solid #7dd3fc;
+  border-left: 3px solid #9ad7bd;
   border-radius: 8px;
   background: var(--ax-panel2);
 }
 
 .edges li[data-kind="usb-c"] {
-  border-left-color: #ff9d4d;
+  border-left-color: #ee8b73;
 }
 
 .edges li[data-kind="cable-route"] {
-  border-left-color: #b4a5ff;
+  border-left-color: #e9b872;
 }
 
 .edges span {
@@ -564,11 +571,11 @@
 }
 
 .flowKind[data-kind="power"] {
-  color: #fca5a5;
+  color: #ee8b73;
 }
 
 .flowKind[data-kind="data"] {
-  color: #b4a5ff;
+  color: #9ad7bd;
 }
 
 .flowKind[data-kind="agent-input"],

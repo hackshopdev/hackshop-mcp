@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { STUDIO_PRESETS, createStudio, type Studio } from "@/lib/models/studio";
 import styles from "./bench.module.css";
 
 export default function BenchViewer({ file, folder, label, ja = false, gallery = false }: { file: string; folder: string; label: string; ja?: boolean; gallery?: boolean }) {
@@ -13,24 +14,18 @@ export default function BenchViewer({ file, folder, label, ja = false, gallery =
     const host = container.current;
     if (!host) return;
     let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
+    try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
     catch { setMessage(ja ? "このブラウザーは3D表示に対応していません。動画を再生するか、モデルをダウンロードしてください。" : "3D is unavailable in this browser. Use the video or download the model."); return; }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setClearColor(0x233330);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
     host.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 1000);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enablePan = false;
-    const light = new THREE.DirectionalLight(0xffedd5, 3.1);
-    light.position.set(3, 6, 4);
-    const fill = new THREE.DirectionalLight(0xc6e5ee, 2.3);
-    fill.position.set(-4, 4, -3);
-    scene.add(light, fill, new THREE.HemisphereLight(0xffffff, 0x667b75, 2));
+    let studio: Studio | null = null;
     let radius = 1;
     let disposed = false;
-    function draw() { renderer.render(scene, camera); }
+    function draw() { studio?.beforeRender(); renderer.render(scene, camera); }
     function resize() {
       if (!host) return;
       const { width, height } = host.getBoundingClientRect();
@@ -62,10 +57,12 @@ export default function BenchViewer({ file, folder, label, ja = false, gallery =
     });
     new GLTFLoader().load(file, ({ scene: model }) => {
       if (disposed) { release(model); return; }
+      model.traverse((obj) => { if (obj instanceof THREE.Mesh) { obj.castShadow = true; obj.receiveShadow = true; } });
       scene.add(model);
       const bounds = new THREE.Box3().setFromObject(model);
       const sphere = bounds.getBoundingSphere(new THREE.Sphere());
       radius = sphere.radius;
+      studio = createStudio(renderer, scene, { ...STUDIO_PRESETS.recipe, center: sphere.center, radius, floorY: bounds.min.y, subject: model });
       controls.target.copy(sphere.center);
       const direction = folder === "counter" ? new THREE.Vector3(-.19, .32, 1) : new THREE.Vector3(.68, .38, 1);
       const size = bounds.getSize(new THREE.Vector3());
@@ -76,7 +73,10 @@ export default function BenchViewer({ file, folder, label, ja = false, gallery =
       controls.maxDistance = radius * 8;
       // The calendar has a small cable extending beyond the tablet on the right.
       if (folder === "kitchen-calendar") direction.set(.38, .24, 1);
-      const distance = folder === "kitchen-calendar" ? 2.65 : 3.35;
+      // Step back on tall phone stages so wide devices keep both edges.
+      const { width, height } = host.getBoundingClientRect();
+      const narrow = Math.max(1, (1.15 * height) / Math.max(width, 1));
+      const distance = (folder === "kitchen-calendar" ? 2.65 : 3.35) * narrow;
       camera.position.copy(sphere.center).addScaledVector(direction.normalize(), radius * distance);
       controls.update();
       resize();
@@ -87,6 +87,7 @@ export default function BenchViewer({ file, folder, label, ja = false, gallery =
       observer.disconnect();
       host.removeEventListener("keydown", onKey);
       controls.dispose();
+      studio?.dispose();
       release(scene);
       renderer.dispose();
       renderer.domElement.remove();

@@ -1,6 +1,4 @@
 import "server-only";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { firmwareDescription, firmwareTitle } from "../app/ja/firmware/ContentFirmware";
 import { recordDescription, recordTitle } from "../app/ja/reverse-engineering/ContentEvidence";
 import { boardPath } from "./board-slugs";
@@ -11,7 +9,7 @@ import { makerProjects } from "./maker-projects";
 import { getBoardModel } from "./models/boards";
 import type { Platform, PlatformBoard } from "./platform-types";
 import { loadPlatforms } from "./platforms";
-import { getBoardRender, imageSize } from "./renders";
+import { getBoardRender } from "./renders";
 import { allReverseEngineeringExamples } from "./reverse-engineering-pages";
 import { applyBrickRiskSafety } from "./safety";
 import { SEO_SITE_URL } from "./seo-schema";
@@ -247,24 +245,6 @@ const RELATED_KIND: Record<RelatedKind, Copy> = {
   "reverse-engineering": { en: "Reverse-engineering example", ja: "改造・解析の事例" },
 };
 
-// One catalog device uses its bench project's poster as its cover, as the
-// gallery (lib/gallery.ts) does.
-const COVER_OVERRIDES: Record<string, { src: string; file: () => string | undefined; alt: Copy }> = {
-  "geekmagic-smalltv-ultra": {
-    src: "/bench/signal/poster.webp",
-    // Literal paths (site root at build time, repo root in tests) so that
-    // file tracing picks up this one file and not all of public/.
-    file: () => [
-      join(process.cwd(), "public", "bench", "signal", "poster.webp"),
-      join(process.cwd(), "site", "public", "bench", "signal", "poster.webp"),
-    ].find((path) => existsSync(path)),
-    alt: {
-      en: "Concept render of a GeekMagic SmallTV Ultra showing the word FOCUS on its screen",
-      ja: "画面に FOCUS と表示した GeekMagic SmallTV Ultra のコンセプトレンダリング",
-    },
-  },
-};
-
 // ── Formatting ───────────────────────────────────────────────────────────
 
 function num(value: number): string {
@@ -326,14 +306,6 @@ export function platformListingsFor(deviceId: string): PlatformListing[] {
 
 /** The device's cover image: the Blender render the gallery and the device page already use. */
 export function deviceImage(device: Pick<DeviceEntry, "id" | "name">, locale: DeviceLocale): DeviceImage | null {
-  const override = COVER_OVERRIDES[device.id];
-  if (override) {
-    const file = override.file();
-    const size = file ? imageSize(file) : null;
-    if (!size) return null;
-    const image = { src: override.src, ...size };
-    return { ...image, alt: pick(override.alt, locale), caption: null, full: image };
-  }
   const render = getBoardRender(device.id);
   if (!render) return null;
   const shown = render.poster ?? render.hero;

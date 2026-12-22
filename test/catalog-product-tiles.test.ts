@@ -18,7 +18,7 @@ it("uses original art even on models with no vendor photo and honors image prior
   expect(markup).toContain("/renders/arduino-uno-r3/hero.webp");
   expect(markup).toMatch(/fetchpriority="high"/i);
   expect(markup).not.toContain("/api/img");
-  expect(originalTile("geekmagic-smalltv-ultra")?.src).toBe("/bench/signal/poster.webp");
+  expect(originalTile("geekmagic-smalltv-ultra")?.src).toBe("/renders/geekmagic-smalltv-ultra/poster.webp");
 });
 
 it("requests photos for mapped legacy models and skips requests for unknown or photo-less IDs", () => {

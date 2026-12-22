@@ -19,6 +19,7 @@ import {
 import { STUDIO_PRESETS, createStudio, type Studio } from "@/lib/models/studio";
 import type { BoardModel, ModelPart, ModelStep } from "@/lib/models/types";
 import styles from "./exploded.module.css";
+import { fitView, layoutLabels, partCorners, screenSpan, type StageLabelItem } from "./stage-layout";
 import { JA_KIND_LABELS, JA_MODEL_NOTE, KIND_LABELS, MODEL_NOTE, formatOuter } from "./labels";
 
 export interface ExplodedViewerProps {
@@ -158,9 +159,9 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
     const scene = new THREE.Scene();
 
     const board = buildBoard(model, {
-      // Transmission glass costs an extra opaque pass per frame; keep the
-      // cheaper alpha-blended glass on touch devices.
-      glass: coarsePointer ? "transparent" : "transmission",
+      // Alpha-blended glass: transmission can't see the CSS backdrop behind a
+      // transparent canvas (it would refract plain white), and costs a pass.
+      glass: "transparent",
       createCanvas: (width, height) => {
         const c = document.createElement("canvas");
         c.width = width;
@@ -175,12 +176,30 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
     applyExplode(board, explodeRef.current / 100);
 
     // Frame the fully exploded model so nothing leaves the view when exploding.
-    const collapsed = boundsAt(board, 0);
-    const exploded = boundsAt(board, 1);
-    const all = collapsed.clone().union(exploded);
-    const size = all.getSize(new THREE.Vector3());
-    const center = all.getCenter(new THREE.Vector3());
-    const radius = Math.max(size.length() / 2, 10);
+    const collapsed = new THREE.Box3();
+    const all = new THREE.Box3();
+    const center = new THREE.Vector3();
+    let collapsedCorners: THREE.Vector3[] = [];
+    let allCorners: THREE.Vector3[] = [];
+    let radius = 10;
+    let floorY = 0;
+    const measure = () => {
+      collapsed.copy(boundsAt(board, 0));
+      all.copy(collapsed).union(boundsAt(board, 1));
+      all.getCenter(center);
+      applyExplode(board, 1);
+      allCorners = partCorners(board);
+      // The subject stands on its printed stand when it has one; a loose cable
+      // may hang lower than that.
+      const stand = [...board.parts.values()].find((built) => built.part.kind === "stand" && built.part.stl);
+      applyExplode(board, 0);
+      collapsedCorners = partCorners(board);
+      allCorners.push(...collapsedCorners);
+      floorY = stand ? new THREE.Box3().setFromObject(stand.mesh, true).min.y : collapsed.min.y;
+      applyExplode(board, explodeRef.current / 100);
+      radius = Math.max(all.getSize(new THREE.Vector3()).length() / 2, 10);
+    };
+    measure();
 
     // Softbox studio: PMREM environment, key/rim/fill lights, Neutral tone
     // mapping and a soft contact shadow under the assembled board (exploded
@@ -189,7 +208,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
       ...STUDIO_PRESETS[variant],
       center,
       radius,
-      floorY: collapsed.min.y - 0.2,
+      floorY,
       subject: board.group,
     });
 
@@ -199,7 +218,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
         ? new THREE.Vector3(0.42, 0.95, 0.9).normalize()
         : variant === "recipe"
           ? new THREE.Vector3(0.62, 0.3, 1.48).normalize()
-          : new THREE.Vector3(1, 0.42, 0.85).normalize();
+          : new THREE.Vector3(0.8, 0.36, 1).normalize();
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
     controls.dampingFactor = 0.09;
@@ -217,41 +236,16 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
     };
     computeCenters();
 
-    // Smallest camera distance along `dir` that keeps every corner of `box`
-    // inside the frame, with a margin.
-    const fitDistance = (box: THREE.Box3, boxCenter: THREE.Vector3, dir: THREE.Vector3) => {
-      const vTan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-      const hTan = vTan * camera.aspect;
-      const margin = 0.8;
-      const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize();
-      const up = new THREE.Vector3().crossVectors(dir, right).normalize();
-      let distance = 0;
-      for (const x of [box.min.x, box.max.x]) {
-        for (const y of [box.min.y, box.max.y]) {
-          for (const z of [box.min.z, box.max.z]) {
-            const rel = new THREE.Vector3(x, y, z).sub(boxCenter);
-            const depth = rel.dot(dir);
-            distance = Math.max(
-              distance,
-              depth + Math.abs(rel.dot(right)) / (hTan * margin),
-              depth + Math.abs(rel.dot(up)) / (vTan * margin),
-            );
-          }
-        }
-      }
-      return distance;
-    };
-
-    const collapsedCenter = collapsed.getCenter(new THREE.Vector3());
-    // Frame the assembled board tightly and ease out to the exploded bounds
+    // Frame the assembled board tightly and ease out to the exploded parts
     // as it comes apart, keeping whatever angle the viewer has orbited to.
+    const fill = { x: 0.84, y: 0.8 };
     const frameFor = (amount: number, dirOverride?: THREE.Vector3) => {
       const dir = (dirOverride ?? camera.position.clone().sub(controls.target)).normalize();
       const t = Math.min(1, Math.max(0, amount));
-      const near = fitDistance(collapsed, collapsedCenter, dir);
-      const far = fitDistance(all, center, dir);
-      const target = collapsedCenter.clone().lerp(center, t);
-      const distance = THREE.MathUtils.lerp(near, Math.max(near, far), t);
+      const near = fitView(collapsedCorners, dir, camera, fill);
+      const far = fitView(allCorners, dir, camera, fill);
+      const target = near.target.lerp(far.target, t);
+      const distance = THREE.MathUtils.lerp(near.distance, Math.max(near.distance, far.distance), t);
       controls.target.copy(target);
       camera.position.copy(target).addScaledVector(dir, Math.max(distance, radius * 0.3));
       controls.update();
@@ -259,9 +253,12 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
 
     const tmp = new THREE.Vector3();
     const updateLabels = () => {
+      const ids = labelIdsRef.current;
+      if (ids.length === 0) return;
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
-      for (const id of labelIdsRef.current) {
+      const items: StageLabelItem[] = [];
+      for (const id of ids) {
         const el = labelEls.current.get(id);
         const built = board.parts.get(id);
         const local = centers.get(id);
@@ -270,11 +267,10 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
         built.mesh.localToWorld(tmp);
         tmp.project(camera);
         const visible = built.mesh.visible && tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1;
-        const x = ((tmp.x + 1) / 2) * width;
         el.style.opacity = visible ? "1" : "0";
-        el.style.transform = `translate(${x}px, ${((1 - tmp.y) / 2) * height}px)`;
-        el.dataset.side = x > width * 0.62 ? "left" : "right";
+        if (visible) items.push({ el, x: ((tmp.x + 1) / 2) * width, y: ((1 - tmp.y) / 2) * height });
       }
+      layoutLabels(items, { width, height, top: 48, bottom: 44 }, screenSpan(partCorners(board), camera, width));
     };
 
     let frame = 0;
@@ -338,10 +334,9 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
       requestRender();
     };
     resize();
-    controls.target.copy(collapsedCenter);
-    camera.position.copy(collapsedCenter).add(direction);
+    camera.position.copy(center).add(direction);
     frameFor(explodeRef.current / 100, direction);
-    const home = { position: direction.clone(), target: collapsedCenter.clone() };
+    const home = { position: direction.clone(), target: controls.target.clone() };
 
     const stopAutoFrame = () => {
       autoFrame.current = false;
@@ -370,6 +365,11 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
               attachStlGeometry(board, part.id, geometry);
               geometry.dispose();
               computeCenters();
+              // The placeholder box is larger than the printed part: settle
+              // the floor and the framing on the real shape.
+              measure();
+              studio.frame({ center, radius, floorY });
+              if (autoFrame.current) frameFor(explodeRef.current / 100);
               board.parts.get(part.id)!.mesh.visible = true;
               requestRender();
             })
@@ -653,8 +653,8 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
                 transform: "translate(-50%, -50%)",
                 padding: "8px 12px",
                 borderRadius: 10,
-                background: "rgba(10, 10, 12, 0.78)",
-                color: "#f3f5f8",
+                background: "#13231d",
+                color: "#ffffff",
                 fontSize: 13,
                 pointerEvents: "none",
                 whiteSpace: "nowrap",
@@ -673,19 +673,19 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
             {dims}
           </div>
           <div className={styles.labels} aria-hidden="true">
-            {labelIds.map((id, index) => {
+            {labelIds.map((id) => {
               const part = partsById.get(id);
               if (!part) return null;
               return (
                 <div
                   key={id}
-                  data-tier={labelIds.length > 3 ? index % 3 : 0}
                   className={`${styles.label} ${id === selectedId ? styles.labelActive : ""}`}
                   ref={(el) => {
                     if (el) labelEls.current.set(id, el);
                     else labelEls.current.delete(id);
                   }}
                 >
+                  <span className={styles.labelLine} />
                   <span className={styles.labelDot} />
                   <span className={styles.labelText}>{modelPartName(part.name, ja)}</span>
                 </div>

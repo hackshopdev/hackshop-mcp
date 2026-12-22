@@ -65,7 +65,7 @@ POLYHAVEN = {
                 "painted_plaster_wall", "rough_linen"],
     "model": ["potted_plant_04", "stationery_supplies", "round_spectacles",
               "book_encyclopedia_set_01", "potted_plant_02", "standing_picture_frame_02",
-              "painted_wooden_nightstand"],
+              "painted_wooden_nightstand", "pliers", "screwdrivers_02"],
 }
 TIER = {"hdri": "2k", "texture": "2k", "model": "2k"}
 TEXTURE_MAPS = {"Diffuse": "diff", "Rough": "rough", "nor_gl": "nor_gl", "Displacement": "disp"}
@@ -111,7 +111,8 @@ CAD = [
          licence={"spdx": "Apache-2.0", "holder": "Seeed Studio",
                   "text": f"https://github.com/Seeed-Studio/OSHW-SenseCAP-Watcher/blob/{WATCHER_SHA}/LICENSE"},
          # 1-21 repeat the assembly; 22-45 are the V1 shell, glass, display, PCBA, wheel and stand.
-         convert=dict(obj="sensecap-watcher.obj", keep="22-45", size=1.2)),
+         # Only the seven parts seen from outside are meshed (the rest takes gmsh half an hour).
+         convert=dict(obj="sensecap-watcher.obj", keep="22,23,25,26,29,38,40", size=1.2)),
     dict(id="respeaker-lite", file="ReSpeakerLitev1.1.step",
          url="https://files.seeedstudio.com/wiki/respeakerv3/ReSpeakerLitev1.1.step",
          sha256="4a9585d0177dbcfc0efa7d740c8731d0848484c89ee47e4a0cc919afd65d1528",
@@ -700,10 +701,14 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
     p.add_argument("--res", default="1600x1200")
     p.add_argument("--backend", default="AUTO")
     p.add_argument("--save-blend", action="store_true")
+    p.add_argument("--paint", help="folder with the screen art (default: <cache>/paint)")
+    p.add_argument("--frames", help="hero scenes: START:END of a 72-frame turntable, written to --out as a folder")
+    p.add_argument("--film", help="hero scenes: folder of screen frames (f000.png ...); START:END in --frames; the camera drifts")
+    p.add_argument("--glb", help="hero scenes: also export the device as a GLB")
     args = p.parse_args(argv)
     CACHE = Path(args.cache)
     PH = CACHE / "polyhaven"
-    PAINT = CACHE / "paint"
+    PAINT = Path(args.paint) if args.paint else CACHE / "paint"
     MAN = {e["id"]: e for e in json.loads(MANIFEST.read_text())["polyhaven"]}
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -1353,6 +1358,12 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         if sgn < 0:
             lens.rotation_euler = (math.pi, 0, 0)
         objs.append(lens)
+        # a dark gasket behind the lens, so its rounded corners never show the empty shell
+        gasket = quad(f"{kind}-gasket", win[0] + 1.0, win[1] + 1.0, plastic(f"{kind}-gasket", "#050506", 0.6))
+        if sgn < 0:
+            gasket.rotation_euler = (math.pi, 0, 0)
+        gasket.location = (win_c[0], win_c[1], front - sgn * 1.2)
+        objs.append(gasket)
         aa = (13.6, 24.2) if kind == "sticks3" else (13.6, 24.2)
         screen_png = PAINT / ("screen-push-to-talk-remote.png" if kind == "sticks3" else "screen-claude-lamp.png")
         # The StickC UI is drawn landscape (the stick lies on its side); turn it onto the portrait panel.
@@ -1395,6 +1406,71 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         _, c = orient(objs, n, up)
         return objs, None
 
+    def round_arcs(ob, max_len=1.0):
+        """Smooth a coarsely faceted round STL (axis X, mm): split the edges that run along an arc and put each
+        new vertex on the arc. Edges across flat faces are left alone."""
+        m = ob.matrix_world
+        inv = m.inverted()
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+        outer = max(math.hypot((m @ v.co).y, (m @ v.co).z) for v in bm.verts)
+
+        def outward(f):
+            n, c = (m.to_3x3() @ f.normal).normalized(), m @ f.calc_center_median()
+            return (n.y * c.y + n.z * c.z) / max(1e-6, math.hypot(c.y, c.z))
+
+        for _ in range(6):
+            bm.normal_update()
+            todo = []
+            for e in bm.edges:
+                a, b = (m @ v.co for v in e.verts)
+                ra, rb = math.hypot(a.y, a.z), math.hypot(b.y, b.z)
+                if min(ra, rb) < 20 or abs(ra - rb) > 0.03 or (a - b).length < max_len:
+                    continue
+                turn = abs((math.atan2(a.z, a.y) - math.atan2(b.z, b.y) + math.pi) % (2 * math.pi) - math.pi)
+                wall = min(ra, rb) > outer - 0.06 and all(outward(f) > 0.3 for f in e.link_faces)
+                if turn > 0.004 and (turn < math.radians(9) or (wall and turn < math.radians(70))):
+                    todo.append((e, (ra + rb) / 2))
+            if not todo:
+                break
+            for e, r in todo:
+                _, v = bmesh.utils.edge_split(e, e.verts[0], 0.5)
+                w = m @ v.co
+                k = r / math.hypot(w.y, w.z)
+                v.co = inv @ Vector((w.x, w.y * k, w.z * k))
+            bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+        bm.to_mesh(ob.data)
+        bm.free()
+        return outer
+
+    def turned_normals(ob, outer, depth=2.2):
+        """Shade the outside wall and its rounded rims as one turned surface: the slope depends only on the
+        position along the axis (X), so the triangles of the source file no longer show."""
+        me, m = ob.data, ob.matrix_world
+        rot = m.to_3x3()
+        nrm = [Vector(n.vector) for n in me.corner_normals]
+        slope, picked = {}, []
+        for p in me.polygons:
+            c, n = m @ p.center, (rot @ p.normal).normalized()
+            r = math.hypot(c.y, c.z)
+            out = (n.y * c.y + n.z * c.z) / max(1e-6, r)
+            corners = [m @ me.vertices[v].co for v in p.vertices]
+            if r > outer - depth and out > 0.25 and min(math.hypot(q.y, q.z) for q in corners) > outer - depth:
+                picked.append(p)
+                for q in corners:
+                    acc = slope.setdefault(round(q.x, 1), [0.0, 0.0])
+                    acc[0] += n.x * p.area
+                    acc[1] += p.area
+        for p in picked:
+            for li in p.loop_indices:
+                q = m @ me.vertices[me.loops[li].vertex_index].co
+                acc = slope[round(q.x, 1)]
+                nx = max(-0.98, min(0.98, acc[0] / max(1e-9, acc[1])))
+                k = math.sqrt(1 - nx * nx) / math.hypot(q.y, q.z)
+                nrm[li] = (rot.inverted() @ Vector((nx, q.y * k, q.z * k))).normalized()
+        me.normals_split_custom_set(nrm)
+
     def device_stopwatch():
         parts = stl_parts(CACHE / "cad/m5stack-stopwatch/StopWatch.stl", centre=(7.5, 0, 0), radius=30)
         body = plastic("stopwatch-body", "#26282b", 0.45)
@@ -1403,7 +1479,9 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         objs = []
         for ob, mid in parts:
             if len(ob.data.polygons) > 1000:
+                outer = round_arcs(ob)
                 finish_shell(ob, body, 0.00012)
+                turned_normals(ob, outer)
             else:
                 finish_shell(ob, keys["red"] if mid.y < 0 else keys["yellow"] if mid.z > 0 else keys["blue"], 0.00008)
             objs.append(ob)
@@ -1747,12 +1825,45 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         orient(objs, (0, 1, 0), (0, 0, -1))
         return objs, None
 
+    def xiao_parts():
+        """Seeed XIAO ESP32-S3 from Seeed's STEP, in the STEP's own axes (millimetres)."""
+        X = obj_parts(CACHE / "cad/xiao-esp32s3.obj")
+        epoxy = plastic("ic-epoxy", "#151517", 0.55, var=0.05)
+        tin = metal("tin", "#c9c9c4", 0.25)
+        goldm = metal("gold", "#d6aa5a", 0.25)
+        steel = metal("usb-shell", "#c4c6c8", 0.22)
+        xpcb = planar_mat("xiao-pcb", "pcb-xiao.png", -8.7, 20.96, -15.0, 17.78, axes=(0, 2), normal_axis=2)
+        xmat = {"c_a0a0a0": steel, "c_4c4c4c": epoxy, "c_4d4d4d": plastic("xiao-btn", "#cfcfcb", 0.4),
+                "c_0000ff": tin, "c_fbfaf5": goldm}
+        xiao = []
+        for vid, o in X.items():
+            col = o.data.materials[0].name if o.data.materials else ""
+            mat = xpcb if vid == 37 else metal("xiao-shield", "#c3c5c6", 0.3, blast=0.05) if vid == 25 else \
+                xmat.get(col.split(".")[0], tin)
+            finish_shell(o, mat, 0.00002)
+            xiao.append(o)
+        lab = quad("xiao-label", 9.2, 8.6, paper_mat("xiao-label", PAINT / "label-xiao.png"))
+        lab.rotation_euler = (math.radians(-90), 0, 0)
+        lab.location = (0.3, 3.02, -6.1)
+        xiao.append(lab)
+        return xiao
+
+    def device_xiao():
+        """The XIAO on its own, lying flat, its USB-C socket towards -X."""
+        objs = xiao_parts()
+        bpy.context.view_layer.update()
+        R = Matrix(((0, 0, -1, 0), (-1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+        for o in objs:
+            o.matrix_world = R @ o.matrix_world
+        mm(objs)
+        orient(objs, (0, -1, 0), (0, 0, 1))
+        return objs, None
+
     def device_respeaker():
         """Seeed reSpeaker Lite (KiCad STEP, v1.1) with Seeed's XIAO ESP32-S3 STEP fitted at the left
         end as shipped. The STEP carries no copper or silkscreen: the board top is painted from the
         parts' footprints (see paint_pcbs)."""
         P = obj_parts(CACHE / "cad/respeaker-lite.obj")
-        X = obj_parts(CACHE / "cad/xiao-esp32s3.obj")
         epoxy = plastic("ic-epoxy", "#151517", 0.55, var=0.05)
         cap = plastic("mlcc", "#8c7456", 0.5)
         res = plastic("resistor", "#111111", 0.5)
@@ -1795,20 +1906,7 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
                 mat = epoxy
             finish_shell(o, mat, 0.00002)
             objs.append(o)
-        xpcb = planar_mat("xiao-pcb", "pcb-xiao.png", -8.7, 20.96, -15.0, 17.78, axes=(0, 2), normal_axis=2)
-        xmat = {"c_a0a0a0": steel, "c_4c4c4c": epoxy, "c_4d4d4d": plastic("xiao-btn", "#cfcfcb", 0.4),
-                "c_0000ff": tin, "c_fbfaf5": goldm}
-        xiao = []
-        for vid, o in X.items():
-            col = o.data.materials[0].name if o.data.materials else ""
-            mat = xpcb if vid == 37 else metal("xiao-shield", "#c3c5c6", 0.3, blast=0.05) if vid == 25 else \
-                xmat.get(col.split(".")[0], tin)
-            finish_shell(o, mat, 0.00002)
-            xiao.append(o)
-        lab = quad("xiao-label", 9.2, 8.6, paper_mat("xiao-label", PAINT / "label-xiao.png"))
-        lab.rotation_euler = (math.radians(-90), 0, 0)
-        lab.location = (0.3, 3.02, -6.1)
-        xiao.append(lab)
+        xiao = xiao_parts()
         bpy.context.view_layer.update()
         R = Matrix(((-1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
         T = Matrix.Translation((RS_XIAO[0] + 12.26, RS_XIAO[1] + 15.0, 1.71))
@@ -1817,6 +1915,53 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         objs += xiao
         mm(objs)
         orient(objs, (0, -1, 0), (0, 0, 1))
+        return objs, None
+
+    def device_smalltv():
+        """GeekMagic SmallTV Ultra, modelled from the seller's published size (no CAD is published): a soft
+        ABS cabinet, inset black fascia with a square 1.54" 240x240 IPS, vents on the sides, four rubber
+        feet and a USB-C lead out of the back."""
+        shell = plastic("tv-shell", "#eeb23a", 0.36, coat=0.25)
+        dark = plastic("tv-fascia", "#0c0e0f", 0.32, coat=0.5)
+        rubber = plastic("tv-rubber", "#17181a", 0.75)
+        objs = []
+        body = rrect_slab("tv-body", 45.0, 38.2, 35.0, 7.0, shell, seg=20, bevel=2.6)
+        body.modifiers.new("wn", "WEIGHTED_NORMAL").keep_sharp = True
+        body.rotation_euler = (math.radians(90), 0, 0)
+        body.location = (0, 17.5, 21.1)
+        seam = rrect_slab("tv-seam", 45.12, 38.32, 0.35, 7.0, rubber, seg=20)
+        seam.rotation_euler = (math.radians(90), 0, 0)
+        seam.location = (0, 9.6, 21.1)
+        fascia = rrect_slab("tv-front", 38.4, 32.4, 1.5, 4.6, dark, seg=16, bevel=0.45)
+        fascia.rotation_euler = (math.radians(90), 0, 0)
+        fascia.location = (0, -16.6, 21.3)
+        glass = rrect_slab("tv-glass", 30.6, 30.6, 0.5, 1.6, glass_black("tv-glass", 0.05), seg=12, bevel=0.15)
+        glass.rotation_euler = (math.radians(90), 0, 0)
+        glass.location = (0, -17.9, 21.3)
+        scr = quad("tv-screen", 27.7, 27.7, screen_mat("tv-screen", PAINT / "screen-smalltv.png", 5.0))
+        scr.rotation_euler = (math.radians(90), 0, 0)
+        scr.location = (0, -18.43, 21.3)
+        objs += [body, seam, fascia, glass, scr]
+        for sx in (-1, 1):
+            for i in range(5):
+                objs.append(rbox("tv-vent", (0.7, 11.0, 1.3), (sx * 22.45, -1.5, 13.6 + i * 3.6), rubber, bevel=0.5))
+            for fy in (-10, 11):
+                objs.append(cyl("tv-foot", 3.4, 2.4, (sx * 15, fy, 1.2), rubber, bevel=0.5))
+        objs.append(rbox("tv-plug", (9.6, 13.0, 5.6), (0, 23.0, 10.0), rubber, bevel=1.7))
+        objs.append(cyl("tv-relief", 2.3, 8.0, (0, 32.5, 10.0), rubber, rot=(math.radians(90), 0, 0), r2=1.7))
+        lead = tube("tv-lead", [(0, 34, 10), (0, 42, 9.6), (4, 52, 3.4), (22, 60, 1.7), (52, 56, 1.7), (92, 62, 1.7),
+                                (150, 92, 1.7)], 1.6, rubber)
+        bpy.context.view_layer.objects.active = lead
+        lead.select_set(True)
+        bpy.ops.object.convert(target="MESH")
+        mm(objs + [lead])
+        # The lead runs out of frame, so it must not steer the framing: it follows the cabinet instead.
+        lo_, hi_ = bounds(objs)
+        c_ = Matrix.Translation(-(lo_ + hi_) / 2)
+        for o in objs + [lead]:
+            o.matrix_world = c_ @ o.matrix_world
+        bpy.context.view_layer.update()
+        extras.append(lead)
         return objs, None
 
     def studio(paper_hex, key=110.0, rim=30.0, fill=14.0, hdri=0.35, gain=0.22):
@@ -1843,6 +1988,36 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         area("rim", (0.32, 0.2, 0.26), (0, 0, 0.03), (0.09, 0.6), rim * gain, (0.95, 0.97, 1.0))
         area("fill", (0.5, -0.35, 0.1), (0, 0, 0.03), (0.7, 0.4), fill * gain, (0.96, 0.98, 1.0))
 
+    def hero_studio(paper_hex, k=1.0):
+        """The library's pale studio: a seamless sage sweep, one big window-like softbox, a strip that
+        draws the edge highlight, a low fill. k scales the lamps with the product so all pictures match."""
+        studio(paper_hex, key=0, rim=0, fill=0, hdri=1.5)
+        for name in ("key", "rim", "fill"):
+            bpy.data.objects.remove(bpy.data.objects[name], do_unlink=True)
+        c = (0, 0, 0.03 * k)
+        area("key", (-0.34 * k, -0.30 * k, 0.44 * k), c, (0.5 * k, 0.5 * k), 13.5 * k * k, (1.0, 0.97, 0.93))
+        area("rim", (0.30 * k, 0.24 * k, 0.26 * k), c, (0.10 * k, 0.6 * k), 5.0 * k * k, (0.94, 0.97, 1.0))
+        area("top", (0.0, 0.10 * k, 0.55 * k), c, (0.6 * k, 0.25 * k), 5.0 * k * k, (1.0, 1.0, 1.0))
+        area("fill", (0.5 * k, -0.35 * k, 0.12 * k), c, (0.7 * k, 0.4 * k), 3.2 * k * k, (0.96, 0.98, 1.0))
+
+    def export_glb(path):
+        """Web copy of the device: modifiers applied, dense CAD thinned, y-up, standing on y = 0."""
+        bpy.ops.object.select_all(action="DESELECT")
+        total = sum(len(o.data.polygons) for o in objs if o.type == "MESH")
+        added = []
+        for o in objs:
+            o.select_set(True)
+            if o.type == "MESH" and total > 60000 and len(o.data.polygons) > 400:
+                m = o.modifiers.new("thin", "DECIMATE")
+                m.ratio = max(0.08, 60000 / total)
+                o.modifiers.move(len(o.modifiers) - 1, 0)
+                added.append((o, m))
+        bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", use_selection=True, export_apply=True,
+                                  export_yup=True, export_animations=False, export_extras=False,
+                                  export_image_format="WEBP")
+        for o, m in added:
+            o.modifiers.remove(m)
+
     def product_camera(az, el, frac=0.62, lens=90.0, fstop=8.0, dz=0.0, dx=0.0):
         bpy.context.view_layer.update()
         a, b = bounds(objs)
@@ -1859,23 +2034,138 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
     # ------------------------------------------------------------ scenes
 
     slug = args.scene
+    extras = []  # props that move with the device but do not count towards its size
+    # Library pictures: builder, pose (upright or flat), turn about Z, camera azimuth/elevation, frame share.
+    HEROES = {
+        "m5stack-stackchan": (device_stackchan, "up", -12, -24, 14, 1.22),
+        "seeed-sensecap-watcher": (device_watcher, "up", -8, -26, 13, 1.2),
+        "seeed-respeaker-lite-xiao-esp32s3": (device_respeaker, "top", -20, -8, 46, 1.46),
+        "home-assistant-voice-pe": (device_voicepe, "top", 156, -10, 34, 1.24),
+        "m5stack-cores3": (device_cores3, "up", -14, -24, 16, 1.18),
+        "m5stack-sticks3": (lambda: device_stick("sticks3"), "up", -18, -14, 14, 1.0),
+        "m5stack-stickc-plus2": (lambda: device_stick("plus2"), "up", -18, -14, 14, 1.0),
+        "m5stack-stopwatch": (device_stopwatch, "flat", -16, -10, 46, 1.34),
+        "waveshare-esp32-s3-touch-amoled-1-75c": (device_waveshare, "up", -14, -24, 14, 1.14),
+        "geekmagic-smalltv-ultra": (device_smalltv, "up", -20, 16, 17, 1.04),
+    }
     DEV = {"fridge-calendar": device_reterminal, "desk-buddy": device_cores3, "ai-charm": device_waveshare,
            "muse-stopwatch": device_stopwatch, "claude-lamp": lambda: device_stick("plus2"),
            "push-to-talk-remote": lambda: device_stick("sticks3"), "old-echo-muse-speaker": device_echo,
            "body-camera": device_watcher, "body-microphone": device_respeaker, "body-speaker": device_voicepe,
            "body-robot": device_stackchan}
+    for hero, make in HEROES.items():
+        DEV[f"hero-{hero}"] = make[0]
+
+    # Group shots: device, x and y in mm, turn about Z. Each takes its own screen art from --paint/<id>.
+    GROUPS = {
+        "group-muse-boards": [
+            ("m5stack-stackchan", -34, 44, 10), ("m5stack-cores3", 48, 36, -20),
+            ("m5stack-sticks3", -84, 10, 16), ("waveshare-esp32-s3-touch-amoled-1-75c", 8, -8, -6),
+            ("m5stack-stopwatch", -56, -34, 12), ("seeed-respeaker-lite-xiao-esp32s3", 28, -52, -10),
+            ("m5stack-stickc-plus2", 84, -14, -24),
+        ],
+    }
+
+    def group():
+        nonlocal PAINT
+        root, every = PAINT, []
+        for hid, x, y, turn in GROUPS[slug]:
+            PAINT = root / hid
+            pose = HEROES[hid][1]
+            part, _ = HEROES[hid][0]()
+            holder = parent_all(part, hid)
+            holder.rotation_euler = (*(FLAT[:2] if pose == "flat" else (0, 0)), math.radians(turn))
+            bpy.context.view_layer.update()
+            a, b = bounds(part)
+            holder.location = (x / 1000 - (a.x + b.x) / 2, y / 1000 - (a.y + b.y) / 2, -a.z)
+            bpy.context.view_layer.update()
+            for o in part:  # bake the pose, so the group can be parented and framed like one device
+                w = o.matrix_world.copy()
+                o.parent = None
+                o.matrix_world = w
+            bpy.data.objects.remove(holder, do_unlink=True)
+            every += part
+        PAINT = root
+        bpy.context.view_layer.update()
+        return every, None
+
+    GROUPS["tool-board-picker"] = GROUPS["group-muse-boards"]
+    for name in GROUPS:
+        DEV[name] = group
+    DEV["tool-failed-to-connect"] = DEV["tool-usb-driver"] = device_xiao
+    FLAT = (math.radians(-90), 0, 0)  # screen up, top towards +Y
     objs, _ = DEV[slug]()
     rig = parent_all(objs, "device")
+    for o in extras:
+        o.parent = rig
     lo, hi = bounds(objs)
     size = hi - lo
-    FLAT = (math.radians(-90), 0, 0)  # screen up, top towards +Y
     exposure = 0.0
+    look = "AgX - Base Contrast"
 
     def drop_to(z=0.0):
         bpy.context.view_layer.update()
         l2, _ = bounds(objs)
         rig.location.z += z - l2.z
         bpy.context.view_layer.update()
+
+    def desk_top(wood, room, rot=0.0):
+        """A desk in a daylit room: the room is the photographed HDRI itself, thrown out of focus."""
+        rbox("desk", (1.3, 0.75, 0.03), (0, 0.12, -0.015), ph_texture("desk", wood, coat=0.25, coat_rough=0.22),
+             bevel=0.003)
+        world_hdri(room, 0.95, rot=rot, tint=(0.86, 0.95, 1.1, 1))
+
+    def place(tilt, turn, z=0.0):
+        rig.rotation_euler = (*tilt[:2], math.radians(turn))
+        drop_to(z)
+        c0, c1 = bounds(objs)
+        rig.location.x -= (c0.x + c1.x) / 2
+        rig.location.y -= (c0.y + c1.y) / 2
+        bpy.context.view_layer.update()
+
+    def mug(x, y, hexcolor):
+        m = ceramic("mug", hexcolor)
+        lathe("mug", [(0, 0.002), (0.036, 0.0), (0.0395, 0.004), (0.04, 0.09), (0.0385, 0.095), (0.0355, 0.093),
+                      (0.035, 0.008), (0, 0.006)], m, loc=(x, y, 0))
+        torus("mug-handle", 0.023, 0.0055, (x + 0.046, y, 0.048), m, rot=(math.radians(90), 0, 0), seg=64, ring=16)
+        coffee = Mat("coffee")
+        coffee.set(Base_Color=lin("#1e1009"), Roughness=0.05, Coat_Weight=1.0)
+        disc("coffee", 0.0352, coffee).location = (x, y, 0.078)
+
+    def notebook(x, y, turn):
+        r = math.radians(turn)
+        rbox("notebook-block", (0.136, 0.206, 0.010), (x, y, 0.0062), plastic("notebook-pages", "#ece6d8", 0.85),
+             bevel=0.0008, rot=(0, 0, r))
+        cover = ph_texture("notebook-cover", "rough_linen", tint="#7c8a80", scale=1.4, sheen=0.3, rough_add=0.1)
+        for z in (0.0006, 0.0118):
+            rbox("notebook-cover", (0.142, 0.212, 0.0012), (x, y, z), cover, bevel=0.0005, rot=(0, 0, r))
+
+    def keyboard(kx, ky, turn):
+        kr = math.radians(turn)
+        cr, sr = math.cos(kr), math.sin(kr)
+        rbox("keyboard", (0.32, 0.115, 0.012), (kx, ky, 0.009), metal("kb-case", "#b9bcbf", 0.35, blast=0.05),
+             bevel=0.003, rot=(0, 0, kr))
+        cap = plastic("keycap", "#ebe8e0", 0.5, var=0.04)
+        for row in range(5):
+            for col in range(15):
+                lx, ly = -0.143 + col * 0.0195 + (row % 2) * 0.004, -0.04 + row * 0.0195
+                if lx < 0.15:
+                    rbox("key", (0.0175, 0.0172, 0.004), (kx + lx * cr - ly * sr, ky + lx * sr + ly * cr, 0.0165), cap,
+                         bevel=0.0016, seg=3, rot=(0, 0, kr))
+
+    def books(x, y, turn):
+        z = 0.0
+        for i, (w, d, h, col) in enumerate(((0.16, 0.225, 0.024, "#51696b"), (0.15, 0.21, 0.02, "#b9785a"),
+                                            (0.13, 0.19, 0.016, "#d8cdb8"))):
+            r = turn + 0.09 * (i - 1)
+            rbox("book-pages", (w - 0.006, d - 0.008, h - 0.004), (x + 0.002, y, z + h / 2),
+                 plastic("book-pages", "#ece5d6", 0.85), bevel=0.0006, rot=(0, 0, r))
+            cloth = ph_texture(f"book-{i}", "rough_linen", tint=col, scale=1.4, sheen=0.3, rough_add=0.1)
+            for zz in (z + 0.001, z + h - 0.001):
+                rbox("book-board", (w, d, 0.002), (x, y, zz), cloth, bevel=0.0007, rot=(0, 0, r))
+            sx, sy = x - (w / 2) * math.cos(r), y - (w / 2) * math.sin(r)
+            rbox("book-spine", (0.002, d, h), (sx, sy, z + h / 2), cloth, bevel=0.0007, rot=(0, 0, r))
+            z += h
 
     if slug == "fridge-calendar":
         steel = brushed("fridge-steel", "#c9ced2", 0.3, along="Z")
@@ -1961,8 +2251,8 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         cam = camera((0.06, -0.25, 0.105), (-0.005, 0.03, 0.03), lens=50, fstop=2.0, focus=(0, -0.012, 0.03))
 
     elif slug == "ai-charm":
-        rbox("table", (1.2, 0.8, 0.03), (0, 0.1, -0.015), ph_texture("table", "natural_walnut_veneer", coat=0.3,
-             coat_rough=0.2, rot=math.radians(90)), bevel=0.002)
+        rbox("table", (1.2, 0.8, 0.03), (0, 0.1, -0.015), ph_texture("table", "american_walnut_veneer", coat=0.3,
+             coat_rough=0.2, tint="#b98a66", scale=1.6), bevel=0.002)
         rig.rotation_euler = FLAT
         rig.rotation_euler.z = math.radians(-8)
         drop_to(0.0)
@@ -2040,162 +2330,31 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
             ko.location.z = 0.00095 + lift
         world_hdri("lebombo", 0.9, rot=60)
         area("window", (-0.9, 0.6, 0.9), (0, 0.03, 0), (1.2, 1.2), 90, (1.0, 0.97, 0.93))
-        camera((0.01, -0.15, 0.2), (0.03, 0.03, 0.0), lens=50, fstop=4.0, focus=(0.0, 0.0, 0.015))
+        camera((0.01, -0.15, 0.2), (0.022, 0.018, 0.0), lens=60, fstop=4.0, focus=(0.0, 0.0, 0.015))
 
     elif slug == "muse-stopwatch":
-        # Poly Haven scanned denim (colour, normal, roughness, height) at its real 27 cm repeat, plus a
-        # broad wash/fade so the indigo is not one flat value.
-        den = ph_texture("denim", "denim_fabric_04", scale=1.0, rot=math.radians(30), sheen=0.22, rough_add=0.12,
-                         normal=1.6, disp=0.8, tint="#93a3c4")
-        bc = den.bsdf.inputs["Base Color"].links[0].from_socket
-        fade = noise(den, coord(den, "Object", 9.0), 1.0, 3.0, 0.55)
-        fmul = den.node("ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY")
-        fmul.inputs["Factor"].default_value = 1.0
-        den.link(bc, fmul.inputs["A"])
-        den.link(maprange(den, fade, 0.35, 0.65, 0.82, 1.22), fmul.inputs["B"])
-        den.link(fmul.outputs["Result"], den.bsdf.inputs["Base Color"])
-        # the leg: a wide panel with a few soft folds rather than a flat board
-        bm = bmesh.new()
-        n_x, n_y = 120, 100
-        vs = [[bm.verts.new((-0.3 + 0.6 * i / n_x, -0.23 + 0.5 * j / n_y, 0.0)) for j in range(n_y + 1)]
-              for i in range(n_x + 1)]
-        for row in vs:
-            for v in row:
-                x, y = v.co.x, v.co.y
-                fold = (0.0016 * math.sin(x * 23 + y * 9) + 0.0011 * math.sin(x * 41 - y * 17 + 1.3)
-                        + 0.0022 * math.exp(-((x + 0.13 - 0.25 * y) / 0.018) ** 2))
-                v.co.z = fold * min(1.0, math.hypot(x, y - 0.05) / 0.12) - 0.0018
-        for i in range(n_x):
-            for j in range(n_y):
-                bm.faces.new((vs[i][j], vs[i + 1][j], vs[i + 1][j + 1], vs[i][j + 1]))
-        mesh_obj("jeans-leg", bm, den, smooth=True, sharp=80)
-        rig.rotation_euler = FLAT
-        rig.rotation_euler.z = math.radians(9)
-        drop_to(0.0005)
-        lo, hi = bounds(objs)
-        dev_r = size.x / 2
-        dev_t = size.y
-        top_y, dev_y = 0.035, 0.051
-        rig.location.x += 0.006
-        rig.location.y += dev_y
-        bpy.context.view_layer.update()
-        hw_top, hw_bot, bot_y, point_y = 0.074, 0.068, -0.095, -0.118
-
-        def pxy(u, v):
-            hw = hw_bot + (hw_top - hw_bot) * v
-            yb = bot_y + (point_y - bot_y) * (1 - abs(u))
-            return u * hw, yb + (top_y - yb) * v
-
-        def pz(x, y):
-            d = max(0.0, math.hypot(x - 0.006, y - dev_y) - dev_r * 0.8)
-            bulge = (dev_t + 0.0018) * math.exp(-(d / 0.026) ** 2)
-            edge_u = min(1.0, (hw_top - abs(x)) / 0.012)
-            edge_v = min(1.0, (y - point_y) / 0.03) if y < bot_y + 0.02 else 1.0
-            ripple = 0.0004 * math.sin(x * 260) * math.exp(-((y - top_y) / 0.01) ** 2)
-            return 0.0012 + bulge * max(0.0, min(edge_u, edge_v, 1.0)) ** 0.6 + ripple
-
-        nu, nv = 96, 80
-        bm = bmesh.new()
-        grid = [[bm.verts.new((*pxy(-1 + 2 * i / nu, j / nv), 0)) for j in range(nv + 1)] for i in range(nu + 1)]
-        for row in grid:
-            for v in row:
-                v.co.z = pz(v.co.x, v.co.y)
-        for i in range(nu):
-            for j in range(nv):
-                bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
-        pocket = mesh_obj("pocket", bm, den, smooth=True, sharp=80)
-        sol = pocket.modifiers.new("t", "SOLIDIFY")
-        sol.thickness, sol.offset = 0.0022, -1
-        # turned-over hem along the pocket mouth: a rounded edge with real thickness
-        hem = [(x, top_y - 0.0012, pz(x, top_y - 0.0012) - 0.0002) for x in
-               [-hw_top + 0.0015 + (2 * hw_top - 0.003) * k / 60 for k in range(61)]]
-        tube("pocket-hem", hem, 0.0013, den, res=10)
-        thread = Mat("thread")
-        thread.set(Base_Color=lin("#b98339"), Roughness=0.75, Sheen_Weight=1.0, Sheen_Roughness=0.6)
-
-        def stitch(points, lift=0.00035):
-            for (x0, y0), (x1, y1) in zip(points, points[1:]):
-                seg = math.hypot(x1 - x0, y1 - y0)
-                n = max(1, int(seg / 0.0031))
-                for k in range(n):
-                    jit = 0.05 * math.sin(k * 12.9898 + x0 * 7e3)  # hand-sewn unevenness
-                    ta, tb = (k + 0.2 + jit) / n, (k + 0.8 + jit) / n
-                    xa, ya = x0 + (x1 - x0) * ta, y0 + (y1 - y0) * ta
-                    xb, yb = x0 + (x1 - x0) * tb, y0 + (y1 - y0) * tb
-                    xm, ym = (xa + xb) / 2, (ya + yb) / 2
-                    tube("st", [(xa, ya, pz(xa, ya) + lift * 0.3), (xm, ym, pz(xm, ym) + lift),
-                                (xb, yb, pz(xb, yb) + lift * 0.3)], 0.0003, thread, res=5)
-
-        for inset in (0.006, 0.0105):
-            stitch([(-hw_top + 0.006, top_y - inset), (hw_top - 0.006, top_y - inset)])
-        for inset in (0.0045, 0.0085):
-            pts = [pxy(-1 + 2 * i / 30, 0.0) for i in range(31)]
-            pts = [(x * (1 - inset / 0.07), y + inset) for x, y in pts]
-            stitch([(-(hw_top - inset), top_y - 0.013)] + pts[1:-1] + [((hw_top - inset), top_y - 0.013)])
-        for off in (0.0, 0.005):
-            stitch([(-0.3, 0.105 + off), (0.3, 0.125 + off)], lift=0.0002)
-        rivet = metal("rivet", "#b07a45", 0.3)
-        for x in (-hw_top + 0.004, hw_top - 0.004):
-            cyl("rivet", 0.0028, 0.0012, (x, top_y - 0.004, pz(x, top_y - 0.004) + 0.0005), rivet, seg=48, bevel=0.0005)
-        world_hdri("lebombo", 1.0, rot=-30)
-        area("window", (-1.0, -0.5, 1.1), (0, 0.02, 0), (2.2, 2.2), 75, (1.0, 0.98, 0.95))
-        camera((0.025, -0.085, 0.155), (0.006, 0.04, 0.0), lens=55, fstop=5.6, focus=(0.006, 0.036, 0.012))
+        # on the desk beside a notebook, propped on nothing: face up, seen from the chair
+        desk_top("oak_veneer_01", "lythwood_room", rot=200)
+        place(FLAT, 14)
+        notebook(-0.128, 0.062, 16)
+        mug(0.105, 0.135, "#33585c")
+        area("window", (-0.8, 0.5, 0.75), (0, 0.02, 0), (0.9, 0.9), 34, (1.0, 0.97, 0.92))
+        camera((0.03, -0.155, 0.15), (-0.004, 0.012, 0.004), lens=60, fstop=5.0, focus=(0, -0.004, 0.012))
+        exposure = -0.15
 
     elif slug == "claude-lamp":
-        rbox("desk", (1.6, 1.0, 0.03), (0, 0.25, -0.015), ph_texture("desk", "american_walnut_veneer", coat=0.35,
-             coat_rough=0.12), bevel=0.002)
-        # felt desk mat under the stick so the screen's warm spill has something matte to land on
-        mat_t = 0.003
-        rbox("desk-mat", (0.5, 0.3, mat_t), (0.02, 0.02, mat_t / 2), ph_texture("desk-mat", "rough_linen", tint="#66666a",
-             scale=2.0, sheen=0.4, rough_add=0.2), bevel=0.0012)
-        # stood on its long side, screen towards the camera: the panel's light then falls on the mat in front
-        rig.rotation_euler = (0, math.radians(-90), math.radians(-10))
-        rig.location.x, rig.location.y = 0.02, -0.03
-        drop_to(mat_t)
-        # laptop (aluminium, lid at ~110 degrees, dim editor) back left
-        alu = metal("laptop-alu", "#a9acb0", 0.3, blast=0.05)
-        lx, ly, lr = -0.12, 0.17, math.radians(12)
-        rbox("laptop-base", (0.31, 0.215, 0.011), (lx, ly, 0.0055), alu, bevel=0.004, rot=(0, 0, lr))
-        lid_t = math.radians(-20)
-        Rl = Matrix.Rotation(lr, 3, "Z") @ Matrix.Rotation(lid_t, 3, "X")
-        hinge = Vector((lx, ly, 0.011)) + Matrix.Rotation(lr, 3, "Z") @ Vector((0, 0.107, 0))
-        lid_c = hinge + Rl @ Vector((0, 0, 0.105))
-        rbox("laptop-lid", (0.31, 0.005, 0.21), lid_c, alu, bevel=0.003, rot=(lid_t, 0, lr))
-        ed = Mat("laptop-screen")
-        tex = ed.node("ShaderNodeTexWave", wave_type="BANDS", bands_direction="Z")
-        tex.inputs["Scale"].default_value = 20.0
-        ramp = ed.node("ShaderNodeValToRGB")
-        ramp.color_ramp.elements[0].color = (0.03, 0.035, 0.06, 1)
-        ramp.color_ramp.elements[1].color = (0.22, 0.26, 0.4, 1)
-        ed.link(tex.outputs["Fac"], ramp.inputs["Fac"])
-        ed.link(ramp.outputs["Color"], ed.bsdf.inputs["Emission Color"])
-        ed.set(Base_Color=(0.01, 0.01, 0.012, 1), Roughness=0.08, Emission_Strength=1.2)
-        rbox("laptop-screen", (0.29, 0.001, 0.19), lid_c + Rl @ Vector((0, -0.003, 0.004)), ed, bevel=0,
-             rot=(lid_t, 0, lr))
-        mx, my = 0.125, 0.105
-        mugm = ceramic("mug", "#e4ddd0")
-        lathe("mug", [(0, 0.002), (0.036, 0.0), (0.0395, 0.004), (0.04, 0.09), (0.0385, 0.095), (0.0355, 0.093),
-                      (0.035, 0.008), (0, 0.006)], mugm, loc=(mx, my, 0))
-        torus("mug-handle", 0.023, 0.0055, (mx - 0.046, my, 0.048), mugm, rot=(math.radians(90), 0, 0), seg=64, ring=16)
-        world_hdri("hotel_room", 0.04, rot=40, tint=(0.8, 0.86, 1.0, 1))
-        area("window", (-0.9, 0.8, 0.9), (0, 0.1, 0), (1.0, 1.0), 2.5, (0.72, 0.8, 1.0))
-        area("room-lamp", (1.0, 0.9, 0.7), (0.05, 0.1, 0), (0.4, 0.4), 2.5, (1.0, 0.62, 0.32))
-        # The screen's own light: a camera-invisible emitter just above the glass, same size and colour
-        # as the panel, so the amber spill on the mat reads (a 1.14" emissive quad alone barely lights it).
-        bpy.context.view_layer.update()
-        scr = next(o for o in objs if o.name.startswith("plus2-screen"))
-        sl = scr.matrix_world.translation.copy()
-        lo, hi = bounds(objs)
-        sn = (scr.matrix_world.to_3x3() @ Vector((0, 0, 1))).normalized()
-        if sn.y > 0:
-            sn = -sn
-        sp = sl + sn * 0.0016
-        spill = area("screen-spill", sp, sp + sn, (0.022, 0.012), 0.045, (1.0, 0.42, 0.08))
-        spill.visible_glossy = False
-        exposure = 0.55
-        c = (lo + hi) / 2
-        cam = camera((c.x + 0.05, c.y - 0.19, 0.065), (c.x - 0.004, c.y + 0.03, 0.008), lens=50, fstop=2.8,
-                     focus=(c.x, c.y, hi.z))
+        # stood on its long side beside the keyboard, the screen towards the chair
+        desk_top("oak_veneer_01", "lythwood_room", rot=200)
+        rig.rotation_euler = (0, math.radians(-90), math.radians(-14))
+        drop_to(0.0)
+        c0, c1 = bounds(objs)
+        rig.location.x -= (c0.x + c1.x) / 2
+        rig.location.y -= (c0.y + c1.y) / 2
+        keyboard(0.075, 0.115, 6)
+        mug(-0.1, 0.13, "#33585c")
+        area("window", (-0.8, -0.1, 0.7), (0, 0, 0.02), (0.8, 1.0), 34, (1.0, 0.97, 0.92))
+        camera((-0.045, -0.17, 0.082), (0.002, 0.014, 0.0135), lens=58, fstop=6.3, focus=(0, -0.008, 0.012))
+        exposure = -0.1
 
     elif slug == "push-to-talk-remote":
         stand, parts = ph_model("painted_wooden_nightstand", loc=(0, 0, 0))
@@ -2254,27 +2413,119 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         area("window", (1.3, -0.7, 1.1), (0, 0.05, 0.05), (1.2, 1.4), 160, (1.0, 0.96, 0.9))
         camera((0.17, -0.47, 0.11), (0.045, 0.04, 0.045), lens=55, fstop=2.8, focus=(0.04, -0.02, 0.045))
 
-    elif slug in BODY:
-        turn = {"body-camera": -14, "body-microphone": -24, "body-speaker": 180, "body-robot": -10}[slug]
-        rig.rotation_euler = (0, 0, math.radians(turn))
+    elif slug == "tool-board-picker":
+        desk_top("oak_veneer_01", "lythwood_room", rot=200)
+        area("window", (-0.8, -0.2, 0.8), (0, 0, 0.02), (0.9, 1.1), 50, (1.0, 0.97, 0.92))
+        camera((0.0, -0.36, 0.27), (0.003, 0.004, 0.014), lens=63, fstop=11.0, focus=(0, -0.01, 0.02))
+        exposure = -0.1
+    elif slug.startswith("tool-"):
+        gap = 0.0145 if slug == "tool-failed-to-connect" else 0.0
+        desk_top("oak_veneer_01", "lythwood_room", rot=200)
+        rbox("mat", (0.21, 0.125, 0.003), (-0.02, 0.012, 0.0015), ph_texture("mat", "rough_linen", tint="#8fa39b",
+             scale=2.0, sheen=0.3, rough_add=0.2), bevel=0.0012, rot=(0, 0, math.radians(-8)))
+        place((0, 0), -90, z=0.0032)
+        usb = [o for o in objs if any(m and m.name.startswith("usb-shell") for m in o.data.materials)]
+        print("[scene] usb", [tuple(round(v, 4) for v in b) for b in bounds(usb)], flush=True)
+        u0, u1 = bounds(usb)
+        x, y, z = u0.x, (u0.y + u1.y) / 2, (u0.z + u1.z) / 2
+        # a USB-C plug: steel shell 8.3 x 2.5 mm, moulded grip, braided lead running off the mat
+        tip = x + 0.0055 - gap
+        shell = rrect_slab("plug-shell", 0.0083, 0.0025, 0.0095, 0.00122, metal("plug-steel", "#cfd1d3", 0.18), bevel=0.0001)
+        shell.rotation_euler = (math.radians(90), 0, math.radians(90))
+        bpy.context.view_layer.update()
+        shell.location = (tip - bounds([shell])[1].x, y, z)
+        # the open mouth of the plug, with its contact tongue slot
+        mouth = rrect_slab("plug-mouth", 0.0074, 0.0017, 0.0002, 0.0008, plastic("plug-dark", "#0c0c0d", 0.6))
+        mouth.rotation_euler = shell.rotation_euler
+        bpy.context.view_layer.update()
+        mouth.location = (tip + 0.00006 - bounds([mouth])[1].x, y, z)
+        grip = rbox("plug-grip", (0.020, 0.0112, 0.0056), (tip - 0.0065 - 0.010, y, z), plastic("plug-grip", "#b83c06", 0.5),
+                    bevel=0.0022, seg=6)
+        cx = tip - 0.0265
+        cord = plastic("cord", "#b83c06", 0.7)
+        cyl("plug-relief", 0.0024, 0.006, (cx - 0.003, y, z), cord, rot=(0, math.radians(90), 0), r2=0.0018, bevel=0.0003)
+        tube("cord", [(cx - 0.004, y, z), (cx - 0.014, y + 0.0005, z - 0.0004), (cx - 0.03, y + 0.004, 0.0052),
+                      (cx - 0.05, y + 0.016, 0.0048), (cx - 0.066, y + 0.04, 0.0047), (cx - 0.08, y + 0.08, 0.0046),
+                      (cx - 0.11, y + 0.13, 0.0036), (cx - 0.16, y + 0.2, 0.0022)], 0.0017, cord)
+        mug(0.11, 0.2, "#33585c")
+        area("window", (-0.6, 0.3, 0.55), (0, 0, 0), (0.7, 0.8), 34, (1.0, 0.97, 0.92))
+        area("fill", (0.5, -0.5, 0.5), (0, 0, 0), (0.6, 0.6), 7, (0.92, 0.96, 1.0))
+        if gap:
+            camera((0.02, -0.088, 0.074), (-0.012, 0.004, 0.004), lens=70, fstop=8.0, focus=(-0.006, 0.0, 0.006))
+        else:
+            camera((0.036, -0.05, 0.044), (-0.0045, 0.003, 0.004), lens=62, fstop=11.0, focus=(-0.002, 0.0, 0.007))
+        exposure = -0.1
+    elif slug == "body-robot":
+        desk_top("oak_veneer_01", "lythwood_room", rot=200)
+        place((0, 0), -14)
+        ph_model("potted_plant_04", loc=(0.2, 0.3, 0.0), rot_z=0.5)
+        area("window", (-0.8, -0.35, 0.7), (0, 0, 0.03), (0.8, 1.0), 42, (1.0, 0.97, 0.92))
+        camera((-0.125, -0.225, 0.092), (-0.004, 0.0, 0.0335), lens=66, fstop=4.0, focus=(-0.006, -0.026, 0.045))
+        exposure = -0.1
+    elif slug == "body-camera":
+        desk_top("oak_veneer_01", "lythwood_room", rot=200)
+        place((0, 0), -12)
+        ph_model("potted_plant_04", loc=(0.24, 0.33, 0.0), rot_z=1.6)
+        books(-0.2, 0.24, 0.3)
+        area("window", (-0.8, -0.35, 0.7), (0, 0, 0.03), (0.8, 1.0), 42, (1.0, 0.97, 0.92))
+        camera((-0.09, -0.27, 0.09), (0.006, 0.0, 0.034), lens=55, fstop=3.2, focus=(0, -0.016, 0.035))
+        exposure = -0.1
+    elif slug == "body-microphone":
+        desk_top("oak_veneer_01", "lythwood_room", rot=200)
+        rbox("mat", (0.21, 0.125, 0.003), (0.012, 0.012, 0.0015), ph_texture("mat", "rough_linen", tint="#8fa39b",
+             scale=2.0, sheen=0.3, rough_add=0.2), bevel=0.0012, rot=(0, 0, math.radians(-8)))
+        place((0, 0), -16, z=0.0032)
+        mug(-0.1, 0.165, "#33585c")
+        ph_model("pliers", loc=(0.095, 0.125, 0.0), rot_z=1.9)
+        area("window", (-0.7, 0.25, 0.6), (0, 0, 0), (0.7, 0.8), 34, (1.0, 0.97, 0.92))
+        area("fill", (0.6, -0.5, 0.5), (0, 0, 0), (0.6, 0.6), 7, (0.92, 0.96, 1.0))
+        camera((0.02, -0.175, 0.125), (0.0, 0.007, 0.004), lens=76, fstop=11.0, focus=(0, 0.0, 0.006))
+        exposure = -0.1
+    elif slug == "body-speaker":
+        desk_top("oak_veneer_01", "lythwood_room", rot=200)
+        place((0, 0), 158)
+        books(-0.15, 0.2, 0.25)
+        ph_model("potted_plant_04", loc=(0.22, 0.3, 0.0), rot_z=0.5)
+        area("window", (-0.8, 0.1, 0.7), (0, 0, 0.02), (0.8, 0.9), 34, (1.0, 0.97, 0.92))
+        camera((-0.05, -0.28, 0.15), (0.0, 0.006, 0.012), lens=58, fstop=4.0, focus=(0, -0.02, 0.024))
+        exposure = -0.1
+
+    elif slug.startswith(("hero-", "group-")):
+        _, pose, turn, az, el, frac = HEROES[slug[5:]] if slug.startswith("hero-") else (0, "group", 0, 0, 24, 1.0)
+        rig.rotation_euler = (*(FLAT[:2] if pose == "flat" else (0, 0)), math.radians(turn))
         drop_to(0.0)
         bpy.context.view_layer.update()
         a, b = bounds(objs)
         rig.location.x -= (a.x + b.x) / 2
         rig.location.y -= (a.y + b.y) / 2
         bpy.context.view_layer.update()
-        if slug == "body-camera":
-            studio("#5e615f", key=110, rim=40, fill=12)
-            product_camera(-26, 10, frac=0.86, fstop=8.0)
-        elif slug == "body-microphone":
-            studio("#646866", key=100, rim=30, fill=10)
-            product_camera(-14, 30, frac=1.38, fstop=16.0, lens=100.0)
-        elif slug == "body-speaker":
-            studio("#5b5e5c", key=90, rim=34, fill=10)
-            product_camera(-32, 24, frac=0.98, fstop=8.0)
-        else:
-            studio("#5e615f", key=110, rim=40, fill=12)
-            product_camera(-28, 9, frac=0.86, fstop=8.0)
+        if args.glb:
+            export_glb(Path(args.glb))
+        k = max((b - a)) / 0.07
+        hero_studio("#8d9a90", k)
+        exposure = -1.6
+        look = "AgX - Medium High Contrast"
+        for m in bpy.data.materials:  # screens read at the same brightness in every picture
+            if m.name.endswith("-screen") and m.name != "echo-screen":
+                m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = \
+                    2.6 if m.name.startswith("plus2") else 5.6
+        cam = product_camera(az, el, frac=frac, fstop=26.0, lens=95.0)
+        # a dim card in the mirror direction of the glass: its soft edge draws a sheen across half the screen
+        n = Vector((0, 0, 1)) if pose in ("flat", "top") else Matrix.Rotation(math.radians(turn), 3, "Z") @ Vector((0, -1, 0))
+        mid = Vector((0, 0, bounds(objs)[1].z * (1 if pose in ("flat", "top") else 0.5)))
+        c = (cam.location - mid).normalized()
+        r = (2 * n.dot(c) * n - c).normalized()
+        side = r.cross(Vector((0, 0, 1))).normalized()
+        up = side.cross(r).normalized()
+        w = 0.34 * k if pose != "group" else 0.01
+        spot = mid + r * 0.5 * k + side * w * 0.52 + up * w * 0.35
+        area("sheen", spot, mid, (w, w * 1.5), 1.1 * k * k, (0.96, 0.98, 1.0))
+
+    if slug in BODY or slug in ("muse-stopwatch", "ai-charm", "claude-lamp") or slug.startswith("tool-"):
+        look = "AgX - Medium High Contrast"
+        for m in bpy.data.materials:
+            if m.name.endswith("-screen"):
+                m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value *= 1.9
 
     # ------------------------------------------------------------ render
     if os.environ.get("HS_CAM"):  # debug: "x,y,z,tx,ty,tz,lens" overrides the shot (no depth of field)
@@ -2324,9 +2575,9 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
     scene.cycles.caustics_reflective = False
     scene.cycles.caustics_refractive = False
     scene.view_settings.view_transform = "AgX"
-    for look in ("AgX - Base Contrast", "Base Contrast", "None"):
+    for name in (look, "AgX - Base Contrast", "Base Contrast", "None"):
         try:
-            scene.view_settings.look = look
+            scene.view_settings.look = name
             break
         except TypeError:
             continue
@@ -2336,6 +2587,44 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
     if args.save_blend:
         bpy.ops.wm.save_as_mainfile(filepath=str(Path(args.out).with_suffix(".blend")))
     scene.render.filepath = str(Path(args.out).resolve())
+    if args.frames:
+        # The product turns, the camera and lamps stay: pull the lens back so no corner leaves the frame.
+        start, end = (int(v) for v in args.frames.split(":"))
+        scene.render.use_persistent_data = True
+        scene.render.image_settings.file_format = "JPEG"
+        scene.render.image_settings.quality = 95
+        if args.film:
+            # A slow camera drift that ends where it began, with one picture of the screen per frame.
+            count = len(list(Path(args.film).glob("f*.png")))
+            pivot = Vector((0, 0, (dlo.z + dhi.z) / 2))
+            arm = scene.camera.location - pivot
+            turn0 = scene.camera.rotation_euler.to_matrix()
+            node = next(n for m in bpy.data.materials if m.name.endswith("-screen")
+                        for n in m.node_tree.nodes if n.type == "TEX_IMAGE")
+            for f in range(start, end):
+                swing = Matrix.Rotation(math.radians(5.5 * math.sin(2 * math.pi * f / count)), 3, "Z")
+                scene.camera.location = pivot + swing @ arm
+                scene.camera.rotation_euler = (swing @ turn0).to_euler()
+                old = node.image
+                node.image = bpy.data.images.load(str(Path(args.film) / f"f{f:03d}.png"))
+                bpy.data.images.remove(old)
+                scene.render.filepath = str(Path(args.out).resolve() / f"f{f:03d}.jpg")
+                bpy.ops.render.render(write_still=True)
+            print(f"[scene] {slug}: film {start}-{end} in {time.time() - t0:.0f}s", flush=True)
+            return
+        spin = link(bpy.data.objects.new("spin", None))
+        rig.parent = spin
+        r_xy = max((o.matrix_world @ Vector(c)).to_2d().length for o in objs for c in o.bound_box)
+        cam = scene.camera
+        cam.data.lens *= min(1.0, (0.40 * (cam.location - Vector((0, 0, (dlo.z + dhi.z) / 2))).length * 36 / cam.data.lens) / r_xy)
+        # M5Stack publishes StackChan's shells but not the parts that fill its open back, so it swings across the front.
+        swing_only = slug.endswith("m5stack-stackchan")
+        for f in range(start, end):
+            spin.rotation_euler = (0, 0, math.radians(62 * math.sin(2 * math.pi * f / 72)) if swing_only else 2 * math.pi * f / 72)
+            scene.render.filepath = str(Path(args.out).resolve() / f"f{f:03d}.jpg")
+            bpy.ops.render.render(write_still=True)
+        print(f"[scene] {slug}: frames {start}-{end} in {time.time() - t0:.0f}s", flush=True)
+        return
     bpy.ops.render.render(write_still=True)
     print(f"[scene] {slug}: {dev}, {args.res} @ {args.samples} spp in {time.time() - t0:.0f}s", flush=True)
 

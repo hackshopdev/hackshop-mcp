@@ -2,6 +2,7 @@ import { formatUsd } from "@/lib/tools/sources";
 import Link from "next/link";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { ProductTile } from "@/components/ProductTile";
 import { StartBuildButton } from "@/components/StartBuildButton";
 import { pageMetadata } from "@/lib/page-metadata";
 import { embodimentRecipe } from "@/lib/embodiment-recipes";
@@ -12,6 +13,8 @@ import {
   VERIFIED_TEMPLATE_COUNT,
   type Template,
 } from "@/lib/templates";
+import { templatePicture } from "@/lib/template-pictures";
+import styles from "./templates.module.css";
 
 export const metadata = pageMetadata(
   "Project templates · hackshop-mcp",
@@ -35,122 +38,64 @@ const VIABILITY_COLOR: Record<Template["viability"], string> = {
 
 function ProjectCard({ t }: { t: Template }) {
   const recipe = embodimentRecipe(t.slug);
+  const picture = templatePicture(t);
+  const cost =
+    t.est_cost_usd.min === 0
+      ? `~${formatUsd(t.est_cost_usd.max)} or free`
+      : t.est_cost_usd.min === t.est_cost_usd.max
+        ? `~${formatUsd(t.est_cost_usd.min)}`
+        : `${formatUsd(t.est_cost_usd.min)}-${formatUsd(t.est_cost_usd.max).slice(1)}`;
   return (
-    <article
-      style={{
-        background: "var(--code-bg)",
-        border: "1px solid var(--border)",
-        borderRadius: 10,
-        padding: "18px 20px",
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          alignItems: "baseline",
-          justifyContent: "space-between",
-          gap: 12,
-          flexWrap: "wrap",
-          marginBottom: 8,
-        }}
-      >
-        <h3 style={{ margin: 0, fontSize: 17 }}>{t.title}</h3>
-        <span
-          style={{
-            color: VIABILITY_COLOR[t.viability],
-            fontSize: 12,
-            fontWeight: 600,
-            textTransform: "uppercase",
-            letterSpacing: "0.04em",
-          }}
-        >
-          {VIABILITY_LABEL[t.viability]} · diff {t.difficulty}/5 ·{" "}
-          {t.est_cost_usd.min === 0
-            ? `~${formatUsd(t.est_cost_usd.max)} or free`
-            : t.est_cost_usd.min === t.est_cost_usd.max
-              ? `~${formatUsd(t.est_cost_usd.min)}`
-              : `${formatUsd(t.est_cost_usd.min)}-${formatUsd(t.est_cost_usd.max).slice(1)}`}{" "}
-          {t.est_setup_hours_max
-            ? `· ${t.est_setup_hours_min === t.est_setup_hours_max ? `~${t.est_setup_hours_min}h` : `${t.est_setup_hours_min}-${t.est_setup_hours_max}h`} setup`
-            : ""}
-        </span>
-      </div>
-      <p style={{ margin: "0 0 10px", fontSize: 15, color: "var(--fg)" }}>
-        {t.blurb}
-      </p>
-      <p
-        style={{
-          margin: "0 0 14px",
-          fontSize: 13,
-          color: "var(--muted)",
-          lineHeight: 1.5,
-        }}
-      >
-        <strong style={{ color: "var(--fg)" }}>Why this works: </strong>
-        {t.viability_note}
-      </p>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {recipe ? (
+    <article className={styles.card}>
+      {picture ? (
+        <ProductTile deviceId={picture} name="" className={styles.picture} sizes="(max-width: 700px) 92vw, 380px" />
+      ) : null}
+      <div className={styles.text}>
+        <h3>{t.title}</h3>
+        <p className={styles.meta}>
+          <strong style={{ color: VIABILITY_COLOR[t.viability] }}>{VIABILITY_LABEL[t.viability]}</strong>
+          <span>Difficulty {t.difficulty}/5</span>
+          <span>{cost}</span>
+          {t.est_setup_hours_max ? (
+            <span>
+              {t.est_setup_hours_min === t.est_setup_hours_max
+                ? `~${t.est_setup_hours_min}h`
+                : `${t.est_setup_hours_min}-${t.est_setup_hours_max}h`}{" "}
+              setup
+            </span>
+          ) : null}
+        </p>
+        <p>{t.blurb}</p>
+        <p className={styles.note}>
+          <strong>Why this works: </strong>
+          {t.viability_note}
+        </p>
+        <div className={styles.actions}>
+          {recipe ? (
+            <Link href={`/builds/${recipe.slug}`} className={styles.primary}>
+              See full recipe →
+            </Link>
+          ) : null}
+          {t.device_id ? (
+            <StartBuildButton
+              deviceId={t.device_id}
+              idea={t.prompt}
+              source="template"
+              label="Start this build"
+              className={recipe ? styles.secondary : styles.primary}
+            />
+          ) : null}
           <Link
-            href={`/builds/${recipe.slug}`}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              minHeight: 40,
-              padding: "8px 14px",
-              background: "var(--accent)",
-              border: "1px solid var(--accent)",
-              color: "#111",
-              fontSize: 14,
-              fontWeight: 700,
-              borderRadius: 6,
-              textDecoration: "none",
-            }}
+            href={
+              t.category === "agents"
+                ? `/?idea=${encodeURIComponent(t.prompt)}#start`
+                : `/?scout=${encodeURIComponent(t.prompt)}#scout`
+            }
+            className={t.device_id ? styles.secondary : styles.primary}
           >
-            See full recipe →
+            {t.category === "agents" ? "Compare boards for this →" : "Try this idea →"}
           </Link>
-        ) : null}
-        {t.device_id ? (
-          <StartBuildButton
-            deviceId={t.device_id}
-            idea={t.prompt}
-            source="template"
-            label="Start this build"
-            style={{
-              minHeight: 40,
-              padding: "8px 14px",
-              background: recipe ? "transparent" : "var(--accent)",
-              color: recipe ? "var(--fg)" : "#111",
-              border: recipe ? "1px solid var(--border)" : "1px solid var(--accent)",
-              borderRadius: 6,
-              fontSize: 14,
-              fontWeight: 700,
-              cursor: "pointer",
-            }}
-          />
-        ) : null}
-        <Link
-          href={
-            t.category === "agents"
-              ? `/?idea=${encodeURIComponent(t.prompt)}#start`
-              : `/?scout=${encodeURIComponent(t.prompt)}#scout`
-          }
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            minHeight: 40,
-            padding: "8px 14px",
-            background: t.device_id ? "transparent" : "var(--accent)",
-            border: t.device_id ? "1px solid var(--border)" : "1px solid var(--accent)",
-            color: t.device_id ? "var(--fg)" : "#111",
-            fontSize: 14,
-            fontWeight: 600,
-            borderRadius: 6,
-            textDecoration: "none",
-          }}
-        >
-          {t.category === "agents" ? "Compare boards for this →" : "Try this idea →"}
-        </Link>
+        </div>
       </div>
     </article>
   );
@@ -171,7 +116,7 @@ export default function TemplatesPage() {
   return (
     <>
     <SiteHeader />
-    <main>
+    <main className={styles.main}>
       <header>
         <h1>Project templates</h1>
         <p className="tagline">
@@ -212,13 +157,7 @@ export default function TemplatesPage() {
           return (
             <section key={cat}>
               <h2>{TEMPLATE_CATEGORIES[cat]}</h2>
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr",
-                  gap: 12,
-                }}
-              >
+              <div className={styles.grid}>
                 {items.map((t) => (
                   <ProjectCard key={t.slug} t={t} />
                 ))}

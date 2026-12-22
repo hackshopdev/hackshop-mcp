@@ -147,6 +147,27 @@
   overflow-wrap: anywhere;
 }
 
+/* Device cards on /store and /muse: a full-width picture on top. Phones keep the compact row. */
+@media (min-width: 641px) {
+  .pictured {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 0;
+    overflow: hidden;
+  }
+
+  .pictured > .thumb {
+    width: auto;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    margin: 0 -14px 14px;
+    border-radius: 0;
+  }
+
+  .pictured > .body {
+    min-height: 96px;
+  }
+}
+
 .iconThumb {
   display: flex;
   align-items: center;

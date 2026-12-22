@@ -137,12 +137,16 @@ describe("board models", () => {
     for (const m of BOARD_MODELS) {
       const dims = DIMENSION_SOURCES[m.deviceId];
       expect(dims, m.deviceId).toBeDefined();
-      expect(m.outer.w).toBe(dims!.w.value);
-      expect(m.outer.h).toBe(dims!.h.value);
+      // Seeed lists the Watcher as 69 x 65 without saying which side is which.
+      // Its CAD shows 65 wide and 69 tall, so the model swaps the two.
+      const upright = m.deviceId === "seeed-sensecap-watcher";
+      const listed = { w: dims!.w.value, h: dims!.h.value };
+      expect(m.outer.w).toBe(upright ? listed.h : listed.w);
+      expect(m.outer.h).toBe(upright ? listed.w : listed.h);
       expect(m.outer.t).toBe(dims!.t.value);
       const physical = catalog.find((device) => device.id === m.deviceId)?.physical;
       for (const key of ["w", "h", "t"] as const) {
-        const value = physical?.size_mm[key];
+        const value = physical?.size_mm[upright && key !== "t" ? (key === "w" ? "h" : "w") : key];
         if (typeof value === "number") expect(m.outer[key], `${m.deviceId}.${key}`).toBe(value);
       }
     }

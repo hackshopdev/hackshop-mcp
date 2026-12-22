@@ -1,31 +1,34 @@
 # Use-case scene assets: credits and licences
 
-## Concept images (since 2026-12-21)
+## Which pictures are 3D renders and which came from an image model
 
-The pictures in `site/public/scenes/`, `site/public/body/` and `site/public/tools/`
-are **computer-generated concept images, not photos of finished builds**. They were
-made with an image model (Higgsfield: Nano Banana 3 and Seedream 5.5). For the scene
-and `/body` pictures, our own renders of each device were the reference, so the
-device keeps its real shape. The `/tools` pictures show generic parts.
+Nothing on the site is a photo of a finished build. The site labels these pictures
+"Concept image" (「イメージ画像」) and their alt text starts the same way. Screen
+content is illustrative. Names and calendar entries are made up.
 
-The site labels them "Concept image" (「イメージ画像」) and their alt text starts the
-same way. Screen content is illustrative. Names and calendar entries are made up.
+**Blender renders of the makers' own 3D files** (`scripts/blender/photoreal_scenes.py`,
+screens from `scripts/blender/hero_screens.py`; sources and licences in the table below):
 
-The device credits below still apply, because the references came from those
-manufacturer files. The Seeed (CC BY-SA 4.0) and Voice PE (CC BY 4.0) credits stay
-visible on the pages.
+- `site/public/scenes/`: `muse-stopwatch`, `ai-charm`, `claude-lamp`
+- `site/public/body/`: `robot`, `microphone`, `speaker`
+- `site/public/tools/`: `esp32-failed-to-connect`, `esp32-usb-driver-finder`, `muse-board-picker`
+- `site/public/renders/`: the M5Stack StickS3 and StackChan. The GeekMagic SmallTV Ultra has
+  no published 3D file, so it is modelled from its product photos.
 
-The two project covers on `/community` (`site/public/builds/*/cover.webp`) were made the
-same way, from our own renders of those assemblies.
+**Image-model pictures** (Higgsfield: Nano Banana 3 and Seedream 5.5): the other
+pictures in `site/public/scenes/`, `site/public/body/` and `site/public/tools/`, and the
+two project covers on `/community` (`site/public/builds/*/cover.webp`). For the scene and
+`/body` pictures, our own renders of each device were the reference, so the device keeps
+its real shape. The `/tools` pictures show generic parts.
 
+The Seeed (CC BY-SA 4.0) and Voice PE (CC BY 4.0) credits stay visible on the pages.
 The share cards in `site/public/social/<locale>/uses/` use the same scene pictures.
 
 ## Reference renders (before 2026-12-21)
 
-The rest of this file describes the 3D renders these pictures replaced. The scripts
-still work and are the source of the device references. Do not run their
-`publish` step: it writes over the concept images in `site/public/scenes/` and
-`site/public/body/`.
+The rest of this file describes the first set of 3D renders and lists every 3D file,
+texture and prop the scripts use. Do not run the scripts' `publish` step: it would write
+the old set over the current pictures in `site/public/scenes/` and `site/public/body/`.
 
 The first seven scenes were made by `scripts/blender/photoreal_scenes.py`.
 No third-party model or texture file is committed to this repo. Every file is
@@ -52,6 +55,9 @@ printer is a generic shape, not a specific product.
 | claude-lamp | M5Stack StickC Plus2 | `Products/K016-P_StickC-Plus/Structures/StickC-Plus.stl`, same repo and commit | MIT, (c) M5Stack |
 | fridge-calendar | Seeed reTerminal E1001 | [reTerminal_E1001_E1002_3D.stp](https://files.seeedstudio.com/wiki/reterminal_e10xx/res/reTerminal_E1001_E1002_3D.stp) | Seeed wiki content is CC BY-SA 4.0 ([licence page](https://wiki.seeedstudio.com/License/)) |
 | ai-charm | Waveshare ESP32-S3-Touch-AMOLED-1.75C | [ESP32-S3-Touch-AMOLED-1.75C-2D3D.zip](https://files.waveshare.net/wiki/ESP32-S3-Touch-AMOLED-1.75C/ESP32-S3-Touch-AMOLED-1.75C-2D3D.zip) | No licence stated; published free on Waveshare's docs page for the product, no restriction found |
+| body-robot | M5Stack StackChan | CoreS3 and StackChan structure files, [m5stack/M5_Hardware](https://github.com/m5stack/M5_Hardware) | MIT, (c) M5Stack |
+| body-microphone, both USB tool pictures, muse-board-picker | Seeed reSpeaker Lite with XIAO ESP32-S3 | Seeed's published STEP files (URLs in `scene-assets.json`) | CC BY-SA 4.0 |
+| body-speaker | Home Assistant Voice PE | enclosure files, Nabu Casa / Home Assistant | CC BY 4.0 |
 | old-echo-muse-speaker | Amazon Echo Show 5 (2nd gen) | none published; modelled in `photoreal_scenes.py` from the published size (148 x 86 x 73 mm) and product photos | n/a |
 
 Notes:

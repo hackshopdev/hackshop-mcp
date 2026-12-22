@@ -90,13 +90,13 @@ export function StoreCard({
   const [price, total] = priceLines(board, locale);
 
   return (
-    <article className={catalogue.card} id={board.slug ?? board.device_id}>
+    <article className={`${catalogue.card} ${catalogue.pictured}`} id={board.slug ?? board.device_id}>
       <ProductTile
         deviceId={board.device_id}
         name={name}
         hasPhoto={board.has_photo}
         className={catalogue.thumb}
-        sizes="92px"
+        sizes="(max-width: 640px) 92px, 400px"
       />
       <div className={catalogue.body}>
         <h3 className={catalogue.title}>

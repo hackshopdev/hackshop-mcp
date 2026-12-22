@@ -11,6 +11,12 @@ import { VerticalBlurShader } from "three/examples/jsm/shaders/VerticalBlurShade
 //   ...on webglcontextrestored: studio.rebuild();
 //   ...on unmount: studio.dispose();
 //
+// The look matches the still renders in public/renders: a pale sage seamless
+// backdrop, big soft boxes and a soft shadow on the sweep. The backdrop itself
+// is CSS (components/stage.module.css) behind a transparent canvas, so it is
+// there before WebGL starts, costs no fill rate and stays exactly the same
+// colour in every viewer. Only the shadows are drawn on the floor in WebGL.
+//
 // Tone mapping: Khronos PBR Neutral rather than AgX. Neutral is built for
 // product rendering: it leaves base colours (the #ff7a00 accent, case
 // colours, screen UI) almost 1:1 up to ~80% brightness and only rolls off the
@@ -57,6 +63,8 @@ export interface StudioOptions extends StudioFrame {
   selfShadows?: boolean;
   /** Soft contact shadow under the subject. Default on. */
   contactShadow?: boolean | ContactShadowOptions;
+  /** Strength of the soft key-light shadow that falls on the sweep (0-1). 0 turns it off. */
+  floorShadow?: number;
 }
 
 export interface Studio {
@@ -81,19 +89,19 @@ export interface Studio {
 export const STUDIO_PRESETS = {
   standard: {
     exposure: 1.0,
-    environmentIntensity: 1.0,
-    keyIntensity: 1.9,
-    rimIntensity: 1.1,
-    fillIntensity: 0.35,
-    hemiIntensity: 0.45,
+    environmentIntensity: 0.62,
+    keyIntensity: 1.7,
+    rimIntensity: 0.9,
+    fillIntensity: 0.25,
+    hemiIntensity: 0.15,
   },
   recipe: {
-    exposure: 1.08,
-    environmentIntensity: 1.15,
-    keyIntensity: 2.0,
-    rimIntensity: 1.4,
-    fillIntensity: 0.7,
-    hemiIntensity: 0.3,
+    exposure: 1.0,
+    environmentIntensity: 0.66,
+    keyIntensity: 1.75,
+    rimIntensity: 1.0,
+    fillIntensity: 0.35,
+    hemiIntensity: 0.15,
   },
 } as const satisfies Record<string, Partial<StudioOptions>>;
 
@@ -120,16 +128,21 @@ interface Softbox {
  */
 export const SOFTBOXES: readonly Softbox[] = [
   // Big overhead box: the long soft highlight across tops and glass.
-  { name: "top", size: [9, 6], position: [0, 9.5, 1], color: "#fff7ee", intensity: 1.8 },
+  { name: "top", size: [10, 6.5], position: [0, 9.5, 1], color: "#fffaf2", intensity: 3.2 },
   // Key box front-right: the main shape-defining reflection on metal.
-  { name: "key", size: [3.2, 7], position: [7.5, 3, 6.5], color: "#fff3e2", intensity: 3.4 },
-  // Fill strip front-left, cooler and dimmer.
-  { name: "fill", size: [2.2, 8], position: [-8.5, 1.5, 4], color: "#e9f0ff", intensity: 1.6 },
+  { name: "key", size: [4.2, 7.5], position: [7.8, 3.4, 5.6], color: "#fff6ea", intensity: 5.2 },
+  // Fill strip front-left, a little cooler and dimmer.
+  { name: "fill", size: [2.6, 8], position: [-8.8, 2, 3.4], color: "#eef6f3", intensity: 2.6 },
   // Two rim strips behind, for edge highlights on round cases.
-  { name: "rim-left", size: [1.4, 8], position: [-6.5, 2, -7.5], color: "#dfe8ff", intensity: 3.2 },
-  { name: "rim-right", size: [1.4, 8], position: [7, 2, -6.5], color: "#fff4e6", intensity: 2.2 },
-  // Low front card: lifts the underside of curved metal a little.
-  { name: "bounce", size: [10, 2], position: [0, -6, 7], color: "#ffffff", intensity: 0.45 },
+  { name: "rim-left", size: [1.8, 8], position: [-6.5, 3, -7.5], color: "#f1f7f5", intensity: 4.2 },
+  { name: "rim-right", size: [1.8, 8], position: [7, 3, -6.5], color: "#fff6ea", intensity: 3.4 },
+];
+
+/** Dark flags between the boxes. Metal and glass need something dark to reflect, or they turn flat grey. */
+const FLAGS: ReadonlyArray<Pick<Softbox, "name" | "size" | "position">> = [
+  { name: "front", size: [3.4, 9], position: [1.6, 1, 10.5] },
+  { name: "left", size: [2.4, 9], position: [-10.5, 1, -2] },
+  { name: "right", size: [2.4, 9], position: [10.5, 1, -1.4] },
 ];
 
 /** Builds the procedural softbox studio scene that PMREM turns into an environment map. */
@@ -137,22 +150,39 @@ export function createSoftboxScene(): THREE.Scene {
   const scene = new THREE.Scene();
   scene.name = "softbox-studio";
 
-  // Dark cyclorama: near-black walls with a slightly lighter floor so metal
-  // keeps a hint of ground bounce instead of reflecting pure black.
+  // Pale sage cyclorama: bright above, falling off to a darker sweep below so
+  // rounded parts keep a readable light-to-dark roll.
+  const geometry = new THREE.SphereGeometry(14, 32, 24);
+  const position = geometry.getAttribute("position");
+  const colors = new Float32Array(position.count * 3);
+  const sky = new THREE.Color("#dfe6e1");
+  const horizon = new THREE.Color("#a3b0a9");
+  const sweep = new THREE.Color("#7d8a83");
+  const mixed = new THREE.Color();
+  for (let i = 0; i < position.count; i += 1) {
+    const h = position.getY(i) / 14;
+    if (h >= 0) mixed.copy(horizon).lerp(sky, Math.min(1, h * 1.4));
+    else mixed.copy(horizon).lerp(sweep, Math.min(1, -h * 1.6));
+    mixed.toArray(colors, i * 3);
+  }
+  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
   const room = new THREE.Mesh(
-    new THREE.BoxGeometry(24, 24, 24),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color("#0c0d10"), side: THREE.BackSide }),
+    geometry,
+    new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }),
   );
   room.name = "room";
   scene.add(room);
-  const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(24, 24),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color("#2b2c30") }),
-  );
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -11.9;
-  floor.name = "floor";
-  scene.add(floor);
+
+  for (const flag of FLAGS) {
+    const panel = new THREE.Mesh(
+      new THREE.PlaneGeometry(flag.size[0], flag.size[1]),
+      new THREE.MeshBasicMaterial({ color: "#1b2421", side: THREE.DoubleSide }),
+    );
+    panel.name = `flag-${flag.name}`;
+    panel.position.set(...flag.position);
+    panel.lookAt(0, 0, 0);
+    scene.add(panel);
+  }
 
   for (const box of SOFTBOXES) {
     const color = new THREE.Color(box.color).multiplyScalar(box.intensity);
@@ -209,6 +239,8 @@ class ContactShadow {
         transparent: true,
         depthWrite: false,
         toneMapped: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
       }),
     );
     this.plane.name = "contact-shadow-plane";
@@ -275,9 +307,9 @@ class ContactShadow {
   }
 
   frame({ center, radius, floorY }: StudioFrame): void {
-    this.size = Math.max(1, radius * this.options.size);
-    const height = Math.max(1, radius * this.options.height);
-    this.group.position.set(center.x, floorY + Math.max(0.05, radius * 0.0015), center.z);
+    this.size = radius * this.options.size;
+    const height = radius * this.options.height;
+    this.group.position.set(center.x, floorY - radius * 0.002, center.z);
     this.plane.scale.set(this.size, -1, this.size);
     this.blurPlane.scale.set(this.size, 1, this.size);
     const half = this.size / 2;
@@ -356,7 +388,7 @@ function subjectSignature(subject: THREE.Object3D | undefined): string {
   for (const child of subject.children) {
     const e = child.matrixWorld.elements;
     const geometry = (child as THREE.Mesh).geometry;
-    sig += `${child.visible ? 1 : 0}${geometry?.uuid ?? ""}${e[12]!.toFixed(2)},${e[13]!.toFixed(2)},${e[14]!.toFixed(2)};`;
+    sig += `${child.visible ? 1 : 0}${geometry?.uuid ?? ""}${e[12]!.toPrecision(5)},${e[13]!.toPrecision(5)},${e[14]!.toPrecision(5)};`;
   }
   return sig;
 }
@@ -398,22 +430,21 @@ export function createStudio(
   scene.environmentIntensity = options.environmentIntensity ?? preset.environmentIntensity;
 
   // Lights -----------------------------------------------------------------
-  const hemi = new THREE.HemisphereLight("#eef2ff", "#2a2420", options.hemiIntensity ?? preset.hemiIntensity);
+  const hemi = new THREE.HemisphereLight("#f4f8f5", "#6f7b75", options.hemiIntensity ?? preset.hemiIntensity);
   hemi.name = "studio-hemi";
-  const key = new THREE.DirectionalLight("#fff5e8", options.keyIntensity ?? preset.keyIntensity);
+  const key = new THREE.DirectionalLight("#fff6ea", options.keyIntensity ?? preset.keyIntensity);
   key.name = "studio-key";
   key.castShadow = selfShadows;
   key.shadow.mapSize.set(1024, 1024);
-  key.shadow.radius = 6;
-  key.shadow.bias = -0.0004;
-  key.shadow.normalBias = 0.02;
-  const rim = new THREE.DirectionalLight("#cfdcff", options.rimIntensity ?? preset.rimIntensity);
+  key.shadow.radius = 7;
+  key.shadow.bias = -0.0006;
+  const rim = new THREE.DirectionalLight("#f3faf7", options.rimIntensity ?? preset.rimIntensity);
   rim.name = "studio-rim";
   // Soft fill from the front-left. A DirectionalLight instead of the old
   // RectAreaLight: that one needed RectAreaLightUniformsLib.init() and
   // contributed nothing without it; the softbox environment already gives
   // the broad area-light reflections.
-  const fill = new THREE.DirectionalLight("#e6fff6", options.fillIntensity ?? preset.fillIntensity);
+  const fill = new THREE.DirectionalLight("#eef6f3", options.fillIntensity ?? preset.fillIntensity);
   fill.name = "studio-fill";
   scene.add(hemi, key, key.target, rim, rim.target, fill, fill.target);
 
@@ -423,9 +454,9 @@ export function createStudio(
     shadowOptions === false
       ? null
       : new ContactShadow({
-          opacity: 0.72,
-          blur: 3.2,
-          darkness: 1.25,
+          opacity: 0.62,
+          blur: 3.6,
+          darkness: 1.3,
           resolution: 512,
           size: 2.6,
           height: 0.9,
@@ -433,12 +464,29 @@ export function createStudio(
         });
   if (contact) scene.add(contact.group);
 
+  // Soft key shadow on the sweep: grounds the subject and gives the light a
+  // direction, as in the still renders.
+  const floorStrength = selfShadows ? (options.floorShadow ?? 0.2) : 0;
+  const floor =
+    floorStrength > 0
+      ? new THREE.Mesh(
+          new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+          new THREE.ShadowMaterial({ color: "#14241e", opacity: floorStrength, depthWrite: false }),
+        )
+      : null;
+  if (floor) {
+    floor.name = "studio-floor-shadow";
+    floor.receiveShadow = true;
+    floor.raycast = () => {};
+    scene.add(floor);
+  }
+
   let dirty = true;
   let lastSignature = "";
 
   const frame = ({ center, radius, floorY }: StudioFrame) => {
-    const r = Math.max(radius, 1);
-    key.position.set(center.x + r * 0.9, center.y + r * 1.6, center.z + r * 1.2);
+    const r = Math.max(radius, 1e-4);
+    key.position.set(center.x + r * 1.0, center.y + r * 1.9, center.z + r * 1.0);
     key.target.position.copy(center);
     const cam = key.shadow.camera;
     cam.left = -r * 1.4;
@@ -448,6 +496,7 @@ export function createStudio(
     cam.near = r * 0.2;
     cam.far = r * 5;
     cam.updateProjectionMatrix();
+    key.shadow.normalBias = r * 0.003;
     rim.position.set(center.x - r * 1.2, center.y + r * 0.8, center.z - r * 1.4);
     rim.target.position.copy(center);
     fill.position.set(center.x - r * 1.4, center.y + r * 0.6, center.z + r * 1.4);
@@ -456,6 +505,11 @@ export function createStudio(
     rim.target.updateMatrixWorld();
     fill.target.updateMatrixWorld();
     contact?.frame({ center, radius: r, floorY });
+    if (floor) {
+      floor.position.set(center.x, floorY, center.z);
+      floor.scale.setScalar(r * 6);
+      floor.updateMatrixWorld();
+    }
     dirty = true;
   };
   frame(options);
@@ -472,7 +526,9 @@ export function createStudio(
       if (!dirty && signature === lastSignature) return;
       lastSignature = signature;
       dirty = false;
+      if (floor) floor.visible = false;
       contact.render(renderer, scene);
+      if (floor) floor.visible = true;
     },
     rebuild() {
       buildEnvironment(true);
@@ -481,6 +537,11 @@ export function createStudio(
     },
     dispose() {
       contact?.dispose();
+      if (floor) {
+        floor.removeFromParent();
+        floor.geometry.dispose();
+        floor.material.dispose();
+      }
       scene.remove(hemi, key, key.target, rim, rim.target, fill, fill.target);
       key.shadow.map?.dispose();
       if (scene.environment === envTarget?.texture) scene.environment = null;

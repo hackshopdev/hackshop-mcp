@@ -9,7 +9,7 @@ const covers = {
     name: "SenseCAP Watcher", en: "Explore the 3D model", ja: "3Dモデルの内部を見る",
   },
   resources: {
-    image: "/bench/signal/poster.webp", href: "/reverse-engineering/geekmagic-ultra-desk-signal",
+    image: "/renders/geekmagic-smalltv-ultra/hero.webp", href: "/reverse-engineering/geekmagic-ultra-desk-signal",
     name: "SmallTV Ultra", en: "Build a desk sign", ja: "卓上サインを作る",
   },
   tools: {

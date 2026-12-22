@@ -10,7 +10,7 @@ export function buildHardwareScene(kind: HardwareSceneKind, active: boolean): TH
   const box = (name: string, size: [number, number, number], at: [number, number, number], color: string, radius = 0.08) => {
     const mesh = new THREE.Mesh(
       new RoundedBoxGeometry(...size, 3, Math.min(radius, ...size.map((value) => value / 2))),
-      new THREE.MeshStandardMaterial({ color, roughness: 0.65, metalness: 0.15 }),
+      new THREE.MeshPhysicalMaterial({ color, roughness: 0.5, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.4 }),
     );
     mesh.name = name;
     mesh.position.set(...at);
@@ -20,7 +20,7 @@ export function buildHardwareScene(kind: HardwareSceneKind, active: boolean): TH
     return mesh;
   };
   const cylinder = (name: string, radius: number, height: number, at: [number, number, number], color: string) => {
-    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, height, 40), new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.25 }));
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, height, 40), new THREE.MeshPhysicalMaterial({ color, roughness: 0.42, metalness: 0, clearcoat: 0.4, clearcoatRoughness: 0.3 }));
     mesh.name = name;
     mesh.position.set(...at);
     mesh.castShadow = true;
@@ -43,9 +43,13 @@ export function buildHardwareScene(kind: HardwareSceneKind, active: boolean): TH
     box("floor", [6.4, 0.16, 4.5], [0, 0.1, 0], "#aa9985");
     box("back-wall", [6.4, 1.9, 0.12], [0, 1.05, -2.2], "#d8d3c9");
     box("side-wall", [0.12, 1.9, 4.5], [-3.15, 1.05, 0], "#b9bdba");
-    box("sofa", [2.4, 0.55, 1.05], [-0.9, 0.5, -0.65], "#5a6b81");
-    box("sofa-back", [2.4, 0.6, 0.24], [-0.9, 0.9, -1.1], "#5a6b81");
-    box("coffee-table", [1.45, 0.45, 0.8], [-0.9, 0.4, 0.8], "#79533a");
+    box("rug", [3.5, 0.03, 2.5], [-0.9, 0.19, 0.35], "#f4efe6", 0.015);
+    box("sofa", [2.4, 0.4, 1.05], [-0.9, 0.42, -0.65], "#3f6a6c", 0.12);
+    box("sofa-back", [2.4, 0.72, 0.26], [-0.9, 0.8, -1.12], "#3f6a6c", 0.12);
+    for (const x of [-2.12, 0.32]) box("sofa-arm", [0.26, 0.62, 1.1], [x, 0.53, -0.67], "#3f6a6c", 0.12);
+    for (const x of [-1.42, -0.38]) box("sofa-cushion", [1.0, 0.2, 0.82], [x, 0.7, -0.56], "#5b8a89", 0.09);
+    box("coffee-table", [1.45, 0.08, 0.8], [-0.9, 0.56, 0.85], "#a87a52", 0.04);
+    for (const x of [-1.52, -0.28]) for (const z of [0.55, 1.15]) cylinder("table-leg", 0.035, 0.34, [x, 0.36, z], "#7a5638");
     box("bridge-reference", [0.6, 0.16, 0.6], [2.1, 0.32, 1.4], "#f4f3ee");
     cylinder("lamp-base", 0.32, 0.07, [1.8, 0.24, -0.8], "#333b41");
     cylinder("lamp-stem", 0.045, 1.5, [1.8, 0.95, -0.8], "#333b41");
