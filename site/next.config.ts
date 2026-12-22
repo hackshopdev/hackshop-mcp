@@ -13,7 +13,7 @@ const config: NextConfig = {
     "/kits-sitemap.xml": ["./content/kits/*.md"],
   },
   outputFileTracingExcludes: {
-    "/*": ["./public/robot-guides/**/*", "./public/studio-assets/**/*"],
+    "/*": ["./public/robot-guides/**/*", "./public/studio-assets/**/*", "./public/shorts/**/*"],
     // The social card reads still pictures only. With every video and 3D model it passes Vercel's 250 MB limit.
     "/og/**/*": ["./public/**/*.{mp4,webm,glb,stl,zip}"],
   },
