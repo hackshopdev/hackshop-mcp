@@ -331,5 +331,235 @@
       "電子ペーパーの予定表",
       "冷蔵庫 カレンダー"
     ]
+  },
+  {
+    "id": "printable-kippo-a03",
+    "kind": "hackshop_guide",
+    "title": "Kippo A03 desk companion",
+    "subject": "XIAO ESP32-S3, 1.54-inch OLED, FS90 servo",
+    "summary": "A pocket-sized focus timer with an OLED face that turns its head. Conjure Anything publishes the STEP, STL, wiring limits, parts list and PDF build guide.",
+    "url": "https://conjureanything.com/foundry/kippo-a03",
+    "status": "digital_prototype",
+    "evidence": "a Conjure Anything kit; CAD fit checks and a browser tilt, shake and drop simulation pass; not physically built or tested",
+    "device_ids": [],
+    "needs": [
+      "screen",
+      "touch"
+    ],
+    "tags": [
+      "screen",
+      "movement",
+      "3d-printing"
+    ],
+    "keywords": [
+      "pomodoro timer",
+      "pomodoro robot",
+      "focus timer",
+      "desk companion",
+      "desk robot kit",
+      "printable desk robot",
+      "3d printed desk robot",
+      "kippo a03"
+    ],
+    "keywords_ja": [
+      "ポモドーロ タイマー",
+      "集中 タイマー"
+    ]
+  },
+  {
+    "id": "printable-magsafe-dock",
+    "kind": "hackshop_guide",
+    "title": "Tilted MagSafe and AirPods dock",
+    "subject": "Apple MagSafe charger",
+    "summary": "A printed dock that holds a MagSafe puck at 18 degrees with a pocket for an AirPods Pro case. Conjure Anything publishes the CAD, parts list and PDF build guide.",
+    "url": "https://conjureanything.com/foundry/magsafe-dock",
+    "status": "digital_prototype",
+    "evidence": "a Conjure Anything kit; CAD fit checks and a browser tilt, shake and drop simulation pass; not physically built or tested",
+    "device_ids": [],
+    "needs": [],
+    "tags": [
+      "3d-printing"
+    ],
+    "keywords": [
+      "magsafe dock",
+      "magsafe stand",
+      "phone dock",
+      "phone charging stand",
+      "charging dock",
+      "3d printed phone stand"
+    ],
+    "keywords_ja": [
+      "MagSafe スタンド",
+      "充電 スタンド"
+    ]
+  },
+  {
+    "id": "printable-macro-pad",
+    "kind": "hackshop_guide",
+    "title": "Four-key macro pad case",
+    "subject": "XIAO ESP32-C3, MX switches",
+    "summary": "A two-part case for four MX switches and a XIAO ESP32-C3, wired straight to pins. Conjure Anything publishes the CAD, parts list and PDF build guide. Firmware is not included.",
+    "url": "https://conjureanything.com/foundry/macro-pad",
+    "status": "digital_prototype",
+    "evidence": "a Conjure Anything kit; CAD fit checks and a browser tilt, shake and drop simulation pass; not physically built or tested",
+    "device_ids": [],
+    "needs": [],
+    "tags": [
+      "buttons",
+      "3d-printing"
+    ],
+    "keywords": [
+      "macro pad",
+      "macropad",
+      "macro keypad case",
+      "four key keypad",
+      "3d printed macro pad",
+      "shortcut keypad"
+    ],
+    "keywords_ja": [
+      "マクロパッド"
+    ]
+  },
+  {
+    "id": "printable-headphone-clamp",
+    "kind": "hackshop_guide",
+    "title": "Gravity-lock headphone and controller clamp",
+    "subject": "Printed desk-edge bracket",
+    "summary": "A no-drill desk clamp for headphones and a game controller that tightens under load. Conjure Anything publishes the CAD, parts list and PDF build guide.",
+    "url": "https://conjureanything.com/foundry/headphone-clamp",
+    "status": "digital_prototype",
+    "evidence": "a Conjure Anything kit; CAD fit checks and a browser tilt, shake and drop simulation pass; not physically built or tested",
+    "device_ids": [],
+    "needs": [],
+    "tags": [
+      "3d-printing"
+    ],
+    "keywords": [
+      "headphone holder",
+      "headphone hook",
+      "headphone hanger",
+      "headphone stand",
+      "controller holder",
+      "under desk hook",
+      "desk clamp"
+    ],
+    "keywords_ja": [
+      "ヘッドホン ホルダー",
+      "ヘッドホン フック"
+    ]
+  },
+  {
+    "id": "printable-acoustic-horn",
+    "kind": "hackshop_guide",
+    "title": "Exponential phone horn",
+    "subject": "Passive printed speaker horn",
+    "summary": "A passive phone amplifier with a calculated exponential horn and no electronics. Conjure Anything publishes the CAD, parts list and PDF build guide. Loudness has not been measured.",
+    "url": "https://conjureanything.com/foundry/acoustic-horn",
+    "status": "digital_prototype",
+    "evidence": "a Conjure Anything kit; CAD fit checks and a browser tilt, shake and drop simulation pass; not physically built or tested",
+    "device_ids": [],
+    "needs": [],
+    "tags": [
+      "3d-printing"
+    ],
+    "keywords": [
+      "phone horn",
+      "passive amplifier",
+      "passive phone speaker",
+      "acoustic horn",
+      "acoustic amplifier",
+      "phone amplifier"
+    ],
+    "keywords_ja": [
+      "スマホ ホーン"
+    ]
+  },
+  {
+    "id": "printable-camera-arm",
+    "kind": "hackshop_guide",
+    "title": "Articulated camera and light arm",
+    "subject": "608 bearing, M3 joints, 1/4-20 mount",
+    "summary": "A two-link desk arm for a camera or ring light, ballasted with steel BBs and panning on a skate bearing. Conjure Anything publishes the CAD, parts list and PDF build guide.",
+    "url": "https://conjureanything.com/foundry/camera-arm",
+    "status": "digital_prototype",
+    "evidence": "a Conjure Anything kit; CAD fit checks and a browser tilt, shake and drop simulation pass; not physically built or tested",
+    "device_ids": [],
+    "needs": [],
+    "tags": [
+      "arms",
+      "3d-printing"
+    ],
+    "keywords": [
+      "camera arm",
+      "overhead camera",
+      "camera mount arm",
+      "ring light arm",
+      "webcam arm",
+      "desk camera stand"
+    ],
+    "keywords_ja": [
+      "カメラ アーム",
+      "リングライト アーム"
+    ]
+  },
+  {
+    "id": "printable-cable-comb",
+    "kind": "hackshop_guide",
+    "title": "Auto-closing cable comb and brick cradle",
+    "subject": "Printed cable tidy with magnets",
+    "summary": "Four cable slots with a lid that shuts itself, joined to a vented cradle for a laptop charger. Conjure Anything publishes the CAD, parts list and PDF build guide.",
+    "url": "https://conjureanything.com/foundry/cable-comb",
+    "status": "digital_prototype",
+    "evidence": "a Conjure Anything kit; CAD fit checks and a browser tilt, shake and drop simulation pass; not physically built or tested",
+    "device_ids": [],
+    "needs": [],
+    "tags": [
+      "3d-printing"
+    ],
+    "keywords": [
+      "cable comb",
+      "cable organizer",
+      "cable organiser",
+      "cable management",
+      "cable tidy",
+      "charger holder",
+      "power brick holder"
+    ],
+    "keywords_ja": [
+      "ケーブル 整理",
+      "ケーブル ホルダー"
+    ]
+  },
+  {
+    "id": "printable-co2-pod",
+    "kind": "hackshop_guide",
+    "title": "Desk CO2 gauge pod",
+    "subject": "XIAO ESP32-C3, SCD-41, 0.96-inch OLED",
+    "summary": "A printed housing for a true CO2 sensor and OLED that keeps the warm controller below a shelf. Conjure Anything publishes the CAD, parts list and PDF build guide. Firmware is not included.",
+    "url": "https://conjureanything.com/foundry/co2-pod",
+    "status": "digital_prototype",
+    "evidence": "a Conjure Anything kit; CAD fit checks and a browser tilt, shake and drop simulation pass; not physically built or tested",
+    "device_ids": [],
+    "needs": [
+      "air-sensors",
+      "screen"
+    ],
+    "tags": [
+      "air-quality",
+      "screen",
+      "3d-printing"
+    ],
+    "keywords": [
+      "co2 gauge",
+      "co2 display",
+      "desk co2 monitor",
+      "co2 monitor case",
+      "co2 sensor case",
+      "co2 meter"
+    ],
+    "keywords_ja": [
+      "CO2 メーター",
+      "CO2 モニター ケース"
+    ]
   }
 ]
