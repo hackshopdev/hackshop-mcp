@@ -17,7 +17,9 @@ Browse studio illustrations, device profiles and project references in the [hard
 
 Each guide includes a 3D print library at #printing with 3MF, STL, STEP, quantities, orientation, slicer settings, fit checks and hashes, plus a parts and tools checklist, drawings and a simulation. These are digital prototypes. Physical assembly and operation are unverified.
 
-`find_build_guides` also searches 44 community builds: third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate and ratgdo. They are not built or tested by Hackshop; each carries its project link, licence, evidence label (`documented` or `author_demo`) and safety notes.
+`find_build_guides` also returns eight printable kits by Conjure Anything (https://conjureanything.com/foundry): CAD, STL, parts list and a fit-check receipt for each. They are digital prototypes, not physically built.
+
+`find_build_guides` also searches 44 community builds: third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate and ratgdo. They are not built or tested by Hackshop; each carries its project link, licence, evidence label (`documented` or `author_demo`) and safety notes. People can browse the same list at https://www.hackshop.dev/community/builds.
 
 ## Use cases: put your AI on something
 

@@ -1,3 +1,4 @@
+import { originalTile } from "./tile-media";
 import { formatUsd } from "./tools/sources";
 import type { BuildPlan, BuildPlanStep } from "./build-plan/types";
 import type { MuseBoardRow } from "./muse-page";
@@ -413,6 +414,10 @@ export function buildGuideJsonLd(input: {
     })),
   };
 
+  const picture = originalTile(plan.device_id);
+  if (picture) {
+    howTo.image = `${SEO_SITE_URL}${picture.src}`;
+  }
   if (totalTime) {
     howTo.totalTime = totalTime;
   }

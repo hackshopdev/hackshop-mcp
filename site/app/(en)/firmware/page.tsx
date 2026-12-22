@@ -40,12 +40,12 @@ export default function FirmwareHubPage() {
       />
       <div className={styles.shell}>
         <header className={styles.hero}>
-          <p className={styles.eyebrow}>Curated firmware &amp; local-control playbooks</p>
-          <h1>Reclaim devices without guessing the board revision.</h1>
+          <p className={styles.eyebrow}>Firmware &amp; local control</p>
+          <h1>Take back a device you already own</h1>
           <p className={styles.lede}>
-            Source-checked playbooks for local protocols, cloud replacement, custom Linux userspace,
-            and open firmware. Every playbook prefers the least-invasive compatible path, requires
-            exact hardware identifiers, and keeps destructive actions strictly human-run.
+            Step-by-step playbooks for running speakers, vacuums, bulbs and cameras without the
+            maker&apos;s cloud. Each one names the exact models it works on, starts with the gentlest
+            option, and leaves the risky steps to you.
           </p>
           <div className={styles.indexLine}>
             <span>{playbooks.length} playbooks</span>
@@ -59,27 +59,25 @@ export default function FirmwareHubPage() {
         </header>
 
         <section className={styles.safetyNotice} aria-labelledby="safety-notice-title">
-          <h2 id="safety-notice-title">Safety &amp; fail-closed compatibility rules</h2>
+          <h2 id="safety-notice-title">Before you change anything</h2>
           <p>
-            Hardware sold under one retail name frequently ships incompatible SoCs, sensors, or
-            locked firmware revisions. Hackshop playbooks enforce three hard boundaries:
+            Devices sold under one name often have different chips, sensors or locked firmware inside.
+            Every playbook follows three rules:
           </p>
           <ul>
             <li>
-              <strong>Fail-closed target matching:</strong> Every required identifier (model number,
-              codename, hardware revision, SoC, sensor, Wi-Fi module, or firmware version) must
-              match before a playbook is considered compatible. Missing or mismatched values return{" "}
-              <code>unknown</code> or <code>unsupported</code>.
+              <strong>Every identifier must match.</strong> If the model number, revision, chip or
+              firmware version a playbook asks for is missing or different, the answer is{" "}
+              <code>unknown</code> or <code>unsupported</code>, never a guess.
             </li>
             <li>
-              <strong>Human-run destructive steps only:</strong> Hackshop and its MCP tools never
-              execute flash commands or modify device partitions automatically. Back up and verify
-              recovery first, then run upstream steps yourself.
+              <strong>You run the risky steps.</strong> Hackshop and its MCP tools never flash a
+              device. Back up, check that you can recover, then run the project&apos;s own steps
+              yourself.
             </li>
             <li>
-              <strong>No binary redistribution:</strong> Playbooks link only to authoritative
-              upstream documentation and repositories—never mirrored vendor blobs or unverified
-              binary downloads.
+              <strong>Links go to the original project.</strong> Hackshop never hosts firmware files
+              or copies of them.
             </li>
           </ul>
         </section>
@@ -134,7 +132,7 @@ export default function FirmwareHubPage() {
                         {interventionLabels[playbook.intervention]}
                       </span>
                       <span className={styles.badge} data-risk={maxRisk}>
-                        Peak risk: {maxRisk}
+                        Risk: {maxRisk}
                       </span>
                     </div>
                     <h3>
@@ -146,7 +144,7 @@ export default function FirmwareHubPage() {
                     <p className={styles.cardSummary}>{playbook.summary}</p>
                     <div className={styles.cardFacts}>
                       <span>
-                        <strong>Required IDs:</strong> {requiredLabels.join(", ")}
+                        <strong>You need to know:</strong> {requiredLabels.join(", ")}
                       </span>
                       <span>
                         <strong>Cloud after:</strong> {cloudAfterLabels[playbook.cloud_dependency_after]}
@@ -157,7 +155,7 @@ export default function FirmwareHubPage() {
                       </span>
                     </div>
                     <Link className={styles.cardAction} href={`/firmware/${playbook.id}`}>
-                      Open playbook &amp; exact targets →
+                      Open the playbook →
                     </Link>
                   </article>
                 );

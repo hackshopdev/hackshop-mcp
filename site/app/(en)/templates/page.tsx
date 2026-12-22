@@ -120,34 +120,15 @@ export default function TemplatesPage() {
       <header>
         <h1>Project templates</h1>
         <p className="tagline">
-          {TEMPLATE_COUNT} project templates. Each one is a real path. Press
-          Start this build to save the parts and steps to My builds, or try the
-          idea in the planner.
+          {TEMPLATE_COUNT} starting points, {VERIFIED_TEMPLATE_COUNT} of them verified. Start one to save
+          its parts and steps to My builds, or try the idea in the planner.
         </p>
-        <ul style={{ margin: "0 0 18px", paddingLeft: 18, color: "var(--muted)", fontSize: 14, lineHeight: 1.7 }}>
-          <li>
-            <span style={{ color: "var(--ok)" }}>Verified</span>: the hack is documented and reproducible by the community.
-          </li>
-          <li>
-            <span style={{ color: "var(--ok)" }}>Official SDK</span>: the board is supported by the vendor&apos;s own SDK (for example Meta&apos;s Muse Gadgets).
-          </li>
-          <li>
-            <span style={{ color: "var(--warn)" }}>Works with caveats</span>: it works, but read the note first.
-          </li>
-          <li>
-            <span style={{ color: "var(--warn)" }}>Experimental</span>: worth trying; expect to figure some things out.
-          </li>
-        </ul>
-        <div className="badges">
-          <Link className="badge" href="/">
-            ← Home
-          </Link>
-          <a className="badge" href="https://github.com/hackshopdev/hackshop-mcp">
-            GitHub
-          </a>
-          <span className="badge">{TEMPLATE_COUNT} templates</span>
-          <span className="badge">{VERIFIED_TEMPLATE_COUNT} verified</span>
-        </div>
+        <dl className={styles.legend}>
+          <div><dt style={{ color: "var(--ok)" }}>Verified</dt><dd>Documented, and other people have reproduced it.</dd></div>
+          <div><dt style={{ color: "var(--ok)" }}>Official SDK</dt><dd>The vendor&apos;s own SDK supports the board, such as Meta&apos;s Muse Gadgets.</dd></div>
+          <div><dt style={{ color: "var(--warn)" }}>Works with caveats</dt><dd>It works, but read the note first.</dd></div>
+          <div><dt style={{ color: "var(--warn)" }}>Experimental</dt><dd>Worth trying; expect to figure some things out.</dd></div>
+        </dl>
       </header>
 
       {(Object.keys(TEMPLATE_CATEGORIES) as Template["category"][]).map(

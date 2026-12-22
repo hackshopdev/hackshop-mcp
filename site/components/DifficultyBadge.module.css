@@ -18,10 +18,10 @@
   gap: 7px;
   max-width: 100%;
   padding: 3px 10px 3px 8px;
-  border: 1px solid #333;
+  border: 1px solid var(--hs-line);
   border-radius: 999px;
-  background: #181818;
-  color: #e4e4df;
+  background: var(--hs-panel);
+  color: var(--hs-soft);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.5;
@@ -62,12 +62,12 @@
   height: 10px;
   margin: 0 1px;
   border: 1.5px solid #f4f4f2;
-  background: #050505;
+  background: var(--hs-bg);
   transform: rotate(45deg);
 }
 
 .why {
-  color: #a3a39d;
+  color: var(--hs-muted);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -75,14 +75,14 @@
 .legend {
   margin: 18px 0 0;
   padding: 16px 18px;
-  border: 1px solid #2c2c2c;
-  border-radius: 12px;
-  background: #121212;
+  border: 1px solid var(--hs-line);
+  border-radius: 14px;
+  background: var(--hs-panel);
 }
 
 .legend h3 {
   margin: 0 0 10px;
-  color: #f4f4f2;
+  color: var(--hs-text);
   font-size: 16px;
 }
 
@@ -100,7 +100,7 @@
   align-items: baseline;
   gap: 8px;
   margin: 0;
-  color: #b9b9b4;
+  color: var(--hs-muted);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -114,7 +114,7 @@
 }
 
 .legend strong {
-  color: #f4f4f2;
+  color: var(--hs-text);
 }
 
 .srOnly {

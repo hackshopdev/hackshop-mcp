@@ -6,6 +6,8 @@ import { notFound } from "next/navigation";
 import { ContentPage, ContentSection } from "@/components/japanese/ContentPage";
 import { HardwareKitStrip } from "@/components/HardwareKitStrip";
 import { hardwareKitForGuide } from "@/lib/hardware-kits";
+import { LeadPicture } from "@/components/editorial/LeadPicture";
+import { articleLead, articlePictureUrls, withArticlePictures } from "@/lib/article-pictures";
 import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import { editorialPosts, getEditorialPost } from "@/lib/editorial";
 import bodies from "@/lib/japanese/editorial-bodies.json";
@@ -51,10 +53,13 @@ export default async function Page({ params }: Props) {
   const translation = translations[post.slug];
   const path = "/resources/" + post.slug;
   const related = post.relatedSlugs.flatMap(slug => translations[slug] ? getEditorialPost(slug) ?? [] : []);
+  const lead = articleLead(post.slug);
+  const pictures = articlePictureUrls(post.slug);
   const kit = hardwareKitForGuide(post);
   const url = "https://www.hackshop.dev/ja" + path;
   const graph = [
     { "@type": "Article", headline: title, description: summary, inLanguage: "ja", mainEntityOfPage: url,
+      ...(pictures.length > 0 ? { image: pictures } : {}),
       datePublished: japanesePublicationDate, dateModified: japanesePublicationDate,
       author: { "@type": "Organization", name: "Hackshop" },
       translationOfWork: { "@type": "Article", url: "https://www.hackshop.dev" + path, inLanguage: "en", datePublished: post.publishedAt, dateModified: post.updatedAt } },
@@ -62,12 +67,12 @@ export default async function Page({ params }: Props) {
       "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a },
     })) }] : []),
   ];
-  return <ContentPage category={clusters[post.cluster ?? "field-guides"]} title={title} intro={summary}>
+  return <ContentPage category={clusters[post.cluster ?? "field-guides"]} title={title} intro={summary} picture={lead && <LeadPicture lead={lead} locale="ja" />}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c") }} />
     <p className={styles.dateline}>原文更新 <time dateTime={post.updatedAt}>{post.updatedAt}</time> · <LanguageSwitchLink href={path} to="en">English</LanguageSwitchLink></p>
     {ARTICLE_PROJECTS[post.slug] && <MakeThis projects={ARTICLE_PROJECTS[post.slug]} locale="ja" surface="article" boardName={null} />}
     {/* Only checked-in editorial HTML. The translation process escapes text and retains the source document markup. */}
-    <div className={styles.body} dangerouslySetInnerHTML={{ __html: translation.bodyHtml }} />
+    <div className={styles.body} dangerouslySetInnerHTML={{ __html: withArticlePictures(post.slug, translation.bodyHtml, "ja") }} />
     {kit && <HardwareKitStrip locale="ja" heading="このガイドで使う部品" intro="まず手持ちの機器で足りるか確認し、足りないものだけ販売店で比べてください。" items={kit} surface={`resource:${post.slug}`} />}
     <RelatedGuides locale="ja" from="resource" article={post} />
     <ContentSection title="記事が参照する資料"><ul>{post.sources.map(({ label, url }) =>

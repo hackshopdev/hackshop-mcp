@@ -74,7 +74,7 @@ export function BuildExperience({
             </h1>
             <EffortLine plan={plan} isEsp32={isEsp32} difficulty={difficulty} />
             <p className={styles.summary}>{plan.summary}</p>
-            <GalleryDeviceCover deviceId={plan.device_id} name={plan.name} />
+            <GalleryDeviceCover deviceId={plan.device_id} name={plan.name} large />
             <div className={styles.pillRow}>
               {tier ? <span className={styles.pill}>{tier}</span> : null}
               {price ? <span className={styles.pill}>{price}</span> : null}
@@ -82,7 +82,7 @@ export function BuildExperience({
             </div>
             <div className={styles.actions} style={{ marginTop: 18 }}>
               <StartBuildButton
-                className={styles.primaryButton}
+                className={styles.secondaryButton}
                 deviceId={plan.device_id}
                 source="build_page"
               />

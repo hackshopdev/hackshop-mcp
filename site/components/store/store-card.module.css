@@ -42,7 +42,7 @@
 .listingNoImg {
   width: 56px;
   height: 56px;
-  border-radius: 8px;
+  border-radius: 10px;
   background: #f1f1ee;
   object-fit: contain;
 }
@@ -57,7 +57,7 @@
 
 .listingTitle {
   overflow: hidden;
-  color: #e8e8e4;
+  color: var(--hs-text);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { communityEditorialEntries, communityEditorialEntry } from "@/lib/community/editorial";
+import { COMMUNITY_BUILDS } from "@/lib/community/builds";
 import { ConceptDemo, WalkthroughVideo } from "./BuildVideo";
 import { StarterPrompt } from "./StarterPrompt";
 import styles from "./community.module.css";
@@ -14,7 +15,8 @@ export function CommunityGallery() {
         <p className={styles.intro}>Ideas, builds and useful lessons. Starting with the team’s concepts, with room for yours.</p>
         <div className={styles.actions}>
           <a className={styles.primaryButton} href="#team-projects">Explore team projects <span aria-hidden="true">↓</span></a>
-          <Link className={styles.secondaryButton} href="/community/new">Share an idea</Link>
+          <Link className={styles.secondaryButton} href="/community/builds">See {COMMUNITY_BUILDS.length} open-source builds</Link>
+          <Link className={styles.textLink} href="/community/new">Share an idea</Link>
         </div>
       </header>
 

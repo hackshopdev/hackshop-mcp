@@ -241,8 +241,6 @@ export function PortFinder({ locale = "en" }: { locale?: "en" | "ja" }) {
           ) : null}
         </section>
 
-        <ComparePorts key={os} os={os} ja={ja} />
-
         <section className={styles.card} aria-labelledby="port-look">
           <h2 id="port-look">{ja ? "ポート名の例" : "Expected port names"}</h2>
           <ul className={styles.names}>
@@ -270,6 +268,8 @@ export function PortFinder({ locale = "en" }: { locale?: "en" | "ja" }) {
           </section>
         ) : null}
       </div>
+
+      <ComparePorts key={os} os={os} ja={ja} />
 
       <section className={`${shared.panel} ${styles.detector}`} aria-labelledby="usb-detect-title">
         <div className={styles.detectorHead}>

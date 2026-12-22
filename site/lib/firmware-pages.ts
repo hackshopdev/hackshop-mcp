@@ -1,3 +1,4 @@
+import { originalTile } from "./tile-media";
 import playbooksJson from "../firmware-playbooks.json";
 import examplesJson from "../reverse-engineering-examples.json";
 import {
@@ -374,6 +375,7 @@ export function buildFirmwareHubJsonLd(entries: FirmwarePlaybook[]) {
 export function buildFirmwareDetailJsonLd(playbook: FirmwarePlaybook, faqs: SeoFaqItem[]) {
   const canonical = `${SITE_URL}/firmware/${playbook.id}`;
   const risk = highestRisk(playbook.risks);
+  const picture = originalTile(playbook.device_id);
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -385,6 +387,7 @@ export function buildFirmwareDetailJsonLd(playbook: FirmwarePlaybook, faqs: SeoF
         mainEntityOfPage: canonical,
         datePublished: playbook.last_verified,
         dateModified: playbook.last_verified,
+        ...(picture ? { image: `${SITE_URL}${picture.src}` } : {}),
         proficiencyLevel:
           risk === "high" ? "Expert" : risk === "medium" ? "Intermediate" : "Beginner",
         keywords: playbook.tags.join(", "),

@@ -19,6 +19,8 @@ Each guide includes a 3D print library at #printing with 3MF, STL, STEP, quantit
 
 Call `find_build_guides` (optional `query`, English or Japanese) or read `hackshop://guides` to search them by idea. `plan_gadget` also lists matching guides in `see_also.build_guides`.
 
+The same search returns eight printable kits by Conjure Anything (https://conjureanything.com/foundry). Each has CAD, STL, a parts list and a fit-check receipt. They are digital prototypes, not physically built. Tell the human to print a test piece and measure bought parts first.
+
 The same search covers 44 community builds: third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate and ratgdo. They are not built or tested by Hackshop; each carries its project link, licence, evidence label (`documented` or `author_demo`) and safety notes. Pass `kind: "community_build"` to list only those.
 
 ## Use cases

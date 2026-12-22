@@ -7,9 +7,6 @@
 
 .hero h1 {
   margin: 0 0 14px;
-  font-size: clamp(32px, 5vw, 48px);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
 }
 
 .hero p {
@@ -62,7 +59,7 @@
 .tabActive {
   composes: tab;
   background: var(--accentSoft);
-  color: #ffb066;
+  color: var(--hs-accent-text);
 }
 
 .count {
@@ -210,7 +207,7 @@
 .body,
 .bodyClamp {
   margin: 0;
-  color: #d6d6d2;
+  color: var(--hs-soft);
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
@@ -349,7 +346,7 @@ a.boardName:hover {
   min-height: 80px;
   padding: 8px 6px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--panel2);
   color: var(--text);
   font: inherit;
@@ -365,7 +362,7 @@ a.boardName:hover {
 .voteBtn[aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--accentSoft);
-  color: #ffb066;
+  color: var(--hs-accent-text);
 }
 
 .voteBtn[aria-disabled="true"] {
@@ -399,7 +396,7 @@ a.boardName:hover {
 }
 
 .voteBtn[aria-pressed="true"] .voteText {
-  color: #ffb066;
+  color: var(--hs-accent-text);
 }
 
 .toast {
@@ -413,8 +410,8 @@ a.boardName:hover {
   padding: 10px 16px;
   border: 1px solid rgba(255, 122, 0, 0.5);
   border-radius: 10px;
-  background: #1d1510;
-  color: #ffb066;
+  background: var(--hs-panel);
+  color: var(--hs-accent-text);
   font-size: 15px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   transform: translateX(-50%);
@@ -466,8 +463,8 @@ a.boardName:hover {
   min-height: 40px;
   padding: 7px 10px;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #0f0f0f;
+  border-radius: 10px;
+  background: var(--hs-panel);
   color: var(--text);
   font: inherit;
   font-size: 14px;
@@ -577,13 +574,13 @@ a.boardName:hover {
 }
 
 .chip:hover {
-  border-color: #444;
+  border-color: var(--hs-line-strong);
 }
 
 .chip[aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--accentSoft);
-  color: #ffb066;
+  color: var(--hs-accent-text);
 }
 
 .signInCard {
