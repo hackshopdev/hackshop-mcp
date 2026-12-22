@@ -561,7 +561,7 @@
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 312530,
+          "bytes": 372231,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -569,7 +569,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 149825,
+          "bytes": 200384,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -577,7 +577,7 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 516643,
+      "totalBytes": 626903,
       "sourceGlb": {
         "sha256": "ed9f7ee12d3ac6b5133db2f2a0736e263bdfd9ab80e80f4f07838d1261b6f3b7",
         "bytes": 876524
@@ -620,7 +620,7 @@
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 310556,
+          "bytes": 363003,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -628,7 +628,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 146062,
+          "bytes": 193261,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -636,7 +636,7 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 517550,
+      "totalBytes": 617196,
       "sourceGlb": {
         "sha256": "644be93e66ac9b4315a8dc2e77c22613d463198182a55b7f5df1e0cc001dc715",
         "bytes": 880048
