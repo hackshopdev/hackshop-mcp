@@ -1,3 +1,4 @@
+import { SEEED_MODEL_CREDIT } from "../render-credits";
 import type { DifficultyLevel } from "../ui/difficulty";
 import type { UsesLocale } from "./community";
 import slugList from "./slugs.json";
@@ -94,15 +95,6 @@ export interface UseCase {
 // CAD or measured drawings, placed where the use case puts it. The room is retouched by an image model, the
 // device is the exact render (see docs/scene-asset-credits.md). Never photos; the alt
 // text names the device and the place.
-/** CC BY-SA 4.0 attribution for renders made from Seeed's reTerminal E1001 model. */
-export const SEEED_MODEL_CREDIT = {
-  text: {
-    en: "reTerminal model: Seeed Studio, CC BY-SA 4.0",
-    ja: "reTerminal のモデル：Seeed Studio（CC BY-SA 4.0）",
-  },
-  href: "https://creativecommons.org/licenses/by-sa/4.0/",
-};
-
 const INDICATOR_MODEL_CREDIT = {
   text: {
     en: "SenseCAP Indicator model: Seeed Studio, CC BY-SA 4.0",

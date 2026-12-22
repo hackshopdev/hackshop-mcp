@@ -12,8 +12,11 @@ screens from `scripts/blender/hero_screens.py`; sources and licences in the tabl
 - `site/public/body/`: `robot`, `microphone`, `speaker`
 - `site/public/tools/`: `esp32-failed-to-connect`, `esp32-usb-driver-finder`, `muse-board-picker`
 - `site/public/renders/`: the M5Stack StickS3, StickC Plus2, StopWatch, CoreS3 and StackChan,
-  the Seeed reSpeaker Lite, the Home Assistant Voice PE and the Waveshare 1.75C. The GeekMagic
-  SmallTV Ultra has no published 3D file, so it is modelled from its product photos.
+  the Seeed reTerminal E1001 and E1002 (one STEP file for both, CC BY-SA 4.0, credited on the
+  device, board and gallery pages through `site/lib/render-credits.ts`), the Seeed reSpeaker Lite,
+  the Home Assistant Voice PE and the Waveshare 1.75C. The GeekMagic SmallTV Ultra and the Amazon
+  Echo Show 5 (2nd gen) have no published 3D file, so they are modelled from their product photos
+  and published sizes. Ports, labels and buttons that a maker's file leaves out are ours.
 - `site/public/bench/`: the StopWatch counter and SmallTV signal films, with the same models.
 
 **Blender renders of our own models**, built from product photos and published sizes, with no
@@ -134,7 +137,7 @@ printer is a generic shape, not a specific product.
 | body-robot | M5Stack StackChan | CoreS3 and StackChan structure files, [m5stack/M5_Hardware](https://github.com/m5stack/M5_Hardware) | MIT, (c) M5Stack |
 | body-microphone, both USB tool pictures, muse-board-picker | Seeed reSpeaker Lite with XIAO ESP32-S3 | Seeed's published STEP files (URLs in `scene-assets.json`) | CC BY-SA 4.0 |
 | body-speaker | Home Assistant Voice PE | enclosure files, Nabu Casa / Home Assistant | CC BY 4.0 |
-| old-echo-muse-speaker | Amazon Echo Show 5 (2nd gen) | none published; modelled in `photoreal_scenes.py` from the published size (148 x 86 x 73 mm) and product photos | n/a |
+| old-echo-muse-speaker | Amazon Echo Show 5 (2nd gen) | none published; modelled in `rooms/models/amazon_echo_show_5_2nd_gen.py` from the published size (148 x 86 x 73 mm) and product photos | n/a |
 
 Notes:
 

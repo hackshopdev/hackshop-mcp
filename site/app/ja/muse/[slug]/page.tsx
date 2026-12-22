@@ -10,6 +10,7 @@ import styles from "@/components/japanese/japanese.module.css";
 import { allBoardSlugs, deviceIdForSlug } from "@/lib/board-slugs";
 import { getMusePageData } from "@/lib/muse-page";
 import { getBoardRender } from "@/lib/renders";
+import { renderCredit } from "@/lib/render-credits";
 import { getBoardModel } from "@/lib/models/boards";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 import { buildPlanToolHint } from "@/lib/agent-prompts";
@@ -41,6 +42,7 @@ export default async function Page({ params }: Props) {
   const row = board(slug);
   const { device, board: b } = row;
   const render = getBoardRender(device.id);
+  const credit = renderCredit(device.id);
   const prompt = japaneseBuildPrompt(device.name, device.id);
   return <HardwarePage title={device.name} intro={intro}>
   <BoardBuyLinks deviceId={device.id} buyUrl={device.buy_url ?? null} priceLabel={row.priceLabel} />
@@ -51,7 +53,7 @@ export default async function Page({ params }: Props) {
   <MakeThis deviceIds={[device.id]} locale="ja" surface="board_page" />
   {render && <figure className={styles.boardFigure}>
     <EagerImage src={render.hero.src} width={render.hero.width} height={render.hero.height} alt={`${device.name} の外観を示す3Dレンダリング`} fetchPriority="high" />
-    <figcaption><a href={`/ja/gallery#view=${device.id}`}>ギャラリーで外観を見る ↗</a></figcaption>
+    <figcaption><a href={`/ja/gallery#view=${device.id}`}>ギャラリーで外観を見る ↗</a>{credit && <> · <a href={credit.href} rel="license noopener">{credit.text.ja}</a></>}</figcaption>
   </figure>}<div className={styles.actions}>
     <Link href={`/ja/devices/${device.id}#reviews`}>ユーザーの評価</Link>
     <HardwareLink href={`/ja/build/${device.id}`}>部品表と製作計画を見る</HardwareLink>

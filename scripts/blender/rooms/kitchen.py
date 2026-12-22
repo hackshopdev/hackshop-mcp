@@ -514,8 +514,6 @@ def fridge_calendar():
     # the calendar on its printed ledge
     zb = 1.140
     dev, parts = R.device("seeed-reterminal-e1001")
-    # Seeed's CAD puts the window in the front mask at z = 16.8-113.7 mm; the library's screen sits 2.25 mm low and on top of it
-    white = next(sl.material for o in parts for sl in o.material_slots if sl.material.name.startswith("ret-frame"))
     ep = F.Mat("epaper")
     ep.to(ep.image(R.ART / "kitchen-fridge.png", "sRGB", ext="EXTEND"), "Base Color")
     ep.set(Roughness=0.62, Specular_IOR_Level=0.32)
@@ -523,9 +521,6 @@ def fridge_calendar():
     for o in parts:
         if o.name.startswith("ret-screen"):
             o.material_slots[0].material = ep.mat
-            o.matrix_world = Matrix.Translation((0, 0.0013, 0.00225)) @ o.matrix_world
-        elif o.name.startswith("v19_"):
-            o.material_slots[0].material = white
     dev.location = (-0.036, -0.0087, zb)
     pla = F.pla("ledge-pla", "#8b918e", layer=0.00028, axis="Z", rough=0.5)
     lw, xm = 0.104, -0.036

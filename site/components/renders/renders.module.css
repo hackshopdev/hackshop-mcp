@@ -13,6 +13,17 @@
   object-fit: cover;
 }
 
+/* Attribution for a maker's 3D file, on the pale sweep opposite the vendor photo. */
+.credit {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  max-width: calc(100% - 140px);
+  color: #26302c;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
 /* Small vendor photo pinned to the tile corner (absolute: no layout shift). */
 .vendorThumb {
   position: absolute;

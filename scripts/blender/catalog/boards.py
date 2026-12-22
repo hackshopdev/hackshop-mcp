@@ -627,7 +627,6 @@ DISPLAY_BUILDERS = {
     "m5stack-cardputer-adv":cardputer,
     "freenove-fnk0104b":freenove,
     "m5stack-core2-v1-0":lambda:m5core(False),
-    "m5stack-cores3":lambda:m5core(True),
     "lilygo-t-display-s3":display_s3,
     "lilygo-ttgo-t5-epaper":small_t5,
     "lilygo-t5-epaper-s3":long_t5,

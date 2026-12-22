@@ -582,7 +582,6 @@ def build(device_id):
         "bose-soundtouch-10-api": bose,
         "sonos-play-1-soco": sonos,
         "amazon-echo-show-5-1st-gen-techo5": lambda: echo_show(1),
-        "amazon-echo-show-5-2nd-gen-techo5": lambda: echo_show(2),
         "amazon-echo-show-8-1st-gen-techo5": lambda: echo_show(1, eight=True),
         "amazon-echo-spot-1st-gen-techo5": echo_spot,
         "ulanzi-tc001-awtrix-ng": ulanzi,

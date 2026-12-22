@@ -313,19 +313,19 @@
       "id": "m5stack-sticks3",
       "files": {
         "hero.webp": {
-          "bytes": 21784,
+          "bytes": 22946,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 9292,
+          "bytes": 9674,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 242798,
+          "bytes": 339451,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -333,7 +333,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 138580,
+          "bytes": 208774,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -341,10 +341,10 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 412454,
+      "totalBytes": 580845,
       "sourceGlb": {
-        "sha256": "6ee5d17344c7c35d34a07d023d74f8168f70e7d71273ce5c82f82203474c161a",
-        "bytes": 844444
+        "sha256": "db714f94079c7b714a6007e8eea2c8938c8c4a17f3749e65b84114b1302a1193",
+        "bytes": 1068776
       },
       "name": "M5Stack StickS3",
       "sizeMm": [
@@ -354,7 +354,7 @@
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
+        "device": "CPU: XPS 13 (6 cores)",
         "hero": {
           "res": "1600x1200",
           "samples": 256
@@ -363,7 +363,7 @@
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 64
+          "samples": 32
         },
         "generator": "scripts/blender/photoreal_scenes.py"
       }
@@ -549,19 +549,19 @@
       "id": "seeed-reterminal-e1001",
       "files": {
         "hero.webp": {
-          "bytes": 34860,
+          "bytes": 37010,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 19812,
+          "bytes": 18074,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 333633,
+          "bytes": 312530,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -569,7 +569,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 188771,
+          "bytes": 149825,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -577,10 +577,10 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 577076,
+      "totalBytes": 517439,
       "sourceGlb": {
-        "sha256": "8b9b60298933d841211b562cd482c6417a3991c4dd1611f0c5bce3226548e6ac",
-        "bytes": 4800708
+        "sha256": "ed9f7ee12d3ac6b5133db2f2a0736e263bdfd9ab80e80f4f07838d1261b6f3b7",
+        "bytes": 876524
       },
       "name": "Seeed reTerminal E1001 (7.5\" e-paper)",
       "sizeMm": [
@@ -590,40 +590,37 @@
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
+        "device": "CPU: XPS 13 (6 cores)",
         "hero": {
           "res": "1600x1200",
-          "samples": 128,
-          "seconds": 9.0
+          "samples": 256
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 32,
-          "seconds": 73.4,
-          "seconds_per_frame": 1.02
+          "samples": 32
         },
-        "seconds": 88.2
+        "generator": "scripts/blender/photoreal_scenes.py"
       }
     },
     {
       "id": "seeed-reterminal-e1002",
       "files": {
         "hero.webp": {
-          "bytes": 35602,
+          "bytes": 42828,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 19974,
+          "bytes": 18718,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 311808,
+          "bytes": 310556,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -631,7 +628,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 167956,
+          "bytes": 146062,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -639,10 +636,10 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 535340,
+      "totalBytes": 518164,
       "sourceGlb": {
-        "sha256": "58c3da10433e6645065241536e6c506fa9b4770f7cbc3a4c376e43510cf8ed1f",
-        "bytes": 4801016
+        "sha256": "644be93e66ac9b4315a8dc2e77c22613d463198182a55b7f5df1e0cc001dc715",
+        "bytes": 880048
       },
       "name": "Seeed reTerminal E1002 (7.3\" color e-paper)",
       "sizeMm": [
@@ -652,21 +649,18 @@
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
+        "device": "CPU: XPS 13 (6 cores)",
         "hero": {
           "res": "1600x1200",
-          "samples": 128,
-          "seconds": 7.6
+          "samples": 256
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 32,
-          "seconds": 59.5,
-          "seconds_per_frame": 0.83
+          "samples": 32
         },
-        "seconds": 73.1
+        "generator": "scripts/blender/photoreal_scenes.py"
       }
     },
     {
