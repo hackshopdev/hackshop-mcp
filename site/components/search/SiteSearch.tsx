@@ -43,6 +43,15 @@ const COPY = {
   },
 };
 
+const REMEMBER = "hackshop:search";
+function remembered(): string {
+  try {
+    return sessionStorage.getItem(REMEMBER) ?? "";
+  } catch {
+    return "";
+  }
+}
+
 export function SiteSearch({ locale }: { locale: "en" | "ja" }) {
   const t = COPY[locale];
   const [query, setQuery] = useState("");
@@ -52,7 +61,7 @@ export function SiteSearch({ locale }: { locale: "en" | "ja" }) {
   const slow = useDeferredValue(query);
 
   useEffect(() => {
-    setQuery(new URLSearchParams(window.location.search).get("q") ?? "");
+    setQuery(new URLSearchParams(window.location.search).get("q") ?? remembered());
     input.current?.focus();
     let gone = false;
     fetch(locale === "ja" ? "/ja/search-index.json" : "/search-index.json")
@@ -65,9 +74,13 @@ export function SiteSearch({ locale }: { locale: "en" | "ja" }) {
   const change = (value: string) => {
     setQuery(value);
     setAll(false);
-    // The address keeps the search, so Back and a shared link return to it.
-    const path = window.location.pathname + (value.trim() ? `?q=${encodeURIComponent(value.trim())}` : "");
-    window.history.replaceState(window.history.state, "", path);
+    // Kept in this tab so Back returns to it. Not in the address: page view
+    // analytics record that, and what people search for is theirs.
+    try {
+      sessionStorage.setItem(REMEMBER, value);
+    } catch {
+      // Private windows: the search still works, Back starts empty.
+    }
   };
 
   const result = useMemo(() => (Array.isArray(pages) && slow.trim() ? search(pages, slow) : null), [pages, slow]);
@@ -83,7 +96,7 @@ export function SiteSearch({ locale }: { locale: "en" | "ja" }) {
       <form className={styles.form} role="search" action={locale === "ja" ? "/ja/search" : "/search"} onSubmit={(event) => event.preventDefault()}>
         <label className="sr-only" htmlFor="site-search">{t.label}</label>
         <input id="site-search" name="q" type="search" ref={input} value={query} placeholder={t.placeholder} autoComplete="off"
-          autoCapitalize="none" spellCheck={false} enterKeyHint="search" onChange={(event) => change(event.target.value)} />
+          autoCapitalize="none" spellCheck={false} enterKeyHint="search" onFocus={(event) => event.target.select()} onChange={(event) => change(event.target.value)} />
       </form>
       {!query.trim() && (
         <p className={styles.examples}>

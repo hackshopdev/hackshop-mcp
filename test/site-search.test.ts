@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BUILD_GROUPS, COMMUNITY_BUILDS, groupOf } from "../site/lib/community/builds";
@@ -49,6 +49,12 @@ describe("site search", () => {
     for (const { entry } of pages.ja) {
       expect(entry.href, entry.title).toMatch(/^\/ja\/|^\/kits$/);
     }
+  });
+
+  it("keeps the words people type out of the address and out of analytics", () => {
+    const source = readFileSync(join(process.cwd(), "site/components/search/SiteSearch.tsx"), "utf8");
+    expect(source).not.toMatch(/replaceState|pushState|router\./);
+    expect(source.match(/track\([^;]*?\)/g)).toEqual(['track("site_search_opened", { kind: entry.kind, locale })']);
   });
 
   it("lists each address once", () => {
