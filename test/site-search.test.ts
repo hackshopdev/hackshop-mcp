@@ -47,7 +47,7 @@ describe("site search", () => {
     expect(top("StickS3", "ja")).toContain("/ja/muse/sticks3");
     expect(search(pages.ja, "カレンダー").entries.length).toBeGreaterThan(2);
     for (const { entry } of pages.ja) {
-      expect(entry.href, entry.title).toMatch(/^\/ja\/|^\/kits$/);
+      expect(entry.href, entry.title).toMatch(/^\/ja\/|^\/(kits|workbench)$/);
     }
   });
 
