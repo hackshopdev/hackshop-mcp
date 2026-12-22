@@ -1468,16 +1468,16 @@
       "Debian Linux",
       "Python"
     ],
-    "price_usd_min": 59,
-    "price_usd_max": 60,
-    "vendor_url": "https://www.coral.ai/products/accelerator",
+    "price_usd_min": 111,
+    "price_usd_max": 111,
+    "vendor_url": "https://www.seeedstudio.com/Coral-USB-Accelerator-p-2899.html",
     "open_source_repo": "https://github.com/google-coral/edgetpu",
     "idea_fit_tags": [
       "iot",
       "sensor",
       "peripheral"
     ],
-    "notes": "Google Coral USB Accelerator adds an Edge TPU coprocessor via USB 3.0. Edge TPU delivers 4 TOPS (int8) at 2 TOPS/watt. Runs MobileNet v2 at ~400 FPS. Works with Debian Linux, Windows, macOS. Requires compiling TFLite models for Edge TPU. Supports image classification, object detection, pose estimation, semantic segmentation. 65x30mm USB stick form factor. Note: repo archived 2026-04-19 but hardware still sold.",
+    "notes": "Older Edge TPU stick (4 TOPS int8, 65x30mm, USB 3.0) for TensorFlow Lite vision models compiled for the Edge TPU. Nearing its end: Mouser lists it as End of Life and Frigate no longer recommends Coral for new installs. Google's runtime builds no longer work with current TensorFlow Lite; the community feranick/libedgetpu builds do. Seeed had it in stock at $111 on 2026-12-22 (the original list price was $59.99). For a new project, compare a Hailo accelerator.",
     "actuation_risk": 1,
     "privacy_risk": 2,
     "est_setup_hours_min": 2,
