@@ -29,11 +29,11 @@ function fixture(input: { approved?: DiscoveryCandidate[]; publication?: Discove
     closed: input.closed ?? false, prHead: SHA_HEAD, changedFiles: PATHS, markPrError: false,
     site: proposed, mcp: reverseEngineeringExampleSummary(c.draft!), siteStatus: 200, mcpError: false,
     failReads: false, corruptQueue: false, movedMain: false,
-    historicalFile: false, wrongReceipt: false, raceRef: false, racePull: false,
+    historicalFile: false, prBranch: branch, wrongReceipt: false, raceRef: false, racePull: false,
     wrongLiveReceipt: false, mcpText: null as any,
   };
   const pr = () => ({ number: 7, html_url: "https://github.com/hackshopdev/hackshop-mcp/pull/7", state: state.closed || state.merged ? "closed" : "open", merged: state.merged, merge_commit_sha: state.merged ? SHA_MERGE : null,
-    head: { ref: branch, sha: state.prHead, repo: { full_name: "hackshopdev/hackshop-mcp" } }, base: { ref: "main", repo: { full_name: "hackshopdev/hackshop-mcp" } } });
+    head: { ref: state.prBranch, sha: state.prHead, repo: { full_name: "hackshopdev/hackshop-mcp" } }, base: { ref: "main", repo: { full_name: "hackshopdev/hackshop-mcp" } } });
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
   const fetcher = async (value: string | URL | Request, init: RequestInit = {}) => {
     const url = new URL(String(value));
@@ -63,8 +63,12 @@ function fixture(input: { approved?: DiscoveryCandidate[]; publication?: Discove
       return json({ type: "file", encoding: "base64", content: Buffer.from(JSON.stringify(selected, null, 2) + "\n").toString("base64") });
     }
     if (path.startsWith("/compare/")) return json({ files: state.changedFiles.map((filename) => ({ filename, status: "modified" })) });
-    if (path === "/pulls" && method === "GET") return json(state.pr ? [pr()] : []);
-    if (path === "/pulls/7" && method === "GET") return json(pr());
+    if (path === "/pulls" && method === "GET") return json(state.pr && url.searchParams.get("head") === `hackshopdev:${state.prBranch}` ? [pr()] : []);
+    if (path === "/pulls/7" && method === "GET") {
+      // GitHub's 2026-03-10 REST version omits merge_commit_sha from pull requests.
+      const { merge_commit_sha, ...rest } = pr();
+      return json(new Headers(init.headers).get("x-github-api-version") === "2022-11-28" ? { ...rest, merge_commit_sha } : rest);
+    }
     if (path === "/pulls/7/files" && method === "GET") return json([...PATHS, ...(state.historicalFile ? ["src/server.ts"] : [])].map((filename) => ({ filename, status: "modified" })));
     if (path === "/git/trees" && method === "POST") return json({ sha: SHA_TREE }, 201);
     if (path === "/git/commits" && method === "POST") return json({ sha: SHA_HEAD }, 201);
@@ -189,6 +193,22 @@ describe("approval-only discovery publisher", () => {
     expect(mcp?.body.params.name).toBe("find_reverse_engineering_examples");
     expect(f.calls.filter((call) => !call.url.includes("/api/discovery-worker")).every((call) => !call.headers.get("authorization")?.includes("worker-test-token"))).toBe(true);
     expect(f.calls.filter((call) => call.url.startsWith("https://www.hackshop.dev") && !call.url.includes("/api/discovery-worker")).every((call) => !call.headers.has("authorization"))).toBe(true);
+  });
+  it("verifies a recorded merged PR from another branch without relaxing the other checks", async () => {
+    const c = candidate({ publication_status: "pr_open", pr_url: "https://github.com/hackshopdev/hackshop-mcp/pull/7", pr_head_sha: SHA_HEAD });
+    for (const [fault, expected] of [[null, null], ["unmerged", "pr_head_changed"], ["closed", "pr_head_changed"], ["prHead", "pr_head_changed"], ["historicalFile", "unsafe_pull_diff"], ["content", "branch_snapshot_mismatch"]] as const) {
+      const f = fixture({ publication: [c], existing: true, merged: true, main: [...library, draft] });
+      f.state.movedMain = true; f.state.prBranch = "codex/manual-release";
+      if (fault === "unmerged" || fault === "closed") f.state.merged = false;
+      if (fault === "closed") f.state.closed = true;
+      if (fault === "prHead") f.state.prHead = "e".repeat(40);
+      if (fault === "historicalFile") f.state.historicalFile = true;
+      if (fault === "content") f.state.head = [{ ...library[0], title: "Unexpected mutation" }, ...library.slice(1), draft];
+      const result = (await f.run())?.results[0];
+      if (expected) expect(result).toMatchObject({ status: "blocked", error: expected });
+      else expect(result?.status).toBe("site_live");
+      expect(f.calls.some((call) => call.body?.action === "mark_live")).toBe(!expected);
+    }
   });
   it("does not conflate merged, deployment-pending, site-only and MCP-unavailable proof", async () => {
     const c = candidate({ publication_status: "pr_open", pr_url: "https://github.com/hackshopdev/hackshop-mcp/pull/7", pr_head_sha: SHA_HEAD });
