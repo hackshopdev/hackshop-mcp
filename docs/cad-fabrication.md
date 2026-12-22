@@ -44,3 +44,5 @@ Limits:
 - The desk stand assumes a straight USB-C plug no larger than 12.5 x 7 mm.
 - STEP files are included for inspection and quoting, but these parts are
   designed for FDM printing and may need redesign for CNC or sheet metal.
+
+For complete multi-part kits with fit-check receipts, see [printable kits](printable-kits.md).

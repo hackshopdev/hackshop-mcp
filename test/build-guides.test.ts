@@ -22,8 +22,8 @@ const platforms = Platforms.parse(JSON.parse(readFileSync(join(process.cwd(), "p
 const runTool = createToolRunner({ devices, platforms });
 const SITE = "https://www.hackshop.dev";
 const COMMUNITY_COUNT = 44;
-// Six robot guides plus the Sticky Calendar.
-const HACKSHOP_COUNT = 7;
+// Six robot guides, the Sticky Calendar and eight Conjure Anything printable kits.
+const HACKSHOP_COUNT = 15;
 
 async function rpc(method: string, params?: unknown) {
   const response = await POST(new Request(`${SITE}/mcp`, {
