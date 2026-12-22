@@ -1,3 +1,4 @@
+import { BuildShort } from "@/components/shorts/BuildShort";
 import Link from "next/link";
 import { LanguageSwitchLink } from "@/components/lang/LanguageSwitchLink";
 import { StartBuildButton } from "@/components/StartBuildButton";
@@ -88,6 +89,7 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
         </div>
       </section>
       <MakeThis deviceIds={[deviceId]} locale={locale} surface="board_page" boardName="StopWatch" />
+      <BuildShort path="/muse/stopwatch" locale={locale} />
       {ja && <>
         <StopwatchProjects />
         <StopwatchProjectsVideo />
