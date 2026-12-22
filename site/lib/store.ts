@@ -257,12 +257,14 @@ function capabilitiesFor(platform: Platform, board: PlatformBoard): string[] {
   const out: string[] = [];
   if (f.images === "color") out.push("Color screen");
   else if (f.images === "black-and-white") out.push("B&W screen");
+  else if (f.images === "grayscale") out.push("Grayscale screen");
   if (typeof f.display_in === "number") out[out.length - 1] = `${out.at(-1) ?? "Screen"} ${f.display_in}″`;
   if (f.round_display === true) out.push("Round");
   if (f.touch === true) out.push("Touch");
   if (f.push_to_talk === "voice") out.push("Talk to it");
   if (f.audio === "speaker-mic") out.push("Speaker + mic");
   if (f.air_sensors === true) out.push("Air sensors");
+  if (f.air_sensors === "temperature-humidity") out.push("Temperature and humidity");
   if (f.camera === true) out.push("Camera");
   if (f.battery === "yes") out.push("Battery");
   return out;

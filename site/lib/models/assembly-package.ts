@@ -118,6 +118,10 @@ export interface PresentationState {
   /** Components omitted here are seated and shown as context. */
   components: Record<string, ComponentPresentation>;
   edgeIds: string[];
+  /** Direction to look from, in world axes with y up. The reader's own angle is kept when omitted. */
+  view?: Vec3;
+  /** Show the model upside down, for work on the underside of a loose board. */
+  flip?: boolean;
 }
 
 export interface PresentationMode {

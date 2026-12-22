@@ -1,0 +1,47 @@
+{
+  "nvidia-jetson-orin-nano-super-devkit": {
+    "source": "https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/hardware_layout.html",
+    "detail": "Orin Nano module under its fan and heatsink on the reference carrier board. DisplayPort, four USB-A ports, Ethernet, USB-C, two camera sockets and the 40-pin header are in place. The microSD slot is not modelled.",
+    "detailJa": "ファン付きヒートシンクを載せたOrin Nanoモジュールと専用のキャリアボード。DisplayPort、4つのUSB-A、有線LAN、USB-C、2つのカメラ端子、40ピンヘッダーを再現しました。microSDスロットは省いています。"
+  },
+  "nvidia-jetson-agx-orin-64gb-devkit": {
+    "source": "https://docs.nvidia.com/jetson/agx-orin-devkit/user-guide/latest/hardware_layout.html",
+    "detail": "Closed AGX Orin case with the slatted grey cover over its fan, dark base and recessed port bay. The less photographed sides are approximate.",
+    "detailJa": "灰色の格子状カバーの下にファンが見えるAGX Orinの筐体。黒い台座のくぼみに各種端子が並びます。公開写真の少ない側面は、おおよその形です。"
+  },
+  "nvidia-jetson-agx-thor-devkit": {
+    "source": "https://docs.nvidia.com/jetson/agx-thor-devkit/user-guide/latest/hardware_layout.html",
+    "detail": "Long grey AGX Thor case with a ribbed intake above the fan and the port row on the short end, including the QSFP cage. The button end is approximate.",
+    "detailJa": "細長い灰色のAGX Thor。上面にファンの吸気口、短い側面にQSFPを含む端子が並びます。ボタンのある反対側は、おおよその形です。"
+  },
+  "seeed-recomputer-super-j4012": {
+    "source": "https://wiki.seeedstudio.com/recomputer_jetson_super_getting_started/",
+    "detail": "Built from Seeed's published enclosure CAD: finned black top, silver body, four antenna plugs and the labelled port panel. The CAD is shared by the reComputer Super models.",
+    "detailJa": "Seeedが公開している筐体のCADデータから作成。黒い放熱フィン、銀色の本体、4つのアンテナ穴のふた、文字入りの端子パネルが見えます。筐体はreComputer Superシリーズで共通です。"
+  },
+  "nvidia-jetson-nano-4gb-devkit": {
+    "source": "https://www.waveshare.com/jetson-nano-developer-kit.htm",
+    "detail": "B01 revision of the original Nano, recognised by its two camera sockets. The module sits under a tall passive heatsink, with four USB 3.0 ports, HDMI, DisplayPort and Ethernet along the front.",
+    "detailJa": "初代NanoのB01版で、2つのカメラ端子が目印です。背の高いヒートシンクの下にモジュールがあり、手前にUSB 3.0が4つ、HDMI、DisplayPort、有線LANが並びます。"
+  },
+  "raspberry-pi-ai-hat-plus": {
+    "source": "https://www.raspberrypi.com/documentation/accessories/ai-hat-plus.html",
+    "detail": "The 26 TOPS version with its metal-topped Hailo-8 chip, stacking header and orange PCIe ribbon. The 13 TOPS version uses a smaller Hailo-8L chip.",
+    "detailJa": "金属カバー付きのHailo-8を載せた26 TOPS版。40ピンの積み重ね用ヘッダーと、オレンジ色のPCIeケーブルが付きます。13 TOPS版のチップはHailo-8Lです。"
+  },
+  "raspberry-pi-ai-hat-plus-2": {
+    "source": "https://www.raspberrypi.com/products/ai-hat-plus-2/",
+    "detail": "Bare AI HAT+ 2 with the black Hailo-10H chip beside its own 8 GB memory. The supplied heatsink and PCIe ribbon are left off so the chips stay visible.",
+    "detailJa": "黒いHailo-10Hと専用の8 GBメモリーが並ぶAI HAT+ 2。チップが見えるように、付属のヒートシンクとPCIeケーブルは外した状態です。"
+  },
+  "waveshare-hailo-8-m2": {
+    "source": "https://www.waveshare.com/hailo-8.htm",
+    "detail": "2242-size Key M module with the metal-topped Hailo-8 chip, gold edge contacts and round mounting notch.",
+    "detailJa": "2242サイズ、Key MのM.2モジュール。金属カバー付きのHailo-8と金色の端子、固定ねじ用の半円の切り欠きを再現しました。"
+  },
+  "synaptics-coralboard-sl": {
+    "source": "https://developer.synaptics.com/docs/developer-kits/coralboard/sl/get-started",
+    "detail": "White Coralboard with the green Grinn processor module, two tall mikroBUS sockets, a camera connector, USB-A and USB-C. The mark on the processor is simplified.",
+    "detailJa": "白い基板に緑色のGrinn製プロセッサーモジュールを載せたCoralboard。mikroBUSソケットが2列、カメラ端子、USB-A、USB-Cがあります。プロセッサー上のマークは簡略化しています。"
+  }
+}

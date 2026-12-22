@@ -8,6 +8,6 @@
     34.007,
     10.93
   ],
-  "scope": "The v1.1 board comes from Seeed STEP. The XIAO, speaker stack, feet and spacers illustrate placement. The plinth is the printable solid. Wiring, fastener fit, actual weight and acoustic response require a bench check.",
+  "scope": "The v1.1 board comes from Seeed STEP. The case, plates, studs and foam follow the order and the 88.4 mm height of Seeed's enclosure drawing, but their other sizes are estimates. The XIAO sits under the board at its published outline. The antenna and cable routes are illustrative. The plinth is the printable solid. Wiring, fastener fit, actual weight and acoustic response require a bench check.",
   "physicalVerification": false
 }

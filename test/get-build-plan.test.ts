@@ -109,9 +109,10 @@ describe("get_build_plan MCP tool", () => {
     expect(plan.device_id).toBe("home-assistant-voice-pe");
     expect(plan.platform_id).toBe("esphome-voice");
     expect(plan.steps.map((step) => step.id)).not.toContain("token");
-    expect(plan.steps.find((step) => step.id === "flash")?.commands).toContain(
-      "esphome run home-assistant-voice.yaml",
-    );
+    expect(plan.steps.find((step) => step.id === "flash")?.commands).toEqual(expect.arrayContaining([
+      "git clone https://github.com/esphome/home-assistant-voice-pe",
+      "esphome run home-assistant-voice.factory.yaml",
+    ]));
     expect(plan.agent_brief_md).toContain("Home Assistant Voice & ESPHome");
     expect(plan.agent_brief_md).not.toContain("mgst_YOUR_TOKEN");
     expect(plan.assembly.at(-1)?.action).toBe("verify");

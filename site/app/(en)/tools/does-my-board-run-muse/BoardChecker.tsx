@@ -15,9 +15,8 @@ import {
   type BoardEntry,
   type SupportStatus,
 } from "@/lib/tools/board-lookup";
-import { BOARD_PRICES } from "@/lib/tools/board-prices";
+import { BOARD_PRICES, BOARD_PRICES_CHECKED_LABEL } from "@/lib/tools/board-prices";
 import { FAMILY_LABEL } from "@/lib/tools/serial-ports";
-import { PRICES_CHECKED_LABEL } from "@/lib/tools/sources";
 import { CopyCommand } from "../_components/CopyCommand";
 import { japaneseFeatures } from "./UtilitiesBoardCopy";
 import shared from "../tools.module.css";
@@ -317,7 +316,7 @@ function BoardResult({
           <a href={price.source} target="_blank" rel="noopener noreferrer">
             {price.seller}
           </a>
-          {price.note ? ` (${price.note.replace(/\.$/, "")})` : ""}. {PRICES_CHECKED_LABEL}.
+          {price.note ? ` (${price.note.replace(/\.$/, "")})` : ""}. {BOARD_PRICES_CHECKED_LABEL}.
         </p>
       ) : null}
 

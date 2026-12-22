@@ -55,6 +55,8 @@ interface CatalogDevice {
   last_verified?: string;
   est_used_price_usd_min?: number | null;
   est_used_price_usd_max?: number | null;
+  price_checked?: string;
+  stock?: { status: string; checked: string };
   est_setup_hours_min?: number | null;
   est_setup_hours_max?: number | null;
   buy_url?: string | null;
@@ -72,6 +74,8 @@ export interface UseHardware {
   /** "US$45" or "US$69–79"; null when the catalog has no price. */
   priceUsd: string | null;
   checked: string | null;
+  /** Set when the seller page said the board can't be bought new. */
+  stock: { endOfLife: boolean; checked: string } | null;
   buyUrl: string | null;
   seller: string | null;
   /** "1–3 hours" from the catalog; null when it has no estimate. */
@@ -105,7 +109,8 @@ export function hardwareFor(id: string, locale: UsesLocale = "en"): UseHardware 
     id,
     name: shortHardwareName(device.name, locale),
     priceUsd,
-    checked: priceUsd ? device.last_verified ?? null : null,
+    checked: priceUsd ? device.price_checked ?? device.last_verified ?? null : null,
+    stock: device.stock ? { endOfLife: device.stock.status === "end_of_life", checked: device.stock.checked } : null,
     buyUrl: device.buy_url ?? null,
     seller: device.buy_url ? retailerLabel(device.buy_url) : null,
     hours: hMin != null && hMax != null ? { min: hMin, max: hMax } : null,

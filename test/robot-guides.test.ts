@@ -3,7 +3,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { unzipSync } from "three/addons/libs/fflate.module.js";
 import { describe, expect, it } from "vitest";
-import { voiceParts } from "../site/scripts/robot-guides/voice-steps.js";
+import { guideSteps, picks } from "../site/scripts/robot-guides/guide-steps.js";
 import sitemap from "../site/app/sitemap";
 import { buildProofIssues } from "../site/lib/build-proof";
 import { guides, guidePath, copyFor, guideSchema } from "../site/lib/robot-guides";
@@ -110,16 +110,74 @@ describe("robot build guide publishing", () => {
     for (const name of ["guide.pdf", "sequence.json", "checklist.csv", "notices.txt", "stack.svg", "template.pdf"])
       expect(Buffer.from(kit[name]).equals(readFileSync(base + name)), name).toBe(true);
   });
+  type Part = { name: string; group: string };
+  type View = { show: string[]; fit?: string[]; flip?: boolean; pose?: Record<string, unknown> };
+  type Viewer = { all: View; simulate: View; steps: Record<number, View>; apart: Record<string, number[]> };
+  const viewers = guideSteps as Record<string, Viewer>;
+  const partsOf = (slug: string): Part[] =>
+    JSON.parse(gunzipSync(readFileSync(`site/public/robot-guides/${slug}/model.bin`)).toString()).map(
+      ([name, , group]: string[]) => ({ name, group }),
+    );
+
+  it.each(Object.keys(viewers))("names only parts that are in the %s model", (slug) => {
+    const parts = partsOf(slug);
+    const viewer = viewers[slug];
+    const steps = guides.find((g) => g.slug === slug)!.en.steps;
+    for (const step of Object.keys(viewer.steps)) expect(Number(step)).toBeLessThanOrEqual(steps.length);
+    for (const view of [viewer.all, viewer.simulate, ...Object.values(viewer.steps)]) {
+      const names = [...view.show, ...(view.fit ?? []), ...Object.keys(view.pose ?? {})];
+      for (const name of names) expect(parts.some((part) => picks(name, part)), name).toBe(true);
+      // The camera frames parts that are on screen.
+      const shown = parts.filter((part) => view.show.some((name) => picks(name, part)));
+      for (const name of view.fit ?? []) expect(shown.some((part) => picks(name, part)), name).toBe(true);
+    }
+    for (const name of Object.keys(viewer.apart)) expect(parts.some((part) => picks(name, part)), name).toBe(true);
+  });
+
   it("shows the parts each voice assistant step works on", () => {
     const steps = guides.find((g) => g.slug === "voice-assistant")!.en.steps;
-    const at = (title: RegExp) => steps.findIndex((s) => title.test(s.title)) + 1;
-    const parts = voiceParts as Record<number, string[]>;
-    for (const loose of [/audio firmware/, /Flash/, /Pair and test/]) expect(parts[at(loose)]).toEqual(["board", "controller"]);
-    expect(parts[at(/speaker shell/)]).toEqual(["speaker"]);
-    expect(parts[at(/small plate/)]).not.toContain("board");
-    expect(parts[at(/Connect the speaker/)]).not.toContain("screws");
-    expect(parts[at(/Fix the microphone board/)]).toContain("screws");
-    expect(parts[at(/wide base/)]).toEqual(["plinth"]);
-    expect(Object.keys(parts)).toHaveLength(steps.length - 1);
+    const at = (title: RegExp) => viewers["voice-assistant"].steps[steps.findIndex((s) => title.test(s.title)) + 1];
+    for (const loose of [/audio firmware/, /Flash/, /Pair and test/]) {
+      expect(at(loose).show).toEqual(expect.arrayContaining(["board", "xiao"]));
+      expect(at(loose).show).not.toContain("driver");
+      expect(at(loose).flip).toBe(true);
+    }
+    expect(at(/speaker shell/).show).toContain("driver");
+    expect(at(/speaker shell/).show).not.toContain("small-plate");
+    expect(at(/small plate/).show).not.toContain("board");
+    expect(at(/Connect the speaker/).show).not.toContain("screws");
+    expect(at(/Fix the microphone board/).show).toContain("screws");
+    expect(at(/wide base/).show).toEqual(["plinth"]);
+  });
+
+  it("builds the tracking camera from the bottom up", () => {
+    const parts = partsOf("tracking-camera");
+    const shows = (step: number, name: string) =>
+      parts.filter((p) => picks(name, p)).every((p) => viewers["tracking-camera"].steps[step].show.some((n) => picks(n, p)));
+    for (const early of ["#pt-22", "#pt-23"]) expect(shows(3, early), early).toBe(true);
+    for (const later of ["#pt-0", "#pt-3", "tilt"]) expect(shows(3, later), later).toBe(false);
+    expect(shows(4, "#pt-0")).toBe(true);
+    expect(shows(4, "tilt")).toBe(false);
+    expect(shows(5, "tilt")).toBe(true);
+  });
+
+  it("keeps the plant stake out of the soil until the hoses are routed", () => {
+    for (const step of [3, 4, 5, 6]) expect(viewers["plant-caretaker"].steps[step].show).not.toContain("fork");
+    expect(viewers["plant-caretaker"].steps[3].show).toContain("tray");
+  });
+  it("hangs the voice assistant's XIAO under the board, with its USB-C out of the right end", () => {
+    const meshes: [string, string, string, number, string, number[][]][] = JSON.parse(
+      gunzipSync(readFileSync("site/public/robot-guides/voice-assistant/model.bin")).toString(),
+    );
+    const range = (name: string, axis: number) => {
+      const v = meshes.filter((m) => m[0] === name).flatMap((m) => m[5].map((p) => p[axis]));
+      return [Math.min(...v), Math.max(...v)];
+    };
+    const [bottom] = range("board-212", 2);
+    for (const m of meshes.filter((m) => ["xiao", "lead"].includes(m[2])))
+      expect(Math.max(...m[5].map((p) => p[2])), m[0]).toBeLessThanOrEqual(bottom + 0.02);
+    expect(range("xiao-usb", 0)[1]).toBeGreaterThan(range("board-212", 0)[1]);
+    // Facing the USB-C end, BOOT is to the right of the port, as step 10 says.
+    expect(range("xiao-boot", 1)[0]).toBeGreaterThan(range("xiao-usb", 1)[1]);
   });
 });

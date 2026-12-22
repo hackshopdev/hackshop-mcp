@@ -36,6 +36,7 @@ function summarizeBoardFeatures(features: Record<string, boolean | string | numb
   if (features.touch === true) parts.push("touch");
   if (features.camera === true) parts.push("camera");
   if (features.air_sensors === true) parts.push("air-sensors");
+  if (features.air_sensors === "temperature-humidity") parts.push("temperature-humidity");
   if (features.battery && features.battery !== "no") parts.push(`battery:${String(features.battery)}`);
   if (features.home_tunnel === true) parts.push("home-tunnel");
   if (features.ota === true) parts.push("ota");

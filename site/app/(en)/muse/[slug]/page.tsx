@@ -482,7 +482,7 @@ function featureRows(row: MuseBoardRow) {
     { label: "Images", value: row.imageLabel !== null, detail: row.imageLabel },
     { label: "Touchscreen", value: f.touch === true, detail: null },
     { label: "Camera", value: f.camera === true, detail: null },
-    { label: "Air sensors", value: f.air_sensors === true, detail: null },
+    { label: "Air sensors", value: f.air_sensors === true || f.air_sensors === "temperature-humidity", detail: f.air_sensors === "temperature-humidity" ? "temperature and humidity only" : null },
     { label: "Home-network tunnel", value: f.home_tunnel === true, detail: null },
     { label: "Battery", value: f.battery === "yes" || f.battery === "optional", detail: f.battery === "optional" ? "optional" : null },
     { label: "Over-the-air updates", value: f.ota === true, detail: null },

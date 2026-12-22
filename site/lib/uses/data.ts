@@ -399,7 +399,7 @@ export const USE_CASES: UseCase[] = [
       { href: "/muse/waveshare-amoled-1-75c", label: { en: "Board specs and Muse support", ja: "ボードの仕様とMuse対応状況" } },
     ],
     image: scene("ai-charm", "a Waveshare ESP32-S3-Touch-AMOLED-1.75C on a steel key ring with two keys, lying on a dark wooden table, its round screen showing a smiling face (the keyring loop is illustrative)", "濃い色の木のテーブルで、2 本の鍵と一緒に金属のキーリングに付けた Waveshare ESP32-S3-Touch-AMOLED-1.75C。丸い画面に笑顔を表示（キーリング用の輪は想定）"),
-    community: [19, 4, 11],
+    community: [19, 4],
     related: ["muse-stopwatch", "push-to-talk-remote", "desk-buddy"],
   },
   {
