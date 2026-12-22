@@ -132,10 +132,10 @@ describe("board lookup data", () => {
   it("only uses checked board prices with a source", () => {
     for (const price of Object.values(BOARD_PRICES)) {
       expect(price.source).toMatch(/^https:\/\//);
-      expect(price.checked).toBe("2026-10-05");
+      expect(price.checked).toBe("2026-12-22");
     }
     expect(BOARD_PRICES["m5stack-sticks3"]!.label).toBe("$21.50");
-    expect(BOARD_PRICES["seeed-sensecap-watcher"]!.label).toBe("$60.99");
+    expect(BOARD_PRICES["seeed-sensecap-watcher"]!.label).toBe("$54.90");
     expect(BOARD_PRICES["ideaspark-esp32-1-9-lcd"]).toBeUndefined();
   });
 });

@@ -45,10 +45,6 @@ const what: Record<number, Record<UsesLocale, string>> = {
     en: "Near-instant voice calls with Muse on the StopWatch's round screen, using an Irodori TTS voice.",
     ja: "StopWatchの丸い画面で、Museとほぼ待ち時間なしの音声通話。声はIrodori TTSです。",
   },
-  11: {
-    en: "A homemade smartwatch that holds Muse conversations, with a trimmed Japanese font and published changes.",
-    ja: "Museと会話できる自作スマートウォッチ。日本語フォントを軽くして、変更点も公開しています。",
-  },
   12: {
     en: "Muse given a palm-size Stack-chan robot body that nods, tilts and looks up while you talk.",
     ja: "Museに手のひらサイズのスタックチャンの体を。話している間、うなずいたり首をかしげたりします。",
@@ -173,7 +169,6 @@ const jaFields: Record<number, { device?: string; ai?: string }> = {
   4: { ai: "Muse＋OpenAIの音声" },
   6: { device: "Seeed reTerminal E1002（7.3インチのカラー電子ペーパー）" },
   7: { device: "M5Stack Stopwatch（ESP32-S3、1.75インチの丸型AMOLED）" },
-  11: { device: "Waveshare ESP32-S3 AMOLED 2.06で作った自作スマートウォッチ（リポジトリ名から推定）" },
   12: { device: "M5Stack Core2で動くスタックチャン" },
   13: { device: "Zectrixの電子ペーパーディスプレイ" },
   15: { ai: "Claude Opus（ファームウェアを作成）" },
