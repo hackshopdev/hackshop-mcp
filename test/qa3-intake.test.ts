@@ -154,8 +154,11 @@ describe("/api/plan accepts answers", () => {
     expect(response.status).toBe(200);
     const body = await response.json();
     expect(body.intake.complete).toBe(true);
-    expect(body.picks[0].device_id).toBe("m5stack-sticks3");
-    expect(body.picks[0].difficulty.level).toBe("blue");
+    expect(body.picks[0].needs_met).toContain("voice");
+    expect(body.picks[0].fits_size).toBe(true);
+    expect(body.picks[0].within_budget).toBe(true);
+    expect(body.picks[0].stock).toBeNull();
+    expect(["green", "blue", "black"]).toContain(body.picks[0].difficulty.level);
   });
 
   it("GET with answer query params", async () => {

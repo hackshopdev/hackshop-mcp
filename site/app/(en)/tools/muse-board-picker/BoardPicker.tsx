@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ProductTile } from "@/components/ProductTile";
 import { StartBuildButton } from "@/components/StartBuildButton";
+import { StockPill } from "@/components/StockPill";
 import ui from "@/components/ui.module.css";
 import { track } from "@/lib/analytics";
-import { needLabel, pathOf, type PlanPick, type PlanResponse } from "@/lib/plan-api";
+import { featureGaps, needLabel, pathOf, type PlanPick, type PlanResponse } from "@/lib/plan-api";
 import { BOARD_PRICES, BOARD_PRICES_CHECKED_LABEL } from "@/lib/tools/board-prices";
 import {
   INTAKE_STEPS,
@@ -319,6 +320,7 @@ function PickCard({
           {pick.tier_label ? <span className={ui.pill}>{pick.tier_label}</span> : null}
           {pick.within_budget === true ? <span className={ui.pillOk}>{ja ? "予算内" : "Within budget"}</span> : null}
           {pick.within_budget === false ? <span className={ui.pillWarn}>{ja ? "予算超過" : "Over budget"}</span> : null}
+          <StockPill stock={pick.stock} ja={ja} />
         </div>
         <h3>{pick.name}</h3>
         <p className={styles.price}>
@@ -347,7 +349,7 @@ function PickCard({
             ))}
           </ul>
         ) : null}
-        {pick.gaps.length > 0 ? <p className={styles.gaps}>{ja ? "条件との差：" + pick.gaps.map(gapJa).join("／") : "Missing: " + pick.gaps.join("; ")}</p> : null}
+        {featureGaps(pick).length > 0 ? <p className={styles.gaps}>{ja ? "条件との差：" + featureGaps(pick).map(gapJa).join("／") : "Missing: " + featureGaps(pick).join("; ")}</p> : null}
         <div className={styles.pickActions}>
           <StartBuildButton
             className={ui.btnPrimary}

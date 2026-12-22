@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { loadCatalog } from "../src/catalog/load.js";
+import { allInStock } from "./helpers/stock.js";
 import { DeviceEntry } from "../src/catalog/schema.js";
 import { setLoadedPlatforms } from "../src/platforms/index.js";
 import { Platforms } from "../src/platforms/schema.js";
@@ -21,10 +22,11 @@ const read = (file: string) => readFileSync(join(root, file), "utf8");
 const { devices } = loadCatalog();
 const platforms = Platforms.parse(JSON.parse(read("platforms.json")));
 const runTool = createToolRunner({ devices, platforms });
+const runInStock = createToolRunner({ devices: allInStock(devices), platforms });
 const ids = (matches: BuildGuideResult[]) => matches.map((match) => match.id);
 
-async function plan(idea: string) {
-  const result = await runTool("plan_gadget", { idea });
+async function plan(idea: string, run = runTool) {
+  const result = await run("plan_gadget", { idea });
   expect(result.isError).toBeUndefined();
   return result.out as PlanGadgetOutput;
 }
@@ -174,7 +176,7 @@ describe("planner picks stay on Muse-supported boards", () => {
   ];
 
   it.each(BASELINE)("keeps the picks for %s", async (idea, expected) => {
-    expect((await plan(idea)).picks.map((pick) => pick.device_id)).toEqual(expected);
+    expect((await plan(idea, runInStock)).picks.map((pick) => pick.device_id)).toEqual(expected);
   });
 
   it("never picks a staged board", async () => {

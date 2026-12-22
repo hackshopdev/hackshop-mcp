@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { loadCatalog } from "../src/catalog/load.js";
+import { allInStock } from "./helpers/stock.js";
 import { setLoadedPlatforms } from "../src/platforms/index.js";
 import { Platforms } from "../src/platforms/schema.js";
 import { createToolRunner } from "../src/server.js";
@@ -12,9 +13,10 @@ import { loadCoreContext } from "../site/lib/mcp/context";
 const { devices } = loadCatalog();
 const platforms = Platforms.parse(JSON.parse(readFileSync(join(process.cwd(), "platforms.json"), "utf8")));
 const runTool = createToolRunner({ devices, platforms });
+const runInStock = createToolRunner({ devices: allInStock(devices), platforms });
 
-async function plan(idea: string): Promise<PlanGadgetOutput> {
-  const result = await runTool("plan_gadget", { idea });
+async function plan(idea: string, run = runTool): Promise<PlanGadgetOutput> {
+  const result = await run("plan_gadget", { idea });
   expect(result.isError).toBeUndefined();
   return result.out as PlanGadgetOutput;
 }
@@ -53,7 +55,8 @@ const IDEAS = [
   "asdf qwerty",
 ];
 
-// Ideas that already worked before honest fit; their picks must not move.
+// Ideas that already worked before honest fit; their picks must not move
+// (stock aside: test/plan-stock.test.ts).
 const STABLE_PICKS: Record<string, string[]> = {
   "desk voice assistant under $50": ["freenove-fnk0104b", "waveshare-esp32-s3-touch-amoled-1-75", "aipi-lite"],
   "pocket push-to-talk remote": ["m5stack-sticks3", "aipi-lite", "m5stack-stopwatch"],
@@ -71,7 +74,7 @@ describe("plan_gadget honest fit", () => {
     const out = await plan(idea);
     expect(["all", "partial", "none", "unknown"]).toContain(out.fit);
     expect(Array.isArray(out.out_of_scope)).toBe(true);
-    expect(out.see_also).toEqual({ build_guides: expect.any(Array), tools: expect.any(Array) });
+    expect(out.see_also).toEqual({ build_guides: expect.any(Array), tools: expect.any(Array), devices: expect.any(Array) });
     const top = out.picks[0];
     // Relevant: the top pick meets a recognised need, or (no need named) fits the asked size and budget.
     const relevant = top !== undefined && (
@@ -92,7 +95,7 @@ describe("plan_gadget honest fit", () => {
   });
 
   it.each(Object.entries(STABLE_PICKS))("keeps the picks for %s", async (idea, picks) => {
-    const out = await plan(idea);
+    const out = await plan(idea, runInStock);
     expect(out.picks.map((pick) => pick.device_id)).toEqual(picks);
   });
 
