@@ -68,7 +68,7 @@ export const gapLabels: Record<string, string> = {
   "linux: not a Linux gadget": "Linux 非対応", "End of life at the vendor": "メーカーでの取り扱い終了", "over budget": "予算超過",
 };
 export function gapJa(gap: string) {
-  return gapLabels[gap] ?? gap.replace(/^over budget by about (\$[\d.]+)$/, "予算を約$1超過");
+  return gapLabels[gap] ?? gap.replace(/^over budget by about (\$[\d.]+)$/, "予算を約$1超過").replace(/^out of stock when checked (\S+)$/, "$1 の確認時点で在庫切れ");
 }
 
 
@@ -80,6 +80,10 @@ const WARNING_SUMMARIES_JA: Array<[string, string]> = [
   ["These boards can't 3D-scan", "このボードでは3Dスキャンはできません。Hackshop の卓上3Dスキャナーのビルドガイドを参照してください。"],
   ["These boards have no pump", "このボードにはポンプ・バルブ・モーターの出力がありません。水やり・給餌・施錠には別の駆動回路が必要です。"],
   ["Switching a garage door", "ガレージの開閉やリレー、商用電源の切り替えはできません。感電や火災の危険があるため、認証済みのスマートリレーを使い、配線は電気工事士に任せてください。"],
+  ["These boards can't cut or restore", "このボードは家電の電源を直接切り替えられません。認証済みのスマートプラグや電球を使い、ホームネットワーク経由で操作してください。"],
+  ["Muse needs the internet", "Muse にはインターネット接続と Meta のクラウドが必要です。下の Muse 用ボードはオフラインでは使えません。"],
+  ["To keep voice off the cloud", "クラウドを使わないよう、Muse ではなく Home Assistant 用のボードを選びました。音声認識と言語モデルは、手持ちのパソコンで動かします。"],
+  ["The planner only covers small boards", "プランナーの対象は Muse と Home Assistant 用の小型ボードです。Jetson・Hailo・Coral は、下の機器ページをご覧ください。"],
   ["These boards drive their own small screen", "このボードは LED テープや LED マトリクスを駆動できません。LED コントローラーと十分な容量の電源が必要です。"],
   ["A smart mirror needs", "スマートミラーには鏡の裏に置く大型モニターが必要です。この一覧の画面は数インチです。"],
   ["These boards are indoor devices", "このボードは屋内用です。屋外では防水・通気のあるケースに入れるか、屋外センサーの値を屋内で読み取ってください。"],
@@ -91,9 +95,16 @@ const WARNING_SUMMARIES_JA: Array<[string, string]> = [
 export function warningSummaryJa(warning: string) {
   const known = WARNING_SUMMARIES_JA.find(([prefix]) => warning.startsWith(prefix));
   if (known) return known[1];
+  if (warning.includes("may be hard to buy")) return "最上位の候補は、確認時点で在庫切れまたは販売終了でした。購入前に販売ページを確認してください。";
   const speaker = warning.match(/as an (.+) speaker\./);
   if (speaker) return `この候補は Muse 用です。${speaker[1]} のスピーカーとしては使えません。`;
   if (/^No (pocket|desk|wall|hidden) board /.test(warning)) return "希望の設置場所と必要な機能を同時に満たす候補がありません。";
   if (warning.includes("No single board here")) return "最上位の候補でも必須機能が一部足りません。各ボードの「条件との差」を確認してください。";
   return "選定条件についての注意があります。";
+}
+
+export function noteSummaryJa(note: string): string {
+  if (note.startsWith("Nothing on")) return "予算内で条件に合う候補がありません。";
+  if (note.includes("would come first")) return "条件に最も合うボードは、確認時点で在庫切れまたは販売終了のため候補から外しました。";
+  return "すべての機能を備えたボードはありません。";
 }

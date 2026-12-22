@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { loadCatalog } from "../src/catalog/load.js";
+import { allInStock } from "./helpers/stock.js";
 import { setLoadedPlatforms } from "../src/platforms/index.js";
 import { Platforms } from "../src/platforms/schema.js";
 import { MOVEMENT_WARNING } from "../src/core/plan-gadget.js";
@@ -14,7 +15,8 @@ const platforms = Platforms.parse(
 );
 
 function run(input: unknown): PlanGadgetOutput {
-  return planGadget(planGadgetInput.parse(input), devices);
+  // Needs, size and price only; test/plan-stock.test.ts covers sold-out boards.
+  return planGadget(planGadgetInput.parse(input), allInStock(devices));
 }
 
 function sameNeeds(a: string[], b: string[]): boolean {

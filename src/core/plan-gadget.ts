@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { buildPlan, flashCommandForBuild, formatUsd, roundMoney } from "../build-plan/index.js";
+import { boardStockNote, buildPlan, flashCommandForBuild, formatUsd, roundMoney } from "../build-plan/index.js";
 import {
   MOVEMENT_DIFFICULTY_NOTE,
   difficultySummary,
@@ -11,6 +11,7 @@ import {
   findBuildGuides,
   type BuildGuideResult,
 } from "./build-guides.js";
+import { aiBoardsInIdea, aiBoardsIn, namedOwnedBoards } from "./device-names.js";
 import { findFirmwarePlaybooks } from "./firmware-tools.js";
 import { findReverseEngineeringExamples } from "./reverse-engineering-tools.js";
 import {
@@ -269,6 +270,8 @@ export interface PlanGadgetOutput {
     /** True when the board suits the requested size (pocket, desk, wall, hidden); null when no size was asked. */
     fits_size: boolean | null;
     price_label: string | null;
+    /** Set when the seller showed the board sold out or end of life on the checked date; null when no problem was seen. */
+    stock: { status: "out_of_stock" | "end_of_life"; checked: string } | null;
     difficulty: PlanGadgetPickDifficulty | null;
     build_page_url: string;
     agent_brief_url: string;
@@ -307,6 +310,8 @@ export const SCOPE_LIMIT_IDS = [
   "outdoor",
   "gps-cellular",
   "device-reuse",
+  "offline",
+  "ai-accelerator",
 ] as const;
 export type ScopeLimitId = (typeof SCOPE_LIMIT_IDS)[number];
 
@@ -321,6 +326,17 @@ export interface PlanToolPointer {
 export interface PlanSeeAlso {
   build_guides: BuildGuideResult[];
   tools: PlanToolPointer[];
+  /** Local-AI boards (Jetson, Hailo, Coral) the idea names or needs. They have a device page, not a Muse build plan. */
+  devices: PlanDevicePointer[];
+}
+
+export interface PlanDevicePointer {
+  device_id: string;
+  name: string;
+  price_label: string | null;
+  owned: boolean;
+  url: string;
+  note: string;
 }
 
 const NEED_ORDER: Need[] = [...NEED_VALUES];
@@ -488,9 +504,12 @@ export const MOVEMENT_WARNING =
   "These agent-gadget boards can't drive around or use arms; they're screens, speakers, mics and sensors (the M5Stack Stack-Chan's head only turns and nods). Hackshop has no board plan for a moving robot, but its build guides and community builds cover some: rovers, robot arms, robot cars, mowers and drones.";
 
 interface ScopeLimit {
-  id: Exclude<ScopeLimitId, "movement" | "device-reuse">;
+  id: Exclude<ScopeLimitId, "movement" | "device-reuse" | "offline" | "ai-accelerator">;
   keywords: string[];
   keywords_ja: string[];
+  /** For wording a keyword list can't express; ignored when `unless` also matches. */
+  pattern?: RegExp;
+  unless?: RegExp;
   warning: string;
 }
 
@@ -531,6 +550,16 @@ const SCOPE_LIMITS: ScopeLimit[] = [
     ],
     warning:
       "Switching a garage door, a relay or mains power isn't something these boards do, and mains wiring is a shock and fire risk. Use a certified smart relay or opener, such as a Shelly or SONOFF relay with local firmware, and leave mains wiring to an electrician.",
+  },
+  {
+    id: "mains-switching",
+    keywords: [],
+    keywords_ja: [],
+    pattern:
+      /\b(?:turn(?:s|ing)?|switch(?:es|ing)?)\s+(?:(?:on|off)\s+)?(?:[\w']+\s+){0,3}?(?:lamps?|fans?|heaters?|kettles?|coffee\s+(?:maker|machine)|appliances?|outlets?|sockets?)\b/i,
+    unless: /\b(?:hue|lifx|wiz|smart\s+(?:bulb|plug|lamp)s?|usb|instead|into)\b/i,
+    warning:
+      "These boards can't cut or restore mains power themselves. To switch a lamp, fan or other appliance, use a certified smart plug or bulb that the board can control over your home network, and don't wire mains to the board.",
   },
   {
     id: "led-lighting",
@@ -574,6 +603,25 @@ const SCOPE_LIMITS: ScopeLimit[] = [
       "These boards have no GPS or cellular radio; they work over Wi-Fi in range of your network. Tracking a bike, car or pet away from home needs a dedicated GPS tracker with its own cellular plan.",
   },
 ];
+
+// "No cloud", "offline", "local LLM". Bare "local" is left out: "local weather" isn't an offline idea.
+const OFFLINE_IDEA =
+  /\b(?:offline|air[- ]gapped|(?:no|non|without(?:\s+(?:any|the|a))?)[- ]?\s*(?:cloud|internet)|(?:fully|completely|entirely|100%)\s+local(?:ly)?|local[- ]only|on[- ]device\s+(?:ai|llm|model)|(?:local|private|own)\s+(?:(?:ai|language)\s+)?(?:llms?|models?)|(?:llms?|models?)\s+(?:run(?:s|ning)?\s+)?locally|locally\s+run|run(?:s|ning)?\s+(?:\w+\s+){0,4}locally|ollama|llama\.cpp)\b/i;
+const LOCAL_MODEL = /\b(?:llms?|language\s+models?|ollama|llama\.cpp)\b|LLM/i;
+const OFFLINE_JA = /オフライン|クラウド(?:を使わ|なし|不要)|ローカル\s*(?:LLM|AI)|インターネット(?:なし|不要)/i;
+
+export const OFFLINE_MUSE_WARNING =
+  "Muse needs the internet and Meta's cloud, so the Muse boards below can't do this offline.";
+export const OFFLINE_VOICE_WARNING =
+  "To keep voice off the cloud, these picks use Home Assistant instead of Muse. The board only hears and speaks: speech recognition and the language model run on a computer you own, which must be fast enough for the model you choose.";
+export const AI_BOARD_WARNING =
+  "The planner only covers small boards for Muse and Home Assistant voice. Jetson, Hailo and Coral boards run AI models themselves and aren't among the picks; Hackshop lists the matching ones with prices on their own pages.";
+export const AI_BOARD_HINT =
+  "see_also.devices lists the local-AI boards this idea names or needs. Offer those pages before the picks; Hackshop has no step-by-step build plan for them.";
+
+export function impliesOffline(idea: string): boolean {
+  return OFFLINE_IDEA.test(idea) || OFFLINE_JA.test(idea);
+}
 
 export const DEVICE_REUSE_WARNING =
   "This idea reuses hardware you already have. The picks below are new boards; reusing or reflashing your own device is a separate path; Hackshop lists firmware playbooks and reverse-engineering examples for some devices.";
@@ -642,6 +690,8 @@ interface ScoredBoard {
   withinBudget: boolean | null;
   sizeFit: boolean | null;
   owned: boolean;
+  /** False when the seller showed it sold out or end of life and the human doesn't own one. */
+  available: boolean;
   /** The featured board of the use case the caller chose. */
   featured: boolean;
 }
@@ -671,14 +721,23 @@ export function planGadget(
   const chosenUseCase = request.useCase;
   const reuse = detectReuse(idea) ?? chosenUseCase?.reuse_device ?? null;
   const limits = scopeLimits(idea);
-  const outOfScope: ScopeLimitId[] = [
+  const offline = impliesOffline(idea) && !/\bmuse\b/i.test(idea);
+  const wantsVoice = needs.includes("voice");
+  const effectivePlatform = input.platform === "any" && (prefersEsphome(idea) || (offline && wantsVoice))
+    ? "esphome-voice"
+    : input.platform;
+  const offlineVoice = offline && effectivePlatform === "esphome-voice";
+  // An accelerator the idea names is what the person wants; one they merely own is worth a pointer.
+  const namedAiBoards = aiBoardsInIdea(idea, ctx.catalog);
+  const ownedAiBoards = aiBoardsIn(input.owned_device_ids ?? [], ctx.catalog);
+  const outOfScope: ScopeLimitId[] = [...new Set<ScopeLimitId>([
     ...(movement ? ["movement" as const] : []),
     ...limits.map((limit) => limit.id),
     ...(reuse ? ["device-reuse" as const] : []),
-  ];
-  const effectivePlatform = input.platform === "any" && prefersEsphome(idea)
-    ? "esphome-voice"
-    : input.platform;
+    // A Home Assistant voice board works without the cloud, but it can't run the model itself.
+    ...(offline && (!offlineVoice || LOCAL_MODEL.test(idea)) ? ["offline" as const] : []),
+    ...(namedAiBoards.length > 0 ? ["ai-accelerator" as const] : []),
+  ])];
   const warnings = [
     ...unknownOwnedDeviceWarnings(input.owned_device_ids ?? [], catalogById),
     // Reflashing your own Echo isn't asking for an Alexa speaker.
@@ -686,10 +745,14 @@ export function planGadget(
     ...(movement ? [MOVEMENT_WARNING] : []),
     ...limits.map((limit) => limit.warning),
     ...(reuse ? [DEVICE_REUSE_WARNING] : []),
+    ...(offline ? [offlineVoice ? OFFLINE_VOICE_WARNING : OFFLINE_MUSE_WARNING] : []),
+    ...(namedAiBoards.length > 0 || ownedAiBoards.length > 0 ? [AI_BOARD_WARNING] : []),
   ];
-  const owned = new Set(
-    (input.owned_device_ids ?? []).filter((id) => catalogById.has(id)),
-  );
+  const plannable = ctx.platforms.flatMap((platform) => platform.boards.map((board) => board.device_id));
+  const owned = new Set([
+    ...(input.owned_device_ids ?? []).filter((id) => catalogById.has(id)),
+    ...namedOwnedBoards(idea, ctx.catalog.filter((device) => plannable.includes(device.id))),
+  ]);
   const candidates: ScoredBoard[] = [];
   const seenDevices = new Set<string>();
 
@@ -727,7 +790,7 @@ export function planGadget(
   const budgeted = budgetUsd !== undefined;
   const anyWorkableWithinBudget = !budgeted ||
     workable.some((candidate) => candidate.withinBudget === true);
-  const selected = ensureNeedCoverage(candidates, input.limit, needs, sort);
+  const selected = keepFeatured(ensureNeedCoverage(candidates, input.limit, needs, sort), workable);
 
   const picks = selected.map((candidate) => {
     const printables = ctx.printablesFor(candidate.device, ctx.siteUrl);
@@ -756,6 +819,7 @@ export function planGadget(
       within_budget: candidate.withinBudget,
       fits_size: candidate.sizeFit,
       price_label: priceLabel(candidate.device),
+      stock: candidate.device.stock ? { ...candidate.device.stock } : null,
       difficulty,
       build_page_url: plan.urls.build_page,
       agent_brief_url: plan.urls.build_md,
@@ -785,13 +849,30 @@ export function planGadget(
     top: selected[0],
     size: inferredSize,
   }));
+  const top = selected[0];
+  // Without the stock mark this board would lead, so say why it doesn't.
+  const passedOver = needs.length > 0
+    ? workable.map((candidate) => ({ candidate, ranked: { ...candidate, available: true } }))
+      .sort((a, b) => sort(a.ranked, b.ranked))[0]?.candidate
+    : undefined;
+  if (passedOver && !passedOver.available && !selected.includes(passedOver)) {
+    notes.push(
+      `${passedOver.device.name} would come first, but the seller showed it ${passedOver.device.stock?.status === "end_of_life" ? "end of life and " : ""}out of stock on ${passedOver.device.stock?.checked}. If you already own one, say so and it leads the picks.`,
+    );
+  }
+  if (top && !top.available) {
+    const instead = selected.find((candidate) => candidate.available);
+    warnings.push(
+      `${top.device.name} matches best but may be hard to buy. ${boardStockNote(top.device)}${instead ? ` ${instead.device.name} is the next pick to buy new.` : ""}`,
+    );
+  }
   // A size or budget says where and how much, not what the gadget does: an
   // idea with no recognised need is never a match, whatever else is given.
   const unrecognised = idea.trim().length > 0 && needs.length === 0 && outOfScope.length === 0;
   if (unrecognised) warnings.push(UNKNOWN_IDEA_WARNING);
   // Out of scope and the top pick meets none of the needs: nothing here does the job.
-  const noneMet = outOfScope.length > 0 &&
-    !needs.some((need) => selected[0]?.satisfied.includes(need));
+  const noneMet = namedAiBoards.length > 0 || (outOfScope.length > 0 &&
+    !needs.some((need) => selected[0]?.satisfied.includes(need)));
   const fit: PlanFit = unrecognised
     ? "unknown"
     : noneMet
@@ -805,7 +886,16 @@ export function planGadget(
       });
   // GPS words would point at builds that merely contain a GPS (a robot mower), not at the idea.
   const guideLimits = limits.filter((limit) => limit.id !== "gps-cellular");
-  const related = seeAlso({ idea, needs, reuse, outOfScope, scopeWords: scopeKeywords(idea, guideLimits), ctx });
+  const related = seeAlso({
+    idea,
+    needs,
+    reuse,
+    outOfScope,
+    scopeWords: scopeKeywords(idea, guideLimits),
+    aiBoards: [...new Set([...ownedAiBoards, ...namedAiBoards])],
+    owned,
+    ctx,
+  });
   const reusePointers = related.tools.some((tool) => tool.tool !== "find_build_guides");
   const suggestedUseCase = chosenUseCase ? null : inferUseCase(idea);
   const useCase = chosenUseCase
@@ -815,10 +905,16 @@ export function planGadget(
       : null;
   const agentHints = [
     ...(useCase
-      ? [useCaseHint(useCase, picks.some((pick) => pick.device_id === useCase.featured.device_id), Boolean(chosenUseCase?.reuse_device))]
+      ? [useCaseHint(
+        useCase,
+        picks.some((pick) => pick.device_id === useCase.featured.device_id),
+        Boolean(chosenUseCase?.reuse_device),
+        candidates.find((candidate) => candidate.device.id === useCase.featured.device_id && !candidate.available)?.device,
+      )]
       : []),
     ...(input.use_case === SOMETHING_ELSE && !idea.trim() ? [SOMETHING_ELSE_HINT] : []),
     ...(outOfScope.length > 0 ? [OUT_OF_SCOPE_HINT] : []),
+    ...(related.devices.length > 0 ? [AI_BOARD_HINT] : []),
     ...(reuse ? [reusePointers ? DEVICE_REUSE_HINT : DEVICE_REUSE_NOTHING_HINT] : []),
     ...(unrecognised ? [UNKNOWN_IDEA_HINT] : []),
   ];
@@ -868,6 +964,9 @@ function outOfScopeSteps(related: PlanSeeAlso): string[] {
   const steps = [
     "No board here does the core of this idea, so don't start a build from these picks. Offer see_also first.",
   ];
+  if (related.devices.length > 0) {
+    steps.push(`see_also.devices: ${related.devices.map((device) => `${device.name} (${device.url})`).join("; ")}.`);
+  }
   if (related.build_guides.length > 0) {
     steps.push(
       `see_also.build_guides: ${related.build_guides.map((guide) => guide.title).join("; ")}. Say which are Hackshop's digital prototypes and which are community projects Hackshop hasn't built or tested.`,
@@ -876,7 +975,7 @@ function outOfScopeSteps(related: PlanSeeAlso): string[] {
   for (const tool of related.tools) {
     steps.push(`see_also.tools: call ${tool.tool} with ${JSON.stringify(tool.arguments)} (${tool.matching_ids.length} match${tool.matching_ids.length === 1 ? "" : "es"} today).`);
   }
-  if (related.build_guides.length === 0 && related.tools.length === 0) {
+  if (related.build_guides.length === 0 && related.tools.length === 0 && related.devices.length === 0) {
     steps.push("Nothing in Hackshop covers this yet; ask the human which part a screen, voice or sensor board should play.");
   }
   return steps;
@@ -935,7 +1034,12 @@ function stripUndefined<T extends object>(value: T): Partial<T> {
 export const SOMETHING_ELSE_HINT =
   "The human chose something else: ask them to describe what they want their AI to do in their own words, then call plan_gadget again with that as `idea`.";
 
-function useCaseHint(useCase: UseCaseSummary, featuredPicked: boolean, reusesDevice: boolean): string {
+function useCaseHint(
+  useCase: UseCaseSummary,
+  featuredPicked: boolean,
+  reusesDevice: boolean,
+  soldOut: DeviceEntry | undefined,
+): string {
   const board = useCase.featured.name ?? useCase.featured.device_id;
   if (useCase.matched_from === "idea") {
     return `This idea sounds like the "${useCase.label}" use case: offer ${useCase.page_url} (Japanese: ${useCase.page_url_ja}), which features the ${board}. If the human agrees, call plan_gadget again with use_case: "${useCase.slug}".`;
@@ -944,6 +1048,7 @@ function useCaseHint(useCase: UseCaseSummary, featuredPicked: boolean, reusesDev
   if (reusesDevice) {
     return `${lead} This use case reflashes the human's own ${board} instead of buying a board: confirm the exact model, then follow the firmware path in see_also.tools. The picks are new boards to offer only if they'd rather not reflash.`;
   }
+  if (soldOut) return `${lead} Tell the human the ${board} may be hard to buy: ${boardStockNote(soldOut)} Offer the first available pick unless they already own one.`;
   if (featuredPicked) return lead;
   const note = useCaseFor(useCase.slug)?.planner_note;
   return lead + (note
@@ -1044,9 +1149,12 @@ const NOT_SCOPE_JA = /家庭|眼鏡/g;
 
 function scopeLimits(idea: string): ScopeLimit[] {
   const text = idea.replace(NOT_SCOPE_JA, " ");
-  return SCOPE_LIMITS.filter((limit) =>
-    [...limit.keywords, ...limit.keywords_ja].some((keyword) => wordBoundaryMatch(text, keyword))
+  const matched = SCOPE_LIMITS.filter((limit) =>
+    [...limit.keywords, ...limit.keywords_ja].some((keyword) => wordBoundaryMatch(text, keyword)) ||
+    (limit.pattern?.test(text) === true && limit.unless?.test(text) !== true)
   );
+  // Two rules can share an id (relays, then appliances): the first one's warning is enough.
+  return matched.filter((limit, index) => matched.findIndex((other) => other.id === limit.id) === index);
 }
 
 /**
@@ -1160,6 +1268,12 @@ function scoreBoard(args: {
     gaps.push("End of life at the vendor");
   }
   if (args.owned) score += 5;
+  // Owning one settles it; otherwise a board nobody can buy shouldn't lead.
+  const available = args.owned || !args.device.stock;
+  if (!available && args.device.stock?.status === "out_of_stock") {
+    score -= 2;
+    gaps.push(`out of stock when checked ${args.device.stock.checked}`);
+  }
 
   if (args.cheapPreference) {
     const minPrice = args.device.est_used_price_usd_min;
@@ -1205,6 +1319,7 @@ function scoreBoard(args: {
     withinBudget,
     sizeFit,
     owned: args.owned,
+    available,
     featured: args.featured,
   };
 }
@@ -1290,7 +1405,8 @@ function featureString(board: PlatformBoard, key: string): string | null {
 
 /**
  * Ranking: boards that meet the hard needs (or as many as any board can)
- * first; then owned boards; then boards within budget; then official
+ * first; then owned boards; then boards within budget; then boards that
+ * weren't sold out or end of life when last checked; then official
  * support; then more of the other needs; then size fit and the cheaper
  * all-in total (price first when every option is over budget); then score.
  */
@@ -1303,6 +1419,7 @@ function candidateSort(budgetUsd?: number) {
       const bWithin = b.withinBudget === true;
       if (aWithin !== bWithin) return aWithin ? -1 : 1;
     }
+    if (a.available !== b.available) return a.available ? -1 : 1;
     // The chosen use case's featured board leads among boards that do as much.
     if (a.featured !== b.featured) return a.featured ? -1 : 1;
     if (a.board.support !== b.board.support) return a.board.support === "official" ? -1 : 1;
@@ -1349,6 +1466,16 @@ function ensureNeedCoverage(
     if (replaceIndex >= 0) picks[replaceIndex] = replacement;
   }
   return picks.sort(sort);
+}
+
+/**
+ * The chosen use case's page shows its featured board, so keep a sold-out one
+ * in the list, last, rather than dropping it without a word.
+ */
+function keepFeatured(picks: ScoredBoard[], workable: ScoredBoard[]): ScoredBoard[] {
+  const featured = workable.find((candidate) => candidate.featured && !candidate.available);
+  if (!featured || featured.withinBudget === false || picks.length < 2 || picks.includes(featured)) return picks;
+  return [...picks.slice(0, -1), featured];
 }
 
 function replacementIndexFor(picks: ScoredBoard[], needs: Need[]): number {
@@ -1398,8 +1525,9 @@ function buildNotes(args: {
   if (args.budgetUsd !== undefined && !args.anyWorkableWithinBudget) {
     // Name the cheapest workable board that covers the most stated needs.
     const bestCoverage = Math.max(0, ...args.workable.map((candidate) => candidate.satisfied.length));
-    const cheapest = [...args.workable]
-      .filter((candidate) => candidate.satisfied.length === bestCoverage)
+    const covering = args.workable.filter((candidate) => candidate.satisfied.length === bestCoverage);
+    const buyable = covering.filter((candidate) => candidate.available);
+    const cheapest = [...(buyable.length > 0 ? buyable : covering)]
       .sort((a, b) => priceFor(a) - priceFor(b) || a.device.id.localeCompare(b.device.id))[0];
     if (cheapest) {
       const listLabel = args.platformFilter === "esphome-voice"
@@ -1717,9 +1845,11 @@ function seeAlso(args: {
   reuse: string | null;
   outOfScope: ScopeLimitId[];
   scopeWords: string[];
+  aiBoards: DeviceEntry[];
+  owned: Set<string>;
   ctx: CoreContext;
 }): PlanSeeAlso {
-  const { idea, needs, reuse, outOfScope, scopeWords, ctx } = args;
+  const { idea, needs, reuse, outOfScope, scopeWords, aiBoards, owned, ctx } = args;
   const buildGuides = matchBuildGuides(idea, ctx.buildGuides ?? [], { needs, limit: 3, siteUrl: ctx.siteUrl });
   const tools: PlanToolPointer[] = [];
 
@@ -1764,5 +1894,16 @@ function seeAlso(args: {
   }
 
   // A pointer that returns nothing isn't worth making.
-  return { build_guides: buildGuides, tools: tools.filter((tool) => tool.matching_ids.length > 0) };
+  return {
+    build_guides: buildGuides,
+    tools: tools.filter((tool) => tool.matching_ids.length > 0),
+    devices: aiBoards.slice(0, 5).map((device) => ({
+      device_id: device.id,
+      name: device.name,
+      price_label: priceLabel(device),
+      owned: owned.has(device.id),
+      url: `${ctx.siteUrl.replace(/\/+$/, "")}/devices/${device.id}`,
+      note: "Runs AI models on the board or computer itself. Device page only; Hackshop has no build plan for it.",
+    })),
+  };
 }

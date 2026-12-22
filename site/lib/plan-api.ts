@@ -15,6 +15,7 @@ export interface PlanPick {
   within_budget?: boolean | null;
   est_total_usd?: number | null;
   price_label: string | null;
+  stock?: { status: "out_of_stock" | "end_of_life"; checked: string } | null;
   difficulty?: { level: string; label?: string; why?: string } | null;
   build_page_url: string;
   agent_brief_url?: string;
@@ -50,6 +51,15 @@ export interface PlanBuildGuide {
   difficulty?: number;
 }
 
+/** A Jetson, Hailo or Coral board: a device page, not something the planner builds. */
+export interface PlanDevice {
+  device_id: string;
+  name: string;
+  price_label: string | null;
+  owned: boolean;
+  url: string;
+}
+
 /** The /uses page behind a plan: chosen by the caller or matched from the idea. */
 export interface PlanUseCase {
   slug: string;
@@ -68,7 +78,7 @@ export interface PlanResponse {
   /** Plain language for the person. Agent instructions are in agent_hints. */
   warnings?: string[];
   agent_hints?: string[];
-  see_also?: { build_guides: PlanBuildGuide[] };
+  see_also?: { build_guides: PlanBuildGuide[]; devices?: PlanDevice[] };
   questions?: PlanQuestion[];
   picks: PlanPick[];
 }
@@ -97,6 +107,11 @@ export async function requestPlan(input: {
     throw new Error(message);
   }
   return (await response.json()) as PlanResponse;
+}
+
+/** Stock is shown as its own label, so it isn't repeated among the missing features. */
+export function featureGaps(pick: PlanPick): string[] {
+  return pick.stock ? pick.gaps.filter((gap) => !/^(?:out of stock|End of life)/.test(gap)) : pick.gaps;
 }
 
 export function pathOf(url: string): string {
