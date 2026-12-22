@@ -455,9 +455,9 @@ function configure(toggle = false) {
     dir = [0, -0.3, 1]
     span = 892
   } else if (v === 'foot' || v === 'grid' || v === 'loops') {
-    look = v === 'loops' ? [-24, 47, 91] : [-48, 0, 100]
+    look = v === 'loops' ? [-48, 0, 91] : [-48, 0, 100]
     dir = v === 'loops' ? [1, 0.43, 1.27] : [1, -0.18, 1.1]
-    span = v === 'loops' ? 135 : 270
+    span = v === 'loops' ? 230 : 270
   } else if (v === 'dummy') {
     look = [-48, 0, 126]
     dir = [1, -0.25, 0.44]

@@ -56,6 +56,8 @@ describe("embodiment recipes", () => {
         "USB-C data cable",
       ]),
     );
+    // The recipe and the plan on the same page name the same ESP-IDF release.
+    expect(JSON.stringify(plan)).toContain(recipe.software.esp_idf);
     expect(plan.steps.find((step) => step.id === "assemble")?.body_md).toMatch(
       /small XIAO USB-C port/i,
     );

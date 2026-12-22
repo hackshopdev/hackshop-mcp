@@ -5,7 +5,7 @@
   "alt": "Dark acrylic speaker with a microphone board on a wide orange printed base",
   "activity": "Hold a button to ask Muse a question and read the reply on your phone. Test how far the printed base can tilt.",
   "note": "Choose the pre-soldered XIAO version, speaker and acrylic enclosure together. The printed tray is the only custom piece. BOOT, the button you hold to talk, ends up under the board once the kit is assembled. Check your Muse developer access before ordering.",
-  "scope": "Seeed’s STEP covers the v1.1 microphone board. The XIAO, feet, studs and speaker enclosure illustrate placement. The 3D viewer and film wrongly show the XIAO on top of the board. On the real kit it sits underneath. The printable tray has its own dimensioned STEP file.",
+  "scope": "Seeed’s STEP covers the v1.1 microphone board. The XIAO, feet, studs and speaker enclosure illustrate placement. The case follows the order and overall size in Seeed’s enclosure drawing. The film still wrongly shows the XIAO on top of the board. On the real kit it sits underneath, as in the 3D viewer. The printable tray has its own dimensioned STEP file.",
   "match": "The assembly drawing gives 91.1 × 42.4 × 88.4 mm. The kit page gives 92 × 42 × 95 mm. The 94 × 44 mm seat leaves at least 1.0 mm per side across the width and 0.8 mm front and back for those two footprints. Measure your feet too.",
   "limits": "The tilt test treats the stack and tray as one rigid body with a centered mass. A loose speaker may slide inside its tray first. Cable pull, audio and the Muse service are outside the model.",
   "sources": [
@@ -23,11 +23,11 @@
     ],
     [
       "Muse board instructions",
-      "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
+      "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/devices/seeed-respeaker-lite.md"
     ],
     [
       "Identify and back up the board",
-      "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/AGENTS.md#flash"
+      "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/AGENTS.md#flash"
     ],
     [
       "Seeed firmware guide",
@@ -56,7 +56,7 @@
       "The drawing lists M3 and M2 screws. Choose a bit that fits each head without play."
     ],
     "sdk": [
-      "ESP-IDF v6.0.1 and Muse SDK",
+      "ESP-IDF v6.0.3 and Muse SDK",
       "Use the revision linked in step 4 with the board-specific profile."
     ],
     "stick": [
@@ -87,7 +87,7 @@
       "1",
       "Phone with Muse",
       "Confirm developer mode, private SDK token access and Wi-Fi. Keep the token private.",
-      "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
+      "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/devices/seeed-respeaker-lite.md"
     ],
     "base": [
       "1 print",
@@ -146,7 +146,7 @@
     {
       "title": "Check the audio firmware",
       "actions": [
-        "Do steps 3 to 5 on the loose board, while BOOT is easy to reach. Lay it on a dry, non-metal surface with the XIAO facing up. The pictures show it already mounted.",
+        "Do steps 3 to 5 on the loose board, while BOOT is easy to reach. Lay it on a dry, non-metal surface with the XIAO facing up. The photos show it already mounted. The 3D viewer shows it this way up.",
         "Identify the existing XMOS image using Seeed’s instructions. This Muse revision requires 16 kHz I2S v1.0.9. If needed, follow the board-specific update and recovery instructions before changing it.",
         "Use only the port specified for the current operation. Disconnect before switching ports."
       ],
@@ -163,7 +163,7 @@
       ],
       "link": [
         "Muse board instructions",
-        "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
+        "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/devices/seeed-respeaker-lite.md"
       ],
       "files": []
     },
@@ -171,8 +171,9 @@
       "title": "Flash the small XIAO",
       "actions": [
         "With the board unplugged, press the supplied antenna onto the small round connector on the XIAO.",
-        "Use the linked Muse SDK revision and ESP-IDF v6.0.1. Connect the data cable to the XIAO. Identify and back up that board with the SDK guide.",
-        "From esp32/ run tools/board.sh seeed-respeaker-lite build and then idf.py -B build-seeed-respeaker-lite menuconfig. Set your private SDK token under ESP32 Device SDK. Rebuild and follow the linked flash command with your actual serial port."
+        "Use the linked Muse SDK revision and ESP-IDF v6.0.3. Connect the data cable to the XIAO. Identify and back up that board with the SDK guide.",
+        "Save your private SDK token outside the repository, in ~/.config/muse-gadgets/sdkconfig.sdk_token, as one line: CONFIG_GADGET_SDK_TOKEN=\"mgst_…\". Make the file readable only by you and never enter the token in menuconfig.",
+        "From esp32/ run tools/board.sh seeed-respeaker-lite build. Then run tools/board.sh seeed-respeaker-lite flash followed by your actual serial port."
       ],
       "check": "Check the serial log for “Muse Gadget starting”. Keep firmware containing your token private.",
       "view": "ports",
@@ -188,7 +189,7 @@
       ],
       "link": [
         "Identify and back up the board",
-        "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/AGENTS.md#flash"
+        "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/AGENTS.md#flash"
       ],
       "files": []
     },
@@ -212,7 +213,7 @@
       ],
       "link": [
         "Muse board instructions",
-        "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
+        "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/devices/seeed-respeaker-lite.md"
       ],
       "files": []
     },
