@@ -7,7 +7,7 @@ import { USE_CASES } from "../site/lib/uses/data";
 
 const LICENSE = "https://creativecommons.org/licenses/by-sa/4.0/";
 
-describe("CC BY-SA credit for the Seeed reTerminal model", () => {
+describe("CC BY-SA credit for pictures made from Seeed models", () => {
   it("the fridge use case carries a Seeed CC BY-SA credit in both languages", () => {
     const fridge = USE_CASES.find((u) => u.slug === "fridge-calendar");
     expect(fridge?.image.credit?.href).toBe(LICENSE);
@@ -15,8 +15,11 @@ describe("CC BY-SA credit for the Seeed reTerminal model", () => {
     expect(fridge?.image.credit?.text.ja).toMatch(/Seeed Studio.*CC BY-SA 4\.0/);
   });
 
-  it("other use cases need no credit", () => {
-    expect(USE_CASES.filter((u) => u.image.credit).map((u) => u.slug)).toEqual(["fridge-calendar"]);
+  it("so does the air sensor, and no other use case needs a credit", () => {
+    const air = USE_CASES.find((u) => u.slug === "room-air-sensor");
+    expect(air?.image.credit?.href).toBe(LICENSE);
+    expect(air?.image.credit?.text.en).toMatch(/Indicator.*Seeed Studio.*CC BY-SA 4\.0/);
+    expect(USE_CASES.filter((u) => u.image.credit).map((u) => u.slug).sort()).toEqual(["fridge-calendar", "room-air-sensor"]);
   });
 
   it("the homepage hero shows the credit while the fridge slide is current", () => {

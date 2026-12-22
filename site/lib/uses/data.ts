@@ -76,6 +76,8 @@ export interface UseCase {
   image: {
     src: string;
     poster: string;
+    /** 2400 px copy for dense screens. */
+    large: string;
     width: number;
     height: number;
     posterWidth: number;
@@ -88,8 +90,9 @@ export interface UseCase {
   related: UseSlug[];
 }
 
-// In-place scene renders (scripts/blender/use_case_scenes.py): the device's own
-// site model placed where the use case puts it. Renders, never photos; the alt
+// In-place scene renders (scripts/blender/rooms/): the device, built from the maker's
+// CAD or measured drawings, placed where the use case puts it. The room is retouched by an image model, the
+// device is the exact render (see docs/scene-asset-credits.md). Never photos; the alt
 // text names the device and the place.
 /** CC BY-SA 4.0 attribution for renders made from Seeed's reTerminal E1001 model. */
 export const SEEED_MODEL_CREDIT = {
@@ -100,9 +103,18 @@ export const SEEED_MODEL_CREDIT = {
   href: "https://creativecommons.org/licenses/by-sa/4.0/",
 };
 
+const INDICATOR_MODEL_CREDIT = {
+  text: {
+    en: "SenseCAP Indicator model: Seeed Studio, CC BY-SA 4.0",
+    ja: "SenseCAP Indicator のモデル：Seeed Studio（CC BY-SA 4.0）",
+  },
+  href: "https://creativecommons.org/licenses/by-sa/4.0/",
+};
+
 const scene = (slug: UseSlug, en: string, ja: string) => ({
   src: `/scenes/${slug}.webp`,
   poster: `/scenes/${slug}-960.webp`,
+  large: `/scenes/${slug}-2400.webp`,
   width: 1600,
   height: 1200,
   posterWidth: 960,
@@ -218,7 +230,7 @@ export const USE_CASES: UseCase[] = [
       { href: "/build/seeed-reterminal-e1001", label: { en: "Open the reTerminal E1001 build", ja: "reTerminal E1001の作り方を見る" } },
       { href: "/muse/reterminal-e1001", label: { en: "Board specs and Muse support", ja: "ボードの仕様とMuse対応状況" } },
     ],
-    image: { ...scene("fridge-calendar", "a Seeed reTerminal E1001 e-paper display showing the day's plans on a stainless steel fridge door, held by a printed ledge beside a shopping list", "ステンレスの冷蔵庫のドアで、印刷した台に載せて今日の予定を表示した Seeed reTerminal E1001（電子ペーパー）。横に買い物メモ"), credit: SEEED_MODEL_CREDIT },
+    image: { ...scene("fridge-calendar", "a white Seeed reTerminal E1001 e-paper display in a grey printed ledge on a brushed steel fridge door, showing Tuesday's plan beside a shopping list under a round magnet", "ステンレスの冷蔵庫のドアで、印刷したグレーの台に載せて火曜日の予定を表示した白い Seeed reTerminal E1001（電子ペーパー）。横に丸い磁石で留めた買い物メモ"), credit: SEEED_MODEL_CREDIT },
     community: [6, 15, 13, 16, 17],
     related: ["desk-buddy", "muse-stopwatch", "old-echo-muse-speaker"],
   },
@@ -306,7 +318,7 @@ export const USE_CASES: UseCase[] = [
       { href: "/muse/cores3", label: { en: "Board specs and Muse support", ja: "ボードの仕様とMuse対応状況" } },
       { href: "/guides/plant-caretaker", label: { en: "Another CoreS3 project: plant caretaker guide", ja: "CoreS3でもう一つ：植物の世話ガイド" } },
     ],
-    image: scene("desk-buddy", "an M5Stack CoreS3 with a simple face on its screen, sitting on a wooden desk between a keyboard, a mug and a notebook", "木の机でキーボード、マグカップ、ノートのそばに置き、画面に顔を表示した M5Stack CoreS3"),
+    image: scene("desk-buddy", "an M5Stack CoreS3 showing a simple smiling face, on a wooden desk by a window with a keyboard, a stoneware mug and a notebook around it", "窓辺の木の机で、キーボード、陶器のマグカップ、ノートのそばに置き、画面に笑顔を表示した M5Stack CoreS3"),
     community: [12, 29, 30, 28, 24],
     related: ["ai-charm", "push-to-talk-remote", "claude-lamp"],
   },
@@ -630,7 +642,7 @@ export const USE_CASES: UseCase[] = [
       { href: "/build/m5stack-sticks3", label: { en: "Open the StickS3 build", ja: "StickS3の作り方を見る" } },
       { href: "/muse/sticks3", label: { en: "Board specs and Muse support", ja: "ボードの仕様とMuse対応状況" } },
     ],
-    image: scene("push-to-talk-remote", "a hand holding an M5Stack StickS3 on the arm of a sofa, thumb on the button, its screen showing Hold to talk", "ソファのひじ掛けで手に持ち、ボタンに親指をかけた M5Stack StickS3。画面に「Hold to talk」と表示"),
+    image: scene("push-to-talk-remote", "an M5Stack StickS3 lying on the linen arm of a sofa, its screen showing a microphone and Hold to talk, with an armchair and bookshelves behind it", "リネンのソファのひじ掛けに置き、画面にマイクと「Hold to talk」を表示した M5Stack StickS3（奥に椅子と本棚）"),
     community: [33, 34, 20],
     related: ["muse-stopwatch", "claude-lamp", "ai-charm"],
   },
@@ -738,7 +750,7 @@ export const USE_CASES: UseCase[] = [
       { href: "/reverse-engineering/echo-show-5-2nd-gen-hey-muse", label: { en: "Hey Muse library record", ja: "Hey Museの記録" } },
       { href: "/firmware/amazon-echo", label: { en: "All Echo firmware playbooks", ja: "Echoのファームウェア一覧" } },
     ],
-    image: scene("old-echo-muse-speaker", "an Amazon Echo Show 5 (2nd gen) on a kitchen counter, showing the time and a listening wave", "キッチンカウンターに置き、時刻と音声待ちの波形を表示した Amazon Echo Show 5（第2世代）"),
+    image: scene("old-echo-muse-speaker", "a charcoal Amazon Echo Show 5 (2nd gen) on a stone kitchen counter, showing 7:42, Hey Muse and a listening wave, with a cutting board, lemons and a pepper mill behind it", "石のキッチンカウンターに置き、7:42 と「Hey Muse」、音声待ちの波形を表示したチャコール色の Amazon Echo Show 5（第2世代）。奥にまな板、レモン、ペッパーミル"),
     community: [1],
     related: ["fridge-calendar", "desk-buddy", "push-to-talk-remote"],
   },  {
@@ -841,7 +853,7 @@ export const USE_CASES: UseCase[] = [
       },
       { href: "/devices/waveshare-esp32-p4-wifi6-touch-lcd-4-3", label: { en: "Board specs and price", ja: "ボードの仕様と価格" } },
     ],
-    image: scene("pocket-muse-phone", "a hand holding a Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3 at a cafe table, its screen showing a Muse conversation and a microphone button (the slim case is illustrative)", "カフェのテーブルで手に持ち、画面にMuseとの会話とマイクボタンを表示した Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3（薄いケースは想定）"),
+    image: scene("pocket-muse-phone", "a Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3, sold as a bare board without a case, leaning on two books on a cafe table beside a coffee, its screen showing a Muse conversation and a microphone button", "カフェのテーブルでコーヒーの横の本2冊に立てかけ、画面にMuseとの会話とマイクボタンを表示した Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3（ケースなしで販売されている基板）"),
     community: [],
     related: ["muse-stopwatch", "desk-buddy", "touchscreen-chess"],
   },
@@ -934,7 +946,7 @@ export const USE_CASES: UseCase[] = [
       { href: "/build/raspberry-pi-zero-2w", label: { en: "Open the Pi Zero 2 W build", ja: "Pi Zero 2 Wの作り方を見る" } },
       { href: "/muse/raspberry-pi-zero-2w", label: { en: "Board specs and Muse support", ja: "ボードの仕様とMuse対応状況" } },
     ],
-    image: scene("morning-printer", "a thermal receipt printer on a wooden kitchen counter with a printed Good morning list, a Raspberry Pi Zero 2 W cabled to it and a mug (the printer is a generic model)", "木のキッチンカウンターに置いたレシートプリンターと印刷された「Good morning」のリスト、ケーブルでつないだ Raspberry Pi Zero 2 W、マグカップ（プリンターは一般的な形の想定）"),
+    image: scene("morning-printer", "a small black receipt printer on a wooden kitchen counter with a printed Good morning list, wired to a Raspberry Pi Zero 2 W beside a mug of coffee (the printer has no maker's name)", "木のキッチンカウンターに置いた小さな黒いレシートプリンターと印刷された「Good morning」のリスト、ケーブルでつないだ Raspberry Pi Zero 2 W、コーヒーのマグカップ（プリンターのメーカー名は省略）"),
     community: [100, 101, 102],
     related: ["fridge-calendar", "agent-status-board", "room-air-sensor"],
   },
@@ -1036,7 +1048,7 @@ export const USE_CASES: UseCase[] = [
       { href: "/reverse-engineering/colorlight-5a-75b-led-stock-ticker", label: { en: "Bigger panels: the Colorlight 5A-75B ticker", ja: "大きなパネルに：Colorlight 5A-75Bの表示板" } },
       { href: "https://github.com/Blueforcer/awtrix-ng", label: { en: "AWTRIX NG firmware", ja: "AWTRIX NGのファームウェア（英語）" } },
     ],
-    image: scene("agent-status-board", "a Ulanzi TC001 pixel clock on a desk under a monitor, its LED matrix showing an amber dot and BUSY, with a keyboard in front", "モニターの下の机に置き、LEDマトリクスにオレンジの丸と「BUSY」を表示した Ulanzi TC001（手前にキーボード）"),
+    image: scene("agent-status-board", "a white Ulanzi TC001 pixel clock on a wooden desk below a monitor and behind a white keyboard, showing an amber dot and the word BUSY", "モニターの下、白いキーボードの奥に置き、オレンジの丸と「BUSY」を表示した白い Ulanzi TC001"),
     community: [103, 104, 105],
     related: ["claude-lamp", "morning-printer", "desk-buddy"],
   },
@@ -1133,7 +1145,7 @@ export const USE_CASES: UseCase[] = [
       { href: "/devices/sunton-esp32-2432s028r", label: { en: "Board specs and revision notes", ja: "ボードの仕様とリビジョンの注意" } },
       { href: "/reverse-engineering/sunton-cyd-native-panel", label: { en: "Build a native touch UI on a CYD", ja: "CYDで独自のタッチ画面を作る" } },
     ],
-    image: scene("plane-radar", "a Cheap Yellow Display (ESP32-2432S028R) on a stand on a windowsill at dusk, showing a radar view and three flights overhead (the stand and flights are illustrative)", "夕暮れの窓辺でスタンドに立て、レーダー表示と頭上の3便を表示した Cheap Yellow Display（ESP32-2432S028R、スタンドと便名は想定）"),
+    image: scene("plane-radar", "a Cheap Yellow Display (ESP32-2432S028R) on a black stand on a windowsill at dusk, showing a radar circle and three flights overhead, next to a potted plant (the stand and flights are illustrative)", "夕暮れの窓辺で黒いスタンドに立て、レーダー表示と頭上の3便を表示した Cheap Yellow Display（ESP32-2432S028R、スタンドと便名は想定）。横に鉢植え"),
     community: [106, 107, 108],
     related: ["touchscreen-chess", "room-air-sensor", "agent-status-board"],
   },
@@ -1214,7 +1226,7 @@ export const USE_CASES: UseCase[] = [
       { href: "/devices/sunton-esp32-2432s028r", label: { en: "Board specs and revision notes", ja: "ボードの仕様とリビジョンの注意" } },
       { href: "/reverse-engineering/sunton-cyd-native-panel", label: { en: "Build a native touch UI on a CYD", ja: "CYDで独自のタッチ画面を作る" } },
     ],
-    image: scene("touchscreen-chess", "a Cheap Yellow Display (ESP32-2432S028R) lying on a wooden table with a chess game in progress on its screen, next to two wooden chess pieces and a cup of tea", "木のテーブルに置き、対局中のチェスを表示した Cheap Yellow Display（ESP32-2432S028R）と、木製の駒2つ、お茶のカップ"),
+    image: scene("touchscreen-chess", "a Cheap Yellow Display (ESP32-2432S028R) on a wooden table with a chess game in progress on its screen, beside a cup of tea and two wooden chess pieces", "木のテーブルに置き、対局中のチェスを表示した Cheap Yellow Display（ESP32-2432S028R）と、紅茶のカップ、木製の駒2つ"),
     community: [109, 110],
     related: ["plane-radar", "desk-buddy", "pocket-muse-phone"],
   },
@@ -1238,26 +1250,26 @@ export const USE_CASES: UseCase[] = [
     whatYouGet: {
       en: [
         "A 4-inch 480 × 480 touch screen in a finished case with a kickstand.",
-        "CO2, tVOC, temperature and humidity sensors on the D1S and D1Pro. The plain D1 has none.",
+        "CO2 and tVOC sensors built into the D1S and D1Pro, plus a small plug-in sensor in the box for temperature and humidity. The plain D1 has none.",
         "Muse reads the sensors (sensors.read) and can put the numbers or a short status on the screen.",
         "A buzzer, but no microphone or speaker: you talk to Muse on your phone.",
       ],
       ja: [
         "スタンド付きのケースに入った、4インチ480×480のタッチ画面。",
-        "D1SとD1ProはCO2、tVOC、温度、湿度のセンサーを搭載。無印のD1にはセンサーがありません。",
+        "D1SとD1ProはCO2とtVOCのセンサーを内蔵し、温度と湿度を測る小さな外付けセンサーが付属します。無印のD1にはセンサーがありません。",
         "Museがセンサーを読み取り（sensors.read）、数値や短い状態を画面に表示できます。",
         "ブザーはありますが、マイクとスピーカーはありません。Museにはスマートフォンで話しかけます。",
       ],
     },
     howItWorks: {
       en: [
-        "Keep Seeed's stock RP2040 firmware: it reads the air sensors.",
+        "Plug the small temperature and humidity sensor from the box into the back, and keep Seeed's stock RP2040 firmware: it reads the air sensors.",
         "Flash the Muse gadget firmware to the ESP32-S3 and pair the Indicator in the Muse app.",
         "Ask Muse how the air is. It reads CO2, tVOC, temperature and humidity and can show them on the screen.",
         "Want the readings in Home Assistant instead? The community builds below use ESPHome or a JSON config.",
       ],
       ja: [
-        "Seeed純正のRP2040のファームウェアはそのまま残します。空気センサーを読み取るのはこちらです。",
+        "付属の温度・湿度センサーを背面に差し込みます。Seeed純正のRP2040のファームウェアは、空気センサーを読み取るのでそのまま残します。",
         "ESP32-S3にMuse用のファームウェアを書き込み、Museアプリでペアリングします。",
         "Museに部屋の空気について聞くと、CO2、tVOC、温度、湿度を読み取り、画面にも表示できます。",
         "Home Assistantで値を使いたい場合は、ESPHomeやJSONの設定を使った下のコミュニティの作例があります。",
@@ -1288,7 +1300,7 @@ export const USE_CASES: UseCase[] = [
       { href: "/build/seeed-sensecap-indicator", label: { en: "Open the SenseCAP Indicator build", ja: "SenseCAP Indicatorの作り方を見る" } },
       { href: "/muse/sensecap-indicator", label: { en: "Board specs and Muse support", ja: "ボードの仕様とMuse対応状況" } },
     ],
-    image: scene("room-air-sensor", "a Seeed SenseCAP Indicator on a wooden desk between a stack of books and a potted plant, its screen showing Office air, CO2 at 812 ppm, 21.4 degrees and 43% humidity", "木の机で本の山と鉢植えのあいだに置き、画面に「Office air」、CO2 812 ppm、21.4度・湿度43%を表示した Seeed SenseCAP Indicator"),
+    image: { ...scene("room-air-sensor", "a white Seeed SenseCAP Indicator on a wooden desk between a stack of books and a potted plant, its screen showing Office air, CO2 at 812 ppm, 21.4 degrees and 43% humidity", "木の机で本の山と鉢植えのあいだに置き、画面に「Office air」、CO2 812 ppm、21.4度・湿度43%を表示した白い Seeed SenseCAP Indicator"), credit: INDICATOR_MODEL_CREDIT },
     community: [111, 112],
     related: ["fridge-calendar", "morning-printer", "plane-radar"],
   },

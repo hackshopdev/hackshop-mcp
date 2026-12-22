@@ -9,7 +9,6 @@ content is illustrative. Names and calendar entries are made up.
 **Blender renders of the makers' own 3D files** (`scripts/blender/photoreal_scenes.py`,
 screens from `scripts/blender/hero_screens.py`; sources and licences in the table below):
 
-- `site/public/scenes/`: `muse-stopwatch`, `ai-charm`, `claude-lamp`
 - `site/public/body/`: `robot`, `microphone`, `speaker`
 - `site/public/tools/`: `esp32-failed-to-connect`, `esp32-usb-driver-finder`, `muse-board-picker`
 - `site/public/renders/`: the M5Stack StickS3, StickC Plus2, StopWatch, CoreS3 and StackChan,
@@ -33,13 +32,73 @@ downloaded 3D file:
   Waveshare case built for the scenes above and our own printable stand; the node uses Seeed's
   published STEP files (CC BY-SA 4.0).
 
-**Image-model pictures** (Higgsfield: Nano Banana 3 and Seedream 5.5): the other
-pictures in `site/public/scenes/`, `site/public/body/` and `site/public/tools/`. For the scene and
-`/body` pictures, our own renders of each device were the reference, so the device keeps
-its real shape. The `/tools` pictures show generic parts.
+**Layered pictures: our Blender device in a retouched room.** All 13 pictures in `site/public/scenes/`,
+`site/public/body/camera` and these in `site/public/tools/`: `does-my-board-run-muse`, `esp32-port-finder`,
+`3d-print-cost-calculator` and `workbench`. Each one is made in three steps:
+
+1. Blender renders the whole picture at 3200 pixels, plus an outline of the device (`scripts/blender/rooms/*.py`;
+   `photoreal_scenes.py` for `ai-charm`, `muse-stopwatch` and `claude-lamp`).
+2. An image model (OpenAI's, through the Codex CLI with gpt-6.3-astra) retouches the render to make the room more real.
+3. `scripts/blender/rooms/layer.py` lays the rendered device back on top, so its shape, ports, labels and screen are
+   the exact render. Only the room around it is retouched.
+
+The voice assistant guide's pictures (`site/public/robot-guides/voice-assistant/`) are plain Blender renders from
+`scripts/blender/rooms/voice_guide.py`, with Seeed's STEP files (CC BY-SA 4.0). Its film and 3D viewer still use the
+simpler model.
 
 The Seeed (CC BY-SA 4.0) and Voice PE (CC BY 4.0) credits stay visible on the pages.
 The share cards in `site/public/social/<locale>/uses/` use the same scene pictures.
+
+## Layered pictures: device models
+
+The model code is in `scripts/blender/rooms/models/`. Everything not listed as a maker's file is our own model, built
+from the maker's published sizes, drawings and photos. No photo is used in a picture.
+
+| Picture | Device | Built from | Licence |
+|---|---|---|---|
+| fridge-calendar | Seeed reTerminal E1001 | Seeed's STEP file, listed below | CC BY-SA 4.0; credited on the page |
+| room-air-sensor | Seeed SenseCAP Indicator | [Indicator_3D.stp](https://files.seeedstudio.com/wiki/SenseCAP_Indicator/Indicator_3D.stp) | CC BY-SA 4.0; credited on the page |
+| body camera | Seeed SenseCAP Watcher | Seeed's STEP file, listed below | Apache-2.0 |
+| desk-buddy, push-to-talk-remote, muse-stopwatch, claude-lamp | M5Stack CoreS3, StickS3, StopWatch, StickC Plus2 | M5Stack's STL files, listed below | MIT |
+| ai-charm | Waveshare ESP32-S3-Touch-AMOLED-1.75C | Waveshare's STEP file and drawing, listed below | none stated |
+| touchscreen-chess, plane-radar | Sunton ESP32-2432S028R (micro-USB version) | own model; board and display drawings in [witnessmenow/ESP32-Cheap-Yellow-Display](https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display) | n/a |
+| pocket-muse-phone | Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3 | own model; [Waveshare's docs](https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-4.3) | n/a |
+| agent-status-board | Ulanzi TC001 | own model; [Ulanzi's page](https://www.ulanzi.com/products/ulanzi-pixel-smart-clock-2882) | n/a |
+| old-echo-muse-speaker | Amazon Echo Show 5 (2nd gen) | own model; published size and review photos | n/a |
+| morning-printer | 58 mm receipt printer, no maker's name | own model; [HPRT TP585](https://www.hprt.com/Product/TP585-2-inch-Thermal-Receipt-Printer-TP585-585L.html) sizes | n/a |
+| tool pictures | ESP32-DevKitC V4 | own model; Espressif's drawings and photos | n/a |
+
+### Poly Haven assets in these pictures (CC0)
+
+Ids, authors and pages also in `scripts/blender/rooms/props.json`; `fetch_props.py` downloads them.
+
+| Asset | Type | Author | Scene file |
+|---|---|---|---|
+| [american_walnut_veneer](https://polyhaven.com/a/american_walnut_veneer) | texture | Jenelle van Heerden | `living.py` |
+| [book_encyclopedia_set_01](https://polyhaven.com/a/book_encyclopedia_set_01) | model | John Malcolm | `living.py` |
+| [chess_set](https://polyhaven.com/a/chess_set) | model | Riley Queen | `living.py` |
+| [combination_wrench](https://polyhaven.com/a/combination_wrench) | model | BKS | `desk.py` |
+| [comfy_cafe](https://polyhaven.com/a/comfy_cafe) | hdri | Sergej Majboroda | `kitchen.py`, `living.py` |
+| [curly_teddy_natural](https://polyhaven.com/a/curly_teddy_natural) | texture | Rico Cilliers, colormass | `living.py` |
+| [dining_chair_02](https://polyhaven.com/a/dining_chair_02) | model | James Ray Cock | `living.py` |
+| [laminate_floor_02](https://polyhaven.com/a/laminate_floor_02) | texture | Charlotte Baglioni, Dario Barresi | `living.py` |
+| [lemon](https://polyhaven.com/a/lemon) | model | Kuutti Siitonen | `kitchen.py` |
+| [lythwood_room](https://polyhaven.com/a/lythwood_room) | hdri | Greg Zaal | `desk.py`, `living.py`, `bench.py`, `voice_guide.py` |
+| [magnifying_glass_01](https://polyhaven.com/a/magnifying_glass_01) | model | Nazar Borodavka | `bench.py` |
+| [metal_toolbox](https://polyhaven.com/a/metal_toolbox) | model | Mateusz Sadek | `desk.py` |
+| [modern_arm_chair_01](https://polyhaven.com/a/modern_arm_chair_01) | model | Vibrant Nordic | `living.py` |
+| [oak_veneer_01](https://polyhaven.com/a/oak_veneer_01) | texture | Jenelle van Heerden | `kitchen.py`, `desk.py`, `living.py`, `bench.py`, `voice_guide.py` |
+| [oak_veneer_03](https://polyhaven.com/a/oak_veneer_03) | texture | Jenelle van Heerden | `desk.py` |
+| [painted_plaster_wall](https://polyhaven.com/a/painted_plaster_wall) | texture | Amal Kumar | `desk.py`, `living.py` |
+| [potted_plant_02](https://polyhaven.com/a/potted_plant_02) | model | Rico Cilliers | `kitchen.py`, `desk.py`, `living.py` |
+| [potted_plant_04](https://polyhaven.com/a/potted_plant_04) | model | James Ray Cock | `desk.py`, `living.py` |
+| [rough_linen](https://polyhaven.com/a/rough_linen) | texture | Rico Cilliers, colormass | `living.py` |
+| [small_empty_house](https://polyhaven.com/a/small_empty_house) | hdri | Greg Zaal | `desk.py` |
+| [small_workshop](https://polyhaven.com/a/small_workshop) | hdri | Dimitrios Savva, Jarod Guest | `desk.py`, `bench.py` |
+| [suburban_garden](https://polyhaven.com/a/suburban_garden) | hdri | Dimitrios Savva, Jarod Guest | `desk.py` |
+| [suburban_parking_area](https://polyhaven.com/a/suburban_parking_area) | hdri | Jacopo Voltolina | `living.py` |
+| [wood_table_worn](https://polyhaven.com/a/wood_table_worn) | texture | Dimitrios Savva, Rico Cilliers | `desk.py`, `bench.py` |
+| [wooden_display_shelves_01](https://polyhaven.com/a/wooden_display_shelves_01) | model | James Ray Cock | `living.py` |
 
 ## Reference renders (before 2026-12-21)
 

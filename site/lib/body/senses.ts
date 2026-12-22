@@ -98,8 +98,8 @@ export const SENSES: Sense[] = [
     image: {
       ...bodyRender("camera"),
       alt: {
-        en: "Concept image: a Seeed SenseCAP Watcher on a workbench watching a 3D printer, a white rounded body with a round black touch screen showing a smiling face and the camera at top left",
-        ja: "イメージ画像：作業台で3Dプリンターを見守る Seeed SenseCAP Watcher。白く丸い本体に笑顔を表示した丸い黒のタッチ画面、左上にカメラ",
+        en: "Concept image: a white Seeed SenseCAP Watcher on its stand on a wooden workbench, turned towards a 3D printer making a small orange box, with a smiling face on its round black touch screen and the camera at top left",
+        ja: "イメージ画像：木の作業台でスタンドに載り、小さなオレンジ色の箱を造形中の3Dプリンターを見守る白い Seeed SenseCAP Watcher。丸い黒のタッチ画面に笑顔を表示し、左上にカメラ",
       },
       kind: CONCEPT,
     },
