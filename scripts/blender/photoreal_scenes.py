@@ -2633,7 +2633,10 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         cam.data.lens *= min(1.0, (0.40 * (cam.location - Vector((0, 0, (dlo.z + dhi.z) / 2))).length * 36 / cam.data.lens) / r_xy)
         # M5Stack publishes StackChan's shells but not the parts that fill its open back, so it swings across the front.
         swing_only = slug.endswith("m5stack-stackchan")
+        # Edge-on, the reTerminals' near corner swings below the frame, so ease the camera out there and back in.
+        lens, ease = cam.data.lens, 0.1 if slug.startswith("hero-seeed-reterminal-e100") else 0.0
         for f in range(start, end):
+            cam.data.lens = lens * (1 - ease * math.sin(2 * math.pi * f / 72) ** 2)
             spin.rotation_euler = (0, 0, math.radians(62 * math.sin(2 * math.pi * f / 72)) if swing_only else 2 * math.pi * f / 72)
             scene.render.filepath = str(Path(args.out).resolve() / f"f{f:03d}.jpg")
             bpy.ops.render.render(write_still=True)
