@@ -555,7 +555,7 @@ export const BOARDS: readonly BoardEntry[] = [
     camera: "off-by-default",
     tunnel: true,
     build: "tools/muse/board.sh build watcher",
-    backup: "tools/muse/paced_esptool.py --chip esp32s3 -p PORT read-flash 0x9000 0x32000 nvsfactory.bin",
+    backup: "tools/flash_backup.py watcher-nvsfactory --paced --chip esp32s3 -p PORT 0x9000 0x32000",
     buildNote: "Flash it only with tools/muse/board.sh flash watcher. Plain esptool fails on its USB bridge.",
     port: "ch342",
     flashNotes: [
@@ -585,7 +585,7 @@ export const BOARDS: readonly BoardEntry[] = [
     camera: "none",
     tunnel: false,
     build: "tools/muse/board.sh build cardputer-adv",
-    backup: "python -m esptool --chip esp32s3 -p PORT read-flash 0 0x800000 cardputer-adv-backup.bin",
+    backup: "tools/flash_backup.py cardputer-adv --chip esp32s3 -p PORT 0 0x800000",
     port: "native",
     flashNotes: [
       "To enter download mode: switch it off, hold GO while you plug in USB, then let go.",
@@ -611,11 +611,11 @@ export const BOARDS: readonly BoardEntry[] = [
     camera: "none",
     tunnel: true,
     build: "tools/muse/board.sh build sticks3",
-    backup: "python -m esptool --chip esp32s3 -p PORT --after no-reset read-flash 0 0x800000 sticks3.bin",
+    backup: "tools/flash_backup.py sticks3 --chip esp32s3 -p PORT --after no-reset 0 0x800000",
     port: "native",
     flashNotes: [
       "First flash only: it ships with UiFlow2, which turns off the chip's USB serial port, and it has no BOOT button. Paste the SDK's REPL snippet to turn USB serial back on.",
-      "Pass --after no-reset to esptool until Muse is on, and back up the full 8 MB first (read-flash 0 0x800000 sticks3.bin).",
+      "Pass --after no-reset to esptool until Muse is on, and back up the full 8 MB first (the backup command here does both).",
       "Later flashes need none of this.",
       WEB_FLASHER_NOTE,
     ],
@@ -709,7 +709,7 @@ export const BOARDS: readonly BoardEntry[] = [
     camera: "none",
     tunnel: true,
     build: "tools/muse/board.sh build jc3248w535",
-    backup: "python -m esptool --chip esp32s3 -p PORT read-flash 0 0x1000000 jc3248w535.bin",
+    backup: "tools/flash_backup.py jc3248w535 --chip esp32s3 -p PORT 0 0x1000000",
     port: "native",
     flashNotes: [
       "It has no microphone. Push-to-talk records silence until you wire in a PDM mic (such as an MP34DT05) or an I2S mic (such as an INMP441) and pick it in menuconfig.",
@@ -812,7 +812,7 @@ export const BOARDS: readonly BoardEntry[] = [
     camera: "none",
     tunnel: true,
     build: "tools/muse/board.sh build plus2",
-    backup: "python -m esptool --chip esp32 -p PORT -b 230400 read-flash 0 0x800000 plus2.bin",
+    backup: "tools/flash_backup.py plus2 --chip esp32 -p PORT -b 230400 0 0x800000",
     port: "ch9102",
     flashNotes: [
       "Its CH9102 USB bridge drops out above 230400 baud. The SDK's flash script uses 230400.",
@@ -839,7 +839,7 @@ export const BOARDS: readonly BoardEntry[] = [
     camera: "none",
     tunnel: true,
     build: "tools/muse/board.sh build core2",
-    backup: "python -m esptool --chip esp32 -p PORT -b 230400 read-flash 0 0x1000000 core2.bin",
+    backup: "tools/flash_backup.py core2 --chip esp32 -p PORT -b 230400 0 0x1000000",
     port: "cp2104-or-ch9102",
     flashNotes: [
       "Check the revision on the back sticker or the board. Only v1.0 (AXP192) works.",

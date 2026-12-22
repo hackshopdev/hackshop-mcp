@@ -508,9 +508,9 @@ export const CORE_TOOLS = [
       examples: [
         {
           playbook_id: "openwrt-gl-mt3000",
-          filename: "openwrt-25.12.6-mediatek-filogic-glinet_gl-mt3000-squashfs-sysupgrade.bin",
+          filename: "openwrt-25.12.7-mediatek-filogic-glinet_gl-mt3000-squashfs-sysupgrade.bin",
           sha256: "0000000000000000000000000000000000000000000000000000000000000000",
-          source_url: "https://downloads.openwrt.org/releases/25.12.6/targets/mediatek/filogic/openwrt-25.12.6-mediatek-filogic-glinet_gl-mt3000-squashfs-sysupgrade.bin",
+          source_url: "https://downloads.openwrt.org/releases/25.12.7/targets/mediatek/filogic/openwrt-25.12.7-mediatek-filogic-glinet_gl-mt3000-squashfs-sysupgrade.bin",
         },
       ],
     },

@@ -119,6 +119,7 @@ export interface PlatformBoard {
   stand_note?: string;
   difficulty?: BoardDifficulty;
   flash?: FlashOverlay;
+  firmware?: { repo: string; setup: string[]; web_installer?: string; note?: string };
   features: Record<string, FeatureValue>;
   parts: PlatformBoardPart[];
   try_saying: string[];

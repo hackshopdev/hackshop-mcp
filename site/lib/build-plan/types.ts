@@ -75,6 +75,14 @@ export interface PlatformBoard {
   stand_note?: string;
   difficulty?: BoardDifficulty;
   flash?: FlashOverlay;
+  /** Where the board's firmware lives, when it isn't the platform's own repository. */
+  firmware?: {
+    repo: string;
+    /** Run in order before `build`: clone, enter the folder, prepare the board. */
+    setup: string[];
+    web_installer?: string;
+    note?: string;
+  };
   features: Record<string, FeatureValue>;
   parts: PlatformBoardPart[];
   try_saying: string[];

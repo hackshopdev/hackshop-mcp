@@ -121,7 +121,7 @@ elif 'prints' not in sys.argv:
         ('tray',(0,0,4),(20,-110,167),187,['plinth']),
         ('speaker',(0,0,35),(-50,-115,46),180,['speaker','spacers']),
         ('board',(0,0,82),(17,-40,103),125,['board','controller','spacers']),
-        ('ports',(0,0,65),(120,54,66),186,None),
+        ('ports',(0,0,65),(-120,54,66),186,None),
         ('level',(0,0,44),(26,-115,19),215,None)])
     model('tracking-camera',[
         ('poster',(-55,-12,81),(62,-134,56),383,None),

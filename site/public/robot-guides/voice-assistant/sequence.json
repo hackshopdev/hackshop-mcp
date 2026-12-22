@@ -5,7 +5,7 @@
   "alt": "Dark acrylic speaker with a microphone board on a wide orange printed base",
   "activity": "Hold a button to ask Muse a question and read the reply on your phone. Test how far the printed base can tilt.",
   "note": "Choose the pre-soldered XIAO version, speaker and acrylic enclosure together. The printed tray is the only custom piece. BOOT, the button you hold to talk, ends up under the board once the kit is assembled. Check your Muse developer access before ordering.",
-  "scope": "Seeed’s STEP covers the v1.1 microphone board. The XIAO, feet, studs and speaker enclosure illustrate placement. The 3D viewer and film wrongly show the XIAO on top of the board. On the real kit it sits underneath. The printable tray has its own dimensioned STEP file.",
+  "scope": "Seeed’s STEP covers the v1.1 microphone board. The XIAO, feet, studs and speaker enclosure illustrate placement. The printable tray has its own dimensioned STEP file.",
   "match": "The assembly drawing gives 91.1 × 42.4 × 88.4 mm. The kit page gives 92 × 42 × 95 mm. The 94 × 44 mm seat leaves at least 1.0 mm per side across the width and 0.8 mm front and back for those two footprints. Measure your feet too.",
   "limits": "The tilt test treats the stack and tray as one rigid body with a centered mass. A loose speaker may slide inside its tray first. Cable pull, audio and the Muse service are outside the model.",
   "sources": [
@@ -146,7 +146,7 @@
     {
       "title": "Check the audio firmware",
       "actions": [
-        "Do steps 3 to 5 on the loose board, while BOOT is easy to reach. Lay it on a dry, non-metal surface with the XIAO facing up. The pictures show it already mounted.",
+        "Do steps 3 to 5 on the loose board, while BOOT is easy to reach. Lay it on a dry, non-metal surface with the XIAO facing up. The pictures show it already mounted. The 3D viewer shows it loose.",
         "Identify the existing XMOS image using Seeed’s instructions. This Muse revision requires 16 kHz I2S v1.0.9. If needed, follow the board-specific update and recovery instructions before changing it.",
         "Use only the port specified for the current operation. Disconnect before switching ports."
       ],
