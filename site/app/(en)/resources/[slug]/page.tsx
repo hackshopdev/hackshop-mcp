@@ -4,6 +4,8 @@ import { ARTICLE_PROJECTS } from "@/lib/uses";
 import { ArticleConversionCard } from "@/components/ArticleConversionCard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { HardwareKitStrip } from "@/components/HardwareKitStrip";
+import { hardwareKitForGuide } from "@/lib/hardware-kits";
 import { HardwareGuideMedia } from "@/components/hardware/HardwareGuideMedia";
 import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import { boardPath } from "@/lib/board-slugs";
@@ -117,6 +119,7 @@ export default async function ResourceArticle({ params }: Props) {
     });
   }
   const jsonLd = { "@context": "https://schema.org", "@graph": graph };
+  const kit = hardwareKitForGuide(post);
   const conversionKind = selectArticleConversionKind(post);
   const conversionBoards =
     conversionKind === "muse-boards"
@@ -190,6 +193,14 @@ export default async function ResourceArticle({ params }: Props) {
             </p>
           </aside>
         </div>
+        {kit ? (
+          <HardwareKitStrip
+            heading="Parts for this guide"
+            intro="Use what you already own first. If something is missing, compare sellers here."
+            items={kit}
+            surface={`resource:${post.slug}`}
+          />
+        ) : null}
         <RelatedGuides locale="en" from="resource" article={post} />
         <footer className={styles.footer}>
           Educational information, not individualized legal, financial, or safety advice. Prices change; check the

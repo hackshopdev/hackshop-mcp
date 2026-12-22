@@ -6,6 +6,8 @@ import { BOARD_PRICES } from "@/lib/tools/board-prices";
 import { toolBySlug } from "@/lib/tools/catalog";
 import { PRICES_CHECKED_LABEL } from "@/lib/tools/sources";
 import { ToolPage, type FaqItem } from "../_components/ToolPage";
+import { HardwareKitStrip } from "@/components/HardwareKitStrip";
+import { MUSE_PICKER_KIT } from "@/lib/hardware-kits";
 import { BoardPicker } from "./BoardPicker";
 import shared from "../tools.module.css";
 import styles from "./picker.module.css";
@@ -111,6 +113,14 @@ export default function MuseBoardPickerPage() {
         </>
       }
       toolLabel="Muse board picker quiz"
+      extraSections={
+        <HardwareKitStrip
+          heading="Where to buy the boards above"
+          intro="The three boards we suggest for most people, plus the cable they all need for flashing."
+          items={MUSE_PICKER_KIT}
+          surface="tool:muse-board-picker"
+        />
+      }
       howItWorks={
         <>
           <p>

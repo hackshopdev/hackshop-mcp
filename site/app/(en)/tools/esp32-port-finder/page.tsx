@@ -1,4 +1,4 @@
-import { PORT_FIX_KIT } from "../_components/UtilitiesKits";
+import { PORT_FIX_KIT } from "@/lib/hardware-kits";
 import { NextStepBar } from "@/components/NextStepBar";
 import { pageMetadata } from "@/lib/page-metadata";
 import { toolBySlug } from "@/lib/tools/catalog";
@@ -17,7 +17,7 @@ import {
   type SourceLink,
 } from "@/lib/tools/sources";
 import { ToolPage, type FaqItem } from "../_components/ToolPage";
-import { HardwareKitStrip } from "../_components/HardwareKitStrip";
+import { HardwareKitStrip } from "@/components/HardwareKitStrip";
 import { PortFinder } from "./PortFinder";
 
 
@@ -172,6 +172,7 @@ export default function Esp32PortFinderPage() {
             heading="Hardware & cables that fix most ESP32 port issues"
             intro="Start with a data cable you already own. If you need a replacement, check the connector and bridge against your board guide."
             items={PORT_FIX_KIT}
+            surface="tool:esp32-port-finder"
           />
           <section className={shared.block} aria-labelledby="arduino-port-grayed-out">
             <h2 id="arduino-port-grayed-out">Arduino IDE port grayed out or ESP32 not showing up</h2>
