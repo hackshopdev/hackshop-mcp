@@ -23,7 +23,7 @@ export const ECHO_HUB_PATHS: Record<EchoHubLocale, string> = {
   ja: `/ja/firmware/${ECHO_HUB_SLUG}`,
 };
 /** The day every source in ECHO_HUB_SOURCES was loaded and read. */
-export const ECHO_HUB_CHECKED = "2026-12-14";
+export const ECHO_HUB_CHECKED = "2026-12-22";
 
 export interface EchoHubSourceRef {
   url: string;
@@ -170,8 +170,28 @@ export const UPSTREAM_ECHO_MODELS: UpstreamEchoModel[] = [
     year: 2020, modelNumber: "B7W64E", codename: "brownie",
     status: "Working on one unit", statusJa: "1台で動作",
     note: {
-      en: "The newest port. Upstream lists Bluetooth, the 3.5 mm output and updates from Home Assistant as not working yet, and warns that a 12 V pad next to the USB pads destroyed its first board.",
-      ja: "最も新しい移植です。上流の資料では Bluetooth、3.5 mm 出力、Home Assistant からの更新が未対応とされています。USB パッドの隣にある 12 V パッドで最初の基板が壊れたという警告もあります。",
+      en: "Upstream lists Bluetooth and the 3.5 mm output as not working yet, and warns that a 12 V pad next to the USB pads destroyed its first board.",
+      ja: "上流の資料では Bluetooth と 3.5 mm 出力が未対応とされています。USB パッドの隣にある 12 V パッドで最初の基板が壊れたという警告もあります。",
+    },
+    sources: [S.readme, S.dot],
+  },
+  {
+    name: { en: "Echo Dot (4th gen) with clock", ja: "時計付き Echo Dot（第4世代）" },
+    year: 2020, modelNumber: "B7W644", codename: "ganache",
+    status: "Working on three units", statusJa: "3台で動作",
+    note: {
+      en: "Installs like the Echo Dot 4th gen, over wires on pads inside, with its own installer. Upstream lists Bluetooth and the 3.5 mm output as not working yet, and warns about the same 12 V pad.",
+      ja: "Echo Dot（第4世代）と同様に内部のパッドへ配線し、専用のインストーラーを使います。上流の資料では Bluetooth と 3.5 mm 出力が未対応です。同じ 12 V パッドへの注意も書かれています。",
+    },
+    sources: [S.readme, S.dot],
+  },
+  {
+    name: { en: "Echo (4th gen)", ja: "Echo（第4世代）" },
+    year: 2020, modelNumber: "L4S3RE", codename: "laser",
+    status: "Working on one unit", statusJa: "1台で動作",
+    note: {
+      en: "Needs wires on the board's USB pads. Upstream lists Bluetooth and the 3.5 mm output as not working yet.",
+      ja: "基板の USB パッドへの配線が必要です。上流の資料では Bluetooth と 3.5 mm 出力が未対応です。",
     },
     sources: [S.readme, S.dot],
   },
@@ -182,6 +202,16 @@ export const UPSTREAM_ECHO_MODELS: UpstreamEchoModel[] = [
     note: {
       en: "Unlocked with a different tool (firebreak), and Fire OS stays in one boot slot. Upstream pins the Fire OS build it supports and reports a known problem with updates as of December 2026.",
       ja: "別のツール（firebreak）でアンロックし、Fire OS は片方の起動スロットに残ります。対応する Fire OS のビルドが指定されており、2026年12月時点で更新に既知の不具合があると記載されています。",
+    },
+    sources: [S.readme, S.dot],
+  },
+  {
+    name: { en: "Echo Pop (1st gen)", ja: "Echo Pop（第1世代）" },
+    year: 2023, modelNumber: "C2H4R9", codename: "churro",
+    status: "Working on one unit", statusJa: "1台で動作",
+    note: {
+      en: "Upstream's installer works only on units still on their 2023 factory software. It says units that Fire OS has updated (6562 through 8888) aren't supported yet.",
+      ja: "上流のインストーラーが対応するのは、2023年の出荷時ソフトウェアのままの個体だけです。Fire OS が更新された個体（6562〜8888）は未対応とされています。",
     },
     sources: [S.readme, S.dot],
   },
@@ -319,30 +349,21 @@ export const ECHO_NOT_SUPPORTED: EchoNotSupportedEntry[] = [
     sources: [S.readme, S.amazonLineup],
   },
   {
-    name: { en: "Echo Pop and Echo Hub", ja: "Echo Pop と Echo Hub" },
+    name: { en: "Echo Hub", ja: "Echo Hub" },
     basis: "not_listed", reason: NOT_LISTED, sources: [S.readme, S.amazonLineup],
   },
   {
-    name: { en: "Echo Dot with Clock, and the 2019 refresh of the Echo Dot 3rd gen", ja: "時計付き Echo Dot と、Echo Dot 第3世代の2019年改良版" },
+    name: { en: "Echo Dot with clock (3rd and 5th gen), and the 2019 refresh of the Echo Dot 3rd gen", ja: "時計付き Echo Dot（第3・第5世代）と、Echo Dot 第3世代の2019年改良版" },
     basis: "stated",
     reason: {
-      en: "Upstream says the 2019 refresh and the 3rd gen Dot with a clock are different boards with no known unlock. It does not list the 4th or 5th gen Dot with clock either.",
-      ja: "上流の資料は、2019年の改良版と第3世代の時計付きモデルを別の基板として扱い、アンロック方法が知られていないとしています。第4・第5世代の時計付きモデルも一覧にありません。",
+      en: "Upstream says the 2019 refresh and the 3rd gen Dot with a clock are different boards with no known unlock. It does not list the 5th gen Dot with clock either.",
+      ja: "上流の資料は、2019年の改良版と第3世代の時計付きモデルを別の基板として扱い、アンロック方法が知られていないとしています。第5世代の時計付きモデルも一覧にありません。",
     },
     sources: [S.gettingStarted, S.dot],
   },
   {
     name: { en: "Echo Dot (1st Generation), Echo Dot (6th Gen) and Echo Dot Max", ja: "Echo Dot（第1世代）、Echo Dot（第6世代）、Echo Dot Max" },
     basis: "not_listed", reason: NOT_LISTED, sources: [S.readme, S.amazonLineup],
-  },
-  {
-    name: { en: "Echo (4th Generation)", ja: "Echo（第4世代）" },
-    basis: "stated",
-    reason: {
-      en: "Upstream says it has an unlock but no port yet.",
-      ja: "上流の資料によると、アンロック方法はありますが TECHO5 の移植はまだありません。",
-    },
-    sources: [S.readme],
   },
   {
     name: { en: "Echo (1st and 3rd Generation), Echo Plus, Echo Studio and Echo Flex", ja: "Echo（第1世代・第3世代）、Echo Plus、Echo Studio、Echo Flex" },
@@ -493,7 +514,7 @@ export function buildEchoHubFaqs(rows: EchoHubRows, locale: EchoHubLocale): SeoF
       },
       {
         q: "Echo Show 15 や第3世代の Echo Show 5 は対応していますか？",
-        a: `いいえ。どちらも TECHO5 の対応機種一覧に掲載がなく（${ECHO_HUB_CHECKED} 確認）、Hackshop にも記録がありません。Echo Show 10、第3世代と2025年発売の Echo Show 8、2024年発売の Echo Spot、Echo Pop、Echo Hub も同じです。本体の型番がこのページの表にない場合は、非対応と考えてください。`,
+        a: `いいえ。どちらも TECHO5 の対応機種一覧に掲載がなく（${ECHO_HUB_CHECKED} 確認）、Hackshop にも記録がありません。Echo Show 10、第3世代と2025年発売の Echo Show 8、2024年発売の Echo Spot、Echo Hub も同じです。本体の型番がこのページの表にない場合は、非対応と考えてください。`,
       },
       {
         q: "改造した後、Alexa（Fire OS）に戻せますか？",
@@ -541,7 +562,7 @@ export function buildEchoHubFaqs(rows: EchoHubRows, locale: EchoHubLocale): SeoF
     },
     {
       q: "Is the Echo Show 15, the Echo Show 10 or the Echo Show 5 3rd gen supported?",
-      a: `No. None of them is in TECHO5's device list (checked ${ECHO_HUB_CHECKED}), and Hackshop has no playbook for them. The same goes for the Echo Show 8 3rd gen and 2025 release, the 2024 Echo Spot, the Echo Pop and the Echo Hub. If the model number on your device is not in the tables on this page, treat it as unsupported.`,
+      a: `No. None of them is in TECHO5's device list (checked ${ECHO_HUB_CHECKED}), and Hackshop has no playbook for them. The same goes for the Echo Show 8 3rd gen and 2025 release, the 2024 Echo Spot and the Echo Hub. If the model number on your device is not in the tables on this page, treat it as unsupported.`,
     },
     {
       q: "Can I go back to Alexa after installing TECHO5?",

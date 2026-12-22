@@ -202,7 +202,7 @@
           "images": "color",
           "push_to_talk": "none",
           "audio": "none",
-          "touch": true,
+          "touch": false,
           "camera": false,
           "air_sensors": true,
           "ota": false,
@@ -280,13 +280,13 @@
           "audio": "none",
           "touch": false,
           "camera": false,
-          "air_sensors": false,
+          "air_sensors": "temperature-humidity",
           "ota": false,
           "battery": "yes",
           "round_display": false,
           "display_in": 7.5
         },
-        "note": "Status text and black-and-white images on 7.5\" e-paper.",
+        "note": "Status text and black-and-white images on 7.5\" e-paper. Muse also reads its built-in temperature and humidity sensor.",
         "difficulty": {
           "level": "green",
           "why": "A USB-C data cable and one flash command over its CH340 bridge."
@@ -345,13 +345,13 @@
           "audio": "none",
           "touch": false,
           "camera": false,
-          "air_sensors": false,
+          "air_sensors": "temperature-humidity",
           "ota": false,
           "battery": "yes",
           "round_display": false,
           "display_in": 7.3
         },
-        "note": "Status text and six-colour images on 7.3\" e-paper.",
+        "note": "Status text and six-colour images on 7.3\" e-paper. Muse also reads its built-in temperature and humidity sensor.",
         "difficulty": {
           "level": "green",
           "why": "A USB-C data cable and one flash command over its CH340 bridge."
@@ -719,13 +719,13 @@
           "backup": {
             "what": "the Watcher's nvsfactory partition (its factory data at 0x9000, unique to each Watcher, which Muse overwrites)",
             "commands": [
-              "tools/muse/paced_esptool.py --chip esp32s3 -p PORT read-flash 0x9000 0x32000 nvsfactory.bin"
+              "tools/flash_backup.py watcher-nvsfactory --paced --chip esp32s3 -p PORT 0x9000 0x32000"
             ],
-            "file": "nvsfactory.bin",
+            "file": "~/.local/share/muse-gadgets/backups/watcher-nvsfactory-MAC.bin",
             "bytes": 204800,
-            "restore_note": "To go back to Seeed's firmware, flash it first, then write the backup back:",
+            "restore_note": "The tool prints the backup's full path; MAC stands for your board's own ID. To go back to Seeed's firmware, flash it first, then write the backup back:",
             "restore": [
-              "tools/muse/paced_esptool.py --chip esp32s3 -p PORT write-flash 0x9000 nvsfactory.bin"
+              "tools/muse/paced_esptool.py --chip esp32s3 -p PORT write-flash 0x9000 ~/.local/share/muse-gadgets/backups/watcher-nvsfactory-MAC.bin"
             ]
           },
           "duration_note": "A Watcher flash shows nothing for about 3 minutes. Don't interrupt it: that leaves the board unbootable again.",
@@ -812,13 +812,13 @@
           "backup": {
             "what": "the full 8 MB flash, so you can go back to UiFlow2",
             "commands": [
-              "python -m esptool --chip esp32s3 -p PORT --after no-reset read-flash 0 0x800000 sticks3.bin"
+              "tools/flash_backup.py sticks3 --chip esp32s3 -p PORT --after no-reset 0 0x800000"
             ],
-            "file": "sticks3.bin",
+            "file": "~/.local/share/muse-gadgets/backups/sticks3-MAC.bin",
             "bytes": 8388608,
-            "restore_note": "To go back to UiFlow2, write the backup:",
+            "restore_note": "The tool prints the backup's full path; MAC stands for your board's own ID. To go back to UiFlow2, write the backup:",
             "restore": [
-              "python -m esptool --chip esp32s3 -p PORT write-flash 0 sticks3.bin"
+              "python -m esptool --chip esp32s3 -p PORT write-flash 0 ~/.local/share/muse-gadgets/backups/sticks3-MAC.bin"
             ]
           },
           "recovery": "There is no BOOT button: the power chip drives the boot pin. If esptool can't find the stick on the first flash, turn USB serial on with the REPL snippet above.",
@@ -896,13 +896,13 @@
           "backup": {
             "what": "the full 8 MB flash (M5Stack's factory firmware)",
             "commands": [
-              "python -m esptool --chip esp32 -p PORT -b 230400 read-flash 0 0x800000 plus2.bin"
+              "tools/flash_backup.py plus2 --chip esp32 -p PORT -b 230400 0 0x800000"
             ],
-            "file": "plus2.bin",
+            "file": "~/.local/share/muse-gadgets/backups/plus2-MAC.bin",
             "bytes": 8388608,
-            "restore_note": "To go back, write the backup with the same chip, port and baud:",
+            "restore_note": "The tool prints the backup's full path; MAC stands for your board's own ID. To go back, write the backup with the same chip, port and baud:",
             "restore": [
-              "python -m esptool --chip esp32 -p PORT -b 230400 write-flash 0 plus2.bin"
+              "python -m esptool --chip esp32 -p PORT -b 230400 write-flash 0 ~/.local/share/muse-gadgets/backups/plus2-MAC.bin"
             ]
           },
           "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md"
@@ -1374,13 +1374,13 @@
           "backup": {
             "what": "the original 8 MB firmware",
             "commands": [
-              "python -m esptool --chip esp32s3 -p PORT read-flash 0 0x800000 cardputer-adv-backup.bin"
+              "tools/flash_backup.py cardputer-adv --chip esp32s3 -p PORT 0 0x800000"
             ],
-            "file": "cardputer-adv-backup.bin",
+            "file": "~/.local/share/muse-gadgets/backups/cardputer-adv-MAC.bin",
             "bytes": 8388608,
-            "restore_note": "To go back, write the backup:",
+            "restore_note": "The tool prints the backup's full path; MAC stands for your board's own ID. To go back, write the backup:",
             "restore": [
-              "python -m esptool --chip esp32s3 -p PORT write-flash 0 cardputer-adv-backup.bin"
+              "python -m esptool --chip esp32s3 -p PORT write-flash 0 ~/.local/share/muse-gadgets/backups/cardputer-adv-MAC.bin"
             ]
           },
           "recovery": "If esptool can't connect, switch it off, hold GO while you connect USB, then release GO.",
@@ -1578,7 +1578,7 @@
         "build": "tools/muse/board.sh build jc3248w535",
         "chip": "esp32s3",
         "fits": ["desk"],
-        "note": "3.5\" touch avatar and speaker, but no microphone: push-to-talk records silence until you wire in an I2S mic.",
+        "note": "3.5\" touch avatar and speaker, but no microphone: push-to-talk records silence until you add a PDM or I2S mic.",
         "difficulty": {
           "level": "blue",
           "why": "Back up the stock firmware first; push-to-talk also needs an I2S mic wired in."
@@ -1586,20 +1586,20 @@
         "flash": {
           "port": "Native USB: it shows up as /dev/cu.usbmodem* on macOS or /dev/ttyACM* on Linux. On Linux, add yourself to the dialout (or uucp) group.",
           "list_ports": "ls /dev/cu.usbmodem* 2>/dev/null || ls /dev/ttyACM* 2>/dev/null",
-          "warning": "Guition JC3248W535: back up the stock firmware before the first flash. It has no microphone, so push-to-talk records silence until you add an I2S mic.",
+          "warning": "Guition JC3248W535: back up the stock firmware before the first flash. It has no microphone, so push-to-talk records silence until you add a PDM or I2S mic.",
           "before": [
-            "For push-to-talk, wire an I2S MEMS mic such as an INMP441: SCK to GPIO42, WS to GPIO2 (shared with the amp), L/R to GND, VDD to 3.3 V, and SD to a free GPIO that you set as CONFIG_MUSE_JC3248W535_MIC_GPIO under Muse in menuconfig."
+            "For push-to-talk, add a microphone. The easier way needs no soldering on the board: plug a PDM mic module such as an MP34DT01 or MP34DT05 into the 4-pin extension connector, with CLK to GPIO17, DATA to GPIO18, SEL to GND, and the connector's 3.3 V and GND. The other way is an I2S mic such as an INMP441: SCK to GPIO42 and WS to GPIO2 (shared with the amp and not on a connector), L/R to GND, VDD to 3.3 V, and SD to a free GPIO that you set as CONFIG_MUSE_JC3248W535_MIC_GPIO. Either way, pick the mic as CONFIG_MUSE_JC3248W535_MIC under Muse in menuconfig."
           ],
           "backup": {
             "what": "the stock firmware (the full 16 MB flash)",
             "commands": [
-              "python -m esptool --chip esp32s3 -p PORT read-flash 0 0x1000000 jc3248w535.bin"
+              "tools/flash_backup.py jc3248w535 --chip esp32s3 -p PORT 0 0x1000000"
             ],
-            "file": "jc3248w535.bin",
+            "file": "~/.local/share/muse-gadgets/backups/jc3248w535-MAC.bin",
             "bytes": 16777216,
-            "restore_note": "To go back, write the backup:",
+            "restore_note": "The tool prints the backup's full path; MAC stands for your board's own ID. To go back, write the backup:",
             "restore": [
-              "python -m esptool --chip esp32s3 -p PORT write-flash 0 jc3248w535.bin"
+              "python -m esptool --chip esp32s3 -p PORT write-flash 0 ~/.local/share/muse-gadgets/backups/jc3248w535-MAC.bin"
             ]
           },
           "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md"
@@ -1678,13 +1678,13 @@
           "backup": {
             "what": "the full 16 MB flash",
             "commands": [
-              "python -m esptool --chip esp32 -p PORT -b 230400 read-flash 0 0x1000000 core2.bin"
+              "tools/flash_backup.py core2 --chip esp32 -p PORT -b 230400 0 0x1000000"
             ],
-            "file": "core2.bin",
+            "file": "~/.local/share/muse-gadgets/backups/core2-MAC.bin",
             "bytes": 16777216,
-            "restore_note": "To go back, write the backup with the same chip, port and baud:",
+            "restore_note": "The tool prints the backup's full path; MAC stands for your board's own ID. To go back, write the backup with the same chip, port and baud:",
             "restore": [
-              "python -m esptool --chip esp32 -p PORT -b 230400 write-flash 0 core2.bin"
+              "python -m esptool --chip esp32 -p PORT -b 230400 write-flash 0 ~/.local/share/muse-gadgets/backups/core2-MAC.bin"
             ]
           },
           "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md"
@@ -1943,14 +1943,14 @@
           "push_to_talk": "voice",
           "audio": "speaker-mic",
           "touch": true,
-          "camera": true,
+          "camera": false,
           "air_sensors": false,
           "ota": true,
           "battery": "yes",
           "round_display": false,
           "display_in": 3.5
         },
-        "note": "3.5\" touch avatar on an ESP32-P4, with Wi-Fi and BLE on its ESP32-C6 coprocessor. BOOT is push-to-talk. camera.capture is off by default: add an OV5647 module on the MIPI-CSI connector and the camera overlay for 1280x960 JPEG photos.",
+        "note": "3.5\" touch avatar on an ESP32-P4, with Wi-Fi and BLE on its ESP32-C6 coprocessor. BOOT is push-to-talk. It has no camera as sold, and this build leaves the camera off: photos need an OV5647 module on the MIPI-CSI connector and the SDK's separate camera build.",
         "difficulty": {
           "level": "blue",
           "why": "The camera needs an extra module and a build with the camera overlay; the board itself flashes over USB-C."
@@ -1984,7 +1984,7 @@
         ],
         "try_saying": [
           "(Hold BOOT) What's on my calendar tomorrow?",
-          "Take a photo and tell me what's on my desk."
+          "Show me the image you just found."
         ]
       },
       {
@@ -2082,7 +2082,7 @@
             "name": "Micro-USB data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. The ESP32-S3-DevKitC-1 has micro-USB ports. This Adafruit USB-A to Micro-B cable carries USB 2.0 data ($2.95 on 2026-10-05).",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. The ESP32-2432S028R has a micro-USB port. Similar two-USB boards differ, so check yours first. This Adafruit USB-A to Micro-B cable carries USB 2.0 data ($2.95 on 2026-10-05).",
             "buy_url": "https://www.adafruit.com/product/592",
             "search": "micro USB data cable",
             "est_price_usd": 3
@@ -2114,12 +2114,12 @@
         "fits": ["desk", "wall"],
         "features": {
           "home_tunnel": true,
-          "images": "black-and-white",
+          "images": "grayscale",
           "push_to_talk": "text",
           "audio": "mic",
           "touch": true,
           "camera": false,
-          "air_sensors": true,
+          "air_sensors": "temperature-humidity",
           "ota": true,
           "battery": "yes",
           "round_display": false,
@@ -2160,7 +2160,25 @@
         "try_saying": [
           "(Hold AI) Add milk to the grocery list.",
           "What's the temperature in this room?"
-        ]
+        ],
+        "flash": {
+          "port": "This board has a CH343 USB bridge. Find its port with tools/muse/ports.py --list after you plug it in.",
+          "recovery": "If flashing cannot connect, unplug the board, plug it in again and check the port. No button combination for flashing is documented for the Sticky.",
+          "warning": "Seeed reTerminal Sticky (experimental): back up the factory firmware and any device-specific data before the first flash.",
+          "backup": {
+            "what": "the factory firmware (the full 32 MB flash)",
+            "commands": [
+              "tools/flash_backup.py sticky --chip esp32s3 -p PORT 0 0x2000000"
+            ],
+            "file": "~/.local/share/muse-gadgets/backups/sticky-MAC.bin",
+            "bytes": 33554432,
+            "restore_note": "The tool prints the backup's full path; MAC stands for your board's own ID. To go back, write the backup:",
+            "restore": [
+              "python -m esptool --chip esp32s3 -p PORT write-flash 0 ~/.local/share/muse-gadgets/backups/sticky-MAC.bin"
+            ]
+          },
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md"
+        }
       },
       {
         "device_id": "waveshare-esp32-p4-wifi6-touch-lcd-4-3",
@@ -3067,7 +3085,7 @@
       "curl -fsSL https://raw.githubusercontent.com/meta/muse-gadget-sdk/main/linux/install.sh -o install.sh",
       "Read it first: less install.sh",
       "bash install.sh --sdk-token mgst_...   (installs to /opt/musegadget and starts the musegadget systemd service)",
-      "In the Muse app, turn on Allow community devices under Settings > Devices > Developer mode, then add the device (Settings > Devices > Add Device, +). Pick MuseGadget-XXXXXX within 10 minutes of install. Green = connected; re-pair later with sudo musegadget pair.",
+      "In the Muse app, turn on Allow community devices under Settings > Devices > Developer mode, then add the device (Settings > Devices > Add Device, +). Pick the MuseGadgetXXXXXX name the installer printed, within 10 minutes of install. Green = connected; re-pair later with sudo musegadget pair.",
       "Optional: push messages to Muse from scripts with musegadget send-user-msg \"...\""
     ],
     "agent_quickstart": "Ask Muse (or any coding agent on the box) things like: \"Install Home Assistant on my Pi and tell me how to open it.\"",
@@ -3395,11 +3413,11 @@
     ],
     "setup_steps": [
       "Connect the board to your computer with a USB-C data cable (Home Assistant Voice PE also ships pre-flashed with ESPHome).",
-      "Flash the board's ESPHome voice satellite configuration using the ESPHome CLI (`esphome run <config>.yaml`) or web flasher.",
+      "Get the board's own ESPHome configuration (each board's plan names the repository to clone) and flash it with the ESPHome CLI (`esphome run <config>.yaml`), or use that project's web installer.",
       "Join your 2.4 GHz Wi-Fi network over BLE/Improv setup or your ESPHome YAML secrets.",
       "Open Home Assistant > Settings > Devices & Services, adopt the discovered ESPHome device, and assign an Assist voice pipeline."
     ],
-    "agent_quickstart": "esphome run home-assistant-voice.yaml  # or adopt a factory-flashed Voice PE directly in the Home Assistant app",
+    "agent_quickstart": "esphome run home-assistant-voice.factory.yaml  # or adopt a factory-flashed Voice PE directly in the Home Assistant app",
     "tiers": [
       {
         "id": "voice-ui",
@@ -3415,7 +3433,7 @@
     "caveats": [
       "Requires a Home Assistant server on your LAN to run Assist pipelines (speech-to-text, intent or LLM agent, and text-to-speech).",
       "Flashing another firmware (such as Muse) replaces ESPHome on the ESP32-S3; reflash ESPHome to return to Home Assistant.",
-      "On XMOS audio boards (Voice PE, reSpeaker Lite), flash only the ESP32-S3 unless explicitly updating XMOS firmware per vendor docs."
+      "On XMOS audio boards, the ESP32-S3 and the XMOS chip have separate firmware. Leave the Voice PE's XMOS chip alone. The reSpeaker Lite needs Seeed's 48 kHz I2S firmware v1.1.0 for Home Assistant and the 16 kHz v1.0.9 for Muse."
     ],
     "terms": {
       "url": "https://github.com/esphome/home-assistant-voice-pe",
@@ -3432,7 +3450,7 @@
         "support": "official",
         "tier": "voice-satellite",
         "kind": "light",
-        "build": "esphome run home-assistant-voice.yaml",
+        "build": "esphome run home-assistant-voice.factory.yaml",
         "chip": "esp32s3",
         "fits": ["desk", "hidden"],
         "features": {
@@ -3483,14 +3501,21 @@
         "try_saying": [
           "Turn off the living room lights.",
           "Set a 10-minute timer."
-        ]
+        ],
+        "firmware": {
+          "repo": "https://github.com/esphome/home-assistant-voice-pe",
+          "setup": [
+            "git clone https://github.com/esphome/home-assistant-voice-pe",
+            "cd home-assistant-voice-pe"
+          ]
+        }
       },
       {
         "device_id": "espressif-esp32-s3-box-3",
         "support": "official",
         "tier": "voice-ui",
         "kind": "ui",
-        "build": "esphome run esp32-s3-box-3.yaml",
+        "build": "esphome run esp32-s3-box-3.factory.yaml",
         "chip": "esp32s3",
         "fits": ["desk"],
         "features": {
@@ -3541,14 +3566,21 @@
         "try_saying": [
           "What's the temperature in the living room?",
           "Turn on the desk lamp."
-        ]
+        ],
+        "firmware": {
+          "repo": "https://github.com/esphome/wake-word-voice-assistants",
+          "setup": [
+            "git clone https://github.com/esphome/wake-word-voice-assistants",
+            "cd wake-word-voice-assistants/esp32-s3-box-3"
+          ]
+        }
       },
       {
         "device_id": "seeed-respeaker-lite-xiao-esp32s3",
         "support": "possible",
         "tier": "voice-satellite",
         "kind": "light",
-        "build": "esphome run respeaker-lite.yaml",
+        "build": "esphome run config/respeaker-satellite-factory.yaml",
         "chip": "esp32s3",
         "fits": ["desk", "hidden"],
         "features": {
@@ -3564,10 +3596,10 @@
           "round_display": false,
           "display_in": null
         },
-        "note": "reSpeaker Lite 2-mic XMOS array with pre-soldered XIAO ESP32-S3 (8 MB flash, 8 MB PSRAM). Community ESPHome voice satellite kit; verify XMOS 16 kHz I2S firmware per Seeed's wiki.",
+        "note": "reSpeaker Lite 2-mic XMOS array with pre-soldered XIAO ESP32-S3 (8 MB flash, 8 MB PSRAM). Community ESPHome voice satellite kit; Home Assistant needs Seeed's 48 kHz I2S firmware v1.1.0 on the XMOS chip.",
         "difficulty": {
           "level": "blue",
-          "why": "Assemble the speaker and acrylic enclosure, verify the XMOS 16 kHz I2S firmware, and flash the XIAO ESP32-S3 via its small USB-C port."
+          "why": "Assemble the speaker and acrylic enclosure, put the 48 kHz I2S firmware v1.1.0 on the XMOS chip, and flash the XIAO ESP32-S3 via its small USB-C port."
         },
         "parts": [
           {
@@ -3617,14 +3649,28 @@
         "try_saying": [
           "Turn on the office fan.",
           "What's the indoor humidity?"
-        ]
+        ],
+        "firmware": {
+          "repo": "https://github.com/formatBCE/Respeaker-ESPHome-integration",
+          "setup": [
+            "git clone https://github.com/formatBCE/Respeaker-ESPHome-integration",
+            "cd Respeaker-ESPHome-integration",
+            "dfu-util -l",
+            "dfu-util -R -e -a 1 -D respeaker_lite_i2s_dfu_firmware_48k_v1.1.0.bin"
+          ],
+          "web_installer": "https://formatbce.github.io/Respeaker-ESPHome-integration/lite/",
+          "note": "First put Seeed's 48 kHz I2S firmware v1.1.0 on the XMOS chip: connect the reSpeaker's own USB-C port (the one by the 3.5 mm jack), check that `dfu-util -l` lists the board, then run the `dfu-util -R` command. Don't unplug it during the update. The 16 kHz v1.0.9 firmware is for Muse only. If the board reports XMOS firmware older than 1.0.8, stop and read https://github.com/formatBCE/Respeaker-ESPHome-integration/issues/94 first, because the update can leave it unable to start. Then move the cable to the small XIAO USB-C port for ESPHome. This is a community project by formatBCE and needs ESPHome 2026.12.0 or newer. Its button controls also need two solder joints on the board, USR to D2 and MUTE to D3."
+        }
       }
     ],
     "sources": [
       "https://www.home-assistant.io/voice-pe/",
       "https://github.com/esphome/home-assistant-voice-pe",
       "https://github.com/espressif/esp-box",
-      "https://wiki.seeedstudio.com/xiao_respeaker/"
+      "https://wiki.seeedstudio.com/xiao_respeaker/",
+      "https://github.com/esphome/wake-word-voice-assistants",
+      "https://github.com/formatBCE/Respeaker-ESPHome-integration",
+      "https://wiki.seeedstudio.com/respeaker_lite_ha/"
     ],
     "last_verified": "2026-10-05"
   },
@@ -3775,7 +3821,7 @@
       "Set up the Zephyr toolchain the way zephyr/AGENTS.md says (Zephyr v4.4.2, Zephyr SDK 1.0.1).",
       "Put the token in ~/.config/muse-gadgets/zephyr-sdk-token.conf, outside the repository and readable only by you: one line, CONFIG_MG_SDK_TOKEN=\"mgst_...\". Never pass it with -D.",
       "west build --sysbuild -b xiao_nrf54l15/nrf54l15/cpuapp path/to/muse-gadget-sdk/zephyr -d build-xiao -- -DEXTRA_CONF_FILE=$HOME/.config/muse-gadgets/zephyr-sdk-token.conf -DSB_EXTRA_CONF_FILE=sysbuild-dev.conf",
-      "python3 path/to/muse-gadget-sdk/zephyr/tools/flash_hex.py build-xiao -o mg-xiao.hex && pyocd flash -t nrf54l mg-xiao.hex",
+      "python3 path/to/muse-gadget-sdk/zephyr/tools/flash_hex.py build-xiao -o mg-xiao-first.hex --fresh && pyocd flash -t nrf54l mg-xiao-first.hex   (first flash; leave out --fresh when you reflash, because it clears settings and pairing)",
       "In the Muse app, turn on Allow community devices under Settings > Devices > Developer mode, add MuseGadget-XN54-XXXXXX and press the button to confirm."
     ],
     "agent_quickstart": "git clone https://github.com/meta/muse-gadget-sdk && cd muse-gadget-sdk/zephyr   # then ask your coding agent to read AGENTS.md and build and flash the board.",

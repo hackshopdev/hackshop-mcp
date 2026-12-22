@@ -58,17 +58,6 @@
    "use_case": "Muse voice call on a Stopwatch"
   },
   {
-   "id": 11,
-   "url": "https://x.com/maruhanax6lq/status/2131334958316663165",
-   "author": "@maruhanax6lq",
-   "date": "2026-12-11",
-   "device": "DIY smartwatch on Waveshare ESP32-S3 AMOLED 2.06 (per repo name)",
-   "ai": "Muse",
-   "repo": "https://github.com/TakeMaruSun/muse-gadget-sdk-waveshare-206-ja",
-   "lang": "ja",
-   "use_case": "Muse DIY smartwatch"
-  },
-  {
    "id": 12,
    "url": "https://x.com/ABEJA_Tech/status/2132385113015205982",
    "author": "@ABEJA_Tech",
