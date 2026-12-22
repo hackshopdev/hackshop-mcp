@@ -20,7 +20,7 @@ v0.0.9 is published on npm and hosted at `https://www.hackshop.dev/mcp`. The npm
 
 - **0.0.9**
   - 130 devices, 59 reverse-engineering examples, seven build guides and 44 community builds. New devices: Waveshare ESP32-P4 3.5" and 4.3", M5Stack Stack-Chan, reTerminal E1003, Beken BK7258 AI toy board, Seeed XIAO nRF54L15 Sense, and nine local AI boards: Jetson Orin Nano Super, AGX Orin 64GB, AGX Thor and Nano 4GB kits, Seeed reComputer Super J4012, Raspberry Pi AI HAT+ and AI HAT+ 2, a Hailo-8 M.2 module and the Synaptics Coralboard SL.
-  - Corrected build steps, pairing names and buttons, prices, stock and dead links. Catalog entries can carry `price_checked` and `stock`, and build plans warn when the seller has none.
+  - Corrected build steps, pairing names and buttons, prices, stock and dead links, and out-of-date facts in the reverse-engineering and community build entries. Catalog entries can carry `price_checked` and `stock`, and build plans warn when the seller has none.
   - Sticky family calendar guide: open firmware for the reTerminal Sticky. It compiles and its parser tests pass; Hackshop has not yet run it on a physical Sticky.
   - Six more use cases: pocket Muse phone, morning receipt printer, LED status board, plane radar, touchscreen chess and CO2 room sensor.
   - `plan_gadget` ranks sold-out and end-of-life boards below boards on sale and marks them with `stock`. Offline voice ideas go to Home Assistant boards. Jetson, Hailo and Coral ideas get `fit: "none"` with links in `see_also.devices`. New `out_of_scope` values: `offline` and `ai-accelerator`.
