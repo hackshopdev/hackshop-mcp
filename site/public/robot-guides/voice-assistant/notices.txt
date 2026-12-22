@@ -2,7 +2,7 @@ Hackshop digital prototype. No physical test or manufacturer endorsement.
 Reference hardware geometry belongs to its respective manufacturer. The Blender and viewer scenes use reduced display meshes with illustrative placement, materials and motion groups. Use supplier drawings to verify your revision.
 Original printable accessories and instructions by Hackshop.
 
-Seeed’s STEP covers the v1.1 microphone board. The XIAO, feet, studs and speaker enclosure illustrate placement. The case follows the order and overall size in Seeed’s enclosure drawing. The film still wrongly shows the XIAO on top of the board. On the real kit it sits underneath, as in the 3D viewer. The printable tray has its own dimensioned STEP file.
+Seeed’s STEP covers the v1.1 microphone board. The XIAO, feet, studs and speaker enclosure illustrate placement. The case follows the order and overall size in Seeed’s enclosure drawing. The printable tray has its own dimensioned STEP file.
 
 Seeed full kit — https://www.seeedstudio.com/ReSpeaker-Lite-Voice-Assistant-Kit-Full-Kit-of-2-Mic-Array-pre-soldered-XIAO-ESP32S3-Mono-Enclosed-Speaker-and-Enclosure.html
 Seeed assembly PDF — https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf

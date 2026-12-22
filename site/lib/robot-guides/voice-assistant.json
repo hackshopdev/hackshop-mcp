@@ -6,7 +6,7 @@
     "alt": "Dark acrylic speaker with a microphone board on a wide orange printed base",
     "activity": "Hold a button to ask Muse a question and read the reply on your phone. Test how far the printed base can tilt.",
     "note": "Choose the pre-soldered XIAO version, speaker and acrylic enclosure together. The printed tray is the only custom piece. BOOT, the button you hold to talk, ends up under the board once the kit is assembled. Check your Muse developer access before ordering.",
-    "scope": "Seeed’s STEP covers the v1.1 microphone board. The XIAO, feet, studs and speaker enclosure illustrate placement. The case follows the order and overall size in Seeed’s enclosure drawing. The film still wrongly shows the XIAO on top of the board. On the real kit it sits underneath, as in the 3D viewer. The printable tray has its own dimensioned STEP file.",
+    "scope": "Seeed’s STEP covers the v1.1 microphone board. The XIAO, feet, studs and speaker enclosure illustrate placement. The case follows the order and overall size in Seeed’s enclosure drawing. The printable tray has its own dimensioned STEP file.",
     "match": "The assembly drawing gives 91.1 × 42.4 × 88.4 mm. The kit page gives 92 × 42 × 95 mm. The 94 × 44 mm seat leaves at least 1.0 mm per side across the width and 0.8 mm front and back for those two footprints. Measure your feet too.",
     "limits": "The tilt test treats the stack and tray as one rigid body with a centered mass. A loose speaker may slide inside its tray first. Cable pull, audio and the Muse service are outside the model.",
     "sources": [
@@ -355,7 +355,7 @@
     "alt": "オレンジの台座に載せたマイク基板付きスピーカー",
     "activity": "ボタンを押しながら話し、スマホで返事を確認。台座の傾きも試せます。",
     "note": "XIAO実装済み基板、スピーカー、アクリルケースを選択。造形するのは台座だけです。話すときに押すBOOTは、組み立てると基板の下に隠れます。購入前にMuseの開発者機能を確認してください。",
-    "scope": "メーカーSTEPはv1.1のマイク基板のみです。XIAO、脚、支柱とケースは模式図です。ケースの順番と外形はSeeedの図面に合わせています。動画ではXIAOがまだ基板の上に描かれていますが、実物では3D表示のとおり基板の下側にあります。台座用の寸法付きSTEPもあります。",
+    "scope": "メーカーSTEPはv1.1のマイク基板のみです。XIAO、脚、支柱とケースは模式図です。ケースの順番と外形はSeeedの図面に合わせています。台座用の寸法付きSTEPもあります。",
     "match": "組立図は91.1 × 42.4 × 88.4 mm、商品ページは92 × 42 × 95 mmです。94 × 44 mmのくぼみでは左右各1.0 mm以上、前後各0.8 mm以上の余裕があります。脚も含めて測ります。",
     "limits": "台座と本体を重心が中央の一体物として計算します。実物はケースだけ先に滑る可能性があります。ケーブルの力、音声、通信は対象外です。",
     "sources": [
