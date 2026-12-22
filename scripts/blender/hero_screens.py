@@ -149,17 +149,17 @@ def reterminal_back(model, sku):
     return img
 
 
-def echo():
-    """A bedside clock over dusk hills, 960 x 480 panel."""
-    img, d = canvas(1920, 960, "#f0a08c")
-    for y in range(960):
-        t = y / 960
-        d.line([0, y, 1920, y], fill=tuple(round(a + (b - a) * t) for a, b in zip((46, 74, 104), (240, 160, 134))))
-    d.ellipse([1330, 220, 1570, 460], fill="#fbe9cf")
-    for pts, c in ((((0, 640), (330, 520), (640, 650), (980, 470), (1330, 640), (1640, 540), (1920, 650)), "#8c5f6b"),
-                   (((0, 790), (420, 660), (820, 800), (1240, 640), (1560, 770), (1920, 690)), "#2f4458"),
-                   (((0, 880), (520, 800), (1100, 900), (1500, 820), (1920, 880)), "#152733")):
-        d.polygon([*pts, (1920, 960), (0, 960)], fill=c)
+def echo(h=960, sky=((46, 74, 104), (240, 160, 134)), sun="#fbe9cf", hills=("#8c5f6b", "#2f4458", "#152733")):
+    """A bedside clock over hills: 960 x 480 panel on the Show 5, 1280 x 800 on the Show 8 (h=1200)."""
+    img, d = canvas(1920, h)
+    for y in range(h):
+        t = y / h
+        d.line([0, y, 1920, y], fill=tuple(round(a + (b - a) * t) for a, b in zip(*sky)))
+    d.ellipse([1330, 220, 1570, 460], fill=sun)
+    for pts, c in ((((0, 640), (330, 520), (640, 650), (980, 470), (1330, 640), (1640, 540), (1920, 650)), hills[0]),
+                   (((0, 790), (420, 660), (820, 800), (1240, 640), (1560, 770), (1920, 690)), hills[1]),
+                   (((0, 880), (520, 800), (1100, 900), (1500, 820), (1920, 880)), hills[2])):
+        d.polygon([(x, y * h / 960) for x, y in (*pts, (1920, 960), (0, 960))], fill=c)
     img = img.filter(ImageFilter.GaussianBlur(1.2))
     d = ImageDraw.Draw(img)
     d.text((110, 90), "08:42", font=font(300, "demi"), fill=WHITE)
@@ -272,6 +272,20 @@ def sticks3_labels(dest):
     img.save(dest / "sticks3-back.png")
 
 
+def stackchan_labels(dest):
+    """StackChan's cheek sticker, reading upwards, and its approval label, from M5Stack's photos 08, 10 and 11."""
+    s = 48  # px per mm
+    w, h = round(40.3 * s), round(5.5 * s)
+    img, d = canvas(w, h, "#f4f4f3")
+    d.polygon([(w * 0.725, 0), (w, 0), (w, h), (w * 0.69, h)], fill="#3f3d3e")
+    d.text((w * 0.355, h * 0.49), "StackChan", font=font(round(4.1 * s), "demi"), fill="#0c0c0d", anchor="mm")
+    for x in (0.79, 0.925):  # the face: two eyes and a flat mouth
+        d.ellipse([w * x - 0.52 * s, h * 0.36 - 0.52 * s, w * x + 0.52 * s, h * 0.36 + 0.52 * s], fill="#f4f4f3")
+    d.rectangle([w * 0.812, h * 0.70, w * 0.903, h * 0.78], fill="#f4f4f3")
+    img.rotate(90, expand=True).save(dest / "stackchan-side.png")
+    desk_art.cores3_approval("#e4e5e5", "219-269152", "2AN3WM5STACKCHAN").save(dest / "stackchan-ce.png")
+
+
 def films(dest):
     (dest / "signal").mkdir(parents=True, exist_ok=True)
     (dest / "counter").mkdir(parents=True, exist_ok=True)
@@ -289,6 +303,7 @@ def main(dest):
 
     save("geekmagic-smalltv-ultra", "screen-smalltv.png", signal(0.55))
     save("m5stack-stackchan", "screen-desk-buddy.png", face(1280, 960, 1.55, 470))
+    stackchan_labels(dest / "m5stack-stackchan")
     save("seeed-sensecap-watcher", "screen-body-camera.png", face(1024, 1024, 1.25, 500, MINT))
     save("waveshare-esp32-s3-touch-amoled-1-75c", "screen-ai-charm.png", face(1024, 1024, 1.3, 500, MINT, "#000000"))
 
@@ -307,6 +322,10 @@ def main(dest):
     save("seeed-reterminal-e1002", "ret-back.png", reterminal_back("E1002", "104991003"))
     save("seeed-reterminal-e1002", "screen-week.png", epaper(legacy_screens.week, 2400, 1440, 160 / 163.2))
     save("amazon-echo-show-5-2nd-gen-techo5", "screen-old-echo-muse-speaker.png", echo())
+    save("amazon-echo-show-5-1st-gen-techo5", "screen-old-echo-muse-speaker.png",
+         echo(sky=((24, 78, 92), (168, 214, 196)), sun="#fdf3d8", hills=("#5f9b98", "#2b6469", "#12363e")))
+    save("amazon-echo-show-8-1st-gen-techo5", "screen-old-echo-muse-speaker.png",
+         echo(1200, ((58, 62, 104), (232, 186, 176)), "#fff0dc", ("#94809c", "#4d5479", "#20294a")))
 
     # the /uses/muse-stopwatch scene: the same watch as a push-to-talk remote
     img, d = canvas(1024, 1024, "#000000")

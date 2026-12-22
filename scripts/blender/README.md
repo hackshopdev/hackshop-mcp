@@ -256,8 +256,8 @@ per-part bounds; `HS_CAM=x,y,z,tx,ty,tz,lens` overrides the shot for checks.
 ### Library pictures
 
 `hero-<device-id>` scenes make the pictures in `site/public/renders/<device-id>/` for the devices in
-the script's `HEROES` table, among them the StickS3, CoreS3, reTerminal E1001 and E1002 and the Echo
-Show 5 (2nd gen). Do not remake those with `legacy-batch.py` or `catalog/batch.py`.
+the script's `HEROES` table, among them the StickS3, CoreS3, StackChan, reTerminal E1001 and E1002,
+Echo Show 5 (1st and 2nd gen) and Echo Show 8 (1st gen). Do not remake those with `legacy-batch.py` or `catalog/batch.py`.
 
 ```bash
 python3 scripts/blender/hero_screens.py $PAINT      # screens and case labels, one folder per device
@@ -266,7 +266,7 @@ $B --scene hero-m5stack-sticks3 --paint $PAINT/m5stack-sticks3 --out hero.png --
 $B --scene hero-m5stack-sticks3 --paint $PAINT/m5stack-sticks3 --out frames --samples 32 --res 960x720 --frames 0:72
 ```
 
-`--glb PATH` also writes the web model; that is how the CoreS3 and Echo Show 5 get theirs. The StickS3
+`--glb PATH` also writes the web model; that is how the CoreS3, StackChan and Echo Shows get theirs. The StickS3
 and reTerminal web models come from `site/lib/models/boards/` through `render.sh --export-only`, made
 smaller with `gltf-transform optimize --compress quantize --texture-compress webp --texture-size 1024
 --join false --flatten false --instance false --palette false --simplify false`.
