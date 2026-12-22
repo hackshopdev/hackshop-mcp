@@ -4,7 +4,7 @@
   z-index: 50;
   margin: 0;
   padding: 0;
-  border-bottom: 1px solid #262b27;
+  border-bottom: 1px solid var(--hs-line);
   background: rgba(13, 17, 14, 0.95);
   backdrop-filter: saturate(160%) blur(12px);
   -webkit-backdrop-filter: saturate(160%) blur(12px);
@@ -39,7 +39,7 @@ main:has(> .header) {
   align-items: center;
   gap: 9px;
   min-height: 44px;
-  color: #f4f4f2;
+  color: var(--hs-text);
   font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -51,7 +51,7 @@ main:has(> .header) {
   width: 10px;
   height: 10px;
   border-radius: 3px;
-  background: #ff7a00;
+  background: var(--hs-accent);
 }
 
 .row {
@@ -98,9 +98,9 @@ main:has(> .header) {
   margin: 0;
   padding: 0 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 10px;
   background: transparent;
-  color: #d3d6d1;
+  color: var(--hs-soft);
   font: inherit;
   font-weight: 500;
   text-decoration: none;
@@ -110,24 +110,24 @@ main:has(> .header) {
 .header .groupButton:hover,
 .header .groupButton[aria-expanded="true"],
 .header .topLink:hover {
-  background: #1b201c;
-  color: #fff;
+  background: var(--hs-panel-raised);
+  color: var(--hs-text);
   text-decoration: none;
 }
 
 /* Where you are: an orange line under the label. */
 .header .groupButton[data-current],
 .header .topLink[aria-current] {
-  color: #fff;
+  color: var(--hs-text);
   text-decoration: underline;
-  text-decoration-color: #ff7a00;
+  text-decoration-color: var(--hs-accent);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.5em;
 }
 
 .chevron {
   flex: 0 0 auto;
-  color: #8f978f;
+  color: var(--hs-muted);
   transition: transform 0.15s ease;
 }
 
@@ -139,13 +139,13 @@ main:has(> .header) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: #b9beb8;
+  color: var(--hs-soft);
   text-decoration: none;
 }
 
 .header .utilities a:hover,
 .header .utilities a[aria-current] {
-  color: #fff;
+  color: var(--hs-text);
 }
 
 .panel {
@@ -154,9 +154,9 @@ main:has(> .header) {
   left: 0;
   width: 336px;
   padding: 8px;
-  border: 1px solid #2f3630;
+  border: 1px solid var(--hs-line);
   border-radius: 14px;
-  background: #131713;
+  background: var(--hs-panel);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
   white-space: normal;
   animation: panel-in 0.14s ease-out;
@@ -189,22 +189,22 @@ main:has(> .header) {
 .header .item {
   display: block;
   padding: 9px 12px;
-  border-radius: 9px;
-  color: #f4f4f2;
+  border-radius: 10px;
+  color: var(--hs-text);
   text-decoration: none;
 }
 
 .header .item:hover {
-  background: #1f2620;
+  background: var(--hs-panel-raised);
   text-decoration: none;
 }
 
 .header .item[aria-current] {
-  background: #1a1f1b;
+  background: var(--hs-panel-raised);
 }
 
 .header .item[aria-current] .itemLabel {
-  color: #ff9a45;
+  color: var(--hs-accent-hover);
 }
 
 /* keep-all: Japanese breaks at 、 and （, not in the middle of a word. */
@@ -221,7 +221,7 @@ main:has(> .header) {
 
 .itemText {
   margin-top: 1px;
-  color: #a5ada5;
+  color: var(--hs-muted);
   font-size: 13px;
 }
 
@@ -230,10 +230,10 @@ main:has(> .header) {
 .importButton {
   min-height: 44px;
   padding: 7px 12px;
-  border: 1px solid #333;
-  border-radius: 8px;
+  border: 1px solid var(--hs-line);
+  border-radius: 10px;
   background: transparent;
-  color: #f4f4f2;
+  color: var(--hs-text);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -247,8 +247,26 @@ main:has(> .header) {
 }
 
 .importButton {
-  border-color: #ff7a00;
-  background: #1a1a1a;
+  border-color: var(--hs-accent);
+  background: var(--hs-panel-raised);
+}
+
+.header .search {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-inline: -8px;
+  border-radius: 10px;
+  color: var(--hs-soft);
+}
+
+.header .search:hover,
+.header .search[aria-current] {
+  background: var(--hs-panel-raised);
+  color: var(--hs-text);
 }
 
 .header .cta {
@@ -258,7 +276,7 @@ main:has(> .header) {
   min-height: 44px;
   padding: 8px 16px;
   border-radius: 10px;
-  background: #ff7a00;
+  background: var(--hs-accent);
   color: #111;
   font-size: 15px;
   font-weight: 800;
@@ -267,7 +285,7 @@ main:has(> .header) {
 }
 
 .header .cta:hover {
-  background: #ff8f2b;
+  background: var(--hs-accent-hover);
   text-decoration: none;
 }
 
@@ -278,10 +296,10 @@ main:has(> .header) {
   gap: 6px;
   min-height: 44px;
   padding: 7px 11px;
-  border: 1px solid #333;
+  border: 1px solid var(--hs-line);
   border-radius: 10px;
-  background: #151515;
-  color: #f4f4f2;
+  background: var(--hs-panel);
+  color: var(--hs-text);
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -294,7 +312,7 @@ main:has(> .header) {
 }
 
 .menuButton[aria-expanded="true"] {
-  border-color: #ff7a00;
+  border-color: var(--hs-accent);
 }
 
 /* Collapsed: the menu leaves the row as an invisible 0x0 box (its parts
@@ -320,9 +338,9 @@ main:has(> .header) {
 }
 
 /* Before the row is measured (server render), collapse by width. With Sign in,
-   the full row needs about 944px in English and 1048px in Japanese; the
+   the full row needs about 992px in English and 1096px in Japanese; the
    script corrects either way. */
-@media (max-width: 1047px) {
+@media (max-width: 1095px) {
   .inner:not([data-nav]) .row {
     position: absolute;
     top: 0;
@@ -371,8 +389,8 @@ main:has(> .header) {
   max-height: calc(100dvh - 65px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-block: 1px solid #262b27;
-  background: #0e120f;
+  border-block: 1px solid var(--hs-line);
+  background: var(--hs-panel);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
 }
 
@@ -390,19 +408,19 @@ main:has(> .header) {
 .menuHeading {
   margin: 0;
   padding: 4px 0;
-  color: #a5ada5;
+  color: var(--hs-muted);
   font-size: 13px;
   font-weight: 700;
 }
 
 .menuHeading[data-current] {
-  color: #ff9a45;
+  color: var(--hs-accent-hover);
 }
 
 .menu .list {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 16px;
-  border-top: 1px solid #262b27;
+  border-top: 1px solid var(--hs-line);
 }
 
 .menu .item {
@@ -427,7 +445,7 @@ main:has(> .header) {
 .menuNav .menuCommunity:hover,
 .menuNav .menuCommunity[aria-current] {
   background: transparent;
-  color: #ff9a45;
+  color: var(--hs-accent-hover);
 }
 
 .menuNav .menuCommunity {
@@ -435,8 +453,8 @@ main:has(> .header) {
   align-items: center;
   min-height: 48px;
   margin-top: 12px;
-  border-block: 1px solid #262b27;
-  color: #f4f4f2;
+  border-block: 1px solid var(--hs-line);
+  color: var(--hs-text);
   font-size: 16px;
   font-weight: 600;
   text-decoration: none;
@@ -462,13 +480,13 @@ main:has(> .header) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: #d3d6d1;
+  color: var(--hs-soft);
   font-weight: 500;
   text-decoration: none;
 }
 
 .menuNav .menuUtilities a:hover {
-  color: #fff;
+  color: var(--hs-text);
 }
 
 .panelSignIn {

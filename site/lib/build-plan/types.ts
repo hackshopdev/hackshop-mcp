@@ -40,6 +40,8 @@ export interface DeviceEntry {
   firmware_links: string[];
   est_used_price_usd_min?: number;
   est_used_price_usd_max?: number;
+  price_checked?: string;
+  stock?: { status: "out_of_stock" | "end_of_life"; checked: string };
   est_setup_hours_min?: number;
   est_setup_hours_max?: number;
 }
@@ -73,6 +75,14 @@ export interface PlatformBoard {
   stand_note?: string;
   difficulty?: BoardDifficulty;
   flash?: FlashOverlay;
+  /** Where the board's firmware lives, when it isn't the platform's own repository. */
+  firmware?: {
+    repo: string;
+    /** Run in order before `build`: clone, enter the folder, prepare the board. */
+    setup: string[];
+    web_installer?: string;
+    note?: string;
+  };
   features: Record<string, FeatureValue>;
   parts: PlatformBoardPart[];
   try_saying: string[];

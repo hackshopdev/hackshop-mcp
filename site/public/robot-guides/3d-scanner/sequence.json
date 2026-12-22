@@ -128,7 +128,7 @@
       "title": "Match the V1 kit",
       "actions": [
         "Keep the supply unplugged. Sort the screws by length and separate the two motors. Compare the shield and camera with the V1 photos.",
-        "Use the supplied image. For a blank card follow the firmware guide, back it up and confirm the target before writing. Imaging erases the card."
+        "Use the supplied card. For a blank card follow the firmware guide: in Raspberry Pi Imager choose the custom OpenScan image and leave all advanced settings alone, because they can break the Wi-Fi. Confirm the target first. Imaging erases the card."
       ],
       "check": "The shield says V1 and the camera is IMX519. Stop on a revision mismatch.",
       "view": "assembly",
@@ -310,7 +310,7 @@
       "title": "Set the polarizer and connect",
       "actions": [
         "Clip on the supplied polarizer. For a replacement, use the official foil diagram with perpendicular film directions. Connect Ethernet, clear the moving area and use the kit supply.",
-        "After boot, open http://openscan.local/ on the same LAN. Select Mini and IMX519, save and restart. Change default credentials and keep access local."
+        "After boot, open http://openscan/ on the same LAN. If it doesn't load, try http://openscan.local/. Select Mini and IMX519, save and restart. Change default credentials and keep access local."
       ],
       "check": "Confirm a sharp preview and the correct axis response using short individual moves.",
       "view": "filter",

@@ -82,7 +82,7 @@ export function BuildExperience({
             </div>
             <div className={styles.actions} style={{ marginTop: 18 }}>
               <StartBuildButton
-                className={styles.primaryButton}
+                className={styles.secondaryButton}
                 deviceId={plan.device_id}
                 source="build_page"
               />

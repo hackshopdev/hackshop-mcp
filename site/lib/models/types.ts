@@ -94,6 +94,8 @@ export interface ModelPart {
   knurl?: number;
   /** Flush windows and holes drawn on the front face (rounded, in the part's x/y plane). */
   windows?: Array<{ size: [number, number]; offset: [number, number]; color: string }>;
+  /** Ports: the axis the socket opens along, when it is not the face nearest the outer box. */
+  opens?: "x" | "y" | "z";
   /** Cylinder axis; defaults to z (facing the viewer). */
   axis?: "x" | "y" | "z";
   /** Local centreline used by tube parts such as external cables. */

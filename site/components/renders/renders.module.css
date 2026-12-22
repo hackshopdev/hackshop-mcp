@@ -2,7 +2,7 @@
    their 4:3 tile edge to edge instead of sitting on the light photo surface. */
 
 .renderTile {
-  background: #141518;
+  background: var(--hs-panel);
 }
 
 .renderTile .renderImg {
@@ -11,6 +11,17 @@
   height: 100%;
   padding: 0;
   object-fit: cover;
+}
+
+/* Attribution for a maker's 3D file, on the pale sweep opposite the vendor photo. */
+.credit {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  max-width: calc(100% - 140px);
+  color: #26302c;
+  font-size: 12px;
+  line-height: 1.35;
 }
 
 /* Small vendor photo pinned to the tile corner (absolute: no layout shift). */
@@ -23,17 +34,17 @@
   align-items: stretch;
   width: 104px;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 9px;
+  border-radius: 10px;
   overflow: hidden;
   background: #f1f1ee;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
-  color: #f4f4f2;
+  color: var(--hs-text);
   text-decoration: none;
 }
 
 .vendorThumb:hover,
 .vendorThumb:focus-visible {
-  border-color: #ffb066;
+  border-color: var(--hs-accent-text);
 }
 
 .renderTile .vendorThumb img {
@@ -72,7 +83,7 @@
 
 .cardRenderBox {
   padding: 0 !important;
-  background: #141518 !important;
+  background: var(--hs-panel) !important;
 }
 
 /* "See inside" poster shown before the 3D viewer mounts. */
@@ -82,7 +93,7 @@
   display: grid;
   place-items: center;
   height: clamp(360px, 52vw, 560px);
-  border-radius: 16px;
+  border-radius: 14px;
   overflow: hidden;
 }
 
@@ -105,7 +116,7 @@
   padding: 6px 12px;
   border-radius: 999px;
   background: rgba(10, 10, 12, 0.72);
-  color: var(--xv-muted, #9a9a95);
+  color: var(--xv-muted, var(--hs-muted));
   font-size: 13px;
   white-space: nowrap;
 }
@@ -126,7 +137,7 @@
 .tapButton span {
   padding: 11px 18px;
   border-radius: 999px;
-  background: #ff7a00;
+  background: var(--hs-accent);
   color: #0a0a0a;
   font-size: 15px;
   font-weight: 700;
@@ -134,6 +145,6 @@
 }
 
 .tapButton:focus-visible span {
-  outline: 2px solid #ffb066;
+  outline: 2px solid var(--hs-accent-text);
   outline-offset: 3px;
 }

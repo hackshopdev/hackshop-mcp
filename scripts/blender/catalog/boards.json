@@ -41,8 +41,8 @@
   },
   "m5stack-cores3": {
     "source": "https://docs.m5stack.com/en/core/CoreS3",
-    "detail": "Graphite CoreS3 with a front camera, a DIN base, mounting lugs and left-edge USB-C and Grove ports. The microSD slot and reset button sit below the display.",
-    "detailJa": "濃いグレーのCoreS3。前面カメラ、固定用の穴が付いたDINベース、左側面のUSB-CとGrove端子を再現しました。液晶下の側面にはmicroSDスロットとリセットボタンがあります。"
+    "detail": "Dark grey CoreS3 on its DIN base, built from M5Stack's published enclosure file. The camera, light sensor and microphones sit below the display, on the same side as the microSD slot and reset button. USB-C and the red Grove port are on the left edge. The screen is illustrative.",
+    "detailJa": "DINベースに載せたダークグレーのCoreS3。M5Stackが公開している筐体データから作成しました。液晶の下にカメラ、光センサー、マイクが並び、同じ側の側面にmicroSDスロットとリセットボタンがあります。左側面にはUSB-Cと赤いGrove端子があります。画面は表示例です。"
   },
   "lilygo-t-display-s3": {
     "source": "https://lilygo.cc/products/t-display-s3",

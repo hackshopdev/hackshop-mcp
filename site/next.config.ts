@@ -14,6 +14,8 @@ const config: NextConfig = {
   },
   outputFileTracingExcludes: {
     "/*": ["./public/robot-guides/**/*", "./public/studio-assets/**/*"],
+    // The social card reads still pictures only. With every video and 3D model it passes Vercel's 250 MB limit.
+    "/og/**/*": ["./public/**/*.{mp4,webm,glb,stl,zip}"],
   },
   // Catalog and tags are read at runtime from the project root (server-only).
   experimental: {
@@ -29,6 +31,9 @@ const config: NextConfig = {
   async redirects() {
     return [
       { source: "/resources/muse", destination: "/muse", permanent: true },
+      // A new build starts in the planner.
+      { source: "/projects/new", destination: "/#start", permanent: false },
+      { source: "/ja/projects/new", destination: "/ja#start", permanent: false },
       // Kits are community-written in English and have no /ja edition.
       { source: "/ja/kits", destination: "/kits", permanent: true },
       { source: "/ja/kits/:path*", destination: "/kits/:path*", permanent: true },

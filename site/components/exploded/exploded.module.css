@@ -2,14 +2,14 @@
    them, with the same values as fallbacks so it also works when embedded. */
 
 .viewer {
-  --xv-bg: var(--bg, #0a0a0a);
-  --xv-panel: var(--panel, #151515);
-  --xv-panel2: var(--panel2, #1d1d1d);
-  --xv-line: var(--line, #2a2a2a);
-  --xv-text: var(--text, #f4f4f2);
-  --xv-muted: var(--muted, #9a9a95);
-  --xv-accent: #ff7a00;
-  --xv-accent-soft: #2a190b;
+  --xv-bg: var(--bg, var(--hs-bg));
+  --xv-panel: var(--panel, var(--hs-panel));
+  --xv-panel2: var(--panel2, var(--hs-panel-raised));
+  --xv-line: var(--line, var(--hs-line));
+  --xv-text: var(--text, var(--hs-text));
+  --xv-muted: var(--muted, var(--hs-muted));
+  --xv-accent: var(--hs-accent);
+  --xv-accent-soft: var(--hs-accent-soft);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
   gap: 18px;
@@ -25,7 +25,7 @@
   composes: studio from "../stage.module.css";
   position: relative;
   height: clamp(360px, 52vw, 560px);
-  border-radius: 16px;
+  border-radius: 14px;
   overflow: hidden;
 }
 
@@ -36,7 +36,7 @@
 
 .viewerRecipe .stage {
   height: clamp(560px, 66vw, 740px);
-  border-radius: 22px;
+  border-radius: 20px;
 }
 
 .viewerRecipe .side {
@@ -46,7 +46,7 @@
   gap: 0 20px;
   padding: 18px;
   border: 1px solid var(--xv-line);
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--xv-panel);
 }
 
@@ -113,7 +113,7 @@
   position: absolute;
   left: 12px;
   padding: 5px 9px;
-  border-radius: 8px;
+  border-radius: 10px;
   background: rgba(244, 247, 244, 0.72);
   color: #263830;
   font-size: 12px;
@@ -179,7 +179,7 @@
   left: 0;
   top: 0;
   padding: 3px 8px;
-  border-radius: 6px;
+  border-radius: 8px;
   background: #fbfcfa;
   box-shadow: 0 1px 4px rgba(20, 36, 30, 0.18);
   color: #13231d;
@@ -191,7 +191,7 @@
 
 .labelActive .labelText {
   background: #13231d;
-  color: #fff;
+  color: var(--hs-text);
 }
 
 .labelActive .labelLine {
@@ -210,7 +210,7 @@
   gap: 1px;
   max-width: 220px;
   padding: 6px 9px;
-  border-radius: 8px;
+  border-radius: 10px;
   background: #fbfcfa;
   box-shadow: 0 6px 20px rgba(20, 36, 30, 0.22);
   color: #13231d;
@@ -259,7 +259,7 @@
 }
 
 .btn:hover {
-  border-color: #474747;
+  border-color: var(--hs-line-strong);
 }
 
 .btn[aria-pressed="true"] {
@@ -280,7 +280,7 @@
 }
 
 .btnAccent:hover {
-  background: #ff8f2b;
+  background: var(--hs-accent-hover);
 }
 
 .slider {
@@ -355,7 +355,7 @@
 
 .lessonText {
   margin: 0;
-  color: #d8d8d3;
+  color: var(--hs-soft);
   font-size: 15px;
   line-height: 1.55;
 }
@@ -382,7 +382,7 @@
   border: 1px solid var(--xv-line);
   border-radius: 999px;
   background: var(--xv-panel2);
-  color: #cfcfca;
+  color: var(--hs-soft);
   font-size: 12px;
 }
 
@@ -432,7 +432,7 @@
 .stepButton {
   width: 100%;
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 10px;
   background: transparent;
   color: var(--xv-text);
   font: inherit;
@@ -497,7 +497,7 @@
   border: 1px solid rgba(255, 122, 0, 0.5);
   border-radius: 999px;
   background: var(--xv-accent-soft);
-  color: #ffb066;
+  color: var(--hs-accent-text);
   font-size: 12px;
   font-weight: 650;
 }
@@ -528,7 +528,7 @@
   height: 26px;
   border: 1px solid var(--xv-line);
   border-radius: 50%;
-  color: #ffb066;
+  color: var(--hs-accent-text);
   font-size: 13px;
   font-weight: 700;
 }
@@ -536,7 +536,7 @@
 .stepText {
   display: block;
   margin-top: 2px;
-  color: #c9c9c4;
+  color: var(--hs-soft);
   font-size: 13px;
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -548,7 +548,7 @@
   display: grid;
   place-items: center;
   height: clamp(360px, 52vw, 560px);
-  border-radius: 16px;
+  border-radius: 14px;
   color: #263830;
   font-size: 14px;
 }
@@ -594,7 +594,7 @@
 }
 
 .fallbackList span {
-  color: #c9c9c4;
+  color: var(--hs-soft);
   font-size: 14px;
 }
 

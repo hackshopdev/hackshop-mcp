@@ -52,6 +52,8 @@ export interface StoreBoard {
   /** Board-specific flashing warning (e.g. the Watcher's nvsfactory backup). */
   flash_warning: string | null;
   price_label: string;
+  /** Set when the seller showed the board sold out or end of life on the checked date. */
+  stock: { status: "out_of_stock" | "end_of_life"; checked: string } | null;
   est_board_usd: number | null;
   buy: StoreLink[];
   ebay: { query: string; newest_url: string };
@@ -217,6 +219,7 @@ function toStoreBoard(platform: Platform, board: PlatformBoard, device: DeviceEn
     difficulty: difficultySummary(board.difficulty),
     flash_warning: board.flash?.warning ?? null,
     price_label: priceLabel(device),
+    stock: device.stock ?? null,
     est_board_usd: device.est_used_price_usd_min ?? null,
     buy: buyLinksFor({
       deviceId: device.id,
@@ -257,12 +260,14 @@ function capabilitiesFor(platform: Platform, board: PlatformBoard): string[] {
   const out: string[] = [];
   if (f.images === "color") out.push("Color screen");
   else if (f.images === "black-and-white") out.push("B&W screen");
+  else if (f.images === "grayscale") out.push("Grayscale screen");
   if (typeof f.display_in === "number") out[out.length - 1] = `${out.at(-1) ?? "Screen"} ${f.display_in}″`;
   if (f.round_display === true) out.push("Round");
   if (f.touch === true) out.push("Touch");
   if (f.push_to_talk === "voice") out.push("Talk to it");
   if (f.audio === "speaker-mic") out.push("Speaker + mic");
   if (f.air_sensors === true) out.push("Air sensors");
+  if (f.air_sensors === "temperature-humidity") out.push("Temperature and humidity");
   if (f.camera === true) out.push("Camera");
   if (f.battery === "yes") out.push("Battery");
   return out;

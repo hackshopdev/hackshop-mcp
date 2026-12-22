@@ -4,6 +4,8 @@ import { ARTICLE_PROJECTS } from "@/lib/uses";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContentPage, ContentSection } from "@/components/japanese/ContentPage";
+import { HardwareKitStrip } from "@/components/HardwareKitStrip";
+import { hardwareKitForGuide } from "@/lib/hardware-kits";
 import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import { editorialPosts, getEditorialPost } from "@/lib/editorial";
 import bodies from "@/lib/japanese/editorial-bodies.json";
@@ -49,6 +51,7 @@ export default async function Page({ params }: Props) {
   const translation = translations[post.slug];
   const path = "/resources/" + post.slug;
   const related = post.relatedSlugs.flatMap(slug => translations[slug] ? getEditorialPost(slug) ?? [] : []);
+  const kit = hardwareKitForGuide(post);
   const url = "https://www.hackshop.dev/ja" + path;
   const graph = [
     { "@type": "Article", headline: title, description: summary, inLanguage: "ja", mainEntityOfPage: url,
@@ -65,6 +68,7 @@ export default async function Page({ params }: Props) {
     {ARTICLE_PROJECTS[post.slug] && <MakeThis projects={ARTICLE_PROJECTS[post.slug]} locale="ja" surface="article" boardName={null} />}
     {/* Only checked-in editorial HTML. The translation process escapes text and retains the source document markup. */}
     <div className={styles.body} dangerouslySetInnerHTML={{ __html: translation.bodyHtml }} />
+    {kit && <HardwareKitStrip locale="ja" heading="このガイドで使う部品" intro="まず手持ちの機器で足りるか確認し、足りないものだけ販売店で比べてください。" items={kit} surface={`resource:${post.slug}`} />}
     <RelatedGuides locale="ja" from="resource" article={post} />
     <ContentSection title="記事が参照する資料"><ul>{post.sources.map(({ label, url }) =>
       <li key={url + label}><a href={url}>{label}</a>（原文）</li>)}</ul></ContentSection>

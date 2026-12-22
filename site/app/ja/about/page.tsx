@@ -18,7 +18,7 @@ export default function Page() {
       <Link href="/ja/resources">製作ガイドを読む</Link>
     </ContentSection>
     <ContentSection id="money" title="コードの公開と運営資金">
-      <p>コードは MIT ライセンスで公開しています。hackshop はハードウェアの販売や注文を行いません。販売店へのリンクがアフィリエイトリンクの場合はストアのページに表示します。紹介料の有無はボードの選定に影響しません。</p>
+      <p>コードは MIT ライセンスで公開しています。hackshop はハードウェアの販売や注文を行いません。販売店へのリンクがアフィリエイトリンクの場合は、そのページに表示します。紹介料の有無はボードの選定に影響しません。</p>
       <a href="https://github.com/hackshopdev/hackshop-mcp">GitHub でソースコードを見る（原文）</a>
     </ContentSection>
     <ContentSection id="contact" title="ご意見・訂正"><p>誤りのご指摘やアイデアは<Link href="/ja/contact">お問い合わせ</Link>からお送りください。</p>

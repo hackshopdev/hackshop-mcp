@@ -289,7 +289,9 @@ function buildProductOffers(
   const url = row.device.buy_url ?? `${SEO_SITE_URL}/store#${slug}`;
   const availability = row.board.eol
     ? "https://schema.org/Discontinued"
-    : "https://schema.org/InStock";
+    : row.device.stock
+      ? "https://schema.org/OutOfStock"
+      : "https://schema.org/InStock";
   const isUsed =
     row.board.features.compute !== undefined && row.board.support === "possible";
   const itemCondition = isUsed

@@ -1,3 +1,4 @@
+import { withStock } from "@/lib/ui/stock";
 import Link from "next/link";
 import { MakeThis } from "@/components/uses/MakeThis";
 import { notFound } from "next/navigation";
@@ -10,6 +11,7 @@ import styles from "@/components/japanese/japanese.module.css";
 import { allBoardSlugs, deviceIdForSlug } from "@/lib/board-slugs";
 import { getMusePageData } from "@/lib/muse-page";
 import { getBoardRender } from "@/lib/renders";
+import { renderCredit } from "@/lib/render-credits";
 import { getBoardModel } from "@/lib/models/boards";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 import { buildPlanToolHint } from "@/lib/agent-prompts";
@@ -41,6 +43,7 @@ export default async function Page({ params }: Props) {
   const row = board(slug);
   const { device, board: b } = row;
   const render = getBoardRender(device.id);
+  const credit = renderCredit(device.id);
   const prompt = japaneseBuildPrompt(device.name, device.id);
   return <HardwarePage title={device.name} intro={intro}>
   <BoardBuyLinks deviceId={device.id} buyUrl={device.buy_url ?? null} priceLabel={row.priceLabel} />
@@ -51,7 +54,7 @@ export default async function Page({ params }: Props) {
   <MakeThis deviceIds={[device.id]} locale="ja" surface="board_page" />
   {render && <figure className={styles.boardFigure}>
     <EagerImage src={render.hero.src} width={render.hero.width} height={render.hero.height} alt={`${device.name} の外観を示す3Dレンダリング`} fetchPriority="high" />
-    <figcaption><a href={`/ja/gallery#view=${device.id}`}>ギャラリーで外観を見る ↗</a></figcaption>
+    <figcaption><a href={`/ja/gallery#view=${device.id}`}>ギャラリーで外観を見る ↗</a>{credit && <> · <a href={credit.href} rel="license noopener">{credit.text.ja}</a></>}</figcaption>
   </figure>}<div className={styles.actions}>
     <Link href={`/ja/devices/${device.id}#reviews`}>ユーザーの評価</Link>
     <HardwareLink href={`/ja/build/${device.id}`}>部品表と製作計画を見る</HardwareLink>
@@ -60,9 +63,9 @@ export default async function Page({ params }: Props) {
     <dt>SDK の対応状況</dt><dd>{b.support === "official" ? "公式対応" : "対応候補（要確認）"}</dd>
     <dt>機種 ID</dt><dd>{device.id}</dd><dt>ボード区分</dt><dd>{row.tier}</dd>
     {b.chip && <><dt>チップ</dt><dd>{b.chip}</dd></>}
-    {row.imageLabel && <><dt>画像表示</dt><dd>{row.imageLabel === "Color" ? "カラー" : "白黒"}</dd></>}
+    {row.imageLabel && <><dt>画像表示</dt><dd>{row.imageLabel === "Color" ? "カラー" : row.imageLabel === "Grayscale" ? "グレースケール" : "白黒"}</dd></>}
     {row.voiceLabel && <><dt>対話</dt><dd>{{ "Text replies": "テキスト応答", "Voice in, text replies": "音声入力・テキスト応答", "Voice in, no speaker": "音声入力・スピーカーなし" }[row.voiceLabel]}</dd></>}
-    {row.priceLabel !== "Price unknown" && <><dt>ボード参考価格（米ドル）</dt><dd>{row.priceLabel}</dd></>}
+    {row.priceLabel !== "Price unknown" && <><dt>ボード参考価格（米ドル）</dt><dd>{withStock(row.priceLabel, device.stock, "ja")}</dd></>}
   </dl>{row.docsUrl && <a href={row.docsUrl}>機種別の技術資料（英語）</a>}</section>
   {row.printables.length > 0 && <section className={styles.section}><h2>造形用データ</h2><p>印刷前にお手元の機種と寸法を照合してください。</p><ul>{row.printables.map(p => <li key={p.part}>{p.part === "enclosure" ? "ケース" : "卓上スタンド"} · <a href={p.urls.stl}>STL</a> / <a href={p.urls.step}>STEP</a></li>)}</ul></section>}
   <RelatedGuides locale="ja" from="muse" device={device.id} />

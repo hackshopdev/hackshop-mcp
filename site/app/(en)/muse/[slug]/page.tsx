@@ -1,3 +1,5 @@
+import { StockPill } from "@/components/StockPill";
+import { withStock } from "@/lib/ui/stock";
 import Link from "next/link";
 import { StopwatchGuide, stopwatchMetadata } from "@/components/stopwatch/StopwatchGuide";
 import { notFound } from "next/navigation";
@@ -119,7 +121,7 @@ export default async function BoardPage({ params }: Props) {
                 {row.board.support === "official" ? "Officially supported" : "Community path"}
               </span>
               <span className={ui.pill}>{platformName}</span>
-              {row.board.eol ? <span className={ui.pillWarn}>End of life</span> : null}
+              {row.device.stock ? <StockPill stock={row.device.stock} /> : row.board.eol ? <span className={ui.pillWarn}>End of life</span> : null}
             </div>
             <h1>{row.device.name}</h1>
             <p className={styles.price}>{priceLine ?? row.priceLabel}</p>
@@ -323,7 +325,7 @@ export default async function BoardPage({ params }: Props) {
                   <ProductTile deviceId={other.device.id} name={other.device.name} hasPhoto={hasImage(other.device.id)} />
                   <strong>{other.device.name}</strong>
                   <span className={ui.muted}>
-                    {plainTierLabel(other.tier) ?? other.tierLabel} · {other.priceLabel}
+                    {plainTierLabel(other.tier) ?? other.tierLabel} · {withStock(other.priceLabel, other.device.stock)}
                   </span>
                 </Link>
               ))}
@@ -482,7 +484,7 @@ function featureRows(row: MuseBoardRow) {
     { label: "Images", value: row.imageLabel !== null, detail: row.imageLabel },
     { label: "Touchscreen", value: f.touch === true, detail: null },
     { label: "Camera", value: f.camera === true, detail: null },
-    { label: "Air sensors", value: f.air_sensors === true, detail: null },
+    { label: "Air sensors", value: f.air_sensors === true || f.air_sensors === "temperature-humidity", detail: f.air_sensors === "temperature-humidity" ? "temperature and humidity only" : null },
     { label: "Home-network tunnel", value: f.home_tunnel === true, detail: null },
     { label: "Battery", value: f.battery === "yes" || f.battery === "optional", detail: f.battery === "optional" ? "optional" : null },
     { label: "Over-the-air updates", value: f.ota === true, detail: null },

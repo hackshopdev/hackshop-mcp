@@ -5,13 +5,15 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import { boardAgentPrompt } from "@/lib/agent-prompts";
-import { boardPromptJa, gapJa, japanesePlanFields, needsJa, optionLabels, plannerExamplesJa, questionLabels, warningSummaryJa } from "@/lib/japanese/PlannerCopy";
+import { boardPromptJa, gapJa, japanesePlanFields, needsJa, optionLabels, plannerExamplesJa, questionLabels, noteSummaryJa, warningSummaryJa } from "@/lib/japanese/PlannerCopy";
 import { boardPath } from "@/lib/board-slugs";
 import {
+  featureGaps,
   needLabel,
   pathOf,
   requestPlan,
   type PlanBuildGuide,
+  type PlanDevice,
   type PlanPick,
   type PlanResponse,
   type PlanUseCase,
@@ -32,6 +34,7 @@ import { boardAndTotalLabel } from "@/lib/ui/price";
 import { DifficultyBadge } from "./DifficultyBadge";
 import { ProductTile } from "./ProductTile";
 import { StartBuildButton } from "./StartBuildButton";
+import { StockPill } from "./StockPill";
 import { TellMyAgent } from "./TellMyAgent";
 import styles from "./GadgetPlanner.module.css";
 import ui from "./ui.module.css";
@@ -357,6 +360,7 @@ function Results({
 }) {
   const askMore = (result.questions?.length ?? 0) > 0 && answered < INTAKE_QUESTIONS.length;
   const guides = result.see_also?.build_guides ?? [];
+  const devices = result.see_also?.devices ?? [];
   // When no board does the core of the idea, the related builds come first.
   const guidesFirst = result.fit === "none" && guides.length > 0;
   const related = guides.length > 0 ? <RelatedBuilds guides={guides} ja={ja} source={source} first={guidesFirst} /> : null;
@@ -382,9 +386,10 @@ function Results({
       ))}
       {result.notes?.map((note) => (
         <div className={styles.note} key={note}>
-          {ja ? <details><summary>{note.startsWith("Nothing on") ? "予算内で条件に合う候補がありません。" : "すべての機能を備えたボードはありません。"}（原文）</summary><span lang="en">{note}</span></details> : note}
+          {ja ? <details><summary>{noteSummaryJa(note)}（原文）</summary><span lang="en">{note}</span></details> : note}
         </div>
       ))}
+      {devices.length > 0 ? <AiBoards devices={devices} ja={ja} /> : null}
       {guidesFirst ? related : null}
       <div className={styles.picks}>
         {result.picks.map((pick, index) => (
@@ -471,6 +476,24 @@ export function RelatedBuilds({
   );
 }
 
+/** Jetson, Hailo and Coral boards the idea names: links to their pages, since the planner doesn't cover them. */
+function AiBoards({ devices, ja }: { devices: PlanDevice[]; ja: boolean }) {
+  return (
+    <section className={styles.related} aria-label={ja ? "AIモデルを動かせるボード" : "Boards that run AI models"}>
+      <h3 className={styles.relatedHead}>{ja ? "AIモデルを動かせるボード" : "Boards that run AI models themselves"}</h3>
+      <ul className={styles.relatedList}>
+        {devices.map((device) => (
+          <li className={styles.relatedItem} key={device.device_id}>
+            {device.owned ? <span className={ui.pillOk}>{ja ? "所有" : "You have this"}</span> : null}
+            <Link href={`${ja ? "/ja" : ""}${pathOf(device.url)}`}>{device.name} →</Link>
+            {device.price_label ? <p className={styles.relatedNote}>{device.price_label}</p> : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function PickCard({
   pick,
   ja,
@@ -503,6 +526,7 @@ function PickCard({
           {tier ? <span className={ui.pill}>{ja ? ({ "Screen and voice": "画面・音声", "Status screen": "状態表示", "Linux box": "Linux 端末", "voice-ui": "音声操作", "voice-satellite": "音声端末" }[tier] ?? tier) : tier}</span> : null}
           {pick.within_budget === true ? <span className={ui.pillOk}>{ja ? "予算内" : "Within budget"}</span> : null}
           {pick.within_budget === false ? <span className={ui.pillWarn}>{ja ? "予算超過" : "Over budget"}</span> : null}
+          <StockPill stock={pick.stock} ja={ja} />
           {ja && difficulty ? <span className={ui.pill}>{{ green: "初級", blue: "中級", black: "上級" }[difficulty.level]}</span> : <DifficultyBadge difficulty={difficulty} />}
         </div>
         <h3>{pick.name}</h3>
@@ -518,8 +542,8 @@ function PickCard({
             ))}
           </div>
         ) : null}
-        {pick.gaps.length > 0 ? (
-          <p className={styles.gaps}>{ja ? "条件との差：" : "Missing: "}{ja ? pick.gaps.map(gapJa).join("／") : pick.gaps.join("; ")}</p>
+        {featureGaps(pick).length > 0 ? (
+          <p className={styles.gaps}>{ja ? "条件との差：" : "Missing: "}{ja ? featureGaps(pick).map(gapJa).join("／") : featureGaps(pick).join("; ")}</p>
         ) : null}
         <div className={styles.pickActions}>
           {mode === "attach" ? (

@@ -39,7 +39,7 @@
 
 .detectorCopy {
   margin: 0;
-  color: #c4c4be;
+  color: var(--hs-soft);
   font-size: 15px;
   line-height: 1.55;
 }
@@ -68,7 +68,7 @@
 }
 
 .detectButton:hover {
-  background: #ff8f2b;
+  background: var(--hs-accent-hover);
 }
 
 .detectButton:disabled {
@@ -81,7 +81,7 @@
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #101010;
+  background: var(--hs-panel);
   color: var(--muted);
   font-size: 13.5px;
   line-height: 1.5;
@@ -98,8 +98,8 @@
 
 .detectorNote {
   border: 1px solid var(--line);
-  background: #111;
-  color: #c9c9c4;
+  background: var(--hs-panel);
+  color: var(--hs-soft);
 }
 
 .detectorWarn {
@@ -113,7 +113,7 @@
   gap: 12px;
   padding: 16px;
   border: 1px solid rgba(122, 216, 138, 0.38);
-  border-radius: 12px;
+  border-radius: 14px;
   background: rgba(122, 216, 138, 0.06);
 }
 
@@ -134,7 +134,7 @@
   padding: 3px 8px;
   border: 1px solid rgba(122, 216, 138, 0.35);
   border-radius: 999px;
-  background: #0d160f;
+  background: var(--hs-panel);
   color: var(--ok, #7ad88a);
   font-size: 13px;
   font-weight: 700;
@@ -158,13 +158,13 @@
 
 .detectedGrid dd {
   margin: 0;
-  color: #e2e2dc;
+  color: var(--hs-soft);
   font-size: 14.5px;
   line-height: 1.5;
 }
 
 .detectedGrid dd a {
-  color: #ffb066;
+  color: var(--hs-accent-text);
   font-weight: 600;
 }
 
@@ -231,13 +231,13 @@
 
 .summary {
   margin: 0;
-  color: #d0d0ca;
+  color: var(--hs-soft);
 }
 
 .checklist {
   padding: 24px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--panel);
 }
 
@@ -265,7 +265,7 @@
 
 .checklist p {
   margin: 0 0 8px;
-  color: #c4c4be;
+  color: var(--hs-soft);
 }
 
 .source {
@@ -299,7 +299,7 @@
 
 .driverCard p {
   margin: 0;
-  color: #c4c4be;
+  color: var(--hs-soft);
   font-size: 14.5px;
   line-height: 1.55;
 }
@@ -312,7 +312,7 @@
 }
 
 .driverLinks a {
-  color: #ffb066;
+  color: var(--hs-accent-text);
   font-size: 14.5px;
   font-weight: 700;
 }
@@ -338,11 +338,11 @@
   }
 }
 
-.compare { border: 1px solid var(--line, #424641); border-radius: 12px; padding: 1rem; grid-column: 1 / -1; }
+.compare { border: 1px solid var(--line, var(--hs-line)); border-radius: 14px; padding: 1rem; grid-column: 1 / -1; }
 .compare summary { cursor: pointer; font-weight: 650; }
 .compare p { margin: .8rem 0; }
 .listings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1rem; }
-.listings textarea { display: block; width: 100%; margin-top: .35rem; min-height: 5rem; color: inherit; background: transparent; border: 1px solid #777; border-radius: 6px; padding: .5rem; font: .9rem ui-monospace, monospace; }
+.listings textarea { display: block; width: 100%; margin-top: .35rem; min-height: 5rem; color: inherit; background: transparent; border: 1px solid #777; border-radius: 8px; padding: .5rem; font: .9rem ui-monospace, monospace; }
 
 .compare h2 { margin: 0; font-size: 1.25rem; }
 .compare code { overflow-wrap: anywhere; }

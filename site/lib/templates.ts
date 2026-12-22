@@ -205,7 +205,7 @@ export const TEMPLATES: Template[] = [
   {
     slug: "ipad-smart-home-panel",
     title: "Old iPad as a smart home control panel",
-    blurb: "iPad 2 in Guided Access mode, Home Assistant dashboard, mounted on the wall.",
+    blurb: "An iPad on iPadOS 16.4 or later in Guided Access mode, with a Home Assistant dashboard, mounted on the wall.",
     prompt:
       "Wall-mounted smart-home control panel for lights, thermostat, music. Always-on touchscreen, prefer something cheap and disposable on eBay rather than buying new. Should work with Home Assistant or Hubitat.",
     difficulty: 2,
@@ -214,7 +214,7 @@ export const TEMPLATES: Template[] = [
     est_setup_hours_max: 2,
     viability: "verified",
     viability_note:
-      "iPad 2/3/4 cost $30-60 used. Guided Access locks one app to fullscreen. Home Assistant Companion app and Hubitat dashboards are the standard targets. No jailbreak required.",
+      "The Home Assistant app needs iPadOS 16.4 or later, so check the version before you buy: the iPad 2, 3 and 4 can't run it. On those, a dashboard in the browser may work, but Hackshop hasn't tested it. Guided Access locks one app to fullscreen. No jailbreak required.",
     category: "smart-home",
   },
   {
@@ -250,7 +250,7 @@ export const TEMPLATES: Template[] = [
   {
     slug: "boox-recipe-display",
     title: "Boox Poke 3 as a kitchen recipe display",
-    blurb: "Stock-Android e-reader sideloaded with a recipe app, splash-resistant in a kitchen mount.",
+    blurb: "Stock-Android e-reader running a recipe app. It isn't water-resistant, so mount it away from the sink.",
     prompt:
       "Recipe display in the kitchen — readable in bright light, doesn't glare, can run a recipe app or web view. Bonus if it can survive a splash. Prefer e-reader form factor over LCD.",
     difficulty: 1,
@@ -291,7 +291,7 @@ export const TEMPLATES: Template[] = [
     est_setup_hours_max: 2,
     viability: "verified",
     viability_note:
-      "Alfred Camera, Manything, or Home Assistant + WebRTC. Works for any phone with a camera. Power via wired USB (no battery worry).",
+      "Alfred Camera, or Home Assistant + WebRTC. Works for any phone with a camera. Power via wired USB (no battery worry).",
     category: "camera",
   },
   {
@@ -311,8 +311,8 @@ export const TEMPLATES: Template[] = [
   },
   {
     slug: "dslr-as-webcam",
-    title: "Old DSLR as a 4K webcam",
-    blurb: "Magic Lantern firmware on a Canon Rebel turns it into the best webcam you'll ever own.",
+    title: "Old DSLR as a webcam",
+    blurb: "Magic Lantern firmware gives many Canon Rebels a clean HDMI picture. An HDMI capture card turns it into a webcam.",
     prompt:
       "Repurpose an old DSLR or mirrorless camera as a high-quality webcam for video calls or streaming. Bonus if it can run unattended for hours without overheating. Want clean HDMI out or USB.",
     difficulty: 3,
@@ -321,7 +321,7 @@ export const TEMPLATES: Template[] = [
     est_setup_hours_max: 2,
     viability: "verified",
     viability_note:
-      "Magic Lantern adds video features to many Canon DSLRs. Most Canon/Sony/Nikon offer official webcam utilities now (post-2020). Older bodies need an HDMI capture card. Brick risk on Magic Lantern is real but recoverable on most models.",
+      "Magic Lantern can hide the on-screen overlays on many Canon DSLRs but doesn't raise the HDMI resolution, so expect 1080 lines at most, not 4K. Most Canon/Sony/Nikon offer official webcam utilities now (post-2020). Older bodies need an HDMI capture card. Brick risk on Magic Lantern is real but recoverable on most models.",
     category: "camera",
   },
   {
@@ -431,7 +431,7 @@ export const TEMPLATES: Template[] = [
     est_setup_hours_max: 4,
     viability: "verified",
     viability_note:
-      "Dell Wyse 5070 (Pentium Silver, 4-8GB RAM, mSATA SSD) is the standard cheap homelab box. ServeTheHome and r/homelab document Proxmox installs extensively.",
+      "Dell Wyse 5070 (Pentium Silver, 4-8GB RAM, M.2 SATA SSD) is the standard cheap homelab box. ServeTheHome and r/homelab document Proxmox installs extensively.",
     category: "compute",
   },
   {

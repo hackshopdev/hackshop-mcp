@@ -1,0 +1,21 @@
+.summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.clear { min-height: 40px; padding: 6px 14px; border: 1px solid var(--hs-line); border-radius: 10px; background: transparent; color: var(--hs-soft); font: inherit; font-size: 14px; cursor: pointer; }
+.clear:hover { border-color: var(--hs-line-strong); }
+.owned { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.owned button { min-height: 36px; padding: 4px 14px; border: 1px solid var(--hs-accent); border-radius: 999px; background: var(--hs-accent-soft); color: var(--hs-accent-text); font: inherit; font-size: 14px; cursor: pointer; }
+.filter { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; padding: 10px 0; background: var(--hs-bg); }
+.filter input { flex: 1 1 260px; min-height: 48px; padding: 10px 14px; border: 1px solid var(--hs-line); border-radius: 10px; background: var(--hs-panel); color: var(--hs-text); font: inherit; }
+.filter span { color: var(--hs-muted); font-size: 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 200px), 1fr)); gap: 16px; }
+.card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--hs-line); border-radius: 14px; background: var(--hs-panel); }
+.card:hover { border-color: var(--hs-line-strong); }
+.card[data-owned] { border-color: var(--hs-accent); }
+.card button { display: flex; flex: 1; flex-direction: column; gap: 4px; padding: 0 0 4px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.card button:focus-visible { outline-offset: -3px; border-radius: 14px; }
+.card .picture { width: 100%; margin-bottom: 8px; border: 0; border-radius: 0; }
+.name, .category, .state, .card a { padding-inline: 14px; }
+.name { font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+.category { color: var(--hs-muted); font-size: 13px; }
+.state { margin-top: auto; padding-top: 6px; color: var(--hs-accent-text); font-size: 14px; font-weight: 650; }
+.card a { padding-block: 8px 14px; color: var(--hs-muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.empty { padding: 16px 0; color: var(--hs-muted); }

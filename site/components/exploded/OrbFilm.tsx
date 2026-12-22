@@ -111,7 +111,9 @@ export function OrbFilm({
     const stage = () => {
       const all = boundsAt(board, 0).union(boundsAt(board, 1));
       const box = boundsAt(board, 0);
-      const stand = [...board.parts.values()].find((built) => built.part.kind === "stand" && built.part.stl);
+      const stand = variant === "orb"
+        ? [...board.parts.values()].find((built) => built.part.kind === "stand" && built.part.stl)
+        : undefined;
       if (stand) {
         applyExplode(board, 0);
         box.setFromObject(stand.mesh, true);
@@ -154,66 +156,74 @@ export function OrbFilm({
       const lerp = THREE.MathUtils.lerp;
 
       // `side` is where the subject sits in the frame: -1 left edge, 1 right.
-      const near = voice ? 270 : 318;
-      const far = voice ? 335 : 366;
+      const near = voice ? 312 : 318;
+      const far = voice ? 455 : 366;
+      // The voice node turns the other way, so the end with the XIAO stays in view.
+      const yaws = voice ? [0.75, 0.42, 0.5, 0.86, 0.52, 0.4] : [0.62, 0.3, -0.28, -0.76, -0.2, -0.34];
       let amount = 0;
       let yaw: number;
       let distance: number;
       let side: number;
       if (seconds < 3.15) {
         const t = ease(seconds / 3.15);
-        yaw = lerp(voice ? 0.7 : 0.62, 0.3, t);
+        yaw = lerp(yaws[0]!, yaws[1]!, t);
         distance = lerp(near * 1.14, near, t);
         side = lerp(-0.34, -0.4, t);
       } else if (seconds < 4.45) {
         const t = ease((seconds - 3.15) / 1.3);
         amount = 0.86 * t;
-        yaw = lerp(0.3, -0.28, t);
+        yaw = lerp(yaws[1]!, yaws[2]!, t);
         distance = lerp(near, far, t);
         side = lerp(-0.4, 0.38, t);
       } else if (seconds < 8.85) {
         const t = ease((seconds - 4.45) / 4.4);
         amount = 0.86;
-        yaw = lerp(-0.28, -0.76, t);
+        yaw = lerp(yaws[2]!, yaws[3]!, t);
         distance = lerp(far, far * 1.03, t);
         side = 0.38;
       } else if (seconds < 10.15) {
         const t = ease((seconds - 8.85) / 1.3);
         amount = 0.86 * (1 - t);
-        yaw = lerp(-0.76, -0.2, t);
+        yaw = lerp(yaws[3]!, yaws[4]!, t);
         distance = lerp(far * 1.03, near, t);
         side = 0.38;
       } else {
         const t = ease((seconds - 10.15) / 2.25);
-        yaw = lerp(-0.2, -0.34, t);
+        yaw = lerp(yaws[4]!, yaws[5]!, t);
         distance = lerp(near, near * 0.94, t);
         side = 0.38;
       }
       const lift = amount / 0.86;
-      const targetY = voice ? lerp(-3, 4, lift) : lerp(-25, -18, lift);
+      const targetY = voice ? lerp(2, 58, lift) : lerp(-25, -18, lift);
 
       if (assembly) {
         const sample = sampleChoreography(assembly, inputSeconds);
         applyPartExplode(board, (id) => sample.amounts[partComponent.get(id) ?? ""] ?? 0);
         amount = Math.max(0, ...Object.values(sample.amounts));
+        // Parts that leave downwards lift the rest, so nothing sinks into the bench.
+        let sunk = 0;
+        for (const { mesh, base } of board.parts.values()) sunk = Math.max(sunk, base.z - mesh.position.z);
+        if (model.orientation === "flat") board.group.position.y = sunk;
         film.dataset.filmState = sample.stateId;
       } else {
         applyExplode(board, amount);
       }
       target.set(0, targetY, 0);
-      direction.set(Math.sin(yaw) * 0.95, voice ? 0.62 : 0.4, Math.cos(yaw) * 1.42).normalize();
+      direction.set(Math.sin(yaw) * 0.95, voice ? lerp(0.55, 0.12, lift) : 0.4, Math.cos(yaw) * 1.42).normalize();
       // Narrow windows stack the copy under the subject instead of beside it.
       const aspect = width / height;
       const stacked = aspect < 1.1;
       const fit = stacked ? Math.max(1, (voice ? 1.12 : 0.8) / aspect) : Math.max(1, 1.6 / aspect);
+      // On /ja the site header covers the top of the film: the tall stack moves down and back.
+      const headroom = ja && voice && !stacked ? lift : 0;
       camera.aspect = aspect;
-      camera.position.copy(target).addScaledVector(direction, distance * fit);
+      camera.position.copy(target).addScaledVector(direction, distance * fit * (1 + 0.2 * headroom));
       camera.lookAt(target);
       camera.setViewOffset(
         width,
         height,
         stacked ? 0 : (-side * width) / 2,
-        stacked ? height * 0.14 : 0,
+        stacked ? height * 0.14 : -0.06 * height * headroom,
         width,
         height,
       );
@@ -227,7 +237,7 @@ export function OrbFilm({
       for (const { material, base } of screenMaterials) material.emissiveIntensity = base * (1 + success * 0.12);
 
       const heroOpacity = windowed(seconds, [0.12, 0.62], [2.65, 3.3]);
-      const anatomyOpacity = windowed(seconds, [3.35, 4.05], [8.45, 9.25]);
+      const anatomyOpacity = windowed(seconds, voice ? [3.95, 4.55] : [3.35, 4.05], [8.45, 9.25]);
       const successOpacity = fadeIn(seconds, 9.7, 10.35);
       film.style.setProperty("--hero-opacity", heroOpacity.toFixed(4));
       film.style.setProperty("--anatomy-opacity", anatomyOpacity.toFixed(4));
@@ -289,7 +299,7 @@ export function OrbFilm({
       disposeObject(scene);
       renderer.dispose();
     };
-  }, [assembly, model, variant]);
+  }, [assembly, ja, model, variant]);
 
   const Container = ja ? "section" : "main";
   // On /ja the film sits inside a page with its own h1.
@@ -323,16 +333,16 @@ export function OrbFilm({
       </section>
 
       <section className={`${styles.sceneCopy} ${styles.anatomyCopy}`}>
-        <p>{variant === "voice-node" ? (ja ? "5つの構成ユニット" : "Five physical assemblies.") : (ja ? "3つの構成ユニット" : "Three physical assemblies.")}</p>
+        <p>{variant === "voice-node" ? (ja ? "Seeed の図面の順に組み立て" : "Built in the order of Seeed's drawing.") : (ja ? "3つの構成ユニット" : "Three physical assemblies.")}</p>
         <h2>{variant === "voice-node" ? (ja ? "公式 CAD で見る基板の形" : "Real CAD where it matters.") : (ja ? "本体・台座・ケーブルの配置" : "Built to fit, not to pretend.")}</h2>
         <div className={styles.partRail}>
           {variant === "voice-node" ? (
             <>
               <span>{ja ? "公式の基板 CAD" : "Official board CAD"}</span>
-              <span>{ja ? "はんだ付け済みの XIAO" : "Pre-soldered XIAO"}</span>
-              <span>{ja ? "5 W スピーカーへの配線" : "5 W speaker path"}</span>
+              <span>{ja ? "基板の裏側に XIAO" : "XIAO under the board"}</span>
+              <span>{ja ? "ケース内の 5 W スピーカー" : "5 W speaker in the case"}</span>
               <span>{ja ? "組立式アクリルケース" : "Self-assembled acrylic"}</span>
-              <span>{ja ? "XIAO の USB 通信経路" : "XIAO USB data path"}</span>
+              <span>{ja ? "USB-C は XIAO に接続" : "USB-C into the XIAO"}</span>
             </>
           ) : assembly ? (
             assembly.components.map((component) => (

@@ -1,3 +1,4 @@
+import { SEEED_MODEL_CREDIT } from "../render-credits";
 import type { DifficultyLevel } from "../ui/difficulty";
 import type { UsesLocale } from "./community";
 import slugList from "./slugs.json";
@@ -94,15 +95,6 @@ export interface UseCase {
 // CAD or measured drawings, placed where the use case puts it. The room is retouched by an image model, the
 // device is the exact render (see docs/scene-asset-credits.md). Never photos; the alt
 // text names the device and the place.
-/** CC BY-SA 4.0 attribution for renders made from Seeed's reTerminal E1001 model. */
-export const SEEED_MODEL_CREDIT = {
-  text: {
-    en: "reTerminal model: Seeed Studio, CC BY-SA 4.0",
-    ja: "reTerminal のモデル：Seeed Studio（CC BY-SA 4.0）",
-  },
-  href: "https://creativecommons.org/licenses/by-sa/4.0/",
-};
-
 const INDICATOR_MODEL_CREDIT = {
   text: {
     en: "SenseCAP Indicator model: Seeed Studio, CC BY-SA 4.0",
@@ -356,12 +348,12 @@ export const USE_CASES: UseCase[] = [
     howItWorks: {
       en: [
         MUSE_PAIR.en,
-        "Press to talk. Muse answers out loud and shows its face, text or a picture on the round screen.",
+        "Press to talk. Muse shows its face, its reply as text, or a picture on the round screen. To hear it, turn on live voice calls in the build.",
         "The thinking happens in Muse, not on the charm. The board handles the microphones, speaker and screen.",
       ],
       ja: [
         MUSE_PAIR.ja,
-        "押して話すと、Museが声で答え、丸い画面に顔やテキスト、画像を表示します。",
+        "押して話すと、丸い画面にMuseの顔や返事のテキスト、画像が表示されます。声で聞くには、ビルドでライブ音声通話を有効にします。",
         "考えるのはMuse側で、チャーム本体ではありません。ボードはマイク、スピーカー、画面を担当します。",
       ],
     },
@@ -399,7 +391,7 @@ export const USE_CASES: UseCase[] = [
       { href: "/muse/waveshare-amoled-1-75c", label: { en: "Board specs and Muse support", ja: "ボードの仕様とMuse対応状況" } },
     ],
     image: scene("ai-charm", "a Waveshare ESP32-S3-Touch-AMOLED-1.75C on a steel key ring with two keys, lying on a dark wooden table, its round screen showing a smiling face (the keyring loop is illustrative)", "濃い色の木のテーブルで、2 本の鍵と一緒に金属のキーリングに付けた Waveshare ESP32-S3-Touch-AMOLED-1.75C。丸い画面に笑顔を表示（キーリング用の輪は想定）"),
-    community: [19, 4, 11],
+    community: [19, 4],
     related: ["muse-stopwatch", "push-to-talk-remote", "desk-buddy"],
   },
   {
@@ -423,25 +415,25 @@ export const USE_CASES: UseCase[] = [
       en: [
         "A round 1.75-inch AMOLED touch screen (466 × 466) with colored buttons and a 450 mAh battery.",
         "On the standard Wi-Fi build, hold the blue top-right button to talk. Yellow toggles the speaker.",
-        "Muse's reply shows on the round screen and plays through the speaker.",
+        "Muse's reply shows as text on the round screen. To hear it, turn on live voice calls in the build.",
       ],
       ja: [
         "カラーボタンと450mAhバッテリーを備えた、1.75インチ丸型AMOLEDタッチ画面（466×466）。",
         "標準のWi-Fi版では、右上の青ボタンを押しながら話します。黄ボタンでスピーカーを切り替えます。",
-        "Museの返事は丸い画面に表示され、スピーカーからも聞こえます。",
+        "Museの返事は丸い画面にテキストで表示されます。声で聞くには、ビルドでライブ音声通話を有効にします。",
       ],
     },
     howItWorks: {
       en: [
         "Flash the Muse gadget firmware over the StopWatch's own USB with one command.",
         "Pair it in the Muse app: under Settings → Devices → Developer mode, turn on Allow community devices, then Add Device.",
-        "Hold blue, talk, let go. Muse answers on the screen and the speaker.",
+        "Hold blue, talk, let go. Muse answers on the screen.",
         "Live-call and BLE builds swap the blue and yellow buttons.",
       ],
       ja: [
         "StopWatch本体のUSBポートにつなぎ、コマンドを1回実行してMuse用のファームウェアを書き込みます。",
         "Museアプリの「Settings → Devices → Developer mode」で「Allow community devices」をオンにし、「Add Device」でペアリングします。",
-        "青ボタンを押して話し、離します。Museが画面とスピーカーで答えます。",
+        "青ボタンを押して話し、離します。Museが画面で答えます。",
         "通話版とBLE版では、青と黄のボタンの役割が逆になります。",
       ],
     },
@@ -576,8 +568,8 @@ export const USE_CASES: UseCase[] = [
     title: { en: "Talk to your AI with one button.", ja: "ボタンひとつで、AIと話す。" },
     projectTitle: { en: "Hold a button to talk to Muse", ja: "ボタンを押してMuseに話しかける" },
     tagline: {
-      en: "A pocket stick you hold to talk. Muse answers through its speaker.",
-      ja: "押して話すだけのポケットリモコン。Museがスピーカーで答えます。",
+      en: "A pocket stick you hold to talk. Muse answers on its screen.",
+      ja: "押して話すだけのポケットリモコン。Museが画面で答えます。",
     },
     metaTitle: {
       en: "Push-to-talk AI remote on an M5Stack StickS3 · Hackshop",
@@ -603,13 +595,13 @@ export const USE_CASES: UseCase[] = [
       en: [
         "The first flash needs a short UiFlow2 REPL snippet to turn USB serial on, plus an 8 MB backup. Hackshop's build page walks you through it.",
         "Pair the stick in the Muse app.",
-        "Hold the button, speak, let go. Muse replies out loud and on the screen.",
+        "Hold the button, speak, let go. Muse replies as text on the screen. To hear it, turn on live voice calls in the build.",
         "Prefer dictation or another agent? Community firmware turns the same stick into a Mac dictation key or a Hermes agent remote (below).",
       ],
       ja: [
         "最初の書き込みでは、UiFlow2のREPLで短いコードを実行してUSBシリアルを有効にし、8MBのバックアップを取ります。手順はHackshopのビルドページにあります。",
         "Museアプリでペアリングします。",
-        "ボタンを押して話し、離します。Museが声と画面で答えます。",
+        "ボタンを押して話し、離します。Museの返事が画面にテキストで表示されます。声で聞くには、ビルドでライブ音声通話を有効にします。",
         "Macの音声入力キーにしたり、Hermesエージェントのリモコンにしたりするコミュニティのファームウェアもあります（下記）。",
       ],
     },

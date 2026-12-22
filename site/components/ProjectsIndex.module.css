@@ -11,9 +11,9 @@
   align-items: start;
   min-width: 0;
   padding: 16px;
-  border: 1px solid var(--border, #232323);
+  border: 1px solid var(--border, var(--hs-line));
   border-radius: 10px;
-  background: #111;
+  background: var(--hs-panel);
 }
 
 .media {
@@ -33,9 +33,9 @@
   align-items: center;
   justify-content: center;
   aspect-ratio: 4 / 3;
-  border: 1px dashed #3a3a36;
+  border: 1px dashed var(--hs-line);
   border-radius: 10px;
-  color: #8c8c86;
+  color: var(--hs-muted);
   font-size: 13px;
   font-weight: 700;
 }
@@ -62,17 +62,17 @@
 }
 
 .title a {
-  color: #f4f4f2;
+  color: var(--hs-text);
 }
 
 .status {
   display: inline-flex;
   align-items: center;
   padding: 2px 10px;
-  border: 1px solid #333;
+  border: 1px solid var(--hs-line);
   border-radius: 999px;
-  background: #1a1a1a;
-  color: #d6d6d2;
+  background: var(--hs-panel-raised);
+  color: var(--hs-soft);
   font-size: 12.5px;
   font-weight: 700;
   white-space: nowrap;
@@ -85,7 +85,7 @@
 
 .status_building {
   border-color: rgba(255, 122, 0, 0.5);
-  color: #ffb066;
+  color: var(--hs-accent-text);
 }
 
 .status_done {
@@ -96,17 +96,17 @@
 .meta,
 .line {
   margin: 0;
-  color: #c9c9c4;
+  color: var(--hs-soft);
   font-size: 14px;
   overflow-wrap: anywhere;
 }
 
 .meta {
-  color: var(--muted, #888);
+  color: var(--muted, var(--hs-muted));
 }
 
 .muted {
-  color: var(--muted, #888);
+  color: var(--muted, var(--hs-muted));
 }
 
 .progressRow {
@@ -122,19 +122,19 @@
   height: 8px;
   overflow: hidden;
   border-radius: 999px;
-  background: #242424;
+  background: var(--hs-panel-raised);
 }
 
 .progress span {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: #ff7a00;
+  background: var(--hs-accent);
 }
 
 .progressText {
   flex: 0 0 auto;
-  color: #a3a39d;
+  color: var(--hs-muted);
   font-size: 13px;
 }
 
@@ -158,7 +158,7 @@
   padding: 6px 4px;
   border: 0;
   background: transparent;
-  color: #a3a39d;
+  color: var(--hs-muted);
   font: inherit;
   font-size: 14px;
   text-decoration: underline;
@@ -166,7 +166,7 @@
 }
 
 .textButton:hover {
-  color: #f4f4f2;
+  color: var(--hs-text);
 }
 
 @media (max-width: 480px) {

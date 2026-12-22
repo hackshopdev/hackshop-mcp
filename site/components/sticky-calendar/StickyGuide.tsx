@@ -42,7 +42,7 @@ export function StickyGuide({ locale }: { locale: Locale }) {
     [title, url],
   ];
   const stepCode: Record<string, string> = {
-    backup: commands.sd + "\n\n" + commands.port + "\n\n" + commands.flash,
+    backup: commands.sd + "\n\n" + commands.sdLinux + "\n\n" + commands.sdWindows + "\n\n" + commands.port + "\n\n" + commands.flash,
     config: commands.config,
     flash: commands.build,
     restore: commands.restore,
@@ -122,7 +122,7 @@ export function StickyGuide({ locale }: { locale: Locale }) {
       <div><span className={s.number}>0{i + 1}</span><h2>{name}</h2></div>
       <div>
         <p>{text}</p>
-        {id === "backup" && <><pre><code>{commands.sd}</code></pre><pre><code>{commands.port}</code></pre><pre><code>{commands.flash}</code></pre></>}
+        {id === "backup" && <><pre><code>{commands.sd}</code></pre><pre><code>{commands.sdLinux}</code></pre><pre><code>{commands.sdWindows}</code></pre><pre><code>{commands.port}</code></pre><pre><code>{commands.flash}</code></pre></>}
         <p>{more}</p>
         {id === "backup" && <p className={s.warning}>{t("Don't flash until the backup file is the full size. The restore commands are in the last step; read them now so you know the way back.",
           "バックアップのファイルサイズが正しいと確認するまで書き込まないでください。元に戻すコマンドは最後の手順にあります。先に目を通しておいてください。")} <a href="#restore">{t("Restore steps", "元に戻す手順")} ↓</a></p>}

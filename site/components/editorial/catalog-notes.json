@@ -482,5 +482,41 @@
   "seeed-xiao-nrf54l15-sense": {
     "en": "Choose the Sense version, which has the microphone, for a tiny push-to-talk button for Muse. It has no Wi-Fi: it talks to Muse through the Muse app over Bluetooth and keeps short clips when your phone is away. The Muse port is experimental.",
     "ja": "マイク付きのSense版を選べば、Museに話しかける小さなボタンになります。Wi-Fiはなく、BluetoothでスマートフォンのMuseアプリと通信し、近くにないときは短い録音を保存します。Museへの対応は試験段階です。"
+  },
+  "nvidia-jetson-orin-nano-super-devkit": {
+    "en": "Start here if you want to run small models on a board of your own. Its 8 GB is shared by the system and the model, so check the model's memory needs first and budget for a microSD card or SSD.",
+    "ja": "手元のボードで小さなAIモデルを動かしたい人の最初の候補です。8 GBのメモリーはシステムとモデルで共有するため、先にモデルの必要量を確認し、microSDカードかSSDの費用も見込んでおきましょう。"
+  },
+  "nvidia-jetson-agx-orin-64gb-devkit": {
+    "en": "Consider the AGX Orin when a model won't fit in 8 or 16 GB and the project still has to run away from a desktop PC. At this price, prove the workload on a cheaper Jetson or a rented GPU first.",
+    "ja": "8 GBや16 GBには収まらないモデルを、デスクトップPCのない場所で動かしたいときの候補です。高価なので、まず安価なJetsonかレンタルGPUで処理内容を試してから決めましょう。"
+  },
+  "nvidia-jetson-agx-thor-devkit": {
+    "en": "Thor is for robotics teams that need large models and many sensors on the machine itself. For a hobby build it is far more than you need, and it can draw up to 130 W.",
+    "ja": "大きなモデルと多数のセンサーをロボット本体で扱う開発チーム向けです。最大130 Wを消費することもあり、趣味の工作には性能も価格も過剰です。"
+  },
+  "seeed-recomputer-super-j4012": {
+    "en": "Choose this for the 16 GB Jetson Orin NX without sourcing a module and carrier board yourself. It arrives as a cased computer with an SSD, which suits a camera system that stays in one place.",
+    "ja": "モジュールと基板を別々に探さずに、16 GB版のJetson Orin NXを使いたい人向けです。SSD入りの完成品なので、据え置きのカメラシステムに組み込みやすいでしょう。"
+  },
+  "nvidia-jetson-nano-4gb-devkit": {
+    "en": "Buy the original Nano only to follow an older tutorial or keep an existing project running. Its software stopped at JetPack 4, so a used bargain can cost you hours when a newer AI tool won't install.",
+    "ja": "初代Nanoを買うのは、古い教材どおりに試すときか、既存の作品を維持するときに限りましょう。対応ソフトはJetPack 4で止まっており、新しいAIツールを入れられず時間を取られることがあります。"
+  },
+  "raspberry-pi-ai-hat-plus": {
+    "en": "Add this HAT when a Raspberry Pi 5 needs to recognise people or objects from a camera. Pick the 13 TOPS version for one simple camera task, and the 26 TOPS version for heavier models.",
+    "ja": "Raspberry Pi 5のカメラ映像から人や物を見分けたいときに追加するHATです。カメラ1台の簡単な検出なら13 TOPS版、重めのモデルを使うなら26 TOPS版を検討しましょう。"
+  },
+  "raspberry-pi-ai-hat-plus-2": {
+    "en": "Its own 8 GB of memory is the reason to pick this over the first AI HAT+: a Raspberry Pi 5 can then run a small language model. For camera detection alone, the older HAT costs less.",
+    "ja": "専用の8 GBメモリーが初代AI HAT+との大きな違いで、Raspberry Pi 5で小規模な言語モデルを動かせます。カメラでの検出だけが目的なら、価格の低い初代で足ります。"
+  },
+  "waveshare-hailo-8-m2": {
+    "en": "This module suits a home camera server that already has a spare M.2 slot. Before ordering, read the PC's manual to confirm the slot is Key M and carries PCIe.",
+    "ja": "M.2スロットが空いている自宅のカメラ用サーバーに向くモジュールです。注文前にPCの説明書を開き、スロットがKey MでPCIeに対応しているかを確かめましょう。"
+  },
+  "synaptics-coralboard-sl": {
+    "en": "Pick the Coralboard to explore Google's new low-power AI design, not to replace an old Coral stick. The community is still tiny, so expect to work from the official examples.",
+    "ja": "Googleの新しい省電力AI設計を試すためのボードで、従来のCoral USBの置き換えではありません。利用者はまだ少ないため、公式サンプルを頼りに進めることになります。"
   }
 }

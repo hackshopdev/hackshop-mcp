@@ -1,4 +1,5 @@
 .hero {
+  --title: var(--title-display);
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: 48px;
@@ -12,10 +13,7 @@
 
 .title {
   margin: 18px 0 18px;
-  color: #f4f4f2;
-  font-size: clamp(38px, 6vw, 66px);
-  line-height: 1.04;
-  letter-spacing: -0.035em;
+  color: var(--hs-text);
 }
 
 .title:lang(ja),
@@ -66,7 +64,7 @@
 .wordOn,
 .wordOff {
   grid-area: 1 / 1;
-  color: #ff9a3d;
+  color: var(--hs-accent-hover);
   transition: opacity 0.35s ease, transform 0.35s ease;
 }
 
@@ -95,13 +93,13 @@
   display: block;
   overflow: hidden;
   aspect-ratio: 4 / 3;
-  border: 1px solid #2a2a2a;
-  border-radius: 18px;
-  background: #101010;
+  border: 1px solid var(--hs-line);
+  border-radius: 14px;
+  background: var(--hs-panel);
 }
 
 .frame:focus-visible {
-  outline: 2px solid #ff9a3d;
+  outline: 2px solid var(--hs-accent-hover);
   outline-offset: 3px;
 }
 
@@ -125,10 +123,10 @@
   bottom: 12px;
   min-height: 32px;
   padding: 4px 12px;
-  border: 1px solid #3a3a3a;
+  border: 1px solid var(--hs-line);
   border-radius: 999px;
   background: rgba(14, 14, 14, 0.78);
-  color: #e6e6e2;
+  color: var(--hs-text);
   font: inherit;
   font-size: 13px;
   cursor: pointer;
@@ -136,7 +134,7 @@
 
 .toggle:hover,
 .toggle:focus-visible {
-  border-color: #ff9a3d;
+  border-color: var(--hs-accent-hover);
 }
 
 .caption {
@@ -147,7 +145,7 @@
   gap: 4px 12px;
   min-height: 2.6em;
   margin-top: 10px;
-  color: #a6a6a0;
+  color: var(--hs-muted);
   font-size: 14px;
 }
 
@@ -157,21 +155,21 @@
 }
 
 .captionLink strong {
-  color: #f4f4f2;
+  color: var(--hs-text);
 }
 
 .credit {
   flex-basis: 100%;
-  color: #8c8c86;
+  color: var(--hs-muted);
   font-size: 12px;
 }
 
 .credit:hover {
-  color: #d6d6d0;
+  color: var(--hs-soft);
 }
 
 .kind {
-  color: #8c8c86;
+  color: var(--hs-muted);
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -192,23 +190,23 @@
   align-items: center;
   min-height: 32px;
   padding: 4px 12px;
-  border: 1px solid #2f2f2f;
+  border: 1px solid var(--hs-line);
   border-radius: 999px;
-  background: #141414;
-  color: #c4c4be;
+  background: var(--hs-panel);
+  color: var(--hs-soft);
   font-size: 13px;
   text-decoration: none;
 }
 
 .placeOn {
-  border-color: #ff9a3d;
-  color: #f4f4f2;
+  border-color: var(--hs-accent-hover);
+  color: var(--hs-text);
 }
 
 .place:hover,
 .place:focus-visible {
   border-color: #555;
-  color: #f4f4f2;
+  color: var(--hs-text);
 }
 
 @media (max-width: 860px) {
@@ -220,13 +218,6 @@
 }
 
 @media (max-width: 420px) {
-  .title {
-    font-size: 36px;
-  }
-
-  .hero[lang="ja"] .title {
-    font-size: 32px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

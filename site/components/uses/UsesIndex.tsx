@@ -1,3 +1,4 @@
+import { withStock } from "@/lib/ui/stock";
 import { BenchProjectLinks } from "@/components/bench/BenchProjectLinks";
 import { GuideShelf } from "@/components/robot-guides/Guides";
 import { jsonForScript } from "@/lib/seo-schema";
@@ -51,7 +52,7 @@ export function UsesIndex({ locale }: { locale: UsesLocale }) {
                   <span className={styles.cardTitle}>{useCase.title[locale]}</span>
                   <span className={styles.cardTagline}>{useCase.tagline[locale]}</span>
                   <span className={styles.cardMeta}>
-                    {hardware.name} · {price} · {DIFFICULTY_TEXT[useCase.difficulty.level][locale]}
+                    {hardware.name} · {withStock(price, hardware.stock && { status: hardware.stock.endOfLife ? "end_of_life" : "out_of_stock", checked: hardware.stock.checked }, locale)} · {DIFFICULTY_TEXT[useCase.difficulty.level][locale]}
                   </span>
                 </span>
               </TrackedLink>

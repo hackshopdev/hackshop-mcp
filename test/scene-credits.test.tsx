@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
 import { RotatingHero } from "../site/components/hero/RotatingHero";
 import { heroCopy, heroItems } from "../site/components/hero/hero-items";
 import { USE_CASES } from "../site/lib/uses/data";
+import { galleryItems } from "../site/lib/gallery";
 
 const LICENSE = "https://creativecommons.org/licenses/by-sa/4.0/";
 
@@ -35,5 +36,16 @@ describe("CC BY-SA credit for pictures made from Seeed models", () => {
     );
     expect(html).toContain(`href="${LICENSE}"`);
     expect(html).toMatch(/Seeed Studio/);
+  });
+
+  it("the gallery credits the reTerminal pictures, which show Seeed's own model", () => {
+    for (const locale of ["en", "ja"] as const) {
+      const credited = galleryItems(locale).filter((item) => item.credit);
+      expect(credited.map((item) => item.id).sort()).toEqual(["seeed-reterminal-e1001", "seeed-reterminal-e1002"]);
+      for (const item of credited) {
+        expect(item.credit?.href).toBe(LICENSE);
+        expect(item.credit?.text).toMatch(/Seeed Studio.*CC BY-SA 4\.0/);
+      }
+    }
   });
 });

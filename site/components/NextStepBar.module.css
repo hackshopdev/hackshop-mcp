@@ -8,7 +8,7 @@
 
 .eyebrow {
   margin: 0 0 8px;
-  color: #ff7a00;
+  color: var(--hs-accent);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -17,7 +17,7 @@
 
 .heading {
   margin: 0;
-  color: #f4f4f2;
+  color: var(--hs-text);
   font-size: clamp(24px, 3.2vw, 32px);
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -42,10 +42,10 @@
   flex-direction: column;
   gap: 8px;
   padding: 20px;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--hs-line);
   border-radius: 14px;
-  background: #141414;
-  color: #f4f4f2;
+  background: var(--hs-panel);
+  color: var(--hs-text);
   text-decoration: none;
   transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
   min-width: 0;
@@ -53,13 +53,13 @@
 
 .card:hover {
   border-color: rgba(255, 122, 0, 0.55);
-  background: #181512;
+  background: var(--hs-panel);
   text-decoration: none;
   transform: translateY(-1px);
 }
 
 .cardEyebrow {
-  color: #9a9a95;
+  color: var(--hs-muted);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -67,14 +67,14 @@
 }
 
 .cardTitle {
-  color: #f4f4f2;
+  color: var(--hs-text);
   font-size: 18px;
   line-height: 1.25;
 }
 
 .cardDesc {
   margin: 0;
-  color: #b4b4ae;
+  color: var(--hs-muted);
   font-size: 14px;
   line-height: 1.5;
   flex: 1 1 auto;
@@ -82,7 +82,7 @@
 
 .cardCta {
   margin-top: 6px;
-  color: #ffb066;
+  color: var(--hs-accent-text);
   font-size: 14px;
   font-weight: 700;
 }

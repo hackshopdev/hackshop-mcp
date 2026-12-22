@@ -1,8 +1,8 @@
 .box {
   min-width: 0;
-  border: 1px solid #2a2a2a;
-  border-radius: 16px;
-  background: #121212;
+  border: 1px solid var(--hs-line);
+  border-radius: 14px;
+  background: var(--hs-panel);
   overflow: hidden;
 }
 
@@ -12,7 +12,7 @@
   align-items: center;
   gap: 10px;
   padding: 14px 18px;
-  border-bottom: 1px solid #222;
+  border-bottom: 1px solid var(--hs-line);
   background:
     radial-gradient(120% 100% at 0% 0%, rgba(255, 122, 0, 0.12), transparent 55%),
     #151515;
@@ -37,8 +37,8 @@
 .quickBar a.cursorBtn {
   /* Two-class selector so page-level `.x a { color }` rules can't recolour
      the label: dark text on orange is ~7:1. */
-  border: 1px solid #ff7a00;
-  background: #ff7a00;
+  border: 1px solid var(--hs-accent);
+  background: var(--hs-accent);
   color: #111;
 }
 
@@ -49,14 +49,14 @@
 }
 
 .quickCopy {
-  border: 1px solid #353532;
-  background: #1d1d1b;
-  color: #f4f4f2;
+  border: 1px solid var(--hs-line);
+  background: var(--hs-panel-raised);
+  color: var(--hs-text);
 }
 
 .quickCopy:hover {
   border-color: #555550;
-  background: #252522;
+  background: var(--hs-panel-raised);
 }
 
 .tabs {
@@ -64,7 +64,7 @@
      ("Local (npx)") was clipped with no sign that the row scrolled. */
   display: flex;
   flex-wrap: wrap;
-  border-bottom: 1px solid #2a2a2a;
+  border-bottom: 1px solid var(--hs-line);
 }
 
 .tab,
@@ -74,7 +74,7 @@
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
-  color: #a3a39d;
+  color: var(--hs-muted);
   font: inherit;
   font-size: 14.5px;
   font-weight: 600;
@@ -82,12 +82,12 @@
 }
 
 .tab:hover {
-  color: #e0e0da;
+  color: var(--hs-soft);
 }
 
 .tabActive {
-  border-bottom-color: #ff7a00;
-  color: #f4f4f2;
+  border-bottom-color: var(--hs-accent);
+  color: var(--hs-text);
 }
 
 .body {
@@ -100,10 +100,10 @@
 .code {
   margin: 0;
   padding: 14px 16px;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--hs-line);
   border-radius: 10px;
-  background: #0b0b0b;
-  color: #f4f4f2;
+  background: var(--hs-bg);
+  color: var(--hs-text);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 13.5px;
   line-height: 1.55;
@@ -133,11 +133,11 @@
 }
 
 .copy:hover {
-  background: #fff;
+  background: #3a230f;
 }
 
 .inlineLink {
-  color: #ffb066;
+  color: var(--hs-accent-text);
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
@@ -150,7 +150,7 @@
 .steps {
   margin: 0;
   padding-left: 18px;
-  color: #b9b9b4;
+  color: var(--hs-muted);
   font-size: 14.5px;
   line-height: 1.55;
 }
@@ -160,11 +160,11 @@
   flex-direction: column;
   gap: 8px;
   padding-top: 14px;
-  border-top: 1px solid #222;
+  border-top: 1px solid var(--hs-line);
 }
 
 .goal q {
-  color: #f4f4f2;
+  color: var(--hs-text);
   font-weight: 600;
 }
 
@@ -182,18 +182,18 @@
   align-items: center;
   min-height: 36px;
   padding: 6px 12px;
-  border: 1px solid #353532;
+  border: 1px solid var(--hs-line);
   border-radius: 999px;
-  background: #1a1a18;
-  color: #e9e9e4;
+  background: var(--hs-panel-raised);
+  color: var(--hs-text);
   font-size: 13.5px;
   font-weight: 600;
   text-decoration: none;
 }
 
 .useCases a:hover {
-  border-color: #ff7a00;
-  color: #ffb066;
+  border-color: var(--hs-accent);
+  color: var(--hs-accent-text);
 }
 
 .check {
@@ -201,25 +201,25 @@
   flex-direction: column;
   gap: 8px;
   padding-top: 14px;
-  border-top: 1px solid #222;
+  border-top: 1px solid var(--hs-line);
 }
 
 .checkTitle {
   margin: 0;
-  color: #f4f4f2;
+  color: var(--hs-text);
   font-size: 15px;
   font-weight: 700;
 }
 
 .checkText {
   margin: 0;
-  color: #b9b9b4;
+  color: var(--hs-muted);
   font-size: 14.5px;
   line-height: 1.55;
 }
 
 .checkText code {
-  color: #ffb066;
+  color: var(--hs-accent-text);
   font-size: 13.5px;
 }
 
@@ -233,10 +233,10 @@
 .testPrompt code {
   flex: 1 1 260px;
   padding: 10px 12px;
-  border: 1px solid #2a2a2a;
+  border: 1px solid var(--hs-line);
   border-radius: 10px;
-  background: #0b0b0b;
-  color: #f4f4f2;
+  background: var(--hs-bg);
+  color: var(--hs-text);
   font-size: 13.5px;
   overflow-wrap: anywhere;
 }
@@ -246,7 +246,7 @@
   flex-wrap: wrap;
   gap: 8px;
   padding: 14px 18px 18px;
-  border-top: 1px solid #222;
+  border-top: 1px solid var(--hs-line);
 }
 
 .tool {
@@ -254,9 +254,9 @@
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border: 1px solid #2f2f2f;
+  border: 1px solid var(--hs-line);
   border-radius: 999px;
-  background: #181818;
+  background: var(--hs-panel);
   font-size: 13px;
 }
 
@@ -264,12 +264,12 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #ffb066;
+  color: var(--hs-accent-text);
   font-size: 13px;
 }
 
 .tool em {
-  color: #8c8c86;
+  color: var(--hs-muted);
   font-style: normal;
 }
 
@@ -277,7 +277,7 @@
   display: flex;
   align-items: center;
   min-height: 44px;
-  color: #f4f4f2;
+  color: var(--hs-text);
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
@@ -286,7 +286,7 @@
 .more > summary::before {
   content: "+";
   width: 20px;
-  color: #ff7a00;
+  color: var(--hs-accent);
 }
 
 .more[open] > summary::before {

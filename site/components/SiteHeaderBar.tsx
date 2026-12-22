@@ -29,8 +29,8 @@ const HOVER_OPEN_MS = 80;
 const HOVER_CLOSE_MS = 220;
 
 const COPY = {
-  en: { home: "hackshop home", primary: "Primary", menu: "Menu" },
-  ja: { home: "hackshop ホーム", primary: "メインナビゲーション", menu: "メニュー" },
+  en: { home: "hackshop home", primary: "Primary", menu: "Menu", search: "Search" },
+  ja: { home: "hackshop ホーム", primary: "メインナビゲーション", menu: "メニュー", search: "検索" },
 } as const;
 
 // useLayoutEffect warns during server rendering; this runs only in the browser.
@@ -62,10 +62,11 @@ export function SiteHeaderBar({ locale, showCta }: { locale: Locale; showCta: bo
     const links = part("links");
     const utilities = part("utilities");
     const cta = part("cta");
+    const find = part("search");
     if (!brand || !links || !utilities) return;
     // The links and utilities keep their natural width when collapsed, so
     // the same sum answers "would it fit" in both modes.
-    const parts = [brand, links, utilities, cta].filter((node) => node !== null);
+    const parts = [brand, links, utilities, find, cta].filter((node) => node !== null);
     const measure = () => {
       const gap = Number.parseFloat(window.getComputedStyle(inner).columnGap) || 0;
       const needed = parts.reduce((sum, node) => sum + node.offsetWidth, 0) + gap * (parts.length - 1);
@@ -173,6 +174,17 @@ export function SiteHeaderBar({ locale, showCta }: { locale: Locale; showCta: bo
             <ProjectNav locale={locale} />
           </div>
         </div>
+        <Link
+          className={styles.search}
+          href={locale === "ja" ? "/ja/search" : "/search"}
+          aria-label={copy.search}
+          aria-current={navCurrent(pathname, "/search")}
+          onClick={closeAll}
+          prefetch={false}
+          data-header-search
+        >
+          <SearchIcon />
+        </Link>
         {showCta ? (
           <Link
             className={styles.cta}
@@ -257,6 +269,14 @@ function Chevron() {
   return (
     <svg className={styles.chevron} width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
       <path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function SearchIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M9 3.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Zm4.2 9.7 3.8 3.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }

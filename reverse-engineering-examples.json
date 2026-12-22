@@ -167,11 +167,16 @@
   },
   {
     "id": "echo-dot-and-echo-2-local-assist",
-    "title": "Turn three Amazon speakers into local Assist satellites",
-    "device_name": "Amazon Echo Dot / Echo 2",
-    "exact_models": ["Echo Dot 3 D9N29T / donut / Fire OS 6574.1", "Echo Dot 2 RS03QR / biscuit / Fire OS 6574.1", "Echo 2 XC56PY / radar / Fire OS 6572"],
+    "title": "Turn an old Echo into a local Home Assistant satellite",
+    "device_name": "Amazon Echo Dot, Echo, Echo Show and Echo Input",
+    "exact_models": ["Echo Dot 3 D9N29T / donut / Fire OS 6574.1", "Echo Dot 2 RS03QR / biscuit / Fire OS 6574.1", "Echo 2 XC56PY / radar / Fire OS 6572",
+      "Echo Show 5 1st gen H23K37 / checkers",
+      "Echo Show 5 2nd gen C76N8S / cronos",
+      "Echo Show 8 1st gen C7H6N3 / crown",
+      "Echo Show 8 2nd gen A8H3N2 / athena",
+      "Echo Input C1125P / cupcake (no speaker of its own)"],
     "category": "speaker",
-    "summary": "Echo Dot Assist preserves Amazon's microphone and wake-word stack while replacing Alexa with a local Home Assistant ESPHome/Wyoming daemon on three tightly pinned hardware and firmware combinations.",
+    "summary": "Echo Dot Assist preserves Amazon's microphone and wake-word stack while replacing Alexa with a local Home Assistant ESPHome/Wyoming daemon on eight listed models, each pinned to an exact firmware. The Echo 4, Echo Dot 4 and Echo Dot 5 are in progress and have no guided setup.",
     "outcome": "Local wake-word, voice capture and Home Assistant Assist on otherwise cloud-bound Echo speakers.",
     "method": "firmware",
     "evidence": "documented",
@@ -182,13 +187,13 @@
     "risk_level": "high",
     "warnings": [
       "The author labels the project vibecoded and unaudited. Bootloader and system writes can brick the speaker.",
-      "Support is exact-model and exact-firmware only; Dot 3 refresh C78MP8 and Dot-with-clock 36EBT3 are excluded.",
+      "Support is exact-model and exact-firmware only; Dot 3 refresh C78MP8 and Dot-with-clock 36EBT3 are excluded. The author tried most ports on one Echo each.",
       "Download stock images and rehearse the documented TWRP/fallback restore path before writing."
     ],
     "sources": [
       { "label": "Echo Dot Assist repository", "url": "https://github.com/Gamer92000/echo-dot-assist", "kind": "repo", "checked_at": "2026-10-14" }
     ],
-    "last_verified": "2026-10-14"
+    "last_verified": "2026-12-22"
   },
   {
     "id": "lenovo-smart-clock-2-helios",
@@ -296,10 +301,10 @@
     "id": "rainy75-pro-zmk",
     "title": "Replace a Rainy 75 Pro keyboard's firmware with ZMK",
     "device_name": "Wobkey Rainy 75 Pro",
-    "exact_models": ["Rainy 75 Pro ANSI", "Rainy 75 Pro ISO", "Telink TLSR9511 / B91"],
+    "exact_models": ["Rainy 75 Pro ANSI", "Rainy 75 Pro ISO (build provided, not verified on hardware)", "Telink TLSR9511 / B91"],
     "category": "input",
-    "summary": "A hardware-verified ZMK port covers the keyboard's USB, BLE, 83-key matrix and RGB functions while documenting the stock image and hardware recovery route.",
-    "outcome": "An open keyboard firmware replacing the vendor image on verified ANSI and ISO boards.",
+    "summary": "A ZMK port, verified on the ANSI board, covers the keyboard's USB, BLE, 83-key matrix and RGB functions while documenting the stock image and hardware recovery route.",
+    "outcome": "An open keyboard firmware replacing the vendor image on the verified ANSI board.",
     "method": "firmware",
     "evidence": "documented",
     "reproducibility": "repeatable",
@@ -315,7 +320,7 @@
     "sources": [
       { "label": "Rainy75 ZMK repository", "url": "https://github.com/scholzri/rainy75-zmk", "kind": "repo", "checked_at": "2026-10-14" }
     ],
-    "last_verified": "2026-10-14"
+    "last_verified": "2026-12-22"
   },
   {
     "id": "airpods-pro-2-librepods",
@@ -334,13 +339,13 @@
     "risk_level": "low",
     "warnings": [
       "Protocol behavior changes with earbud firmware; 7A305 evidence is not a promise for later releases.",
-      "Advanced Android integrations may require root, Xposed or specific OS builds.",
+      "Core features no longer need root on Android; some advanced ones still need root with Xposed or a specific OS build.",
       "Do not represent ear-detection or hearing-related telemetry as medical data."
     ],
     "sources": [
       { "label": "LibrePods repository", "url": "https://github.com/librepods-org/librepods", "kind": "repo", "checked_at": "2026-10-14" }
     ],
-    "last_verified": "2026-10-14"
+    "last_verified": "2026-12-22"
   },
   {
     "id": "sengled-z01-z02-hub-reclaim",
@@ -358,6 +363,7 @@
     "tags": ["zigbee", "hub", "reclaim", "firmware", "mit"],
     "risk_level": "high",
     "warnings": [
+      "The author archived the repository on 2026-11-10, so expect no fixes or support.",
       "Third-generation Sengled hubs are explicitly incompatible.",
       "The release is destructive and has a small test population; supervise flashing even though Bank1 is retained.",
       "Run the compatibility dry-run and verify the full backup before any Bank2 write."
@@ -365,7 +371,7 @@
     "sources": [
       { "label": "Sengled Hub Reclaim", "url": "https://github.com/djshadowxm82/sengled-hub-reclaim", "kind": "repo", "checked_at": "2026-10-14" }
     ],
-    "last_verified": "2026-10-14"
+    "last_verified": "2026-12-22"
   },
   {
     "id": "geekmagic-open-firmware",
@@ -383,14 +389,14 @@
     "tags": ["pixel-display", "esp8266", "ota", "creative-coding", "gpl-3.0"],
     "risk_level": "medium",
     "warnings": [
-      "The rescue access point is unauthenticated; do not leave it exposed.",
+      "The rescue access point uses a default password published in the repository; do not leave it running.",
       "EEPROM secret storage is obfuscation, not encryption.",
       "Confirm the exact ESP8266/ST7789 board before using an image."
     ],
     "sources": [
       { "label": "GeekMagic Open Firmware", "url": "https://github.com/Times-Z/GeekMagic-Open-Firmware", "kind": "repo", "checked_at": "2026-10-14" }
     ],
-    "last_verified": "2026-10-14"
+    "last_verified": "2026-12-22"
   },
   {
     "id": "anycubic-kobra-3-rinkhals",
@@ -636,12 +642,13 @@
     "warnings": [
       "This controls a real fire. Never use the project as a safety system or justification for unattended operation.",
       "The Aire 300 is the named live target; broader Charnwood E-series compatibility is not established.",
-      "Preserve manufacturer operating rules and keep the stove's own controls authoritative."
+      "Preserve manufacturer operating rules and keep the stove's own controls authoritative.",
+      "Stove firmware 2.3.82 can get stuck in its lighting stage, where mode changes are reverted. Never leave powercut mode while the fire is hot: the damper can open wide."
     ],
     "sources": [
       { "label": "OpenWood repository", "url": "https://github.com/trougnouf/openwood", "kind": "repo", "checked_at": "2026-10-14" }
     ],
-    "last_verified": "2026-10-14"
+    "last_verified": "2026-12-22"
   },
   {
     "id": "microair-398ulbt-local-ble",
@@ -976,9 +983,10 @@
     "tags": ["apple-watch", "android", "bluetooth", "pairing", "experimental", "no-declared-license"],
     "risk_level": "high",
     "warnings": [
-      "Android HAL support is restricted to rooted OnePlus CPH2653. Retained physical evidence covers Ultra 2 Watch7,5 on watchOS 26.2/23S303.",
+      "Physical evidence covers a few exact pairs: the Ultra 2 on watchOS 26.2 with a rooted OnePlus 13 (CPH2653), and community runs with a OnePlus 6T, a Series 6, an SE 3 and Watch8,2. Other phones and watches are not established.",
+      "Android support needs root, or an external USB Bluetooth adapter on the no-root route. The published Magisk module is experimental.",
       "Clean Android Companion builds require undistributed optical firmware inputs and private asset-generation tools; this remains an experimental release candidate.",
-      "Calls/audio, Health import, app management and Watch.app parity are incomplete. macOS currently offers discovery and BLE only.",
+      "Calls/audio, Health import, app management and Watch.app parity are incomplete. Check the repository for the current state of the Linux, Windows and macOS hosts.",
       "Preserve pairing records. Uninstalling or clearing app data destroys the saved pair; a general Android pair-export/restore path is not documented.",
       "The repository has no declared top-level license, and distribution of firmware-derived assets is an open release gate."
     ],
@@ -989,7 +997,7 @@
       { "label": "Md Ismail Sojal original demonstration", "url": "https://x.com/0x0SojalSec/status/2110178596107248127", "kind": "social_post", "checked_at": "2026-10-14" },
       { "label": "Shantanu Goel repost", "url": "https://x.com/shantanugoel/status/2110358601051279455", "kind": "social_post", "checked_at": "2026-10-14" }
     ],
-    "last_verified": "2026-10-14"
+    "last_verified": "2026-12-22"
   },
   {
     "id": "hue-lca003-openhue-ble-schedules",
@@ -1113,7 +1121,7 @@
     "reproducibility": "repeatable",
     "catalog_device_ids": ["lilygo-t-display-s3"],
     "tags": ["cheap-display", "esp32-s3", "calendar", "ai-interface", "info-panel", "mit"],
-    "price": { "min_usd": 9.04, "max_usd": 14.04, "condition": "new", "availability": "in_stock", "scope": "device_only", "checked_at": "2026-10-14", "source_url": "https://lilygo.cc/products/t-display-s3", "note": "H569 China $9.04; H577 China $9.54 or US $14.04. Touch variants $12.61-$13.02. Add USB power, cable and enclosure; shipping/tax extra. This MCU renders data from a host or remote AI service." },
+    "price": { "min_usd": 9.04, "max_usd": 14.04, "condition": "new", "availability": "out_of_stock", "scope": "device_only", "checked_at": "2026-12-22", "source_url": "https://lilygo.cc/products/t-display-s3", "note": "Sold out when checked 2026-12-22; prices from 2026-10-14. H569 China $9.04; H577 China $9.54 or US $14.04. Touch variants $12.61-$13.02. Add USB power, cable and enclosure; shipping/tax extra. This MCU renders data from a host or remote AI service." },
     "design_ideas": [
       { "title": "Next appointment countdown", "description": "Have a trusted calendar service send the next event and minutes remaining over Wi-Fi. The 170x320 screen fits a single event rather than a whole month.", "use_case": "calendar" },
       { "title": "AI response tile", "description": "Show the latest short response or agent state using native text/image rendering. AI inference and private account access stay on a computer or remote service.", "use_case": "ai_interface" },
@@ -1169,7 +1177,7 @@
     "reproducibility": "repeatable",
     "catalog_device_ids": ["lilygo-t5-epaper-s3"],
     "tags": ["cheap-display", "e-paper", "calendar", "low-power", "info-panel", "gpl-3.0"],
-    "price": { "min_usd": 38.99, "max_usd": 39.99, "condition": "new", "availability": "in_stock", "scope": "device_only", "checked_at": "2026-10-14", "source_url": "https://lilygo.cc/products/t5-4-7-inch-e-paper-v2-3", "note": "China H578 $38.99, H580 $39.62, H716 $39.99. Add a compatible battery or USB power and frame; a host renders authenticated calendar/AI images. Shipping/tax extra." },
+    "price": { "min_usd": 38.99, "max_usd": 39.99, "condition": "new", "availability": "out_of_stock", "scope": "device_only", "checked_at": "2026-12-22", "source_url": "https://lilygo.cc/products/t5-4-7-inch-e-paper-v2-3", "note": "Sold out when checked 2026-12-22; prices from 2026-10-14. China H578 $38.99, H580 $39.62, H716 $39.99. Add a compatible battery or USB power and frame; a host renders authenticated calendar/AI images. Shipping/tax extra." },
     "design_ideas": [
       { "title": "Daily calendar sheet", "description": "Render the day's agenda and weather as a 960x540 grayscale bitmap on a host, then fetch it periodically and sleep between updates.", "use_case": "calendar" },
       { "title": "AI morning briefing", "description": "Generate a short briefing remotely and rasterize it into a static grayscale page. Slow, deliberate refreshes suit e-paper better than chat animation.", "use_case": "ai_interface" },
@@ -1196,7 +1204,7 @@
     "reproducibility": "repeatable",
     "catalog_device_ids": ["m5stack-coreink"],
     "tags": ["cheap-display", "e-paper", "calendar", "battery", "info-panel"],
-    "price": { "min_usd": 29.90, "max_usd": 29.90, "condition": "new", "availability": "in_stock", "scope": "device_only", "checked_at": "2026-10-14", "source_url": "https://shop.m5stack.com/products/m5stack-esp32-core-ink-development-kit1-54-elnk-display", "note": "K048 includes case and 390mAh battery; seller showed 10+ units. Add USB charging/cable and a data service. Its 200x200 screen is a small tile, not a full calendar page. Shipping/tax extra." },
+    "price": { "min_usd": 29.90, "max_usd": 29.90, "condition": "new", "availability": "out_of_stock", "scope": "device_only", "checked_at": "2026-12-22", "source_url": "https://shop.m5stack.com/products/m5stack-esp32-core-ink-development-kit1-54-elnk-display", "note": "K048 includes case and 390mAh battery. Add USB charging/cable and a data service. Its 200x200 screen is a small tile, not a full calendar page. Shipping/tax extra." },
     "design_ideas": [
       { "title": "Next meeting tile", "description": "Show one meeting name and start time on the 200x200 screen, using the RTC between occasional Wi-Fi updates.", "use_case": "calendar" },
       { "title": "Magnetic room label", "description": "Display occupied/free state, one task or a short summary on a metal surface. Update at least 15 seconds apart as the manufacturer recommends.", "use_case": "info_panel" }
@@ -1230,12 +1238,13 @@
       { "title": "Transit and service status", "description": "Cycle a few icons and short lines for departures, weather and service alerts; keep layouts within 32x8 pixels.", "use_case": "info_panel" }
     ],
     "risk_level": "medium",
-    "warnings": ["AWTRIX 3 is archived; AWTRIX NG is its current successor.", "NG uses PolyForm Noncommercial and is not an OSI open-source license; read its usage terms.", "Back up original firmware before flashing and match TC001 to its ESP32 image; TC002 is different hardware."],
+    "warnings": ["AWTRIX 3 is archived; AWTRIX NG is its current successor.", "NG uses PolyForm Noncommercial and is not an OSI open-source license; read its usage terms.", "Back up original firmware before flashing and match TC001 to its ESP32 image; TC002 is different hardware.",
+      "Never flash the TC001 at 921600 baud. Set 460800, the speed AWTRIX NG's guide gives for this clock."],
     "sources": [
       { "label": "AWTRIX NG", "url": "https://github.com/Blueforcer/awtrix-ng", "kind": "repo", "checked_at": "2026-10-14" },
       { "label": "Install and original firmware backup", "url": "https://blueforcer.github.io/awtrix-ng/esp32/getting-started/flashing/", "kind": "guide", "checked_at": "2026-10-14" }
     ],
-    "last_verified": "2026-10-14"
+    "last_verified": "2026-12-22"
   },
   {
     "id": "sunton-cyd-native-panel",

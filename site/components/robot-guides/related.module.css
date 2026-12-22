@@ -1,19 +1,19 @@
 /* Build guide cards on pages outside /guides. Same card look as the guides index. */
 .block {
-  --ink: #142932;
-  --dim: #475e66;
-  --rule: #d8e1e0;
-  --green: #006752;
-  --accent: #c84118;
+  --ink: var(--hs-text);
+  --dim: var(--hs-soft);
+  --rule: var(--hs-line);
+  --green: var(--hs-accent-text);
+  --accent: var(--hs-accent-text);
   margin: 56px 0 8px;
 }
 /* For pages whose wrapper is full width. Matches the maker guide article. */
 .contained {
-  width: min(1140px, calc(100% - 40px));
+  width: var(--page-width);
   margin: 56px auto 40px;
 }
 .block :focus-visible {
-  outline: 3px solid #f57034;
+  outline: 3px solid var(--hs-accent);
   outline-offset: 4px;
 }
 .head {
@@ -34,7 +34,7 @@
 }
 .head a {
   font-size: 16px;
-  color: #ff9652;
+  color: var(--hs-accent-text);
   font-weight: 650;
 }
 .cards {
@@ -47,8 +47,8 @@
   display: block;
   overflow: hidden;
   padding-bottom: 20px;
-  border-radius: 15px;
-  background: white;
+  border-radius: 14px;
+  background: var(--hs-panel);
   color: var(--ink);
   border: 1px solid var(--rule);
   text-decoration: none;

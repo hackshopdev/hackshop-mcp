@@ -1,3 +1,4 @@
+import { StockPill } from "@/components/StockPill";
 import { formatUsd } from "@/lib/tools/sources";
 import { HomeProjects } from "@/components/home/HomeProjects";
 import { RotatingHero } from "@/components/hero/RotatingHero";
@@ -242,6 +243,7 @@ function BoardCard({ row }: { row: MuseBoardRow }) {
       <div className={ui.pillRow}>
         <span className={row.tier === "full-ui" ? ui.pillAccent : ui.pill}>{plainTierLabel(row.tier) ?? row.tierLabel}</span>
         <span className={ui.pill}>{row.priceLabel}</span>
+        <StockPill stock={row.device.stock} />
       </div>
       <p className={styles.boardFeatures}>{featureChips(row).join(" · ") || "Status light and button"}</p>
     </article>
@@ -258,7 +260,7 @@ function featureChips(row: MuseBoardRow): string[] {
   if (f.air_sensors === true) chips.push("Air sensors");
   if (f.round_display === true) chips.push("Round");
   if (f.battery === "yes") chips.push("Battery");
-  if (row.imageLabel === "B&W") chips.push("E-paper");
+  if (row.imageLabel === "B&W" || row.imageLabel === "Grayscale") chips.push("E-paper");
   if (f.compute !== undefined) {
     return ["Shell and files", f.compute === "light" ? "Light tasks" : "Server-ready"];
   }

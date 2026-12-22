@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ProductTile } from "@/components/ProductTile";
 import { StartBuildButton } from "@/components/StartBuildButton";
+import { StockPill } from "@/components/StockPill";
 import ui from "@/components/ui.module.css";
 import { track } from "@/lib/analytics";
-import { needLabel, pathOf, type PlanPick, type PlanResponse } from "@/lib/plan-api";
-import { BOARD_PRICES } from "@/lib/tools/board-prices";
+import { featureGaps, needLabel, pathOf, type PlanPick, type PlanResponse } from "@/lib/plan-api";
+import { BOARD_PRICES, BOARD_PRICES_CHECKED_LABEL } from "@/lib/tools/board-prices";
 import {
   INTAKE_STEPS,
   answersToQuery,
@@ -20,7 +21,7 @@ import {
   type IntakeAnswers,
   type IntakeStepId,
 } from "@/lib/tools/intake";
-import { PRICES_CHECKED_LABEL, formatUsd } from "@/lib/tools/sources";
+import { formatUsd } from "@/lib/tools/sources";
 import { questionLabels as questions, optionLabels as choices, gapJa, needsJa, warningSummaryJa } from "@/lib/japanese/PlannerCopy";
 import shared from "../tools.module.css";
 import styles from "./picker.module.css";
@@ -282,7 +283,7 @@ export function BoardPicker({
               ))}
             </div>
             <p className={styles.fine}>
-              {ja ? "価格は米ドル表示です。合計には必要な部品の概算を含みます。" : <>{PRICES_CHECKED_LABEL}. Board prices link to the seller. Totals add hackshop&apos;s estimate
+              {ja ? "価格は米ドル表示です。合計には必要な部品の概算を含みます。" : <>{BOARD_PRICES_CHECKED_LABEL}. Board prices link to the seller. Totals add hackshop&apos;s estimate
               for the cable and parts each build needs.</>} <Link href={startHref}>{ja ? "プランナーで条件を調整" : "Refine this in the planner"}</Link>
             </p>
           </div>
@@ -319,6 +320,7 @@ function PickCard({
           {pick.tier_label ? <span className={ui.pill}>{pick.tier_label}</span> : null}
           {pick.within_budget === true ? <span className={ui.pillOk}>{ja ? "予算内" : "Within budget"}</span> : null}
           {pick.within_budget === false ? <span className={ui.pillWarn}>{ja ? "予算超過" : "Over budget"}</span> : null}
+          <StockPill stock={pick.stock} ja={ja} />
         </div>
         <h3>{pick.name}</h3>
         <p className={styles.price}>
@@ -347,7 +349,7 @@ function PickCard({
             ))}
           </ul>
         ) : null}
-        {pick.gaps.length > 0 ? <p className={styles.gaps}>{ja ? "条件との差：" + pick.gaps.map(gapJa).join("／") : "Missing: " + pick.gaps.join("; ")}</p> : null}
+        {featureGaps(pick).length > 0 ? <p className={styles.gaps}>{ja ? "条件との差：" + featureGaps(pick).map(gapJa).join("／") : "Missing: " + featureGaps(pick).join("; ")}</p> : null}
         <div className={styles.pickActions}>
           <StartBuildButton
             className={ui.btnPrimary}

@@ -100,6 +100,8 @@ function deviceForBuildPlan(device: DeviceEntry) {
     firmware_links: device.firmware_links,
     est_used_price_usd_min: device.est_used_price_usd_min,
     est_used_price_usd_max: device.est_used_price_usd_max,
+    price_checked: device.price_checked,
+    stock: device.stock,
     est_setup_hours_min: device.est_setup_hours_min,
     est_setup_hours_max: device.est_setup_hours_max,
   };

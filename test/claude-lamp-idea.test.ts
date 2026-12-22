@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createElement } from "../site/node_modules/react";
 import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
 import { loadCatalog } from "../src/catalog/load.js";
+import { allInStock } from "./helpers/stock.js";
 import { UNKNOWN_IDEA_WARNING } from "../src/core/plan-gadget.js";
 import { inferUseCase } from "../src/core/use-cases.js";
 import { setLoadedPlatforms } from "../src/platforms/index.js";
@@ -45,7 +46,8 @@ const NOT_LAMP = [
 ];
 
 function run(input: unknown) {
-  return planGadget(planGadgetInput.parse(input), devices);
+  // Needs, size and price only; test/plan-stock.test.ts covers sold-out boards.
+  return planGadget(planGadgetInput.parse(input), allInStock(devices));
 }
 
 beforeAll(() => setLoadedPlatforms(platforms));
@@ -75,7 +77,7 @@ describe("Claude desk signal ideas", () => {
     expect(run({ idea: "kitchen timer" }).use_case?.slug).not.toBe("claude-lamp");
   });
 
-  it("the site planner API returns the featured board for the QA phrase", async () => {
+  it("the site planner API keeps the featured board, sold out, for the QA phrase", async () => {
     const idea = encodeURIComponent("a desk light that glows when my Claude needs me");
     const response = await planGet(new Request(`${SITE}/api/plan?idea=${idea}`, {
       headers: { "X-Forwarded-For": "198.51.100.61" },
@@ -83,7 +85,8 @@ describe("Claude desk signal ideas", () => {
     const data = await response.json();
     expect(data.use_case.slug).toBe("claude-lamp");
     expect(data.fit).not.toBe("unknown");
-    expect(data.picks[0].device_id).toBe(FEATURED);
+    expect(data.picks[0].stock).toBeNull();
+    expect(data.picks.at(-1)).toMatchObject({ device_id: FEATURED, stock: { status: "end_of_life" } });
   });
 });
 

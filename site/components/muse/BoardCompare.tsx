@@ -1,3 +1,4 @@
+import { StockPill } from "@/components/StockPill";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { More } from "@/components/catalogue/Catalogue";
@@ -53,7 +54,7 @@ const VOICE_JA: Record<NonNullable<MuseBoardRow["voiceLabel"]>, string> = {
   "Voice in, text replies": "音声入力・テキスト応答",
   "Voice in, no speaker": "音声入力・スピーカーなし",
 };
-const IMAGE_JA: Record<NonNullable<MuseBoardRow["imageLabel"]>, string> = { Color: "カラー", "B&W": "白黒" };
+const IMAGE_JA: Record<NonNullable<MuseBoardRow["imageLabel"]>, string> = { Color: "カラー", "B&W": "白黒", Grayscale: "グレースケール" };
 
 function tierText(row: MuseBoardRow, locale: Locale): string {
   return locale === "ja" ? (TIER_JA[row.tier] ?? row.tierLabel) : (plainTierLabel(row.tier) ?? row.tierLabel);
@@ -78,10 +79,11 @@ export function boardFeatures(row: MuseBoardRow, locale: Locale): string[] {
     if (ja) out.push(VOICE_JA[row.voiceLabel]);
     else out.push(row.voiceLabel === "Text replies" ? "text replies" : "voice");
   }
-  if (row.imageLabel) out.push(ja ? `${IMAGE_JA[row.imageLabel]}画像` : `${row.imageLabel === "Color" ? "color" : "B&W"} images`);
+  if (row.imageLabel) out.push(ja ? `${IMAGE_JA[row.imageLabel]}画像` : `${row.imageLabel === "B&W" ? "B&W" : row.imageLabel.toLowerCase()} images`);
   if (f.touch === true) out.push(ja ? "タッチ" : "touch");
   if (f.camera === true) out.push(ja ? "カメラ" : "camera");
   if (f.air_sensors === true) out.push(ja ? "空気センサー" : "air sensors");
+  if (f.air_sensors === "temperature-humidity") out.push(ja ? "温湿度センサー" : "temperature and humidity");
   if (f.battery === "yes") out.push(ja ? "バッテリー" : "battery");
   if (f.battery === "optional") out.push(ja ? "バッテリーは任意" : "battery optional");
   return out;
@@ -152,6 +154,7 @@ export function BoardTable({ rows, totals, locale }: { rows: MuseBoardRow[]; tot
                   <td className={row.priceLabel === "Price unknown" ? styles.dim : styles.price}>
                     {priceText(row, locale)}
                     {total ? <span className={styles.total}>{t.withPartsShort(total)}</span> : null}
+                    <StockPill stock={row.device.stock} ja={locale === "ja"} short />
                   </td>
                   <td>
                     <span className={catalogue.pills}>
@@ -209,8 +212,9 @@ export function BoardCard({ row, total, locale }: { row: MuseBoardRow; total: nu
           {total ? <span className={catalogue.priceNote}>{t.withParts(total)}</span> : null}
         </p>
         <p className={catalogue.meta}>
-          {[tierText(row, locale), row.board.eol ? (ja ? "生産終了" : "End of life") : null, level].filter(Boolean).join(" · ")}
+          {[tierText(row, locale), row.board.eol && !row.device.stock ? (ja ? "生産終了" : "End of life") : null, level].filter(Boolean).join(" · ")}
         </p>
+        <StockPill stock={row.device.stock} ja={ja} />
       </div>
       <More
         label={
