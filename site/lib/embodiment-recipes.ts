@@ -72,7 +72,7 @@ const MUSE_DESK_ORB: EmbodimentRecipe = {
   path: "endorsed-open-platform",
   device_id: "waveshare-esp32-s3-touch-amoled-1-75c",
   platform_id: "muse-esp32",
-  reviewed_at: "2026-10-07",
+  reviewed_at: "2026-12-22",
   price: {
     min_usd: 49.94,
     max_usd: 51.94,
@@ -119,8 +119,8 @@ const MUSE_DESK_ORB: EmbodimentRecipe = {
   ],
   software: {
     sdk_repo: "https://github.com/meta/muse-gadget-sdk",
-    sdk_commit: "b139b45064b4dcecf7bfe97e75bc7f99c10c28b6",
-    esp_idf: "v6.0.1",
+    sdk_commit: "dfff3ea5e2b97b493b0b6495cb290dd2221662ed",
+    esp_idf: "v6.0.3",
     board_profile: "waveshare-s3-175c",
     license: "Apache-2.0, excluding separately licensed avatar assets",
   },
@@ -210,11 +210,11 @@ const MUSE_DESK_ORB: EmbodimentRecipe = {
   sources: [
     {
       label: "Muse SDK instructions at reviewed commit",
-      url: "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/AGENTS.md",
+      url: "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/AGENTS.md",
     },
     {
       label: "Muse ESP32 behavior and limitations",
-      url: "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/README.md",
+      url: "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/README.md",
     },
     {
       label: "Waveshare board documentation",

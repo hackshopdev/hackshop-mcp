@@ -114,7 +114,7 @@ describe("embodiment recipes", () => {
   it("pins sources and the reviewed SDK revision", () => {
     const recipe = embodimentRecipe("muse-desk-orb")!;
     expect(recipe.software.sdk_commit).toMatch(/^[a-f0-9]{40}$/);
-    expect(recipe.software.esp_idf).toBe("v6.0.1");
+    expect(recipe.software.esp_idf).toBe("v6.0.3");
     expect(recipe.sources.length).toBeGreaterThanOrEqual(4);
     for (const source of recipe.sources) expect(source.url).toMatch(/^https:\/\//);
   });

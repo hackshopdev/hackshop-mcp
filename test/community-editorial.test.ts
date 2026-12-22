@@ -10,7 +10,7 @@ describe("trusted team concept projection", () => {
     expect(orb).not.toBeNull();
     expect(orb?.recipe.href).toBe("/builds/muse-desk-orb");
     expect(orb?.recipe.version).toBe("0.1.0");
-    expect(orb?.recipe.sdkCommit).toBe("b139b45064b4dcecf7bfe97e75bc7f99c10c28b6");
+    expect(orb?.recipe.sdkCommit).toBe("dfff3ea5e2b97b493b0b6495cb290dd2221662ed");
     expect(orb?.recipe.deviceId).toBe("waveshare-esp32-s3-touch-amoled-1-75c");
     expect(orb?.cover.href).toBe("/builds/muse-desk-orb/cover.webp");
     for (const entry of communityEditorialEntries()) {

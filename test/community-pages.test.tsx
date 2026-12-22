@@ -23,7 +23,7 @@ describe("honest community reading paths", () => {
     expect(html).toContain('href="/builds/muse-desk-orb"');
     expect(html).toContain('href="/builds/muse-desk-orb#interactive-build"');
     expect(html).toContain("0.1.0");
-    expect(html).toContain("b139b45064b4dcecf7bfe97e75bc7f99c10c28b6");
+    expect(html).toContain("dfff3ea5e2b97b493b0b6495cb290dd2221662ed");
     expect(html).not.toContain("<iframe");
   });
 

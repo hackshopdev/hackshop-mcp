@@ -52,6 +52,8 @@ export interface StoreBoard {
   /** Board-specific flashing warning (e.g. the Watcher's nvsfactory backup). */
   flash_warning: string | null;
   price_label: string;
+  /** Set when the seller showed the board sold out or end of life on the checked date. */
+  stock: { status: "out_of_stock" | "end_of_life"; checked: string } | null;
   est_board_usd: number | null;
   buy: StoreLink[];
   ebay: { query: string; newest_url: string };
@@ -217,6 +219,7 @@ function toStoreBoard(platform: Platform, board: PlatformBoard, device: DeviceEn
     difficulty: difficultySummary(board.difficulty),
     flash_warning: board.flash?.warning ?? null,
     price_label: priceLabel(device),
+    stock: device.stock ?? null,
     est_board_usd: device.est_used_price_usd_min ?? null,
     buy: buyLinksFor({
       deviceId: device.id,

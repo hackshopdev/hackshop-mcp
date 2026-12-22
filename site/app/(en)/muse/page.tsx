@@ -1,3 +1,4 @@
+import { withStock } from "@/lib/ui/stock";
 import Link from "next/link";
 import { CardList, Fold } from "@/components/catalogue/Catalogue";
 import catalogue from "@/components/catalogue/catalogue.module.css";
@@ -223,7 +224,7 @@ export default function MusePage() {
               <ul>
                 {data.linux.officialBoards.map((row) => (
                   <li key={row.device.id}>
-                    <strong>{row.device.name}</strong> · {row.priceLabel} · {humanNote(row.board.note) || row.board.note}
+                    <strong>{row.device.name}</strong> · {withStock(row.priceLabel, row.device.stock)} · {humanNote(row.board.note) || row.board.note}
                   </li>
                 ))}
               </ul>
@@ -231,7 +232,7 @@ export default function MusePage() {
               <ul>
                 {data.linux.possibleBoards.map((row) => (
                   <li key={row.device.id}>
-                    <strong>{row.device.name}</strong> · {row.priceLabel} · {row.board.note}
+                    <strong>{row.device.name}</strong> · {withStock(row.priceLabel, row.device.stock)} · {row.board.note}
                   </li>
                 ))}
               </ul>
