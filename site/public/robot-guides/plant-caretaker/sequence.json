@@ -12,7 +12,7 @@
     "core": [
       "1",
       "M5Stack CoreS3 K128",
-      "Use the original kit with DinBase and black PORT.B. Skip Lite and SE.",
+      "Use the kit with DinBase and black PORT.B. The K128 was sold out at M5Stack on 22 Dec 2026. The newer K128-V1B was $49.00 there: check that it comes with DinBase. Skip Lite and SE.",
       "https://shop.m5stack.com/products/m5stack-cores3-esp32s3-iotdevelopment-kit"
     ],
     "unit": [

@@ -9,6 +9,6 @@ Waveshare assembly and calibration — https://www.waveshare.com/wiki/2-Axis_Pan
 Waveshare PT STEP archive — https://www.waveshare.net/w/upload/8/87/2-Axis_Pan-Tilt_Camera_Module_STEP.zip
 Waveshare module manual — https://www.waveshare.com/wiki/2-Axis_Pan-Tilt_Camera_Module
 Host installation and camera mode — https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/README.md
-Color tracking logic — https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/cv_ctrl.py
-Color and radius settings — https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/config.yaml
+Color tracking logic and blue limits — https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/cv_ctrl.py
+Radius setting — https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/config.yaml
 Camera controls — https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/templates/index.html
