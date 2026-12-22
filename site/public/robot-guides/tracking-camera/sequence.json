@@ -227,7 +227,7 @@
       "title": "Identify the pan servo",
       "actions": [
         "For a preconfigured unit, verify the IDs before changing anything. For two factory-ID servos, connect only PAN to the driver as shown in the vendor’s ID procedure.",
-        "Secure the base, clear the mechanism, check the board label and use the matched supply. In the PT controller interface follow BUS_SERVO_ID_SET to change only the pan servo from 1 to 2."
+        "Secure the base and clear the mechanism. With the power switch off, connect the driver board’s middle USB port to the computer first, then the matched 12 V supply, then switch on. This order prevents sudden servo movement. In the PT controller interface send {\"T\":501,\"raw\":1,\"new\":2} to change only the pan servo from 1 to 2."
       ],
       "check": "Power off before reconnecting TILT. Pan is ID 2 and tilt is ID 1.",
       "view": "wire",
@@ -248,8 +248,8 @@
     {
       "title": "Center both axes",
       "actions": [
-        "Follow the official midpoint procedure with both servo IDs verified. Keep hands away during motion. Check the front-facing reference in the vendor photos.",
-        "Try a small manual movement in each direction and return to center. Cut power if a lead pulls taut or the motor stalls."
+        "With both IDs verified, send {\"T\":210,\"cmd\":0} to release the servos. Turn the camera by hand until it faces straight ahead. Send {\"T\":502,\"id\":1} for tilt and {\"T\":502,\"id\":2} for pan to store the center.",
+        "Keep hands away and send {\"T\":133,\"X\":0,\"Y\":0,\"SPD\":0,\"ACC\":0} to check that it faces forward. Then try a small movement in each direction and return to center. Cut power if a lead pulls taut or the motor stalls."
       ],
       "check": "Both axes return to the reference without binding or twisting a cable.",
       "view": "drive",

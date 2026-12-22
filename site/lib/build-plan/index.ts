@@ -519,6 +519,18 @@ function esp32FlashStep(
   };
 }
 
+// The west workspace, from zephyr/AGENTS.md "Toolchain", with only the modules
+// the firmware needs. Its Bluetooth simulator modules are left out.
+const ZEPHYR_WORKSPACE = [
+  "python3 -m venv ~/zephyrproject/.venv && source ~/zephyrproject/.venv/bin/activate",
+  "pip install west",
+  "west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.4.2 ~/zephyrproject",
+  "cd ~/zephyrproject",
+  "west config manifest.project-filter -- '-.*,+cmsis,+cmsis_6,+hal_nordic,+mbedtls,+tf-psa-crypto,+liblc3,+littlefs,+segger,+tinycrypt,+picolibc,+trusted-firmware-m,+psa-arch-tests,+mcuboot,+zcbor'",
+  "west update --narrow -o=--depth=1",
+  "pip install -r zephyr/scripts/requirements-base.txt -r bootloader/mcuboot/scripts/requirements.txt",
+];
+
 // The Beken and Zephyr SDKs: one experimental Bluetooth board each.
 function bleSdkFlashStep(
   platform: Platform,
@@ -554,12 +566,14 @@ function bleSdkFlashStep(
     why: "The board needs the Muse Zephyr firmware with your token built in.",
     body_md:
       caveat +
-      `Set up Zephyr v4.4.2 with Zephyr SDK 1.0.1 (west), as zephyr/AGENTS.md says. Build with MCUboot (\`--sysbuild\`; the board doesn't boot without it), turn the build into one hex file and flash it through the XIAO's on-board probe with pyOCD. The build reads your token from \`${ZEPHYR_TOKEN_FILE}\`.`,
+      `Set up Zephyr v4.4.2 with Zephyr SDK 1.0.1 (west), as zephyr/AGENTS.md says (its Toolchain section also covers installing the SDK itself), and run the build from that workspace. Build with MCUboot (\`--sysbuild\`; the board doesn't boot without it), turn the build into one hex file and flash it through the XIAO's on-board probe with pyOCD. \`--fresh\` is for the first flash: it clears saved settings and pairing, so leave it out when you reflash. The build reads your token from \`${ZEPHYR_TOKEN_FILE}\`.`,
     commands: [
+      ...ZEPHYR_WORKSPACE,
       "git clone https://github.com/meta/muse-gadget-sdk",
       board.build.replace("path/to/muse-gadget-sdk", "muse-gadget-sdk"),
-      "python3 muse-gadget-sdk/zephyr/tools/flash_hex.py build-xiao -o mg-xiao.hex",
-      "pyocd flash -t nrf54l mg-xiao.hex",
+      "pip install pyocd",
+      "python3 muse-gadget-sdk/zephyr/tools/flash_hex.py build-xiao -o mg-xiao-first.hex --fresh",
+      "pyocd flash -t nrf54l mg-xiao-first.hex",
     ],
     links: [
       { label: "Zephyr SDK README", url: platform.sources?.[0] ?? platform.docs_url },
@@ -634,7 +648,7 @@ function flashOverlayMarkdown(overlay: FlashOverlay): string {
 }
 
 function esp32PairStep(platform: Platform, board?: PlatformBoard): BuildPlanStep {
-  const button = board ? boardButtonName(board) : "the board button";
+  const confirm = board ? pairingAction(board) : "press the board button";
   const status = board ? statusIndicator(board) : "status indicator";
   const name = board ? pairingName(board) : "MuseGadget-XXXXXX";
   const reset = board?.tier === "full-ui"
@@ -645,7 +659,7 @@ function esp32PairStep(platform: Platform, board?: PlatformBoard): BuildPlanStep
     title: "Pair it with the Muse app",
     why: "Pairing links the freshly flashed board to your Muse account.",
     body_md:
-      `In the Muse app, turn on Allow community devices under Settings > Devices > Developer mode, then add the device (Settings > Devices > Add Device, the + icon). Pick \`${name}\` and press ${button} when ${status} breathes blue. Green means connected. Status meanings: orange = ready for setup, blue breathing = press the button, blue = joining Wi-Fi and connecting, green = connected, yellow blinking = reconnecting, purple = unpaired, red blinking = error. ${reset}`,
+      `In the Muse app, turn on Allow community devices under Settings > Devices > Developer mode, then add the device (Settings > Devices > Add Device, the + icon). Pick \`${name}\` and ${confirm} when ${status} breathes blue. Green means connected. Status meanings: orange = ready for setup, blue breathing = waiting for you to confirm, blue = joining Wi-Fi and connecting, green = connected, yellow blinking = reconnecting, purple = unpaired, red blinking = error. ${reset}`,
     commands: [],
     links: [
       { label: "Muse Gadgets", url: platform.homepage },
@@ -659,12 +673,21 @@ function esp32PairStep(platform: Platform, board?: PlatformBoard): BuildPlanStep
  * "First boot and pairing").
  */
 export function pairingName(board: PlatformBoard): string {
+  switch (board.build) {
+    case "tools/muse/board.sh build stopwatch":
+      return "MuseGadget-M5SW-XXXXXX";
+    case "tools/muse/board.sh build c6":
+      return "MuseGadget-WC6-XXXXXX";
+  }
   const helper = board.build.match(/^tools\/board\.sh\s+(\S+)\s+build$/)?.[1];
   switch (helper) {
     case "ideaspark":
     case "sensecap-indicator":
     case "reterminal-e1001":
     case "reterminal-e1002":
+    case "reterminal-e1003":
+    case "reterminal-sticky":
+    case "esp32-2432s028":
       return "MuseGadget-Disp-XXXXXX";
     case "home-assistant-voice":
       return "MuseGadget-ha-voice-XXXXXX";
@@ -724,7 +747,16 @@ function boardButtonName(board: PlatformBoard): string {
     case "m5stack-stopwatch":
       return "the blue top-right button on the standard Wi-Fi build (yellow on live-call and BLE builds)";
     case "m5stack-cores3":
+    case "m5stack-stackchan":
       return "PWR";
+    case "seeed-reterminal-e1001":
+    case "seeed-reterminal-e1002":
+    case "seeed-reterminal-e1003":
+      return "the green button";
+    case "seeed-sensecap-indicator":
+      return "the top button";
+    case "seeed-reterminal-sticky":
+      return "the AI button";
     case "m5stack-core2-v1-0":
       return "the middle touch zone";
     case "m5stack-cardputer-adv":
@@ -734,6 +766,13 @@ function boardButtonName(board: PlatformBoard): string {
     default:
       return "the BOOT button";
   }
+}
+
+/** What confirms pairing: a button on most boards, the screen on the LCD-7. */
+function pairingAction(board: PlatformBoard): string {
+  // Its BOOT button is for flashing only.
+  if (board.device_id === "waveshare-esp32-s3-touch-lcd-7") return "confirm on its touch screen";
+  return `press ${boardButtonName(board)}`;
 }
 
 /** The push-to-talk control, when it differs from the pairing button. */
@@ -774,7 +813,7 @@ function assembleStep(
       why:
         "The acrylic stack keeps the microphones exposed, carries the board above the speaker and makes both USB-C ports reachable for recovery.",
       body_md:
-        "Power the board down. Keep the pre-soldered XIAO attached to the reSpeaker carrier. Mount the complete board on the upper acrylic deck, connect the keyed speaker lead, then fasten the upper and lower plates around the speaker. Start every fastener by hand and tighten only until secure. Snap the external antenna lead straight down onto the XIAO U.FL connector, place the antenna where its cable is relaxed, and leave both microphones clear. For Muse flashing and power, plug the data cable into the small XIAO USB-C port, not the larger reSpeaker USB-C port.",
+        "Power the board down. Keep the pre-soldered XIAO attached to the reSpeaker carrier. Mount the complete board on the upper acrylic deck, connect the keyed speaker lead, then fasten the upper and lower plates around the speaker. Start every fastener by hand and tighten only until secure. Snap the external antenna lead straight down onto the XIAO U.FL connector, place the antenna where its cable is relaxed, and leave both microphones clear. For flashing the XIAO and for power, plug the data cable into the small XIAO USB-C port, not the larger reSpeaker USB-C port.",
       commands: [],
       links: [
         {
@@ -820,16 +859,23 @@ function assembleStep(
 }
 
 function esphomeFlashStep(platform: Platform, board: PlatformBoard): BuildPlanStep {
+  const firmware = board.firmware;
+  const note = firmware?.note ? `${firmware.note}\n\n` : "";
+  const installer = firmware?.web_installer
+    ? ` To skip the ESPHome build, use the project's web installer in Chrome or Edge: ${firmware.web_installer}.`
+    : "";
+  const xmos = board.device_id === "home-assistant-voice-pe" ? " Never reflash its XMOS audio chip." : "";
   return {
     id: "flash",
     title: "Flash ESPHome voice firmware",
     why: "ESPHome turns the board into a local-first Home Assistant Assist voice satellite on your LAN.",
     body_md:
-      `Connect the board with a USB-C data cable (Home Assistant Voice PE also ships pre-flashed with ESPHome). Use ESPHome Web or the ESPHome CLI to flash \`${board.build}\`. Never reflash the XMOS audio chip on XMOS boards unless explicitly updating XMOS firmware per vendor docs.`,
-    commands: [DEFAULT_LIST_PORTS, board.build],
+      `${note}Connect the board with a USB-C data cable (Home Assistant Voice PE also ships pre-flashed with ESPHome). Install the ESPHome CLI, download the board's configuration from ${firmware?.repo ?? platform.sdk_repo} and flash it with \`${board.build}\`.${installer}${xmos}`,
+    commands: ["pip install esphome", ...(firmware?.setup ?? []), DEFAULT_LIST_PORTS, board.build],
     links: [
       { label: platform.name, url: platform.homepage },
-      { label: "ESPHome firmware repo", url: platform.sdk_repo },
+      { label: "ESPHome firmware repo", url: firmware?.repo ?? platform.sdk_repo },
+      ...(firmware?.web_installer ? [{ label: "Web installer", url: firmware.web_installer }] : []),
     ],
   };
 }
@@ -1104,7 +1150,7 @@ function esp32Assembly(
     action: "pair",
     part_ids: ["board"],
     tools: ["Muse app"],
-    instruction: `In the Muse app, turn on Allow community devices (Developer mode), add ${name} and press ${boardButtonName(board)} when ${status} breathes blue.`,
+    instruction: `In the Muse app, turn on Allow community devices (Developer mode), add ${name} and ${pairingAction(board)} when ${status} breathes blue.`,
     check: "Status turns green and the app shows connected.",
     verify: [
       { method: "status_light", expect: `${capitalize(status)} is green.` },
@@ -1226,7 +1272,7 @@ function bleSdkAssembly(
       tools: ["computer", cable.name],
       instruction: beken
         ? "Back up the stock flash, then write all-app.bin with BKFIL at address 0."
-        : "Flash mg-xiao.hex with pyOCD.",
+        : "Flash mg-xiao-first.hex with pyOCD.",
       check: "The tool reports success and the board restarts.",
       connector: cable.connector,
       force_note: "Don't touch or unplug the cable while it flashes.",

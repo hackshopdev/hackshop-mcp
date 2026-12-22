@@ -45,6 +45,18 @@ documents.
    mkdir -p ~/sticky-backup/sd && rsync -a --progress /Volumes/STICKY/ ~/sticky-backup/sd/
    ```
 
+   On Linux the card is usually under `/media/$USER`:
+
+   ```sh
+   mkdir -p ~/sticky-backup/sd && rsync -a --progress /media/$USER/STICKY/ ~/sticky-backup/sd/
+   ```
+
+   In Windows PowerShell, replace `E:` with the card's drive letter:
+
+   ```powershell
+   robocopy E:\ $HOME\sticky-backup\sd /E /XD "System Volume Information" '$RECYCLE.BIN'
+   ```
+
 2. Put the card back, connect USB-C, and press and hold Power until the
    screen wakes. Find the port and check that esptool can reach the chip:
 

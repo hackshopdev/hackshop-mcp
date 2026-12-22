@@ -44,14 +44,14 @@ describe("HS-DATA-001: Watcher flash overlay", () => {
       expect(plan.agent_brief_md, phrase).toContain(phrase);
       expect(plan.warnings.join("\n"), phrase).toContain(phrase);
     }
-    expect(everything).toContain("read-flash 0x9000 0x32000 nvsfactory.bin");
-    expect(everything).toContain("write-flash 0x9000 nvsfactory.bin");
+    expect(everything).toContain("tools/flash_backup.py watcher-nvsfactory --paced --chip esp32s3 -p PORT 0x9000 0x32000");
+    expect(everything).toContain("write-flash 0x9000 ~/.local/share/muse-gadgets/backups/watcher-nvsfactory-MAC.bin");
     expect(flash.body_md).toContain("Himax camera chip");
     expect(flash.body_md).toContain("tools/muse/board.sh flash watcher");
   });
 
   it("runs the backup command before the flash command", () => {
-    const backup = flash.commands.findIndex((command) => command.includes("read-flash 0x9000 0x32000"));
+    const backup = flash.commands.findIndex((command) => command.startsWith("tools/flash_backup.py watcher-nvsfactory"));
     const write = flash.commands.indexOf("tools/muse/board.sh flash watcher PORT");
     expect(backup).toBeGreaterThan(-1);
     expect(write).toBeGreaterThan(backup);
@@ -64,7 +64,7 @@ describe("HS-DATA-001: Watcher flash overlay", () => {
     expect(actions.indexOf("backup")).toBeLessThan(actions.indexOf("flash"));
     const backup = plan.assembly.find((step) => step.action === "backup")!;
     expect(backup.verify).toEqual([
-      { method: "file", command: "wc -c < nvsfactory.bin", expect: "204800" },
+      { method: "file", command: "wc -c < ~/.local/share/muse-gadgets/backups/watcher-nvsfactory-MAC.bin", expect: "204800" },
     ]);
     const power = plan.assembly.find((step) => step.action === "power")!;
     expect(power.pose).toContain("bottom USB-C port");
@@ -89,7 +89,7 @@ describe("other board overlays", () => {
     expect(flash.body_md).toContain("UiFlow2");
     expect(flash.body_md).toContain("m[0x600C001C] = m[0x600C001C] | (1 << 10)");
     expect(flash.commands).toContain(
-      "python -m esptool --chip esp32s3 -p PORT --after no-reset read-flash 0 0x800000 sticks3.bin",
+      "tools/flash_backup.py sticks3 --chip esp32s3 -p PORT --after no-reset 0 0x800000",
     );
     expect(flash.body_md).toContain("There is no BOOT button");
     expect(flash.body_md).not.toContain("hold BOOT, tap RESET");
@@ -119,6 +119,47 @@ describe("other board overlays", () => {
       expect(flash.body_md, id).toContain("/dev/cu.usbmodem*");
       expect(flash.body_md, id).toContain("/dev/ttyACM*");
     }
+  });
+
+  // Names: CONFIG_HOMEHUB_BLE_NAME_SUFFIX and _PRODUCT_CODE in the SDK's
+  // devices/sdkconfig.* files. Buttons: the devices/README.md feature table.
+  it.each([
+    ["sunton-esp32-2432s028r", "MuseGadget-Disp-XXXXXX", "press the BOOT button"],
+    ["seeed-reterminal-e1001", "MuseGadget-Disp-XXXXXX", "press the green button"],
+    ["seeed-reterminal-e1002", "MuseGadget-Disp-XXXXXX", "press the green button"],
+    ["seeed-reterminal-e1003", "MuseGadget-Disp-XXXXXX", "press the green button"],
+    ["seeed-reterminal-sticky", "MuseGadget-Disp-XXXXXX", "press the AI button"],
+    ["seeed-sensecap-indicator", "MuseGadget-Disp-XXXXXX", "press the top button"],
+    ["m5stack-stopwatch", "MuseGadget-M5SW-XXXXXX", "press the blue top-right button"],
+    ["waveshare-esp32-c6-touch-amoled-1-8", "MuseGadget-WC6-XXXXXX", "press the BOOT button"],
+    ["m5stack-stackchan", "MuseGadget-XXXXXX", "press PWR"],
+    ["waveshare-esp32-s3-touch-lcd-7", "MuseGadget-XXXXXX", "confirm on its touch screen"],
+  ])("%s pairs as %s: %s", (id, name, action) => {
+    const plan = planFor(id);
+    for (const text of [
+      plan.steps.find((step) => step.id === "pair")!.body_md,
+      plan.assembly.find((step) => step.action === "pair")!.instruction,
+    ]) {
+      expect(text).toContain(name);
+      expect(text).toContain(action);
+    }
+  });
+
+  it("gives each Home Assistant board its own firmware repository", () => {
+    const esphome = platforms.find((platform) => platform.id === "esphome-voice")!;
+    const flashStep = (id: string) => {
+      const board = esphome.boards.find((entry) => entry.device_id === id)!;
+      const device = devices.find((entry) => entry.id === id)!;
+      return buildPlan({ device, platform: esphome, board, printables: [], siteUrl: SITE_URL })
+        .steps.find((step) => step.id === "flash")!;
+    };
+    const box = flashStep("espressif-esp32-s3-box-3");
+    expect(box.commands).toContain("git clone https://github.com/esphome/wake-word-voice-assistants");
+    expect(box.links.map((link) => link.url)).not.toContain("https://github.com/esphome/home-assistant-voice-pe");
+    const lite = flashStep("seeed-respeaker-lite-xiao-esp32s3");
+    expect(lite.commands).toContain("dfu-util -R -e -a 1 -D respeaker_lite_i2s_dfu_firmware_48k_v1.1.0.bin");
+    expect(lite.commands).toContain("esphome run config/respeaker-satellite-factory.yaml");
+    expect(lite.body_md).toContain("16 kHz v1.0.9 firmware is for Muse only");
   });
 
   it("validates flash overlays in the schema", () => {
