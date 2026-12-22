@@ -1,0 +1,35 @@
+/* Pictures added to article HTML by lib/article-pictures.ts, and the picture beside a page's title. */
+.figure.figure { margin: 22px 0 28px; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 14px; }
+.figure[data-article-pictures="1"] .row { max-width: 460px; }
+a.item.item { display: grid; grid-template-rows: auto auto 1fr; gap: 2px; color: var(--hs-text); text-decoration: none; font-size: .92rem; line-height: 1.45; overflow-wrap: break-word; }
+.item.item img { display: block; width: 100%; height: auto; margin-bottom: 8px; border: 1px solid var(--hs-line); border-radius: 12px; background: var(--hs-panel-raised); }
+.item.item:hover img, .item.item:focus-visible img { border-color: var(--hs-accent); }
+.item.item img.drawing { aspect-ratio: 4 / 3; object-fit: contain; padding: 14px; }
+.item span { color: var(--hs-muted); }
+.figure figcaption, .lead figcaption { margin-top: 10px; color: var(--hs-muted); font-size: .82rem; line-height: 1.5; }
+
+.diagram { display: block; width: 100%; max-width: 480px; height: auto; }
+.diagram rect { fill: var(--hs-panel-raised); stroke: var(--hs-line); }
+.diagram text { fill: var(--hs-soft); font-size: 14px; text-anchor: middle; }
+.diagram text[data-title] { fill: var(--hs-text); font-size: 16px; font-weight: 700; }
+.diagram text[data-start] { text-anchor: start; }
+.diagram text[data-end] { text-anchor: end; }
+.diagram > path { fill: none; stroke: var(--hs-accent); stroke-width: 2; }
+.diagram [data-arrow] { fill: var(--hs-accent); }
+
+.lead { margin: 0; }
+.lead img { display: block; width: 100%; height: auto; border-radius: 14px; background: var(--hs-panel); }
+.split { display: grid; gap: 24px; margin-bottom: 24px; }
+@media (min-width: 900px) {
+  .split { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); align-items: center; gap: 40px; }
+}
+
+.sockets { margin: 22px 0; max-width: 620px; }
+.photo { position: relative; }
+.photo img { display: block; width: 100%; height: auto; border-radius: 14px; }
+.pin { position: absolute; display: grid; place-items: center; width: 28px; height: 28px; transform: translate(-50%, -50%); border: 2px solid var(--hs-bg); border-radius: 50%; background: var(--hs-accent); color: #111; font-size: 14px; font-weight: 800; }
+.key.key { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.key li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; margin: 0; line-height: 1.5; }
+.key li > b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--hs-accent); color: #111; font-size: 13px; }
+.sockets figcaption { margin-top: 10px; color: var(--hs-muted); font-size: .82rem; }

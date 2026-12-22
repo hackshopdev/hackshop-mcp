@@ -18,6 +18,9 @@ import {
 } from "@/lib/tools/sources";
 import { ToolPage, type FaqItem } from "../_components/ToolPage";
 import { HardwareKitStrip } from "@/components/HardwareKitStrip";
+import { LeadPicture } from "@/components/editorial/LeadPicture";
+import { UsbSocketPicture } from "@/components/tools/UsbSocketPicture";
+import { PORT_FINDER_LEAD } from "@/lib/article-pictures";
 import { PortFinder } from "./PortFinder";
 
 
@@ -154,6 +157,7 @@ export default function Esp32PortFinderPage() {
           </p>
         </>
       }
+      picture={<LeadPicture lead={PORT_FINDER_LEAD} />}
       toolLabel="ESP32 serial port finder"
       extraSections={
         <>
@@ -205,6 +209,7 @@ export default function Esp32PortFinderPage() {
                   then reopen Arduino IDE.
                 </li>
               </ol>
+              <UsbSocketPicture />
               <p>
                 Port shows up but the upload stops with <code>Failed to connect</code>? Paste the error into the{" "}
                 <a href="/tools/esp32-failed-to-connect">ESP32 &ldquo;Failed to connect&rdquo; fixer</a>.
