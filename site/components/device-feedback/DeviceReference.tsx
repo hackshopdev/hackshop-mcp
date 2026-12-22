@@ -3,6 +3,7 @@ import type { DeviceLocale, DeviceReference, SpecRow } from "@/lib/device-refere
 import { jsonForScript } from "@/lib/seo-schema";
 import styles from "./device-reference.module.css";
 import { EagerImage } from "@/components/renders/EagerImage";
+import { renderCredit } from "@/lib/render-credits";
 
 // Static reference sections of a device page. Server-rendered from
 // lib/device-reference.ts: no client JavaScript.
@@ -26,11 +27,13 @@ export function DeviceFigure({ reference, locale }: Props) {
   const { image, galleryHref, modelHref } = reference;
   if (!image) return null;
   const ja = locale === "ja";
+  const credit = renderCredit(reference.device.id);
   return <figure className={styles.figure}>
     <EagerImage src={image.src} width={image.width} height={image.height} alt={image.alt}
       loading="eager" fetchPriority="high" decoding="async" />
     <figcaption>
       {image.caption && <span lang={image.caption.lang === locale ? undefined : image.caption.lang}>{image.caption.text}</span>}
+      {credit && <a href={credit.href} rel="license noopener">{credit.text[locale]}</a>}
       <span className={styles.figureLinks}>
         <a href={galleryHref}>{ja ? "ギャラリーでこの機種を見る" : "Inspect this device in the gallery"} ↗</a>
         {modelHref && <Link href={modelHref}>{ja ? "分解できる 3D モデルを開く" : "Open the exploded 3D model"}</Link>}

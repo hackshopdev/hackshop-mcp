@@ -748,6 +748,7 @@ function portOpenings(part: ModelPart, outer: BoardModel["outer"]): THREE.Mesh[]
   for (let a = 0; a < 3; a += 1) {
     if (gaps[a]! - best <= 0.25 && faceArea(a) < faceArea(axis)) axis = a;
   }
+  if (part.opens) axis = "xyz".indexOf(part.opens);
   const sign = part.position[axis]! >= 0 ? 1 : -1;
   const [sx, sy, sz] = part.size;
   // Face size in the plane facing out, as (width, height) of the shape.
