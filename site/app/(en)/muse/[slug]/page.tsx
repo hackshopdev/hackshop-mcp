@@ -1,3 +1,5 @@
+import { StockPill } from "@/components/StockPill";
+import { withStock } from "@/lib/ui/stock";
 import Link from "next/link";
 import { StopwatchGuide, stopwatchMetadata } from "@/components/stopwatch/StopwatchGuide";
 import { notFound } from "next/navigation";
@@ -119,7 +121,7 @@ export default async function BoardPage({ params }: Props) {
                 {row.board.support === "official" ? "Officially supported" : "Community path"}
               </span>
               <span className={ui.pill}>{platformName}</span>
-              {row.board.eol ? <span className={ui.pillWarn}>End of life</span> : null}
+              {row.device.stock ? <StockPill stock={row.device.stock} /> : row.board.eol ? <span className={ui.pillWarn}>End of life</span> : null}
             </div>
             <h1>{row.device.name}</h1>
             <p className={styles.price}>{priceLine ?? row.priceLabel}</p>
@@ -323,7 +325,7 @@ export default async function BoardPage({ params }: Props) {
                   <ProductTile deviceId={other.device.id} name={other.device.name} hasPhoto={hasImage(other.device.id)} />
                   <strong>{other.device.name}</strong>
                   <span className={ui.muted}>
-                    {plainTierLabel(other.tier) ?? other.tierLabel} · {other.priceLabel}
+                    {plainTierLabel(other.tier) ?? other.tierLabel} · {withStock(other.priceLabel, other.device.stock)}
                   </span>
                 </Link>
               ))}

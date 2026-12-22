@@ -1,3 +1,5 @@
+import { loadCatalog } from "@/lib/catalog";
+import { StockPill } from "@/components/StockPill";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AgentPageBar } from "@/components/AgentPageBar";
@@ -56,6 +58,7 @@ export default async function ModelPage({ params }: Props) {
   const plan = buildPlanForDevice(deviceId);
   const difficulty = difficultyFor(deviceId);
   const priceBadge = boardAndTotalLabel(plan?.est_cost_label, plan?.shopping_list.est_total_usd ?? null);
+  const stock = loadCatalog().devices.find((device) => device.id === deviceId)?.stock;
   const boardPart = plan?.parts.find((part) => part.kind === "board");
   const buyUrl = boardPart?.buy_url ?? null;
   const jsonLd = {
@@ -84,6 +87,7 @@ export default async function ModelPage({ params }: Props) {
           {priceBadge || difficulty ? (
             <div className={styles.heroBadges}>
               {priceBadge ? <span className={ui.pillAccent}>{priceBadge}</span> : null}
+              <StockPill stock={stock} />
               {difficulty ? <DifficultyBadge difficulty={difficulty} /> : null}
             </div>
           ) : null}

@@ -2769,7 +2769,7 @@
     "firmware_links": ["https://docs.m5stack.com/en/core/CoreInk", "https://github.com/m5stack/M5Unified", "https://github.com/m5stack/M5GFX"],
     "community_size_bucket": "active",
     "buy_url": "https://shop.m5stack.com/products/m5stack-esp32-core-ink-development-kit1-54-elnk-display",
-    "notes": "K048 finished magnetic case, RTC/390mAh battery, 200x200 mono e-paper. 4MB flash/520KB SRAM. Use M5Unified/M5GFX; old library deprecated. Factory Easyloader restore; refresh at least15s apart. Seller new $29.90, out of stock when checked 2026-12-22, before cable/shipping/tax. Single appointment, room label or short host-generated summary.",
+    "notes": "K048 finished magnetic case, RTC/390mAh battery, 200x200 mono e-paper. 4MB flash/520KB SRAM. Use M5Unified/M5GFX; old library deprecated. Factory Easyloader restore; refresh at least 15 s apart. Seller new $29.90, out of stock when checked 2026-12-22, before cable/shipping/tax. Single appointment, room label or short host-generated summary.",
     "stock": {"status": "out_of_stock", "checked": "2026-12-22"}
   },
   {

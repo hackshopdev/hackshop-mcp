@@ -1,3 +1,4 @@
+import { withStock } from "@/lib/ui/stock";
 import { pageMetadata } from "@/lib/page-metadata";
 import { MakeThis } from "@/components/uses/MakeThis";
 import { ARTICLE_PROJECTS } from "@/lib/uses";
@@ -71,7 +72,7 @@ function resolveConversionBoards(boardIds: string[]): ConversionBoardCard[] {
     cards.push({
       deviceId,
       name: shortBoardName(deviceId, device.name),
-      priceLabel: formatCatalogPrice(device.est_used_price_usd_min, device.est_used_price_usd_max),
+      priceLabel: withStock(formatCatalogPrice(device.est_used_price_usd_min, device.est_used_price_usd_max), device.stock),
       note: boardConversionNote(deviceId, device.notes),
       href: boardPath(deviceId) ?? `/build/${deviceId}`,
     });

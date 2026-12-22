@@ -1,3 +1,4 @@
+import { withStock } from "../site/lib/ui/stock";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createElement } from "../site/node_modules/react";
 import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
@@ -35,7 +36,7 @@ describe("hardware kits", () => {
         expect(card.priceLabel, card.id).toBeNull();
         continue;
       }
-      expect(card.priceLabel).toBe(formatCatalogPrice(device.est_used_price_usd_min, device.est_used_price_usd_max));
+      expect(card.priceLabel).toBe(withStock(formatCatalogPrice(device.est_used_price_usd_min, device.est_used_price_usd_max), device.stock));
       expect(card.seller?.url).toBe(device.buy_url);
     }
   });

@@ -1,3 +1,4 @@
+import { StockPill } from "@/components/StockPill";
 import Link from "next/link";
 import { partNameJa } from "@/app/(en)/tools/_components/UtilitiesParts";
 import { More } from "@/components/catalogue/Catalogue";
@@ -106,9 +107,10 @@ export function StoreCard({
           {price}
           {total ? <span className={catalogue.priceNote}>{total}</span> : null}
         </p>
-        {board.support === "possible" ? (
+        {board.support === "possible" || board.stock ? (
           <p className={catalogue.pills}>
-            <span className={ui.pillWarn}>{t.community}</span>
+            {board.support === "possible" ? <span className={ui.pillWarn}>{t.community}</span> : null}
+            <StockPill stock={board.stock} ja={locale === "ja"} />
           </p>
         ) : null}
       </div>
