@@ -1,3 +1,4 @@
+import { withStock } from "./ui/stock";
 import { boardPath } from "./board-slugs";
 import { amazonSearchUrl, ebayNewestUrl, ebayQueryFor, retailerLabel, type AffiliateTags } from "./build-plan/buy-links";
 import { loadCatalog } from "./catalog";
@@ -146,7 +147,7 @@ export function kitCards(kit: HardwareKit, locale: "en" | "ja", tags: AffiliateT
       id: device.id,
       name: shortBoardName(device.id, device.name),
       why,
-      priceLabel: locale === "ja" ? price.replace(/\$/g, "US$") : price,
+      priceLabel: withStock(locale === "ja" ? price.replace(/\$/g, "US$") : price, device.stock, locale),
       seller: device.buy_url ? { label: retailerLabel(device.buy_url), url: device.buy_url } : null,
       amazonUrl: amazonSearchUrl(ebayQueryFor(device.id, device.name), tags),
       ebayUrl: ebayNewestUrl(ebayQueryFor(device.id, device.name), tags),

@@ -1,3 +1,4 @@
+import { StockPill } from "@/components/StockPill";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { More } from "@/components/catalogue/Catalogue";
@@ -153,6 +154,7 @@ export function BoardTable({ rows, totals, locale }: { rows: MuseBoardRow[]; tot
                   <td className={row.priceLabel === "Price unknown" ? styles.dim : styles.price}>
                     {priceText(row, locale)}
                     {total ? <span className={styles.total}>{t.withPartsShort(total)}</span> : null}
+                    <StockPill stock={row.device.stock} ja={locale === "ja"} short />
                   </td>
                   <td>
                     <span className={catalogue.pills}>
@@ -210,8 +212,9 @@ export function BoardCard({ row, total, locale }: { row: MuseBoardRow; total: nu
           {total ? <span className={catalogue.priceNote}>{t.withParts(total)}</span> : null}
         </p>
         <p className={catalogue.meta}>
-          {[tierText(row, locale), row.board.eol ? (ja ? "生産終了" : "End of life") : null, level].filter(Boolean).join(" · ")}
+          {[tierText(row, locale), row.board.eol && !row.device.stock ? (ja ? "生産終了" : "End of life") : null, level].filter(Boolean).join(" · ")}
         </p>
+        <StockPill stock={row.device.stock} ja={ja} />
       </div>
       <More
         label={

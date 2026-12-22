@@ -1267,7 +1267,7 @@
       "Servos can pinch fingers; keep hands clear while it moves.",
       "Lithium battery: use the supplied charger and follow the docs.",
       "Small parts: not for young children unsupervised.",
-      "Hardware comes as a Petoi kit (no DIY-from-parts BOM in the README); newer ESP32 BiBoard kits use the separate OpenCatESP32 repo."
+      "Hardware comes as a Petoi kit (no DIY-from-parts BOM in the README). Petoi now sells the Bittle X V2 and Nybble Q; newer ESP32 BiBoard kits use the separate OpenCatESP32 repo."
     ],
     "hardware": [
       {
@@ -2430,7 +2430,7 @@
       399,
       499
     ],
-    "cost_note": "Pollen Robotics' price on 2026-12-15: $399 Lite, $499 Wireless, plus taxes and shipping. Assembly takes about 2.5 hours per Pollen.",
+    "cost_note": "Pollen Robotics' price on 2026-12-15: $399 Lite, $499 Wireless, plus taxes and shipping. Delivery was quoted at about 90 days on 2026-12-22. Assembly takes about 2.5 hours per Pollen.",
     "last_activity": "2026-12-15",
     "checked_at": "2026-12-15"
   },
@@ -2789,7 +2789,7 @@
     "id": "velxio-browser-simulator",
     "kind": "community_build",
     "title": "Velxio: simulate Arduino, ESP32 and RP2040 boards in the browser",
-    "summary": "An open-source simulator that compiles your sketch and runs it on emulated AVR, RP2040, RISC-V, Xtensa and ARM cores with the circuit solved by ngspice, so you can try firmware before the board arrives. It lists 35 boards, including M5Stack, Seeed, Pimoroni and DFRobot boards.",
+    "summary": "An open-source simulator that compiles your sketch and runs it on emulated AVR, RP2040, RISC-V, Xtensa and ARM cores with the circuit solved by ngspice, so you can try firmware before the board arrives. It lists 80+ boards, including M5Stack, Seeed, Pimoroni and DFRobot boards.",
     "needs": [],
     "tags": [
       "software",
@@ -2816,7 +2816,7 @@
     "exclude_keywords": [],
     "project_url": "https://github.com/davidmonterocrespo24/velxio",
     "docs_url": "https://velxio.dev/",
-    "license": "AGPL-3.0 (per velxio.dev)",
+    "license": "AGPL-3.0 for the open-source core (per velxio.dev)",
     "evidence": "documented",
     "safety_notes": [
       "A simulator isn't the real board: timing, radio and power behaviour differ, so test on hardware before relying on it.",
@@ -2833,7 +2833,7 @@
       "arduino"
     ],
     "est_cost_usd": null,
-    "cost_note": "velxio.dev offers a free online simulator and also has a pricing page that wasn't checked.",
+    "cost_note": "Free to use online with limits; paid plans start at $3 a month (checked 2026-12-22). The open-source version covers about five board families, not the whole list.",
     "last_activity": "2026-12-14",
     "checked_at": "2026-12-15"
   },
@@ -2841,7 +2841,7 @@
     "id": "autonomous-lamp-desk-robot",
     "kind": "community_build",
     "title": "Autonomous Lamp: an open-source desk lamp robot",
-    "summary": "A desk lamp robot with a camera in its head, microphones, speakers, a light and five position-feedback servos, running Autonomous's open-source OS and a Python SDK. Autonomous says it works with coding agents such as Claude Code. Its online hackathon (Dec 17, 2026 to Jan 3, 2027) builds skills on a simulator, no Lamp needed.",
+    "summary": "A desk lamp robot with a camera in its head, microphones, speakers, a light and five position-feedback servos, running Autonomous's open-source OS and a Python SDK. Autonomous says it works with coding agents such as Claude Code. Its online hackathon (Dec 26, 2026 to Jan 10, 2027) builds skills on a simulator, no Lamp needed.",
     "needs": [
       "camera",
       "voice"
@@ -2869,7 +2869,7 @@
     "exclude_keywords": [],
     "project_url": "https://github.com/autonomous-ai/lampOS",
     "docs_url": "https://www.autonomous.ai/lamp",
-    "license": "Apache-2.0 (lampOS)",
+    "license": "Apache-2.0 (lampOS), except the hal/ folder, which is GPL-3.0",
     "evidence": "documented",
     "safety_notes": [
       "Five servos move the head and arm: keep fingers, cables and drinks clear of its reach.",

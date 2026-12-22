@@ -7,6 +7,7 @@ import { setLoadedPlatforms } from "../src/platforms/index.js";
 import { Platforms } from "../src/platforms/schema.js";
 import { createToolRunner } from "../src/server.js";
 import { planGadget, planGadgetInput } from "../src/tools/plan_gadget.js";
+import { withStock } from "../site/lib/ui/stock";
 import { allInStock } from "./helpers/stock.js";
 
 // The December 2026 audit: the planner led with boards nobody could buy, sent
@@ -119,5 +120,14 @@ describe("everyday device names", () => {
     const result = await run("assess_hackability", { device_name: "CYD" });
     expect(result.isError).toBeUndefined();
     expect(JSON.stringify(result.out)).toMatch(/2432s028|cheap yellow/i);
+  });
+});
+
+describe("the stock mark on the site", () => {
+  it("follows the price in both languages, and stays away when nothing was wrong", () => {
+    const stock = { status: "out_of_stock" as const, checked: CHECKED };
+    expect(withStock("$21.50", stock)).toBe("$21.50 · sold out");
+    expect(withStock("US$19.95", { ...stock, status: "end_of_life" }, "ja")).toBe("US$19.95 · 販売終了");
+    expect(withStock("$21.50", undefined)).toBe("$21.50");
   });
 });
