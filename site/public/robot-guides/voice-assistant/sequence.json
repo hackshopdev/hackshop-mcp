@@ -4,8 +4,8 @@
   "description": "Build a push-to-talk Muse desk assistant with Seeed’s reSpeaker Lite kit. Print a wide base, inspect the board in 3D and test stability on a virtual incline.",
   "alt": "Dark acrylic speaker with a microphone board on a wide orange printed base",
   "activity": "Hold a button to ask Muse a question and read the reply on your phone. Test how far the printed base can tilt.",
-  "note": "Choose the pre-soldered XIAO version, speaker and acrylic enclosure together. The printed tray is the only custom piece. Check your Muse developer access before ordering.",
-  "scope": "Seeed’s STEP covers the v1.1 microphone board. The XIAO, feet, spacers and speaker enclosure illustrate placement. The printable tray has its own dimensioned STEP file.",
+  "note": "Choose the pre-soldered XIAO version, speaker and acrylic enclosure together. The printed tray is the only custom piece. BOOT, the button you hold to talk, ends up under the board once the kit is assembled. Check your Muse developer access before ordering.",
+  "scope": "Seeed’s STEP covers the v1.1 microphone board. The XIAO, feet, studs and speaker enclosure illustrate placement. The 3D viewer and film wrongly show the XIAO on top of the board. On the real kit it sits underneath. The printable tray has its own dimensioned STEP file.",
   "match": "The assembly drawing gives 91.1 × 42.4 × 88.4 mm. The kit page gives 92 × 42 × 95 mm. The 94 × 44 mm seat leaves at least 1.0 mm per side across the width and 0.8 mm front and back for those two footprints. Measure your feet too.",
   "limits": "The tilt test treats the stack and tray as one rigid body with a centered mass. A loose speaker may slide inside its tray first. Cable pull, audio and the Muse service are outside the model.",
   "sources": [
@@ -53,11 +53,15 @@
     ],
     "driver": [
       "Small Phillips driver",
-      "Choose a bit that fits the screw head without play."
+      "The drawing lists M3 and M2 screws. Choose a bit that fits each head without play."
     ],
     "sdk": [
       "ESP-IDF v6.0.1 and Muse SDK",
-      "Use the revision linked in step 8 with the board-specific profile."
+      "Use the revision linked in step 4 with the board-specific profile."
+    ],
+    "stick": [
+      "Thin plastic or wooden stick",
+      "For reaching BOOT under the finished unit in step 10. Never use metal."
     ]
   },
   "parts": {
@@ -69,8 +73,8 @@
     ],
     "shell": [
       "Included",
-      "Panels and spacers",
-      "Check for panels, screws, spacers, adhesive and four feet against the drawing.",
+      "Panels and fixings",
+      "Check against the drawing: panels, four M3 × 60 and four M2 × 10 studs, eight M3 × 6 and six M2 × 6 screws, four foam pieces, eight tape strips and four silicone feet.",
       "https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf"
     ],
     "usb": [
@@ -140,92 +144,9 @@
       ]
     },
     {
-      "title": "Build the speaker shell",
-      "actions": [
-        "With all cables unplugged, compare the panels with page 1 of the enclosure drawing. Attach the upper and lower panels to the speaker with the supplied screws.",
-        "Fit the vented sides and front with the supplied adhesive. Keep the driver and vents clear."
-      ],
-      "check": "The cone has room to move. No panel bends when the screws are snug.",
-      "view": "speaker",
-      "plate": "stack",
-      "tools": [
-        "driver"
-      ],
-      "parts": [
-        "kit",
-        "shell"
-      ],
-      "link": [
-        "Seeed assembly PDF",
-        "https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf"
-      ],
-      "files": []
-    },
-    {
-      "title": "Fit feet and spacers",
-      "actions": [
-        "Fit the four feet underneath. On the top deck, use the spacer and washer order on page 2 of the drawing. Start each screw by hand.",
-        "Leave the speaker lead accessible."
-      ],
-      "check": "All four feet touch a level table and the deck sits square.",
-      "view": "speaker",
-      "plate": "stack",
-      "tools": [
-        "driver"
-      ],
-      "parts": [
-        "shell"
-      ],
-      "link": [
-        "Seeed assembly PDF",
-        "https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf"
-      ],
-      "files": []
-    },
-    {
-      "title": "Seat the microphone array",
-      "actions": [
-        "Orient the microphone openings upward. Align the actual mounting holes with the spacers and secure the board gently. Follow Seeed’s drawing if your revision differs from the illustration."
-      ],
-      "check": "Both microphones, the tiny BOOT button and USB ports remain accessible.",
-      "view": "board",
-      "plate": "ports",
-      "tools": [
-        "driver"
-      ],
-      "parts": [
-        "kit",
-        "shell"
-      ],
-      "link": [
-        "Seeed v1.1 STEP",
-        "https://files.seeedstudio.com/wiki/respeakerv3/ReSpeakerLitev1.1.step"
-      ],
-      "files": []
-    },
-    {
-      "title": "Connect the speaker and antenna",
-      "actions": [
-        "With the board unplugged, match the keyed speaker lead to the speaker socket. Attach the supplied antenna to the XIAO as shown by Seeed. Leave the microphones clear and keep wires away from the feet."
-      ],
-      "check": "No cable is trapped under a panel. Both USB ports are still empty.",
-      "view": "ports",
-      "plate": "ports",
-      "tools": [
-        "computer"
-      ],
-      "parts": [
-        "kit"
-      ],
-      "link": [
-        "Seeed firmware guide",
-        "https://wiki.seeedstudio.com/xiao_respeaker/"
-      ],
-      "files": []
-    },
-    {
       "title": "Check the audio firmware",
       "actions": [
+        "Do steps 3 to 5 on the loose board, while BOOT is easy to reach. Lay it on a dry, non-metal surface with the XIAO facing up. The pictures show it already mounted.",
         "Identify the existing XMOS image using Seeed’s instructions. This Muse revision requires 16 kHz I2S v1.0.9. If needed, follow the board-specific update and recovery instructions before changing it.",
         "Use only the port specified for the current operation. Disconnect before switching ports."
       ],
@@ -249,6 +170,7 @@
     {
       "title": "Flash the small XIAO",
       "actions": [
+        "With the board unplugged, press the supplied antenna onto the small round connector on the XIAO.",
         "Use the linked Muse SDK revision and ESP-IDF v6.0.1. Connect the data cable to the XIAO. Identify and back up that board with the SDK guide.",
         "From esp32/ run tools/board.sh seeed-respeaker-lite build and then idf.py -B build-seeed-respeaker-lite menuconfig. Set your private SDK token under ESP32 Device SDK. Rebuild and follow the linked flash command with your actual serial port."
       ],
@@ -273,8 +195,9 @@
     {
       "title": "Pair and test a question",
       "actions": [
+        "Find BOOT on the loose board. With the XIAO’s silver shield facing you and its USB-C port at the top, it is the tiny button on the right, marked B. R, on the left, is RESET. Usr and Mute on the other face of the board cannot replace BOOT.",
         "In Muse, turn on Allow community devices under Settings → Devices → Developer mode. Add MuseGadget-respeaker-XXXXXX, tap XIAO BOOT when prompted and finish Wi-Fi setup.",
-        "Once paired, hold BOOT, ask a short question and release. Before pairing, a five-second hold can clear setup."
+        "Once paired, hold BOOT, ask a short question and release. Before pairing, or while Mute is on, a five-second hold can clear setup. Unplug the board when you finish."
       ],
       "check": "Look for the text reply on the phone. This test does not establish speaker playback.",
       "view": "board",
@@ -294,16 +217,105 @@
       "files": []
     },
     {
-      "title": "Check the seating and cable slack",
+      "title": "Build the speaker shell",
+      "actions": [
+        "Unplug everything and open page 1 of the enclosure drawing. Set the speaker on the two 12 × 12 × 4 mm foam pads on the bottom plate. Pass its lead through the slot in the top plate.",
+        "Stand the four tabbed walls in the plate slots. Join the top and bottom plates with the four 60 mm M3 studs and eight M3 × 6 screws. The screws go into the studs, not into the speaker.",
+        "Stick the four outer panels over the walls with the eight strips of double-sided tape. Keep the driver and vents clear."
+      ],
+      "check": "The cone has room to move. No panel bends when the screws are snug.",
+      "view": "speaker",
+      "plate": "stack",
+      "tools": [
+        "driver"
+      ],
+      "parts": [
+        "kit",
+        "shell"
+      ],
+      "link": [
+        "Seeed assembly PDF",
+        "https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf"
+      ],
+      "files": []
+    },
+    {
+      "title": "Fit the feet and small plate",
+      "actions": [
+        "Fit the four silicone feet under the corners of the case.",
+        "Follow page 2 of the drawing. Stand the four M2 × 10 studs on the small plate and fix them from below with four M2 × 6 screws. The drawing shows no washers.",
+        "Bring the speaker lead up through the slot in the small plate. Rest the plate on the case with the two 10 × 10 × 8 mm foam blocks between them. Unverified: the drawing does not say how the foam and feet stay in place, so check yours for adhesive backing."
+      ],
+      "check": "All four feet touch a level table and the small plate sits level.",
+      "view": "speaker",
+      "plate": "stack",
+      "tools": [
+        "driver"
+      ],
+      "parts": [
+        "shell"
+      ],
+      "link": [
+        "Seeed assembly PDF",
+        "https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf"
+      ],
+      "files": []
+    },
+    {
+      "title": "Connect the speaker",
+      "actions": [
+        "With the board unplugged, hold it over the small plate with the microphones up. Match the keyed speaker lead to the SPK socket on the underside and push it in without force.",
+        "Lay the antenna on the small plate, clear of the microphones, studs and screws. Unverified: Seeed’s drawing leaves out the antenna, so this position is our suggestion."
+      ],
+      "check": "No cable is trapped under a panel. Both USB ports are still empty.",
+      "view": "ports",
+      "plate": "ports",
+      "tools": [
+        "computer"
+      ],
+      "parts": [
+        "kit"
+      ],
+      "link": [
+        "Seeed firmware guide",
+        "https://wiki.seeedstudio.com/xiao_respeaker/"
+      ],
+      "files": []
+    },
+    {
+      "title": "Fix the microphone board",
+      "actions": [
+        "Keep the microphones, Usr and Mute facing up and the XIAO facing down. Set the board on the four studs. Fix it gently with the last two M2 × 6 screws, through the two holes shown on page 2 of the drawing. Follow Seeed’s drawing if your revision differs from the illustration."
+      ],
+      "check": "Both microphones and both USB ports are clear. BOOT is now underneath, on the XIAO. The two buttons on top are Usr and Mute, not BOOT.",
+      "view": "board",
+      "plate": "stack",
+      "tools": [
+        "driver"
+      ],
+      "parts": [
+        "kit",
+        "shell"
+      ],
+      "link": [
+        "Seeed assembly PDF",
+        "https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf"
+      ],
+      "files": []
+    },
+    {
+      "title": "Check the seating, cable and BOOT",
       "actions": [
         "Unplug the board and measure the complete footprint, including the feet. Lower the stack into the tray with the slots behind it. Stop if the feet ride on the rim.",
-        "Reconnect with slack. Compare the two bases in the virtual tilt test. Keep the real unit on a level surface."
+        "Reconnect the XIAO with slack in the cable. Compare the two bases in the virtual tilt test. Keep the real unit on a level surface.",
+        "To repeat the question test, press BOOT in the narrow gap under the board. Face the XIAO’s USB-C end and reach in just to the right of the port with the thin plastic or wooden stick, never metal. RESET is on the left. Unverified: we worked this out from Seeed’s drawing and photos and have not tried it on a real kit."
       ],
       "check": "The unit sits flat, the cable is loose and the question test still works.",
       "view": "level",
       "plate": "balance",
       "tools": [
-        "measure"
+        "measure",
+        "stick"
       ],
       "parts": [
         "base",

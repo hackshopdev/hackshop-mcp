@@ -84,17 +84,18 @@ function reset() {
     dir = voice ? [1, -0.44, 0.34] : [0.48, -0.87, 1.35];
     focus = voice ? v3(0, 0, 49) : v3(0, -220, 70);
   } else if (voice) {
-    if (active === 2) {
+    const view = book.steps[active - 1]?.view;
+    if (view === "tray") {
       focus.z = 4;
       dir = [0.4, -0.9, 1.9];
       span = 186;
     }
-    if (active === 5 || active === 7 || active === 9) {
+    if (view === "board") {
       focus.z = 82;
       span = 139;
       dir = [0.18, -0.36, 1.49];
     }
-    if (active === 6 || active === 8) {
+    if (view === "ports") {
       focus.z = 70;
       dir = [1.8, 0.76, 0.7];
       span = 163;

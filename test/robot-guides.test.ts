@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { unzipSync } from "three/addons/libs/fflate.module.js";
 import { describe, expect, it } from "vitest";
 import sitemap from "../site/app/sitemap";
 import { buildProofIssues } from "../site/lib/build-proof";
@@ -102,4 +103,10 @@ describe("robot build guide publishing", () => {
           .includes('id="' + (g.slug === "camera-rover" ? "panel" : "demo") + '"'),
       ).toBe(true);
     });
+  it("ships the voice assistant kit with the same files the page serves", () => {
+    const base = "site/public/robot-guides/voice-assistant/";
+    const kit = unzipSync(new Uint8Array(readFileSync(base + "kit.zip")));
+    for (const name of ["guide.pdf", "sequence.json", "checklist.csv", "notices.txt", "stack.svg", "template.pdf"])
+      expect(Buffer.from(kit[name]).equals(readFileSync(base + name)), name).toBe(true);
+  });
 });
