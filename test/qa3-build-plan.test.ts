@@ -162,6 +162,24 @@ describe("other board overlays", () => {
     expect(lite.body_md).toContain("16 kHz v1.0.9 firmware is for Muse only");
   });
 
+  it("assembles the reSpeaker Lite in the order Seeed's drawing shows, after flashing", () => {
+    const matches = allBoards.filter(({ board }) => board.device_id === "seeed-respeaker-lite-xiao-esp32s3");
+    expect(matches).toHaveLength(2);
+    for (const { platform, board } of matches) {
+      const device = devices.find((entry) => entry.id === board.device_id)!;
+      const steps = buildPlan({ device, platform, board, printables: [], siteUrl: SITE_URL }).steps;
+      const ids = steps.map((step) => step.id);
+      expect(ids.indexOf("flash")).toBeGreaterThan(-1);
+      expect(ids.indexOf("flash")).toBeLessThan(ids.indexOf("assemble"));
+      const body = steps.find((step) => step.id === "assemble")!.body_md;
+      const order = ["bottom plate", "outer panels", "small plate", "socket under the reSpeaker board", "last two M2 screws"]
+        .map((text) => body.indexOf(text));
+      expect(order).not.toContain(-1);
+      expect(order).toEqual([...order].sort((left, right) => left - right));
+      expect(body).toContain("BOOT button face down");
+    }
+  });
+
   it("validates flash overlays in the schema", () => {
     const watcher = allBoards.find(({ board }) => board.device_id === "seeed-sensecap-watcher")!.board;
     expect(() => PlatformBoardSchema.parse({ ...watcher, flash: { ...watcher.flash, bogus: true } })).toThrow();

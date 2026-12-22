@@ -813,9 +813,13 @@ function assembleStep(
       why:
         "The acrylic stack keeps the microphones exposed, carries the board above the speaker and makes both USB-C ports reachable for recovery.",
       body_md:
-        "Power the board down. Keep the pre-soldered XIAO attached to the reSpeaker carrier. Mount the complete board on the upper acrylic deck, connect the keyed speaker lead, then fasten the upper and lower plates around the speaker. Start every fastener by hand and tighten only until secure. Snap the external antenna lead straight down onto the XIAO U.FL connector, place the antenna where its cable is relaxed, and leave both microphones clear. For flashing the XIAO and for power, plug the data cable into the small XIAO USB-C port, not the larger reSpeaker USB-C port.",
+        "Follow Seeed's enclosure drawing, linked below. Finish flashing and pairing first: once the kit is built, the XIAO and its BOOT button face down under the reSpeaker board. The two buttons on top are Usr and Mute.\n\n1. Unplug the board. If the antenna isn't on yet, press its lead straight down onto the XIAO U.FL connector.\n2. Set the speaker on the two 12 x 12 x 4 mm foam pads on the bottom plate and pass its lead up through the slot in the top plate. Stand the four tabbed walls in the plate slots, then join the plates with the four 60 mm studs and eight M3 screws. Tighten only until snug.\n3. Stick on the four outer panels with the eight tape strips and fit the four silicone feet.\n4. Fix the four 10 mm studs to the small plate from below with four M2 screws. Bring the speaker lead up through its slot and rest the plate on the case with the two 10 x 10 x 8 mm foam blocks between them.\n5. Plug the speaker lead into the socket under the reSpeaker board. Set the board on the studs with the microphones up and fix it with the last two M2 screws.\n\nKeep the antenna cable relaxed and both microphones clear. For power and for flashing the XIAO, use the small XIAO USB-C port, not the larger reSpeaker one.",
       commands: [],
       links: [
+        {
+          label: "Seeed enclosure drawing",
+          url: "https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf",
+        },
         {
           label: "Seeed reSpeaker/XIAO hardware guide",
           url: "https://wiki.seeedstudio.com/xiao_respeaker/",
