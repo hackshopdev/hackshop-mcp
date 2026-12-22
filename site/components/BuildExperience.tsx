@@ -74,7 +74,7 @@ export function BuildExperience({
             </h1>
             <EffortLine plan={plan} isEsp32={isEsp32} difficulty={difficulty} />
             <p className={styles.summary}>{plan.summary}</p>
-            <GalleryDeviceCover deviceId={plan.device_id} name={plan.name} />
+            <GalleryDeviceCover deviceId={plan.device_id} name={plan.name} large />
             <div className={styles.pillRow}>
               {tier ? <span className={styles.pill}>{tier}</span> : null}
               {price ? <span className={styles.pill}>{price}</span> : null}

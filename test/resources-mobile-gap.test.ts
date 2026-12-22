@@ -3,10 +3,10 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 
 // QA (390px, /resources/house-control-hue-home-assistant): ~120px of empty
-// space between the tag chips and "RELATED GUIDES". Under 980px the sidebar
-// moves above the article and its conversion card is hidden, so the sidebar's
-// "Related guides" heading kept the global h2 56px top margin on top of the
-// hero's own padding and margin.
+// space between the tag chips and "RELATED GUIDES". Under 980px the
+// sidebar stacks and its conversion card is hidden, so the "Related guides"
+// heading must not keep the global h2 56px top margin. The sidebar now follows
+// the article there, so a reader from search meets the answer first.
 
 const css = readFileSync(join(process.cwd(), "site", "app", "(en)", "resources", "editorial.module.css"), "utf8");
 
@@ -21,8 +21,12 @@ function mediaBlock(query: string): string {
   return "";
 }
 
-it("drops the sidebar heading's top margin once the sidebar stacks above the article", () => {
+it("drops the sidebar heading's top margin once the sidebar stacks", () => {
   expect(mediaBlock("max-width:980px")).toMatch(/\.sidebar h2\{margin-top:0\}/);
+});
+
+it("keeps the article ahead of the sidebar on small screens", () => {
+  expect(mediaBlock("max-width:980px")).not.toMatch(/\.sidebar\{[^}]*order:/);
 });
 
 it("keeps the desktop sidebar heading spacing below the conversion card", () => {

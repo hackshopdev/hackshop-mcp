@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { ECHO_HUB_FAMILY, ECHO_HUB_PATHS } from "@/lib/firmware-echo-hub";
 import { allFirmwareSlugs, getFirmwarePlaybookBySlug, targetAllowedValues } from "@/lib/firmware-pages";
 import { ContentPage, ContentSection } from "@/components/japanese/ContentPage";
+import { DevicePicture } from "@/components/editorial/LeadPicture";
+import { originalTile } from "@/lib/tile-media";
 import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import styles from "@/components/japanese/japanese.module.css";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
@@ -27,7 +29,8 @@ export default async function Page({ params }: Props) {
   const p = getFirmwarePlaybookBySlug((await params).slug);
   if (!p) notFound();
   const restricted = p.family === "amazon-echo" || ["valetudo-dreame-l10-pro", "wz-mini-hacks-wyze-cam-v3"].includes(p.id);
-  return <ContentPage category={families[p.family] ?? p.family} title={firmwareTitle(p)} intro={firmwareDescription(p)}>
+  return <ContentPage category={families[p.family] ?? p.family} title={firmwareTitle(p)} intro={firmwareDescription(p)}
+    picture={originalTile(p.device_id) && <DevicePicture deviceId={p.device_id} name={p.targets[0]?.marketing_name ?? firmwareTitle(p)} locale="ja" />}>
     <MakeThis deviceIds={[p.device_id]} locale="ja" surface="firmware_page" />
     <ContentSection title="対象機種と必須の識別情報">
       <p>{firmwareNote(p)}</p>

@@ -1,3 +1,5 @@
+import { DevicePicture, LeadSplit } from "@/components/editorial/LeadPicture";
+import { originalTile } from "@/lib/tile-media";
 import { pageMetadata } from "@/lib/page-metadata";
 import { MakeThis } from "@/components/uses/MakeThis";
 import { AgentPageBar } from "@/components/AgentPageBar";
@@ -109,6 +111,7 @@ export default async function FirmwarePlaybookDetailPage({ params }: Props) {
         </nav>
 
         <header className={styles.detailHero}>
+          <LeadSplit picture={originalTile(playbook.device_id) ? <DevicePicture deviceId={playbook.device_id} name={primaryTarget?.marketing_name ?? playbook.title} /> : null}>
           <div className={styles.badges}>
             <span className={styles.badge} data-compat={playbook.compatibility}>
               {compatibilityLabels[playbook.compatibility]}
@@ -143,6 +146,7 @@ export default async function FirmwarePlaybookDetailPage({ params }: Props) {
               </Link>
             </p>
           )}
+          </LeadSplit>
 
           <aside className={styles.humanGateBanner} data-risk={peakRisk}>
             <strong>You run the risky steps yourself</strong>

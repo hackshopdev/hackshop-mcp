@@ -44,6 +44,7 @@ export function ToolPage({
   showPricesChecked = false,
   pricesCheckedLabel = PRICES_CHECKED_LABEL,
   app,
+  picture,
 }: {
   path: string;
   crumb: string;
@@ -63,6 +64,8 @@ export function ToolPage({
   pricesCheckedLabel?: string;
   /** WebApplication JSON-LD for the tool pages (not the index). */
   app?: { name: string; description: string };
+  /** Picture beside the title. Hidden on phones so the tool stays near the top. */
+  picture?: ReactNode;
 }) {
   const isIndex = path === "/tools";
   const jsonLd: Array<Record<string, unknown>> = [
@@ -134,7 +137,7 @@ export function ToolPage({
           </ol>
         </nav>
 
-        {isIndex ? <CollectionCover kind="tools">{hero}</CollectionCover> : hero}
+        {isIndex ? <CollectionCover kind="tools">{hero}</CollectionCover> : picture ? <div className={styles.heroWithPicture}>{hero}{picture}</div> : hero}
 
         <section className={styles.toolArea} aria-label={toolLabel}>
           {children}

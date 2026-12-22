@@ -36,6 +36,24 @@
   overflow-wrap: anywhere;
 }
 
+.heroWithPicture > figure {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .heroWithPicture {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    align-items: center;
+    gap: 40px;
+    padding-bottom: 12px;
+  }
+
+  .heroWithPicture > figure {
+    display: block;
+  }
+}
+
 .intro p {
   margin: 0 0 12px;
   color: var(--hs-soft);
