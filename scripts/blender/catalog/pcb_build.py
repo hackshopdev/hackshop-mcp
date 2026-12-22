@@ -41,6 +41,7 @@ MATS = {
     "mlcc": ("#9a7f5e", 0, .42, .2, .06, 6), "mlcc2": ("#b79f7c", 0, .42, .2, .06, 6), "mlcc3": ("#7c6a55", 0, .45, .2, .06, 6), "resist": ("#121216", 0, .30, .4, .04, 6), "alumina": ("#e8e8e4", 0, .5, 0, .05, 6),
     "ledlens": ("#f2efe0", 0, .28, .4, .03, 5), "ledgreen": ("#d8f0b8", 0, .25, .4, 0, 5), "ledred": ("#f0b0a0", 0, .25, .4, 0, 5), "ledamber": ("#f3c860", 0, .25, .4, 0, 5), "phos": ("#e9d36a", 0, .5, 0, 0, 5),
     "orange": ("#d9861d", 0, .3, .5, 0, 5), "glass": ("#08090c", 0, .08, .6, 0, 1), "paper": ("#e9e7e0", 0, .5, 0, .03, 4), "red": ("#b3241c", 0, .45, 0, .05, 5),
+    "blasted": ("#808081", .4, .48, 0, .10, 14), "gunmetal": ("#38393b", .55, .50, 0, .08, 10), "thorgrey": ("#77777a", .4, .44, 0, .08, 10), "satin": ("#dcdcdb", .4, .38, 0, .05, 6), "panel": ("#17181a", 0, .42, .15, .05, 6), "anodised": ("#121214", .25, .36, 0, .05, 4), "flexback": ("#a8551c", 0, .4, .3, 0, 5), "substrate": ("#16302a", 0, .42, .2, .05, 6), "fr4sub": ("#2f6f6a", 0, .5, 0, .06, 6), "silicon": ("#3c4048", .6, .16, .3, .02, 2), "powder": ("#292a2d", 0, .52, 0, .22, 3.2), "contact": ("#8f7a50", 1, .36, 0, .05, 4), "tray": ("#212225", 0, .60, 0, .08, 6), "fan": ("#141416", 0, .48, 0, .06, 8), "copper": ("#c07a4e", 1, .32, 0, .05, 3),
     "sleeve": ("#23262e", 0, .4, .2, 0, 5), "fr4": ("#a79a5c", 0, .7, 0, .1, 8), "chipmark": ("#8b8b86", 0, .6, 0, 0, 5), "rubber": ("#1b1b1d", 0, .7, 0, .08, 6),
 }
 _mat = {}
@@ -453,6 +454,8 @@ def label(g, p, z, dx=0, dy=0, rot=0):
 
 def k_lid(g, p):
     w, h, t = p["w"], p["h"], p["t"]
+    if p.get("style") == "pan":
+        return lid_pan(g, p)
     g.box(0, 0, .12, w, h, .55, "epoxy2", .03)
     if p.get("style") == "2712":   # two steps run across the lid
         z0, z1, z2 = .67, t - .35, t
@@ -874,15 +877,16 @@ def k_rj45(g, p):
     g.box(0, D - t / 2, zb, W, t, Hh, "steel", .1)
     for s in (-1, 1):
         x = s * W / 2
-        hs = [[(3.0, zb + 4.6), (8.4, zb + 5.2), (8.4, zb + 6.8), (3.0, zb + 7.4)]]
+        hs = [] if p.get("plain") else [[(3.0, zb + 4.6), (8.4, zb + 5.2), (8.4, zb + 6.8), (3.0, zb + 7.4)]]
         g.prism([(0, zb), (D, zb), (D, tz - .02), (0, tz - .02)], min(x, x - s * t), max(x, x - s * t), "steel", holes=hs, axis="x")
-        g.poly([(x + s * .55, 3.2, zb + 5.2), (x + s * .55, 3.2, zb + 6.8), (x, 8.4, zb + 6.6), (x, 8.4, zb + 5.4)], "steel", True)
+        if not p.get("plain"):
+            g.poly([(x + s * .55, 3.2, zb + 5.2), (x + s * .55, 3.2, zb + 6.8), (x, 8.4, zb + 6.6), (x, 8.4, zb + 5.4)], "steel", True)
         g.box(x - s * .5, 6, zb + 4.4, .1, 6, 3.2, "void")
         g.box(s * (W / 2 + .02), 9.5, -.4, .36, 2.0, 1.4, "steel", .05)
         g.fillet(s * (W / 2 + .2), 9.5, 2.4, .8, .7, "r" if s > 0 else "l")
         g.box(s * (W / 2 + .003), D * .7, zb + .3, .02, .07, Hh - .6, "steeldark")
     g.box(0, D * .72, tz - .001, W - .5, .07, .006, "steeldark")
-    for s in (-1, 1):   # top grounding fingers
+    for s in (-1, 1) if not p.get("plain") else ():   # top grounding fingers
         slot(g, s * 4.0, 3.2, tz + .003, 2.2, 4.6)
         g.box(s * 4.0, 3.1, tz - .01, 1.45, 4.2, .05, "steel", .02)
     for i in range(8):
@@ -915,7 +919,7 @@ def k_usbb(g, p):
 
 def k_dcjack(g, p):
     W, Hh, D = 8.9, 10.8, 14.2
-    g.prism([(-W / 2, .1), (W / 2, .1), (W / 2, 6.4), (W / 2 - .1, 6.8)] + [(W / 2 * math.cos(a), 6.4 + (Hh - 6.4) * math.sin(a)) for a in [math.radians(k) for k in range(10, 171, 10)]] + [(-W / 2, 6.4)],
+    g.prism(rc(W, Hh - .1, 0, Hh / 2 + .05) if p.get("square") else [(-W / 2, .1), (W / 2, .1), (W / 2, 6.4), (W / 2 - .1, 6.8)] + [(W / 2 * math.cos(a), 6.4 + (Hh - 6.4) * math.sin(a)) for a in [math.radians(k) for k in range(10, 171, 10)]] + [(-W / 2, 6.4)],
             0, 3.4, "black", holes=[circle(0, 6.4, 3.2, 40)], axis="y")
     g.prism([(-W / 2, .1), (W / 2, .1), (W / 2, 6.0)] + [(4.1 * math.cos(a), 6.2 + 4.0 * math.sin(a)) for a in [math.radians(k) for k in range(0, 181, 10)]] + [(-W / 2, 6.0)], 3.4, D, "black", axis="y")
     g.prism(circle(0, 6.4, 3.25, 40), 3.3, 3.42, "void", axis="y")
@@ -1031,10 +1035,10 @@ def k_hdr(g, p):
                         a, b = k * math.tau / n, (k + 1) * math.tau / n
                         g.poly([(x + r0 * math.cos(a), y + r0 * math.sin(a), z0), (x + r0 * math.cos(b), y + r0 * math.sin(b), z0), (x + r1 * math.cos(b), y + r1 * math.sin(b), z1), (x + r1 * math.cos(a), y + r1 * math.sin(a), z1)], "solder", True)
             else:
-                g.prism(o, .12, hp, "black")
+                g.prism(o, .12, hp, p.get("plastic", "black"))
                 pin(g, x, y, hp - .05, top, pm)
     if not p.get("down"):
-        g.box(0, 0, .3, nx * pt - 1.0, ny * pt - 1.0, hp - .5, "black")
+        g.box(0, 0, .3, nx * pt - 1.0, ny * pt - 1.0, hp - .5, p.get("plastic", "black"))
 
 
 def k_pins(g, p):
@@ -1196,6 +1200,752 @@ def k_btn(g, p):
     g.cyl(0, 0, 3.5, w * .29, p.get("cap_h", 1.5), p.get("cap", "black"), 36, bev=.2)
 
 
+def k_tray(g, p):
+    """A moulded base with a pocket the board drops into."""
+    w, h, z0 = p["w"], p["h"], p["z0"]
+    cw, ch, cx, cy = p["cut"]
+    o = rr(w, h, 3.2, 10)
+    g.prism(o, z0 + .5, -2.6, "tray", caps=(True, True), smooth=True)
+    g.prism(rr(w - .8, h - .8, 2.9, 10), z0, z0 + .5, "tray")
+    i = rr(cw, ch, 1.3, 6, cx, cy)
+    g.prism(o, -2.6, .0, "tray", holes=[i], caps=(False, False), smooth=True)
+    a, q = o, rr(w - .7, h - .7, 2.9, 10)   # softened rim
+    for k in range(len(a)):
+        n = (k + 1) % len(a)
+        g.poly([(*a[k], 0), (*a[n], 0), (*q[n], .35), (*q[k], .35)], "tray", True)
+    g.prism(q, .34, .35, "tray", holes=[i], caps=(False, True))
+    g.prism(i, 0, .35, "tray", caps=(False, False))
+
+
+def k_screw(g, p):
+    d = p["d"]
+    if p.get("post"):
+        g.prism(circle(0, 0, d / 2, 6), 0, p["post"], "steeldark")
+        return
+    g.cyl(0, 0, 0, d / 2, .35, "epoxy2", 40, bev=.08)
+    g.cyl(0, 0, .35, d * .40, .75, "black", 40, bev=.22)
+    for r in (0, 90):
+        g.box(0, 0, 1.085, d * .46, d * .10, .02, "void", rot=r)
+        g.box(0, 0, 1.10, d * .30, d * .05, .008, "steeldark", rot=r)
+
+
+def k_dp(g, p):
+    W, Hh, D, t, zb = 16.6, 6.7, 14.2, .3, .1
+    tz = zb + Hh
+    o = [(-W / 2 + .5, zb + .55), (W / 2 - 2.6, zb + .55), (W / 2 - .5, zb + 2.4), (W / 2 - .5, tz - .5), (-W / 2 + .5, tz - .5)]
+    U = lambda s: [(s * 2.95 - 1.0, 1.7), (s * 2.95 + 1.0, 1.7), (s * 2.95 + .62, 7.2), (s * 2.95 - .62, 7.2)]
+    top = [U(s) for s in (-1, 1)] + [rc(.55, 2.0, s * 6.3, 5.6) for s in (-1, 1)]
+    g.prism(rc(W, D, 0, D / 2), tz - t, tz, "steel", holes=top)
+    for s in (-1, 1):   # the two latch springs, joined at the back
+        x = s * 2.95
+        g.poly([(x - .55, 2.1, tz - .75), (x + .55, 2.1, tz - .75), (x + .5, 7.25, tz - .02), (x - .5, 7.25, tz - .02)], "steel", True)
+        g.poly([(x - .55, 2.1, tz - 1.0), (x - .5, 7.25, tz - .27), (x + .5, 7.25, tz - .27), (x + .55, 2.1, tz - 1.0)], "steel", True)
+        g.box(s * (W / 2 - t / 2), D / 2, zb, t, D, Hh - .02, "steel", .05)
+        g.poly([(s * W / 2, 0, zb + .6), (s * W / 2, 0, tz - .3), (s * (W / 2 + .75), -.35, tz - .3), (s * (W / 2 + .75), -.35, zb + .6)], "steel")
+        g.poly([(s * W / 2, .25, zb + .6), (s * (W / 2 + .75), -.1, zb + .6), (s * (W / 2 + .75), -.1, tz - .3), (s * W / 2, .25, tz - .3)], "steel")
+        for y in (4.6, 11.0):
+            g.box(s * (W / 2 + .05), y, -.3, .35, 1.8, 2.2, "steel", .05)
+            g.fillet(s * (W / 2 + .2), y, 2.1, .7, .6, "r" if s > 0 else "l")
+    g.prism(rc(W - .02, Hh, 0, zb + Hh / 2), 0, .3, "steel", holes=[o], axis="y")
+    g.prism(rc(W - 2 * t, Hh - 2 * t, 0, zb + Hh / 2), .3, 9.4, "steeldark", holes=[o], axis="y")
+    g.box(0, 9.7, zb + .3, W - 2 * t, .6, Hh - .6, "void")
+    g.box(0, 6.0, zb + 3.3, 12.6, 9.4, 1.25, "black", .1)
+    for i in range(10):
+        g.box((i - 4.5) * 1.0, 5.4, zb + 4.55, .5, 7.6, .03, "gold")
+        g.box((i - 4.5) * 1.0, 5.4, zb + 3.27, .5, 7.6, .03, "gold")
+    g.box(0, D - t / 2, zb + .8, W, t, Hh - .8, "steel", .08)
+    for i in range(20):
+        g.box((i - 9.5) * .5, D + .1, .04, .22, 1.0, .12, "tin")
+
+
+def k_usba3(g, p):
+    """Dual-stacked Type-A with a plain folded shell and a pressed pad on the roof."""
+    W, Hh, D, t, zb = 13.2, 16.5, 17.8, .3, .2
+    tz = zb + Hh
+    wins = [rc(1.5, 1.3, s * 3.45, 15.2) for s in (-1, 1)]
+    g.prism(rc(W, D, 0, D / 2), tz - t, tz, "steel", holes=wins)
+    for s in (-1, 1):
+        g.box(s * 3.45, 15.2, tz - .22, .8, .9, .16, "steel", .04)
+    zig = [(-6.5, 13.4), (-1.7, 13.4), (0, 15.4), (1.7, 13.4), (6.5, 13.4)]   # folded flap over the back
+    for a, c in zip(zig, zig[1:]):
+        L, r = math.dist(a, c), math.degrees(math.atan2(c[1] - a[1], c[0] - a[0]))
+        g.box((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, tz - .002, L, .14, .012, "steeldark", rot=r)
+    # pressed pad
+    lo, hi = rr(9.0, 6.7, 1.0, 6, 0, 4.4), rr(7.9, 5.6, .8, 6, 0, 4.4)
+    for k in range(len(lo)):
+        n = (k + 1) % len(lo)
+        g.poly([(*lo[k], tz), (*lo[n], tz), (*hi[n], tz + .62), (*hi[k], tz + .62)], "steel", True)
+    g.poly([(x, y, tz + .62) for x, y in hi], "steel")
+    ops = [rc(W - .75, 6.3, 0, zb + z) for z in (4.0, 12.4)]
+    g.prism(rc(W, Hh, 0, zb + Hh / 2), 0, .3, "steel", holes=ops, axis="y")
+    for s in (-1, 1):
+        x = s * W / 2
+        g.box(x - s * t / 2, D / 2, zb, t, D, Hh, "steel", .08)
+        for z in (4.4, 12.9):   # pressed ribs along the sides
+            g.box(x + s * .12, 4.4, zb + z, .5, 6.4, 1.1, "steel", .22, 3)
+        g.box(x + s * .02, 13.4, zb + .2, .04, .1, Hh - .4, "steeldark")
+        g.box(x + s * .2, 1.8, zb + 7.7, .35, 1.7, 1.2, "steel", .1)
+        for y in (6.9, 12.0):
+            g.box(x + s * .35, y, -.3, .4, 1.8, 2.6, "steel", .06)
+            g.fillet(x + s * .5, y, 2.1, .6, .6, "r" if s > 0 else "l")
+    g.box(0, D - t / 2, zb, W, t, Hh, "steel", .08)
+    g.box(0, 9.6, zb + .3, W - .7, .5, Hh - .6, "void")
+    g.box(0, 5, zb + 7.45, W - .7, 9.6, 1.5, "steel", .1)
+    for z in (4.0, 12.4):
+        g.box(0, 5.4, zb + z + .75, 11.2, 9.0, 1.9, "black", .12)
+        for i in range(4):
+            g.box((i - 1.5) * 2.35, 5.2, zb + z + .69, 1.0, 7.4, .08, "gold")
+        for s in (-1, 1):   # retention springs rising from the floor of each port
+            x = s * 3.1
+            P = [(x - .95, 1.2, zb + z - 2.0), (x + .95, 1.2, zb + z - 2.0), (x + .95, 4.2, zb + z - 1.9), (x - .95, 4.2, zb + z - 1.9)]
+            g.poly(P, "steel", True)
+            g.poly([(x - .95, .7, zb + z - 3.0), (x + .95, .7, zb + z - 3.0), (x + .95, 1.2, zb + z - 2.0), (x - .95, 1.2, zb + z - 2.0)], "steel", True)
+        g.box(0, 5, zb + z - 3.15, W - .8, 9, .08, "steeldark")
+
+
+def k_sodimm(g, p):
+    """Right-angle 260-contact socket, 9.2 mm tall, with a latch arm on each side."""
+    H = 8.9
+    g.prism([(-2.5, .3), (2.4, .3), (2.4, 5.6), (3.6, 5.6), (3.6, 4.6), (4.0, 4.6), (4.0, 6.1), (2.6, 6.1), (2.6, H - .5), (2.2, H), (-1.9, H), (-2.5, H - .8)], -34.3, 34.3, "black", axis="x")
+    for x, y, *_ in fp(p)[0][:130]:
+        g.tube([(x, -2.35, H - .75), (x, -2.75, H - 1.0), (x, -3.0, H - 2.2), (x, -3.2, 1.0), (x, -3.4, .14), (x, -4.25, .09)], .27, .16, "contact")
+        g.box(x, -2.9, .5, .18, .5, H - 2.0, "epoxy2")
+    for x, y, *_ in fp(p)[0][130:]:
+        g.box(x, 3.2, 7.62, .27, 1.5, .1, "contact")
+    g.box(2.85, -2.9, .3, 1.7, .9, H - .8, "black", .1)
+    for s in (-1, 1):
+        g.box(s * 35.3, 0, .1, 2.7, 7.6, H - .2, "black", .25)
+        g.box(s * 35.6, 1.6, H - 1.8, 2.6, 5.2, 1.5, "black", .2)
+        g.box(s * 36.0, 9.0, .15, 1.3, 12.0, 5.2, "black", .2)
+        g.box(s * 36.45, 12.3, 1.2, .35, 17.0, 6.3, "steel", .08)     # spring arm
+        g.box(s * 35.75, 7.2, 7.2, 1.7, 7.0, .32, "steel", .08)
+        g.box(s * 35.55, 20.2, 7.1, 1.9, 2.0, 1.0, "steel", .12)
+        g.box(s * 37.1, 11.6, .1, 1.2, 3.0, .35, "steel", .08)        # solder tab
+        g.box(s * 36.75, 11.6, .1, .35, 3.0, 5.2, "steel", .08)
+
+
+def k_csi(g, p):
+    """22-way 0.5 mm flat-cable socket: metal cover, black flip latch on the cable side."""
+    g.box(0, .3, .05, 15.4, 4.3, 1.05, "black", .08)
+    g.box(0, -1.75, .1, 16.3, 1.35, 1.25, "black", .18)
+    for i in range(22):
+        x = (i - 10.5) * .5
+        g.box(x, -.55, 1.08, .24, 1.0, .07, "epoxy2")
+        g.box(x, 2.1, 1.1, .26, 1.0, .34, "tin", .03)
+        g.tube([(x, 2.4, .5), (x, 2.7, .4), (x, 2.85, .09), (x, 3.25, .08)], .2, .1, "tin")
+    g.box(0, .85, 1.1, 14.6, 1.7, .32, "tin", .06)
+    for s in (-1, 1):
+        g.box(s * 7.5, .8, .05, 1.3, 2.2, 1.35, "tin", .1)
+        g.box(s * 8.0, 1.2, .03, 1.0, 1.4, .16, "tin")
+
+
+def k_rahdr(g, p):
+    n = p["nx"]
+    for i in range(n):
+        x = (i - (n - 1) / 2) * 2.54
+        g.box(x, 2.9, .1, 2.5, 2.5, 2.5, "black", .15)
+        g.box(x, 6.9, 1.0, .64, 6.4, .64, "gold", .1)
+        g.tube([(x, 1.8, 1.3), (x, .3, 1.3), (x, 0, 1.0), (x, 0, -1.5)], .64, .64, "gold")
+
+
+def k_heatsink(g, p):
+    """Finned block, fins along x, with a round well and a flush fan. z0/z1 are heights above the board."""
+    w, h, z0, z1, R = p["w"], p["h"], p["z0"], p["z1"], p["well"]
+    zt, zb = z1 - 1.9, z0 + 2.2
+    seg = 24 if LOD else 96
+    well = [(R * math.cos(k * math.tau / seg), R * math.sin(k * math.tau / seg)) for k in range(seg)]
+    e = .3
+    g.prism(rc(w, h), zt, z1 - e, "powder", holes=[well], caps=(True, False))
+    a, c = rc(w, h), rc(w - 2 * e, h - 2 * e)
+    for k in range(4):
+        n = (k + 1) % 4
+        g.poly([(*a[k], z1 - e), (*a[n], z1 - e), (*c[n], z1), (*c[k], z1)], "powder")
+    r2 = [(x * (R + e) / R, y * (R + e) / R) for x, y in well]
+    g.prism(c, z1 - .001, z1, "powder", holes=[r2], caps=(False, True))
+    for k in range(seg):
+        n = (k + 1) % seg
+        g.poly([(*r2[k], z1), (*r2[n], z1), (*well[n], z1 - e), (*well[k], z1 - e)], "powder", True)
+    g.box(0, 0, z0, w, h, zb - z0, "powder", .15)
+    g.box(.1, -.1, z0 - .8, 37.6, h - .1, .82, "copper", .05)
+    # eight channels between nine walls
+    for i in range(9):
+        th = 1.1 if i in (0, 8) else .75
+        y = -h / 2 + .55 + i * (h - 1.1) / 8
+        if i in (0, 8):
+            g.box(0, y, zb - .01, w, th, zt - zb + .02, "powder")
+            continue
+        cx = math.sqrt(max(0, (R + .3) ** 2 - y * y)) if abs(y) < R else 0
+        L = w / 2 - cx
+        for s in (-1, 1):
+            g.box(s * (cx + L / 2), y, zb - .01, L, th, zt - zb + .02, "powder")
+    g.prism([(x * 1.012, y * 1.012) for x, y in well], zt - 4.0, zt + .01, "powder", holes=[well], caps=(True, False))   # shroud
+    g.box(0, 0, zb, w * .60, h * .9, .05, "void")
+    for k in range(3):
+        t = math.radians(100 + 120 * k)
+        g.cyl(15.0 * math.cos(t), 15.0 * math.sin(t), zb, 1.5, 6.0, "steeldark", 20)
+    # rotor
+    ro, top, n = 11.2, z1 - .75, 9
+    g.cyl(0, 0, top - 9, ro, 9, "fan", 72, bev=.55)
+    g.cyl(0, 0, top - .02, 1.0, .05, "steeldark", 24)
+    g.cyl(0, 0, top + .02, .55, .03, "void", 18)
+    g.box(4.6, -5.2, top - .01, 1.7, .7, .02, "void", rot=-40)
+    ns, nc = (4, 3) if LOD else (10, 8)
+    for k in range(n):
+        base = math.tau * k / n
+        def pt(i, j, off):
+            u, v = i / ns, j / nc
+            r = ro - .15 + u * (R - .7 - ro + .15)
+            th = base - .52 * u ** 1.25 + (v - .5) * (.50 + .10 * u)      # swept back, wider at the tip
+            z = top - .9 - .5 * u - 6.2 * (1 - v) ** 1.25 + off
+            return (r * math.cos(th), r * math.sin(th), z)
+        for off, fl in ((0, 0), (-.5, 1)):
+            for i in range(ns):
+                for j in range(nc):
+                    q = [pt(i, j, off), pt(i + 1, j, off), pt(i + 1, j + 1, off), pt(i, j + 1, off)]
+                    g.poly(q[::-1] if fl else q, "fan", True)
+        for i in range(ns):
+            for j, d in ((0, 1), (nc, -1)):
+                g.poly([pt(i, j, 0), pt(i + 1, j, 0), pt(i + 1, j, -.5), pt(i, j, -.5)][::d], "fan", True)
+        for j in range(nc):
+            g.poly([pt(ns, j, 0), pt(ns, j + 1, 0), pt(ns, j + 1, -.5), pt(ns, j, -.5)], "fan", True)
+    label(g, dict(p, _key=p["_key"], label=None), 0)
+    L = p["label"]
+    g.decal(p["_key"] + "-label", L["dx"], L["dy"], z1 + .012, L["w"], L["h"])
+
+
+def k_wires(g, p):
+    """A flat bundle of round wires along a smooth path."""
+    P = [Vector(q) for q in p["pts"]]
+    P = [P[0] * 2 - P[1]] + P + [P[-1] * 2 - P[-2]]
+    path = []
+    for i in range(1, len(P) - 2):
+        for k in range(4 if LOD else 12):
+            t = k / (4 if LOD else 12)
+            a, b, c, d = P[i - 1:i + 3]
+            path.append(.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    path.append(P[-2])
+    n, r, seg = p["n"], .5, 6 if LOD else 12
+    mi = g._m("rubber")
+    for w in range(n):
+        i0 = len(g.v)
+        for k, q in enumerate(path):
+            tan = (path[min(k + 1, len(path) - 1)] - path[max(k - 1, 0)]).normalized()
+            s = Vector((0, 1, 0)) - tan * tan.y
+            s.normalize()
+            u = tan.cross(s)
+            f = k / (len(path) - 1)
+            ctr = q + Vector((f * (w - (n - 1) / 2) * 1.25, (1 - f) * (w - (n - 1) / 2) * 1.05, 0))
+            for j in range(seg):
+                a = j * math.tau / seg
+                g.v.append(tuple(ctr + s * r * math.cos(a) + u * r * math.sin(a)))
+        for k in range(len(path) - 1):
+            for j in range(seg):
+                a, b = i0 + k * seg + j, i0 + k * seg + (j + 1) % seg
+                g.f.append(((a, b, b + seg, a + seg), mi, True, None))
+
+
+def k_lands(g, p):
+    pass
+
+
+def k_smdhdr(g, p):
+    """2 x n surface-mount socket standing on gull leads; square throats with bright contacts."""
+    n, H = p["nx"], 5.2
+    X = [(i - (n - 1) / 2) * 2.54 for i in range(n)]
+    W = n * 2.54 + .3
+    hs = [rc(.95, .95, x, s * 1.27) for x in X for s in (-1, 1)]
+    g.prism(rc(W, 5.0), H - 3.2, H, "black", holes=hs, hole_mat="void")
+    g.box(0, 0, .55, W, 5.0, H - 3.75, "black")
+    for x in X:
+        for s in (-1, 1):
+            g.prism([(x - .62, s * 1.27 - .62), (x + .62, s * 1.27 - .62), (x + .62, s * 1.27 + .62), (x - .62, s * 1.27 + .62)], H, H + .012, "epoxy2", holes=[rc(.95, .95, x, s * 1.27)])
+            g.box(x, s * 1.27 + .30, H - 1.6, .62, .22, 1.2, "steeldark", .05)
+            g.box(x, s * 1.27 - .30, H - 1.6, .62, .22, 1.2, "steeldark", .05)
+            g.box(x + 1.27, s * 2.501, .9, .5, .03, H - 1.6, "void")
+            g.tube([(x, s * 2.3, 1.1), (x, s * 2.75, 1.05), (x, s * 2.95, .7), (x, s * 3.1, .12), (x, s * 4.0, .1)], .64, .3, "tin")
+            g.fillet(x, s * 4.0, .8, .25, .22, "t" if s > 0 else "b")
+
+
+def k_flex(g, p):
+    """Flat cable leaving a socket at -y, lifting a little and settling on the table."""
+    w, zf = p["w"], -p["_t"] - p.get("drop", 2.0) + .1
+    P = [Vector(q) for q in ((0, 1, 1.0), (0, -2.0, 1.0), (0, -5.0, 1.35), (0, -8.5, .9), (0, -12.5, -.9), (0, -16.5, zf + .25), (0, -20.5, zf + .06), (0, -23, zf + .05))]
+    path, N = [], 3 if LOD else 8
+    for i in range(1, len(P) - 2):
+        for k in range(N):
+            t = k / N
+            a, b, c, d = P[i - 1:i + 3]
+            path.append(.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    path.append(P[-2])
+    u0, v0, u1, v1 = ATLAS[p["_key"] + "-art"]
+    L = len(path) - 1
+    for i in range(L):
+        a, b = path[i], path[i + 1]
+        t0, t1 = v0 + (v1 - v0) * (1 - i / L), v0 + (v1 - v0) * (1 - (i + 1) / L)
+        g.poly([(-w / 2, b.y, b.z), (w / 2, b.y, b.z), (w / 2, a.y, a.z), (-w / 2, a.y, a.z)], "atlas", True, uv=((u0, t1), (u1, t1), (u1, t0), (u0, t0)))
+        g.poly([(-w / 2, a.y, a.z - .12), (w / 2, a.y, a.z - .12), (w / 2, b.y, b.z - .12), (-w / 2, b.y, b.z - .12)], "flexback", True)
+        for s in (-1, 1):
+            g.poly([(s * w / 2, a.y, a.z), (s * w / 2, b.y, b.z), (s * w / 2, b.y, b.z - .12), (s * w / 2, a.y, a.z - .12)][::s], "flexback", True)
+
+
+def k_standoff(g, p):
+    d, h = p["d"], p["h"]
+    g.prism(circle(0, 0, d / 2, 48), .02, h * .55, "tin", smooth=True)
+    g.cyl(0, 0, h * .55 - .01, d / 2, .3, "tin", 48, r2=d / 2 - .55, cap=False)
+    g.prism(circle(0, 0, d / 2 - .55, 48), h * .55 + .28, h, "tin", holes=[circle(0, 0, 1.0, 28)], smooth=True, hole_mat="steeldark")
+    g.cyl(0, 0, h * .5, 1.0, .05, "void", 24)
+
+
+def k_strip(g, p):
+    g.box(0, 0, .03, p["w"], p["h"], .09, "paper", .02)
+    label(g, p, .127)
+
+
+def k_m2(g, p):
+    W, D, H = 22.2, 6.6, 4.1
+    g.prism([(-3.3, .15), (3.3, .15), (3.3, H - .5), (2.9, H), (-1.2, H), (-1.5, H - .35), (-3.3, H - .35)], -W / 2, W / 2, "black", axis="x")
+    for x, y, *_ in fp(p)[0]:
+        s = 1 if y > 0 else -1
+        g.tube([(x, s * 2.9, 1.2), (x, s * 3.5, 1.1), (x, s * 3.75, .15), (x, s * 4.8, .1)], .22, .16, "tin")
+        if s < 0:
+            g.box(x, -2.4, H - .352, .2, 1.5, .02, "contact")
+    for s in (-1, 1):
+        g.box(s * (W / 2 - .5), -2.2, .1, 1.0, 3.4, H - .1, "black", .12)
+        g.box(s * (W / 2 + .1), 1.5, .03, .8, 2.2, .3, "tin", .04)
+    label(g, p, H + .004, dy=.8)
+
+
+def k_usba1(g, p):
+    """Single Type-A, folded shell with two hold-down springs on the roof."""
+    W, Hh, D, t, zb = 13.1, 6.7, 12.6, .3, .1
+    tz = zb + Hh
+    U = lambda s: [(s * 3.05 - 1.75, 1.2), (s * 3.05 - 1.25, 1.2), (s * 3.05 - .75, 5.0), (s * 3.05 + .75, 5.0), (s * 3.05 + 1.25, 1.2), (s * 3.05 + 1.75, 1.2), (s * 3.05 + 1.1, 5.4), (s * 3.05 - 1.1, 5.4)]
+    g.prism(rc(W, D, 0, D / 2), tz - t, tz, "steel", holes=[U(-1), U(1)])
+    g.prism(rc(W, Hh, 0, zb + Hh / 2), 0, .3, "steel", holes=[rc(W - .75, Hh - .8, 0, zb + Hh / 2)], axis="y")
+    for s in (-1, 1):
+        g.box(s * (W / 2 - t / 2), D / 2, zb, t, D, Hh - .02, "steel", .06)
+        g.poly([(s * W / 2, .0, zb + .4), (s * W / 2, .0, tz - .4), (s * (W / 2 + .7), -.4, tz - .4), (s * (W / 2 + .7), -.4, zb + .4)], "steel")
+        g.box(s * (W / 2 + .1), 8.0, -.3, .4, 2.0, 2.4, "steel", .06)
+        g.fillet(s * (W / 2 + .3), 8.0, 2.4, .7, .6, "r" if s > 0 else "l")
+        x = s * 3.05
+        g.poly([(x - .75, 1.0, zb + 4.5), (x + .75, 1.0, zb + 4.5), (x + .7, 5.0, tz - t), (x - .7, 5.0, tz - t)], "steel", True)
+    g.box(0, D + .35, zb, W - .6, .9, Hh - 1.6, "black", .1)
+    g.box(0, D - .1, zb, W, t, Hh, "steel", .06)
+    g.box(0, 9.0, zb + .3, W - .7, .5, Hh - .6, "void")
+    g.box(0, 5.2, zb + .3, 11.2, 8.6, 1.9 + .6, "black", .12)
+    g.box(0, 5, zb + .02, W - .4, D - 1, .25, "steel")
+    for i in range(4):
+        x = (i - 1.5) * (2.5 if i in (0, 3) else 2.0)
+        g.box(x, 5.0, zb + 2.78, 1.0, 7.0, .06, "gold")
+        g.tube([(x, D + .5, 2.3), (x, D + 1.0, 2.25), (x, D + 1.35, 1.7), (x, D + 1.3, -1.5)], .95, .3, "tin")
+
+
+def k_jsth(g, p):
+    n, pt, w, d, h = p["n"], p["pitch"], p["w"], p["d"], p["h"]
+    e = .65
+    if p.get("open"):    # open-topped side-entry shroud
+        g.box(0, d / 2, .1, w, d, .8, "cream", .06)
+        for s in (-1, 1):
+            g.box(s * (w / 2 - .4), d / 2, .1, .8, d, h, "cream", .08)
+            g.box(s * w * .28, .35, h - .9, w * .2, .7, .9, "cream", .08)
+        g.box(0, d - .5, .1, w, 1.0, h, "cream", .08)
+        for i in range(n):
+            x = (i - (n - 1) / 2) * pt
+            g.box(x, d * .5, h * .45, .6, d * .72, .6, "tin", .1)
+    else:
+        g.prism(rc(w, h, 0, .1 + h / 2), 0, d * .72, "cream", holes=[rc(w - 2 * e, h - 1.1, 0, .1 + h / 2)], axis="y")
+        g.box(0, d * .86 - .01, .1, w, d * .28, h, "cream", .05)
+        g.box(0, d * .70, .5, w - 1.2, .1, h - .9, "void")
+        for i in range(n):
+            g.box((i - (n - 1) / 2) * pt, d * .4, .1 + h * .5, .3, d * .6, .3, "gold", .04)
+    for i in range(n):
+        x = (i - (n - 1) / 2) * pt
+        g.tube([(x, d - .1, .8), (x, d + .25, .7), (x, d + .4, .1), (x, d + 1.0, .08)], .32, .16, "tin")
+        g.fillet(x, d + 1.0, .4, .25, .14, "t")
+    for s in (-1, 1):
+        g.box(s * (w / 2 + .3), 1.6, .03, .8, 1.6, .25, "tin", .04)
+
+
+def k_die(g, p):
+    """Bare silicon on a laminate carrier."""
+    w, h, t, d = p["w"], p["h"], p["t"], p["die"]
+    g.box(0, 0, .1, w, h, t - .1, "substrate", .03)
+    g.prism(rr(d + 1.0, d + 1.0, .7, 6), t, t + .12, "epoxy2")
+    g.box(0, 0, t, d, d, .75, "silicon", .03)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            g.box(sx * (w / 2 - .5), sy * (h / 2 - .5), t, .45, .45, .012, "copper")
+    label(g, p, t + .757)
+
+
+def lid_pan(g, p):
+    """Nickel-plated spreader: wide flat flange, raised square centre."""
+    w, h, t = p["w"], p["h"], p["t"]
+    g.box(0, 0, .12, w, h, .55, "fr4sub", .03)
+    s, z1 = w - .35, t - .55
+    o = rr(s, s, .9, 10)
+    g.prism(o, .67, z1 - .15, "lid", smooth=True)
+    i = rr(s - .3, s - .3, .8, 10)
+    for k in range(len(o)):
+        n = (k + 1) % len(o)
+        g.poly([(*o[k], z1 - .15), (*o[n], z1 - .15), (*i[n], z1), (*i[k], z1)], "lid", True)
+    c = s - 3.0
+    rs = [(c, z1, 1.5), (c - .25, z1 + .06, 1.45), (c - .75, t - .1, 1.3), (c - 1.05, t, 1.2)]
+    loops = [rr(a, a, r, 10) for a, _, r in rs]
+    g.prism(i, z1 - .01, z1, "lid", holes=[loops[0]], caps=(False, True))
+    for (la, a), (lb, b_) in zip(zip(loops, rs), zip(loops[1:], rs[1:])):
+        for k in range(len(la)):
+            n = (k + 1) % len(la)
+            g.poly([(*la[k], a[1]), (*la[n], a[1]), (*lb[n], b_[1]), (*lb[k], b_[1])], "lid", True)
+    g.poly([(x, y, t) for x, y in loops[-1]], "lid")
+    r = math.radians((p.get("label") or {}).get("rot", 0))
+    g.cyl(-s / 2 + 1.0, -s / 2 + 1.0, z1 - .005, .24, .012, "void", 20) if (p.get("label") or {}).get("rot") == 90 else g.cyl(s / 2 - 1.0, s / 2 - 1.0, z1 - .005, .24, .012, "void", 20)
+    label(g, p, t + .006)
+
+
+def k_slidebtn(g, p):
+    """Low metal-capped push button, 4.7 x 3.4 mm."""
+    g.box(0, 0, .05, 4.6, 3.3, .7, "black", .08)
+    g.prism(rr(4.7, 3.4, .35), .7, 1.35, "steel", holes=[rc(1.7, 1.2)])
+    g.box(0, 0, .75, 1.65, 1.15, .75, "brass", .1)
+    g.box(0, 0, 1.45, 1.35, .45, .25, "epoxy2", .08)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            g.box(sx * 2.85, sy * 1.0, .03, 1.1, .6, .22, "tin", .04)
+            g.fillet(sx * 3.4, sy * 1.0, .6, .2, .2, "r" if sx > 0 else "l")
+
+
+def k_panscrew(g, p):
+    d = p["d"]
+    g.cyl(0, 0, 0, d / 2, 1.5, "steel", 40, bev=.45)
+    for r in (0, 90):
+        g.box(0, 0, 1.49, d * .46, d * .11, .02, "void", rot=r + 20)
+
+
+def k_dphdmi(g, p):
+    """HDMI below, DisplayPort above, in one shell; black insulator shows at the sides."""
+    W, D, zt = 17.0, 17.0, 17.2
+    t = .3
+    U = lambda s: [(s * 3.0 - 1.35, .9), (s * 3.0 - .95, .9), (s * 3.0 - .6, 5.0), (s * 3.0 + .6, 5.0), (s * 3.0 + .95, .9), (s * 3.0 + 1.35, .9), (s * 3.0 + .95, 5.4), (s * 3.0 - .95, 5.4)]
+    g.prism(rc(W, 13.4, 0, 6.7), zt - t, zt, "steel", holes=[U(-1), U(1), rc(.7, 2.4, -7.2, 3.4), rc(.7, 2.4, 7.2, 3.4)])
+    dpo = [(-W / 2 + .9, 10.2), (W / 2 - 2.4, 10.2), (W / 2 - .9, 11.7), (W / 2 - .9, 16.2), (-W / 2 + .9, 16.2)]
+    hd = [(-5.2, 2.0), (5.2, 2.0), (7.2, 3.8), (7.2, 6.3), (-7.2, 6.3), (-7.2, 3.8)]
+    g.prism(rc(W, 8.0, 0, zt - 4.0), 0, .3, "steel", holes=[dpo], axis="y")
+    g.prism(rc(W, 7.4, 0, 3.9), 0, .3, "steel", holes=[hd], axis="y")
+    g.box(0, .9, 7.6, W - .4, 1.2, 1.7, "black", .1)
+    for s in (-1, 1):
+        g.box(s * (W / 2 - t / 2), 6.7, zt - 8.0, t, 13.4, 8.0, "steel", .06)
+        g.box(s * (W / 2 - t / 2), 3.6, .2, t, 7.2, 7.4, "steel", .06)
+        g.box(s * (W / 2 + .25), 3.0, 4.0, .5, 1.6, .5, "steel", .1)
+        g.box(s * (W / 2 + .15), 4.5, -.3, .4, 2.0, 2.4, "steel", .06)
+        g.fillet(s * (W / 2 + .3), 4.5, 2.2, .7, .6, "r" if s > 0 else "l")
+    g.box(0, 9.4, .1, W - .8, 14.6, zt - .5, "black", .15)      # insulator, starting behind the throats
+    g.box(0, 15.7, .1, W - .8, 2.6, zt - 2.0, "black", .15)
+    for z0, z1, hole in ((9.3, 17.0, dpo), (.4, 7.4, hd)):
+        g.prism(rc(W - .7, z1 - z0, 0, (z0 + z1) / 2), .3, 2.2, "steeldark", holes=[hole], axis="y")
+    g.box(0, 1.6, 13.2, 12.4, 1.6, 1.2, "epoxy2", .08)
+    g.box(0, 1.6, 4.0, 10.6, 1.6, .9, "epoxy2", .08)
+    for i in range(10):
+        g.box((i - 4.5) * 1.05, 1.5, 13.14, .5, 1.5, .06, "gold")
+        g.box((i - 4.5) * .95, 1.5, 3.95, .45, 1.5, .05, "gold")
+
+
+def k_nanosink(g, p):
+    """Black extrusion: fins run along x and splay; the two outer tall fins carry flat rails for a fan."""
+    w, z0, z1 = p["w"], p["z0"], p["z1"]
+    zb = z0 + 4.0
+    g.box(0, 0, z0, w, 40.0, 4.0, "anodised", .25)
+    g.box(0, -.5, z0 - .9, 30, 30, .95, "alu", .05)
+    def fin(y0, ya, za, th):
+        g.prism([(y0 - th * .75, zb - .2), (y0 + th * .75, zb - .2), (ya + th / 2, za), (ya - th / 2, za)], -w / 2, w / 2, "anodised", axis="x")
+    for s in (-1, 1):
+        fin(s * 19.0, s * 22.0, zb + 4.6, .9)
+        fin(s * 15.8, s * 19.6, zb + 8.6, .9)
+        fin(s * 11.6, s * 14.6, z1 - 1.5, 1.5)
+        fin(s * 7.0, s * 8.8, z1 - .8, .95)
+        fin(s * 2.4, s * 3.0, z1 - .8, .95)
+        hs = [circle(sx * 17.1, 0, 1.6, 32) for sx in (-1, 1)]
+        yc = s * 17.2
+        o = rc(w, 8.8, 0, yc)
+        hs = [[(x, y + yc) for x, y in h] for h in hs]
+        g.prism(o, z1 - 1.9, z1, "anodised", holes=hs)
+    g.decal(p["_key"] + "-art", 1.6, -17.0, z1 + .012, 8.4, 7.4)
+
+
+def k_cad(g, p):
+    """Triangles from a maker's CAD file, one finish per group."""
+    import numpy as np
+    path = p["file"].replace(".npz", "-web.npz") if LOD else p["file"]   # both come from recomputer_cad.py
+    d = np.load(path)
+    z = p["z0"]
+    for m in d.files:
+        T = d[m].reshape(-1, 3)
+        i, mi = len(g.v), g._m(m)
+        g.v += [(float(a), float(b), float(c) + z) for a, b, c in T]
+        g.f += [((i + k, i + k + 1, i + k + 2), mi, True, None) for k in range(0, len(T), 3)]
+    P = p.get("panel")
+    if P:
+        face(g, p, P["x0"], P["x1"], P["y"], P["z0"] + z, P["z1"] + z)
+
+
+def face(g, p, x0, x1, y, z0, z1):
+    """The part's art on an upright plane that faces -y."""
+    u0, v0, u1, v1 = ATLAS[p["_key"] + "-art"]
+    g.poly([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], "atlas", uv=((u0, v0), (u1, v0), (u1, v1), (u0, v1)))
+
+
+def rz(x0, z0, x1, z1, r=0):
+    """Rounded rectangle given by its corners."""
+    return rr(x1 - x0, z1 - z0, r, 8, (x0 + x1) / 2, (z0 + z1) / 2) if r else rc(x1 - x0, z1 - z0, (x0 + x1) / 2, (z0 + z1) / 2)
+
+
+def clip(poly, x0, y0, x1, y1):
+    """Convex polygon cut to a rectangle."""
+    for ax, lim, sg in ((0, x0, 1), (0, x1, -1), (1, y0, 1), (1, y1, -1)):
+        out = []
+        for a, b in zip(poly, poly[1:] + poly[:1]):
+            da, db = sg * (a[ax] - lim), sg * (b[ax] - lim)
+            if da >= 0:
+                out.append(a)
+            if da * db < 0:
+                t = da / (da - db)
+                out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+        poly = out
+        if len(poly) < 3:
+            return None
+    return poly
+
+
+def turned(g, W, D, fn):
+    """Run fn in a frame turned half way round the box, so rear faces are drawn like front ones."""
+    t = G()
+    fn(t)
+    i = len(g.v)
+    g.v += [(W - x, D - y, z) for x, y, z in t.v]
+    for f, mi, sm, uv in t.f:
+        g.f.append((tuple(i + k for k in f), g._m(t.mats[mi]), sm, uv))
+
+
+# ports drawn into a wall at y = 0, looking at the opening from -y. Each returns the hole it needs.
+
+
+def p_usbc(g, x, z, up=False, y=.5):
+    w, h = (3.2, 9.0) if up else (9.0, 3.2)
+    g.prism(rr(w, h, 1.6, 10, x, z), y, y + 7, "steel", holes=[rr(w - .55, h - .55, 1.33, 10, x, z)], axis="y", smooth=True)
+    g.box(x, y + 3.6, z - (3.1 if up else .35), .7 if up else 6.2, 6.2, 6.2 if up else .7, "epoxy2", .1)
+    return rr(w + .7, h + .7, 1.95, 10, x, z)
+
+
+def p_usba(g, x, z0, z1, y=.6, tongue="black"):
+    """Dual stacked Type-A."""
+    W, H = 13.3, z1 - z0
+    ops = [rz(x - 6.2, z0 + a, x + 6.2, z0 + a + 5.3) for a in (.75, H - 6.05)]
+    g.prism(rz(x - W / 2, z0, x + W / 2, z1), y, y + .4, "steel", holes=ops, axis="y")
+    g.prism(rz(x - W / 2, z0, x + W / 2, z1), y + .4, y + 8, "steeldark", holes=ops, axis="y")
+    for a in (.75, H - 6.05):
+        g.box(x, y + 4.6, z0 + a + 2.9, 11.0, 7.6, 1.8, tongue, .1)
+        for i in range(4):
+            g.box(x + (i - 1.5) * 2.35, y + 4.6, z0 + a + 2.83, 1.0, 7.0, .08, "gold")
+        for s in (-1, 1):
+            g.poly([(x + s * 3.1 - .8, y + .3, z0 + a + .3), (x + s * 3.1 + .8, y + .3, z0 + a + .3), (x + s * 3.1 + .8, y + 4, z0 + a + 1.2), (x + s * 3.1 - .8, y + 4, z0 + a + 1.2)], "steel", True)
+    for s in (-1, 1):
+        g.poly([(x + s * W / 2, y, z0 + .8), (x + s * W / 2, y, z1 - .8), (x + s * (W / 2 + .5), y - .35, z1 - .8), (x + s * (W / 2 + .5), y - .35, z0 + .8)], "steel")
+    return rz(x - W / 2 - .7, z0 - .6, x + W / 2 + .7, z1 + .5, .7)
+
+
+def p_rj45(g, x, z0, z1, y=.6, W=15.6):
+    op = [(x - 5.9, z0 + 4.0), (x - 3.2, z0 + 4.0), (x - 3.2, z0 + 1.2), (x + 3.2, z0 + 1.2), (x + 3.2, z0 + 4.0), (x + 5.9, z0 + 4.0), (x + 5.9, z1 - 1.9), (x - 5.9, z1 - 1.9)]
+    g.prism(rz(x - W / 2, z0, x + W / 2, z1), y, y + .5, "steel", holes=[op], axis="y")
+    g.prism(rz(x - W / 2, z0, x + W / 2, z1), y + .5, y + 9, "black", holes=[op], axis="y")
+    for i in range(8):
+        g.tube([(x + (i - 3.5) * 1.02, y + 1.5, z1 - 2.2), (x + (i - 3.5) * 1.02, y + 6.5, z1 - 5.0)], .4, .2, "gold")
+    return rz(x - W / 2 - .5, z0 - .5, x + W / 2 + .5, z1 + .4, .6)
+
+
+def p_dp(g, x, z0, z1, y=.6, hdmi=False):
+    W = 14.6 if hdmi else 16.4
+    zt, zb = z1 - .5, z0 + .5
+    o = [(x - W / 2 + .5 + (1.9 if hdmi else 0), zb), (x + W / 2 - (2.4 if hdmi else .5), zb), (x + W / 2 - .5, zb + (2.0 if hdmi else 0)), (x + W / 2 - .5, zt - (0 if hdmi else 2.0)),
+         (x + W / 2 - (.5 if hdmi else 2.4), zt), (x - W / 2 + .5, zt)] + ([(x - W / 2 + .5, zb + 2.0)] if hdmi else [])
+    c = [((u - x) * 1.045 + x, (v - (z0 + z1) / 2) * 1.13 + (z0 + z1) / 2) for u, v in o]
+    g.prism(c, y, y + 8, "steel", holes=[o], axis="y")
+    g.box(x, y + 4.5, (z0 + z1) / 2 - .5, W - 4, 7.0, 1.1, "black", .08)
+    for s in (-1, 1):
+        g.poly([(x + s * 3.2 - .7, y + 1.2, zt - 1.2), (x + s * 3.2 + .7, y + 1.2, zt - 1.2), (x + s * 3.2 + .7, y + 6, zt - .1), (x + s * 3.2 - .7, y + 6, zt - .1)], "steel", True)
+        g.poly([(x + s * 3.2 - .7, y + .6, zb + .9), (x + s * 3.2 + .7, y + .6, zb + .9), (x + s * 3.2 + .7, y + 6, zb + .05), (x + s * 3.2 - .7, y + 6, zb + .05)], "steel", True)
+    return rz(x - W / 2 - .6, z0 - .5, x + W / 2 + .6, z1 + .4, .9)
+
+
+def button(g, x, z, r, mat="gunmetal"):
+    g.cyl(x, -.55, z, r, 3, mat, 36, axis="y", bev=.25)
+    g.prism(circle(x, z, r * .58, 28), -.57, -.54, "void", holes=[circle(x, z, r * .44, 28)], axis="y")
+    return circle(x, z, r + .3, 36)
+
+
+def slats(g, x0, y0, x1, y1, slope, pitch, bar, z0, z1, mat, axis, phase=0.0):
+    """Diagonal bars filling a window; bar is their width measured along x."""
+    H = y1 - y0
+    dx = H / slope
+    n0 = int((x0 - abs(dx) - x1) / pitch) - 2
+    for k in range(n0, -n0):
+        a = x0 + phase + k * pitch
+        q = clip([(a, y0), (a + bar, y0), (a + bar + dx, y1), (a + dx, y1)] if dx > 0 else [(a, y0), (a + bar, y0), (a + bar + dx, y1), (a + dx, y1)], x0 - .3, y0 - .3, x1 + .3, y1 + .3)
+        if q:
+            g.prism(q, z0, z1, mat, axis=axis)
+
+
+def rim(g, outer, z0, z1, e, mat, holes=()):
+    """Slab whose top edge is broken by a small chamfer."""
+    (x0, y0), (x1, y1) = outer
+    a, c = rz(x0, y0, x1, y1), rz(x0 + e, y0 + e, x1 - e, y1 - e)
+    g.prism(a, z0, z1 - e, mat, holes=holes, caps=(True, False))
+    g.prism(c, z1 - .02, z1, mat, holes=holes, caps=(False, True))
+    for k in range(4):
+        n = (k + 1) % 4
+        g.poly([(*a[k], z1 - e), (*a[n], z1 - e), (*c[n], z1), (*c[k], z1)], mat)
+
+
+def simple_fan(g, x, y, z, R, hub, n, h=7):
+    g.cyl(x, y, z - h, hub, h, "fan", 64, bev=.6)
+    ns, nc = (4, 2) if LOD else (9, 5)
+    for k in range(n):
+        def pt(i, j):
+            u, v = i / ns, j / nc
+            r, th = hub - .2 + u * (R - hub), math.tau * k / n - .5 * u ** 1.2 + (v - .5) * (.62 - .12 * u)
+            return (x + r * math.cos(th), y + r * math.sin(th), z - 1.2 - h * .75 * (1 - v) ** 1.2)
+        for i in range(ns):
+            for j in range(nc):
+                g.poly([pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)], "fan", True)
+
+
+def k_agxorin(g, p):
+    W, D, H, zs, xs = 110.0, 110.0, 71.65, 23.0, 94.0     # silver starts at zs and ends at xs
+    B_, S = "gunmetal", "blasted"
+    # top
+    rim(g, ((0, 0), (xs, D)), 70.05, H, .28, S, holes=[rz(2.0, 2.0, 92.3, 108.0, .3)])
+    slats(g, 2.0, 2.0, 92.3, 108.0, 1.16, 5.75, 3.0, 70.05, H - .05, S, "z", .6)
+    g.prism(rz(1.5, 1.5, xs - .1, 108.5), 66.6, 67.6, S, holes=[circle(45.5, 54, 37.0, 96)], hole_mat="void")
+    g.box(45.5, 54, 40, 80, 80, 13, "void")
+    simple_fan(g, 45.5, 54, 65.5, 35.6, 14.5, 7, 9)
+    for k in range(7):     # fan struts
+        a = math.tau * k / 7 + .3
+        g.box(45.5 + 25 * math.cos(a), 54 + 25 * math.sin(a), 65.7, 23, 1.0, .8, "fan", rot=math.degrees(a) + 12)
+    # walls of the silver shell
+    fx = p_usbc(g, 18.7, 26.3)
+    g.prism(rz(0, zs, xs, 70.06), 0, 1.6, S, holes=[rz(2.0, 47.6, 92.5, 69.0, .3), fx], axis="y")
+    slats(g, 2.0, 47.6, 92.5, 69.0, -1.2, 5.83, 2.9, 0.03, 1.6, S, "y", 3.6)
+    g.box(xs / 2, 2.5, 24, xs - 4, 1.2, 22, "void")
+    g.prism(rz(1.6, zs, D - 1.6, 70.06), 0, 1.6, S, axis="x")
+    g.box(xs / 2, 107.0, 67.9, xs - 3, 2.8, .1, "void")
+    for i in range(38):    # the cooler's fins, just behind the side grilles
+        for y in (6, 104):
+            g.box(3.4 + i * 2.38, y, 46, .5, 7.5, 20.4, "fan")
+    for y in (10.2, 99.8):
+        g.box(xs / 2, y, 45, xs - 4, .6, 21.5, "void")
+
+    def rear(t):
+        t.prism(rz(W - xs, zs, W, 70.06), 0, 1.6, S, holes=[rz(17.6, 47.6, 108.0, 69.0, .3)], axis="y")
+        slats(t, 17.6, 47.6, 108.0, 69.0, -1.2, 5.83, 2.9, .03, 1.6, S, "y", 4.6)
+        t.box(W - xs / 2, 2.5, 24, xs - 4, 1.2, 22, "void")
+        h = [p_usbc(t, 7.6, 21.0), p_usba(t, 88.0, 7.0, 22.4), rz(27.4, 16.9, 80.2, 22.6, .5)]
+        t.box(53.8, 7.6, 16.5, 53, .6, 6.4, "black")
+        for i in range(20):
+            for z in (18.5, 21.04):
+                t.box(53.8 + (i - 9.5) * 2.54, 4.6, z - .32, .64, 5.6, .64, "gold", .1)
+        t.prism(rz(0, 0, W, zs), 0, 8, B_, holes=h, axis="y", hole_mat="void")
+    turned(g, W, D, rear)
+    # dark strip and base
+    g.box((xs + .12 + W) / 2, D / 2, zs + .1, W - xs - .12, D, H - zs - .1, B_, .28)
+    sl = rr(8.6, 2.7, .9, 6, 98.6, 21.0)
+    hs = [p_usba(g, 52.0, 7.4, 22.6, 1.5), p_rj45(g, 31.6, 10.6, 22.6, 1.5), p_dp(g, 70.4, 16.6, 22.6, 1.5)]
+    g.prism(rz(13.6, 13.4, 22.6, 22.5), 1.3, 8, "steel", holes=[circle(18.1, 18.1, 3.25, 40)], axis="y", hole_mat="steel")
+    g.cyl(18.1, 2.0, 18.1, .95, 6, "steel", 24, axis="y", bev=.2)
+    hs.append(rz(13.2, 13.0, 23.0, 22.7, .3))
+    g.box(98.6, 1.6, 20.4, 7.0, .8, 1.0, "steeldark")
+    g.prism(rz(0, 0, W, zs), 0, 1.0, B_, holes=[rz(12.9, 6.2, 80.4, 22.98, .5), sl], axis="y")
+    g.prism(rz(0, 0, W, zs), 1.0, 8, B_, holes=hs + [sl], axis="y", hole_mat="void")
+    for y in (7.9, 102.1):
+        g.box(55, y, .5, 108, .2, 22, "void")
+    btn = [button_x(g, y, 18.9) for y in (65.2, 55.9, 46.3)]
+    g.prism([(8, 0), (36.2, 0), (36.2, 13.6), (37.6, 15), (71.4, 15), (72.8, 13.6), (72.8, 0), (102, 0), (102, zs), (8, zs)], 0, 60, B_, holes=btn + [circle(37.4, 18.9, .45, 16)], axis="x", hole_mat="void")
+    g.box(85, 55, 0, 50, 94, zs, B_)
+    # engraved logo on the dark strip, read from the button side
+    g.decal(p["_key"] + "-art", 103.2, 92.0, H + .012, 26, 4.9, rot=-90)
+
+
+def button_x(g, y, z, r=2.0, mat="gunmetal"):
+    g.cyl(-.9, y, z, r, 4, mat, 36, axis="x", bev=.25)
+    g.prism(circle(y, z, r * .58, 28), -.92, -.89, "void", holes=[circle(y, z, r * .42, 28)], axis="x")
+    return circle(y, z, r + .3, 36)
+
+
+def k_agxthor(g, p):
+    W, D, H, zs, ys = 112.4, 243.19, 56.88, 26.3, 31.6
+    S, B_ = "thorgrey", "gunmetal"
+    grille = rr(108.8, 109.4, 17, 14, 56.3, 185.6)
+    # upper shell in two pieces with a hairline between them
+    rim(g, ((0, 0), (W, ys - .06)), zs, H, .25, S)
+    rim(g, ((0, ys + .06), (W, D)), zs, H, .25, S, holes=[grille])
+    g.box(W / 2, 185.6, zs + 6, 106, 108, 14, "void")
+    # curved fins across the inlet
+    n, seg = 45, 10 if LOD else 40
+    for i in range(n):
+        v0 = 3.4 + i * 2.42           # distance from the far end
+        def path(x):
+            d = 7.0 * math.exp(-((v0 - 50) / 24) ** 2) * math.cos(max(-1, min(1, (x - 47) / 62)) * math.pi / 2) ** 2
+            return D - (v0 + d)
+        # stop at the rounded corners
+        yy = path(56)
+        cy = abs(yy - 185.6) - (54.7 - 17)
+        inset = 17 - math.sqrt(max(0, 17 ** 2 - max(0, cy) ** 2)) if cy > 0 else 0
+        xa, xb = 1.9 + inset + .1, 110.7 - inset - .1
+        xs_ = [xa + (xb - xa) * k / seg for k in range(seg + 1)]
+        o = [(x, path(x) - .55) for x in xs_] + [(x, path(x) + .55) for x in xs_[::-1]]
+        g.prism(o, zs + 18, H - 1.1, "fan", smooth=True)
+        q = [(x, path(x) - .3) for x in xs_] + [(x, path(x) + .3) for x in xs_[::-1]]
+        g.prism(q, H - 1.12, H - .8, "fan", smooth=True)
+    # lower body
+    hs = [p_usba(g, 101.4, 9.0, 23.8), p_rj45(g, 83.4, 11.6, 24.0), p_dp(g, 63.8, 19.2, 24.6, hdmi=True), p_dp(g, 63.7, 6.9, 12.4), p_usbc(g, 41.6, 19.8, True), p_usbc(g, 49.3, 19.8, True)]
+    hs.append(rz(15.3, 13.6, 35.7, 24.4, .4))
+    g.prism(rz(15.7, 14.0, 35.3, 24.0), -.2, 12, "steel", holes=[rz(16.2, 14.5, 34.8, 23.5)], axis="y", hole_mat="steeldark")
+    g.box(25.5, 11.5, 14, 19, .4, 10, "void")
+    pw = [(5.7, 13.8), (10.7, 13.8), (10.7, 17.0), (12.3, 17.0), (12.3, 25.0), (4.3, 25.0), (4.3, 17.0), (5.7, 17.0)]
+    hs.append(pw)
+    cells = [rz(6.7 + 2.75 * i, 19.5 + 2.75 * j, 9.1 + 2.75 * i, 21.9 + 2.75 * j) for i in (0, 1) for j in (0, 1)]
+    g.prism(rz(6.2, 19.0, 12.2, 24.9), .8, 9, "black", holes=cells, axis="y", hole_mat="void")
+    for i in (0, 1):
+        for j in (0, 1):
+            g.box(7.9 + 2.75 * i, 5.5, 20.4 + 2.75 * j, .8, 6, .6, "gold")
+    g.prism(rz(0, 0, W, zs - .1), 0, 12, B_, holes=hs, axis="y", hole_mat="void")
+    g.box(W / 2, 11.95, .4, W - 1, .2, zs - 1, "void")
+    y1, y2, yv = ys, 99.2, 127.6     # feet either side of the cable channel, then the outlet
+    r = 1.6
+    arc = lambda cx, cz, a0, a1: [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * k / 6)), cz + r * math.sin(math.radians(a0 + (a1 - a0) * k / 6))) for k in range(7)]
+    prof = [(12, 0), (y1, 0)] + arc(y1 + r, 14.3 - r, 180, 90) + arc(y2 - r, 14.3 - r, 90, 0) + [(y2, 0), (yv, 0), (yv, zs - .1), (12, zs - .1)]
+    g.prism(prof, 0, W, B_, axis="x")
+    g.prism(rz(0, yv, W, D), 0, 2.4, B_)
+    for x in (0, W):       # frame of the outlet on both long sides
+        a, c = (0, 1.4) if x == 0 else (W - 1.4, W)
+        g.prism(rz(yv, 0, D, zs - .1), a, c, B_, holes=[rz(yv, 2.4, D - 2.2, zs - .2)], axis="x")
+    g.box(W / 2, (yv + D) / 2, 2.4, W - 60, D - yv - 4, zs - 2, "void")
+    for i in range(44):    # fins of the cooler hang into the outlet
+        for x in (18, W - 18):
+            g.box(x, 131.5 + i * 2.42, 21.0, 30, .5, 12, "fan")
+    g.box(W / 2, (yv + D) / 2, zs + 4, W - 2, D - yv - 3, .5, "void")
+
+    def rear(t):
+        t.prism(rz(0, 0, W, zs - .1), 0, 2.2, B_, axis="y")
+        for a, c in ((2, 45), (67, 110)):
+            t.box((a + c) / 2, -.005, 16.4, c - a, .02, .9, "void")
+        for x in (46.5, 55.5, 64.5):
+            t.cyl(x, -.6, 31.6, 2.1, .7, B_, 36, axis="y", bev=.2)
+            t.prism(circle(x, 31.6, 2.4, 36), -.012, -.004, "void", axis="y")
+            t.prism(circle(x, 31.6, 1.2, 28), -.625, -.6, "void", holes=[circle(x, 31.6, .9, 28)], axis="y")
+        t.prism(circle(71.2, 31.6, .5, 16), -.02, -.005, "ledlens", axis="y")
+    turned(g, W, D, rear)
+    g.decal(p["_key"] + "-art", 21.0, 16.6, H + .012, 27, 5.0)
+
+
 # ===========================================================================
 # assembling a board
 
@@ -1308,7 +2058,7 @@ def place(me, name, mat):
 
 def build(b, key="main", base=None):
     base = base or Matrix.Identity(4)
-    objs = [place(board_mesh(b, key), "PCB", base)]
+    objs = [] if b.case else [place(board_mesh(b, key), "PCB", base)]
     rn = random.Random(b.seed + 99)
     for i, p in enumerate(b.parts):
         p["_key"] = f"{key}-{i}"

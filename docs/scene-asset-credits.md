@@ -30,6 +30,10 @@ downloaded 3D file:
   ESP32-S3, C5 and C6 DevKitC-1, Olimex ESP32-POE, Seeed XIAO nRF54L15 Sense and the Beken BK7258
   board (`scripts/blender/catalog/pcb*.py`). Connectors, chips and board outlines follow the makers'
   photos and drawings. The copper traces are filler, not the real routing.
+  The nine local AI boards and computers (`scripts/blender/catalog/ai-boards.json`) are drawn the same way:
+  five Jetson kits and computers, two Raspberry Pi AI HATs, the Hailo-8 M.2 module and the Synaptics Coralboard.
+  One of them, the Seeed reComputer Super, does start from a download: Seeed's published STEP file, converted by
+  `recomputer_cad.py`. The STEP file is not kept here.
 - `site/public/builds/`: the Desk Orb and Voice Node films (`scripts/blender/films/`) and the community
   covers, which are frames of those films. The orb uses the
   Waveshare case built for the scenes above and our own printable stand; the node uses Seeed's

@@ -1,11 +1,12 @@
 Ready,Item,Count,Check
 ,Seeed reSpeaker Lite kit,1 set,"Select the pre-soldered XIAO ESP32S3, mono enclosed speaker and acrylic kit with all fixings. Skip duplicate purchases below."
-,Panels and spacers,Included,"Check for panels, screws, spacers, adhesive and four feet against the drawing."
+,Panels and fixings,Included,"Check against the drawing: panels, four M3 × 60 and four M2 × 10 studs, eight M3 × 6 and six M2 × 6 screws, four foam pieces, eight tape strips and four silicone feet."
 ,USB-C data cable,1,Check that the cable supports data and fits the small XIAO port.
 ,Phone with Muse,1,"Confirm developer mode, private SDK token access and Wi-Fi. Keep the token private."
 ,Wide plinth,1 print,"PLA, 124 × 86 × 10 mm. The slots go to the rear."
 ,Calipers,1,Check the print and the hardware before assembly.
 ,FDM printer or print service,1,Use a 0.4 mm nozzle and the files below. A local print shop can do this step.
 ,Computer and browser,1,Open the manufacturer instructions before disconnecting anything.
-,Small Phillips driver,1,Choose a bit that fits the screw head without play.
-,ESP-IDF v6.0.1 and Muse SDK,1,Use the revision linked in step 8 with the board-specific profile.
+,Small Phillips driver,1,The drawing lists M3 and M2 screws. Choose a bit that fits each head without play.
+,ESP-IDF v6.0.3 and Muse SDK,1,Use the revision linked in step 4 with the board-specific profile.
+,Thin plastic or wooden stick,1,For reaching BOOT under the finished unit in step 10. Never use metal.

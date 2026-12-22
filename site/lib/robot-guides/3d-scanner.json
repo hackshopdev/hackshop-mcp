@@ -129,7 +129,7 @@
         "title": "Match the V1 kit",
         "actions": [
           "Keep the supply unplugged. Sort the screws by length and separate the two motors. Compare the shield and camera with the V1 photos.",
-          "Use the supplied image. For a blank card follow the firmware guide, back it up and confirm the target before writing. Imaging erases the card."
+          "Use the supplied card. For a blank card follow the firmware guide: in Raspberry Pi Imager choose the custom OpenScan image and leave all advanced settings alone, because they can break the Wi-Fi. Confirm the target first. Imaging erases the card."
         ],
         "check": "The shield says V1 and the camera is IMX519. Stop on a revision mismatch.",
         "view": "assembly",
@@ -311,7 +311,7 @@
         "title": "Set the polarizer and connect",
         "actions": [
           "Clip on the supplied polarizer. For a replacement, use the official foil diagram with perpendicular film directions. Connect Ethernet, clear the moving area and use the kit supply.",
-          "After boot, open http://openscan.local/ on the same LAN. Select Mini and IMX519, save and restart. Change default credentials and keep access local."
+          "After boot, open http://openscan/ on the same LAN. If it doesn't load, try http://openscan.local/. Select Mini and IMX519, save and restart. Change default credentials and keep access local."
         ],
         "check": "Confirm a sharp preview and the correct axis response using short individual moves.",
         "view": "filter",
@@ -514,7 +514,7 @@
         "title": "V1キットを確認",
         "actions": [
           "電源を外し、ねじを長さ別に分け、大小のモーターを確認。公式写真でV1とカメラを照合。",
-          "設定済みカードを使います。空のカードならバックアップし書込先を確認して公式手順で作成。既存データは消えます。"
+          "設定済みカードを使います。空のカードは公式手順で作成。Raspberry Pi ImagerでOpenScanのカスタムイメージを選び、詳細設定は使いません（Wi-Fiに不具合が出ることがあります）。書込先を確認。既存データは消えます。"
         ],
         "check": "V1とIMX519の組合せを確認。不一致なら中断。",
         "view": "assembly",
@@ -696,7 +696,7 @@
         "title": "偏光部品と接続",
         "actions": [
           "付属偏光部品をはめます。交換時は公式図通りフィルムを直交。LANを挿し可動域を空け、純正電源で起動。",
-          "同一LANからhttp://openscan.local/ を開きMiniとIMX519を設定、再起動。初期パスワードを変更し外部公開しません。"
+          "同一LANからhttp://openscan/ を開き（開けなければhttp://openscan.local/ ）、MiniとIMX519を設定、再起動。初期パスワードを変更し外部公開しません。"
         ],
         "check": "プレビューのピントと各軸の短い動作を確認。",
         "view": "filter",

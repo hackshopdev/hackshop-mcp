@@ -47,7 +47,7 @@ const sections: LegalSection[] = [
     body: (
       <p>
         hackshop doesn&apos;t sell hardware or place orders. Some store links may be
-        affiliate links; when they are, the store page says so. That never changes which
+        affiliate links; when they are, the page says so. That never changes which
         board the planner picks.
       </p>
     ),

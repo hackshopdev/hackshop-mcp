@@ -8,7 +8,7 @@ import { StartBuildButton } from "@/components/StartBuildButton";
 import ui from "@/components/ui.module.css";
 import { track } from "@/lib/analytics";
 import { needLabel, pathOf, type PlanPick, type PlanResponse } from "@/lib/plan-api";
-import { BOARD_PRICES } from "@/lib/tools/board-prices";
+import { BOARD_PRICES, BOARD_PRICES_CHECKED_LABEL } from "@/lib/tools/board-prices";
 import {
   INTAKE_STEPS,
   answersToQuery,
@@ -20,7 +20,7 @@ import {
   type IntakeAnswers,
   type IntakeStepId,
 } from "@/lib/tools/intake";
-import { PRICES_CHECKED_LABEL, formatUsd } from "@/lib/tools/sources";
+import { formatUsd } from "@/lib/tools/sources";
 import { questionLabels as questions, optionLabels as choices, gapJa, needsJa, warningSummaryJa } from "@/lib/japanese/PlannerCopy";
 import shared from "../tools.module.css";
 import styles from "./picker.module.css";
@@ -282,7 +282,7 @@ export function BoardPicker({
               ))}
             </div>
             <p className={styles.fine}>
-              {ja ? "価格は米ドル表示です。合計には必要な部品の概算を含みます。" : <>{PRICES_CHECKED_LABEL}. Board prices link to the seller. Totals add hackshop&apos;s estimate
+              {ja ? "価格は米ドル表示です。合計には必要な部品の概算を含みます。" : <>{BOARD_PRICES_CHECKED_LABEL}. Board prices link to the seller. Totals add hackshop&apos;s estimate
               for the cable and parts each build needs.</>} <Link href={startHref}>{ja ? "プランナーで条件を調整" : "Refine this in the planner"}</Link>
             </p>
           </div>

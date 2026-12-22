@@ -142,12 +142,16 @@ describe.skipIf(!baseUrl)("Muse Desk Orb assembly experience (Playwright)", () =
     await page.close();
   }, 60_000);
 
-  it("keeps the reSpeaker recipe on the exploded viewer", async () => {
+  it("walks the reSpeaker recipe in Seeed's order", async () => {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     await page.goto(`${baseUrl}/builds/muse-respeaker-voice-node`, { waitUntil: "networkidle" });
     await page.locator("#interactive-build").scrollIntoViewIfNeeded();
-    await page.locator('[data-testid="exploded-viewer"]').waitFor({ timeout: 30_000 });
-    expect(await page.locator("[data-assembly-package]").count()).toBe(0);
+    await page.locator('[data-assembly-package="muse-respeaker-voice-node"]').waitFor({ timeout: 30_000 });
+    await page.locator('[data-testid="assembly-experience"] [data-mode="build"]').click();
+    expect(await page.locator('[data-testid="assembly-panel"] ol button').count()).toBe(7);
+    await page.getByRole("button", { name: "Next step" }).click();
+    expect(await page.locator('[data-testid="assembly-panel"]').textContent()).toContain("XIAO facing up");
+    expect(await page.locator('[data-testid="exploded-viewer"]').count()).toBe(0);
     await page.close();
   }, 60_000);
 });

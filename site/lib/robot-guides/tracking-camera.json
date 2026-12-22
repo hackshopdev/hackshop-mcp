@@ -228,7 +228,7 @@
         "title": "Identify the pan servo",
         "actions": [
           "For a preconfigured unit, verify the IDs before changing anything. For two factory-ID servos, connect only PAN to the driver as shown in the vendor’s ID procedure.",
-          "Secure the base, clear the mechanism, check the board label and use the matched supply. In the PT controller interface follow BUS_SERVO_ID_SET to change only the pan servo from 1 to 2."
+          "Secure the base and clear the mechanism. With the power switch off, connect the driver board’s middle USB port to the computer first, then the matched 12 V supply, then switch on. This order prevents sudden servo movement. In the PT controller interface send {\"T\":501,\"raw\":1,\"new\":2} to change only the pan servo from 1 to 2."
         ],
         "check": "Power off before reconnecting TILT. Pan is ID 2 and tilt is ID 1.",
         "view": "wire",
@@ -249,8 +249,8 @@
       {
         "title": "Center both axes",
         "actions": [
-          "Follow the official midpoint procedure with both servo IDs verified. Keep hands away during motion. Check the front-facing reference in the vendor photos.",
-          "Try a small manual movement in each direction and return to center. Cut power if a lead pulls taut or the motor stalls."
+          "With both IDs verified, send {\"T\":210,\"cmd\":0} to release the servos. Turn the camera by hand until it faces straight ahead. Send {\"T\":502,\"id\":1} for tilt and {\"T\":502,\"id\":2} for pan to store the center.",
+          "Keep hands away and send {\"T\":133,\"X\":0,\"Y\":0,\"SPD\":0,\"ACC\":0} to check that it faces forward. Then try a small movement in each direction and return to center. Cut power if a lead pulls taut or the motor stalls."
         ],
         "check": "Both axes return to the reference without binding or twisting a cable.",
         "view": "drive",
@@ -588,7 +588,7 @@
         "title": "パンのIDを確認",
         "actions": [
           "設定済みなら先にIDを確認。初期IDが同じ場合は公式手順に従いPANだけを接続。",
-          "台を固定し周囲を空け、表示を確認して指定電源を使用。公式のBUS_SERVO_ID_SET手順でPANのみ1から2へ変更。"
+          "台を固定し周囲を空けます。電源スイッチを切ったまま、ドライバー中央側のUSBをPCへ、次に指定の12 V電源をつなぎ、最後にスイッチを入れます。サーボの急な動きを防ぐ順番です。{\"T\":501,\"raw\":1,\"new\":2} を送り、PANのみ1から2へ変更。"
         ],
         "check": "電源を切ってTILTを接続。PANは2、TILTは1です。",
         "view": "wire",
@@ -609,8 +609,8 @@
       {
         "title": "両軸を中立にする",
         "actions": [
-          "IDを確認し公式の中立設定を実施。動作中は手を離します。",
-          "少しずつ各方向を試し中央へ戻します。線が張る、または失速したら停止し電源を切ります。"
+          "両方のIDを確認し、{\"T\":210,\"cmd\":0} でサーボの固定を解除。カメラを手で正面に向けます。{\"T\":502,\"id\":1}（TILT）と {\"T\":502,\"id\":2}（PAN）で中央を保存。",
+          "手を離し、{\"T\":133,\"X\":0,\"Y\":0,\"SPD\":0,\"ACC\":0} で正面を向くか確認。少しずつ各方向を試し中央へ戻します。線が張る、または失速したら停止し電源を切ります。"
         ],
         "check": "線をねじらず基準位置に戻ります。",
         "view": "drive",

@@ -16,8 +16,14 @@ describe("recipe assembly section", () => {
     expect(html).not.toMatch(/take .* apart|teardown/i);
   });
 
-  it("keeps the reSpeaker recipe and standard board pages on the exploded viewer", () => {
-    expect(render("seeed-respeaker-lite-xiao-esp32s3")).not.toContain("data-assembly-package");
+  it("opens the reSpeaker recipe on its own assembly package", () => {
+    const html = render("seeed-respeaker-lite-xiao-esp32s3");
+    expect(html).toContain('data-assembly-package="muse-respeaker-voice-node"');
+    expect(html).not.toMatch(/\bOrb\b/);
+  });
+
+  it("keeps standard board pages on the exploded viewer", () => {
+    expect(render("seeed-respeaker-lite-xiao-esp32s3", "standard")).not.toContain("data-assembly-package");
     const board = render("waveshare-esp32-s3-touch-amoled-1-75c", "standard");
     expect(board).not.toContain("data-assembly-package");
     expect(board).toContain("Take the Test build apart");

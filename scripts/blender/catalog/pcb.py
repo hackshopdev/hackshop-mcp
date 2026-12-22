@@ -32,6 +32,9 @@ RENDERS = ROOT / "site/public/renders"
 # mask name: (mask over bare laminate, mask over copper, silk, laminate edge)
 MASKS = {
     "green": ("#0a3a25", "#17693f", "#e4e7e0", "#a79a5c"),
+    "white": ("#d9dad9", "#cfd1d0", "#121214", "#b9ab74"),
+    "pigreen": ("#0d5636", "#1c7f4c", "#e9ece7", "#c0ab58"),
+    "darkpi": ("#0a3d2a", "#20693f", "#e4eae4", "#b5a45c"),
     "zero": ("#0d4527", "#1b7a45", "#e4e7e0", "#a79a5c"),
     "black": ("#08080a", "#141417", "#dfe0de", "#8d8352"),
     "navy": ("#0a0a10", "#15151d", "#dfe0de", "#8d8352"),
@@ -66,7 +69,8 @@ def cmd_paint(ids):
         out.mkdir(parents=True, exist_ok=True)
         board = PB.BOARDS[bid]()
         for key, b in all_boards(board):
-            paint_board(b, out, key)
+            if not b.case:
+                paint_board(b, out, key)
         paint_atlas(board, out)
         print("painted", bid, flush=True)
 
@@ -392,6 +396,31 @@ def paint_board(b, out, key):
     for it in b.silk:
         if it[0] == "text":
             put_text(*it[1:])
+        elif it[0] == "dot":
+            dot(dk, *it[1:])
+        elif it[0] == "ring":
+            (u, v), r = P(*it[1:3]), it[3] * Z
+            dk.ellipse([u - r, v - r, u + r, v + r], outline=255, width=max(2, int(it[4] * Z)))
+        elif it[0] == "fill":
+            (u0, v1), (u1, v0) = P(*it[1:3]), P(*it[3:5])
+            dk.rectangle([u0, v0, u1, v1], fill=255)
+        elif it[0] == "img":
+            _, f, x, y, iw, ih = it
+            m = Image.open(f).getchannel("A")
+            m = m.crop(m.getbbox()).resize((int(iw * Z), int(ih * Z)), Image.LANCZOS)
+            u, v = P(x - iw / 2, y + ih / 2)
+            silk.paste(m, (int(u), int(v)))
+        elif it[0] == "inv":     # white lettering knocked out of a printed block
+            _, s, x, y, size, rot = it
+            f = font(size, True)
+            c = f.getbbox("H")
+            tw, th = f.getlength(s), c[3] - c[1]
+            q = int(size * Z * .32)
+            im = Image.new("L", (int(tw) + 2 * q, th + 2 * q), 255)
+            ImageDraw.Draw(im).text((q, q - c[1]), s, font=f, fill=0)
+            im = im.rotate(rot, expand=True)
+            u, v = P(x, y)
+            silk.paste(im, (int(u - im.width / 2), int(v - im.height / 2)))
         else:
             q = [P(*p) for p in it[1]]
             dk.line(q, fill=255, width=max(1, int(it[2] * Z)), joint="curve")
@@ -494,7 +523,7 @@ def paint_board(b, out, key):
     col += (cu * .35 + 6) * np.clip(e * 1.3, 0, 1)[..., None]
     col *= (1 - .30 * hole_a)[..., None]
     fr = np.array((150, 140, 82), np.float32) * (1 + .05 * weave + .05 * low)[..., None]
-    col = col * (1 - bare_a[..., None]) + np.array((186, 160, 52), np.float32) * (1 + .035 * weave + .03 * low)[..., None] * bare_a[..., None]
+    col = col * (1 - bare_a[..., None]) + np.array(b.barecol, np.float32) * (1 + .035 * weave + .03 * low)[..., None] * bare_a[..., None]
     o3 = np.clip(open_a - np.maximum(tin_a, gold_a), 0, 1)[..., None]
     col = col * (1 - o3) + fr * .55 * o3
     gold = np.array((232, 190, 110) if b.finish == "enig" else (200, 200, 198), np.float32)
@@ -657,6 +686,62 @@ def art(L, w, h, Z):
             up = not up
         d.line(pts, fill=(*cu, 255), width=int(t), joint="curve")
         d.line([(3.6 * Z, y0), (3.6 * Z, ah + .5 * Z)], fill=(*cu, 255), width=int(t * .8))
+    elif kind == "face":     # lettering on an upright panel, in the part's own millimetres
+        from PIL import ImageFont
+        X, Y = lambda x: (x - L["ox"]) * Z, lambda z: h - (z - L["oz"]) * Z
+        ink = (214, 216, 214, 255)
+        if L.get("pill"):
+            (x0, z0, x1, z1), c = L["pill"]
+            d.rounded_rectangle([X(x0), Y(z1), X(x1), Y(z0)], (z1 - z0) * Z / 2, fill=(*c, 255))
+        for x0, z0, x1, z1 in L.get("box", ()):
+            d.rounded_rectangle([X(x0), Y(z1), X(x1), Y(z0)], 1.6 * Z, outline=ink, width=max(2, int(.16 * Z)))
+        for x0, z0, x1, z1 in L.get("lines", ()):
+            d.line([X(x0), Y(z0), X(x1), Y(z1)], fill=ink, width=max(2, int(.16 * Z)))
+        for x, z, *r in L.get("dots", ()):
+            r = (r[0] if r else .45) * Z
+            d.ellipse([X(x) - r, Y(z) - r, X(x) + r, Y(z) + r], fill=ink)
+        for x, z, k in L.get("icons", ()):
+            r, t = .85 * Z, max(2, int(.2 * Z))
+            d.arc([X(x) - r, Y(z) - r, X(x) + r, Y(z) + r], -50 if k == "power" else 0, 230 if k == "power" else 300, fill=ink, width=t)
+            if k == "power":
+                d.line([X(x), Y(z) - r * 1.2, X(x), Y(z)], fill=ink, width=t)
+        for s, x, z, hh, al, c in L.get("text", ()):
+            f = ImageFont.truetype(FONTS["sans"][0], 200)
+            q = f.getbbox("H")
+            f = ImageFont.truetype(FONTS["sans"][0], max(5, int(200 * hh * Z / (q[3] - q[1]))))
+            tw = f.getlength(s) * .80                    # the maker's face is condensed
+            im2 = Image.new("RGBA", (int(f.getlength(s)) + 8, int(hh * Z * 1.7)), (*c, 0))
+            ImageDraw.Draw(im2).text((2, -f.getbbox("H")[1] + 2), s, font=f, fill=(*c, 255))
+            im2 = im2.resize((max(1, int(im2.width * .80)), im2.height), Image.LANCZOS)
+            im.alpha_composite(im2, (max(0, int(X(x) - {"l": 0, "c": tw / 2, "r": tw}[al])), max(0, int(Y(z) - hh * Z / 2))))
+        return im
+    elif kind == "hot":      # hot-surface sticker, point toward the ports
+        T = lambda k: [(w * (.5 - .5 * k), h * (.36 - .36 * k)), (w * (.5 + .5 * k), h * (.36 - .36 * k)), (w * .5, h * (.36 + .64 * k))]
+        for k, c in ((1, (20, 20, 18)), (.95, (243, 214, 40)), (.86, (20, 20, 18)), (.80, (243, 214, 40))):
+            d.polygon(T(k), fill=(*c, 255))
+        for i in (-1, 0, 1):
+            x = w * (.5 + .09 * i)
+            d.line([(x + w * .022 * math.sin(t * .75), h * (.24 + .028 * t)) for t in range(10)], fill=(20, 20, 18, 255), width=max(2, int(w * .022)), joint="curve")
+        d.line([(w * .33, h * .19), (w * .67, h * .19)], fill=(20, 20, 18, 255), width=max(2, int(w * .025)))
+        return im
+    elif kind == "flex":
+        im = Image.new("RGBA", (w, h), (206, 104, 38, 255))
+        d = ImageDraw.Draw(im)
+        for i in range(16):       # copper runs under the amber film
+            x = int(w * (.06 + .88 * i / 15))
+            d.line([(x, 0), (x, h)], fill=(222, 132, 58, 255), width=max(2, w // 34))
+        d.rectangle([0, h * .14, w, h * .62], fill=(214, 112, 42, 255))
+        from PIL import ImageFont
+        t = Image.new("RGBA", (int(h * .46), w), (0, 0, 0, 0))
+        q = ImageDraw.Draw(t)
+        for i, s in enumerate(L["lines"]):
+            q.text((t.width * .06, w * (.10 + .28 * i)), s, font=ImageFont.truetype(FONTS["sans"][1], int(w * .165)), fill=(244, 236, 220, 255))
+        im.alpha_composite(t.rotate(90, expand=True), (0, int(h * .15)))
+        return im
+    elif kind == "stencil":   # a maker's mark from a file, as a faint moulded tone
+        m = Image.open(L["file"]).getchannel("A")
+        m = m.crop(m.getbbox()).rotate(L.get("turn", 0), expand=True).resize((w, h), Image.LANCZOS)
+        im = Image.merge("RGBA", [Image.new("L", (w, h), c) for c in L["color"]] + [m.point(lambda v: int(v * L["alpha"]))])
     elif kind == "eye":   # a round LCD showing a simple eye
         cx, cy, r = w / 2, h / 2, w / 2
         d.ellipse([0, 0, w, h], fill=(4, 4, 6, 255))

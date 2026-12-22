@@ -44,14 +44,14 @@ describe("HS-DATA-001: Watcher flash overlay", () => {
       expect(plan.agent_brief_md, phrase).toContain(phrase);
       expect(plan.warnings.join("\n"), phrase).toContain(phrase);
     }
-    expect(everything).toContain("read-flash 0x9000 0x32000 nvsfactory.bin");
-    expect(everything).toContain("write-flash 0x9000 nvsfactory.bin");
+    expect(everything).toContain("tools/flash_backup.py watcher-nvsfactory --paced --chip esp32s3 -p PORT 0x9000 0x32000");
+    expect(everything).toContain("write-flash 0x9000 ~/.local/share/muse-gadgets/backups/watcher-nvsfactory-MAC.bin");
     expect(flash.body_md).toContain("Himax camera chip");
     expect(flash.body_md).toContain("tools/muse/board.sh flash watcher");
   });
 
   it("runs the backup command before the flash command", () => {
-    const backup = flash.commands.findIndex((command) => command.includes("read-flash 0x9000 0x32000"));
+    const backup = flash.commands.findIndex((command) => command.startsWith("tools/flash_backup.py watcher-nvsfactory"));
     const write = flash.commands.indexOf("tools/muse/board.sh flash watcher PORT");
     expect(backup).toBeGreaterThan(-1);
     expect(write).toBeGreaterThan(backup);
@@ -64,7 +64,7 @@ describe("HS-DATA-001: Watcher flash overlay", () => {
     expect(actions.indexOf("backup")).toBeLessThan(actions.indexOf("flash"));
     const backup = plan.assembly.find((step) => step.action === "backup")!;
     expect(backup.verify).toEqual([
-      { method: "file", command: "wc -c < nvsfactory.bin", expect: "204800" },
+      { method: "file", command: "wc -c < ~/.local/share/muse-gadgets/backups/watcher-nvsfactory-MAC.bin", expect: "204800" },
     ]);
     const power = plan.assembly.find((step) => step.action === "power")!;
     expect(power.pose).toContain("bottom USB-C port");
@@ -89,7 +89,7 @@ describe("other board overlays", () => {
     expect(flash.body_md).toContain("UiFlow2");
     expect(flash.body_md).toContain("m[0x600C001C] = m[0x600C001C] | (1 << 10)");
     expect(flash.commands).toContain(
-      "python -m esptool --chip esp32s3 -p PORT --after no-reset read-flash 0 0x800000 sticks3.bin",
+      "tools/flash_backup.py sticks3 --chip esp32s3 -p PORT --after no-reset 0 0x800000",
     );
     expect(flash.body_md).toContain("There is no BOOT button");
     expect(flash.body_md).not.toContain("hold BOOT, tap RESET");
@@ -118,6 +118,65 @@ describe("other board overlays", () => {
       const flash = planFor(id).steps.find((step) => step.id === "flash")!;
       expect(flash.body_md, id).toContain("/dev/cu.usbmodem*");
       expect(flash.body_md, id).toContain("/dev/ttyACM*");
+    }
+  });
+
+  // Names: CONFIG_HOMEHUB_BLE_NAME_SUFFIX and _PRODUCT_CODE in the SDK's
+  // devices/sdkconfig.* files. Buttons: the devices/README.md feature table.
+  it.each([
+    ["sunton-esp32-2432s028r", "MuseGadget-Disp-XXXXXX", "press the BOOT button"],
+    ["seeed-reterminal-e1001", "MuseGadget-Disp-XXXXXX", "press the green button"],
+    ["seeed-reterminal-e1002", "MuseGadget-Disp-XXXXXX", "press the green button"],
+    ["seeed-reterminal-e1003", "MuseGadget-Disp-XXXXXX", "press the green button"],
+    ["seeed-reterminal-sticky", "MuseGadget-Disp-XXXXXX", "press the AI button"],
+    ["seeed-sensecap-indicator", "MuseGadget-Disp-XXXXXX", "press the top button"],
+    ["m5stack-stopwatch", "MuseGadget-M5SW-XXXXXX", "press the blue top-right button"],
+    ["waveshare-esp32-c6-touch-amoled-1-8", "MuseGadget-WC6-XXXXXX", "press the BOOT button"],
+    ["m5stack-stackchan", "MuseGadget-XXXXXX", "press PWR"],
+    ["waveshare-esp32-s3-touch-lcd-7", "MuseGadget-XXXXXX", "confirm on its touch screen"],
+  ])("%s pairs as %s: %s", (id, name, action) => {
+    const plan = planFor(id);
+    for (const text of [
+      plan.steps.find((step) => step.id === "pair")!.body_md,
+      plan.assembly.find((step) => step.action === "pair")!.instruction,
+    ]) {
+      expect(text).toContain(name);
+      expect(text).toContain(action);
+    }
+  });
+
+  it("gives each Home Assistant board its own firmware repository", () => {
+    const esphome = platforms.find((platform) => platform.id === "esphome-voice")!;
+    const flashStep = (id: string) => {
+      const board = esphome.boards.find((entry) => entry.device_id === id)!;
+      const device = devices.find((entry) => entry.id === id)!;
+      return buildPlan({ device, platform: esphome, board, printables: [], siteUrl: SITE_URL })
+        .steps.find((step) => step.id === "flash")!;
+    };
+    const box = flashStep("espressif-esp32-s3-box-3");
+    expect(box.commands).toContain("git clone https://github.com/esphome/wake-word-voice-assistants");
+    expect(box.links.map((link) => link.url)).not.toContain("https://github.com/esphome/home-assistant-voice-pe");
+    const lite = flashStep("seeed-respeaker-lite-xiao-esp32s3");
+    expect(lite.commands).toContain("dfu-util -R -e -a 1 -D respeaker_lite_i2s_dfu_firmware_48k_v1.1.0.bin");
+    expect(lite.commands).toContain("esphome run config/respeaker-satellite-factory.yaml");
+    expect(lite.body_md).toContain("16 kHz v1.0.9 firmware is for Muse only");
+  });
+
+  it("assembles the reSpeaker Lite in the order Seeed's drawing shows, after flashing", () => {
+    const matches = allBoards.filter(({ board }) => board.device_id === "seeed-respeaker-lite-xiao-esp32s3");
+    expect(matches).toHaveLength(2);
+    for (const { platform, board } of matches) {
+      const device = devices.find((entry) => entry.id === board.device_id)!;
+      const steps = buildPlan({ device, platform, board, printables: [], siteUrl: SITE_URL }).steps;
+      const ids = steps.map((step) => step.id);
+      expect(ids.indexOf("flash")).toBeGreaterThan(-1);
+      expect(ids.indexOf("flash")).toBeLessThan(ids.indexOf("assemble"));
+      const body = steps.find((step) => step.id === "assemble")!.body_md;
+      const order = ["bottom plate", "outer panels", "small plate", "socket under the reSpeaker board", "last two M2 screws"]
+        .map((text) => body.indexOf(text));
+      expect(order).not.toContain(-1);
+      expect(order).toEqual([...order].sort((left, right) => left - right));
+      expect(body).toContain("BOOT button face down");
     }
   });
 
@@ -189,13 +248,13 @@ describe("HS-DATA-002: parts and prices", () => {
       const device = devices.find((candidate) => candidate.id === id)!;
       return [device.est_used_price_usd_min, device.est_used_price_usd_max];
     };
-    expect(price("seeed-sensecap-watcher")).toEqual([61, 61]);
+    expect(price("seeed-sensecap-watcher")).toEqual([54.9, 54.9]);
     expect(price("m5stack-sticks3")).toEqual([21.5, 21.5]); // M5Stack $21.50, rechecked 2026-12-15
     expect(price("m5stack-cores3")).toEqual([59.9, 59.9]); // M5Stack $59.90, rechecked 2026-12-15
     expect(price("aipi-lite")).toEqual([36, 36]);
     expect(price("waveshare-esp32-s3-touch-amoled-1-75c")).toEqual([40, 42]);
-    expect(price("seeed-reterminal-e1001")[0]).toBe(69);
-    expect(price("seeed-reterminal-e1002")[0]).toBe(99);
+    expect(price("seeed-reterminal-e1001")[0]).toBe(79);
+    expect(price("seeed-reterminal-e1002")[0]).toBe(89.1);
     expect(price("home-assistant-voice-pe")).toEqual([69, 69]);
     expect(price("raspberry-pi-5")).toEqual([110, 175]);
     expect(price("raspberry-pi-zero-2w")).toEqual([15, 15]);
@@ -386,5 +445,18 @@ describe("item 18: difficulty", () => {
     const store = storeBoards().find((board) => board.device_id === "seeed-sensecap-watcher")!;
     expect(store.difficulty?.level).toBe("blue");
     expect(store.flash_warning).toContain("nvsfactory");
+  });
+});
+
+describe("board price dates and stock", () => {
+  it("dates the board price and warns when the seller has none", () => {
+    const notes = planFor("m5stack-sticks3").shopping_list.notes.join(" ");
+    expect(notes).toContain("The board price was checked on 2026-12-22.");
+    expect(notes).toContain("The seller showed this board out of stock on 2026-12-22.");
+    expect(planFor("m5stack-stickc-plus2").shopping_list.notes.join(" ")).toContain("end of life and out of stock on 2026-12-22");
+  });
+
+  it("says nothing about stock when the seller has the board", () => {
+    expect(planFor("seeed-sensecap-watcher").shopping_list.notes.join(" ")).not.toMatch(/out of stock/);
   });
 });

@@ -62,7 +62,7 @@ export default async function Page({ params }: Props) {
     <dt>SDK の対応状況</dt><dd>{b.support === "official" ? "公式対応" : "対応候補（要確認）"}</dd>
     <dt>機種 ID</dt><dd>{device.id}</dd><dt>ボード区分</dt><dd>{row.tier}</dd>
     {b.chip && <><dt>チップ</dt><dd>{b.chip}</dd></>}
-    {row.imageLabel && <><dt>画像表示</dt><dd>{row.imageLabel === "Color" ? "カラー" : "白黒"}</dd></>}
+    {row.imageLabel && <><dt>画像表示</dt><dd>{row.imageLabel === "Color" ? "カラー" : row.imageLabel === "Grayscale" ? "グレースケール" : "白黒"}</dd></>}
     {row.voiceLabel && <><dt>対話</dt><dd>{{ "Text replies": "テキスト応答", "Voice in, text replies": "音声入力・テキスト応答", "Voice in, no speaker": "音声入力・スピーカーなし" }[row.voiceLabel]}</dd></>}
     {row.priceLabel !== "Price unknown" && <><dt>ボード参考価格（米ドル）</dt><dd>{row.priceLabel}</dd></>}
   </dl>{row.docsUrl && <a href={row.docsUrl}>機種別の技術資料（英語）</a>}</section>

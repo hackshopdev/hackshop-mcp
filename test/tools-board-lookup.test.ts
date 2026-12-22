@@ -132,10 +132,10 @@ describe("board lookup data", () => {
   it("only uses checked board prices with a source", () => {
     for (const price of Object.values(BOARD_PRICES)) {
       expect(price.source).toMatch(/^https:\/\//);
-      expect(price.checked).toBe("2026-10-05");
+      expect(price.checked).toBe("2026-12-22");
     }
     expect(BOARD_PRICES["m5stack-sticks3"]!.label).toBe("$21.50");
-    expect(BOARD_PRICES["seeed-sensecap-watcher"]!.label).toBe("$60.99");
+    expect(BOARD_PRICES["seeed-sensecap-watcher"]!.label).toBe("$54.90");
     expect(BOARD_PRICES["ideaspark-esp32-1-9-lcd"]).toBeUndefined();
   });
 });
@@ -240,9 +240,9 @@ describe("board search", () => {
 describe("backup commands", () => {
   it("carries the SDK backup command for boards that need one", () => {
     expect(boardById("sensecap-watcher")!.backup).toBe(
-      "tools/muse/paced_esptool.py --chip esp32s3 -p PORT read-flash 0x9000 0x32000 nvsfactory.bin",
+      "tools/flash_backup.py watcher-nvsfactory --paced --chip esp32s3 -p PORT 0x9000 0x32000",
     );
-    expect(boardById("sticks3")!.backup).toContain("--after no-reset read-flash 0 0x800000");
+    expect(boardById("sticks3")!.backup).toContain("--after no-reset 0 0x800000");
     expect(boardById("stickc-plus2")!.backup).toContain("-b 230400");
     expect(boardById("esp32-c5-devkitc-1")!.backup).toBeUndefined();
   });

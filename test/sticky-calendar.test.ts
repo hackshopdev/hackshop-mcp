@@ -28,7 +28,7 @@ describe("Sticky Calendar guide", () => {
       if (locale === "en") expect(html).toContain("Evidence:</strong> " + evidence);
       expect(html).toContain("$49.90");
       expect(html).toContain(price.checked);
-      expect(html).toContain(locale === "en" ? "isn&#x27;t one of the Muse-supported boards" : "Muse対応ボードではありません");
+      expect(html).toContain(locale === "en" ? "Meta marks its Sticky support as experimental" : "MetaはStickyへの対応を実験段階としており");
     }
   });
 

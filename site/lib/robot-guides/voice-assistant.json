@@ -5,8 +5,8 @@
     "description": "Build a push-to-talk Muse desk assistant with Seeed’s reSpeaker Lite kit. Print a wide base, inspect the board in 3D and test stability on a virtual incline.",
     "alt": "Dark acrylic speaker with a microphone board on a wide orange printed base",
     "activity": "Hold a button to ask Muse a question and read the reply on your phone. Test how far the printed base can tilt.",
-    "note": "Choose the pre-soldered XIAO version, speaker and acrylic enclosure together. The printed tray is the only custom piece. Check your Muse developer access before ordering.",
-    "scope": "Seeed’s STEP covers the v1.1 microphone board. The XIAO, feet, spacers and speaker enclosure illustrate placement. The printable tray has its own dimensioned STEP file.",
+    "note": "Choose the pre-soldered XIAO version, speaker and acrylic enclosure together. The printed tray is the only custom piece. BOOT, the button you hold to talk, ends up under the board once the kit is assembled. Check your Muse developer access before ordering.",
+    "scope": "Seeed’s STEP covers the v1.1 microphone board. The XIAO, feet, studs and speaker enclosure illustrate placement. The case follows the order and overall size in Seeed’s enclosure drawing. The printable tray has its own dimensioned STEP file.",
     "match": "The assembly drawing gives 91.1 × 42.4 × 88.4 mm. The kit page gives 92 × 42 × 95 mm. The 94 × 44 mm seat leaves at least 1.0 mm per side across the width and 0.8 mm front and back for those two footprints. Measure your feet too.",
     "limits": "The tilt test treats the stack and tray as one rigid body with a centered mass. A loose speaker may slide inside its tray first. Cable pull, audio and the Muse service are outside the model.",
     "sources": [
@@ -24,11 +24,11 @@
       ],
       [
         "Muse board instructions",
-        "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
+        "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/devices/seeed-respeaker-lite.md"
       ],
       [
         "Identify and back up the board",
-        "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/AGENTS.md#flash"
+        "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/AGENTS.md#flash"
       ],
       [
         "Seeed firmware guide",
@@ -54,11 +54,15 @@
       ],
       "driver": [
         "Small Phillips driver",
-        "Choose a bit that fits the screw head without play."
+        "The drawing lists M3 and M2 screws. Choose a bit that fits each head without play."
       ],
       "sdk": [
-        "ESP-IDF v6.0.1 and Muse SDK",
-        "Use the revision linked in step 8 with the board-specific profile."
+        "ESP-IDF v6.0.3 and Muse SDK",
+        "Use the revision linked in step 4 with the board-specific profile."
+      ],
+      "stick": [
+        "Thin plastic or wooden stick",
+        "For reaching BOOT under the finished unit in step 10. Never use metal."
       ]
     },
     "parts": {
@@ -70,8 +74,8 @@
       ],
       "shell": [
         "Included",
-        "Panels and spacers",
-        "Check for panels, screws, spacers, adhesive and four feet against the drawing.",
+        "Panels and fixings",
+        "Check against the drawing: panels, four M3 × 60 and four M2 × 10 studs, eight M3 × 6 and six M2 × 6 screws, four foam pieces, eight tape strips and four silicone feet.",
         "https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf"
       ],
       "usb": [
@@ -84,7 +88,7 @@
         "1",
         "Phone with Muse",
         "Confirm developer mode, private SDK token access and Wi-Fi. Keep the token private.",
-        "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
+        "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/devices/seeed-respeaker-lite.md"
       ],
       "base": [
         "1 print",
@@ -141,10 +145,85 @@
         ]
       },
       {
+        "title": "Check the audio firmware",
+        "actions": [
+          "Do steps 3 to 5 on the loose board, while BOOT is easy to reach. Lay it on a dry, non-metal surface with the XIAO facing up. The photos show it already mounted. The 3D viewer shows it this way up.",
+          "Identify the existing XMOS image using Seeed’s instructions. This Muse revision requires 16 kHz I2S v1.0.9. If needed, follow the board-specific update and recovery instructions before changing it.",
+          "Use only the port specified for the current operation. Disconnect before switching ports."
+        ],
+        "check": "Stop if you cannot confirm the exact image. USB audio and 48 kHz images are incompatible here.",
+        "view": "board",
+        "plate": "ports",
+        "tools": [
+          "computer",
+          "sdk"
+        ],
+        "parts": [
+          "kit",
+          "usb"
+        ],
+        "link": [
+          "Muse board instructions",
+          "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/devices/seeed-respeaker-lite.md"
+        ],
+        "files": []
+      },
+      {
+        "title": "Flash the small XIAO",
+        "actions": [
+          "With the board unplugged, press the supplied antenna onto the small round connector on the XIAO.",
+          "Use the linked Muse SDK revision and ESP-IDF v6.0.3. Connect the data cable to the XIAO. Identify and back up that board with the SDK guide.",
+          "Save your private SDK token outside the repository, in ~/.config/muse-gadgets/sdkconfig.sdk_token, as one line: CONFIG_GADGET_SDK_TOKEN=\"mgst_…\". Make the file readable only by you and never enter the token in menuconfig.",
+          "From esp32/ run tools/board.sh seeed-respeaker-lite build. Then run tools/board.sh seeed-respeaker-lite flash followed by your actual serial port."
+        ],
+        "check": "Check the serial log for “Muse Gadget starting”. Keep firmware containing your token private.",
+        "view": "ports",
+        "plate": "flow",
+        "tools": [
+          "computer",
+          "sdk"
+        ],
+        "parts": [
+          "kit",
+          "usb",
+          "phone"
+        ],
+        "link": [
+          "Identify and back up the board",
+          "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/AGENTS.md#flash"
+        ],
+        "files": []
+      },
+      {
+        "title": "Pair and test a question",
+        "actions": [
+          "Find BOOT on the loose board. With the XIAO’s silver shield facing you and its USB-C port at the top, it is the tiny button on the right, marked B. R, on the left, is RESET. Usr and Mute on the other face of the board cannot replace BOOT.",
+          "In Muse, turn on Allow community devices under Settings → Devices → Developer mode. Add MuseGadget-respeaker-XXXXXX, tap XIAO BOOT when prompted and finish Wi-Fi setup.",
+          "Once paired, hold BOOT, ask a short question and release. Before pairing, or while Mute is on, a five-second hold can clear setup. Unplug the board when you finish."
+        ],
+        "check": "Look for the text reply on the phone. This test does not establish speaker playback.",
+        "view": "board",
+        "plate": "flow",
+        "tools": [
+          "computer"
+        ],
+        "parts": [
+          "kit",
+          "phone",
+          "usb"
+        ],
+        "link": [
+          "Muse board instructions",
+          "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/devices/seeed-respeaker-lite.md"
+        ],
+        "files": []
+      },
+      {
         "title": "Build the speaker shell",
         "actions": [
-          "With all cables unplugged, compare the panels with page 1 of the enclosure drawing. Attach the upper and lower panels to the speaker with the supplied screws.",
-          "Fit the vented sides and front with the supplied adhesive. Keep the driver and vents clear."
+          "Unplug everything and open page 1 of the enclosure drawing. Set the speaker on the two 12 × 12 × 4 mm foam pads on the bottom plate. Pass its lead through the slot in the top plate.",
+          "Stand the four tabbed walls in the plate slots. Join the top and bottom plates with the four 60 mm M3 studs and eight M3 × 6 screws. The screws go into the studs, not into the speaker.",
+          "Stick the four outer panels over the walls with the eight strips of double-sided tape. Keep the driver and vents clear."
         ],
         "check": "The cone has room to move. No panel bends when the screws are snug.",
         "view": "speaker",
@@ -163,12 +242,13 @@
         "files": []
       },
       {
-        "title": "Fit feet and spacers",
+        "title": "Fit the feet and small plate",
         "actions": [
-          "Fit the four feet underneath. On the top deck, use the spacer and washer order on page 2 of the drawing. Start each screw by hand.",
-          "Leave the speaker lead accessible."
+          "Fit the four silicone feet under the corners of the case.",
+          "Follow page 2 of the drawing. Stand the four M2 × 10 studs on the small plate and fix them from below with four M2 × 6 screws. The drawing shows no washers.",
+          "Bring the speaker lead up through the slot in the small plate. Rest the plate on the case with the two 10 × 10 × 8 mm foam blocks between them. Unverified: the drawing does not say how the foam and feet stay in place, so check yours for adhesive backing."
         ],
-        "check": "All four feet touch a level table and the deck sits square.",
+        "check": "All four feet touch a level table and the small plate sits level.",
         "view": "speaker",
         "plate": "stack",
         "tools": [
@@ -184,30 +264,10 @@
         "files": []
       },
       {
-        "title": "Seat the microphone array",
+        "title": "Connect the speaker",
         "actions": [
-          "Orient the microphone openings upward. Align the actual mounting holes with the spacers and secure the board gently. Follow Seeed’s drawing if your revision differs from the illustration."
-        ],
-        "check": "Both microphones, the tiny BOOT button and USB ports remain accessible.",
-        "view": "board",
-        "plate": "ports",
-        "tools": [
-          "driver"
-        ],
-        "parts": [
-          "kit",
-          "shell"
-        ],
-        "link": [
-          "Seeed v1.1 STEP",
-          "https://files.seeedstudio.com/wiki/respeakerv3/ReSpeakerLitev1.1.step"
-        ],
-        "files": []
-      },
-      {
-        "title": "Connect the speaker and antenna",
-        "actions": [
-          "With the board unplugged, match the keyed speaker lead to the speaker socket. Attach the supplied antenna to the XIAO as shown by Seeed. Leave the microphones clear and keep wires away from the feet."
+          "With the board unplugged, hold it over the small plate with the microphones up. Match the keyed speaker lead to the SPK socket on the underside and push it in without force.",
+          "Lay the antenna on the small plate, clear of the microphones, studs and screws. Unverified: Seeed’s drawing leaves out the antenna, so this position is our suggestion."
         ],
         "check": "No cable is trapped under a panel. Both USB ports are still empty.",
         "view": "ports",
@@ -225,86 +285,39 @@
         "files": []
       },
       {
-        "title": "Check the audio firmware",
+        "title": "Fix the microphone board",
         "actions": [
-          "Identify the existing XMOS image using Seeed’s instructions. This Muse revision requires 16 kHz I2S v1.0.9. If needed, follow the board-specific update and recovery instructions before changing it.",
-          "Use only the port specified for the current operation. Disconnect before switching ports."
+          "Keep the microphones, Usr and Mute facing up and the XIAO facing down. Set the board on the four studs. Fix it gently with the last two M2 × 6 screws, through the two holes shown on page 2 of the drawing. Follow Seeed’s drawing if your revision differs from the illustration."
         ],
-        "check": "Stop if you cannot confirm the exact image. USB audio and 48 kHz images are incompatible here.",
+        "check": "Both microphones and both USB ports are clear. BOOT is now underneath, on the XIAO. The two buttons on top are Usr and Mute, not BOOT.",
         "view": "board",
-        "plate": "ports",
+        "plate": "stack",
         "tools": [
-          "computer",
-          "sdk"
+          "driver"
         ],
         "parts": [
           "kit",
-          "usb"
+          "shell"
         ],
         "link": [
-          "Muse board instructions",
-          "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
+          "Seeed assembly PDF",
+          "https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf"
         ],
         "files": []
       },
       {
-        "title": "Flash the small XIAO",
-        "actions": [
-          "Use the linked Muse SDK revision and ESP-IDF v6.0.1. Connect the data cable to the XIAO. Identify and back up that board with the SDK guide.",
-          "From esp32/ run tools/board.sh seeed-respeaker-lite build and then idf.py -B build-seeed-respeaker-lite menuconfig. Set your private SDK token under ESP32 Device SDK. Rebuild and follow the linked flash command with your actual serial port."
-        ],
-        "check": "Check the serial log for “Muse Gadget starting”. Keep firmware containing your token private.",
-        "view": "ports",
-        "plate": "flow",
-        "tools": [
-          "computer",
-          "sdk"
-        ],
-        "parts": [
-          "kit",
-          "usb",
-          "phone"
-        ],
-        "link": [
-          "Identify and back up the board",
-          "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/AGENTS.md#flash"
-        ],
-        "files": []
-      },
-      {
-        "title": "Pair and test a question",
-        "actions": [
-          "In Muse, turn on Allow community devices under Settings → Devices → Developer mode. Add MuseGadget-respeaker-XXXXXX, tap XIAO BOOT when prompted and finish Wi-Fi setup.",
-          "Once paired, hold BOOT, ask a short question and release. Before pairing, a five-second hold can clear setup."
-        ],
-        "check": "Look for the text reply on the phone. This test does not establish speaker playback.",
-        "view": "board",
-        "plate": "flow",
-        "tools": [
-          "computer"
-        ],
-        "parts": [
-          "kit",
-          "phone",
-          "usb"
-        ],
-        "link": [
-          "Muse board instructions",
-          "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
-        ],
-        "files": []
-      },
-      {
-        "title": "Check the seating and cable slack",
+        "title": "Check the seating, cable and BOOT",
         "actions": [
           "Unplug the board and measure the complete footprint, including the feet. Lower the stack into the tray with the slots behind it. Stop if the feet ride on the rim.",
-          "Reconnect with slack. Compare the two bases in the virtual tilt test. Keep the real unit on a level surface."
+          "Reconnect the XIAO with slack in the cable. Compare the two bases in the virtual tilt test. Keep the real unit on a level surface.",
+          "To repeat the question test, press BOOT in the narrow gap under the board. Face the XIAO’s USB-C end and reach in just to the right of the port with the thin plastic or wooden stick, never metal. RESET is on the left. Unverified: we worked this out from Seeed’s drawing and photos and have not tried it on a real kit."
         ],
         "check": "The unit sits flat, the cable is loose and the question test still works.",
         "view": "level",
         "plate": "balance",
         "tools": [
-          "measure"
+          "measure",
+          "stick"
         ],
         "parts": [
           "base",
@@ -341,8 +354,8 @@
     "description": "reSpeaker Liteで卓上音声端末を作ります。台座の造形、基板の3D表示、傾斜試験とMuseの設定を解説します。",
     "alt": "オレンジの台座に載せたマイク基板付きスピーカー",
     "activity": "ボタンを押しながら話し、スマホで返事を確認。台座の傾きも試せます。",
-    "note": "XIAO実装済み基板、スピーカー、アクリルケースを選択。造形するのは台座だけです。購入前にMuseの開発者機能を確認してください。",
-    "scope": "メーカーSTEPはv1.1のマイク基板のみです。XIAO、脚、スペーサーとケースは模式図です。台座用の寸法付きSTEPもあります。",
+    "note": "XIAO実装済み基板、スピーカー、アクリルケースを選択。造形するのは台座だけです。話すときに押すBOOTは、組み立てると基板の下に隠れます。購入前にMuseの開発者機能を確認してください。",
+    "scope": "メーカーSTEPはv1.1のマイク基板のみです。XIAO、脚、支柱とケースは模式図です。ケースの順番と外形はSeeedの図面に合わせています。台座用の寸法付きSTEPもあります。",
     "match": "組立図は91.1 × 42.4 × 88.4 mm、商品ページは92 × 42 × 95 mmです。94 × 44 mmのくぼみでは左右各1.0 mm以上、前後各0.8 mm以上の余裕があります。脚も含めて測ります。",
     "limits": "台座と本体を重心が中央の一体物として計算します。実物はケースだけ先に滑る可能性があります。ケーブルの力、音声、通信は対象外です。",
     "sources": [
@@ -360,11 +373,11 @@
       ],
       [
         "Muse基板設定",
-        "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
+        "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/devices/seeed-respeaker-lite.md"
       ],
       [
         "基板確認・バックアップ",
-        "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/AGENTS.md#flash"
+        "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/AGENTS.md#flash"
       ],
       [
         "Seeedファームウェア",
@@ -390,11 +403,15 @@
       ],
       "driver": [
         "精密プラスドライバー",
-        "ねじの頭に合うビットを選びます。"
+        "図面のねじはM3とM2です。それぞれの頭に合うビットを選びます。"
       ],
       "sdk": [
-        "ESP-IDF v6.0.1とMuse SDK",
-        "工程8の指定版と基板専用設定を使用します。"
+        "ESP-IDF v6.0.3とMuse SDK",
+        "工程4の指定版と基板専用設定を使用します。"
+      ],
+      "stick": [
+        "細いプラスチックか木の棒",
+        "工程10で基板の下のBOOTを押すために使います。金属は使いません。"
       ]
     },
     "parts": {
@@ -407,7 +424,7 @@
       "shell": [
         "同梱品",
         "ケース一式",
-        "図面を見ながらパネル、ねじ、支柱、両面テープ、脚4個を確認。",
+        "図面と照合：パネル、支柱（M3 × 60とM2 × 10を各4本）、ねじ（M3 × 6を8本、M2 × 6を6本）、スポンジ4個、両面テープ8枚、シリコンの脚4個。",
         "https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf"
       ],
       "usb": [
@@ -420,7 +437,7 @@
         "1",
         "Muse対応スマホ",
         "開発者モード、SDKトークン、Wi-Fiを用意。トークンは公開しません。",
-        "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
+        "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/devices/seeed-respeaker-lite.md"
       ],
       "base": [
         "1個造形",
@@ -477,10 +494,85 @@
         ]
       },
       {
+        "title": "音声ファームウェアを確認",
+        "actions": [
+          "工程3〜5は、BOOTに手が届くように、組み込む前の基板で行います。乾いた非金属の台にXIAOを上にして置きます。各工程の写真は組み込み後の状態です。3D表示ではこの向きで確認できます。",
+          "Seeedの手順でXMOSを識別。必要なのは16 kHz I2S v1.0.9です。変更前に復旧方法を確認。",
+          "指定の端子を使い、差し替え前に外します。"
+        ],
+        "check": "版が不明なら中止。USB音声版と48 kHz版は非対応です。",
+        "view": "board",
+        "plate": "ports",
+        "tools": [
+          "computer",
+          "sdk"
+        ],
+        "parts": [
+          "kit",
+          "usb"
+        ],
+        "link": [
+          "Muse基板設定",
+          "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/devices/seeed-respeaker-lite.md"
+        ],
+        "files": []
+      },
+      {
+        "title": "小型XIAOへ書き込む",
+        "actions": [
+          "電源を外した状態で、付属アンテナをXIAOの小さな丸い端子に取り付けます。",
+          "指定版のSDKとESP-IDF v6.0.3を使用。XIAOにデータ線をつなぎ、対象を確認してバックアップ。",
+          "非公開のSDKトークンは、リポジトリの外の~/.config/muse-gadgets/sdkconfig.sdk_tokenにCONFIG_GADGET_SDK_TOKEN=\"mgst_…\"の1行で保存します。自分だけが読める権限にし、menuconfigには入力しません。",
+          "esp32/でtools/board.sh seeed-respeaker-lite buildを実行します。次にtools/board.sh seeed-respeaker-lite flashの後に実際のポート名を付けて書き込みます。"
+        ],
+        "check": "ログでMuse Gadget startingを確認。トークン入りファームウェアは共有しません。",
+        "view": "ports",
+        "plate": "flow",
+        "tools": [
+          "computer",
+          "sdk"
+        ],
+        "parts": [
+          "kit",
+          "usb",
+          "phone"
+        ],
+        "link": [
+          "基板確認・バックアップ",
+          "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/AGENTS.md#flash"
+        ],
+        "files": []
+      },
+      {
+        "title": "ペアリングと音声確認",
+        "actions": [
+          "組み込む前の基板でBOOTを探します。XIAOの銀色のシールドを手前、USB-C端子を上に向けたとき、右側にある「B」の小さなボタンです。左の「R」はRESETです。基板の反対面にあるUsrとMuteでは代用できません。",
+          "MuseのSettings → Devices → Developer modeで「Allow community devices」をオン。端末を追加し指示時にBOOTを押し、Wi-Fiを設定。",
+          "接続後はBOOTを押しながら質問して離します。未接続時やMute中に5秒長押しすると、設定が消えることがあります。終わったら電源を外します。"
+        ],
+        "check": "スマホにテキストが届くことを確認。音声再生は別の試験です。",
+        "view": "board",
+        "plate": "flow",
+        "tools": [
+          "computer"
+        ],
+        "parts": [
+          "kit",
+          "phone",
+          "usb"
+        ],
+        "link": [
+          "Muse基板設定",
+          "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/devices/seeed-respeaker-lite.md"
+        ],
+        "files": []
+      },
+      {
         "title": "ケースを組み立てる",
         "actions": [
-          "電源を外し組立図1ページと照合。付属ねじでスピーカーに上下板を固定。",
-          "通気口と振動板を塞がないように側板と前板を貼ります。"
+          "電源を外し、組立図1ページを開きます。底板に置いた12 × 12 × 4 mmのスポンジ2個の上にスピーカーを載せ、線を上板の穴に通します。",
+          "ツメ付きの壁板4枚を上下の板の溝に合わせます。M3の60 mm支柱4本とM3 × 6ねじ8本で上下の板をつなぎます。ねじは支柱に入れ、スピーカーには留めません。",
+          "外側のパネル4枚を両面テープ8枚で壁板に貼ります。通気口と振動板は塞ぎません。"
         ],
         "check": "振動板に干渉せず、パネルに反りがないこと。",
         "view": "speaker",
@@ -499,12 +591,13 @@
         "files": []
       },
       {
-        "title": "脚と支柱を取り付ける",
+        "title": "脚と小さい板を取り付ける",
         "actions": [
-          "底に脚を4個貼り、図面2ページに従い支柱とワッシャーを手で仮止めします。",
-          "スピーカー線を引き出しておきます。"
+          "ケースの底の四隅にシリコンの脚を4個付けます。",
+          "図面2ページに従い、小さい板にM2 × 10の支柱4本を立て、下からM2 × 6ねじ4本で留めます。図面にワッシャーはありません。",
+          "スピーカー線を小さい板の穴から上に出し、10 × 10 × 8 mmのスポンジ2個を挟んで板をケースに載せます。未確認：スポンジと脚の固定方法は図面に書かれていません。粘着面があるか実物で確かめてください。"
         ],
-        "check": "平らな机で全ての脚が接地します。",
+        "check": "平らな机で全ての脚が接地し、小さい板が水平なこと。",
         "view": "speaker",
         "plate": "stack",
         "tools": [
@@ -520,30 +613,10 @@
         "files": []
       },
       {
-        "title": "マイク基板を固定する",
+        "title": "スピーカーを接続",
         "actions": [
-          "マイク穴を上にして支柱と実物の穴を合わせ、軽く固定します。版が異なる場合はメーカー図面を優先。"
-        ],
-        "check": "マイク2個、BOOTとUSB端子を塞いでいません。",
-        "view": "board",
-        "plate": "ports",
-        "tools": [
-          "driver"
-        ],
-        "parts": [
-          "kit",
-          "shell"
-        ],
-        "link": [
-          "基板STEP",
-          "https://files.seeedstudio.com/wiki/respeakerv3/ReSpeakerLitev1.1.step"
-        ],
-        "files": []
-      },
-      {
-        "title": "スピーカーとアンテナを接続",
-        "actions": [
-          "電源を切り、向きを確認してスピーカー端子を接続。Seeedの図に従いアンテナを取り付け、マイクや脚を避けて配線します。"
+          "電源を外し、マイク側を上にして基板を小さい板の上で支えます。向きを確認して、スピーカー線を基板の裏側のSPK端子に差し込みます。無理に押しません。",
+          "アンテナは、マイク、支柱、ねじを避けて小さい板の上に置きます。未確認：メーカー図面にアンテナは描かれておらず、この位置は当サイトの案です。"
         ],
         "check": "配線を挟まず両USB端子は未接続です。",
         "view": "ports",
@@ -561,86 +634,39 @@
         "files": []
       },
       {
-        "title": "音声ファームウェアを確認",
+        "title": "マイク基板を固定する",
         "actions": [
-          "Seeedの手順でXMOSを識別。必要なのは16 kHz I2S v1.0.9です。変更前に復旧方法を確認。",
-          "指定の端子を使い、差し替え前に外します。"
+          "マイク、Usr、Muteを上、XIAOを下に向けて、基板を支柱4本に載せます。図面2ページに示された2か所の穴に、残りのM2 × 6ねじ2本を軽く締めます。版が異なる場合はメーカー図面を優先。"
         ],
-        "check": "版が不明なら中止。USB音声版と48 kHz版は非対応です。",
+        "check": "マイク2個と両方のUSB端子を塞いでいないこと。BOOTは基板の下のXIAOにあります。上面の2個はUsrとMuteで、BOOTではありません。",
         "view": "board",
-        "plate": "ports",
+        "plate": "stack",
         "tools": [
-          "computer",
-          "sdk"
+          "driver"
         ],
         "parts": [
           "kit",
-          "usb"
+          "shell"
         ],
         "link": [
-          "Muse基板設定",
-          "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
+          "ケース組立図",
+          "https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf"
         ],
         "files": []
       },
       {
-        "title": "小型XIAOへ書き込む",
-        "actions": [
-          "指定版のSDKとESP-IDF v6.0.1を使用。XIAOにデータ線をつなぎ、対象を確認してバックアップ。",
-          "esp32/でtools/board.sh seeed-respeaker-lite build、次にidf.py -B build-seeed-respeaker-lite menuconfigを実行。ESP32 Device SDKで非公開トークンを設定し再ビルド。実際のポートで公式手順通り書き込みます。"
-        ],
-        "check": "ログでMuse Gadget startingを確認。トークン入りファームウェアは共有しません。",
-        "view": "ports",
-        "plate": "flow",
-        "tools": [
-          "computer",
-          "sdk"
-        ],
-        "parts": [
-          "kit",
-          "usb",
-          "phone"
-        ],
-        "link": [
-          "基板確認・バックアップ",
-          "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/AGENTS.md#flash"
-        ],
-        "files": []
-      },
-      {
-        "title": "ペアリングと音声確認",
-        "actions": [
-          "MuseのSettings → Devices → Developer modeで「Allow community devices」をオン。端末を追加し指示時にBOOTを押し、Wi-Fiを設定。",
-          "接続後はBOOTを押しながら質問して離します。未接続時の5秒長押しは設定消去に注意。"
-        ],
-        "check": "スマホにテキストが届くことを確認。音声再生は別の試験です。",
-        "view": "board",
-        "plate": "flow",
-        "tools": [
-          "computer"
-        ],
-        "parts": [
-          "kit",
-          "phone",
-          "usb"
-        ],
-        "link": [
-          "Muse基板設定",
-          "https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md"
-        ],
-        "files": []
-      },
-      {
-        "title": "台座と配線を確認",
+        "title": "台座、配線、BOOTを確認",
         "actions": [
           "電源を外し脚を含む外寸を測ります。長穴を奥にして台座へ載せ、脚が縁に乗るなら中止。",
-          "線に余裕を持たせて再接続。傾斜試験は画面内だけで行います。"
+          "配線に余裕を持たせてXIAOを再接続。傾斜試験は画面内だけで行います。",
+          "もう一度質問するには、基板の下の狭い隙間にあるBOOTを押します。XIAOのUSB-C端子側から見て、端子のすぐ右を細いプラスチックか木の棒で押します。金属は使いません。左はRESETです。未確認：Seeedの図面と写真から割り出した方法で、実機では試していません。"
         ],
         "check": "がたつきがなく配線に余裕があり、再度質問できます。",
         "view": "level",
         "plate": "balance",
         "tools": [
-          "measure"
+          "measure",
+          "stick"
         ],
         "parts": [
           "base",

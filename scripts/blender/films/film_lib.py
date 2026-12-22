@@ -767,6 +767,7 @@ def add_args(p):
     p.add_argument("--png", action="store_true")
     p.add_argument("--budget", type=float, default=280, help="stop starting frames after this many seconds")
     p.add_argument("--exposure", type=float, default=None)
+    p.add_argument("--cpu", action="store_true", help="for small motion checks on a machine without a GPU")
     p.add_argument("--list-files", action="store_true", help="print every outside file the scene uses, then stop")
 
 
@@ -824,13 +825,16 @@ def render(args, exposure=0.0, look=LOOK, blur=False, bounces=(8, 4, 6, 8)):
     if args.list_files:
         list_files()
         return
-    use_gpu()
     c = sc.cycles
-    c.device = "GPU"
+    if args.cpu:
+        c.device = "CPU"
+    else:
+        use_gpu()
+        c.device = "GPU"
     c.samples, c.use_adaptive_sampling, c.adaptive_threshold, c.adaptive_min_samples = args.samples, True, 0.03, 16
     c.use_denoising, c.denoiser = True, "OPENIMAGEDENOISE"
     c.denoising_input_passes, c.denoising_prefilter, c.denoising_quality = "RGB_ALBEDO_NORMAL", "ACCURATE", "HIGH"
-    c.denoising_use_gpu = True
+    c.denoising_use_gpu = not args.cpu
     c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces = bounces
     c.blur_glossy, c.sample_clamp_indirect = 0.5, 6.0
     c.caustics_reflective = c.caustics_refractive = False

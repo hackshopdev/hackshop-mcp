@@ -2,10 +2,11 @@ import { partsByDevice, boardPagesByDevice } from "./UtilitiesInputs";
 import Link from "next/link";
 import { boardPath } from "@/lib/board-slugs";
 import { pageMetadata } from "@/lib/page-metadata";
-import { BOARD_PRICES } from "@/lib/tools/board-prices";
+import { BOARD_PRICES, BOARD_PRICES_CHECKED_LABEL } from "@/lib/tools/board-prices";
 import { toolBySlug } from "@/lib/tools/catalog";
-import { PRICES_CHECKED_LABEL } from "@/lib/tools/sources";
 import { ToolPage, type FaqItem } from "../_components/ToolPage";
+import { HardwareKitStrip } from "@/components/HardwareKitStrip";
+import { MUSE_PICKER_KIT } from "@/lib/hardware-kits";
 import { BoardPicker } from "./BoardPicker";
 import shared from "../tools.module.css";
 import styles from "./picker.module.css";
@@ -66,7 +67,7 @@ const FAQ: FaqItem[] = [
   {
     question: "Which Muse board is best for beginners?",
     answer:
-      "Muse's own docs suggest the ESP32-C5 DevKitC-1 as the quickest start: it works as-is with its status light and BOOT button. If you want a screen and voice, the M5Stack StickS3 costs $21.50, but its first flash needs a workaround. The AIPI Lite ($35.99) and the Waveshare 1.75C ($39.99-41.99) have no special first-flash steps in the SDK docs.",
+      "Muse's own docs suggest the ESP32-C5 DevKitC-1 as the quickest start: it works as-is with its status light and BOOT button. If you want a screen and voice, the M5Stack StickS3 costs $21.50, but it was out of stock at M5Stack on December 22, 2026 and its first flash needs a workaround. The AIPI Lite ($35.99) and the Waveshare 1.75C ($39.99-41.99) have no special first-flash steps in the SDK docs.",
   },
   {
     question: "Can a Muse gadget talk back?",
@@ -76,7 +77,7 @@ const FAQ: FaqItem[] = [
   {
     question: "What does the all-in price include?",
     answer:
-      "The board's price from the seller's page, checked October 5, 2026, plus hackshop's estimate for the parts each build needs, usually a USB-C data cable. A Raspberry Pi also needs a power supply and a microSD card.",
+      "The board's price from the seller's page, checked December 22, 2026, plus hackshop's estimate for the parts each build needs, usually a USB-C data cable. A Raspberry Pi also needs a power supply and a microSD card.",
   },
   {
     question: "Do I need a 3D printer?",
@@ -98,19 +99,28 @@ export default function MuseBoardPickerPage() {
       eyebrow="Free tool · Muse Gadgets"
       title={TITLE}
       showPricesChecked
+      pricesCheckedLabel={BOARD_PRICES_CHECKED_LABEL}
       app={{ name: "Muse board picker", description: TOOL.description }}
       intro={
         <>
           <p>
-            For most people: the <strong>M5Stack StickS3</strong> ($21.50) for a pocket remote you talk
-            to, the <strong>Waveshare ESP32-S3-Touch-AMOLED-1.75C</strong> ($39.99-41.99) for a desk
-            gadget with a round touch screen, and the <strong>Seeed reTerminal E1002</strong> ($99) for a
+            For most people: the <strong>M5Stack StickS3</strong> ($21.50, out of stock at M5Stack when we
+            checked) for a pocket remote you talk to, the <strong>Waveshare ESP32-S3-Touch-AMOLED-1.75C</strong> ($39.99-41.99) for a desk
+            gadget with a round touch screen, and the <strong>Seeed reTerminal E1002</strong> ($89.10 on sale, normally $99) for a
             color e-paper display on the wall.
           </p>
           <p>Answer four questions below to get the three boards that fit what you want to build.</p>
         </>
       }
       toolLabel="Muse board picker quiz"
+      extraSections={
+        <HardwareKitStrip
+          heading="Where to buy the boards above"
+          intro="The three boards we suggest for most people, plus the cable they all need for flashing."
+          items={MUSE_PICKER_KIT}
+          surface="tool:muse-board-picker"
+        />
+      }
       howItWorks={
         <>
           <p>
@@ -157,7 +167,7 @@ export default function MuseBoardPickerPage() {
               })}
             </tbody>
           </table>
-          <p className={styles.fine}>{PRICES_CHECKED_LABEL}. Prices link to the seller&apos;s page.</p>
+          <p className={styles.fine}>{BOARD_PRICES_CHECKED_LABEL}. Prices link to the seller&apos;s page.</p>
         </>
       }
       faq={FAQ}
@@ -176,9 +186,9 @@ export default function MuseBoardPickerPage() {
         { label: "M5Stack StickS3 ($21.50)", url: BOARD_PRICES["m5stack-sticks3"]!.source },
         { label: "AIPI Lite ($35.99)", url: BOARD_PRICES["aipi-lite"]!.source },
         { label: "Waveshare 1.75C ($39.99-41.99)", url: BOARD_PRICES["waveshare-esp32-s3-touch-amoled-1-75c"]!.source },
-        { label: "Seeed SenseCAP Watcher ($60.99)", url: BOARD_PRICES["seeed-sensecap-watcher"]!.source },
-        { label: "Seeed reTerminal E1001 ($69)", url: BOARD_PRICES["seeed-reterminal-e1001"]!.source },
-        { label: "Seeed reTerminal E1002 ($99)", url: BOARD_PRICES["seeed-reterminal-e1002"]!.source },
+        { label: "Seeed SenseCAP Watcher ($54.90)", url: BOARD_PRICES["seeed-sensecap-watcher"]!.source },
+        { label: "Seeed reTerminal E1001 ($79)", url: BOARD_PRICES["seeed-reterminal-e1001"]!.source },
+        { label: "Seeed reTerminal E1002 ($89.10)", url: BOARD_PRICES["seeed-reterminal-e1002"]!.source },
         { label: "Home Assistant Voice PE ($69)", url: BOARD_PRICES["home-assistant-voice-pe"]!.source },
         { label: "Raspberry Pi 5 list prices", url: BOARD_PRICES["raspberry-pi-5"]!.source },
         { label: "Raspberry Pi Zero 2 W ($15)", url: BOARD_PRICES["raspberry-pi-zero-2w"]!.source },

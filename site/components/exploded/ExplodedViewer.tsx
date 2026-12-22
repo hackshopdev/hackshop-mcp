@@ -1,6 +1,6 @@
 "use client";
 
-import { assemblyInstruction, assemblyLabel } from "./assembly-copy";
+import { assemblyLabel } from "./assembly-copy";
 import { useJapaneseViewer } from "./viewer-locale";
 import { modelPartName } from "./part-names";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -65,12 +65,6 @@ const RECIPE_LABEL_IDS = new Set([
   "case",
   "usb-c-data-cable",
   "printed-stand",
-  "respeaker-cad",
-  "xiao-antenna",
-  "speaker",
-  "acrylic-top",
-  "xiao-usb-plug",
-  "usb-data-cable",
 ]);
 
 function easeInOutCubic(t: number): number {
@@ -609,7 +603,6 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
   const exploded = explode >= 50;
   const hoverPart = hover ? partsById.get(hover.id) : null;
   const assemblyCount = new Set(model.parts.map((part) => part.explode.join(","))).size;
-  const isVoiceNode = model.deviceId === "muse-respeaker-voice-node-assembly";
 
   return (
     <div
@@ -665,7 +658,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
           ) : null}
           {variant === "recipe" ? (
             <div className={styles.stageTitle} aria-hidden="true">
-              <strong>{ja ? (isVoiceNode ? "Voice Node の組立図" : "Desk Orb の組立図") : isVoiceNode ? "Complete voice-node build" : "Complete desk build"}</strong>
+              <strong>{ja ? "Desk Orb の組立図" : "Complete desk build"}</strong>
               <span>{ja ? `構成ユニット ${assemblyCount} 個・選択できる面 ${model.parts.length} か所` : `${assemblyCount} physical assemblies · ${model.parts.length} inspectable surfaces`}</span>
             </div>
           ) : null}
@@ -752,9 +745,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
         </div>
         <p className={styles.note}>
           {variant === "recipe"
-            ? isVoiceNode
-              ? (ja ? "組み立てた状態のモデルです。reSpeaker 基板には Seeed の公式 CAD を使用しています。スピーカー、アクリルケース、アンテナ、ケーブルは模式図です。" : "Whole-build assembly model. The reSpeaker board uses Seeed's official CAD; the speaker, acrylic enclosure, antenna and cable are schematic.")
-              : (ja ? "外観の組立モデルです。Orb 本体は公表寸法、スタンドは生成した CAD に基づきます。配線は模式図です。" : "Exterior assembly model. Orb envelope uses published dimensions; stand is generated CAD; cable routing is schematic.")
+            ? (ja ? "外観の組立モデルです。Orb 本体は公表寸法、スタンドは生成した CAD に基づきます。配線は模式図です。" : "Exterior assembly model. Orb envelope uses published dimensions; stand is generated CAD; cable routing is schematic.")
             : (ja ? JA_MODEL_NOTE : MODEL_NOTE)}
         </p>
       </div>
@@ -776,7 +767,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
               <p className={styles.kicker}>
                 {ja ? `手順 ${activeStep.order}　` : `Step ${activeStep.order}: `}{assemblyLabel(activeStep.label, ja)}
               </p>
-              <p className={styles.lessonText} lang={ja && !isVoiceNode ? "en" : undefined}>{assemblyInstruction(activeStep, ja && isVoiceNode)}</p>
+              <p className={styles.lessonText} lang={ja ? "en" : undefined}>{activeStep.instruction}</p>
               <p className={styles.muted}>{ja ? "強調表示中の部品：" : "Highlighted: "}{activeStep.partIds.map((id) => partsById.get(id)?.name).filter((name): name is string => Boolean(name)).map((name) => modelPartName(name, ja)).join(ja ? "、" : ", ")}</p>
             </>
           ) : (
@@ -784,9 +775,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
               <p className={styles.kicker}>{ja ? (variant === "recipe" ? "組み立て方" : "部品の構成") : variant === "recipe" ? "How it goes together" : "What's inside"}</p>
               <p className={styles.lessonText}>
                 {variant === "recipe"
-                  ? isVoiceNode
-                    ? (ja ? "部品の表面をタップするか、組立手順を選んでください。「分解表示」で基板、XIAO のアンテナ、スピーカー、アクリルケース、データケーブルの位置を確認できます。" : "Tap a surface or choose a build step. Explode separates the official board CAD, XIAO antenna, speaker, acrylic enclosure and data cable.")
-                    : (ja ? "部品をタップするか、組立手順を選んでください。「分解表示」で Orb 本体、スタンド、データケーブルの配置を確認できます。" : "Tap a surface or choose a build step. Explode separates the purchased Orb, printable stand and data cable.")
+                  ? (ja ? "部品をタップするか、組立手順を選んでください。「分解表示」で Orb 本体、スタンド、データケーブルの配置を確認できます。" : "Tap a surface or choose a build step. Explode separates the purchased Orb, printable stand and data cable.")
                   : (ja ? "モデルまたは一覧から部品を選ぶと、その役割が表示されます。「分解表示」で各層を離して見ることができます。" : "Tap a part on the model or in the list to see what it does. Press Explode to pull the layers apart.")}
               </p>
             </>
@@ -861,7 +850,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
                           {assemblyLabel(step.label, ja)}
                           {step.optional ? <em>{ja ? "（任意）" : " (optional)"}</em> : null}
                         </strong>
-                        <span className={styles.stepText} lang={ja && !isVoiceNode ? "en" : undefined}>{assemblyInstruction(step, ja && isVoiceNode)}</span>
+                        <span className={styles.stepText} lang={ja ? "en" : undefined}>{step.instruction}</span>
                       </span>
                     </button>
                   </li>

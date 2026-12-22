@@ -284,6 +284,26 @@
     "detailJa": "初代ニンテンドー3DS（CTR）のアクアブルー。上画面は下のタッチスクリーンより横長です。スライドパッド、十字ボタン、4つのアクションボタン、下側のナビゲーションボタンを再現しました。画面は説明用の表示です。",
     "source": "https://www.nintendo.co.jp/ir/pdf/2010/100929e.pdf"
   },
+  "nvidia-jetson-agx-orin-64gb-devkit": {
+    "detail": "Closed AGX Orin case with the slatted grey cover over its fan, dark base and recessed port bay. The less photographed sides are approximate.",
+    "detailJa": "灰色の格子状カバーの下にファンが見えるAGX Orinの筐体。黒い台座のくぼみに各種端子が並びます。公開写真の少ない側面は、おおよその形です。",
+    "source": "https://docs.nvidia.com/jetson/agx-orin-devkit/user-guide/latest/hardware_layout.html"
+  },
+  "nvidia-jetson-agx-thor-devkit": {
+    "detail": "Long grey AGX Thor case with a ribbed intake above the fan and the port row on the short end, including the QSFP cage. The button end is approximate.",
+    "detailJa": "細長い灰色のAGX Thor。上面にファンの吸気口、短い側面にQSFPを含む端子が並びます。ボタンのある反対側は、おおよその形です。",
+    "source": "https://docs.nvidia.com/jetson/agx-thor-devkit/user-guide/latest/hardware_layout.html"
+  },
+  "nvidia-jetson-nano-4gb-devkit": {
+    "detail": "B01 revision of the original Nano, recognised by its two camera sockets. The module sits under a tall passive heatsink, with four USB 3.0 ports, HDMI, DisplayPort and Ethernet along the front.",
+    "detailJa": "初代NanoのB01版で、2つのカメラ端子が目印です。背の高いヒートシンクの下にモジュールがあり、手前にUSB 3.0が4つ、HDMI、DisplayPort、有線LANが並びます。",
+    "source": "https://www.waveshare.com/jetson-nano-developer-kit.htm"
+  },
+  "nvidia-jetson-orin-nano-super-devkit": {
+    "detail": "Orin Nano module under its fan and heatsink on the reference carrier board. DisplayPort, four USB-A ports, Ethernet, USB-C, two camera sockets and the 40-pin header are in place. The microSD slot is not modelled.",
+    "detailJa": "ファン付きヒートシンクを載せたOrin Nanoモジュールと専用のキャリアボード。DisplayPort、4つのUSB-A、有線LAN、USB-C、2つのカメラ端子、40ピンヘッダーを再現しました。microSDスロットは省いています。",
+    "source": "https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/hardware_layout.html"
+  },
   "oculus-quest-1": {
     "detail": "Original black Oculus Quest headset with four corner tracking cameras, a covered visor, two eyepieces and three-point head harness. Controllers are omitted.",
     "detailJa": "初代 Oculus Quest の黒いヘッドセット本体。四隅のトラッキングカメラ、布張りの外装、左右の接眼レンズ、3点式ヘッドストラップを再現しています。コントローラーはモデルに含まれません。",
@@ -354,6 +374,16 @@
     "detailJa": "初代 rabbit r1 のオレンジ色の筐体、スクロールホイール、回転式カメラ、側面のプッシュ・トゥ・トークボタンを再現しています。待機画面の絵柄は表示例です。",
     "source": "https://www.rabbit.tech/rabbit-r1"
   },
+  "raspberry-pi-ai-hat-plus": {
+    "detail": "The 26 TOPS version with its metal-topped Hailo-8 chip, stacking header and orange PCIe ribbon. The 13 TOPS version uses a smaller Hailo-8L chip.",
+    "detailJa": "金属カバー付きのHailo-8を載せた26 TOPS版。40ピンの積み重ね用ヘッダーと、オレンジ色のPCIeケーブルが付きます。13 TOPS版のチップはHailo-8Lです。",
+    "source": "https://www.raspberrypi.com/documentation/accessories/ai-hat-plus.html"
+  },
+  "raspberry-pi-ai-hat-plus-2": {
+    "detail": "Bare AI HAT+ 2 with the black Hailo-10H chip beside its own 8 GB memory. The supplied heatsink and PCIe ribbon are left off so the chips stay visible.",
+    "detailJa": "黒いHailo-10Hと専用の8 GBメモリーが並ぶAI HAT+ 2。チップが見えるように、付属のヒートシンクとPCIeケーブルは外した状態です。",
+    "source": "https://www.raspberrypi.com/products/ai-hat-plus-2/"
+  },
   "remarkable-1-toltec": {
     "detail": "First-generation white tablet, aluminum rear plate, three lower navigation keys and a representative white Marker. Original pencil study on screen.",
     "detailJa": "初代の白い筐体、アルミ製の背面、画面下に並ぶ3つの操作キーを再現。白いMarkerの形状を添え、画面にオリジナルの鉛筆スケッチを表示しています。",
@@ -373,6 +403,11 @@
     "detail": "Single-camera Galaxy S9, shown in lilac-purple glass. Stacked camera and fingerprint reader share the vertical centerline, with the flash and pulse sensor beside them.",
     "detailJa": "ライラックパープルのGalaxy S9。ガラス背面の中央に単眼カメラと指紋センサーが縦に並び、その横にフラッシュと心拍センサーがあります。",
     "source": "https://www.ifixit.com/Device/Samsung_Galaxy_S9"
+  },
+  "seeed-recomputer-super-j4012": {
+    "detail": "Built from Seeed's published enclosure CAD: finned black top, silver body, four antenna plugs and the labelled port panel. The CAD is shared by the reComputer Super models.",
+    "detailJa": "Seeedが公開している筐体のCADデータから作成。黒い放熱フィン、銀色の本体、4つのアンテナ穴のふた、文字入りの端子パネルが見えます。筐体はreComputer Superシリーズで共通です。",
+    "source": "https://wiki.seeedstudio.com/recomputer_jetson_super_getting_started/"
   },
   "seeed-respeaker-lite-xiao-esp32s3": {
     "detail": "ReSpeaker Lite v1.1 board with an attached XIAO ESP32-S3, XMOS audio processor, two microphones, separate USB ports, speaker socket and 3.5 mm jack.",
@@ -418,6 +453,11 @@
     "detail": "Single-Micro-USB 2.8-inch resistive CYD on a yellow carrier with four corner mounts, a rear ESP32 module and microSD. The touch targets are illustrative.",
     "detailJa": "Micro-USB端子が1つの2.8インチ抵抗膜式CYD。黄色い基板の四隅に取り付け穴があり、裏面にはESP32モジュールとmicroSDスロットがあります。タッチテスト画面は表示例です。",
     "source": "https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display"
+  },
+  "synaptics-coralboard-sl": {
+    "detail": "White Coralboard with the green Grinn processor module, two tall mikroBUS sockets, a camera connector, USB-A and USB-C. The mark on the processor is simplified.",
+    "detailJa": "白い基板に緑色のGrinn製プロセッサーモジュールを載せたCoralboard。mikroBUSソケットが2列、カメラ端子、USB-A、USB-Cがあります。プロセッサー上のマークは簡略化しています。",
+    "source": "https://developer.synaptics.com/docs/developer-kits/coralboard/sl/get-started"
   },
   "tidbyt-gen1": {
     "detail": "First-generation walnut enclosure and 64 × 32 dot matrix, with an original pixel clock and weather icon. Wood grain and rear fittings are illustrative.",
@@ -483,6 +523,11 @@
     "detail": "The original 800 × 480 touch board has a flat black landscape face and an exposed rear carrier with wired interfaces. The screen shows a sample workshop readout.",
     "detailJa": "初代の800 × 480タッチモデル。前面は黒い横長パネルで、背面の基板には有線接続用の端子があります。画面には作例として作業場の計器を表示しています。",
     "source": "https://www.waveshare.com/esp32-s3-touch-lcd-7.htm?sku=27078"
+  },
+  "waveshare-hailo-8-m2": {
+    "detail": "2242-size Key M module with the metal-topped Hailo-8 chip, gold edge contacts and round mounting notch.",
+    "detailJa": "2242サイズ、Key MのM.2モジュール。金属カバー付きのHailo-8と金色の端子、固定ねじ用の半円の切り欠きを再現しました。",
+    "source": "https://www.waveshare.com/hailo-8.htm"
   },
   "wyze-cam-v2": {
     "detail": "Wyze Cam v2 exterior with a circular optical mask, folding bracket and magnetic square foot. Both firmware records use the same enclosure.",

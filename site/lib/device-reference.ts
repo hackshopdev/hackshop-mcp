@@ -459,9 +459,11 @@ function museFeatures(board: PlatformBoard, locale: DeviceLocale): string[] {
   else if (features.push_to_talk === "text") out.push(ja ? "テキスト応答" : "Text replies");
   if (features.images === "color") out.push(ja ? "カラー画像の表示" : "Color images");
   if (features.images === "black-and-white") out.push(ja ? "白黒画像の表示" : "Black-and-white images");
+  if (features.images === "grayscale") out.push(ja ? "4階調グレー画像の表示" : "Images in four grays");
   if (features.touch === true) out.push(ja ? "タッチ操作" : "Touchscreen");
   if (features.camera === true) out.push(ja ? "カメラ撮影" : "Camera capture");
   if (features.air_sensors === true) out.push(ja ? "空気センサー" : "Air sensors");
+  if (features.air_sensors === "temperature-humidity") out.push(ja ? "温湿度センサー" : "Temperature and humidity sensor");
   if (features.home_tunnel === true) out.push(ja ? "家庭内ネットワークへのトンネル" : "Home-network tunnel");
   if (features.ota === true) out.push(ja ? "無線アップデート" : "Over-the-air updates");
   if (features.battery === "yes") out.push(ja ? "バッテリー駆動" : "Battery powered");

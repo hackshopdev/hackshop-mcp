@@ -1,6 +1,6 @@
 # Robot guide production
 
-The English and Japanese articles live in `site/lib/robot-guides`. The checklist, views, drawing references, tools and step checks come from the same records. The original two offline workshops use `export.py`. The voice assistant and camera use `lab.js`, `publish_pair.py` and the workflow below. Rebuild the print packages after re-exporting the offline workshops, which supply their original STLs.
+The English and Japanese articles live in `site/lib/robot-guides`. The checklist, views, drawing references, tools and step checks come from the same records. The original two offline workshops use `export.py`. The voice assistant and camera use `lab.js`, `publish_pair.py` and the workflow below. `guide-steps.js` lists the parts, camera direction and part positions that each step shows in the four `lab.js` guides. A test checks those names against `model.bin`. Rebuild the print packages after re-exporting the offline workshops, which supply their original STLs.
 
 ## Inputs
 
@@ -28,6 +28,29 @@ npm --prefix site run build
 The test slice reads one geometry-only 3MF at a time. The 3MF vertices are copied from the STL with only a build-plate translation. Check the slice reports and inspect the layers in a profile for the real printer. The scripts discard G-code. Both print packs for the original projects use their unchanged published meshes.
 
 Record each 12-second simulation demo separately from the browser at 1920 × 1080 when the controls change. Show the digital prototype label throughout. Compare bare and wide footprints at 25 degrees or change the pan speed during a sweep. Verify every step, drawing, proof and localized link on the built website. Check the PDF ruler against 100 mm at actual size before using a printed template.
+
+### Voice assistant geometry only
+
+`voice-only` skips the camera meshes and also writes the case STLs in `site/public/cad/seeed-respeaker-lite-xiao-esp32s3/case`, which the voice node recipe uses. `scene-only` saves the Blender scene without rendering, so the published pictures stay as they are.
+
+```sh
+g=voice-assistant
+python "$s/scene.py" "$REF" voice-only
+blender -b --python-exit-code 1 -P "$s/studio.py" -- scene-only "$REF"
+python "$s/publish_pair.py" "$REF" "$g"
+```
+
+### Text-only changes
+
+The published bundle already holds what `publish_pair.py` needs from Blender, so one guide can be rebuilt after a text or drawing change. The PDF takes its pictures from the published JPEG files, which keeps the voice assistant pictures made by `scripts/blender/rooms/publish.py`.
+
+```sh
+p=site/public/robot-guides
+g=voice-assistant
+unzip -o "$p/$g/kit.zip" "$g.blend" -d "$REF"
+cp "$p/$g/model.bin" "$REF/$g.mesh.gz"
+python site/scripts/robot-guides/publish_pair.py "$REF" "$g"
+```
 
 ## Mini V1 and CoreS3 guides
 
