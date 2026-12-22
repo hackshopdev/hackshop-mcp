@@ -5,7 +5,6 @@ import { useJapaneseViewer } from "./viewer-locale";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import {
   componentAmounts,
   componentForPart,
@@ -31,7 +30,9 @@ import {
   type BuiltBoard,
   type PartState,
 } from "@/lib/models/build";
+import { STUDIO_PRESETS, createStudio } from "@/lib/models/studio";
 import styles from "./assembly.module.css";
+import { fitView, layoutLabels, partCorners, screenSpan, type StageLabelItem } from "./stage-layout";
 
 export interface AssemblyExperienceProps {
   /** Validated assembly package (site/lib/models/assemblies). */
@@ -41,9 +42,9 @@ export interface AssemblyExperienceProps {
 }
 
 const EDGE_COLORS: Record<ConnectionEdge["kind"], string> = {
-  "mechanical-fit": "#7dd3fc",
-  "usb-c": "#ff9d4d",
-  "cable-route": "#b4a5ff",
+  "mechanical-fit": "#146b78",
+  "usb-c": "#c2482a",
+  "cable-route": "#8a5a0c",
 };
 
 const SYSTEM_KIND_LABELS = {
@@ -55,11 +56,13 @@ const SYSTEM_KIND_LABELS = {
 
 const VIEW_DIRECTION = new THREE.Vector3(0.62, 0.3, 1.48).normalize();
 
+const UP = new THREE.Vector3(0, 1, 0);
+
 interface SceneContext {
   camera: THREE.PerspectiveCamera;
   controls: OrbitControls;
   board: BuiltBoard;
-  edgeLines: Map<string, THREE.Line>;
+  edgeLines: Map<string, THREE.Mesh>;
   markers: Map<string, THREE.Mesh>;
   requestRender: () => void;
   /** Camera target and distance that fit the visible parts at these amounts. */
@@ -132,27 +135,11 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
     if (!canvas || !stage) return;
 
     let renderer: THREE.WebGLRenderer;
-    let pmrem: THREE.PMREMGenerator | null = null;
-    let envTarget: THREE.WebGLRenderTarget | null = null;
     const scene = new THREE.Scene();
     try {
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.18;
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFShadowMap;
-
-      pmrem = new THREE.PMREMGenerator(renderer);
-      const room = new RoomEnvironment();
-      envTarget = pmrem.fromScene(room, 0.04);
-      scene.environment = envTarget.texture;
-      scene.environmentIntensity = 0.82;
-      disposeObject(room);
     } catch {
-      envTarget?.dispose();
-      pmrem?.dispose();
       setWebgl(false);
       return;
     }
@@ -172,12 +159,13 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
 
     // Connection lines and endpoint markers live in the model frame so they
     // follow the stand tilt and each component's explode offset.
-    const edgeLines = new Map<string, THREE.Line>();
+    // A thin rod instead of a GL line, which is always one pixel wide.
+    const lineGeometry = new THREE.CylinderGeometry(0.38, 0.38, 1, 10);
+    const edgeLines = new Map<string, THREE.Mesh>();
     for (const edge of pkg.edges) {
-      const geometry = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
-      const line = new THREE.Line(
-        geometry,
-        new THREE.LineBasicMaterial({ color: EDGE_COLORS[edge.kind], transparent: true, opacity: 0.95, depthTest: false }),
+      const line = new THREE.Mesh(
+        lineGeometry,
+        new THREE.MeshBasicMaterial({ color: EDGE_COLORS[edge.kind], transparent: true, opacity: 0.95, depthTest: false }),
       );
       line.renderOrder = 10;
       line.visible = false;
@@ -190,7 +178,7 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
     for (const endpoint of pkg.endpoints) {
       const marker = new THREE.Mesh(
         markerGeometry,
-        new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.95, depthTest: false }),
+        new THREE.MeshBasicMaterial({ color: "#13231d", transparent: true, opacity: 0.95, depthTest: false }),
       );
       marker.renderOrder = 11;
       marker.visible = false;
@@ -208,39 +196,28 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
     const allCenter = all.getCenter(new THREE.Vector3());
     const radius = Math.max(allSize.length() / 2, 10);
 
-    scene.add(new THREE.HemisphereLight("#e8eeff", "#2a2118", 0.9));
-    const key = new THREE.DirectionalLight("#fff8ed", 3.1);
-    key.position.set(allCenter.x + radius * 0.9, allCenter.y + radius * 1.6, allCenter.z + radius * 1.2);
-    key.target.position.copy(allCenter);
-    key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024);
-    key.shadow.radius = 4;
-    key.shadow.bias = -0.0005;
-    Object.assign(key.shadow.camera, {
-      left: -radius * 1.4,
-      right: radius * 1.4,
-      top: radius * 1.4,
-      bottom: -radius * 1.4,
-      near: radius * 0.2,
-      far: radius * 5,
+    // The build stands on its printed stand when it has one; the cable may
+    // hang over the edge of the desk below it.
+    const floorHeight = () => {
+      applyPartExplode(board, () => 0);
+      const box = new THREE.Box3();
+      const stand = [...board.parts.values()].find((built) => built.part.kind === "stand" && built.part.stl);
+      if (stand) box.setFromObject(stand.mesh, true);
+      else for (const built of board.parts.values()) box.expandByObject(built.mesh, true);
+      return box.min.y;
+    };
+    const studio = createStudio(renderer, scene, {
+      ...STUDIO_PRESETS.recipe,
+      center: allCenter,
+      radius,
+      floorY: floorHeight(),
+      subject: board.group,
     });
-    scene.add(key, key.target);
-    const rim = new THREE.DirectionalLight("#9fb8ff", 1.45);
-    rim.position.set(allCenter.x - radius * 1.2, allCenter.y + radius * 0.6, allCenter.z - radius * 1.4);
-    scene.add(rim);
-
-    applyPartExplode(board, () => 0);
-    const seatedBox = new THREE.Box3();
-    for (const built of board.parts.values()) seatedBox.expandByObject(built.mesh);
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(radius * 8, radius * 8),
-      new THREE.ShadowMaterial({ color: "#000000", opacity: 0.3, depthWrite: false }),
-    );
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.set(allCenter.x, seatedBox.min.y - 0.2, allCenter.z);
-    floor.receiveShadow = true;
-    floor.raycast = () => {};
-    scene.add(floor);
+    // Printed parts arrive as STL after the first frame: re-seat the floor.
+    const settle = () => {
+      studio.frame({ center: allCenter, radius, floorY: floorHeight() });
+      applyPartExplode(board, (id) => amountsRef.current[partComponent.get(id)!] ?? 0);
+    };
 
     const camera = new THREE.PerspectiveCamera(30, 1, Math.max(0.5, radius / 50), radius * 40);
     const controls = new OrbitControls(camera, canvas);
@@ -249,49 +226,26 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
     controls.minDistance = radius * 0.5;
     controls.maxDistance = radius * 5;
 
-    const fitDistance = (box: THREE.Box3, center: THREE.Vector3, dir: THREE.Vector3) => {
-      const vTan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-      const hTan = vTan * camera.aspect;
-      const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize();
-      const up = new THREE.Vector3().crossVectors(dir, right).normalize();
-      let distance = 0;
-      for (const x of [box.min.x, box.max.x]) {
-        for (const y of [box.min.y, box.max.y]) {
-          for (const z of [box.min.z, box.max.z]) {
-            const rel = new THREE.Vector3(x, y, z).sub(center);
-            const depth = rel.dot(dir);
-            // Extra vertical margin keeps the model clear of the stage controls.
-            distance = Math.max(
-              distance,
-              depth + Math.abs(rel.dot(right)) / (hTan * 0.8),
-              depth + Math.abs(rel.dot(up)) / (vTan * 0.72),
-            );
-          }
-        }
-      }
-      return distance;
-    };
-
+    const shown = (id: string) => board.parts.get(id)!.mesh.visible || pendingStl.current.has(id);
     const framing = (amounts: Record<string, number>) => {
       const previous = amountsRef.current;
       applyPartExplode(board, (id) => amounts[partComponent.get(id)!] ?? 0);
-      const box = new THREE.Box3();
-      for (const built of board.parts.values()) {
-        if (built.mesh.visible || pendingStl.current.has(built.part.id)) box.expandByObject(built.mesh);
-      }
+      let corners = partCorners(board, shown);
+      if (corners.length === 0) corners = partCorners(board);
       applyPartExplode(board, (id) => previous[partComponent.get(id)!] ?? 0);
-      if (box.isEmpty()) box.copy(all);
-      const center = box.getCenter(new THREE.Vector3());
       const dir = camera.position.clone().sub(controls.target).normalize();
-      return { target: center, distance: Math.max(fitDistance(box, center, dir), radius * 0.3) };
+      // Extra vertical air keeps the model clear of the stage title and controls.
+      const fit = fitView(corners, dir, camera, { x: 0.82, y: 0.68 });
+      return { target: fit.target, distance: Math.max(fit.distance, radius * 0.3) };
     };
 
     const tmp = new THREE.Vector3();
     const other = new THREE.Vector3();
     const updateLabels = () => {
+      if (labelsRef.current.length === 0) return;
       const width = stage.clientWidth;
       const height = stage.clientHeight;
-      const placed: { x: number; y: number; w: number; h: number }[] = [];
+      const items: StageLabelItem[] = [];
       for (const label of labelsRef.current) {
         const el = labelEls.current.get(label.id);
         if (!el) continue;
@@ -303,22 +257,10 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
         tmp.divideScalar(label.at.length);
         board.group.localToWorld(tmp);
         tmp.project(camera);
-        const margin = 10;
-        const w = el.offsetWidth;
-        const h = el.offsetHeight;
-        const x = Math.min(Math.max(((tmp.x + 1) / 2) * width + 8, margin), width - w - margin);
-        let y = Math.min(Math.max(((1 - tmp.y) / 2) * height - h / 2, margin), height - h - margin);
-        // Stack labels that would overlap an earlier one.
-        for (let guard = 0; guard < placed.length + 1; guard += 1) {
-          const hit = placed.find((p) => x < p.x + p.w && x + w > p.x && y < p.y + p.h + 4 && y + h + 4 > p.y);
-          if (!hit) break;
-          y = hit.y + hit.h + 4;
-        }
-        if (y > height - h - margin) y = Math.max(margin, height - h - margin);
-        placed.push({ x, y, w, h });
         el.style.opacity = tmp.z < 1 ? "1" : "0";
-        el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+        if (tmp.z < 1) items.push({ el, x: ((tmp.x + 1) / 2) * width, y: ((1 - tmp.y) / 2) * height });
       }
+      layoutLabels(items, { width, height, top: 72, bottom: 72 }, screenSpan(partCorners(board, shown), camera, width));
     };
 
     let frame = 0;
@@ -326,6 +268,7 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
       frame = 0;
       if (disposed) return;
       const moving = controls.update();
+      studio.beforeRender();
       renderer.render(scene, camera);
       updateLabels();
       if (moving) requestRender();
@@ -385,6 +328,7 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
               if (disposed) return geometry.dispose();
               attachStlGeometry(board, part.id, geometry);
               geometry.dispose();
+              settle();
               show();
             })
             .catch(() => {
@@ -402,9 +346,9 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
       controls.removeEventListener("change", requestRender);
       controls.dispose();
       markerGeometry.dispose();
+      lineGeometry.dispose();
+      studio.dispose();
       disposeObject(scene);
-      envTarget?.dispose();
-      pmrem?.dispose();
       renderer.dispose();
       ctxRef.current = null;
     };
@@ -419,11 +363,12 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
       applyPartExplode(ctx.board, (id) => amounts[partComponent.get(id)!] ?? 0);
       for (const edge of pkg.edges) {
         const line = ctx.edgeLines.get(edge.id)!;
-        const position = line.geometry.getAttribute("position") as THREE.BufferAttribute;
-        position.setXYZ(0, ...endpointPoint(pkg, edge.from, amounts));
-        position.setXYZ(1, ...endpointPoint(pkg, edge.to, amounts));
-        position.needsUpdate = true;
-        line.geometry.computeBoundingSphere();
+        const from = new THREE.Vector3(...endpointPoint(pkg, edge.from, amounts));
+        const along = new THREE.Vector3(...endpointPoint(pkg, edge.to, amounts)).sub(from);
+        const length = Math.max(along.length(), 0.001);
+        line.position.copy(from).addScaledVector(along, 0.5);
+        line.scale.set(1, length, 1);
+        line.quaternion.setFromUnitVectors(UP, along.divideScalar(length));
       }
       for (const [id, marker] of ctx.markers) marker.position.fromArray(endpointPoint(pkg, id, amounts));
       ctx.requestRender();
@@ -627,7 +572,8 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
                   else labelEls.current.delete(label.id);
                 }}
               >
-                {assemblyLabel(label.text, ja)}
+                <span className={styles.labelLine} />
+                <span className={styles.labelText}>{assemblyLabel(label.text, ja)}</span>
               </div>
             ))}
           </div>

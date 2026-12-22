@@ -50,11 +50,11 @@ export function galleryItems(locale: GalleryLocale): GalleryItem[] {
       .filter(example => example.catalog_device_ids.length === 1 && example.catalog_device_ids[0] === id)
       .flatMap(example => example.exact_models).join(" ");
     const model = exists(base + "/model.glb") ? base + "/model.glb" : benchAsset && benchAsset + "/model.glb";
-    const poster = id === "geekmagic-smalltv-ultra" ? "/bench/signal/poster.webp" : base + "/poster.webp";
+    const poster = base + "/poster.webp";
     const categoryLabel = categories[category]?.[locale === "ja" ? 1 : 0] ?? category;
     return {
       id, name, category, categoryLabel, modelNumbers, poster,
-      image: id === "geekmagic-smalltv-ultra" ? poster : base + "/hero.webp",
+      image: base + "/hero.webp",
       model, modelFolder: bench?.key ?? id,
       motion: exists(base + "/turntable.mp4") ? base + "/turntable.mp4" : undefined,
       guide: maker?.slug ?? bench?.slug ?? (id === "apple-ipad-mini-4" ? "ipad-mini-4-browser-dashboard" : undefined),

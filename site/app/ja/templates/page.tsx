@@ -1,10 +1,12 @@
 import { formatUsd } from "@/lib/tools/sources";
 import Link from "next/link";
+import { ProductTile } from "@/components/ProductTile";
 import { StartBuildButton } from "@/components/StartBuildButton";
 import styles from "@/components/japanese/japanese.module.css";
 import { hardwareRecipeCopy } from "@/lib/japanese/HardwareRecipes";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 import { TEMPLATES } from "@/lib/templates";
+import { templatePicture } from "@/lib/template-pictures";
 
 export const metadata = japaneseMetadata("/templates", "工作テンプレート", "手持ちの機器を活かせる工作を、部品の予算と難易度から選べます。");
 const titles: Record<string, string> = {
@@ -55,7 +57,8 @@ export default function Page() {
       const recipe = hardwareRecipeCopy[t.slug];
       const title = recipe?.title ?? titles[t.slug];
       if (!title) return null;
-      return <article key={t.slug} className={styles.card}><h2>{title}</h2>{recipe ? <p>{recipe.intro} {recipe.limit}</p> : <p>{notes[t.slug]}</p>}
+      const picture = templatePicture(t);
+      return <article key={t.slug} className={styles.card}>{picture && <ProductTile deviceId={picture} name="" className={styles.cardPicture} sizes="(max-width: 640px) 92vw, 360px" />}<h2>{title}</h2>{recipe ? <p>{recipe.intro} {recipe.limit}</p> : <p>{notes[t.slug]}</p>}
         <p>{labels[t.viability]} · 難易度 {t.difficulty}/5 · {formatUsd(t.est_cost_usd.min)}～{formatUsd(t.est_cost_usd.max)}</p>
         {t.est_setup_hours_max && <p>準備時間の目安　{t.est_setup_hours_min}～{t.est_setup_hours_max} 時間</p>}
         <div className={styles.actions}>

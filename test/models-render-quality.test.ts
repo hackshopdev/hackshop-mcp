@@ -171,21 +171,21 @@ describe("lazy part outlines", () => {
 });
 
 describe("screen textures", () => {
-  it("keeps 512 px on the long edge without a native resolution", () => {
-    expect(DEFAULT_SCREEN_TEXTURE).toBe(512);
-    expect(screenTextureSize(43.76, 43.76)).toEqual([512, 512]);
-    expect(screenTextureSize(40, 20)).toEqual([512, 256]);
+  it("keeps 1024 px on the long edge without a native resolution", () => {
+    expect(DEFAULT_SCREEN_TEXTURE).toBe(1024);
+    expect(screenTextureSize(43.76, 43.76)).toEqual([1024, 1024]);
+    expect(screenTextureSize(40, 20)).toEqual([1024, 512]);
   });
 
-  it("follows the panel's native resolution, capped", () => {
-    expect(screenTextureSize(43.76, 43.76, [466, 466])).toEqual([466, 466]);
-    expect(screenTextureSize(30, 20, [1280, 800])).toEqual([1280, 800]);
+  it("draws at twice the panel's native resolution, capped", () => {
+    expect(screenTextureSize(43.76, 43.76, [466, 466])).toEqual([932, 932]);
+    expect(screenTextureSize(30, 20, [1280, 800])).toEqual([2048, 1280]);
     const [w, h] = screenTextureSize(30, 20, [4000, 2000]);
     expect(Math.max(w, h)).toBe(MAX_SCREEN_TEXTURE);
     expect(w / h).toBeCloseTo(2);
   });
 
-  it("asks the canvas factory for the native size when the part has one", () => {
+  it("asks the canvas factory for twice the native size when the part has one", () => {
     const sizes: Array<[number, number]> = [];
     const createCanvas = (width: number, height: number) => {
       sizes.push([width, height]);
@@ -199,11 +199,11 @@ describe("screen textures", () => {
       displayResolution: [320, 170],
     });
     buildBoard(testModel([screen]), { createCanvas });
-    expect(sizes).toEqual([[320, 170]]);
+    expect(sizes).toEqual([[640, 340]]);
 
     sizes.length = 0;
     buildBoard(testModel([{ ...screen, displayResolution: undefined }]), { createCanvas });
-    expect(sizes).toEqual([[512, 512]]);
+    expect(sizes).toEqual([[1024, 1024]]);
   });
 });
 

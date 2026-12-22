@@ -726,6 +726,92 @@
     508.71600210666656,
     615.5209708555738
    ]
+  },
+  {
+   "id": "pliers",
+   "type": "model",
+   "name": "Pliers",
+   "licence": "CC0-1.0",
+   "page": "https://polyhaven.com/a/pliers",
+   "authors": [
+    "PierreB3D"
+   ],
+   "tier": "2k",
+   "files": [
+    {
+     "path": "pliers_2k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/pliers/pliers_2k.gltf",
+     "sha256": "d8ea0149e9d1ec041537c28d756bee248c7fe7f7b36dbb8b837b134120dc2608",
+     "bytes": 5560
+    },
+    {
+     "path": "textures/pliers_nor_gl_2k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pliers/pliers_nor_gl_2k.jpg",
+     "sha256": "fbbbcc5e6076a29e50b9e4fce47564a7043fd822b147c4115cde348246d60b75",
+     "bytes": 1381222
+    },
+    {
+     "path": "textures/pliers_diff_2k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pliers/pliers_diff_2k.jpg",
+     "sha256": "aca520d7bbd84795ccfe99894e68699998f64258e539690e0a8a7f39da35d266",
+     "bytes": 2390337
+    },
+    {
+     "path": "textures/pliers_arm_2k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pliers/pliers_arm_2k.jpg",
+     "sha256": "b155de937c5c31831d1bc60c408f215530401cb264e49bd077c9ea27044668ce",
+     "bytes": 2821719
+    },
+    {
+     "path": "pliers.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/pliers/pliers.bin",
+     "sha256": "df719ce479fb60a35d2424ef678b2c3a47f15d7c5968928da737614df7395ce8",
+     "bytes": 146348
+    }
+   ]
+  },
+  {
+   "id": "screwdrivers_02",
+   "type": "model",
+   "name": "Screwdrivers 02",
+   "licence": "CC0-1.0",
+   "page": "https://polyhaven.com/a/screwdrivers_02",
+   "authors": [
+    "BKS"
+   ],
+   "tier": "2k",
+   "files": [
+    {
+     "path": "screwdrivers_02_2k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/screwdrivers_02/screwdrivers_02_2k.gltf",
+     "sha256": "b0f8c206396cd3091bd46a56fab991e5ba13e2f8897d26a0b3afad043b8c50aa",
+     "bytes": 4293
+    },
+    {
+     "path": "textures/screwdrivers_02_nor_gl_2k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/screwdrivers_02/screwdrivers_02_nor_gl_2k.jpg",
+     "sha256": "c266e62e5d3977ab43439ee5973ba4ebe6e2ff8fde8d018b4a43e8e729a12223",
+     "bytes": 2522763
+    },
+    {
+     "path": "textures/screwdrivers_02_diff_2k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/screwdrivers_02/screwdrivers_02_diff_2k.jpg",
+     "sha256": "e8e4588aae4af5659e34afcaa69e8f5123eab0a824efc7e2c17323f17d29dbad",
+     "bytes": 2207489
+    },
+    {
+     "path": "textures/screwdrivers_02_arm_2k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/screwdrivers_02/screwdrivers_02_arm_2k.jpg",
+     "sha256": "6e732ad750f39c1fdf274e42a9904b8ffec313b5b3b5907e20ab554d9a98bffe",
+     "bytes": 2271004
+    },
+    {
+     "path": "screwdrivers_02.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/screwdrivers_02/screwdrivers_02.bin",
+     "sha256": "d9994fae21cbef33482300099053d85056d8f6c41885476d3a6f548f169c3ac7",
+     "bytes": 103720
+    }
+   ]
   }
  ],
  "cad": [
@@ -820,7 +906,7 @@
    },
    "convert": {
     "obj": "sensecap-watcher.obj",
-    "keep": "22-45",
+    "keep": "22,23,25,26,29,38,40",
     "size": 1.2
    }
   },

@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/lib/page-metadata";
+import { ProductTile } from "@/components/ProductTile";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { TellMyAgent } from "@/components/TellMyAgent";
@@ -119,6 +120,12 @@ export default function FirmwareHubPage() {
 
                 return (
                   <article className={styles.playbookCard} key={playbook.id}>
+                    <ProductTile
+                      deviceId={playbook.device_id}
+                      name=""
+                      className={styles.cardPicture}
+                      sizes="(max-width: 640px) 92vw, 380px"
+                    />
                     <div className={styles.badges}>
                       <span className={styles.badge} data-compat={playbook.compatibility}>
                         {compatibilityLabels[playbook.compatibility]}

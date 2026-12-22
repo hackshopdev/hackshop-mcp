@@ -533,12 +533,6 @@
   font-weight: 700;
 }
 
-.pictureNote {
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-
 .dataTable {
   width: 100%;
   margin: 8px 0 14px;

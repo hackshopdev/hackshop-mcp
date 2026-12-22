@@ -1,7 +1,11 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { colorBoardCad } from "./board-cad";
 import { displayTiltFor } from "./stand";
+import { boardDetails, markingAspect, markingMesh } from "./details";
+import { outlinePoints } from "./outline";
+import { PCB_TILE_PX, drawMarking, drawPcb, drawScreen } from "./textures";
 import type { BoardModel, Cutout, ModelPart, PartFinish, ScreenContent } from "./types";
 
 // Turns a BoardModel into a THREE.Group: one mesh per part (named by part
@@ -48,10 +52,12 @@ export interface BuildOptions {
   glass?: "transparent" | "transmission";
 }
 
-/** Longest edge of a screen texture drawn at a panel's native resolution. */
+/** Longest edge of a screen texture. */
 export const MAX_SCREEN_TEXTURE = 2048;
 /** Longest edge of a screen texture when the panel resolution is unknown. */
-export const DEFAULT_SCREEN_TEXTURE = 512;
+export const DEFAULT_SCREEN_TEXTURE = 1024;
+/** Screens are drawn at this multiple of the panel's native pixels, so text stays sharp up close. */
+export const SCREEN_SUPERSAMPLE = 2;
 
 interface MaterialMemo {
   emissive: THREE.Color;
@@ -152,7 +158,7 @@ export function buildBoard(model: BoardModel, options: BuildOptions = {}): Built
     mesh.position.set(...part.position);
 
     const materials: THREE.MeshStandardMaterial[] = [material];
-    for (const extra of detailMeshes(part, textures, model.outer)) {
+    for (const extra of detailMeshes(part, textures, model)) {
       extra.userData = { partId: part.id, detail: true };
       mesh.add(extra);
       materials.push(extra.material as THREE.MeshStandardMaterial);
@@ -212,7 +218,7 @@ export function boundsAt(board: BuiltBoard, amount: number): THREE.Box3 {
   const previous = board.explode;
   applyExplode(board, amount);
   const box = new THREE.Box3();
-  for (const built of board.parts.values()) box.expandByObject(built.mesh);
+  for (const built of board.parts.values()) box.expandByObject(built.mesh, true);
   applyExplode(board, previous);
   return box;
 }
@@ -265,6 +271,22 @@ export function attachStlGeometry(board: BuiltBoard, partId: string, stl: THREE.
   );
   geometry.applyMatrix4(matrix);
   geometry.translate(-built.base.x, -built.base.y, -built.base.z);
+  if (finishFor(built.part) === "pcb") {
+    // Vendor board CAD arrives as one colourless mesh: tint it by component.
+    if (colorBoardCad(geometry, built.part.color)) {
+      for (const mat of built.materials) {
+        mat.color.set("#ffffff");
+        mat.map = null;
+        mat.vertexColors = true;
+        mat.roughness = 0.46;
+        mat.metalness = 0.25;
+        mat.needsUpdate = true;
+      }
+    }
+  } else if (geometry.getAttribute("position").count < SMOOTH_STL_VERTICES) {
+    const smooth = toCreasedNormals(geometry, SMOOTH_ANGLE);
+    geometry.setAttribute("normal", smooth.getAttribute("normal"));
+  }
   if (!geometry.getAttribute("normal")) geometry.computeVertexNormals();
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
@@ -311,6 +333,11 @@ export function disposeObject(root: THREE.Object3D): void {
 // ---------------------------------------------------------------------------
 // Geometry
 
+/** Edges flatter than this (radians) are shaded smooth: curves and bevels, not real corners. */
+const SMOOTH_ANGLE = (38 * Math.PI) / 180;
+/** Skip normal smoothing for STLs above this size; it is a CPU pass over every vertex. */
+const SMOOTH_STL_VERTICES = 60_000;
+
 export function geometryForPart(part: ModelPart): THREE.BufferGeometry {
   const [sx, sy, sz] = part.size;
   if (part.shape === "tube") {
@@ -327,6 +354,10 @@ export function geometryForPart(part: ModelPart): THREE.BufferGeometry {
     }
     const segments = Math.max(24, Math.min(72, Math.round(Math.max(sx, sy, sz) * 2)));
     const axis = part.axis ?? "z";
+    if (axis === "z" && Math.abs(sy - sx) < 1e-6) {
+      const outline = part.knurl ? new THREE.Shape(outlinePoints(part, 0, 0)) : circleShape(sx / 2);
+      return extrudeCentered(outline, sz, edgeBevel(part, sx / 2, sz));
+    }
     if (axis === "z") {
       const g = new THREE.CylinderGeometry(sx / 2, sx / 2, sz, segments);
       g.rotateX(Math.PI / 2);
@@ -346,7 +377,9 @@ export function geometryForPart(part: ModelPart): THREE.BufferGeometry {
 
   if (part.shape === "roundedBox" || part.kind === "pcb" || part.cutouts?.length || part.hollow) {
     const radius = Math.min(part.radius ?? 0.6, sx / 2, sy / 2);
-    return extrudedPart(() => roundedRectShape(sx, sy, radius), radius, part, sz);
+    const outline = () =>
+      part.outline ? new THREE.Shape(outlinePoints(part, radius, 0)) : roundedRectShape(sx, sy, radius);
+    return extrudedPart(outline, radius, part, sz);
   }
 
   const bevel = Math.min(0.35, sx / 4, sy / 4, sz / 4);
@@ -366,12 +399,11 @@ function extrudedPart(
   if (!part.hollow) {
     const shape = outline();
     for (const cutout of cutouts) shape.holes.push(cutoutPath(cutout));
-    return extrudeCentered(shape, depth, depth >= 1.2 ? Math.min(0.35, depth / 5) : 0);
+    return extrudeCentered(shape, depth, edgeBevel(part, Math.min(sx, sy) / 2, depth));
   }
 
   const wall = part.hollow.wall;
   const floorSide = part.hollow.floor ?? "none";
-  const pieces: THREE.BufferGeometry[] = [];
 
   const ring = outline();
   const innerW = sx - 2 * wall;
@@ -383,23 +415,145 @@ function extrudedPart(
   ring.holes.push(inner);
 
   if (floorSide === "none") {
-    pieces.push(extrudeCentered(ring, depth, wall >= 1.2 ? Math.min(0.35, wall / 4) : 0));
-  } else {
-    const floorT = Math.min(wall, depth / 2);
-    const wallDepth = depth - floorT;
-    const walls = extrudeCentered(ring, wallDepth, 0);
-    const floor = outline();
-    for (const cutout of cutouts) floor.holes.push(cutoutPath(cutout));
-    const plate = extrudeCentered(floor, floorT, 0);
-    const sign = floorSide === "back" ? 1 : -1;
-    walls.translate(0, 0, (sign * floorT) / 2);
-    plate.translate(0, 0, (-sign * wallDepth) / 2);
-    pieces.push(walls, plate);
+    return extrudeCentered(ring, depth, Math.min(0.35, wall / 3.5, depth / 4));
   }
-  const merged = pieces.length === 1 ? pieces[0]! : mergeGeometries(pieces, false);
-  if (!merged) throw new Error(`Could not build ${part.id}`);
-  merged.computeVertexNormals();
-  return merged;
+  return shellGeometry(part, radius, depth, wall, floorSide === "back" ? -1 : 1);
+}
+
+/** Edge rounding that suits the part: circuit boards stay square, moulded parts are softer. */
+function edgeBevel(part: ModelPart, half: number, depth: number): number {
+  if (part.kind === "pcb" || depth < 0.5) return 0;
+  const most = SHELL_KINDS.has(part.kind) || part.kind === "stand" ? 0.9 : part.kind === "button" ? 0.6 : 0.35;
+  return Math.min(most, depth / 4, half / 4);
+}
+
+/**
+ * An open-backed case half: a wall lofted from the rim round a soft outer
+ * edge into the floor, so it reads as one moulded piece instead of a ring
+ * glued to a plate. `side` is the z direction the floor faces.
+ */
+function shellGeometry(
+  part: ModelPart,
+  radius: number,
+  depth: number,
+  wall: number,
+  side: 1 | -1,
+): THREE.BufferGeometry {
+  const [sx, sy] = part.size;
+  const cutouts = part.cutouts ?? [];
+  const floorT = Math.min(wall, depth / 2);
+  // Keep the rounded edge clear of any opening near the border.
+  let margin = Infinity;
+  for (const cutout of cutouts) {
+    const [ox, oy] = cutout.offset ?? [0, 0];
+    margin = Math.min(margin, sx / 2 - Math.abs(ox) - cutout.size[0] / 2, sy / 2 - Math.abs(oy) - cutout.size[1] / 2);
+  }
+  const fillet = Math.max(0.1, Math.min(wall * 0.95, 1.6, depth * 0.45, margin - 0.25));
+  const lip = Math.min(0.25, wall / 5);
+
+  // Rings run from the inner floor corner, up the inside, over the rim and
+  // down the outside. t is the height above the outer floor face.
+  const profile: Array<[inset: number, t: number]> = [
+    [wall, floorT],
+    [wall, depth - lip],
+    [wall - lip, depth],
+    [lip, depth],
+    [0, depth - lip],
+    [0, fillet],
+  ];
+  const steps = 6;
+  for (let i = 1; i <= steps; i += 1) {
+    const a = (i / steps) * (Math.PI / 2);
+    profile.push([fillet * (1 - Math.cos(a)), fillet * (1 - Math.sin(a))]);
+  }
+
+  const zOf = (t: number) => side * (depth / 2 - t);
+  const rings = profile.map(([inset]) => outlinePoints(part, radius, inset));
+  const position: number[] = [];
+  const uv: number[] = [];
+  const vertex = (p: THREE.Vector2, t: number, u: number, v: number) => {
+    position.push(p.x, p.y, zOf(t));
+    uv.push(u, v);
+  };
+  let v = 0;
+  for (let k = 0; k + 1 < rings.length; k += 1) {
+    const a = rings[k]!;
+    const b = rings[k + 1]!;
+    const ta = profile[k]![1];
+    const tb = profile[k + 1]![1];
+    const vb = v + Math.hypot(profile[k + 1]![0] - profile[k]![0], tb - ta);
+    let u = 0;
+    for (let i = 0; i < a.length; i += 1) {
+      const j = (i + 1) % a.length;
+      const ub = u + rings[4]![i]!.distanceTo(rings[4]![j]!);
+      const quad: Array<[THREE.Vector2, number, number, number]> = [
+        [a[i]!, ta, u, v],
+        [b[i]!, tb, u, vb],
+        [b[j]!, tb, ub, vb],
+        [a[i]!, ta, u, v],
+        [b[j]!, tb, ub, vb],
+        [a[j]!, ta, ub, v],
+      ];
+      if (side > 0) quad.reverse();
+      for (const corner of quad) vertex(...corner);
+      u = ub;
+    }
+    v = vb;
+  }
+
+  const holes = cutouts.map(cutoutPath);
+  // Floor faces: the outer one inside the rounded edge, the inner one inside the wall.
+  const face = (inset: number, t: number, outward: boolean) => {
+    const shape = new THREE.Shape(outlinePoints(part, radius, inset));
+    shape.holes.push(...holes);
+    const flat = new THREE.ShapeGeometry(shape, 32).toNonIndexed();
+    const p = flat.getAttribute("position");
+    const facesUp = outward === side > 0;
+    for (let i = 0; i < p.count; i += 3) {
+      for (const o of facesUp ? [0, 1, 2] : [0, 2, 1]) {
+        const point = new THREE.Vector2(p.getX(i + o), p.getY(i + o));
+        vertex(point, t, point.x, point.y);
+      }
+    }
+    flat.dispose();
+  };
+  face(fillet, 0, true);
+  face(wall, floorT, false);
+
+  // Sides of the openings through the floor.
+  for (const hole of holes) {
+    const points = hole.getPoints(32);
+    for (let i = 0; i + 1 < points.length; i += 1) {
+      const p = points[i]!;
+      const q = points[i + 1]!;
+      const quad: Array<[THREE.Vector2, number]> = [[p, 0], [q, 0], [q, floorT], [p, 0], [q, floorT], [p, floorT]];
+      if (side > 0 === THREE.ShapeUtils.isClockWise(points)) quad.reverse();
+      for (const [point, t] of quad) vertex(point, t, point.x + point.y, t);
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  return smoothEdges(geometry);
+}
+
+/**
+ * Smooths curves and bevels but keeps the flat front and back faces flat.
+ * Averaged normals along their edges would shade a whole panel like a pillow.
+ */
+function smoothEdges(source: THREE.BufferGeometry): THREE.BufferGeometry {
+  const geometry = toCreasedNormals(source, SMOOTH_ANGLE);
+  if (geometry !== source) source.dispose();
+  const position = geometry.getAttribute("position");
+  const normal = geometry.getAttribute("normal");
+  for (let i = 0; i < position.count; i += 3) {
+    const z = position.getZ(i);
+    if (Math.abs(position.getZ(i + 1) - z) > 1e-5 || Math.abs(position.getZ(i + 2) - z) > 1e-5) continue;
+    const up = normal.getZ(i) + normal.getZ(i + 1) + normal.getZ(i + 2) >= 0 ? 1 : -1;
+    for (let v = 0; v < 3; v += 1) normal.setXYZ(i + v, 0, 0, up);
+  }
+  return geometry;
 }
 
 function extrudeCentered(shape: THREE.Shape, depth: number, bevel: number): THREE.BufferGeometry {
@@ -414,7 +568,9 @@ function extrudeCentered(shape: THREE.Shape, depth: number, bevel: number): THRE
     curveSegments: 48,
   });
   geometry.translate(0, 0, -usable / 2);
-  return geometry;
+  // ExtrudeGeometry shades every facet flat; smooth the curves and bevels so
+  // round cases catch one clean highlight.
+  return smoothEdges(geometry);
 }
 
 function roundedRectShape(w: number, h: number, r: number): THREE.Shape {
@@ -494,8 +650,8 @@ function materialFor(
         color,
         roughness: 0.42,
         metalness: 0,
-        clearcoat: 0.35,
-        clearcoatRoughness: 0.28,
+        clearcoat: 0.5,
+        clearcoatRoughness: 0.22,
       });
     case "matte-plastic":
       // Satin / 3D-printed plastic: broad soft highlight, no coat.
@@ -551,10 +707,13 @@ function materialFor(
       });
     case "pcb": {
       const map = textures.pcb(part.color);
-      return new THREE.MeshStandardMaterial({ color: map ? "#ffffff" : color, map, roughness: 0.55, metalness: 0.08 });
+      return new THREE.MeshStandardMaterial({ color: map ? "#ffffff" : color, map, roughness: 0.44, metalness: 0.06 });
     }
     case "chip":
-      return new THREE.MeshStandardMaterial({ color, roughness: 0.42, metalness: 0.15 });
+      // Moulded epoxy is satin; bare lids and cans are brushed metal.
+      return color.getHSL({ h: 0, s: 0, l: 0 }).l > 0.45
+        ? new THREE.MeshStandardMaterial({ color, roughness: 0.34, metalness: 0.9 })
+        : new THREE.MeshStandardMaterial({ color, roughness: 0.52, metalness: 0.05 });
     case "screen":
       return new THREE.MeshStandardMaterial({ color, roughness: 0.22, metalness: 0.1 });
     case "epaper":
@@ -596,28 +755,50 @@ function portOpenings(part: ModelPart, outer: BoardModel["outer"]): THREE.Mesh[]
   const usbC = /usb/.test(part.id) && part.shape === "roundedBox";
   const stacked = /\(2\)/.test(part.name);
   const count = stacked ? 2 : 1;
-  const w = face[0] * (usbC ? 0.74 : 0.7);
-  const h = (face[1] * (usbC ? 0.46 : stacked ? 0.3 : 0.55));
-  const color = part.id === "usb3" ? "#1d3f99" : "#0a0b0d";
+  const w = face[0] * (usbC ? 0.8 : 0.8);
+  const h = face[1] * (usbC ? 0.56 : stacked ? 0.36 : 0.66);
   const meshes: THREE.Mesh[] = [];
-  for (let i = 0; i < count; i += 1) {
-    const shape = new THREE.Shape();
-    traceRoundedRect(shape, w, h, Math.min(w, h) * (usbC ? 0.48 : 0.15), 0, 0);
+  // Places a flat shape on the outward face, `lift` mm proud of it.
+  const place = (shape: THREE.Shape, lift: number) => {
     const geometry = new THREE.ShapeGeometry(shape, 12);
-    const along = count === 1 ? 0 : (i === 0 ? -1 : 1) * face[1] * 0.24;
-    geometry.translate(0, along, 0);
     if (axis === 0) geometry.rotateY((sign * Math.PI) / 2);
     else if (axis === 1) geometry.rotateX((-sign * Math.PI) / 2);
     else if (sign < 0) geometry.rotateY(Math.PI);
     const offset = [0, 0, 0];
-    offset[axis] = sign * (part.size[axis]! / 2 + 0.04);
+    offset[axis] = sign * (part.size[axis]! / 2 + lift);
     geometry.translate(offset[0]!, offset[1]!, offset[2]!);
+    return geometry;
+  };
+  // Tongue inside the socket: blue on USB 3, white on USB 2, dark elsewhere.
+  const tongue = part.id === "usb3" ? "#2458b8" : part.id === "usb2" ? "#dfe0da" : usbC ? "#4a4e4d" : null;
+  for (let i = 0; i < count; i += 1) {
+    const along = count === 1 ? 0 : (i === 0 ? -1 : 1) * face[1] * 0.24;
+    const opening = new THREE.Shape();
+    traceRoundedRect(opening, w, h, Math.min(w, h) * (usbC ? 0.48 : 0.1), 0, along);
     const mesh = new THREE.Mesh(
-      geometry,
-      new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, side: THREE.DoubleSide }),
+      place(opening, 0.04),
+      new THREE.MeshStandardMaterial({
+        color: "#0b0d0d",
+        roughness: 0.9,
+        metalness: 0,
+        envMapIntensity: 0.35,
+        side: THREE.DoubleSide,
+      }),
     );
     mesh.name = `${part.id}-opening-${i}`;
     meshes.push(mesh);
+    if (tongue) {
+      const shape = new THREE.Shape();
+      const tw = w * (usbC ? 0.7 : 0.84);
+      const th = h * (usbC ? 0.24 : 0.3);
+      traceRoundedRect(shape, tw, th, usbC ? th * 0.3 : 0.1, 0, along + (usbC ? 0 : h * 0.12));
+      const inner = new THREE.Mesh(
+        place(shape, 0.07),
+        new THREE.MeshStandardMaterial({ color: tongue, roughness: 0.6, metalness: 0, side: THREE.DoubleSide }),
+      );
+      inner.name = `${part.id}-tongue-${i}`;
+      meshes.push(inner);
+    }
   }
   return meshes;
 }
@@ -653,9 +834,15 @@ function headerPins(part: ModelPart): THREE.Mesh[] {
   return [mesh];
 }
 
-function detailMeshes(part: ModelPart, textures: TextureCache, outer: BoardModel["outer"]): THREE.Mesh[] {
+function detailMeshes(part: ModelPart, textures: TextureCache, model: BoardModel): THREE.Mesh[] {
   const [sx, sy, sz] = part.size;
-  const meshes: THREE.Mesh[] = [...portOpenings(part, outer), ...headerPins(part)];
+  const meshes: THREE.Mesh[] = [
+    ...portOpenings(part, model.outer),
+    ...headerPins(part),
+    ...boardDetails(part, model, (text, ink) => textures.marking(text, ink)),
+  ];
+  const marking = markingMesh(part, model, (text, ink, dot) => textures.marking(text, ink, dot));
+  if (marking) meshes.push(marking);
 
   if (part.kind === "screen" && part.display) {
     const texture = textures.screen(part.display, sx, sy, part.shape === "cylinder", part.displayResolution);
@@ -663,16 +850,16 @@ function detailMeshes(part: ModelPart, textures: TextureCache, outer: BoardModel
       const isPaper = part.display.startsWith("epaper");
       const face =
         part.shape === "cylinder"
-          ? new THREE.CircleGeometry(sx / 2 - 0.15, 72)
+          ? new THREE.CircleGeometry(sx / 2 - 0.15, 96)
           : new THREE.PlaneGeometry(sx - 0.3, sy - 0.3);
       const material = new THREE.MeshStandardMaterial({
-        color: isPaper ? "#ffffff" : "#050507",
+        color: isPaper ? "#ffffff" : "#0a0f10",
         map: texture,
-        roughness: isPaper ? 0.92 : 0.28,
+        roughness: isPaper ? 0.92 : 0.2,
         metalness: 0,
         emissive: new THREE.Color(isPaper ? "#000000" : "#ffffff"),
         emissiveMap: isPaper ? null : texture,
-        emissiveIntensity: isPaper ? 0 : 0.92,
+        emissiveIntensity: isPaper ? 0 : 1,
       });
       if (!isPaper) material.toneMapped = false;
       const mesh = new THREE.Mesh(face, material);
@@ -682,17 +869,71 @@ function detailMeshes(part: ModelPart, textures: TextureCache, outer: BoardModel
     }
   }
 
+  for (const [i, window] of (part.windows ?? []).entries()) {
+    const shape = new THREE.Shape();
+    traceRoundedRect(shape, window.size[0], window.size[1], Math.min(...window.size) / 2, ...window.offset);
+    const mesh = new THREE.Mesh(
+      new THREE.ShapeGeometry(shape, 24),
+      new THREE.MeshPhysicalMaterial({ color: window.color, roughness: 0.18, metalness: 0, clearcoat: 1 }),
+    );
+    mesh.position.z = sz / 2 + 0.03;
+    mesh.name = `${part.id}-window-${i}`;
+    meshes.push(mesh);
+  }
+
+  if (part.kind === "glass" && part.shape === "cylinder") {
+    // Round panels are smaller than their cover glass: the border is printed
+    // black on the back of the glass.
+    const screen = model.parts.find((other) => other.kind === "screen" && other.shape === "cylinder");
+    if (screen && sx - screen.size[0] > 8) {
+      const border = new THREE.Mesh(
+        new THREE.RingGeometry(screen.size[0] / 2 - 0.2, sx / 2 - 0.05, 96),
+        new THREE.MeshStandardMaterial({ color: "#0b0f10", roughness: 0.3, metalness: 0 }),
+      );
+      border.position.z = -sz / 2 - 0.02;
+      border.name = `${part.id}-border`;
+      meshes.push(border);
+    }
+  }
+
+  if (part.knurl) {
+    // The hub that carries a knurled wheel, in the colour of the case.
+    const shell = model.parts.find((other) => other.kind === "shell-back");
+    const hub = new THREE.Mesh(
+      extrudeCentered(circleShape(sx * 0.37), sz * 1.7, 0.5),
+      new THREE.MeshPhysicalMaterial({
+        color: shell?.color ?? "#ecebe6",
+        roughness: 0.42,
+        clearcoat: 0.5,
+        clearcoatRoughness: 0.22,
+      }),
+    );
+    hub.position.z = sz * 0.85;
+    hub.name = `${part.id}-hub`;
+    meshes.push(hub);
+  }
+
   if (part.kind === "camera") {
     const lensR = Math.min(sx, sy) * 0.32;
     const lens = new THREE.Mesh(
       new THREE.CylinderGeometry(lensR, lensR, 0.6, 40).rotateX(Math.PI / 2),
-      new THREE.MeshPhysicalMaterial({ color: "#0b1830", roughness: 0.05, metalness: 0.2, clearcoat: 1 }),
+      new THREE.MeshPhysicalMaterial({ color: "#070b0d", roughness: 0.04, metalness: 0, clearcoat: 1 }),
     );
     lens.position.z = sz / 2 + 0.3;
     lens.name = `${part.id}-lens`;
+    // The inner elements: a coated ring around a dark pupil.
+    for (const [i, [r, color]] of ([[0.62, "#1d3b41"], [0.5, "#0a1114"], [0.24, "#2b5a5f"], [0.16, "#05080a"]] as const).entries()) {
+      const element = new THREE.Mesh(
+        new THREE.CircleGeometry(lensR * r, 40),
+        new THREE.MeshPhysicalMaterial({ color, roughness: 0.08, metalness: 0, clearcoat: 1 }),
+      );
+      element.position.z = sz / 2 + 0.62 + i * 0.02;
+      element.name = `${part.id}-element-${i}`;
+      meshes.push(element);
+    }
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(lensR + 0.45, 0.35, 12, 40),
-      new THREE.MeshStandardMaterial({ color: "#9aa0a8", roughness: 0.3, metalness: 0.9 }),
+      new THREE.MeshStandardMaterial({ color: "#3a4142", roughness: 0.32, metalness: 0.8 }),
     );
     ring.position.z = sz / 2 + 0.2;
     ring.name = `${part.id}-ring`;
@@ -702,11 +943,24 @@ function detailMeshes(part: ModelPart, textures: TextureCache, outer: BoardModel
   if (part.kind === "speaker" && part.shape === "cylinder" && (part.axis ?? "z") === "z" && sx >= 8) {
     const cone = new THREE.Mesh(
       new THREE.CylinderGeometry(sx * 0.18, sx * 0.4, 0.6, 40).rotateX(Math.PI / 2),
-      new THREE.MeshStandardMaterial({ color: "#3b3e44", roughness: 0.6, metalness: 0.1 }),
+      new THREE.MeshStandardMaterial({ color: "#2b2f2e", roughness: 0.62, metalness: 0 }),
     );
     cone.position.z = sz / 2 + 0.3;
     cone.name = `${part.id}-cone`;
-    meshes.push(cone);
+    // Rubber surround and domed dust cap, the two things that read as "speaker".
+    const surround = new THREE.Mesh(
+      new THREE.TorusGeometry(sx * 0.41, sx * 0.035, 12, 64),
+      new THREE.MeshStandardMaterial({ color: "#1b1e1d", roughness: 0.7, metalness: 0 }),
+    );
+    surround.position.z = sz / 2;
+    surround.name = `${part.id}-surround`;
+    const cap = new THREE.Mesh(
+      new THREE.SphereGeometry(sx * 0.16, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(1, 1, 0.45),
+      new THREE.MeshStandardMaterial({ color: "#3c4140", roughness: 0.4, metalness: 0.1 }),
+    );
+    cap.position.z = sz / 2 + 0.55;
+    cap.name = `${part.id}-cap`;
+    meshes.push(cone, surround, cap);
   }
 
   return meshes;
@@ -723,10 +977,16 @@ class TextureCache {
   pcb(color: string): THREE.Texture | null {
     const key = `pcb:${color}`;
     if (this.cache.has(key)) return this.cache.get(key)!;
-    const canvas = this.options.createCanvas?.(256, 256) ?? null;
+    const canvas = this.options.createCanvas?.(PCB_TILE_PX, PCB_TILE_PX) ?? null;
     const texture = canvas ? drawPcb(canvas, color) : null;
     this.cache.set(key, texture);
     return texture;
+  }
+
+  marking(text: string, ink: string, dot = false): THREE.Texture | null {
+    const aspect = markingAspect(text);
+    const canvas = this.options.createCanvas?.(Math.round(128 * aspect), 128) ?? null;
+    return canvas ? drawMarking(canvas, text, ink, dot) : null;
   }
 
   screen(
@@ -744,195 +1004,16 @@ class TextureCache {
 }
 
 /**
- * Canvas size for a screen texture: the panel's native pixels when known
- * (scaled down to fit MAX_SCREEN_TEXTURE), otherwise 512 px on the long edge
- * in the panel's physical aspect.
+ * Canvas size for a screen texture: the panel's native pixels times
+ * SCREEN_SUPERSAMPLE when known (scaled down to fit MAX_SCREEN_TEXTURE),
+ * otherwise DEFAULT_SCREEN_TEXTURE on the long edge in the panel's physical
+ * aspect.
  */
 export function screenTextureSize(w: number, h: number, native?: [number, number]): [number, number] {
   if (native && native[0] > 0 && native[1] > 0) {
-    const fit = Math.min(1, MAX_SCREEN_TEXTURE / Math.max(native[0], native[1]));
+    const fit = Math.min(SCREEN_SUPERSAMPLE, MAX_SCREEN_TEXTURE / Math.max(native[0], native[1]));
     return [Math.max(64, Math.round(native[0] * fit)), Math.max(64, Math.round(native[1] * fit))];
   }
   const scale = DEFAULT_SCREEN_TEXTURE / Math.max(w, h);
   return [Math.max(64, Math.round(w * scale)), Math.max(64, Math.round(h * scale))];
-}
-
-type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
-
-function context(canvas: HTMLCanvasElement | OffscreenCanvas): Ctx | null {
-  return canvas.getContext("2d") as Ctx | null;
-}
-
-function finishTexture(canvas: HTMLCanvasElement | OffscreenCanvas, repeatMm?: number): THREE.Texture {
-  const texture = new THREE.CanvasTexture(canvas as HTMLCanvasElement);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
-  if (repeatMm) {
-    texture.wrapS = THREE.RepeatWrapping;
-    texture.wrapT = THREE.RepeatWrapping;
-    texture.repeat.set(1 / repeatMm, 1 / repeatMm);
-  }
-  return texture;
-}
-
-function drawPcb(canvas: HTMLCanvasElement | OffscreenCanvas, color: string): THREE.Texture | null {
-  const ctx = context(canvas);
-  if (!ctx) return null;
-  const { width, height } = canvas;
-  ctx.fillStyle = color;
-  ctx.fillRect(0, 0, width, height);
-  const base = new THREE.Color(color);
-  const trace = base.clone().lerp(new THREE.Color("#ffffff"), 0.14).getStyle();
-  let seed = 7;
-  const rand = () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  };
-  ctx.strokeStyle = trace;
-  ctx.lineCap = "round";
-  for (let i = 0; i < 46; i += 1) {
-    ctx.lineWidth = rand() < 0.2 ? 3 : 1.5;
-    let x = rand() * width;
-    let y = rand() * height;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    for (let s = 0; s < 3; s += 1) {
-      const len = 20 + rand() * 60;
-      const dir = Math.floor(rand() * 4);
-      if (dir === 0) x += len;
-      else if (dir === 1) x -= len;
-      else if (dir === 2) y += len;
-      else y -= len;
-      if (rand() < 0.4) {
-        x += len * 0.4;
-        y += len * 0.4;
-      }
-      ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-  }
-  ctx.fillStyle = "#c9a54a";
-  for (let i = 0; i < 26; i += 1) {
-    ctx.beginPath();
-    ctx.arc(rand() * width, rand() * height, 1.6 + rand() * 1.4, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  return finishTexture(canvas, 30);
-}
-
-function drawScreen(
-  canvas: HTMLCanvasElement | OffscreenCanvas,
-  content: ScreenContent,
-  round: boolean,
-): THREE.Texture | null {
-  const ctx = context(canvas);
-  if (!ctx) return null;
-  const { width: w, height: h } = canvas;
-  const s = Math.min(w, h);
-  const paper = content === "epaper-bw" || content === "epaper-color";
-
-  if (paper) {
-    ctx.fillStyle = "#e9e7df";
-    ctx.fillRect(0, 0, w, h);
-  } else {
-    const bg = ctx.createRadialGradient(w / 2, h * 0.42, s * 0.05, w / 2, h / 2, Math.max(w, h) * 0.7);
-    bg.addColorStop(0, content === "avatar" ? "#4939a3" : "#1a2433");
-    bg.addColorStop(0.55, content === "avatar" ? "#171a38" : "#111927");
-    bg.addColorStop(1, "#04050a");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
-  }
-
-  const ink = paper ? "#141414" : "#f3f5f8";
-  const faceY = paper ? h * 0.5 : content === "avatar" ? h * 0.46 : h * 0.4;
-  const faceR = s * (paper ? 0.3 : content === "avatar" ? 0.27 : 0.18);
-  const faceX = paper ? w * 0.27 : w / 2;
-
-  if (content === "avatar" || paper || content === "status") {
-    // A simple friendly character: round head, two eyes and a smile.
-    ctx.fillStyle = paper ? (content === "epaper-color" ? "#3d6fd6" : "#ffffff") : "#8974ff";
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = Math.max(2, s * 0.012);
-    ctx.beginPath();
-    ctx.arc(faceX, faceY, faceR, 0, Math.PI * 2);
-    ctx.fill();
-    if (paper) ctx.stroke();
-    ctx.fillStyle = paper ? ink : "#ffffff";
-    const eyeW = faceR * 0.2;
-    const eyeH = faceR * 0.42;
-    for (const dx of [-0.36, 0.36]) {
-      roundRect(ctx, faceX + dx * faceR - eyeW / 2, faceY - faceR * 0.32, eyeW, eyeH, eyeW / 2);
-      ctx.fill();
-    }
-    ctx.strokeStyle = paper ? ink : "#ffffff";
-    ctx.lineWidth = Math.max(2, faceR * 0.08);
-    ctx.beginPath();
-    ctx.arc(faceX, faceY + faceR * 0.12, faceR * 0.38, Math.PI * 0.2, Math.PI * 0.8);
-    ctx.stroke();
-  }
-
-  const fontPx = Math.round(s * (round ? 0.075 : 0.085));
-  ctx.font = `600 ${fontPx}px system-ui, -apple-system, sans-serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-
-  if (content === "avatar") {
-    ctx.fillStyle = "rgba(255,255,255,0.88)";
-    ctx.fillText("Hold to talk", w / 2, h * (round ? 0.8 : 0.84));
-  } else if (content === "status") {
-    ctx.fillStyle = "#7ad88a";
-    ctx.beginPath();
-    ctx.arc(w / 2 - fontPx * 2.7, h * 0.72, fontPx * 0.28, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = ink;
-    ctx.fillText("Connected", w / 2 + fontPx * 0.3, h * 0.72);
-    ctx.fillStyle = "rgba(243,245,248,0.6)";
-    ctx.font = `500 ${Math.round(fontPx * 0.7)}px system-ui, sans-serif`;
-    ctx.fillText("Muse gadget", w / 2, h * 0.84);
-  } else if (paper) {
-    ctx.fillStyle = ink;
-    ctx.textAlign = "left";
-    const left = w * 0.08;
-    ctx.fillText("Ready", left + w * 0.62, h * 0.32);
-    ctx.font = `500 ${Math.round(fontPx * 0.62)}px system-ui, sans-serif`;
-    ctx.fillText("Status: connected", left + w * 0.56, h * 0.47);
-    ctx.fillText("Last update 09:41", left + w * 0.56, h * 0.57);
-    if (content === "epaper-color") {
-      const inks = ["#d6b11b", "#c8372d", "#2d5fc8", "#2f8f4e"];
-      inks.forEach((inkColor, i) => {
-        ctx.fillStyle = inkColor;
-        ctx.fillRect(left + w * 0.56 + i * w * 0.075, h * 0.68, w * 0.06, h * 0.12);
-      });
-    } else {
-      ctx.fillStyle = ink;
-      for (let i = 0; i < 4; i += 1) {
-        ctx.fillRect(left + w * 0.56 + i * w * 0.075, h * 0.68, w * 0.06, h * 0.12 * (0.4 + i * 0.2));
-      }
-    }
-  }
-
-  if (round) {
-    // Keep the corners outside the round panel black. destination-in keeps
-    // the existing pixels scaled by the fill's alpha, so the fill must be
-    // opaque (the last text fill above is 88% white, which made the whole
-    // panel 88% transparent).
-    ctx.globalCompositeOperation = "destination-in";
-    ctx.fillStyle = "#000000";
-    ctx.globalAlpha = 1;
-    ctx.beginPath();
-    ctx.arc(w / 2, h / 2, s / 2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalCompositeOperation = "source-over";
-  }
-  return finishTexture(canvas);
-}
-
-function roundRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: number): void {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
 }

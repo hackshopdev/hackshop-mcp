@@ -420,11 +420,9 @@
 
 /* Diagram */
 .diagram {
+  composes: studio from "../stage.module.css";
   overflow-x: auto;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #0f120f;
+  border-radius: 14px;
 }
 
 .diagram svg {

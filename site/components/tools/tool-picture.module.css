@@ -6,3 +6,19 @@
   object-fit: cover;
   background: #151a16;
 }
+
+.note {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.note a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.spaced {
+  margin-bottom: 14px;
+  border-radius: 8px;
+}

@@ -1,4 +1,5 @@
 .film {
+  composes: studio from "../stage.module.css";
   --hero-opacity: 0;
   --anatomy-opacity: 0;
   --success-opacity: 0;
@@ -13,26 +14,14 @@
   margin: 0;
   padding: 0 !important;
   overflow: hidden;
-  background: #07090d;
-  color: #f5f6f8;
+  color: #13231d;
   font-family: var(--font-sans, "Helvetica Neue", Arial, sans-serif);
-}
-
-.film::after {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, rgba(2, 4, 8, 0.42), transparent 32%, transparent 70%, rgba(2, 4, 8, 0.16)),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.1), transparent 30%, rgba(0, 0, 0, 0.38));
-  content: "";
-  pointer-events: none;
 }
 
 .canvas {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
 
 .identity {
@@ -43,7 +32,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  color: rgba(238, 240, 245, 0.72);
+  color: #263830;
   font-size: clamp(12px, 0.9vw, 17px);
   font-weight: 620;
   letter-spacing: -0.01em;
@@ -55,9 +44,9 @@
   width: 40px;
   height: 40px;
   place-items: center;
-  border: 1px solid rgba(191, 184, 255, 0.46);
+  border: 1px solid rgba(19, 35, 29, 0.4);
   border-radius: 50%;
-  color: #cdc7ff;
+  color: #13231d;
   font-size: 11px;
   letter-spacing: 0.05em;
 }
@@ -78,7 +67,7 @@
 
 .sceneCopy p {
   margin-bottom: 10px;
-  color: rgba(230, 232, 238, 0.66);
+  color: #2f4239;
   font-size: clamp(15px, 1.2vw, 22px);
   letter-spacing: -0.02em;
 }
@@ -86,18 +75,18 @@
 .sceneCopy h1,
 .sceneCopy h2 {
   max-width: 11ch;
-  color: #f7f7f8;
+  color: #13231d;
   font-size: clamp(44px, 5.1vw, 94px);
   font-weight: 660;
-  letter-spacing: -0.065em;
-  line-height: 0.94;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
   text-wrap: balance;
 }
 
 .sceneCopy > span {
   display: block;
   margin-top: 17px;
-  color: rgba(218, 221, 229, 0.74);
+  color: #2f4239;
   font-size: clamp(14px, 1.05vw, 20px);
   letter-spacing: -0.015em;
 }
@@ -128,8 +117,8 @@
   grid-template-columns: repeat(2, max-content);
   gap: 8px 28px;
   margin-top: 28px;
-  color: rgba(219, 223, 233, 0.68);
-  font-size: clamp(11px, 0.85vw, 16px);
+  color: #263830;
+  font-size: clamp(13px, 0.9vw, 17px);
 }
 
 .partRail span::before {
@@ -138,8 +127,7 @@
   height: 5px;
   margin-right: 9px;
   border-radius: 50%;
-  background: #8c80ff;
-  box-shadow: 0 0 12px rgba(140, 128, 255, 0.7);
+  background: #146b78;
   content: "";
   vertical-align: 0.12em;
 }
@@ -162,8 +150,8 @@
   z-index: 2;
   bottom: clamp(24px, 3vw, 54px);
   left: clamp(28px, 4.1vw, 80px);
-  color: rgba(231, 196, 151, 0.75);
-  font-size: clamp(10px, 0.72vw, 14px);
+  color: #2f4239;
+  font-size: clamp(12px, 0.75vw, 15px);
   letter-spacing: 0.01em;
   pointer-events: none;
 }
@@ -174,16 +162,16 @@
   right: clamp(28px, 4.1vw, 80px);
   bottom: clamp(29px, 3.2vw, 59px);
   width: min(280px, 22vw);
-  height: 1px;
+  height: 2px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(19, 35, 29, 0.22);
 }
 
 .progress span {
   display: block;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, #d39366, #8d7dff);
+  background: #13231d;
   transform: scaleX(var(--timeline));
   transform-origin: left center;
 }
@@ -194,6 +182,10 @@
   .successCopy { right: 24px; bottom: 88px; width: 72vw; }
   .successCopy { right: auto; left: 24px; }
   .anatomyCopy { top: auto; bottom: 86px; left: 24px; width: 76vw; transform: translateY(var(--anatomy-shift)); }
+  .sceneCopy h1,
+  .sceneCopy h2 { font-size: clamp(36px, 11vw, 52px); }
+  .anatomyCopy h2,
+  .successCopy h2 { max-width: 12ch; }
   .partRail,
   .progress { display: none; }
 }
@@ -208,5 +200,25 @@
   top: 1.5rem;
   right: 1.5rem;
   z-index: 3;
-  color: #f5f6f8;
+  color: #13231d;
+}
+
+/* The Japanese film sits inside the site shell, under its fixed header, and
+   its headings need to break between phrases. */
+.film[lang="ja"] .identity,
+.film[lang="ja"] .backLink {
+  top: 92px;
+}
+
+.film[lang="ja"] .sceneCopy h2 {
+  max-width: 8em;
+  font-size: clamp(30px, 3.4vw, 60px);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  line-break: strict;
+  word-break: auto-phrase;
+}
+
+@media (max-width: 760px) {
+  .film[lang="ja"] .identity span:last-child { display: none; }
 }

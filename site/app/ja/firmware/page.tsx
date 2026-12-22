@@ -15,8 +15,8 @@ export default function Page() {
     {firmwarePlaybooksByFamily().map(group => <section key={group.family} className={styles.section}>
       <h2>{families[group.family] ?? group.label}</h2>
       {group.family === ECHO_HUB_FAMILY && <p className={styles.prose}><Link href={ECHO_HUB_PATHS.ja}>Amazon Echo の対応機種一覧（型番別）</Link>で、記録がある機種と非対応の機種をまとめて確認できます。</p>}
-      <div className={styles.grid}>{group.playbooks.map(p =>
-        <ContentCard key={p.id} title={firmwareTitle(p)} href={'/ja/firmware/' + p.id}>
+      <div className={`${styles.grid} ${styles.pictureGrid}`}>{group.playbooks.map(p =>
+        <ContentCard key={p.id} picture={p.device_id} title={firmwareTitle(p)} href={'/ja/firmware/' + p.id}>
           {interventions[p.intervention]} ／ {compatibility[p.compatibility]}
         </ContentCard>)}</div></section>)}
   </ContentPage>;

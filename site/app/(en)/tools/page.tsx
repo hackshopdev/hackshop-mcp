@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { pageMetadata } from "@/lib/page-metadata";
 import { TOOLS } from "@/lib/tools/catalog";
-import { ToolPicture } from "@/components/tools/ToolPicture";
+import { ToolPicture, ToolPictureNote } from "@/components/tools/ToolPicture";
 import { ToolPage, type FaqItem } from "./_components/ToolPage";
 import styles from "./tools.module.css";
 
@@ -90,7 +90,7 @@ export default function ToolsIndexPage() {
           </Link>
         ))}
       </div>
-      <p className={styles.pictureNote}>Pictures are computer-generated concept images.</p>
+      <ToolPictureNote />
     </ToolPage>
   );
 }

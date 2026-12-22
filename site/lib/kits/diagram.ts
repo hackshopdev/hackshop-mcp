@@ -5,14 +5,47 @@
 import type { KitConnection, KitPart } from "./types";
 
 export const DIAGRAM = {
-  nodeWidth: 172,
-  nodeHeight: 52,
-  layerGap: 132,
+  nodeWidth: 228,
+  nodeHeight: 64,
+  layerGap: 140,
   rowGap: 30,
-  padding: 20,
-  labelMaxChars: 22,
+  padding: 28,
+  labelMaxChars: 19,
   viaMaxChars: 18,
 } as const;
+
+export type DiagramIcon =
+  | "board" | "computer" | "display" | "sensor" | "camera" | "light" | "speaker" | "microphone" | "button"
+  | "motor" | "battery" | "power" | "cable" | "network" | "cloud" | "phone" | "part";
+
+/** First match wins, so specific things come before the general ones. */
+const ICON_RULES: ReadonlyArray<[RegExp, DiagramIcon]> = [
+  [/\b(wi-?fi|bluetooth|ble|router|network|zigbee|thread)\b/, "network"],
+  [/\b(cloud|api|internet|server|muse|weather)\b/, "cloud"],
+  [/\b(phone|iphone|android|tablet|ipad)\b/, "phone"],
+  [/\b(camera|webcam)\b/, "camera"],
+  [/\b(mic|mics|microphone)\b/, "microphone"],
+  [/\b(speaker|buzzer|amplifier|amp|dac)\b/, "speaker"],
+  [/\b(sensor|probe|imu|thermometer|moisture|pir|radar)\b/, "sensor"],
+  [/\b(leds?|lamp|light|neopixel|bulb)\b/, "light"],
+  [/\b(servo|motor|pump|relay|actuator)\b/, "motor"],
+  [/\b(battery|lipo|cell)\b/, "battery"],
+  [/\b(power|charger|adapter|psu|supply|outlet)\b/, "power"],
+  [/\b(cable|wire|wires|lead)\b/, "cable"],
+  [/\b(display|screen|lcd|oled|amoled|e-?paper|e-?ink|monitor|panel)\b/, "display"],
+  [/\b(button|knob|encoder|switch|keypad|dial)\b/, "button"],
+  [/\b(laptop|computer|mac|pc)\b/, "computer"],
+  [/\b(board|esp32\S*|esp8266|xiao|arduino|raspberry|pi|pico|devkit|mcu|m5\S*|controller)\b/, "board"],
+];
+
+function iconFor(id: string, name: string): DiagramIcon {
+  // The id is the author's own short word for the part, so it decides first.
+  for (const text of [id, name]) {
+    const words = text.toLowerCase().replace(/[_-]+/g, " ");
+    for (const [pattern, icon] of ICON_RULES) if (pattern.test(words) || pattern.test(text.toLowerCase())) return icon;
+  }
+  return "part";
+}
 
 export interface DiagramNode {
   id: string;
@@ -20,6 +53,8 @@ export interface DiagramNode {
   lines: string[];
   /** Full label for the <title> tooltip. */
   label: string;
+  /** Which drawing stands for it. */
+  icon: DiagramIcon;
   /** False for things outside the kit (wifi, cloud, phone). */
   isPart: boolean;
   layer: number;
@@ -162,6 +197,7 @@ export function layoutDiagram(parts: ReadonlyArray<KitPart>, connections: Readon
         id,
         label: part ? part.name : id,
         lines: wrapLabel(label, DIAGRAM.labelMaxChars),
+        icon: iconFor(id, part?.name ?? ""),
         isPart: Boolean(part),
         layer: layerIndex,
         row,

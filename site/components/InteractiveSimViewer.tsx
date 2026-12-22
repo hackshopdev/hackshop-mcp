@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+
 import type { SimResult } from "@/lib/sim-client";
 import {
   chassisLocalToViewer,
@@ -14,6 +16,8 @@ import {
   type Trajectory,
   worldObjectToViewerTransform,
 } from "@/lib/trajectory";
+import { STUDIO_PRESETS, createStudio } from "@/lib/models/studio";
+import stage from "./stage.module.css";
 
 type SimRobot = NonNullable<SimResult["robot"]>;
 type Dimensions = [number, number, number];
@@ -30,12 +34,12 @@ const ROLE_VISUALS: Record<
   string,
   { dimensions: Dimensions; color: string; shape: string }
 > = {
-  compute: { dimensions: [0.1, 0.08, 0.035], color: "#202631", shape: "box" },
-  sensor: { dimensions: [0.065, 0.065, 0.05], color: "#22c7d6", shape: "cylinder" },
-  power: { dimensions: [0.12, 0.09, 0.045], color: "#36b96b", shape: "box" },
-  display: { dimensions: [0.025, 0.13, 0.1], color: "#eef2f6", shape: "box" },
-  actuator: { dimensions: [0.065, 0.065, 0.055], color: "#e8a83e", shape: "cylinder" },
-  peripheral: { dimensions: [0.07, 0.06, 0.04], color: "#a982e2", shape: "box" },
+  compute: { dimensions: [0.1, 0.08, 0.035], color: "#24322e", shape: "box" },
+  sensor: { dimensions: [0.065, 0.065, 0.05], color: "#2f8a86", shape: "cylinder" },
+  power: { dimensions: [0.12, 0.09, 0.045], color: "#9ad7bd", shape: "box" },
+  display: { dimensions: [0.025, 0.13, 0.1], color: "#f4efe6", shape: "box" },
+  actuator: { dimensions: [0.065, 0.065, 0.055], color: "#e9b872", shape: "cylinder" },
+  peripheral: { dimensions: [0.07, 0.06, 0.04], color: "#ee8b73", shape: "box" },
 };
 
 function safeDimensions(
@@ -59,11 +63,11 @@ function baseVisual(robot: SimRobot | undefined): {
   const id = robot?.device_id.toLowerCase() ?? "";
   let fallback: { dimensions: Dimensions; shape: string; color: string };
   if (id.includes("create") || id.includes("roomba")) {
-    fallback = { dimensions: [0.34, 0.34, 0.105], shape: "cylinder", color: "#3b4652" };
+    fallback = { dimensions: [0.34, 0.34, 0.105], shape: "cylinder", color: "#3a4744" };
   } else if (id.includes("turtlebot")) {
-    fallback = { dimensions: [0.31, 0.31, 0.19], shape: "cylinder", color: "#25384d" };
+    fallback = { dimensions: [0.31, 0.31, 0.19], shape: "cylinder", color: "#12323a" };
   } else {
-    fallback = { dimensions: [0.46, 0.34, 0.14], shape: "box", color: "#3b8eea" };
+    fallback = { dimensions: [0.46, 0.34, 0.14], shape: "box", color: "#e9e5da" };
   }
   return {
     dimensions: safeDimensions(robot?.dimensions_m, fallback.dimensions),
@@ -72,17 +76,19 @@ function baseVisual(robot: SimRobot | undefined): {
   };
 }
 
-function makeMaterial(color: string, metalness = 0.18): THREE.MeshStandardMaterial {
+function makeMaterial(color: string, metalness = 0): THREE.MeshPhysicalMaterial {
   const parsed = new THREE.Color();
   try {
     parsed.set(color);
   } catch {
     parsed.set("#6b7280");
   }
-  return new THREE.MeshStandardMaterial({
+  return new THREE.MeshPhysicalMaterial({
     color: parsed,
-    roughness: 0.48,
+    roughness: 0.45,
     metalness,
+    clearcoat: 0.4,
+    clearcoatRoughness: 0.3,
   });
 }
 
@@ -115,7 +121,7 @@ function makePrimitive(
     );
     geometry.rotateZ(Math.PI / 2);
   } else {
-    geometry = new THREE.BoxGeometry(length, height, width);
+    geometry = new RoundedBoxGeometry(length, height, width, 3, Math.min(length, height, width) * 0.14);
   }
 
   const mesh = new THREE.Mesh(geometry, makeMaterial(color));
@@ -149,7 +155,7 @@ function buildRobot(robot: SimRobot | undefined): THREE.Group {
   );
   wheelGeometry.rotateX(Math.PI / 2);
   for (const side of [-1, 1]) {
-    const wheel = new THREE.Mesh(wheelGeometry.clone(), makeMaterial("#16191f", 0.05));
+    const wheel = new THREE.Mesh(wheelGeometry.clone(), makeMaterial("#1d2321", 0));
     wheel.name = side < 0 ? "right-wheel" : "left-wheel";
     wheel.position.set(
       -base.dimensions[0] * 0.08,
@@ -163,7 +169,7 @@ function buildRobot(robot: SimRobot | undefined): THREE.Group {
 
   const nose = new THREE.Mesh(
     new THREE.ConeGeometry(Math.max(0.018, base.dimensions[1] * 0.08), 0.06, 4),
-    makeMaterial("#f8d748"),
+    makeMaterial("#e9b872"),
   );
   nose.rotation.z = -Math.PI / 2;
   nose.position.set(base.dimensions[0] / 2 + 0.025, chassisCenter, 0);
@@ -202,9 +208,9 @@ function buildRobot(robot: SimRobot | undefined): THREE.Group {
 
 function markerColor(kind: string): string {
   const normalized = kind.toLowerCase();
-  if (normalized.includes("success") || normalized.includes("reached")) return "#34d77b";
-  if (normalized.includes("collision") || normalized.includes("tip")) return "#f05252";
-  return "#f5a524";
+  if (normalized.includes("success") || normalized.includes("reached")) return "#1f7a55";
+  if (normalized.includes("collision") || normalized.includes("tip")) return "#b83a24";
+  return "#8a5a0c";
 }
 
 function disposeScene(scene: THREE.Scene): void {
@@ -309,7 +315,7 @@ export function InteractiveSimViewer({
       renderer = new THREE.WebGLRenderer({
         canvas,
         antialias: true,
-        alpha: false,
+        alpha: true,
         powerPreference: "high-performance",
       });
     } catch (caught) {
@@ -322,8 +328,6 @@ export function InteractiveSimViewer({
     }
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#0c111a");
-    scene.fog = new THREE.Fog("#0c111a", 14, 34);
 
     const xs = trajectory.poses.map((pose) => pose.x);
     const ys = trajectory.poses.map((pose) => pose.y);
@@ -354,11 +358,6 @@ export function InteractiveSimViewer({
       -centerY + span * 0.82,
     );
 
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
     const controls = new OrbitControls(camera, canvas);
@@ -370,34 +369,33 @@ export function InteractiveSimViewer({
     controls.maxPolarAngle = Math.PI * 0.49;
     controls.update();
 
-    scene.add(new THREE.HemisphereLight("#c9dcff", "#243146", 1.7));
-    const key = new THREE.DirectionalLight("#ffffff", 3.4);
-    key.position.set(centerX + 4, 7, -centerY + 3);
-    key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024);
-    scene.add(key);
+    // The world is much bigger than the robot, so one sharp key shadow reads
+    // better here than the close-up contact shadow.
+    const studio = createStudio(renderer, scene, {
+      ...STUDIO_PRESETS.standard,
+      center: new THREE.Vector3(centerX, 0, -centerY),
+      radius: span * 0.9,
+      floorY: -0.004,
+      contactShadow: false,
+      floorShadow: 0.34,
+    });
+    studio.lights.key.shadow.mapSize.set(2048, 2048);
+    studio.lights.key.shadow.radius = 3;
 
-    const floorSize = Math.max(12, Math.ceil(span * 2.4));
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(floorSize, floorSize),
-      new THREE.MeshStandardMaterial({ color: "#151e2b", roughness: 0.93 }),
-    );
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.set(centerX, -0.012, -centerY);
-    floor.receiveShadow = true;
-    scene.add(floor);
-
-    const grid = new THREE.GridHelper(floorSize, Math.max(12, floorSize * 2), "#3d526b", "#27364a");
+    const floorSize = Math.ceil(span * 1.5);
+    const grid = new THREE.GridHelper(floorSize, floorSize * 2, "#5c6f66", "#7c8d85");
+    grid.material.transparent = true;
+    grid.material.opacity = 0.35;
     grid.position.set(centerX, 0, -centerY);
     scene.add(grid);
 
     for (const object of trajectory.meta.world_objects ?? []) {
       const normalizedShape = object.shape.toLowerCase();
       const fallbackColor = normalizedShape.includes("wall")
-        ? "#536275"
+        ? "#dfe3dc"
         : normalizedShape.includes("ramp")
-          ? "#a86f3f"
-          : "#d45b55";
+          ? "#e9b872"
+          : "#ee8b73";
       const mesh = makePrimitive(
         normalizedShape.includes("cylinder") ? "cylinder" : "box",
         object.dimensions_m,
@@ -418,7 +416,7 @@ export function InteractiveSimViewer({
     );
     const path = new THREE.Line(
       pathGeometry,
-      new THREE.LineBasicMaterial({ color: "#63b3ff", transparent: true, opacity: 0.72 }),
+      new THREE.LineBasicMaterial({ color: "#146b78", transparent: true, opacity: 0.9 }),
     );
     path.name = "trajectory-path";
     scene.add(path);
@@ -428,7 +426,7 @@ export function InteractiveSimViewer({
       const goal = new THREE.Mesh(
         new THREE.RingGeometry(radius * 0.72, radius, 48),
         new THREE.MeshBasicMaterial({
-          color: "#32d679",
+          color: "#1f7a55",
           transparent: true,
           opacity: 0.9,
           side: THREE.DoubleSide,
@@ -499,6 +497,7 @@ export function InteractiveSimViewer({
       resizeObserver.disconnect();
       controls.dispose();
       robotGroupRef.current = null;
+      studio.dispose();
       disposeScene(scene);
       renderer.dispose();
     };
@@ -539,14 +538,13 @@ export function InteractiveSimViewer({
     return (
       <div
         aria-live="polite"
+        className={stage.studio}
         style={{
           height,
           display: "grid",
           placeItems: "center",
-          border: "1px solid var(--border)",
           borderRadius: 10,
-          color: "var(--muted)",
-          background: "#0c111a",
+          color: "#263830",
         }}
       >
         <span>Loading interactive trajectory…</span>
@@ -582,10 +580,10 @@ export function InteractiveSimViewer({
         overflow: "hidden",
         border: "1px solid var(--border)",
         borderRadius: 10,
-        background: "#0c111a",
+        background: "var(--panel, #151a18)",
       }}
     >
-      <div style={{ position: "relative" }}>
+      <div className={stage.studio} style={{ position: "relative" }}>
         <canvas
           ref={canvasRef}
           aria-label={`Interactive 3D replay of ${robot?.device_id ?? "the simulated robot"}`}
@@ -608,17 +606,16 @@ export function InteractiveSimViewer({
             style={{
               padding: "6px 9px",
               borderRadius: 7,
-              color: "#eef6ff",
-              background: "rgba(5,9,15,0.76)",
-              backdropFilter: "blur(6px)",
+              color: "#13231d",
+              background: "rgba(251,252,250,0.86)",
               fontSize: 12,
             }}
           >
             <strong>{robot?.device_id ?? "Generic diff-drive"}</strong>
             {robot?.fidelity && (
-              <span style={{ color: "#a8bbd0" }}> · {robot.fidelity}</span>
+              <span style={{ color: "#3a4d45" }}> · {robot.fidelity}</span>
             )}
-            <div style={{ marginTop: 2, color: "#94a8bf" }}>
+            <div style={{ marginTop: 2, color: "#3a4d45" }}>
               Drag to orbit · scroll or pinch to zoom
             </div>
           </div>
@@ -626,8 +623,8 @@ export function InteractiveSimViewer({
             style={{
               padding: "6px 9px",
               borderRadius: 7,
-              color: "#c9d7e7",
-              background: "rgba(5,9,15,0.76)",
+              color: "#13231d",
+              background: "rgba(251,252,250,0.86)",
               fontSize: 12,
             }}
           >
@@ -638,6 +635,7 @@ export function InteractiveSimViewer({
         {renderError && (
           <div
             role="alert"
+            className={stage.studio}
             style={{
               position: "absolute",
               inset: 0,
@@ -645,13 +643,12 @@ export function InteractiveSimViewer({
               placeItems: "center",
               padding: 24,
               textAlign: "center",
-              color: "#e7edf6",
-              background: "#0c111a",
+              color: "#13231d",
             }}
           >
             <div>
               <strong>3D rendering is not available in this browser.</strong>
-              <div style={{ marginTop: 6, color: "#9fb0c4", fontSize: 13 }}>
+              <div style={{ marginTop: 6, color: "#2f4239", fontSize: 13 }}>
                 {renderError}. The trajectory data and event timeline are still
                 available below.
               </div>
@@ -663,9 +660,7 @@ export function InteractiveSimViewer({
       <div
         style={{
           padding: 12,
-          borderTop: "1px solid #243044",
-          background: "#101722",
-          color: "#e6edf6",
+          color: "#f4f4f2",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -678,10 +673,10 @@ export function InteractiveSimViewer({
             style={{
               minWidth: 72,
               padding: "6px 10px",
-              border: "1px solid #40516a",
+              border: "1px solid transparent",
               borderRadius: 6,
-              background: playing ? "#24344a" : "#2478cc",
-              color: "#fff",
+              background: playing ? "#33413b" : "#b8efd2",
+              color: playing ? "#fff" : "#153827",
               cursor: "pointer",
               fontWeight: 650,
             }}
@@ -696,16 +691,16 @@ export function InteractiveSimViewer({
             step={trajectory ? Math.max(0.001, 1 / trajectory.fps) : 0.01}
             value={currentTime}
             onChange={(event) => seek(Number(event.target.value))}
-            style={{ flex: 1, minWidth: 80, accentColor: "#55aaff" }}
+            style={{ flex: 1, minWidth: 80, accentColor: "#9ad7bd" }}
           />
           <span
             aria-live="off"
-            style={{ minWidth: 86, textAlign: "right", fontSize: 12, color: "#afbdd0" }}
+            style={{ minWidth: 86, textAlign: "right", fontSize: 12, color: "#b7c2bc" }}
           >
             {currentTime.toFixed(1)} / {duration.toFixed(1)}s
           </span>
           <label style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12 }}>
-            <span style={{ color: "#afbdd0" }}>Speed</span>
+            <span style={{ color: "#b7c2bc" }}>Speed</span>
             <select
               aria-label="Playback speed"
               value={speed}
@@ -714,10 +709,10 @@ export function InteractiveSimViewer({
                 width: "auto",
                 margin: 0,
                 padding: "4px 6px",
-                border: "1px solid #40516a",
+                border: "1px solid #44534c",
                 borderRadius: 5,
-                color: "#e6edf6",
-                background: "#182233",
+                color: "#f4f4f2",
+                background: "#1f2824",
               }}
             >
               {[0.25, 0.5, 1, 2, 4].map((value) => (
@@ -738,7 +733,7 @@ export function InteractiveSimViewer({
               flexWrap: "wrap",
               marginTop: 10,
               paddingTop: 10,
-              borderTop: "1px solid #243044",
+              borderTop: "1px solid #33413b",
               fontSize: 12,
             }}
           >
@@ -750,7 +745,7 @@ export function InteractiveSimViewer({
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 5,
-                  color: "#b8c5d6",
+                  color: "#c9d3cd",
                 }}
               >
                 <span
@@ -783,8 +778,8 @@ export function InteractiveSimViewer({
                   padding: "3px 7px",
                   border: `1px solid ${markerColor(marker.kind)}88`,
                   borderRadius: 999,
-                  color: "#e6edf6",
-                  background: `${markerColor(marker.kind)}22`,
+                  color: "#13231d",
+                  background: "#e6ece8",
                   cursor: "pointer",
                   fontSize: 11,
                 }}

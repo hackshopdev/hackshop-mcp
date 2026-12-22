@@ -2,13 +2,36 @@ import { COLORS } from "../palette";
 import { FACT_SOURCES, outerFor, sourceUrlsFor } from "../sources";
 import type { BoardModel } from "../types";
 
-// Seeed lists 69 x 65 x 20 mm without saying which side is which, so the
-// width/height split is marked approximate in sources.ts. Round 1.45" screen
-// on the front with the camera above it, scroll wheel at the top right,
-// USB-C on the bottom (power + programming) and the back (power only).
+// Seeed lists 69 x 65 x 20 mm without saying which side is which. Its shell CAD
+// (SenseCAP_Watcher-3D-Shell_v1.stp) settles it: 65 mm wide and 69 mm tall, so
+// the two are swapped here. The body is a 65 mm circle with a squared-off
+// top-left corner that carries the camera, a microphone hole and a small slot;
+// the knurled scroll wheel sits behind the sloping top-right edge. USB-C on the
+// bottom (power + programming) and the back (power only).
 
 const ID = "seeed-sensecap-watcher";
-const outer = outerFor(ID);
+const listed = outerFor(ID);
+const outer = { ...listed, w: listed.h, h: listed.w };
+
+/** Centre of the round body, 2 mm below the middle of the outer box. */
+const BODY_Y = -2;
+
+/** The teardrop outline from the CAD, pulled in by `inset` mm. */
+function teardrop(inset = 0): Array<[number, number, number]> {
+  const r = 32.5 - inset;
+  const top = 34.5 - inset;
+  // The top-right edge touches the circle 48 degrees up from the horizontal.
+  const slope = (48 * Math.PI) / 180;
+  const shoulder = BODY_Y + r * Math.tan(slope / 2);
+  const peak = (r - (top - BODY_Y) * Math.sin(slope)) / Math.cos(slope);
+  return [
+    [r, BODY_Y - r, r],
+    [r, shoulder, r],
+    [peak, top, 9 - inset],
+    [-r, top, 8 - inset],
+    [-r, BODY_Y - r, r],
+  ];
+}
 
 export const senseCapWatcher: BoardModel = {
   deviceId: ID,
@@ -22,14 +45,16 @@ export const senseCapWatcher: BoardModel = {
       name: "Front cover",
       kind: "shell-front",
       shape: "roundedBox",
-      radius: 14,
-      size: [69, 65, 3],
+      outline: teardrop(),
+      size: [65, 69, 3],
       position: [0, 0, 8.5],
       cutouts: [
-        { shape: "circle", size: [38.5, 38.5], offset: [0, -4] },
-        { shape: "circle", size: [9, 9], offset: [0, 23] },
+        { shape: "circle", size: [51.9, 51.9], offset: [0, BODY_Y] },
+        { shape: "circle", size: [10.4, 10.4], offset: [-23.5, 26] },
+        { shape: "circle", size: [2.4, 2.4], offset: [-14.5, 28.5] },
       ],
-      color: COLORS.caseDark,
+      windows: [{ size: [11, 3.2], offset: [-3.8, 28.5], color: "#59615f" }],
+      color: COLORS.caseWhite,
       finish: "plastic",
       explode: [0, 0, 55],
       lesson: "The front cover, with windows for the round screen and the camera.",
@@ -39,8 +64,8 @@ export const senseCapWatcher: BoardModel = {
       name: "Cover glass and touch layer",
       kind: "glass",
       shape: "cylinder",
-      size: [38, 38, 1],
-      position: [0, -4, 7.5],
+      size: [51.4, 51.4, 1],
+      position: [0, BODY_Y, 8.6],
       color: COLORS.glass,
       finish: "glass",
       explode: [0, 0, 43],
@@ -52,7 +77,7 @@ export const senseCapWatcher: BoardModel = {
       kind: "screen",
       shape: "cylinder",
       size: [36.8, 36.8, 1.2],
-      position: [0, -4, 6.4],
+      position: [0, BODY_Y, 7.4],
       color: COLORS.screenOff,
       finish: "screen",
       display: "avatar",
@@ -66,8 +91,8 @@ export const senseCapWatcher: BoardModel = {
       name: "Camera",
       kind: "camera",
       shape: "cylinder",
-      size: [8, 8, 6],
-      position: [0, 23, 5.8],
+      size: [10, 10, 6],
+      position: [-23.5, 26, 6.2],
       color: COLORS.camera,
       finish: "chip",
       explode: [0, 0, 29],
@@ -81,7 +106,7 @@ export const senseCapWatcher: BoardModel = {
       kind: "chip",
       shape: "box",
       size: [6, 6, 1],
-      position: [0, 13, 3.3],
+      position: [-14, 17, 3.3],
       color: COLORS.chip,
       finish: "chip",
       explode: [0, 0, 17],
@@ -122,7 +147,7 @@ export const senseCapWatcher: BoardModel = {
       kind: "mic",
       shape: "cylinder",
       size: [3, 3, 1],
-      position: [-24, -21, 3.3],
+      position: [-14.5, 28.5, 5.6],
       color: COLORS.mic,
       explode: [0, 0, 17],
       approx: true,
@@ -133,8 +158,8 @@ export const senseCapWatcher: BoardModel = {
       name: "Main board",
       kind: "pcb",
       shape: "roundedBox",
-      radius: 10,
-      size: [62, 58, 1.2],
+      outline: teardrop(3.2),
+      size: [58.6, 62.6, 1.2],
       position: [0, 0, 2.2],
       color: COLORS.pcbBlack,
       finish: "pcb",
@@ -173,12 +198,12 @@ export const senseCapWatcher: BoardModel = {
       name: "Scroll wheel",
       kind: "button",
       shape: "cylinder",
-      axis: "x",
-      size: [5, 12, 12],
-      position: [27, 25, 0],
-      color: COLORS.rubber,
+      knurl: 18,
+      size: [23, 23, 5],
+      position: [13.9, 23.3, -1],
+      color: "#6d7472",
       finish: "rubber",
-      explode: [18, 10, 0],
+      explode: [20, 18, 0],
       approx: true,
       lesson: "Press the wheel to talk and turn it to sleep. Double-click it to open the live camera view.",
     },
@@ -189,7 +214,7 @@ export const senseCapWatcher: BoardModel = {
       shape: "roundedBox",
       radius: 1.4,
       size: [8.9, 7.3, 3.2],
-      position: [0, -28.85, -2],
+      position: [0, -30.85, -2],
       color: COLORS.connector,
       finish: "metal",
       explode: [0, -18, 0],
@@ -216,9 +241,9 @@ export const senseCapWatcher: BoardModel = {
       name: "Back shell",
       kind: "shell-back",
       shape: "roundedBox",
-      radius: 14,
+      outline: teardrop(),
       hollow: { wall: 2, floor: "back" },
-      size: [69, 65, 17],
+      size: [65, 69, 17],
       position: [0, 0, -1.5],
       color: COLORS.caseWhite,
       finish: "plastic",

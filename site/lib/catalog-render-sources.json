@@ -265,8 +265,8 @@
     "source": "https://docs.m5stack.com/en/core/CoreS3"
   },
   "m5stack-stackchan": {
-    "detail": "Stack-chan CoreS3 Edition form: the CoreS3 head with an avatar face on a pan/tilt servo body, with a row of RGB LEDs on the base. Proportions are approximate.",
-    "detailJa": "Stack-chan CoreS3 Editionの外観。アバターの顔を表示したCoreS3の頭が、首振りとうなずき用サーボの胴体に乗り、土台の前面にRGB LEDが並びます。寸法はおおよそです。",
+    "detail": "Stack-chan CoreS3 Edition form: the CoreS3 head with an avatar face on a pan/tilt servo body. Built from M5Stack's published enclosure files, which leave out the electronics inside the open back.",
+    "detailJa": "Stack-chan CoreS3 Editionの外観。アバターの顔を表示したCoreS3の頭が、首振りとうなずき用サーボの胴体に乗っています。M5Stackが公開している筐体データから作成しました。背面の開口部に入る電子部品はデータに含まれていません。",
     "source": "https://docs.m5stack.com/en/StackChan"
   },
   "mikrotik-hap-ac2": {

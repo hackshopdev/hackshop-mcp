@@ -10,9 +10,9 @@
 .media button:hover { border-color: #ff9d4d; }
 .media button:focus-visible, .stage canvas:focus-visible { outline: 3px solid #83dfcf; outline-offset: 3px; }
 .media button[aria-pressed="true"] { background: #49311d; border-color: #ff9d4d; }
-.stage { position: relative; width: 100%; height: clamp(320px, 48vw, 440px); background: #20292f; overflow: hidden; border-radius: 10px; }
+.stage { composes: studio from "../stage.module.css"; position: relative; width: 100%; height: clamp(320px, 48vw, 440px); overflow: hidden; border-radius: 10px; }
 .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-.stageLabel { position: absolute; top: 12px; left: 12px; pointer-events: none; background: #20292fe8; }
+.stageLabel { position: absolute; top: 12px; left: 12px; pointer-events: none; background: #fbfcfa; border-color: transparent; color: #13231d; }
 .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
 .hint { font-size: .83rem; color: #abb8bc !important; }
 .photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 20px; }

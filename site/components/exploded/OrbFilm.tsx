@@ -4,7 +4,6 @@ import { assemblyLabel } from "./assembly-copy";
 import { useJapaneseViewer } from "./viewer-locale";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
 import { FIDELITY_LABELS, PHYSICAL_LABELS } from "@/lib/models/assembly-experience";
 import { sampleChoreography, type AssemblyPackage } from "@/lib/models/assembly-package";
@@ -12,9 +11,11 @@ import {
   applyExplode,
   applyPartExplode,
   attachStlGeometry,
+  boundsAt,
   buildBoard,
   disposeObject,
 } from "@/lib/models/build";
+import { STUDIO_PRESETS, createStudio } from "@/lib/models/studio";
 import type { BoardModel } from "@/lib/models/types";
 import styles from "./orb-film.module.css";
 
@@ -47,131 +48,6 @@ function fadeOut(seconds: number, start: number, end: number): number {
 
 function windowed(seconds: number, enter: [number, number], exit: [number, number]): number {
   return fadeIn(seconds, ...enter) * fadeOut(seconds, ...exit);
-}
-
-function studioBackground(): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1920;
-  canvas.height = 1080;
-  const context = canvas.getContext("2d")!;
-
-  const base = context.createLinearGradient(0, 0, 1920, 1080);
-  base.addColorStop(0, "#171b22");
-  base.addColorStop(0.48, "#0b0e14");
-  base.addColorStop(1, "#05070b");
-  context.fillStyle = base;
-  context.fillRect(0, 0, 1920, 1080);
-
-  const violet = context.createRadialGradient(1320, 360, 20, 1320, 360, 760);
-  violet.addColorStop(0, "rgba(104, 84, 255, 0.24)");
-  violet.addColorStop(0.38, "rgba(61, 50, 152, 0.11)");
-  violet.addColorStop(1, "rgba(0, 0, 0, 0)");
-  context.fillStyle = violet;
-  context.fillRect(0, 0, 1920, 1080);
-
-  const warm = context.createRadialGradient(360, 800, 10, 360, 800, 640);
-  warm.addColorStop(0, "rgba(224, 140, 87, 0.14)");
-  warm.addColorStop(1, "rgba(0, 0, 0, 0)");
-  context.fillStyle = warm;
-  context.fillRect(0, 0, 1920, 1080);
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
-
-function tuneMaterials(board: ReturnType<typeof buildBoard>, variant: BuildFilmVariant) {
-  const tune = (id: string, fn: (material: THREE.MeshStandardMaterial) => void) => {
-    const part = board.parts.get(id);
-    if (!part) return;
-    for (const material of part.materials) {
-      fn(material);
-      material.needsUpdate = true;
-    }
-  };
-
-  tune("case", (material) => {
-    material.color.set("#7f8995");
-    material.metalness = 0.9;
-    material.roughness = 0.2;
-    if (material instanceof THREE.MeshPhysicalMaterial) {
-      material.clearcoat = 0.65;
-      material.clearcoatRoughness = 0.18;
-    }
-  });
-  tune("printed-stand", (material) => {
-    material.color.set("#242a35");
-    material.metalness = 0.06;
-    material.roughness = 0.36;
-    if (material instanceof THREE.MeshPhysicalMaterial) {
-      material.clearcoat = 0.48;
-      material.clearcoatRoughness = 0.25;
-    }
-  });
-  tune("glass", (material) => {
-    material.color.set("#394158");
-    material.opacity = 0.015;
-    material.roughness = 0.03;
-    material.envMapIntensity = 0.1;
-    if (material instanceof THREE.MeshPhysicalMaterial) {
-      material.clearcoat = 0.28;
-      material.clearcoatRoughness = 0.025;
-    }
-  });
-  tune("amoled", (material) => {
-    material.roughness = material.emissiveMap ? 1 : 0.22;
-    material.metalness = 0.02;
-    if (material.emissiveMap) {
-      material.color.set("#000000");
-      material.envMapIntensity = 0;
-      material.emissiveIntensity = 0.68;
-    }
-  });
-  for (const id of ["usb-c-device-plug", "usb-c-data-cable", "usb-c-host-plug"]) {
-    tune(id, (material) => {
-      material.color.set("#151a23");
-      material.roughness = 0.68;
-    });
-  }
-  if (variant === "voice-node") {
-    tune("respeaker-cad", (material) => {
-      material.color.set("#1c2525");
-      material.metalness = 0.14;
-      material.roughness = 0.34;
-      material.envMapIntensity = 0.78;
-    });
-    tune("speaker", (material) => {
-      material.color.set("#12171d");
-      material.metalness = 0.03;
-      material.roughness = 0.42;
-    });
-    tune("speaker-cone", (material) => {
-      material.color.set("#050709");
-      material.metalness = 0.08;
-      material.roughness = 0.3;
-    });
-    for (const id of ["acrylic-top", "acrylic-base"]) {
-      tune(id, (material) => {
-        material.color.set("#222c34");
-        material.metalness = 0.08;
-        material.roughness = 0.25;
-        if (material instanceof THREE.MeshPhysicalMaterial) {
-          material.clearcoat = 0.74;
-          material.clearcoatRoughness = 0.18;
-        }
-      });
-    }
-    tune("xiao-antenna", (material) => {
-      material.color.set("#183a33");
-      material.roughness = 0.48;
-    });
-    for (const id of ["xiao-usb-plug", "usb-data-cable"]) {
-      tune(id, (material) => {
-        material.color.set("#141a22");
-        material.roughness = 0.62;
-      });
-    }
-  }
 }
 
 function railLabel(component: AssemblyPackage["components"][number]): string {
@@ -207,39 +83,17 @@ export function OrbFilm({
     window.__hackshopFilmReady = false;
 
     let renderer: THREE.WebGLRenderer;
-    let pmrem: THREE.PMREMGenerator | null = null;
-    let environment: THREE.WebGLRenderTarget | null = null;
-    let background: THREE.CanvasTexture | null = null;
     const scene = new THREE.Scene();
     try {
+      // Transparent: the pale sweep is the page's CSS backdrop, as in the viewers.
       renderer = new THREE.WebGLRenderer({
         canvas,
         antialias: true,
-        alpha: false,
+        alpha: true,
         preserveDrawingBuffer: true,
         powerPreference: "high-performance",
       });
-      renderer.setPixelRatio(1);
-      renderer.setSize(1920, 1080, false);
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 0.82;
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFShadowMap;
-
-      background = studioBackground();
-      scene.background = background;
-
-      pmrem = new THREE.PMREMGenerator(renderer);
-      const room = new RoomEnvironment();
-      environment = pmrem.fromScene(room, 0.04);
-      scene.environment = environment.texture;
-      scene.environmentIntensity = 0.5;
-      disposeObject(room);
     } catch {
-      background?.dispose();
-      environment?.dispose();
-      pmrem?.dispose();
       return;
     }
 
@@ -251,123 +105,92 @@ export function OrbFilm({
         return textureCanvas;
       },
     });
-    tuneMaterials(board, variant);
-    const floorY = variant === "voice-node" ? -29 : -62;
+    scene.add(board.group);
 
-    const rig = new THREE.Group();
-    rig.add(board.group);
-    scene.add(rig);
+    // The subject rests on its printed stand when it has one.
+    const stage = () => {
+      const all = boundsAt(board, 0).union(boundsAt(board, 1));
+      const box = boundsAt(board, 0);
+      const stand = [...board.parts.values()].find((built) => built.part.kind === "stand" && built.part.stl);
+      if (stand) {
+        applyExplode(board, 0);
+        box.setFromObject(stand.mesh, true);
+      }
+      return {
+        center: all.getCenter(new THREE.Vector3()),
+        radius: Math.max(all.getSize(new THREE.Vector3()).length() / 2, 10),
+        floorY: box.min.y,
+      };
+    };
+    const studio = createStudio(renderer, scene, {
+      ...STUDIO_PRESETS.recipe,
+      ...stage(),
+      subject: board.group,
+    });
+    studio.lights.key.shadow.mapSize.set(2048, 2048);
 
-    const ambient = new THREE.HemisphereLight("#bcc9ee", "#17110d", 0.4);
-    scene.add(ambient);
-
-    const key = new THREE.SpotLight("#fff1df", 520, 760, Math.PI / 4.2, 0.64, 1.35);
-    key.position.set(125, 170, 205);
-    key.target.position.set(0, -12, 0);
-    key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
-    key.shadow.radius = 5;
-    key.shadow.bias = -0.00035;
-    scene.add(key, key.target);
-
-    const rim = new THREE.SpotLight("#8878ff", 380, 650, Math.PI / 3.4, 0.72, 1.45);
-    rim.position.set(-155, 75, -120);
-    rim.target.position.set(0, 2, 0);
-    scene.add(rim, rim.target);
-
-    const fill = new THREE.RectAreaLight("#b7d9ff", 2.1, 110, 180);
-    fill.position.set(-105, 30, 125);
-    fill.lookAt(0, -8, 0);
-    scene.add(fill);
-
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(680, 460),
-      new THREE.MeshStandardMaterial({ color: "#11161e", roughness: 0.34, metalness: 0.42 }),
-    );
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.set(0, floorY, 8);
-    floor.receiveShadow = true;
-    scene.add(floor);
-
-    const plinth = new THREE.Mesh(
-      variant === "voice-node"
-        ? new THREE.BoxGeometry(148, 3.4, 94, 8, 1, 8)
-        : new THREE.CylinderGeometry(68, 73, 3.4, 128),
-      new THREE.MeshPhysicalMaterial({
-        color: "#171d27",
-        roughness: 0.22,
-        metalness: 0.7,
-        clearcoat: 0.55,
-        clearcoatRoughness: 0.2,
-      }),
-    );
-    plinth.position.y = floorY + 1.7;
-    plinth.receiveShadow = true;
-    scene.add(plinth);
-
-    const lightRing = new THREE.Mesh(
-      variant === "voice-node"
-        ? new THREE.BoxGeometry(146, 0.32, 92)
-        : new THREE.TorusGeometry(68.4, 0.28, 10, 160),
-      new THREE.MeshBasicMaterial({ color: "#7567e8", transparent: true, opacity: 0.6 }),
-    );
-    if (variant === "orb") lightRing.rotation.x = Math.PI / 2;
-    lightRing.position.y = floorY + 3.43;
-    scene.add(lightRing);
-
-    const camera = new THREE.PerspectiveCamera(31, 16 / 9, 0.5, 3000);
+    const camera = new THREE.PerspectiveCamera(31, 16 / 9, 20, 3000);
     const target = new THREE.Vector3();
     const direction = new THREE.Vector3();
     const partComponent = new Map(
       assembly?.components.flatMap((component) => component.partIds.map((id) => [id, component.id] as const)) ?? [],
     );
     const buttonMaterials = board.parts.get("pwr-button")?.materials ?? [];
-    const screenMaterials = board.parts.get("amoled")?.materials ?? [];
+    const screenMaterials = (board.parts.get("amoled")?.materials ?? [])
+      .filter((material) => material.emissiveMap)
+      .map((material) => ({ material, base: material.emissiveIntensity }));
 
     let frame = 0;
     let disposed = false;
+    let currentSeconds = initialSeconds;
+    let width = 1920;
+    let height = 1080;
 
     const renderAt = (inputSeconds: number) => {
       if (disposed) return;
+      currentSeconds = inputSeconds;
       const seconds = ((inputSeconds % DURATION_SECONDS) + DURATION_SECONDS) % DURATION_SECONDS;
+      const voice = variant === "voice-node";
+      const lerp = THREE.MathUtils.lerp;
 
+      // `side` is where the subject sits in the frame: -1 left edge, 1 right.
+      const near = voice ? 270 : 318;
+      const far = voice ? 335 : 366;
       let amount = 0;
-      let yaw = variant === "voice-node" ? 0.62 : 0.34;
-      let distance = variant === "voice-node" ? 225 : 158;
-      let targetY = variant === "voice-node" ? 1 : -12;
-      let subjectX = variant === "voice-node" ? 28 : 34;
-
+      let yaw: number;
+      let distance: number;
+      let side: number;
       if (seconds < 3.15) {
         const t = ease(seconds / 3.15);
-        yaw = THREE.MathUtils.lerp(variant === "voice-node" ? 0.7 : 0.42, 0.06, t);
-        distance = THREE.MathUtils.lerp(variant === "voice-node" ? 270 : 215, variant === "voice-node" ? 228 : 190, t);
-        targetY = THREE.MathUtils.lerp(variant === "voice-node" ? 5 : -15, variant === "voice-node" ? 1 : -9, t);
-        subjectX = THREE.MathUtils.lerp(variant === "voice-node" ? -20 : -38, variant === "voice-node" ? -34 : -46, t);
+        yaw = lerp(voice ? 0.7 : 0.62, 0.3, t);
+        distance = lerp(near * 1.14, near, t);
+        side = lerp(-0.34, -0.4, t);
       } else if (seconds < 4.45) {
         const t = ease((seconds - 3.15) / 1.3);
         amount = 0.86 * t;
-        yaw = THREE.MathUtils.lerp(0.06, -0.28, t);
-        distance = THREE.MathUtils.lerp(variant === "voice-node" ? 228 : 190, variant === "voice-node" ? 292 : 254, t);
-        targetY = THREE.MathUtils.lerp(variant === "voice-node" ? 1 : -9, variant === "voice-node" ? 3 : -5, t);
-        subjectX = THREE.MathUtils.lerp(variant === "voice-node" ? -34 : -46, variant === "voice-node" ? 28 : 34, t);
+        yaw = lerp(0.3, -0.28, t);
+        distance = lerp(near, far, t);
+        side = lerp(-0.4, 0.38, t);
       } else if (seconds < 8.85) {
         const t = ease((seconds - 4.45) / 4.4);
         amount = 0.86;
-        yaw = THREE.MathUtils.lerp(-0.28, -0.76, t);
-        distance = THREE.MathUtils.lerp(variant === "voice-node" ? 292 : 254, variant === "voice-node" ? 302 : 266, t);
-        targetY = variant === "voice-node" ? 3 : -5;
+        yaw = lerp(-0.28, -0.76, t);
+        distance = lerp(far, far * 1.03, t);
+        side = 0.38;
       } else if (seconds < 10.15) {
         const t = ease((seconds - 8.85) / 1.3);
         amount = 0.86 * (1 - t);
-        yaw = THREE.MathUtils.lerp(-0.76, 0.22, t);
-        distance = THREE.MathUtils.lerp(variant === "voice-node" ? 302 : 266, variant === "voice-node" ? 232 : 190, t);
-        targetY = THREE.MathUtils.lerp(variant === "voice-node" ? 3 : -5, variant === "voice-node" ? 1 : -8, t);
+        yaw = lerp(-0.76, -0.2, t);
+        distance = lerp(far * 1.03, near, t);
+        side = 0.38;
       } else {
         const t = ease((seconds - 10.15) / 2.25);
-        yaw = THREE.MathUtils.lerp(0.22, 0.08, t);
-        distance = THREE.MathUtils.lerp(variant === "voice-node" ? 232 : 190, variant === "voice-node" ? 218 : 178, t);
-        targetY = THREE.MathUtils.lerp(variant === "voice-node" ? 1 : -8, variant === "voice-node" ? 3 : -5, t);
+        yaw = lerp(-0.2, -0.34, t);
+        distance = lerp(near, near * 0.94, t);
+        side = 0.38;
       }
+      const lift = amount / 0.86;
+      const targetY = voice ? lerp(-3, 4, lift) : lerp(-25, -18, lift);
 
       if (assembly) {
         const sample = sampleChoreography(assembly, inputSeconds);
@@ -377,31 +200,31 @@ export function OrbFilm({
       } else {
         applyExplode(board, amount);
       }
-      rig.position.x = subjectX;
-      plinth.position.x = subjectX;
-      lightRing.position.x = subjectX;
-      rig.rotation.y = Math.sin(seconds * 0.34) * 0.025;
       target.set(0, targetY, 0);
-      direction
-        .set(
-          Math.sin(yaw) * 0.95,
-          variant === "voice-node" ? 0.62 : 0.17,
-          Math.cos(yaw) * 1.42,
-        )
-        .normalize();
-      camera.position.copy(target).addScaledVector(direction, distance);
+      direction.set(Math.sin(yaw) * 0.95, voice ? 0.62 : 0.4, Math.cos(yaw) * 1.42).normalize();
+      // Narrow windows stack the copy under the subject instead of beside it.
+      const aspect = width / height;
+      const stacked = aspect < 1.1;
+      const fit = stacked ? Math.max(1, (voice ? 1.12 : 0.8) / aspect) : Math.max(1, 1.6 / aspect);
+      camera.aspect = aspect;
+      camera.position.copy(target).addScaledVector(direction, distance * fit);
       camera.lookAt(target);
+      camera.setViewOffset(
+        width,
+        height,
+        stacked ? 0 : (-side * width) / 2,
+        stacked ? height * 0.14 : 0,
+        width,
+        height,
+      );
 
       const success = fadeIn(seconds, 10.15, 10.85);
       const pulse = success * (0.55 + Math.sin((seconds - 10.15) * Math.PI * 2.1) * 0.22);
       for (const material of buttonMaterials) {
-        material.emissive.set("#ff9368");
+        material.emissive.set("#ee8b73");
         material.emissiveIntensity = pulse;
       }
-      for (const material of screenMaterials) {
-        if (material.emissiveMap) material.emissiveIntensity = 0.66 + success * 0.16;
-      }
-      (lightRing.material as THREE.MeshBasicMaterial).opacity = 0.34 + amount * 0.34 + success * 0.2;
+      for (const { material, base } of screenMaterials) material.emissiveIntensity = base * (1 + success * 0.12);
 
       const heroOpacity = windowed(seconds, [0.12, 0.62], [2.65, 3.3]);
       const anatomyOpacity = windowed(seconds, [3.35, 4.05], [8.45, 9.25]);
@@ -413,8 +236,18 @@ export function OrbFilm({
       film.style.setProperty("--anatomy-shift", `${Math.round((1 - anatomyOpacity) * 18)}px`);
       film.style.setProperty("--success-shift", `${Math.round((1 - successOpacity) * 20)}px`);
 
+      studio.beforeRender();
       renderer.render(scene, camera);
     };
+
+    const resize = () => {
+      width = Math.max(1, film.clientWidth);
+      height = Math.max(1, film.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(width, height, false);
+      renderAt(currentSeconds);
+    };
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
 
     timelineStart.current = performance.now();
     const animate = (now: number) => {
@@ -423,7 +256,8 @@ export function OrbFilm({
     };
 
     window.__hackshopFilmSetTime = renderAt;
-    renderAt(initialSeconds);
+    resize();
+    observer?.observe(film);
     if (!fixedTimeline) frame = requestAnimationFrame(animate);
 
     const stlParts = model.parts.filter((part) => part.stl && part.stlMatrix);
@@ -435,8 +269,8 @@ export function OrbFilm({
             if (disposed) return geometry.dispose();
             attachStlGeometry(board, part.id, geometry);
             geometry.dispose();
-            tuneMaterials(board, variant);
-            renderAt(initialSeconds);
+            studio.frame(stage());
+            renderAt(currentSeconds);
           })
           .catch(() => undefined),
       ),
@@ -450,10 +284,9 @@ export function OrbFilm({
       cancelAnimationFrame(frame);
       delete window.__hackshopFilmSetTime;
       delete window.__hackshopFilmReady;
+      observer?.disconnect();
+      studio.dispose();
       disposeObject(scene);
-      background?.dispose();
-      environment?.dispose();
-      pmrem?.dispose();
       renderer.dispose();
     };
   }, [assembly, model, variant]);

@@ -84,6 +84,16 @@ export interface ModelPart {
   finish?: PartFinish;
   /** Corner radius in the x/y plane for roundedBox. */
   radius?: number;
+  /**
+   * Outline in the x/y plane for parts that are not a rectangle or a circle: a
+   * convex polygon, counter-clockwise, as [x, y, corner radius] in the part's
+   * own frame. `size` stays the bounding size.
+   */
+  outline?: Array<[number, number, number]>;
+  /** Number of grips around a knurled wheel (cylinders on the z axis). */
+  knurl?: number;
+  /** Flush windows and holes drawn on the front face (rounded, in the part's x/y plane). */
+  windows?: Array<{ size: [number, number]; offset: [number, number]; color: string }>;
   /** Cylinder axis; defaults to z (facing the viewer). */
   axis?: "x" | "y" | "z";
   /** Local centreline used by tube parts such as external cables. */

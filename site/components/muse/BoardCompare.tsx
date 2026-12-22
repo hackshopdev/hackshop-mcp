@@ -191,14 +191,14 @@ export function BoardCard({ row, total, locale }: { row: MuseBoardRow; total: nu
   const list = boardFeatures(row, locale).join(ja ? "・" : ", ");
   const features = list.charAt(0).toUpperCase() + list.slice(1);
   return (
-    <article className={catalogue.card} id={id}>
+    <article className={`${catalogue.card} ${catalogue.pictured}`} id={id}>
       <ProductTile
         deviceId={id}
         name={name}
         hasPhoto={hasImage(id)}
         className={catalogue.thumb}
         alt={ja ? name : render ? renderAlt(name, render) : name}
-        sizes="92px"
+        sizes="(max-width: 640px) 92px, 400px"
       />
       <div className={catalogue.body}>
         <h3 className={catalogue.title}>

@@ -1,0 +1,12 @@
+.main { max-width: 1180px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.card { display: flex; flex-direction: column; overflow: hidden; background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px; }
+.picture { border: 0; border-radius: 0; }
+.text { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 18px 20px; }
+.text h3 { margin: 0; font-size: 18px; line-height: 1.25; }
+.text p { margin: 0; font-size: 15px; line-height: 1.5; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted); font-size: 13px; }
+.text p.note { color: var(--muted); font-size: 13px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+.primary, .secondary { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #111; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.secondary { border-color: var(--border); background: transparent; color: var(--fg); font-weight: 600; }

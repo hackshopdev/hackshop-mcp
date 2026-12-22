@@ -86,8 +86,8 @@
   },
   "m5stack-stackchan": {
     "source": "https://docs.m5stack.com/en/StackChan",
-    "detail": "Stack-chan CoreS3 Edition form: the CoreS3 head with an avatar face on a pan/tilt servo body, with a row of RGB LEDs on the base. Proportions are approximate.",
-    "detailJa": "Stack-chan CoreS3 Editionの外観。アバターの顔を表示したCoreS3の頭が、首振りとうなずき用サーボの胴体に乗り、土台の前面にRGB LEDが並びます。寸法はおおよそです。"
+    "detail": "Stack-chan CoreS3 Edition form: the CoreS3 head with an avatar face on a pan/tilt servo body. Built from M5Stack's published enclosure files, which leave out the electronics inside the open back.",
+    "detailJa": "Stack-chan CoreS3 Editionの外観。アバターの顔を表示したCoreS3の頭が、首振りとうなずき用サーボの胴体に乗っています。M5Stackが公開している筐体データから作成しました。背面の開口部に入る電子部品はデータに含まれていません。"
   },
   "beken-bk7258-ai-toy-dev-board": {
     "source": "https://github.com/meta/muse-gadget-sdk/blob/main/beken/README.md",
