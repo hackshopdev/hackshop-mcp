@@ -14,26 +14,31 @@ hackshop knows Meta's Muse Gadgets SDK: ESP32 boards, Linux machines and the exp
 
 ## Status
 
-v0.0.8 is published on npm and hosted at `https://www.hackshop.dev/mcp`. The npm server additionally includes `propose_hardware` and `simulate_assembly`. The simulation layer is live at [hackshop.dev](https://hackshop.dev). Source: [github.com/hackshopdev/hackshop-mcp](https://github.com/hackshopdev/hackshop-mcp).
+v0.0.9 is published on npm and hosted at `https://www.hackshop.dev/mcp`. The npm server additionally includes `propose_hardware` and `simulate_assembly`. The simulation layer is live at [hackshop.dev](https://hackshop.dev). Source: [github.com/hackshopdev/hackshop-mcp](https://github.com/hackshopdev/hackshop-mcp).
 
 ### Changelog
 
-- **Unreleased**
+- **0.0.9**
+  - 130 devices, 59 reverse-engineering examples, seven build guides and 44 community builds. New devices: Waveshare ESP32-P4 3.5" and 4.3", M5Stack Stack-Chan, reTerminal E1003, Beken BK7258 AI toy board, Seeed XIAO nRF54L15 Sense, and nine local AI boards: Jetson Orin Nano Super, AGX Orin 64GB, AGX Thor and Nano 4GB kits, Seeed reComputer Super J4012, Raspberry Pi AI HAT+ and AI HAT+ 2, a Hailo-8 M.2 module and the Synaptics Coralboard SL.
+  - Corrected build steps, pairing names and buttons, prices, stock and dead links. Catalog entries can carry `price_checked` and `stock`, and build plans warn when the seller has none.
+  - Sticky family calendar guide: open firmware for the reTerminal Sticky. It compiles and its parser tests pass; Hackshop has not yet run it on a physical Sticky.
+  - Six more use cases: pocket Muse phone, morning receipt printer, LED status board, plane radar, touchscreen chess and CO2 room sensor.
+  - `find_firmware_playbooks` says when `risk_tolerance` hid matching playbooks, and `find_reverse_engineering_examples` handles Japanese queries.
   - Muse SDK moved to `meta/muse-gadget-sdk`; build plans use ESP-IDF v6.0.3, the SDK token file in `~/.config/muse-gadgets/`, "Allow community devices" pairing and, on the boards it lists, Meta's web flasher.
   - 31 detailed Muse ESP32 boards (new: M5Stack Stack-Chan, reTerminal E1003, Waveshare ESP32-P4 3.5" and S3 7" as official; Cheap Yellow Display, reTerminal Sticky and Waveshare ESP32-P4 4.3" as experimental), plus an index of every board on the SDK's list (`sdk_boards` in `platforms.json`).
   - New platforms `muse-beken` (Beken BK7258 AI toy board) and `muse-zephyr` (Seeed XIAO nRF54L15 Sense): experimental Bluetooth gadgets. `plan_gadget` offers them, and the new experimental ESP32 boards, only on their own platform or when the human owns one.
-- **0.0.8**
-  - Use case first: `intake_gadget` asks "What do you want your AI to do for you?" (the thirteen use cases at hackshop.dev/uses, or something else) before the 4 hardware questions; `plan_gadget` and `/api/plan` take `use_case`.
+- **0.0.8** (not published to npm; npm went from 0.0.7 to 0.0.9)
+  - Use case first: `intake_gadget` asks "What do you want your AI to do for you?" (the seven use cases at hackshop.dev/uses, or something else) before the 4 hardware questions; `plan_gadget` and `/api/plan` take `use_case`.
   - Firmware Playbooks: fifteen curated playbooks spanning five supported TECHO5 Echo targets, OpenWrt, Tasmota, Thingino, a Wyze overlay, Hue/Zigbee, SoundTouch Reborn, dorita980 and Valetudo.
     - Exact, fail-closed compatibility checks for model, codename, hardware revision, SoC, sensor, radio and firmware where a playbook requires them.
     - Five deterministic MCP tools for discovery, compatibility, playbook retrieval, artifact-metadata verification and non-executing job preparation.
     - No generic flash tool: every destructive action remains human-run and requires backup, recovery and an explicit confirmation prompt.
-  - Reverse Engineering Library: 59 source-linked examples covering exact-model documented builds, independent replications, author demos and saved-evidence analysis methods.
+  - Reverse Engineering Library: 55 source-linked examples covering exact-model documented builds, independent replications, author demos and saved-evidence analysis methods.
     - `find_reverse_engineering_examples` plus index/item resources expose exact models, outcomes, evidence, repeatability, risk, warnings and checked sources.
     - Eleven display design starters at `/displays`, with dated seller price observations and device-budget/use-case filters.
     - REA's public showcase remains labeled software-only; its corpus artifacts are represented as analysis methods, not physical-device proof.
   - Honest free-form proposals: without client sampling or `ANTHROPIC_API_KEY`, `propose_hardware` returns `degraded: true` and the deterministic `plan_gadget` result instead of guessing from catalog tags.
-  - Six build guides and 44 third-party community builds, labeled as not tested by Hackshop.
+  - Six build guides and 43 third-party community builds, labeled as not tested by Hackshop.
   - Telemetry records why a tool call failed (error categories); the hosted MCP serves modern clients without a failed discovery handshake.
 - **0.0.7**
   - Shared intake: `intake_gadget` returns the 4 questions; `plan_gadget` and `/api/plan` take `answers`, report `intake.complete` and keep asking until it is.
@@ -142,7 +147,7 @@ This tool does not call an LLM and does not use the network. It never suggests s
 
 ### `find_build_guides(query?, kind?, limit?)`
 
-Searches Hackshop's build guides: desktop 3D scanner, plant caretaker, desktop voice assistant, color-tracking camera, twin-arm table and camera rover. They are digital prototypes: designed and simulated in 3D, not physically built. It also searches 44 community builds (`kind: "community_build"`, from `community-builds.json`): third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate, ratgdo and OpenBot, not built or tested by Hackshop. Each carries `project_url`, `license`, `evidence` (`documented` or `author_demo`) and `safety_notes`, plus `hardware`, `difficulty` (1-5), `skills`, `est_cost_usd` (null when no figure was checked), `cost_note`, `docs_url`, `last_activity`, `community` and `checked_at`. With no query it lists everything, Hackshop guides first. Also available as the resource `hackshop://guides`.
+Searches Hackshop's build guides: desktop 3D scanner, plant caretaker, desktop voice assistant, color-tracking camera, twin-arm table, camera rover and Sticky family calendar. They are digital prototypes, not physically built: the first six are designed and simulated in 3D, and the calendar is firmware that compiles and passes its parser tests but has not yet run on a physical Sticky. It also searches 44 community builds (`kind: "community_build"`, from `community-builds.json`): third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate, ratgdo and OpenBot, not built or tested by Hackshop. Each carries `project_url`, `license`, `evidence` (`documented` or `author_demo`) and `safety_notes`, plus `hardware`, `difficulty` (1-5), `skills`, `est_cost_usd` (null when no figure was checked), `cost_note`, `docs_url`, `last_activity`, `community` and `checked_at`. With no query it lists everything, Hackshop guides first. Also available as the resource `hackshop://guides`.
 
 ### `get_build_plan(device_id)`
 
