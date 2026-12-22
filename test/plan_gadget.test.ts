@@ -107,12 +107,12 @@ describe("plan_gadget", () => {
   it("uses all-in totals for budget checks", () => {
     const out = run({
       idea: "a camera I can talk to",
-      budget_usd: 60,
+      budget_usd: 55,
       limit: 5,
     });
     const watcher = out.picks.find((pick) => pick.device_id === "seeed-sensecap-watcher");
 
-    expect(watcher?.est_total_usd).toBeGreaterThan(60);
+    expect(watcher?.est_total_usd).toBeGreaterThan(55);
     expect(watcher?.within_budget).toBe(false);
   });
 

@@ -27,7 +27,7 @@ const FAQ: FaqItem[] = [
   {
     question: "Where do the prices come from?",
     answer:
-      "Mostly from each seller's own US store page, checked on October 5, 2026. Every page that shows a price links its sources. Prices change often, so check the seller before you buy.",
+      "Mostly from each seller's own US store page, checked on December 22, 2026 for boards and October 5, 2026 for 3D printing. Every page that shows a price links its sources. Prices change often, so check the seller before you buy.",
   },
   {
     question: "I'm new to this. Where should I start?",
@@ -57,7 +57,7 @@ export default function ToolsIndexPage() {
           <p>
             The board checker, port finder, driver finder, upload-error fixer and cost calculator work
             entirely in your browser from data on this page. The board data comes from Meta&apos;s open source Muse Gadgets SDK, and the
-            prices come from seller pages checked on October 5, 2026.
+            prices come from seller pages checked on December 22, 2026 (boards) and October 5, 2026 (3D printing).
           </p>
           <p>
             The board picker sends your four answers to the same planner that runs the{" "}

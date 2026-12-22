@@ -68,6 +68,8 @@ export interface DeviceEntry {
   notes: string;
   est_used_price_usd_min?: number;
   est_used_price_usd_max?: number;
+  price_checked?: string;
+  stock?: { status: "out_of_stock" | "end_of_life"; checked: string };
   buy_url?: string;
   image_url?: string;
   est_setup_hours_min?: number;

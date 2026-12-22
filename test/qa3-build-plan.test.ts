@@ -248,13 +248,13 @@ describe("HS-DATA-002: parts and prices", () => {
       const device = devices.find((candidate) => candidate.id === id)!;
       return [device.est_used_price_usd_min, device.est_used_price_usd_max];
     };
-    expect(price("seeed-sensecap-watcher")).toEqual([61, 61]);
+    expect(price("seeed-sensecap-watcher")).toEqual([54.9, 54.9]);
     expect(price("m5stack-sticks3")).toEqual([21.5, 21.5]); // M5Stack $21.50, rechecked 2026-12-15
     expect(price("m5stack-cores3")).toEqual([59.9, 59.9]); // M5Stack $59.90, rechecked 2026-12-15
     expect(price("aipi-lite")).toEqual([36, 36]);
     expect(price("waveshare-esp32-s3-touch-amoled-1-75c")).toEqual([40, 42]);
-    expect(price("seeed-reterminal-e1001")[0]).toBe(69);
-    expect(price("seeed-reterminal-e1002")[0]).toBe(99);
+    expect(price("seeed-reterminal-e1001")[0]).toBe(79);
+    expect(price("seeed-reterminal-e1002")[0]).toBe(89.1);
     expect(price("home-assistant-voice-pe")).toEqual([69, 69]);
     expect(price("raspberry-pi-5")).toEqual([110, 175]);
     expect(price("raspberry-pi-zero-2w")).toEqual([15, 15]);
@@ -445,5 +445,18 @@ describe("item 18: difficulty", () => {
     const store = storeBoards().find((board) => board.device_id === "seeed-sensecap-watcher")!;
     expect(store.difficulty?.level).toBe("blue");
     expect(store.flash_warning).toContain("nvsfactory");
+  });
+});
+
+describe("board price dates and stock", () => {
+  it("dates the board price and warns when the seller has none", () => {
+    const notes = planFor("m5stack-sticks3").shopping_list.notes.join(" ");
+    expect(notes).toContain("The board price was checked on 2026-12-22.");
+    expect(notes).toContain("The seller showed this board out of stock on 2026-12-22.");
+    expect(planFor("m5stack-stickc-plus2").shopping_list.notes.join(" ")).toContain("end of life and out of stock on 2026-12-22");
+  });
+
+  it("says nothing about stock when the seller has the board", () => {
+    expect(planFor("seeed-sensecap-watcher").shopping_list.notes.join(" ")).not.toMatch(/out of stock/);
   });
 });

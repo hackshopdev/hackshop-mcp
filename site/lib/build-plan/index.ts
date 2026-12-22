@@ -264,6 +264,9 @@ export function buildShoppingList(args: {
     ? null
     : roundMoney((requiredPrices as number[]).reduce((sum, price) => sum + price, 0));
   const notes = [SHIPPING_NOTE];
+  if (args.device.price_checked) notes.push(`The board price was checked on ${args.device.price_checked}.`);
+  const stockNote = boardStockNote(args.device);
+  if (stockNote) notes.push(stockNote);
   if (args.board?.stand_note && args.printables.length === 0) notes.push(args.board.stand_note);
 
   return {
@@ -276,6 +279,15 @@ export function buildShoppingList(args: {
     store_url: `${STORE_SITE_URL}/store#${boardSlug(args.device.id) ?? args.device.id}`,
     store_json_url: `${STORE_SITE_URL}/store.json`,
   };
+}
+
+/** What to tell a buyer when the seller page said the board can't be bought new. */
+export function boardStockNote(device: DeviceEntry): string | null {
+  if (!device.stock) return null;
+  const { status, checked } = device.stock;
+  return status === "end_of_life"
+    ? `The seller marked this board end of life and out of stock on ${checked}. Consider a current board, or one you already own.`
+    : `The seller showed this board out of stock on ${checked}. Check the seller page before you plan around it.`;
 }
 
 /** Round to cents so sums like 21.5 + 9.95 never print float noise. */

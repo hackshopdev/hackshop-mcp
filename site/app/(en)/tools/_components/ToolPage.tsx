@@ -42,6 +42,7 @@ export function ToolPage({
   cta,
   sources,
   showPricesChecked = false,
+  pricesCheckedLabel = PRICES_CHECKED_LABEL,
   app,
 }: {
   path: string;
@@ -58,6 +59,8 @@ export function ToolPage({
   cta: CtaBlock;
   sources?: SourceLink[];
   showPricesChecked?: boolean;
+  /** Defaults to the print-cost check date; board tools pass their own. */
+  pricesCheckedLabel?: string;
   /** WebApplication JSON-LD for the tool pages (not the index). */
   app?: { name: string; description: string };
 }) {
@@ -104,7 +107,7 @@ export function ToolPage({
           <div className={styles.intro}>{intro}</div>
           {showPricesChecked ? (
             <p className={styles.checked}>
-              {PRICES_CHECKED_LABEL}. <a href="#sources">Sources</a>
+              {pricesCheckedLabel}. <a href="#sources">Sources</a>
             </p>
           ) : null}
         </div>
@@ -188,7 +191,7 @@ export function ToolPage({
         {sources && sources.length > 0 ? (
           <section className={styles.sources} id="sources" aria-labelledby="sources-title">
             <h2 id="sources-title">Sources</h2>
-            {showPricesChecked ? <p>{PRICES_CHECKED_LABEL}. Prices are US list prices before tax and change often.</p> : null}
+            {showPricesChecked ? <p>{pricesCheckedLabel}. Prices are US list prices before tax and change often.</p> : null}
             <ul>
               {sources.map((source) => (
                 <li key={`${source.label}-${source.url}`}>

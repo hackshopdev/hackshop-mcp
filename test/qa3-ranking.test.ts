@@ -107,7 +107,7 @@ describe("HS-RANK-001/002: the 32-cell ranking matrix", () => {
     const out = run({ idea: "desk buddy", size: "desk", needs: ["voice", "camera"], budget_usd: 25, limit: 5 });
     expect(out.fit).toBe("none");
     expect(out.picks[0]?.device_id).toBe("seeed-sensecap-watcher");
-    expect(out.notes.join("\n")).toMatch(/SenseCAP Watcher at ~\$\d+ all-in/);
+    expect(out.notes.join("\n")).toMatch(/SenseCAP Watcher at ~\$\d+(?:\.\d+)? all-in/);
   });
 
   it("the budget question explains the real ranking", () => {
