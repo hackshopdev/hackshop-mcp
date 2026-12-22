@@ -13,7 +13,7 @@ export function proofForBench(project: BenchProject): BuildProofBundle {
   return {
     maturity: "digital-prototype",
     interactive_3d: { href: `/reverse-engineering/${project.slug}#assembly`, authoring: "blender", browser: "threejs", source_href: source },
-    demo_video: { href: `${base}/demo.mp4`, kind: "concept-animation", duration_seconds: 16, poster_href: `${base}/poster.webp`, resolution: { width: 1920, height: 1080 }, shows_real_hardware: false, source_href: source },
+    demo_video: { href: `${base}/demo.mp4`, kind: "concept-animation", duration_seconds: 5, poster_href: `${base}/poster.webp`, resolution: { width: 1920, height: 1080 }, shows_real_hardware: false, source_href: source },
     finished_build_photo: { status: "unavailable", reason: "not-built" },
   };
 }

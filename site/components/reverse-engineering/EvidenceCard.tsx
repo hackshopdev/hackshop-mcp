@@ -2,11 +2,10 @@ import Link from "next/link";
 import { categories, evidence, recordTitle } from "@/app/ja/reverse-engineering/ContentEvidence";
 import { More } from "@/components/catalogue/Catalogue";
 import catalogue from "@/components/catalogue/catalogue.module.css";
-import { ProductTile } from "@/components/ProductTile";
 import ui from "@/components/ui.module.css";
-import type { ReverseEngineeringCategory, ReverseEngineeringExample } from "@/lib/core/reverse-engineering";
+import type { ReverseEngineeringExample } from "@/lib/core/reverse-engineering";
 import { evidenceLabels, formatIsoDate, methodLabels, reproducibilityLabels } from "@/lib/reverse-engineering-pages";
-import { originalTile, tileHasPhoto } from "@/lib/tile-media";
+import { teardownPicture } from "@/lib/teardown-picture";
 import styles from "./evidence.module.css";
 
 type Locale = "en" | "ja";
@@ -53,16 +52,15 @@ export function EvidenceLegend({ kinds, locale }: { kinds: Evidence[]; locale: L
 export function EvidenceCard({ example, locale = "en" }: { example: ReverseEngineeringExample; locale?: Locale }) {
   const ja = locale === "ja";
   const href = `${ja ? "/ja" : ""}/reverse-engineering/${example.id}`;
-  const deviceId = example.catalog_device_ids.find((id) => originalTile(id) || tileHasPhoto(id));
+  const picture = teardownPicture(example);
   return (
     <article className={catalogue.card} id={example.id}>
-      {deviceId ? (
-        <ProductTile deviceId={deviceId} name={example.device_name} className={catalogue.thumb} alt="" sizes="92px" />
-      ) : (
-        <span className={`${catalogue.thumb} ${catalogue.iconThumb}`} aria-hidden="true">
-          <CategoryIcon category={example.category} />
-        </span>
-      )}
+      {picture ? (
+        <div className={`${ui.tile} ${catalogue.thumb}`}>
+          <img className={ui.originalArtwork} src={picture.src} srcSet={picture.srcSet} sizes="92px" alt=""
+            width={picture.width} height={picture.height} loading="lazy" decoding="async" />
+        </div>
+      ) : null}
       <div className={catalogue.body}>
         <p className={catalogue.pills}>
           <span className={PILL[example.evidence]}>{evidenceLabel(example.evidence, locale)}</span>
@@ -130,26 +128,5 @@ export function EvidenceCard({ example, locale = "en" }: { example: ReverseEngin
         </div>
       </More>
     </article>
-  );
-}
-
-const ICONS: Partial<Record<ReverseEngineeringCategory, string>> = {
-  display: "M4 5h16v11H4zM9 20h6M12 16v4",
-  speaker: "M7 3h10v18H7zM12 11a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M12 6.5v.01",
-  bulb: "M9 17h6M10 20.5h4M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3",
-  input: "M3 7h18v10H3zM7 11v.01M11 11v.01M15 11v.01M8 14h8",
-  wearable: "M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M9.5 7.5 10 3h4l.5 4.5M9.5 16.5 10 21h4l.5-4.5",
-  router: "M4 14h16v6H4zM8 17v.01M12 10v4M8.5 7.5a5 5 0 0 1 7 0",
-  sensor: "M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2M8.5 15.5a5 5 0 0 1 0-7M15.500 8.500a5 5 0 0 1 0 7M5.600 18.400a9 9 0 0 1 0-12.800M18.400 5.600a9 9 0 0 1 0 12.800",
-  handheld: "M7 3h10v18H7zM11 18h2",
-};
-/** A plug, for appliances and anything else without its own icon. */
-const FALLBACK_ICON = "M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4";
-
-function CategoryIcon({ category }: { category: ReverseEngineeringCategory }) {
-  return (
-    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d={ICONS[category] ?? FALLBACK_ICON} />
-    </svg>
   );
 }

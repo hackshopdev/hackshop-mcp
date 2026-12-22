@@ -191,11 +191,11 @@ const MUSE_DESK_ORB: EmbodimentRecipe = {
     demo_video: {
       href: "builds/muse-desk-orb/concept-demo.mp4",
       kind: "concept-animation",
-      duration_seconds: 12.4,
+      duration_seconds: 6,
       poster_href: "builds/muse-desk-orb/concept-poster.webp",
       shows_real_hardware: false,
       resolution: { width: 1920, height: 1080 },
-      source_href: "/builds/muse-desk-orb/film",
+      source_href: "https://github.com/hackshopdev/hackshop-mcp/blob/main/scripts/blender/films/orb.py",
     },
     finished_build_photo: {
       status: "unavailable",
@@ -373,11 +373,11 @@ const MUSE_RESPEAKER_VOICE_NODE: EmbodimentRecipe = {
     demo_video: {
       href: "builds/muse-respeaker-voice-node/concept-demo.mp4",
       kind: "concept-animation",
-      duration_seconds: 12.4,
+      duration_seconds: 6,
       poster_href: "builds/muse-respeaker-voice-node/concept-poster.webp",
       shows_real_hardware: false,
       resolution: { width: 1920, height: 1080 },
-      source_href: "/builds/muse-respeaker-voice-node/film",
+      source_href: "https://github.com/hackshopdev/hackshop-mcp/blob/main/scripts/blender/films/node.py",
     },
     finished_build_photo: {
       status: "unavailable",

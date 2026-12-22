@@ -1,0 +1,18 @@
+.figure {
+  margin: 0;
+}
+
+.figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  background: #101411;
+}
+
+.figure figcaption {
+  margin-top: 8px;
+  color: #a3aca4;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}

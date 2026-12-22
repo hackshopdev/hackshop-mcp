@@ -19,7 +19,7 @@ export function BenchMedia({ folder, title, device, slug, locale = "en" }: { fol
     <div id="assembly" className={styles.media}>
       <div className={styles.mediaPanel}>
         {model ? <Viewer file={`${base}/model.glb`} folder={folder} label={title} ja={ja} /> : (
-          <video controls playsInline preload="none" poster={`${base}/poster.webp`} aria-label={ja ? `${title} の設計アニメーション` : `${title} concept animation`}
+          <video controls loop muted playsInline preload="none" poster={`${base}/poster.webp`} aria-label={ja ? `${title} の設計アニメーション` : `${title} concept animation`}
             onPlay={() => track("bench_demo_played", { device_id: device, cta_surface: slug })}>
             <source src={`${base}/demo.mp4`} type="video/mp4" />
             <a href={`${base}/demo.mp4`}>{ja ? "動画をダウンロード" : "Download the video"}</a>

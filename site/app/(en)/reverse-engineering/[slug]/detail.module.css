@@ -55,6 +55,23 @@
   border-bottom: 1px solid var(--line-strong);
 }
 
+.heroGrid {
+  display: grid;
+  gap: 24px;
+}
+
+@media (min-width: 900px) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    align-items: center;
+    gap: 40px;
+  }
+
+  .heroGrid h1 {
+    font-size: clamp(2.1rem, 3.6vw, 2.9rem);
+  }
+}
+
 .badges {
   display: flex;
   flex-wrap: wrap;

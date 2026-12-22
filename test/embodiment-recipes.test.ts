@@ -40,7 +40,7 @@ describe("embodiment recipes", () => {
       "site/lib/models/assemblies/respeaker-voice-node.ts",
     );
     expect(recipe.proof.demo_video?.source_href).toBe(
-      "/builds/muse-respeaker-voice-node/film",
+      "https://github.com/hackshopdev/hackshop-mcp/blob/main/scripts/blender/films/node.py",
     );
     expect(recipe.proof.finished_build_photo).toEqual({
       status: "unavailable",
@@ -124,7 +124,9 @@ describe("embodiment recipes", () => {
       expect(existsSync(video), video).toBe(true);
       expect(existsSync(poster), poster).toBe(true);
       expect(recipe.proof.demo_video?.resolution).toEqual({ width: 1920, height: 1080 });
-      expect(recipe.proof.demo_video?.source_href).toBe(`/builds/${recipe.slug}/film`);
+      // The film's source is the Blender script that made it, and it must be in this repo.
+      const [, script] = recipe.proof.demo_video!.source_href!.split("/blob/main/");
+      expect(existsSync(join(root, script)), script).toBe(true);
       expect(statSync(video).size, video).toBeGreaterThan(500_000);
       expect(statSync(poster).size, poster).toBeGreaterThan(1_000);
     }

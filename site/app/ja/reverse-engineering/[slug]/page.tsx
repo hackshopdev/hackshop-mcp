@@ -9,6 +9,7 @@ import { japaneseBench } from "@/lib/japanese/BenchJapanese";
 import { notFound } from "next/navigation";
 import { allReverseEngineeringSlugs, getReverseEngineeringExample, getRelatedReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
 import { ContentPage, ContentSection } from "@/components/japanese/ContentPage";
+import { TeardownPicture } from "@/components/reverse-engineering/TeardownPicture";
 import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import styles from "@/components/japanese/japanese.module.css";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
@@ -51,7 +52,8 @@ export default async function Page({ params }: Props) {
     <RelatedGuides locale="ja" from="reverse-engineering" device={p.catalog_device_ids[0]} contained />
   </>;
   const related = getRelatedReverseEngineeringExamples(p, 3);
-  return <ContentPage category={categories[p.category]} title={recordTitle(p)} intro={recordDescription(p)}>
+  return <ContentPage category={categories[p.category]} title={recordTitle(p)} intro={recordDescription(p)}
+    picture={<TeardownPicture example={p} locale="ja" />}>
     <MakeThis deviceIds={p.catalog_device_ids} locale="ja" surface="library_page" />
     {bench && <BenchProjectGuide project={japaneseBench(bench)} locale="ja" />}
     {p.id === ipadDashboardSlug && <IpadMiniDashboard locale="ja" />}

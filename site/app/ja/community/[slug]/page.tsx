@@ -20,7 +20,7 @@ export default async function Page({ params }: Props) {
   return <HardwarePage title={copy.title} intro={copy.intro}>
     <p className={styles.meta}>Hackshop チームの設計案 · レシピ {entry.recipe.version}</p>
     <section className={styles.section}><h2>完成時のイメージ</h2>
-      <video aria-label="設計アニメーション（英語）" controls playsInline preload="metadata" src={entry.demo.href} poster={entry.demo.posterHref} />
+      <video aria-label="設計アニメーション" controls loop muted playsInline preload="metadata" src={entry.demo.href} poster={entry.demo.posterHref} />
       <p>設計モデルによる映像（{entry.demo.durationSeconds} 秒）です。実機での撮影や完成品の写真はまだありません。</p></section>
     <section className={styles.section}><h2>手元で試すときの確認項目</h2><p>{copy.check}</p><p>{copy.limit}</p>
       <div className={styles.actions}><HardwareLink href={`/ja${entry.recipe.href}`}>部品と設計レシピを見る</HardwareLink>

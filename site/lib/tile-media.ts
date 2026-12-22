@@ -1,12 +1,18 @@
 import index from "./tile-media.json";
 
 const renders: Record<string, number[]> = index.renders;
+const teardowns: Record<string, number[]> = index.teardowns;
 const photos = new Set(index.photos);
 
-export function originalTile(id: string) {
-  if (!Object.hasOwn(renders, id)) return undefined;
-  const [width, heroWidth] = renders[id];
-  const base = "/renders/" + id;
+export function originalTile(id: string) { return tile("/renders/", renders, id); }
+
+/** The picture of a teardown whose device is not in the hardware catalogue, by teardown slug. */
+export function teardownTile(slug: string) { return tile("/teardowns/", teardowns, slug); }
+
+function tile(folder: string, sizes: Record<string, number[]>, id: string) {
+  if (!Object.hasOwn(sizes, id)) return undefined;
+  const [width, heroWidth] = sizes[id];
+  const base = folder + id;
   const src = base + "/poster.webp";
   return { src, srcSet: `${src} ${width}w, ${base}/hero.webp ${heroWidth}w`, width, height: width * 3 / 4 };
 }

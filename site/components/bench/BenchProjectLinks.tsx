@@ -19,7 +19,7 @@ export function BenchProjectLinks({ locale = "en" }: { locale?: "en" | "ja" }) {
             <a key={project.slug} className={styles.projectLink} href={`${ja ? "/ja" : ""}/reverse-engineering/${project.slug}`}>
               <img src={`/bench/${project.key}/poster.webp`} alt="" width={1920} height={1080} loading="lazy" />
               <h3>{title}</h3>
-              <span>{file} · {ja ? "16秒のコンセプト動画" : "16-second concept demo"}</span>
+              <span>{file} · {ja ? "5秒のコンセプト動画" : "5-second concept demo"}</span>
             </a>
           );
         })}
