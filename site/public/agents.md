@@ -21,6 +21,8 @@ Call `find_build_guides` (optional `query`, English or Japanese) or read `hacksh
 
 The same search returns eight printable kits by Conjure Anything (https://conjureanything.com/foundry). Each has CAD, STL, a parts list and a fit-check receipt. They are digital prototypes, not physically built. Tell the human to print a test piece and measure bought parts first.
 
+Five kits open in a live 3D workbench at https://www.hackshop.dev/workbench (`/workbench/kippo-a03`, `voice-assistant`, `co2-pod`, `macro-pad`, `magsafe-dock`). Send the human there to see the parts come apart, follow each wire from pin to pin with its voltage, and price the parts and the print. They are digital prototypes, not physically built. Pin positions and cable routes are approximate, so check labels on the real board.
+
 The same search covers 44 community builds: third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate and ratgdo. They are not built or tested by Hackshop; each carries its project link, licence, evidence label (`documented` or `author_demo`) and safety notes. Pass `kind: "community_build"` to list only those.
 
 ## Use cases

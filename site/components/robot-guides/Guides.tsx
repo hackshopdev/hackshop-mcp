@@ -11,6 +11,7 @@ import {
   type Locale,
 } from "@/lib/robot-guides";
 import { jsonForScript, SEO_SITE_URL } from "@/lib/seo-schema";
+import { WorkbenchBand } from "@/components/workbench/WorkbenchBand";
 import { Checklist, Workshop, StudioView } from "./Workshop";
 import s from "./guides.module.css";
 
@@ -92,6 +93,7 @@ export function Index({ locale: l }: { locale: Locale }) {
           </div>
         </div>
         <GuideShelf locale={l} index />
+        {!ja && <WorkbenchBand slug="voice-assistant" />}
         <p className={s.fine}>
           {ja
             ? "いずれも実機未検証のデジタル試作です。"
@@ -207,6 +209,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
                     {ja ? "Studioで開く（英語）" : "Open in Studio"} →
                   </a>
                 )}
+                {g.slug === "voice-assistant" && !ja && <a className={s.secondary} href="/workbench/voice-assistant">Trace the wiring in 3D →</a>}
               </div>
               <small>
                 {ja

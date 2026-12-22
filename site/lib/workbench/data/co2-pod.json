@@ -1,0 +1,276 @@
+{
+ "slug": "co2-pod",
+ "revision": "F1",
+ "facts": {
+  "Sensor": "Sensirion SCD-41, photoacoustic CO2",
+  "Power": "USB-C, 5 V",
+  "Size": "52 x 48 x 77 mm"
+ },
+ "limits": [
+  "CO2 accuracy inside this case is unmeasured. Compare it with fresh outdoor air near 420 ppm first.",
+  "Not a safety device. Do not use it as a gas or smoke alarm.",
+  "Firmware is not included."
+ ],
+ "print_notes": [
+  "PLA or PETG, 0.2 mm layers, 3 walls, 20 % infill.",
+  "Body prints face down with the open back up. Back prints outside face down. Wedge prints on its flat base.",
+  "No supports."
+ ],
+ "steps": [
+  {
+   "title": "Set the inserts",
+   "text": "Melt four inserts into the rear corner posts and two into the floor.",
+   "check": "All six sit flush.",
+   "parts": [
+    "P1_body",
+    "INSERT"
+   ]
+  },
+  {
+   "title": "Mount the display",
+   "text": "Hold the OLED against its four posts. Fit four M2 x 10 screws from the front with nuts behind.",
+   "check": "The glass touches nothing.",
+   "parts": [
+    "E_oled_pcb",
+    "M2x10",
+    "M2NUT"
+   ]
+  },
+  {
+   "title": "Fit the controller",
+   "text": "Stack foam under the XIAO until the USB-C port lines up with the back opening.",
+   "check": "A cable plugs in with the back held in place.",
+   "parts": [
+    "E_xiao_pcb",
+    "C_foam"
+   ]
+  },
+  {
+   "title": "Mount the sensor",
+   "text": "Bolt the SCD-41 to the back, sensor facing the slots. Join the boards with STEMMA QT cables.",
+   "check": "You can see the silver sensor through the vents.",
+   "parts": [
+    "E_scd_pcb",
+    "P2_back"
+   ]
+  },
+  {
+   "title": "Close the back",
+   "text": "Fold the cables above the shelf and drive four M3 x 8 screws.",
+   "check": "No cable covers the sensor.",
+   "parts": [
+    "P2_back",
+    "M3x8"
+   ]
+  },
+  {
+   "title": "Add the tilt foot",
+   "text": "Bolt the wedge on from below and add four feet.",
+   "check": "The screen leans back 10°.",
+   "parts": [
+    "P3_wedge",
+    "M3x8",
+    "FEET"
+   ]
+  }
+ ],
+ "printed": [
+  {
+   "id": "P1_body",
+   "name": "Front body",
+   "area_mm2": 27015,
+   "volume_mm3": 37777,
+   "bed_mm": [
+    52,
+    64,
+    42
+   ],
+   "supports": "none",
+   "axis": [
+    0,
+    0.1736,
+    0.9848
+   ]
+  },
+  {
+   "id": "P2_back",
+   "name": "Vented back",
+   "area_mm2": 7558,
+   "volume_mm3": 9448,
+   "bed_mm": [
+    52,
+    64,
+    6
+   ],
+   "supports": "none",
+   "axis": [
+    0,
+    0.1736,
+    0.9848
+   ]
+  },
+  {
+   "id": "P3_wedge",
+   "name": "Tilt foot",
+   "area_mm2": 5817,
+   "volume_mm3": 19706,
+   "bed_mm": [
+    46,
+    41.97,
+    14.65
+   ],
+   "supports": "none",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  }
+ ],
+ "bom": [
+  {
+   "sku": "Seeed 113991054",
+   "name": "Seeed Studio XIAO ESP32C3",
+   "use": "Controller, 21 x 17.8 mm",
+   "need": 1,
+   "pack": 1,
+   "price": 4.99,
+   "url": "https://www.seeedstudio.com/Seeed-XIAO-ESP32C3-p-5431.html",
+   "checked": "2026-12-22",
+   "codes": [
+    "XIAO-C3"
+   ]
+  },
+  {
+   "sku": "Adafruit 326",
+   "name": "0.96 in 128x64 OLED, STEMMA QT",
+   "use": "Display",
+   "need": 1,
+   "pack": 1,
+   "price": 17.5,
+   "url": "https://www.adafruit.com/product/326",
+   "checked": "2026-12-22",
+   "codes": [
+    "OLED-096"
+   ]
+  },
+  {
+   "sku": "Adafruit 5190",
+   "name": "Sensirion SCD-41 CO2 breakout, STEMMA QT",
+   "use": "True CO2, temperature, humidity",
+   "need": 1,
+   "pack": 1,
+   "price": 49.95,
+   "url": "https://www.adafruit.com/product/5190",
+   "checked": "2026-12-22",
+   "codes": [
+    "SCD-41"
+   ]
+  },
+  {
+   "sku": "Adafruit 4399",
+   "name": "STEMMA QT cable, 50 mm",
+   "use": "Sensor to display",
+   "need": 1,
+   "pack": 1,
+   "price": 0.95,
+   "url": "https://www.adafruit.com/product/4399",
+   "checked": "2026-12-22",
+   "codes": []
+  },
+  {
+   "sku": "Adafruit 4209",
+   "name": "STEMMA QT to male header cable, 150 mm",
+   "use": "Display to XIAO pads",
+   "need": 1,
+   "pack": 1,
+   "price": 0.95,
+   "url": "https://www.adafruit.com/product/4209",
+   "checked": "2026-12-22",
+   "codes": []
+  },
+  {
+   "sku": "CNC Kitchen M3 standard",
+   "name": "M3 x 5.7 heat-set inserts",
+   "use": "4.0 mm hole, 1.6 mm minimum wall",
+   "need": 6,
+   "pack": 100,
+   "price": 11.99,
+   "url": "https://www.prusa3d.com/product/heat-set-inserts-m3-standard-100-pcs/",
+   "checked": "2026-12-22",
+   "codes": [
+    "INSERT"
+   ]
+  },
+  {
+   "sku": "Pololu 1076",
+   "name": "M3 x 8 pan screw",
+   "use": "",
+   "need": 6,
+   "pack": 25,
+   "price": 2.38,
+   "url": "https://www.pololu.com/product/1076",
+   "checked": "2026-12-22",
+   "codes": [
+    "M3x8"
+   ]
+  },
+  {
+   "sku": "Bolt Depot 22189",
+   "name": "M2 x 10 pan screw",
+   "use": "",
+   "need": 8,
+   "pack": 1,
+   "price": null,
+   "url": "https://boltdepot.com/Product-Details?product=22189",
+   "checked": "2026-12-22",
+   "codes": [
+    "M2x10"
+   ]
+  },
+  {
+   "sku": "Bolt Depot 22990",
+   "name": "M2 hex nut",
+   "use": "",
+   "need": 8,
+   "pack": 1,
+   "price": null,
+   "url": "https://boltdepot.com/Product-Details?product=22990",
+   "checked": "2026-12-22",
+   "codes": [
+    "M2NUT"
+   ]
+  },
+  {
+   "sku": "Adafruit 550",
+   "name": "Small rubber bumper feet",
+   "use": "Non-slip feet",
+   "need": 4,
+   "pack": 4,
+   "price": 0.95,
+   "url": "https://www.adafruit.com/product/550",
+   "checked": "2026-12-22",
+   "codes": [
+    "FEET"
+   ]
+  },
+  {
+   "sku": "Adafruit 5019",
+   "name": "Double-sided foam tape",
+   "use": "Fix boards and pucks",
+   "need": 1,
+   "pack": 1,
+   "price": 0.75,
+   "url": "https://www.adafruit.com/product/5019",
+   "checked": "2026-12-22",
+   "codes": [
+    "FOAM"
+   ]
+  }
+ ],
+ "checks": {
+  "pairs_tested": 108,
+  "min_wall_mm": 1.9,
+  "tip_deg": 16.14
+ }
+}
