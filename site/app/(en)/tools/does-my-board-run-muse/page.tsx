@@ -1,4 +1,4 @@
-import { MUSE_STARTER_KIT } from "../_components/UtilitiesKits";
+import { MUSE_STARTER_KIT } from "@/lib/hardware-kits";
 import { resolvedLinks, sdkListBoards } from "./UtilitiesInputs";
 import { pageMetadata } from "@/lib/page-metadata";
 import {
@@ -21,7 +21,7 @@ import { toolBySlug } from "@/lib/tools/catalog";
 import type { SourceLink } from "@/lib/tools/sources";
 import platformsJson from "@/platforms.json";
 import { ToolPage, type FaqItem } from "../_components/ToolPage";
-import { HardwareKitStrip } from "../_components/HardwareKitStrip";
+import { HardwareKitStrip } from "@/components/HardwareKitStrip";
 import { BoardChecker } from "./BoardChecker";
 
 
@@ -117,8 +117,9 @@ export default function DoesMyBoardRunMusePage() {
       extraSections={
         <HardwareKitStrip
           heading="Recommended Muse-ready ESP32 boards & flashing cable"
-          intro="Need a verified board for the Muse Gadgets ESP32 SDK? These tested options ship with PSRAM and full build plans."
+          intro="These boards are on the Muse Gadgets ESP32 SDK's list, and each has a full build plan here."
           items={MUSE_STARTER_KIT}
+          surface="tool:does-my-board-run-muse"
         />
       }
       howItWorks={
