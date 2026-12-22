@@ -926,11 +926,17 @@ const pkg: AssemblyPackage = {
     { id: "connections", label: "Connections & agent flow", stateIds: ["connections"] },
   ],
   film: {
-    durationSeconds: 6,
+    durationSeconds: 12.4,
+    // Back together in the order of the drawing: case, small plate, board, cable.
     keyframes: [
       { at: 0, stateId: "assembled" },
-      { at: 3, stateId: "exploded" },
-      { at: 6, stateId: "assembled" },
+      { at: 3.15, stateId: "assembled" },
+      { at: 4.45, stateId: "exploded", intensity: 0.86 },
+      { at: 7.4, stateId: "exploded", intensity: 0.86 },
+      { at: 8.5, stateId: "step-plate", intensity: 0.86 },
+      { at: 9.4, stateId: "step-fix", intensity: 0.86 },
+      { at: 10.15, stateId: "step-power" },
+      { at: 12.4, stateId: "assembled" },
     ],
   },
   evidence: {
