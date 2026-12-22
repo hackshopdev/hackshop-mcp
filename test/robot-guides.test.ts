@@ -122,4 +122,19 @@ describe("robot build guide publishing", () => {
     expect(parts[at(/wide base/)]).toEqual(["plinth"]);
     expect(Object.keys(parts)).toHaveLength(steps.length - 1);
   });
+  it("hangs the voice assistant's XIAO under the board, with its USB-C out of the right end", () => {
+    const meshes: [string, string, string, number, string, number[][]][] = JSON.parse(
+      gunzipSync(readFileSync("site/public/robot-guides/voice-assistant/model.bin")).toString(),
+    );
+    const range = (name: string, axis: number) => {
+      const v = meshes.filter((m) => m[0] === name).flatMap((m) => m[5].map((p) => p[axis]));
+      return [Math.min(...v), Math.max(...v)];
+    };
+    const [bottom] = range("board-212", 2);
+    for (const m of meshes.filter((m) => m[2] === "controller"))
+      expect(Math.max(...m[5].map((p) => p[2])), m[0]).toBeLessThanOrEqual(bottom);
+    expect(range("data-port", 0)[1]).toBeGreaterThan(range("board-212", 0)[1]);
+    // Facing the USB-C end, BOOT is to the right of the port, as step 10 says.
+    expect(range("boot", 1)[0]).toBeGreaterThan(range("data-port", 1)[1]);
+  });
 });
