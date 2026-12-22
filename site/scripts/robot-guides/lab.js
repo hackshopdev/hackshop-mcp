@@ -1,3 +1,4 @@
+import { voiceParts } from "./voice-steps.js";
 import { experiment, fieldColors } from "./field_lab.js";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -333,7 +334,10 @@ function arrange() {
   }
   for (const o of parts) {
     const d = o.userData;
-    o.visible = sim || !active || active === 1 || d.stage <= active;
+    const shown = voice && !sim && voiceParts[active];
+    // The four screw heads belong to the board group, but go in last.
+    const part = d.group === "board" && d.role === "illustration" ? "screws" : d.group;
+    o.visible = shown ? shown.includes(part) : sim || !active || active === 1 || d.stage <= active;
     if (field) {
       if (active === 2) o.visible = d.role === "print";
       if (scan && active >= 3 && active < 9 && d.group === "gauge") o.visible = false;

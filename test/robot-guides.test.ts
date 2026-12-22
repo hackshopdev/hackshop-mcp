@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { unzipSync } from "three/addons/libs/fflate.module.js";
 import { describe, expect, it } from "vitest";
+import { voiceParts } from "../site/scripts/robot-guides/voice-steps.js";
 import sitemap from "../site/app/sitemap";
 import { buildProofIssues } from "../site/lib/build-proof";
 import { guides, guidePath, copyFor, guideSchema } from "../site/lib/robot-guides";
@@ -108,5 +109,17 @@ describe("robot build guide publishing", () => {
     const kit = unzipSync(new Uint8Array(readFileSync(base + "kit.zip")));
     for (const name of ["guide.pdf", "sequence.json", "checklist.csv", "notices.txt", "stack.svg", "template.pdf"])
       expect(Buffer.from(kit[name]).equals(readFileSync(base + name)), name).toBe(true);
+  });
+  it("shows the parts each voice assistant step works on", () => {
+    const steps = guides.find((g) => g.slug === "voice-assistant")!.en.steps;
+    const at = (title: RegExp) => steps.findIndex((s) => title.test(s.title)) + 1;
+    const parts = voiceParts as Record<number, string[]>;
+    for (const loose of [/audio firmware/, /Flash/, /Pair and test/]) expect(parts[at(loose)]).toEqual(["board", "controller"]);
+    expect(parts[at(/speaker shell/)]).toEqual(["speaker"]);
+    expect(parts[at(/small plate/)]).not.toContain("board");
+    expect(parts[at(/Connect the speaker/)]).not.toContain("screws");
+    expect(parts[at(/Fix the microphone board/)]).toContain("screws");
+    expect(parts[at(/wide base/)]).toEqual(["plinth"]);
+    expect(Object.keys(parts)).toHaveLength(steps.length - 1);
   });
 });
