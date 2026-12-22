@@ -705,6 +705,8 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
     p.add_argument("--frames", help="hero scenes: START:END of a 72-frame turntable, written to --out as a folder")
     p.add_argument("--film", help="hero scenes: folder of screen frames (f000.png ...); START:END in --frames; the camera drifts")
     p.add_argument("--glb", help="hero scenes: also export the device as a GLB")
+    p.add_argument("--device", help="write just the device to this .blend (for rooms/room_lib.py) and stop")
+    p.add_argument("--mask", action="store_true", help="white device on black, same camera and focus (for rooms/layer.py)")
     args = p.parse_args(argv)
     CACHE = Path(args.cache)
     PH = CACHE / "polyhaven"
@@ -2106,6 +2108,14 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
     rig = parent_all(objs, "device")
     for o in extras:
         o.parent = rig
+    if args.device:
+        for im in bpy.data.images:
+            if im.source == "FILE" and not im.packed_file:
+                im.pack()
+        Path(args.device).parent.mkdir(parents=True, exist_ok=True)
+        bpy.data.libraries.write(str(Path(args.device).resolve()), {rig, *objs, *extras}, compress=True)
+        print(f"[scene] {slug}: device written to {args.device} in {time.time() - t0:.0f}s", flush=True)
+        return
     lo, hi = bounds(objs)
     size = hi - lo
     exposure = 0.0
@@ -2634,6 +2644,12 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
             bpy.ops.render.render(write_still=True)
         print(f"[scene] {slug}: frames {start}-{end} in {time.time() - t0:.0f}s", flush=True)
         return
+    if args.mask:
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "rooms"))
+        import room_lib
+        room_lib.SUBJECT[:] = [*objs, *extras]
+        room_lib.flat_mask()
+        scene.cycles.use_denoising = False
     bpy.ops.render.render(write_still=True)
     print(f"[scene] {slug}: {dev}, {args.res} @ {args.samples} spp in {time.time() - t0:.0f}s", flush=True)
 

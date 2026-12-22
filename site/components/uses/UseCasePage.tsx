@@ -56,7 +56,7 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
         <figure className={styles.figure}>
           <img
             src={useCase.image.src}
-            srcSet={`${useCase.image.poster} ${useCase.image.posterWidth}w, ${useCase.image.src} ${useCase.image.width}w`}
+            srcSet={`${useCase.image.poster} ${useCase.image.posterWidth}w, ${useCase.image.src} ${useCase.image.width}w, ${useCase.image.large} 2400w`}
             sizes="(max-width: 760px) 100vw, 560px"
             width={useCase.image.width}
             height={useCase.image.height}
