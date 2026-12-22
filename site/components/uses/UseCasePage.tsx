@@ -8,6 +8,7 @@ import {
   creditField,
   creditsFor,
   hardwareFor,
+  useCaseHardware,
   hoursLabel,
   localHref,
   relatedUses,
@@ -30,7 +31,7 @@ const formatDate = (iso: string, locale: UsesLocale) =>
 
 export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: UsesLocale }) {
   const ja = locale === "ja";
-  const hardware = hardwareFor(useCase.featured, locale);
+  const hardware = useCaseHardware(useCase, locale);
   // No timed build, no stat: an empty "Setup" figure tells the reader nothing.
   const hours = useCase.untimed ? null : hardware.hours;
   const jpSellers = japaneseSellersFor(useCase.featured);
@@ -244,7 +245,7 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
 }
 
 function BoardPrice({ useCase, locale }: { useCase: UseCase; locale: UsesLocale }) {
-  const hardware = hardwareFor(useCase.featured, locale);
+  const hardware = useCaseHardware(useCase, locale);
   const ja = locale === "ja";
   // Japanese shops come from japanese-sellers.ts, the one list the /ja/muse pages use too.
   const sellers = japaneseSellersFor(useCase.featured);
@@ -255,8 +256,8 @@ function BoardPrice({ useCase, locale }: { useCase: UseCase; locale: UsesLocale 
       </TrackedLink>
       <span>
         {ja
-          ? `${hardware.priceUsd}（米ドル表示のカタログ価格。${formatDate(hardware.checked!, "ja")}確認）`
-          : `${hardware.priceUsd} catalog price, checked ${formatDate(hardware.checked!, "en")}. Cable and shipping extra.`}
+          ? `${hardware.priceUsd}（${useCase.buy ? "米ドル" : "米ドル表示のカタログ価格"}。${formatDate(hardware.checked!, "ja")}確認）`
+          : `${hardware.priceUsd}${useCase.buy ? "" : " catalog price"}, checked ${formatDate(hardware.checked!, "en")}. Cable and shipping extra.`}
         {hardware.stock ? (
           <>
             {" "}
