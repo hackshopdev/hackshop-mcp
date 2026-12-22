@@ -1,6 +1,6 @@
 "use client";
 
-import { assemblyInstruction, assemblyLabel } from "./assembly-copy";
+import { assemblyIntro, assemblyInstruction, assemblyLabel } from "./assembly-copy";
 import { useJapaneseViewer } from "./viewer-locale";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import * as THREE from "three";
@@ -10,7 +10,9 @@ import {
   componentForPart,
   endpointPoint,
   type AssemblyPackage,
+  resolvePresentation,
   type ConnectionEdge,
+  type PresentationState,
 } from "@/lib/models/assembly-package";
 import {
   FIDELITY_LABELS,
@@ -58,6 +60,10 @@ const VIEW_DIRECTION = new THREE.Vector3(0.62, 0.3, 1.48).normalize();
 
 const UP = new THREE.Vector3(0, 1, 0);
 
+function viewDirection(state: PresentationState): THREE.Vector3 {
+  return state.view ? new THREE.Vector3(...state.view).normalize() : VIEW_DIRECTION.clone();
+}
+
 interface SceneContext {
   camera: THREE.PerspectiveCamera;
   controls: OrbitControls;
@@ -65,8 +71,10 @@ interface SceneContext {
   edgeLines: Map<string, THREE.Mesh>;
   markers: Map<string, THREE.Mesh>;
   requestRender: () => void;
-  /** Camera target and distance that fit the visible parts at these amounts. */
-  framing: (amounts: Record<string, number>) => { target: THREE.Vector3; distance: number };
+  /** Camera target and distance that fit a state's parts at these amounts, from `dir` or the current angle. */
+  framing: (amounts: Record<string, number>, stateId?: string, dir?: THREE.Vector3) => { target: THREE.Vector3; distance: number };
+  /** Turns the model over for a state that needs it. True when that changed. */
+  pose: (stateId: string) => boolean;
 }
 
 interface StageLabel {
@@ -196,14 +204,20 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
     const allCenter = all.getCenter(new THREE.Vector3());
     const radius = Math.max(allSize.length() / 2, 10);
 
+    // A state that turns the model over rests it on the parts it shows.
+    const upright = board.group.rotation.x;
+    let flipped: string | null = null;
     // The build stands on its printed stand when it has one; the cable may
     // hang over the edge of the desk below it.
+    const printed = new Set(pkg.components.filter((component) => component.origin === "printed").flatMap((component) => component.partIds));
     const floorHeight = () => {
       applyPartExplode(board, () => 0);
+      const turned = flipped ? resolvePresentation(pkg, flipped).parts : null;
       const box = new THREE.Box3();
-      const stand = [...board.parts.values()].find((built) => built.part.kind === "stand" && built.part.stl);
+      const stand = [...board.parts.values()].find((built) => built.part.stl && printed.has(built.part.id));
       if (stand) box.setFromObject(stand.mesh, true);
-      else for (const built of board.parts.values()) box.expandByObject(built.mesh, true);
+      else
+        for (const [id, built] of board.parts) if (turned?.[id]?.emphasis !== "hidden") box.expandByObject(built.mesh, true);
       return box.min.y;
     };
     const studio = createStudio(renderer, scene, {
@@ -219,6 +233,17 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
       applyPartExplode(board, (id) => amountsRef.current[partComponent.get(id)!] ?? 0);
     };
 
+    const pose = (stateId: string) => {
+      const next = resolvePresentation(pkg, stateId).state.flip ? stateId : null;
+      if (next === flipped) return false;
+      const turned = Boolean(next) !== Boolean(flipped);
+      flipped = next;
+      board.group.rotation.x = upright + (next ? Math.PI : 0);
+      board.group.updateMatrixWorld(true);
+      settle();
+      return turned;
+    };
+
     const camera = new THREE.PerspectiveCamera(30, 1, Math.max(0.5, radius / 50), radius * 40);
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
@@ -227,13 +252,14 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
     controls.maxDistance = radius * 5;
 
     const shown = (id: string) => board.parts.get(id)!.mesh.visible || pendingStl.current.has(id);
-    const framing = (amounts: Record<string, number>) => {
+    const framing = (amounts: Record<string, number>, stateId?: string, from?: THREE.Vector3) => {
+      const parts = stateId ? resolvePresentation(pkg, stateId).parts : null;
       const previous = amountsRef.current;
       applyPartExplode(board, (id) => amounts[partComponent.get(id)!] ?? 0);
-      let corners = partCorners(board, shown);
+      let corners = partCorners(board, parts ? (id) => parts[id]!.emphasis !== "hidden" : shown);
       if (corners.length === 0) corners = partCorners(board);
       applyPartExplode(board, (id) => previous[partComponent.get(id)!] ?? 0);
-      const dir = camera.position.clone().sub(controls.target).normalize();
+      const dir = from ?? camera.position.clone().sub(controls.target).normalize();
       // Extra vertical air keeps the model clear of the stage title and controls.
       const fit = fitView(corners, dir, camera, { x: 0.82, y: 0.68 });
       return { target: fit.target, distance: Math.max(fit.distance, radius * 0.3) };
@@ -293,14 +319,15 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
       }
       requestRender();
     };
+    const firstView = viewDirection(view.presentation.state);
     controls.target.copy(allCenter);
-    camera.position.copy(allCenter).add(VIEW_DIRECTION);
+    camera.position.copy(allCenter).add(firstView);
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
     observer?.observe(stage);
     resize();
     const fit = framing(amountsRef.current);
     controls.target.copy(fit.target);
-    camera.position.copy(fit.target).addScaledVector(VIEW_DIRECTION, fit.distance);
+    camera.position.copy(fit.target).addScaledVector(firstView, fit.distance);
     controls.update();
 
     const stopAutoFrame = () => {
@@ -308,7 +335,7 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
     };
     canvas.addEventListener("wheel", stopAutoFrame, { passive: true });
 
-    ctxRef.current = { camera, controls, board, edgeLines, markers, requestRender, framing };
+    ctxRef.current = { camera, controls, board, edgeLines, markers, requestRender, framing, pose };
     applyPartExplode(board, (id) => amountsRef.current[partComponent.get(id)!] ?? 0);
     setReady(true);
     requestRender();
@@ -383,14 +410,21 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
     cancelAnimationFrame(animRef.current);
     const from = { ...amountsRef.current };
     const to = componentAmounts(pkg, targetStateId);
+    // Nothing can travel between the two sides of a flipped board, so the camera cuts to it.
+    if (ctx.pose(targetStateId)) autoFrame.current = true;
+    const startDir = ctx.camera.position.clone().sub(ctx.controls.target).normalize();
+    const { state: next } = resolvePresentation(pkg, targetStateId);
+    const endDir = next.view ? viewDirection(next) : startDir;
+    const end = autoFrame.current ? ctx.framing(to, targetStateId, endDir) : null;
     const startTarget = ctx.controls.target.clone();
     const startDistance = ctx.camera.position.distanceTo(ctx.controls.target);
-    const end = autoFrame.current ? ctx.framing(to) : null;
     const step = (t: number) => {
       const k = ease(t);
       applyAmounts(Object.fromEntries(Object.keys(to).map((id) => [id, (from[id] ?? 0) + ((to[id] ?? 0) - (from[id] ?? 0)) * k])));
       if (end) {
-        const dir = ctx.camera.position.clone().sub(ctx.controls.target).normalize();
+        const dir = next.view
+          ? startDir.clone().lerp(endDir, k).normalize()
+          : ctx.camera.position.clone().sub(ctx.controls.target).normalize();
         ctx.controls.target.lerpVectors(startTarget, end.target, k);
         ctx.camera.position.copy(ctx.controls.target).addScaledVector(dir, THREE.MathUtils.lerp(startDistance, end.distance, k));
         ctx.controls.update();
@@ -471,10 +505,10 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
     const ctx = ctxRef.current;
     if (!ctx) return;
     autoFrame.current = true;
-    ctx.camera.position.copy(ctx.controls.target).add(VIEW_DIRECTION);
-    const fit = ctx.framing(amountsRef.current);
+    const dir = viewDirection(view.presentation.state);
+    const fit = ctx.framing(amountsRef.current, targetStateId, dir);
     ctx.controls.target.copy(fit.target);
-    ctx.camera.position.copy(fit.target).addScaledVector(VIEW_DIRECTION, fit.distance);
+    ctx.camera.position.copy(fit.target).addScaledVector(dir, fit.distance);
     ctx.controls.update();
     ctx.requestRender();
   };
@@ -491,7 +525,7 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
     view.mode.id === "build"
       ? view.step
         ? `${position} · ${label(view.step.label)}`
-        : (ja ? "全体図・3つの構成部品" : "Overview · all three assemblies")
+        : (ja ? `全体図・${pkg.components.length}つの構成部品` : `Overview · all ${pkg.components.length} assemblies`)
       : view.mode.id === "connections"
         ? view.system
           ? `${label(SYSTEM_KIND_LABELS[view.system.kind])} · ${label(view.system.label)}`
@@ -675,7 +709,7 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
               <>
                 <p className={styles.kicker}>{position}</p>
                 <h3>{label(view.step.label)}</h3>
-                <p>{assemblyInstruction(view.step, ja && pkg.id === "muse-desk-orb")}</p>
+                <p>{assemblyInstruction(view.step, ja)}</p>
                 {view.step.checks.length > 0 ? (
                   <>
                     <p className={styles.subhead}>{ja ? "次へ進む前に確認" : "Check before moving on"}</p>
@@ -708,7 +742,7 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
               <>
                 <p className={styles.kicker}>{ja ? "組立手順" : "Guided build"}</p>
                 <h3>{label(view.presentation.state.label)}</h3>
-                <p>{ja ? "スタンドの製作から給電までを3つの手順で確認します。Orb はケースを開けず、完成品のまま台座に載せます。" : "Three steps take you from a printed stand to a powered Orb. The purchased Orb is seated whole; it is never opened."}</p>
+                <p>{assemblyIntro(pkg.id, "build", ja)}</p>
               </>
             ) : view.mode.id === "connections" ? (
               <>
@@ -722,8 +756,8 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
                 <p className={styles.kicker}>{ja ? "完成図" : "Finished build"}</p>
                 <h3>{pkg.title}</h3>
                 <p>
-                  {ja ? `構成部品は ${pkg.components.length} 個です。部品を選ぶと、購入した完成品か、自分で製作・接続する部品かを確認でき、形状の出典も参照できます。` : <>{pkg.components.length} components: one sealed device you buy and keep closed, and the parts you make
-                  and connect. Tap one to see where its geometry comes from.</>}
+                  {ja ? `構成部品は ${pkg.components.length} 個です。` : `${pkg.components.length} components: `}
+                  {assemblyIntro(pkg.id, "assembled", ja)}
                 </p>
               </>
             )}
@@ -815,7 +849,7 @@ export function AssemblyExperience({ pkg, initial }: AssemblyExperienceProps) {
           <p><a href="/ja/models/waveshare-esp32-s3-touch-amoled-1-75c">Orb 本体の部品を3Dで見る</a></p>
         )}
         <p>
-          <strong>{ja ? "設計イメージ。" : "Concept render."}</strong> {ja && pkg.id === "muse-desk-orb" && pkg.evidence.physical === "not-built" ? "スタンドのはめ合い、ケーブルの余裕、Muse の応答は実機で未確認です。" : pkg.evidence.statement}
+          <strong>{ja ? "設計イメージ。" : "Concept render."}</strong> {(ja && pkg.evidence.physical === "not-built" && assemblyIntro(pkg.id, "evidence", ja)) || pkg.evidence.statement}
         </p>
         <p>
           <span>{ja ? "実機の状態：" : "Physical build: "}{label(PHYSICAL_LABELS[pkg.evidence.physical])}</span>
@@ -837,7 +871,7 @@ function EdgeList({ edges }: { edges: ConnectionEdge[] }) {
       {edges.map((edge) => (
         <li key={edge.id} data-kind={edge.kind}>
           <strong>{assemblyLabel(edge.label, ja)}</strong>
-          <span lang={ja ? "en" : undefined}>{edge.detail}</span>
+          <span lang={ja && assemblyLabel(edge.detail, true) === edge.detail ? "en" : undefined}>{assemblyLabel(edge.detail, ja)}</span>
           <small>{assemblyLabel(FIDELITY_LABELS[edge.fidelity], ja)}</small>
         </li>
       ))}

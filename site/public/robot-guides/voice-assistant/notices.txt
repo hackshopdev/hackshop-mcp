@@ -2,12 +2,12 @@ Hackshop digital prototype. No physical test or manufacturer endorsement.
 Reference hardware geometry belongs to its respective manufacturer. The Blender and viewer scenes use reduced display meshes with illustrative placement, materials and motion groups. Use supplier drawings to verify your revision.
 Original printable accessories and instructions by Hackshop.
 
-Seeed’s STEP covers the v1.1 microphone board. The XIAO, feet, studs and speaker enclosure illustrate placement. The printable tray has its own dimensioned STEP file.
+Seeed’s STEP covers the v1.1 microphone board. The XIAO, feet, studs and speaker enclosure illustrate placement. The case follows the order and overall size in Seeed’s enclosure drawing. The printable tray has its own dimensioned STEP file.
 
 Seeed full kit — https://www.seeedstudio.com/ReSpeaker-Lite-Voice-Assistant-Kit-Full-Kit-of-2-Mic-Array-pre-soldered-XIAO-ESP32S3-Mono-Enclosed-Speaker-and-Enclosure.html
 Seeed assembly PDF — https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf
 Seeed v1.1 STEP — https://files.seeedstudio.com/wiki/respeakerv3/ReSpeakerLitev1.1.step
-Muse board instructions — https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/devices/seeed-respeaker-lite.md
-Identify and back up the board — https://github.com/meta/muse-gadget-sdk/blob/b139b45064b4dcecf7bfe97e75bc7f99c10c28b6/esp32/AGENTS.md#flash
+Muse board instructions — https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/devices/seeed-respeaker-lite.md
+Identify and back up the board — https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/AGENTS.md#flash
 Seeed firmware guide — https://wiki.seeedstudio.com/xiao_respeaker/
 Hackshop voice node — https://www.hackshop.dev/builds/muse-respeaker-voice-node

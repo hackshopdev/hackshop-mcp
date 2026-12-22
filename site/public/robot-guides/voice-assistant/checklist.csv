@@ -8,5 +8,5 @@ Ready,Item,Count,Check
 ,FDM printer or print service,1,Use a 0.4 mm nozzle and the files below. A local print shop can do this step.
 ,Computer and browser,1,Open the manufacturer instructions before disconnecting anything.
 ,Small Phillips driver,1,The drawing lists M3 and M2 screws. Choose a bit that fits each head without play.
-,ESP-IDF v6.0.1 and Muse SDK,1,Use the revision linked in step 4 with the board-specific profile.
+,ESP-IDF v6.0.3 and Muse SDK,1,Use the revision linked in step 4 with the board-specific profile.
 ,Thin plastic or wooden stick,1,For reaching BOOT under the finished unit in step 10. Never use metal.

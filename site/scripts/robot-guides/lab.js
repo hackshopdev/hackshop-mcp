@@ -1,4 +1,4 @@
-import { voiceParts } from "./voice-steps.js";
+import { guideSteps, picks, viewOf } from "./guide-steps.js";
 import { experiment, fieldColors } from "./field_lab.js";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -8,8 +8,10 @@ const book = await fetch("sequence.json").then((r) => r.json());
 const voice = book.subject.startsWith("reSpeaker");
 const scan = book.subject.startsWith("OpenScan"),
   plant = book.subject.startsWith("CoreS3"),
-  field = scan || plant;
+  field = scan || plant,
+  guide = guideSteps[voice ? "voice-assistant" : scan ? "3d-scanner" : plant ? "plant-caretaker" : "tracking-camera"];
 let trial;
+const degrees = Math.PI / 180;
 const colors = {
   ...fieldColors,
   orange: 0xf65713,
@@ -26,6 +28,9 @@ const colors = {
   sand: 0xc4ac91,
   blue: 0x105ad8,
   cyan: 0x27bbbe,
+  acrylic: 0x2b3135,
+  foam: 0x4a5257,
+  pcb: 0x2a2320,
 };
 const scene = new T.Scene(),
   group = new T.Group(),
@@ -54,111 +59,146 @@ let gl,
   pan = 0,
   pitch = 0,
   clock = 0,
-  frame = 0;
+  move,
+  ground,
+  sun,
+  settled = false;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const camera = new T.OrthographicCamera(-200, 200, 200, -200, 0.1, 5000);
 camera.up.set(0, 0, 1);
 let focus = v3(0, 0, 0),
-  span = 210;
+  // Width and height in mm of the subject on screen.
+  frame = [210, 150];
 function paint() {
   gl?.render(scene, camera);
+}
+/** Paint after something moved, so the shadow follows it. */
+function repaint() {
+  if (!gl) return;
+  gl.shadowMap.needsUpdate = true;
+  paint();
 }
 function resize() {
   if (!gl) return;
   const w = $("stage").clientWidth,
-    h = $("stage").clientHeight,
-    area = Math.max(span, ((span * 1.02 * w) / h) * 0.7);
-  camera.left = -area / 2;
-  camera.right = area / 2;
-  camera.top = (area * h) / w / 2;
-  camera.bottom = -camera.top;
+    h = $("stage").clientHeight;
+  if (!w || !h) return;
+  // Keep the subject clear of the label above it and the buttons below it.
+  const above = 44,
+    below = 14 + $("bar").offsetHeight,
+    side = w < 500 ? 14 : 34,
+    unit = Math.max(frame[0] / (w - 2 * side), frame[1] / Math.max(80, h - above - below)),
+    shift = ((below - above) / 2) * unit;
+  camera.left = (-w / 2) * unit;
+  camera.right = -camera.left;
+  camera.top = (h / 2) * unit - shift;
+  camera.bottom = (-h / 2) * unit - shift;
   camera.updateProjectionMatrix();
   gl.setSize(w, h, false);
   paint();
 }
-/** Steps 3 to 5 work on the board before it goes in the case, turned over so the XIAO faces up. */
-const loose = () =>
-  voice && mode !== "simulate" && !!voiceParts[active]?.includes("board") && !voiceParts[active].includes("speaker");
-function reset() {
-  if (!orbit) return;
-  let dir = voice ? [0.58, -1.35, 0.73] : [0.52, -1.2, 0.57];
-  focus = voice ? v3(0, 0, 42) : v3(-54, -15, 81);
-  span = voice ? 202 : 339;
-  if (mode === "simulate") {
-    span = voice ? 263 : 850;
-    dir = voice ? [1, -0.44, 0.34] : [0.48, -0.87, 1.35];
-    focus = voice ? v3(0, 0, 49) : v3(0, -220, 70);
-  } else if (voice) {
-    const view = book.steps[active - 1]?.view;
-    if (view === "tray") {
-      focus.z = 4;
-      dir = [0.4, -0.9, 1.9];
-      span = 186;
-    }
-    if (view === "board") {
-      focus.z = 82;
-      span = 139;
-      dir = [0.18, -0.36, 1.49];
-    }
-    if (view === "ports") {
-      focus.z = 70;
-      dir = loose() ? [1.1, -0.8, 1] : [-1.8, 0.76, 0.7];
-      span = loose() ? 139 : 163;
-    }
-  } else {
-    if (active === 2 || active === 9) {
-      focus = v3(-126, -46, 76);
-      span = 253;
-    } else if (active >= 3 && active <= 8) {
-      focus = v3(0, 0, active === 5 ? 125 : active === 3 ? 45 : 88);
-      span = active === 5 ? 170 : 268;
-      if ([3, 6, 8].includes(active)) dir = [-1, 1.6, 0.7];
-    }
+const corner = v3(0, 0, 0);
+function corners(o, visit) {
+  // The box of a part where it is heading, not where it is on the way there.
+  if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+  const { min, max } = o.geometry.boundingBox,
+    { target, turn, origin } = o.userData;
+  for (let i = 0; i < 8; i++) {
+    corner.set(i & 1 ? max.x : min.x, i & 2 ? max.y : min.y, i & 4 ? max.z : min.z);
+    corner.applyEuler(turn).add(target).sub(origin);
+    visit(corner.applyQuaternion(rig.quaternion).add(rig.position));
   }
-  if (field) {
-    span = scan ? 440 : 535;
-    focus = v3(0, 0, scan ? 119 : 126);
-    dir = scan ? [-0.46, -1, 0.3] : [0.35, -1, 0.52];
-    if (mode === "simulate" && scan) {
-      span = 450;
-      focus.z = 119;
-    }
-    if (active === 2) {
-      if (scan) {
-        focus = v3(0, 0, 166);
-        span = 71;
-      } else {
-        focus = v3(44, -26, 78);
-        span = 355;
-      }
-    }
-    if (scan && active >= 5 && active <= 8) {
-      focus = active === 5 || active === 7 ? v3(5, -25, 34) : v3(78, 0, 164);
-      span = 222;
-      if (active === 6 || active === 8) dir = [-1, -0.58, 0.29];
-    }
-    if (plant && active === 5) {
-      focus = v3(116, -25, 20);
-      span = 168;
-      dir = [0.22, -0.67, 1.5];
-    }
-    if (plant && active === 7) {
-      focus = v3(-29, -26, 148);
-      span = 210;
-    }
+}
+function wanted(dir) {
+  const view = viewOf(guide, mode, active),
+    sim = mode === "simulate",
+    look = v3(...(dir || view.dir || [0, -1, 0.5])).normalize();
+  if (sim && !field) {
+    const span = voice ? 250 : 800;
+    return {
+      look: v3(...(voice ? [1, -0.44, 0.34] : [0.48, -0.87, 1.35])).normalize(),
+      focus: voice ? v3(0, 0, 49) : v3(0, -220, 70),
+      frame: [span, span * 0.66],
+    };
   }
-  if (separated) {
-    focus.z += loose() ? 20 : voice ? 56 : 48;
-    span *= 1.54;
+  const right = v3(0, 0, 1).cross(look).normalize(),
+    up = look.clone().cross(right),
+    axes = [right, up, look],
+    low = [1e9, 1e9, 1e9],
+    high = [-1e9, -1e9, -1e9];
+  for (const o of parts) {
+    if (!o.visible || (view.fit && !view.fit.some((k) => picks(k, o.userData)))) continue;
+    corners(o, (c) =>
+      axes.forEach((axis, i) => {
+        const along = c.dot(axis);
+        low[i] = Math.min(low[i], along);
+        high[i] = Math.max(high[i], along);
+      }),
+    );
   }
-  camera.zoom = 1;
-  camera.position.copy(focus).add(
-    v3(...dir)
-      .normalize()
-      .multiplyScalar(1250),
-  );
+  const center = v3(0, 0, 0);
+  axes.forEach((axis, i) => center.addScaledVector(axis, (low[i] + high[i]) / 2));
+  const room = 1.04 * (view.room || 1);
+  return { look, focus: center, frame: [(high[0] - low[0]) * room, (high[1] - low[1]) * room] };
+}
+const turnOf = (v) => [Math.atan2(v.y, v.x), Math.asin(T.MathUtils.clamp(v.z, -1, 1))];
+function place(t) {
+  const { from, to } = move,
+    [az, el] = from.turn,
+    [azTo, elTo] = to.turn,
+    around = T.MathUtils.euclideanModulo(azTo - az + Math.PI, 2 * Math.PI) - Math.PI,
+    a = az + around * t,
+    e = el + (elTo - el) * t;
+  focus.lerpVectors(from.focus, to.focus, t);
+  frame = from.frame.map((n, i) => n + (to.frame[i] - n) * t);
+  camera.zoom = from.zoom + (1 - from.zoom) * t;
+  camera.position
+    .set(Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e))
+    .multiplyScalar(1250)
+    .add(focus);
   orbit.target.copy(focus);
   orbit.update();
   resize();
+}
+/** Go to the view of this step. Keeps the reader's own angle when asked. */
+function reset(keep = false) {
+  if (!orbit || !parts.length) return;
+  const seen = camera.position.clone().sub(orbit.target).normalize(),
+    to = wanted(keep === true ? seen.toArray() : undefined);
+  to.turn = turnOf(to.look);
+  move = {
+    camera: true,
+    start: performance.now(),
+    time: settled && !calm.matches ? 620 : 0,
+    from: { turn: turnOf(seen), focus: orbit.target.clone(), frame, zoom: camera.zoom },
+    to,
+  };
+  settled = true;
+  shade(to);
+  advance(performance.now());
+}
+/** One frame of the way to the current step. */
+function advance(now) {
+  if (!move) return;
+  const t = move.time ? T.MathUtils.smootherstep(now - move.start, 0, move.time) : 1;
+  // A simulation places the parts itself.
+  if (mode !== "simulate") for (const o of parts) o.position.lerpVectors(o.userData.start, o.userData.target, t);
+  gl.shadowMap.needsUpdate = true;
+  if (move.camera) place(t);
+  else paint();
+  if (t >= 1) move = undefined;
+}
+function shade(to) {
+  let low = 1e9;
+  for (const o of parts) if (o.visible) corners(o, (c) => (low = Math.min(low, c.z)));
+  ground.position.z = low - 0.15;
+  const size = mode === "simulate" && !field ? (voice ? 160 : 460) : Math.max(...to.frame) * 0.9 + 60;
+  sun.target.position.copy(to.focus);
+  sun.position.set(210, -270, 460).normalize().multiplyScalar(1200).add(to.focus);
+  sun.target.updateMatrixWorld();
+  Object.assign(sun.shadow.camera, { left: -size, right: size, top: size, bottom: -size });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.normalBias = size / 900;
 }
 function setMode(next, n = 0) {
   mode = next;
@@ -185,7 +225,7 @@ function setMode(next, n = 0) {
     : drawing
       ? "Drawing · mm"
       : n
-        ? "Assembly · " + n + " / 10"
+        ? "Assembly · " + n + " / 10" + (guide.steps[n]?.note ? " · " + guide.steps[n].note : "")
         : "3D assembly · Drag to orbit";
   $("title").textContent = sim
     ? scan
@@ -329,59 +369,33 @@ function arrange() {
   platform.position.z = 0;
   pivot.rotation.z = 0;
   tilt.rotation.x = 0;
-  const sim = mode === "simulate";
+  const sim = mode === "simulate",
+    view = viewOf(guide, mode, active);
   if (deck) {
     deck.visible = sim;
     ray.visible = sim && !field;
     trial?.clear(sim);
   }
+  rig.position.z = 0;
+  rig.rotation.x = view.flip ? Math.PI : 0;
+  const before = parts.some((o) => o.visible);
   for (const o of parts) {
-    const d = o.userData;
-    const shown = voice && !sim && voiceParts[active];
-    // The two screw heads belong to the board group, but go in last.
-    const part = d.group === "board" && d.role === "illustration" ? "screws" : d.group;
-    o.visible = shown ? shown.includes(part) : sim || !active || active === 1 || d.stage <= active;
-    if (field) {
-      if (active === 2) o.visible = d.role === "print";
-      if (scan && active >= 3 && active < 9 && d.group === "gauge") o.visible = false;
-      o.position.copy(d.origin);
-      if (separated)
-        o.position.z +=
-          {
-            gauge: 120,
-            platter: 75,
-            filter: 83,
-            optics: 48,
-            case: 25,
-            rotor: 42,
-            probe: 88,
-            controller: 64,
-            hoses: 121,
-            cable: 83,
-            fork: 50,
-          }[d.group] || 0;
-      if (separated && d.group === "case") o.position.y += o.name === "Back plate" ? 58 : -58;
-      continue;
-    }
-    if (!voice && !sim && active >= 3 && active < 9 && ["tower", "target"].includes(d.group))
-      o.visible = false;
-    if (!voice && !sim && active === 9) o.visible = ["tower", "target"].includes(d.group);
-    o.position.copy(d.origin);
-    if (voice) {
-      o.rotation.x = loose() ? Math.PI : 0;
-      if (loose()) o.position.z += 164;
-    }
-    if (separated)
-      o.position.z +=
-        (loose()
-          ? { controller: 40 }
-          : { board: 98, controller: 70, spacers: 46, speaker: 26, tilt: 100, pan: 54, target: 48 })[d.group] || 0;
+    const d = o.userData,
+      was = o.visible;
+    o.visible = view.show.some((k) => picks(k, d));
+    const pose = view.pose?.[d.group];
+    d.turn.set(...(pose?.turn || [0, 0, 0]).map((n) => n * degrees));
+    o.rotation.copy(d.turn);
+    d.target.copy(d.origin).add(v3(...(pose?.move || [0, 0, 0])));
+    if (separated) d.target.add(d.apart);
+    // A part that joins at this step comes in from where it sits when the model is apart.
+    if (o.visible && !was && before && !sim) o.position.copy(d.target).addScaledVector(d.apart, 0.6);
+    else if (!was || sim) o.position.copy(d.target);
+    d.start.copy(o.position);
   }
   if (sim && !field) simulate(0);
-  paint();
 }
-const val = (k) => Number($(k).value),
-  degrees = Math.PI / 180;
+const val = (k) => Number($(k).value);
 function simulate(dt) {
   if (!deck || mode !== "simulate") return;
   let label, warn, a, b;
@@ -444,7 +458,7 @@ function simulate(dt) {
   ray.geometry.setFromPoints([a, b]);
   ray.geometry.computeBoundingSphere();
   ray.material.color.setHex(warn ? 0xdf4911 : 0x007960);
-  paint();
+  repaint();
 }
 async function load() {
   const r = await fetch("model.bin");
@@ -455,30 +469,50 @@ async function load() {
   const env = new T.PMREMGenerator(gl);
   scene.environment = env.fromScene(new RoomEnvironment(), 0.04).texture;
   env.dispose();
-  scene.environmentIntensity = 0.62;
-  const top = new T.DirectionalLight(0xfff6e5, 2.0);
-  top.position.set(210, -270, 380);
-  scene.add(top, new T.HemisphereLight(0xffffff, 0x8d9baf, 0.85));
+  scene.environmentIntensity = 0.55;
+  gl.toneMapping = T.NeutralToneMapping;
+  gl.toneMappingExposure = 0.8;
+  gl.shadowMap.enabled = true;
+  gl.shadowMap.type = T.PCFShadowMap;
+  gl.shadowMap.autoUpdate = false;
+  sun = new T.DirectionalLight(0xfff6e5, 1.4);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.near = 10;
+  sun.shadow.camera.far = 3000;
+  sun.shadow.bias = -0.0002;
+  sun.shadow.radius = 4;
+  scene.add(sun, sun.target, new T.HemisphereLight(0xffffff, 0xb9c2c9, 0.6));
+  ground = new T.Mesh(new T.PlaneGeometry(4000, 4000), new T.ShadowMaterial({ opacity: 0.16, depthWrite: false }));
+  ground.receiveShadow = true;
+  platform.add(ground);
   orbit = new OrbitControls(camera, gl.domElement);
   orbit.addEventListener("change", paint);
+  // The reader's hand wins over a camera that is still moving.
+  orbit.addEventListener("start", () => {
+    if (move) move.camera = false;
+  });
   orbit.minZoom = 0.4;
   orbit.maxZoom = 8;
-  for (const [name, col, group, stage, role, verts, faces] of data) {
+  for (const [name, col, group, , , verts, faces] of data) {
     const geo = new T.BufferGeometry();
     geo.setAttribute("position", new T.Float32BufferAttribute(verts.flat(), 3));
     geo.setIndex(faces.flat());
     geo.computeVertexNormals();
+    geo.computeBoundingBox();
     const mesh = new T.Mesh(
       geo,
       new T.MeshStandardMaterial({
         color: colors[col],
         metalness: ["metal", "brass", "slate"].includes(col) ? 0.61 : 0.12,
-        roughness: col === "lens" ? 0.15 : 0.48,
+        roughness: col === "lens" ? 0.15 : ["acrylic", "pcb", "foam", "rubber"].includes(col) ? 0.68 : 0.48,
         side: T.DoubleSide,
       }),
     );
     mesh.name = name;
+    mesh.castShadow = mesh.receiveShadow = true;
     if (col === "glass") {
+      mesh.castShadow = false;
       mesh.material.transparent = true;
       mesh.material.opacity = 0.22;
       mesh.material.depthWrite = false;
@@ -494,7 +528,18 @@ async function load() {
       mesh.position.z = -134.18;
     } else if (group === "pan") pivot.add(mesh);
     else rig.add(mesh);
-    mesh.userData = { group, stage, role, origin: mesh.position.clone() };
+    const at = mesh.position,
+      apart = Object.keys(guide.apart).find((k) => k[0] === "#" && picks(k, { name })) || group;
+    mesh.userData = {
+      name,
+      group,
+      origin: at.clone(),
+      start: at.clone(),
+      target: at.clone(),
+      turn: new T.Euler(),
+      apart: v3(...(guide.apart[apart] || [0, 0, 0])),
+    };
+    mesh.visible = false;
     parts.push(mesh);
     objects[name] = mesh;
   }
@@ -506,7 +551,7 @@ async function load() {
   platform.add(deck, ray);
   if (field) {
     deck.position.y = 0;
-    trial = experiment(scan, rig, pivot, tilt, objects, ray, paint);
+    trial = experiment(scan, rig, pivot, tilt, objects, ray, repaint);
     setMode(mode, active);
   }
   $("poster").hidden = true;
@@ -518,6 +563,7 @@ async function load() {
   const tick = (now) => {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
+    advance(now);
     if (field && mode === "simulate") trial.tick(dt);
     if (
       !voice &&
@@ -526,25 +572,26 @@ async function load() {
       (playing || Math.abs(pan - Math.atan2(val("offset"), val("depth"))) > 0.00001)
     )
       simulate(dt);
-    frame = requestAnimationFrame(tick);
+    requestAnimationFrame(tick);
   };
-  frame = requestAnimationFrame(tick);
+  requestAnimationFrame(tick);
 }
 $("build").onclick = () => setMode("build", active);
 $("simulate").onclick = () => setMode("simulate");
 $("draw").onclick = () => setMode("draw", active || 1);
-$("home").onclick = reset;
+$("home").onclick = () => reset();
 $("separate").onclick = () => {
   separated = !separated;
   $("separate").textContent = separated ? "Reassemble" : "Separate";
   arrange();
-  reset();
+  reset(true);
 };
 for (const [id, d] of [
   ["plus", 1.25],
   ["minus", 0.8],
 ])
   $(id).onclick = () => {
+    if (move) move.camera = false;
     camera.zoom = T.MathUtils.clamp(camera.zoom * d, 0.4, 8);
     camera.updateProjectionMatrix();
     paint();

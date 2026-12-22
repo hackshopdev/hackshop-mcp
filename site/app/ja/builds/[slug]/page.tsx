@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AssemblyExperienceLazy } from "@/components/exploded/AssemblyExperienceLazy";
-import { ExplodedViewerLazy } from "@/components/exploded/ExplodedViewerLazy";
 import { HardwareLink, HardwarePage, HardwareParts } from "@/components/japanese/HardwareUI";
 import styles from "@/components/japanese/japanese.module.css";
 import { buildPlanForDevice } from "@/lib/build-plan-data";
 import { embodimentRecipe, embodimentRecipeSlugs } from "@/lib/embodiment-recipes";
 import { MUSE_DESK_ORB_PACKAGE } from "@/lib/models/assemblies/muse-desk-orb";
-import { RESPEAKER_VOICE_NODE_ASSEMBLY } from "@/lib/models/assemblies/respeaker-voice-node";
+import { RESPEAKER_VOICE_NODE_PACKAGE } from "@/lib/models/assemblies/respeaker-voice-node";
 import { hardwareRecipeCopy } from "@/lib/japanese/HardwareRecipes";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 
@@ -29,8 +28,7 @@ export default async function Page({ params }: Props) {
     <div className={styles.actions}><HardwareLink href={`/ja/build/${recipe.device_id}`}>製作計画を開く</HardwareLink>
       <Link href={`/ja/builds/${slug}/film`}>設計アニメーションを見る</Link></div>
     <section className={styles.section} id="interactive-build"><h2>組み付けを 3D で見る</h2><p>ドラッグして角度を変え、部品の重なりとケーブルの位置を確認できます。</p>
-      <div>{slug === "muse-desk-orb" ? <AssemblyExperienceLazy pkg={MUSE_DESK_ORB_PACKAGE} /> :
-        <ExplodedViewerLazy model={RESPEAKER_VOICE_NODE_ASSEMBLY.model} steps={RESPEAKER_VOICE_NODE_ASSEMBLY.steps} variant="recipe" />}</div></section>
+      <div><AssemblyExperienceLazy pkg={slug === "muse-desk-orb" ? MUSE_DESK_ORB_PACKAGE : RESPEAKER_VOICE_NODE_PACKAGE} /></div></section>
     <section className={styles.section}><h2>最初の動作確認</h2><p>{copy.check}</p><p>{copy.limit}</p>
       <p>対象プロファイル <code>{recipe.software.board_profile}</code> · ESP-IDF <code>{recipe.software.esp_idf}</code></p>
       <p>レシピ {recipe.version} · 資料確認日 <time>{recipe.reviewed_at}</time></p>
