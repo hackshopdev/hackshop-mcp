@@ -62,6 +62,7 @@ function Inspector({ item, locale, close }: { item: GalleryItem; locale: Gallery
         {item.model && <p>{ja ? "ドラッグまたは左右キーで回転、ピンチまたは＋／−で拡大縮小。" : "Drag or use the arrow keys to turn. Pinch or use + and − to zoom."}</p>}
         <p>{ja ? "形状を説明するための3Dイラストです。寸法や端子の位置は実機の資料でご確認ください。" : "Illustrative model. Check the hardware reference for exact dimensions and connector locations."}</p>
         {item.detail && <p lang={item.detailLang}>{item.detail}</p>}
+        {item.credit && <p><a href={item.credit.href} rel="license noopener">{item.credit.text}</a></p>}
         <div className={styles.inspectActions}>
           <Link href={base + "/devices/" + item.id}>{ja ? "機器の詳細" : "Device profile"} ↗</Link>
           {item.guide && <Link href={base + "/reverse-engineering/" + item.guide}>{ja ? "工作ガイド" : "Build guide"} ↗</Link>}

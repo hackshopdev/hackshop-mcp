@@ -308,30 +308,6 @@ def cloth(name, pid, tint, sat=0.2, gain=1.0, bump=0.0006, scale=1.0):
     return m
 
 
-def sticks3_ports():
-    """What the maker's CAD of the case leaves empty: USB-C socket and white HY2.0-4P connector, placed from M5Stack's
-    size drawing (USB-C 2.3 to 5.6 mm, HY2.0 7.0 to 11.7 mm behind the front face, both centred). Device coordinates."""
-    steel, black = F.metal("s3-usb", "#c9cbcd", 0.22), F.plastic("s3-tongue", "#0c0c0d", 0.45)
-    white, tin = F.plastic("s3-hy", "#ece9e2", 0.38, sss=0.05), F.metal("s3-pin", "#c9c6bd", 0.25)
-    y = -0.0028
-    shell = F.slab("s3-usb", F.rounded_outline(0.00894, 0.00326, 0.00162, 14), 0.0066, steel, 0.00012)
-    hollow = F.slab("s3-cut", F.rounded_outline(0.00834, 0.00266, 0.00132, 14), 0.0060, steel, 0)
-    hollow.location.z = -0.0005
-    F.boolean(shell, hollow)
-    shell.location = (0, y, 0.0002)
-    back = F.slab("s3-usb-floor", F.rounded_outline(0.00834, 0.00266, 0.00132, 14), 0.0004, black)
-    back.location = (0, y, 0.0056)
-    tongue = F.rbox("s3-tongue", (0.0067, 0.0007, 0.0050), (0, y, 0.0033), black, 0.0001)
-    y = 0.0026
-    body = F.rbox("s3-hy", (0.0109, 0.0047, 0.0078), (0, y, 0.0043), white, 0.00015)
-    for size, loc in (((0.0087, 0.0033, 0.0066), (0, y, 0.0031)), ((0.0058, 0.0030, 0.0052), (0, y + 0.0020, 0.0024))):
-        F.boolean(body, F.rbox("s3-cut", size, loc, white, 0))
-    pins = [F.rbox("s3-pin", (0.0005, 0.0005, 0.0050), (-0.003 + 0.002 * i, y, 0.0040), tin, 0.0001) for i in range(4)]
-    for o in [o for o in bpy.data.objects if o.name.startswith("s3-cut")]:
-        o.hide_render = True
-    return [shell, back, tongue, body] + pins
-
-
 def remote():
     floor_z = -0.64
     # the arm: a soft roll along X, its near shoulder sloping towards the seat; the device lies on that slope
@@ -401,22 +377,15 @@ def remote():
     parts = [o for o in bpy.data.objects if o.name.startswith(("arm", "welt"))]
     # device: lying on its back, top edge up the slope
     rig, dev = R.device("m5stack-sticks3", R.ART / "push-to-talk-remote.png", 1.3)
-    ports = R.subject(sticks3_ports())
-    for o in dev:  # the case is mid-dark grey with a fine matte grain, not black
-        for sl in o.material_slots:
-            if sl.material and sl.material.name.startswith("sticks3-shell"):
-                sl.material = F.plastic("sticks3-grey", "#303033", 0.56, grain=5200, grain_depth=0.00002).mat
     lo, hi = F.bounds(dev)
     lie = Matrix.Translation((0, -hi.y, -(lo.z + hi.z) / 2))  # back at y = 0, centred
     flat = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))  # -Y -> +Z, +Z -> +Y
     seat = Matrix(((ex.x, ey.x, n0.x, ctr.x), (ex.y, ey.y, n0.y, ctr.y), (ex.z, ey.z, n0.z, ctr.z), (0, 0, 0, 1)))
     pose = seat @ flat @ lie
     rig.matrix_world = pose @ rig.matrix_world
-    for o in ports:
-        o.matrix_world = pose @ o.matrix_world
     bpy.context.view_layer.update()
     turn = Matrix.Translation((0, 0, 0)) @ Matrix.Rotation(math.radians(10), 4, "Z")
-    hold = F.rig("sofa", parts + [rig] + ports)
+    hold = F.rig("sofa", parts + [rig])
     place(hold, turn)
     # the room behind
     wall = R.surface("wall", "painted_plaster_wall", 1.0, tint="#e6d8bf", normal=0.5)

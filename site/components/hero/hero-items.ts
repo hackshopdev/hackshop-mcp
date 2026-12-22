@@ -4,7 +4,8 @@
 // docs/scene-asset-credits.md); captions and alt text say so. Nothing here is a
 // photo of a finished build.
 
-import { SEEED_MODEL_CREDIT, useCaseFor } from "../../lib/uses/data";
+import { SEEED_MODEL_CREDIT } from "../../lib/render-credits";
+import { useCaseFor } from "../../lib/uses/data";
 
 export type HeroLocale = "en" | "ja";
 
