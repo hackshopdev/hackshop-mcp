@@ -1,10 +1,22 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createElement } from "../site/node_modules/react";
 import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
+import BoardPage from "../site/app/(en)/muse/[slug]/page";
+import JapaneseBoardPage from "../site/app/ja/muse/[slug]/page";
+import { DeviceFigure } from "../site/components/device-feedback/DeviceReference";
 import { RotatingHero } from "../site/components/hero/RotatingHero";
 import { heroCopy, heroItems } from "../site/components/hero/hero-items";
 import { USE_CASES } from "../site/lib/uses/data";
+import { allBoardSlugs, deviceIdForSlug } from "../site/lib/board-slugs";
+import { deviceReference } from "../site/lib/device-reference";
 import { galleryItems } from "../site/lib/gallery";
+
+// The board pages render client buttons that ask for the router.
+vi.mock("../site/node_modules/next/navigation.js", async (original) => ({
+  ...(await original<object>()),
+  useRouter: () => ({ push: () => undefined }),
+  usePathname: () => "/",
+}));
 
 const LICENSE = "https://creativecommons.org/licenses/by-sa/4.0/";
 
@@ -37,15 +49,54 @@ describe("CC BY-SA credit for pictures made from Seeed models", () => {
     expect(html).toContain(`href="${LICENSE}"`);
     expect(html).toMatch(/Seeed Studio/);
   });
+});
 
-  it("the gallery credits the reTerminal pictures, which show Seeed's own model", () => {
+const BY = "https://creativecommons.org/licenses/by/4.0/";
+/** Library pictures made from a maker's CC-licensed 3D file; sources in docs/scene-asset-credits.md. */
+const CREDITED: Record<string, { href: string; text: RegExp }> = {
+  "home-assistant-voice-pe": { href: BY, text: /Voice PE.*Nabu Casa \/ Home Assistant.*CC BY 4\.0/ },
+  "seeed-recomputer-super-j4012": { href: LICENSE, text: /reComputer Super.*Seeed Studio.*CC BY-SA 4\.0/ },
+  "seeed-respeaker-lite-xiao-esp32s3": { href: LICENSE, text: /reSpeaker Lite.*XIAO.*Seeed Studio.*CC BY-SA 4\.0/ },
+  "seeed-reterminal-e1001": { href: LICENSE, text: /reTerminal.*Seeed Studio.*CC BY-SA 4\.0/ },
+  "seeed-reterminal-e1002": { href: LICENSE, text: /reTerminal.*Seeed Studio.*CC BY-SA 4\.0/ },
+};
+const ids = Object.keys(CREDITED);
+
+/** The text of the licence link in some markup. */
+function licenceLink(html: string, href: string): string | undefined {
+  return html.match(new RegExp(`<a[^>]*href="${href}"[^>]*>([^<]*)</a>`))?.[1];
+}
+
+describe("credit for library pictures made from a maker's CC-licensed file", () => {
+  it.each(["en", "ja"] as const)("the %s gallery credits exactly these devices", (locale) => {
+    const credited = galleryItems(locale).filter((item) => item.credit);
+    expect(credited.map((item) => item.id).sort()).toEqual(ids);
+    for (const item of credited) {
+      expect(item.credit?.href).toBe(CREDITED[item.id].href);
+      expect(item.credit?.text).toMatch(CREDITED[item.id].text);
+    }
+  });
+
+  it.each(ids)("%s shows it on the device page in both languages", (id) => {
     for (const locale of ["en", "ja"] as const) {
-      const credited = galleryItems(locale).filter((item) => item.credit);
-      expect(credited.map((item) => item.id).sort()).toEqual(["seeed-reterminal-e1001", "seeed-reterminal-e1002"]);
-      for (const item of credited) {
-        expect(item.credit?.href).toBe(LICENSE);
-        expect(item.credit?.text).toMatch(/Seeed Studio.*CC BY-SA 4\.0/);
-      }
+      const html = renderToStaticMarkup(createElement(DeviceFigure, { reference: deviceReference(id, locale)!, locale }));
+      expect(html).toContain(`/renders/${id}/`);
+      expect(licenceLink(html, CREDITED[id].href)).toMatch(CREDITED[id].text);
+    }
+  });
+
+  const boards = allBoardSlugs().filter((slug) => ids.includes(deviceIdForSlug(slug)!));
+
+  it("covers every credited device that has a board page", () => {
+    expect(boards.sort()).toEqual(["home-assistant-voice-pe", "reterminal-e1001", "reterminal-e1002"]);
+  });
+
+  it.each(boards)("%s shows it on the board page in both languages", async (slug) => {
+    const id = deviceIdForSlug(slug)!;
+    for (const Page of [BoardPage, JapaneseBoardPage]) {
+      const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ slug }) }));
+      expect(html).toContain(`/renders/${id}/hero.webp`);
+      expect(licenceLink(html, CREDITED[id].href)).toMatch(CREDITED[id].text);
     }
   });
 });

@@ -12,11 +12,13 @@ screens from `scripts/blender/hero_screens.py`; sources and licences in the tabl
 - `site/public/body/`: `robot`, `microphone`, `speaker`
 - `site/public/tools/`: `esp32-failed-to-connect`, `esp32-usb-driver-finder`, `muse-board-picker`
 - `site/public/renders/`: the M5Stack StickS3, StickC Plus2, StopWatch, CoreS3 and StackChan,
-  the Seeed reTerminal E1001 and E1002 (one STEP file for both, CC BY-SA 4.0, credited on the
-  device, board and gallery pages through `site/lib/render-credits.ts`), the Seeed reSpeaker Lite,
-  the Home Assistant Voice PE and the Waveshare 1.75C. The GeekMagic SmallTV Ultra and the Amazon
+  the Seeed reTerminal E1001 and E1002 (one STEP file for both, CC BY-SA 4.0), the Seeed reSpeaker
+  Lite with its XIAO ESP32-S3 (CC BY-SA 4.0), the Home Assistant Voice PE (CC BY 4.0) and the
+  Waveshare 1.75C. The CC BY and CC BY-SA ones are credited on the device, board and gallery pages
+  through `site/lib/render-credits.ts`. The GeekMagic SmallTV Ultra and the Amazon
   Echo Show 5 (1st and 2nd gen) and Echo Show 8 (1st gen) have no published 3D file, so they are
-  modelled from their product photos and published sizes. Ports, labels and buttons that a maker's file leaves out are ours.
+  modelled from their product photos and published sizes. Ports, labels and buttons that a maker's
+  file leaves out are ours.
 - `site/public/bench/`: the StopWatch counter and SmallTV signal films, with the same models.
 
 **Blender renders of our own models**, built from product photos and published sizes, with no
@@ -32,8 +34,11 @@ downloaded 3D file:
   photos and drawings. The copper traces are filler, not the real routing.
   The nine local AI boards and computers (`scripts/blender/catalog/ai-boards.json`) are drawn the same way:
   five Jetson kits and computers, two Raspberry Pi AI HATs, the Hailo-8 M.2 module and the Synaptics Coralboard.
-  One of them, the Seeed reComputer Super, does start from a download: Seeed's published STEP file, converted by
-  `recomputer_cad.py`. The STEP file is not kept here.
+  One of them, the Seeed reComputer Super, does start from a download: Seeed's published
+  [STEP file](https://files.seeedstudio.com/products/NVIDIA-Jetson/reComputer%20Super%20J401.stp), linked from its
+  [wiki page](https://wiki.seeedstudio.com/recomputer_jetson_super_getting_started/) (CC BY-SA 4.0,
+  [licence page](https://wiki.seeedstudio.com/License/)) and converted by `recomputer_cad.py`. The STEP file is not
+  kept here. It is credited through `site/lib/render-credits.ts` too.
 - `site/public/builds/`: the Desk Orb and Voice Node films (`scripts/blender/films/`) and the community
   covers, which are frames of those films. The orb uses the
   Waveshare case built for the scenes above and our own printable stand; the node uses Seeed's
