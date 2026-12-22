@@ -2037,8 +2037,8 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         "m5stack-stopwatch": (device_stopwatch, "flat", -16, -10, 46, 1.34),
         "waveshare-esp32-s3-touch-amoled-1-75c": (device_waveshare, "up", -14, -24, 14, 1.14),
         "geekmagic-smalltv-ultra": (device_smalltv, "up", -20, 16, 17, 1.04),
-        "seeed-reterminal-e1001": (device_reterminal, "up", -16, -28, 15, 1.12),
-        "seeed-reterminal-e1002": (lambda: device_reterminal("screen-week.png", ink=True), "up", -16, -28, 15, 1.12),
+        "seeed-reterminal-e1001": (device_reterminal, "up", -16, -28, 15, 1.2),
+        "seeed-reterminal-e1002": (lambda: device_reterminal("screen-week.png", ink=True), "up", -16, -28, 15, 1.2),
         "amazon-echo-show-5-2nd-gen-techo5": (device_echo, "up", 14, -20, 10, 1.34),
     }
     DEV = {"fridge-calendar": device_reterminal, "desk-buddy": device_cores3, "ai-charm": device_waveshare,
@@ -2513,6 +2513,8 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         k = max((b - a)) / 0.07
         hero_studio("#8d9a90", k)
         exposure = -1.6
+        if slug.startswith("hero-seeed-reterminal"):  # the wide, reflective panel reads grey at the others' exposure
+            exposure = -1.15
         look = "AgX - Medium High Contrast"
         for m in bpy.data.materials:  # screens read at the same brightness in every picture
             if m.name.endswith("-screen") and m.name not in ("echo-screen", "ret-screen"):
