@@ -536,6 +536,26 @@
               "null"
             ]
           },
+          "stock": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "out_of_stock",
+                  "end_of_life"
+                ]
+              },
+              "checked": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "description": "Set when the seller showed the board sold out or end of life on the checked date."
+          },
           "difficulty": {
             "oneOf": [
               {
@@ -733,7 +753,10 @@
                 "led-lighting",
                 "large-display",
                 "outdoor",
-                "device-reuse"
+                "gps-cellular",
+                "device-reuse",
+                "offline",
+                "ai-accelerator"
               ]
             },
             "description": "What the idea needs that these boards can't do. Any entry keeps fit at partial."
@@ -1011,6 +1034,36 @@
               ]
             },
             "description": "Other hackshop MCP calls worth making for this idea, e.g. firmware playbooks when it reuses or reflashes a device."
+          },
+          "devices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "device_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "price_label": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "owned": {
+                  "type": "boolean"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Jetson, Hailo and Coral boards the idea names. They have device pages, not build plans."
           }
         },
         "required": [

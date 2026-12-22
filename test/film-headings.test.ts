@@ -5,7 +5,7 @@ import { expect, it } from "vitest";
 import { OrbFilm } from "../site/components/exploded/OrbFilm";
 import { HardwarePage } from "../site/components/japanese/HardwareUI";
 import { MUSE_DESK_ORB_PACKAGE as pkg } from "../site/lib/models/assemblies/muse-desk-orb";
-import { RESPEAKER_VOICE_NODE_FILM_MODEL } from "../site/lib/models/assemblies/respeaker-voice-node-film";
+import { RESPEAKER_VOICE_NODE_PACKAGE as voice } from "../site/lib/models/assemblies/respeaker-voice-node";
 
 // QA: /ja/builds/*/film had two h1s (the page title and the film's own title).
 // Each page should have exactly one.
@@ -18,7 +18,7 @@ const h1s = (html: string) => (html.match(/<h1[\s>]/g) ?? []).length;
 it("the Japanese film pages have one h1: the page title", () => {
   for (const [slug, film] of [
     ["muse-desk-orb", createElement(OrbFilm, { model: pkg.model, variant: "orb", assembly: pkg })],
-    ["muse-respeaker-voice-node", createElement(OrbFilm, { model: RESPEAKER_VOICE_NODE_FILM_MODEL, variant: "voice-node" })],
+    ["muse-respeaker-voice-node", createElement(OrbFilm, { model: voice.model, variant: "voice-node", assembly: voice })],
   ] as const) {
     const html = render(createElement(HardwarePage, { title: "設計映像", intro: "" }, film), `/ja/builds/${slug}/film`);
     expect(h1s(html), slug).toBe(1);

@@ -16,6 +16,8 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 PUBLIC = ROOT / "site/public/renders"
+# Rendered from the makers' files or measured models by photoreal_scenes.py (see README.md). Only their notes live here.
+PHOTOREAL = {"m5stack-cores3", "amazon-echo-show-5-2nd-gen-techo5"}
 
 
 def sources():
@@ -65,7 +67,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     args.logs.mkdir(parents=True, exist_ok=True)
     sync_sources()
-    groups = sources()
+    groups = {device: group for device, group in sources().items() if device not in PHOTOREAL}
+    if PHOTOREAL.intersection(args.devices):
+        parser.error(f"photoreal_scenes.py renders {sorted(PHOTOREAL.intersection(args.devices))}")
     popular = json.loads((ROOT/"site/lib/gallery-popular.json").read_text())
     devices = args.devices or list(dict.fromkeys([d for d in popular if d in groups] + sorted(groups)))
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:

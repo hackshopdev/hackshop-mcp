@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { loadCatalog } from "../src/catalog/load.js";
+import { allInStock } from "./helpers/stock.js";
 import type { DeviceEntry } from "../src/catalog/schema.js";
 import { printablesFor, setLoadedPlatforms } from "../src/platforms/index.js";
 import { Platforms, type PlatformBoard } from "../src/platforms/schema.js";
@@ -14,7 +15,8 @@ const platforms = Platforms.parse(
 );
 
 function run(input: unknown) {
-  return planGadget(planGadgetInput.parse(input), devices);
+  // Needs, size and price only; test/plan-stock.test.ts covers sold-out boards.
+  return planGadget(planGadgetInput.parse(input), allInStock(devices));
 }
 
 function boardFor(deviceId: string): PlatformBoard {

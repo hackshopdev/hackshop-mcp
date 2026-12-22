@@ -23,6 +23,7 @@ The screens are illustrative content matching each page's copy, not real firmwar
 from __future__ import annotations
 
 import hashlib
+import importlib
 import json
 import math
 import os
@@ -850,9 +851,9 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         img.colorspace_settings.name = colorspace
         return img
 
-    def screen_mat(name, path, strength, epaper=False, smudge=0.10, flip=False):
+    def screen_mat(name, path, strength, epaper=False, smudge=0.10, flip=False, ink=False):
         """Lit panel under cover glass. LCD/AMOLED: emission of the UI (true black stays black) with
-        the glass's own reflections on top. E-paper: reflective, not emissive."""
+        the glass's own reflections on top. E-paper: reflective, not emissive; ink=True keeps colored inks."""
         m = Mat(name)
         tex = m.node("ShaderNodeTexImage")
         tex.image = image(path)
@@ -874,6 +875,12 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
             ramp.color_ramp.elements[1].color = (0.50, 0.50, 0.475, 1)
             m.link(tex.outputs["Color"], ramp.inputs["Fac"])
             m.link(ramp.outputs["Color"], m.bsdf.inputs["Base Color"])
+            if ink:  # the art's own colors, at the panel's reflectance
+                dim = m.node("ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY")
+                dim.inputs["Factor"].default_value = 1.0
+                dim.inputs[7].default_value = (0.65, 0.65, 0.65, 1)
+                m.link(tex.outputs["Color"], dim.inputs[6])
+                m.link(dim.outputs[2], m.bsdf.inputs["Base Color"])
             m.set(Roughness=0.75, Coat_Weight=0.35, Coat_Roughness=0.18, Coat_IOR=1.5)
             return m
         m.set(Base_Color=(0.003, 0.003, 0.004, 1), Emission_Strength=strength, Specular_IOR_Level=0.5)
@@ -1327,16 +1334,37 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         objs += [scr, cam_ring, lens, prox]
         return objs
 
+    def room_model(name):
+        """A device from rooms/models/: metres, screen facing -Y, top +Z. Those files use films/film_lib.py."""
+        for d in ("films", "rooms"):
+            if str(HERE / d) not in sys.path:
+                sys.path.insert(0, str(HERE / d))
+        return importlib.import_module(f"models.{name}")
+
+    def loose(objs):
+        """Bake the poses and centre the parts, as orient() leaves the other devices."""
+        bpy.context.view_layer.update()
+        for o in objs:
+            w = o.matrix_world.copy()
+            o.parent = None
+            o.matrix_world = w
+        bpy.context.view_layer.update()
+        lo, hi = bounds(objs)
+        for o in objs:
+            o.matrix_world = Matrix.Translation(-(lo + hi) / 2) @ o.matrix_world
+        bpy.context.view_layer.update()
+        return objs
+
     def device_cores3():
-        objs = cores3_parts("#2b2d31", "screen-desk-buddy.png")
-        mm(objs)
-        _, c = orient(objs, (0, 1, 0), (0, 0, 1))
-        return objs, Vector((0, -0.0001, (4.6 - 0) * 0.001 - c.z + 0.0))
+        rig_, objs = room_model("m5stack_cores3").build(CACHE, PAINT / "screen-desk-buddy.png", PAINT, glow=4.5)
+        loose(objs)
+        bpy.data.objects.remove(rig_, do_unlink=True)
+        return objs, None
 
     def device_stick(kind):
         if kind == "sticks3":
             parts = stl_parts(CACHE / "cad/m5stack-sticks3/StickS3.stl", centre=(12, 24, -5), radius=12)
-            shellc, front, n = "#141517", -0.08, (0, 0, 1)
+            shellc, front, n = "#3f4043", -0.08, (0, 0, 1)
             win_c, win = (12.0, 30.94), (14.75, 25.0)
             btn_c, btn = (12.0, 10.56), (11.6, 2.1)
             up = (0, 1, 0)
@@ -1383,7 +1411,7 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         scr.location = (win_c[0], win_c[1] + (0.6 if kind == "sticks3" else 0.0), front - sgn * 0.13)
         objs.append(scr)
         if kind == "sticks3":
-            b = rrect_slab("sticks3-key1", btn[0], btn[1], 1.4, 1.0, plastic("sticks3-key1", "#1c63d8", 0.25, coat=0.6,
+            b = rrect_slab("sticks3-key1", btn[0], btn[1], 2.0, 1.0, plastic("sticks3-key1", "#1e8fe0", 0.32, coat=0.3,
                                                                               sss=0.3), bevel=0.3)
             b.location = (btn_c[0], btn_c[1], front - 1.0)
             objs.append(b)
@@ -1406,6 +1434,8 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
             objs.append(t)
         mm(objs)
         _, c = orient(objs, n, up)
+        if kind == "sticks3":
+            objs += room_model("m5stack_sticks3").fittings(bounds(objs), PAINT)
         return objs, None
 
     def round_arcs(ob, max_len=1.0):
@@ -1500,7 +1530,8 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         _, c = orient(objs, (1, 0, 0), (0, 1, 0))
         return objs, None
 
-    def device_reterminal():
+    def device_reterminal(art="screen-fridge-calendar.png", ink=False):
+        """reTerminal E1001 and E1002: Seeed's CAD is one file for both, only the panel behind the mask differs."""
         before = set(bpy.data.objects)
         bpy.ops.wm.obj_import(filepath=str(CACHE / "cad/reterminal-e1001.obj"), forward_axis="Y", up_axis="Z")
         objs = []
@@ -1511,22 +1542,40 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
             else:
                 bpy.data.objects.remove(o, do_unlink=True)
         frame = plastic("ret-frame", "#ecebe7", 0.38)
-        back = metal("ret-back", "#d9dadb", 0.36, blast=0.03)
-        grey = metal("ret-nut", "#8a8c8e", 0.3)
+        back = plastic("ret-back", "#e9e8e4", 0.46)
+        grey = metal("ret-nut", "#b9bbbd", 0.3)
         green = plastic("ret-green", "#2fb36b", 0.3, coat=0.3)
         white_btn = plastic("ret-btn", "#e2e2de", 0.35)
         panel = Mat("epaper-border")
         panel.set(Base_Color=(0.42, 0.42, 0.40, 1), Roughness=0.7, Coat_Weight=0.35, Coat_Roughness=0.15)
         for o in objs:
             vid = int(o.name.split("_")[0][1:])
-            mat = {1: back, 4: frame, 13: white_btn, 14: green, 23: frame}.get(vid)
+            # 19 is the white front mask that carries the picture window; 20 to 22 are the tape behind it
+            mat = {1: back, 4: frame, 13: white_btn, 14: green, 19: frame, 23: frame}.get(vid)
             if mat is None:
-                mat = panel if 19 <= vid <= 22 else grey
+                mat = panel if 20 <= vid <= 22 else grey
             finish_shell(o, mat, 0.00015 if vid in (1, 4) else 0.00006)
-        # active area 163.2 x 97.92 mm on the panel top (z = 3.7), a little above centre
-        scr = quad("ret-screen", 163.2, 97.92, screen_mat("ret-screen", PAINT / "screen-fridge-calendar.png", 0, epaper=True))
-        scr.location = (0.0, 63.0, 3.715)
+        # The window in Seeed's CAD runs from y = 16.4 to 113.9 mm of 120, so its middle is 65.15 mm up;
+        # the panel sits behind the mask (z = 2.7) and its tape (z = 2.55).
+        scr = quad("ret-screen", 163.2, 97.92, screen_mat("ret-screen", PAINT / art, 0, epaper=True, ink=ink))
+        scr.location = (0.0, 65.15, 2.5)
         objs.append(scr)
+        slot = plastic("ret-slot", "#17181a", 0.6)
+        for x in (-37.5, 37.5):  # cross-head screws: the CAD has only their threaded sleeves
+            for y in (8.0, 114.0):
+                objs.append(cyl("ret-screw", 2.35, 1.0, (x, y, -12.2), grey))
+                objs += [rbox("ret-slot", s, (x, y, -12.7), slot, bevel=0) for s in ((2.6, 0.5, 0.1), (0.5, 2.6, 0.1))]
+        if (PAINT / "ret-back.png").exists():  # printed icons and the rating label, just off the back face
+            m = Mat("ret-print")
+            t = m.node("ShaderNodeTexImage")
+            t.image = image(PAINT / "ret-back.png")
+            m.link(t.outputs["Color"], m.bsdf.inputs["Base Color"])
+            m.link(t.outputs["Alpha"], m.bsdf.inputs["Alpha"])
+            m.set(Roughness=0.45)
+            p = quad("ret-print", 87.4, 119.2, m)
+            p.rotation_euler = (0, math.pi, 0)
+            p.location = (0.0, 59.9, -13.03)
+            objs.append(p)
         mm(objs)
         _, c = orient(objs, (0, 0, 1), (0, 1, 0))
         return objs, None
@@ -1594,76 +1643,15 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         return objs, None
 
     def device_echo():
-        # Echo Show 5 (2nd gen, charcoal). Amazon publish no CAD, so this is built from the product's
-        # published size (148 x 86 x 73 mm) and photos: one black glass front leaning back a little, a
-        # 5.5" 960 x 480 panel, camera top right, three buttons + a camera shutter on top, fabric back.
-        W, H, D = 148.0, 86.0, 73.0
-        lean = math.radians(13)
-        fy = H * math.tan(lean)
-        top_d = 13.0
-        prof = [(0.0, 0.0), (fy, H), (fy + top_d, H)]
-        cy0, a_y = fy + top_d, D - (fy + top_d)
-        for i in range(1, 25):
-            t = math.radians(90 * i / 24)
-            prof.append((cy0 + a_y * math.sin(t), H * math.cos(t) ** 0.85))
-        bm = bmesh.new()
-        L = [bm.verts.new((-W / 2, y, z)) for y, z in prof]
-        R = [bm.verts.new((W / 2, y, z)) for y, z in prof]
-        n = len(prof)
-        bm.faces.new(L)
-        bm.faces.new(list(reversed(R)))
-        for i in range(n):
-            bm.faces.new((L[(i + 1) % n], L[i], R[i], R[(i + 1) % n]))
-        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
-        fab = Mat("echo-fabric")
-        vec = coord(fab, "Object", 1.0)
-        knit = fab.node("ShaderNodeTexWave", wave_type="BANDS", bands_direction="X")
-        knit.inputs["Scale"].default_value = 2400.0
-        knit.inputs["Distortion"].default_value = 1.2
-        fab.link(vec, knit.inputs["Vector"])
-        knit2 = fab.node("ShaderNodeTexWave", wave_type="BANDS", bands_direction="Z")
-        knit2.inputs["Scale"].default_value = 1800.0
-        fab.link(vec, knit2.inputs["Vector"])
-        mul = fab.node("ShaderNodeMath", operation="MULTIPLY")
-        fab.link(knit.outputs["Fac"], mul.inputs[0])
-        fab.link(knit2.outputs["Fac"], mul.inputs[1])
-        col = fab.node("ShaderNodeValToRGB")
-        col.color_ramp.elements[0].color = lin("#141518")
-        col.color_ramp.elements[1].color = lin("#2b2d31")
-        fab.link(noise(fab, vec, 2200.0, 2.0), col.inputs["Fac"])
-        fab.link(col.outputs["Color"], fab.bsdf.inputs["Base Color"])
-        fab.set(Roughness=0.95, Sheen_Weight=0.2, Sheen_Roughness=0.5, Sheen_Tint=(0.8, 0.8, 0.85, 1))
-        b = bump(fab, mul.outputs["Value"], 0.45, 0.00025)
-        fab.link(b.outputs["Normal"], fab.bsdf.inputs["Normal"])
-        body = mesh_obj("echo-body", bm, fab)
-        bevel_mod(body, 4.5, 35, 6)
-        objs = [body]
-        # front frame: x right, u up the face, nrm out of the face
-        u = Vector((0, math.sin(lean), math.cos(lean)))
-        nrm = Vector((0, -math.cos(lean), math.sin(lean)))
-        F = Matrix((Vector((1, 0, 0)), u, nrm)).transposed().to_4x4()
-        C = Vector((0, fy / 2, H / 2))
-        face_h = H / math.cos(lean)
-
-        def on_face(obj, x, y, lift):
-            obj.matrix_world = Matrix.Translation(C + nrm * lift + Vector((x, 0, 0)) + u * y) @ F
-
-        g = rrect_slab("echo-glass", W - 2.5, face_h - 2.5, 1.3, 7.0, glass_black("echo-glass", 0.08), bevel=0.45)
-        on_face(g, 0, 0, -0.2)
-        scr = quad("echo-screen", 124.9, 62.5, screen_mat("echo-screen", PAINT / "screen-old-echo-muse-speaker.png", 3.0))
-        on_face(scr, -2.0, -1.0, 1.12)
-        lens = cyl("echo-cam", 1.3, 0.2, (0, 0, 0), plastic("echo-cam", "#07070c", 0.08, coat=1.0), seg=48)
-        on_face(lens, W / 2 - 15.0, face_h / 2 - 7.5, 1.12)
-        objs += [g, scr, lens]
-        btn = plastic("echo-btn", "#2a2c2f", 0.55)
-        for x in (W / 2 - 50, W / 2 - 37, W / 2 - 24):
-            objs.append(rbox("echo-button", (8.5, 5.0, 1.8), (x, fy + top_d * 0.5, H + 0.2), btn, bevel=0.8))
-        objs.append(rbox("echo-shutter", (7.0, 2.6, 1.6), (W / 2 - 11, fy + top_d * 0.5, H + 0.25),
-                         plastic("echo-shutter", "#1a1b1d", 0.45), bevel=0.6))
-        objs.append(rbox("echo-foot", (W - 24, D - 18, 0.8), (0, D / 2 + 2, 0.3), plastic("echo-foot", "#1b1b1b", 0.85),
-                         bevel=0.3))
-        mm(objs)
-        _, c = orient(objs, (0, -1, 0), (0, 0, 1))
+        """Echo Show 5 (2nd gen, charcoal). Amazon publish no CAD: see rooms/models/amazon_echo_show_5_2nd_gen.py."""
+        objs = loose(room_model("amazon_echo_show_5_2nd_gen").build(PAINT / "screen-old-echo-muse-speaker.png", glow=3.4))
+        for o in objs:  # the kitchen's window lifts the charcoal; under the studio lamps it needs its lighter shade
+            for m in o.data.materials:
+                if m.name == "echo-fabric":
+                    br = next(n for n in m.node_tree.nodes if n.type == "TEX_BRICK")
+                    br.inputs["Color1"].default_value, br.inputs["Color2"].default_value = lin("#4a4d53"), lin("#33353a")
+                elif m.name == "echo-frame":
+                    m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = lin("#2b2d31")
         return objs, None
 
     # ------------------------------------------------------------ /body product shots
@@ -2049,6 +2037,9 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         "m5stack-stopwatch": (device_stopwatch, "flat", -16, -10, 46, 1.34),
         "waveshare-esp32-s3-touch-amoled-1-75c": (device_waveshare, "up", -14, -24, 14, 1.14),
         "geekmagic-smalltv-ultra": (device_smalltv, "up", -20, 16, 17, 1.04),
+        "seeed-reterminal-e1001": (device_reterminal, "up", -16, -28, 15, 1.12),
+        "seeed-reterminal-e1002": (lambda: device_reterminal("screen-week.png", ink=True), "up", -16, -28, 15, 1.12),
+        "amazon-echo-show-5-2nd-gen-techo5": (device_echo, "up", 14, -20, 10, 1.34),
     }
     DEV = {"fridge-calendar": device_reterminal, "desk-buddy": device_cores3, "ai-charm": device_waveshare,
            "muse-stopwatch": device_stopwatch, "claude-lamp": lambda: device_stick("plus2"),
@@ -2524,9 +2515,11 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         exposure = -1.6
         look = "AgX - Medium High Contrast"
         for m in bpy.data.materials:  # screens read at the same brightness in every picture
-            if m.name.endswith("-screen") and m.name != "echo-screen":
+            if m.name.endswith("-screen") and m.name not in ("echo-screen", "ret-screen"):
                 m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = \
                     2.6 if m.name.startswith("plus2") else 5.6
+        if slug == "hero-amazon-echo-show-5-2nd-gen-techo5":  # leaning glass mirrors the fill lamp as a grey slab
+            bpy.data.objects["fill"].visible_glossy = False
         cam = product_camera(az, el, frac=frac, fstop=26.0, lens=95.0)
         # a dim card in the mirror direction of the glass: its soft edge draws a sheen across half the screen
         n = Vector((0, 0, 1)) if pose in ("flat", "top") else Matrix.Rotation(math.radians(turn), 3, "Z") @ Vector((0, -1, 0))
@@ -2664,7 +2657,14 @@ if __name__ == "__main__":
         elif cmd == "fetch":
             cmd_fetch()
         elif cmd == "paint":
-            paint_all(cache_dir() / "paint")
+            dest = cache_dir() / "paint"
+            paint_all(dest)
+            sys.path.insert(0, str(HERE))
+            import hero_screens  # the printed labels on the StickS3, CoreS3 and reTerminal cases
+
+            hero_screens.sticks3_labels(dest)
+            hero_screens.desk_art.cores3_labels(dest)
+            hero_screens.reterminal_back("E1001", "100073581").save(dest / "ret-back.png")
         elif cmd == "render":
             cmd_render(rest)
         elif cmd == "publish":

@@ -6,6 +6,7 @@ import {
   deviceIdForSlug,
 } from "../build-plan/buy-links.js";
 import { buildUrls } from "../build-plan/index.js";
+import { DEVICE_NICKNAMES } from "./device-names.js";
 import { buildLinks } from "./links.js";
 import { applyBrickRiskSafety } from "./safety.js";
 import type {
@@ -87,6 +88,8 @@ export interface AssessOutput {
     next_steps: string[];
   };
   did_you_mean?: DeviceSuggestion[];
+  /** Reverse-engineering examples that name the device when the catalog doesn't have it. */
+  related_examples?: Array<{ id: string; title: string }>;
   message?: string;
 }
 
@@ -136,6 +139,7 @@ function deviceKeys(device: DeviceEntry): string[] {
   if (slug) keys.push(slug);
   const alias = EBAY_QUERIES[device.id];
   if (alias) keys.push(alias);
+  keys.push(...(DEVICE_NICKNAMES[device.id] ?? []));
   return keys;
 }
 
@@ -148,6 +152,12 @@ function sortBySpecificity(devices: DeviceEntry[]): DeviceEntry[] {
     return a.id.localeCompare(b.id);
   });
 }
+
+const COMMON_NAME_WORDS = new Set([
+  "google", "amazon", "apple", "samsung", "philips", "seeed", "espressif", "waveshare", "m5stack", "raspberry",
+  "home", "mini", "zero", "plus", "pro", "max", "nano", "smart", "gen", "generation", "board", "kit", "device",
+  "esp32", "display", "touch", "wifi", "the", "with",
+]);
 
 function tokenMatches(queryToken: string, candidateTokens: string[]): boolean {
   return candidateTokens.some((candidate) =>
@@ -297,8 +307,14 @@ export function resolveDevice(
     return { status: "matched", device: top.device, matched_by: "fuzzy" };
   }
 
+  // "Google Home Mini" is as close to "Google Pixel 3a" as spelling goes: a
+  // suggestion must be a near miss or share a word that isn't just a brand.
+  const telling = queryTokens.filter((token) => token.length >= 3 && !COMMON_NAME_WORDS.has(token));
   const close = scored
-    .filter((entry) => entry.score >= 0.5)
+    .filter((entry) =>
+      entry.score >= 0.7 ||
+      (entry.score >= 0.5 && telling.some((token) => tokenMatches(token, deviceKeys(entry.device).flatMap(tokenize))))
+    )
     .slice(0, 5)
     .map((entry) => toSuggestion(entry.device));
 
@@ -332,13 +348,26 @@ export function assessHackability(
 
   if (resolution.status === "not_found") {
     const suggestions = resolution.candidates;
+    const words = tokenize(input.device_name).filter((token) => !COMMON_NAME_WORDS.has(token));
+    const numbers = (tokens: string[]) => tokens.map((token) => token.replace(/^(\d+)(?:st|nd|rd|th)$/, "$1"));
+    const examples = words.length === 0 ? [] : (ctx.reverseEngineeringExamples ?? [])
+      .filter((example) => {
+        const named = numbers(tokenize([example.title, example.device_name, ...example.exact_models].join(" ")));
+        return numbers(words).every((word) => named.includes(word));
+      })
+      .slice(0, 3)
+      .map((example) => ({ id: example.id, title: example.title }));
+    const exampleHint = examples.length > 0
+      ? ` Reverse-engineering examples cover it: ${examples.map((example) => `${example.title} (${example.id})`).join("; ")}. Look them up with find_reverse_engineering_examples.`
+      : "";
     const hint = suggestions.length > 0
       ? ` Did you mean: ${suggestions.map((candidate) => `${candidate.device_id} (${candidate.name})`).join(", ")}?`
       : " Try a more specific name, or check the firmware links section of similar devices.";
     return {
       found: false,
       ...(suggestions.length > 0 ? { did_you_mean: suggestions } : {}),
-      message: `"${input.device_name}" is not in the catalog. Cannot assess hackability without verification.${hint}`,
+      ...(examples.length > 0 ? { related_examples: examples } : {}),
+      message: `"${input.device_name}" is not in the catalog. Cannot assess hackability without verification.${hint}${exampleHint}`,
     };
   }
 

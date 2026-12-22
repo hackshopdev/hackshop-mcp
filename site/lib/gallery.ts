@@ -7,6 +7,7 @@ import popularIds from "./gallery-popular.json";
 import renderSources from "./catalog-render-sources.json";
 import { makerProjects } from "./maker-projects";
 import { benchProjects } from "./core/bench-projects";
+import { renderCredit } from "./render-credits";
 
 export type GalleryLocale = "en" | "ja";
 export type GalleryItem = {
@@ -24,6 +25,8 @@ export type GalleryItem = {
   source?: string;
   detail?: string;
   detailLang?: GalleryLocale;
+  /** Attribution for the maker's 3D file the pictures are made from, when its licence asks for one. */
+  credit?: { text: string; href: string };
 };
 
 const categories: Record<string, [string, string]> = {
@@ -46,6 +49,7 @@ export function galleryItems(locale: GalleryLocale): GalleryItem[] {
     const benchAsset = bench && "/bench/" + bench.key;
     const maker = makerProjects.find(project => project.deviceId === id);
     const source = sources[id];
+    const credit = renderCredit(id);
     const modelNumbers = examples
       .filter(example => example.catalog_device_ids.length === 1 && example.catalog_device_ids[0] === id)
       .flatMap(example => example.exact_models).join(" ");
@@ -61,6 +65,7 @@ export function galleryItems(locale: GalleryLocale): GalleryItem[] {
       source: source?.source,
       detail: locale === "ja" && source?.detailJa ? source.detailJa : source?.detail,
       detailLang: locale === "ja" && source?.detailJa ? "ja" as const : "en" as const,
+      credit: credit ? { text: credit.text[locale], href: credit.href } : undefined,
     };
   }).sort((a, b) => (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity)
     || a.name.localeCompare(b.name, locale, { numeric: true }));

@@ -1,5 +1,6 @@
 import ui from "@/components/ui.module.css";
 import type { BoardRender } from "@/lib/renders";
+import { renderCredit } from "@/lib/render-credits";
 import styles from "./renders.module.css";
 import { VendorPhotoThumb } from "./VendorPhotoThumb";
 import { EagerImage } from "@/components/renders/EagerImage";
@@ -26,6 +27,7 @@ export function RenderHero({
 }) {
   // Hero only (no srcset with the poster): the poster may be framed differently.
   const { hero } = render;
+  const credit = renderCredit(deviceId);
   return (
     <div className={`${ui.tile} ${styles.renderTile} ${className ?? ""}`} data-testid="board-render-hero">
       <EagerImage
@@ -38,6 +40,7 @@ export function RenderHero({
         fetchPriority="high"
         decoding="async"
       />
+      {credit ? <a className={styles.credit} href={credit.href} rel="license noopener">{credit.text.en}</a> : null}
       {hasVendorPhoto ? <VendorPhotoThumb deviceId={deviceId} name={name} /> : null}
     </div>
   );
