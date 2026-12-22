@@ -23,15 +23,12 @@
   max-width: 760px;
   margin: 18px 0 14px;
   color: var(--text);
-  font-size: clamp(46px, 8vw, 88px);
-  line-height: 0.96;
-  letter-spacing: -0.055em;
 }
 
 .dek {
   max-width: 720px;
   margin: 0 0 26px;
-  color: #c8c8c3;
+  color: var(--hs-soft);
   font-size: clamp(19px, 2.4vw, 25px);
   line-height: 1.45;
 }
@@ -89,7 +86,7 @@
 .proofState {
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 14px;
   background: var(--panel);
 }
 
@@ -97,7 +94,7 @@
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: #06090f;
+  background: var(--hs-bg);
 }
 
 .proofCaption {
@@ -145,7 +142,7 @@
   min-height: 240px;
   padding: 20px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--panel);
 }
 
@@ -196,7 +193,7 @@
 .stepNumber { padding: 27px 18px 0 0; color: var(--accent); font: 800 13px/1 monospace; }
 .stepBody { padding: 22px 0 26px; }
 .stepBody h3 { margin: 0; font-size: 23px; }
-.why { margin: 2px 0 12px; color: #c6c6c0; font-weight: 650; }
+.why { margin: 2px 0 12px; color: var(--hs-soft); font-weight: 650; }
 .body { margin: 0 0 14px; color: var(--muted); }
 .body p { margin: 0 0 12px; }
 .body ul { margin: 0 0 14px; padding-left: 20px; }
@@ -210,7 +207,7 @@
 .check h3 { margin: 2px 0 6px; font-size: 18px; }
 .check p { margin: 0; color: var(--muted); font-size: 14px; }
 .check .evidence { color: var(--accent); }
-.check code { display: block; overflow-wrap: anywhere; margin-top: 10px; color: #d9d9d4; font-size: 12px; }
+.check code { display: block; overflow-wrap: anywhere; margin-top: 10px; color: var(--hs-soft); font-size: 12px; }
 
 .cautions {
   display: grid;
@@ -219,7 +216,7 @@
 }
 
 .cautions h2 { margin: 0; font-size: clamp(30px, 4vw, 42px); line-height: 1.12; }
-.cautions ul { margin: 0; padding-left: 20px; color: #c8c8c3; }
+.cautions ul { margin: 0; padding-left: 20px; color: var(--hs-soft); }
 .cautions li + li { margin-top: 9px; }
 .recovery { margin: 22px 0; padding: 16px; border-left: 3px solid var(--warn); background: rgba(245, 196, 81, 0.08); }
 
@@ -236,7 +233,6 @@
 
 @media (max-width: 600px) {
   .hero { padding-top: 42px; }
-  .hero h1 { font-size: 48px; }
   .proofCaption { display: grid; }
   .capabilityGrid,
   .checks { grid-template-columns: 1fr; }

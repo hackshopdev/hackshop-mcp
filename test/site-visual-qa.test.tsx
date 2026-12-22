@@ -34,10 +34,10 @@ describe("Add to Cursor button contrast", () => {
   it("scopes the home page's orange link colour to the intro copy, not the AgentConnect card", () => {
     const home = site("app/(en)/home.module.css");
     expect(home).not.toMatch(/\.agentGrid a \{/);
-    expect(home).toMatch(/\.agentGrid > div:first-child a \{\s*(\/\*[\s\S]*?\*\/\s*)?color: #ffb066;/);
+    expect(home).toMatch(/\.agentGrid > div:first-child a \{\s*(\/\*[\s\S]*?\*\/\s*)?color: var\(--hs-accent-text\);/);
     // The button keeps dark text on orange even under a `.x a { color }` rule.
     const card = site("components/AgentConnect.module.css");
-    expect(card).toMatch(/\.quickBar a\.cursorBtn \{[\s\S]*?background: #ff7a00;\s*color: #111;\s*\}/);
+    expect(card).toMatch(/\.quickBar a\.cursorBtn \{[\s\S]*?background: (?:var\(--(?:hs-)?accent\)|#ff7a00);\s*color: #111;\s*\}/);
   });
 });
 
@@ -50,12 +50,25 @@ describe("AgentConnect tab row at 390px", () => {
   });
 });
 
+describe("site palette", () => {
+  it("is dark, with one orange, and page styles do not redefine it", () => {
+    const css = site("app/globals.css");
+    for (const [name, value] of [["bg", "#0b0e0c"], ["panel", "#151a16"], ["text", "#f4f4f2"], ["accent", "#ff7a00"], ["accent-text", "#ffb066"]]) {
+      expect(css).toContain(`--hs-${name}: ${value};`);
+    }
+    for (const path of ["components/robot-guides/guides.module.css", "components/ui.module.css", "components/japanese/japanese.module.css"]) {
+      expect(site(path), path).not.toMatch(/--hs-[a-z-]+:/);
+      expect(site(path), path).not.toContain("color-scheme: light");
+    }
+  });
+});
+
 describe("product tiles", () => {
   it("put contained images on the dark surface, not a white tile", () => {
     const css = site("components/ui.module.css");
     expect(css).not.toContain("--tile: #f1f1ee");
-    expect(css).toMatch(/--tile: #161b17/);
-    expect(css).toMatch(/\.tile \{[^}]*background: var\(--tile, #161b17\);/);
+    expect(css).toMatch(/--tile: var\(--hs-panel\)/);
+    expect(css).toMatch(/\.tile \{[^}]*background: var\(--tile, (?:#161b17|var\(--hs-panel\))\);/);
   });
 });
 

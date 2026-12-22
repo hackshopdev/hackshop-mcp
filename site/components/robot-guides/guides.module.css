@@ -1,24 +1,14 @@
 .page,
-.page .shelf {
-  --ink: #142932;
-  --dim: #475e66;
-  --rule: #d8e1e0;
-  --green: #006752;
-  --accent: #c84118;
-  --card: #fff;
-}
-/* On the site's dark pages (/uses, /learn) the shelf takes the dark card style. */
 .shelf {
-  --ink: #f4f4f2;
-  --dim: #b9c0ba;
-  --rule: #414b43;
-  --green: #ff9a3d;
-  --accent: #ff9a3d;
-  --card: #151a16;
+  --ink: var(--hs-text);
+  --dim: var(--hs-soft);
+  --rule: var(--hs-line);
+  --green: var(--hs-accent-text);
+  --accent: var(--hs-accent-text);
+  --card: var(--hs-panel);
 }
 .page {
-  color-scheme: light;
-  background: #fcfdfc;
+  background: var(--hs-bg);
   color: var(--ink);
   font-size: 16px;
   line-height: 1.6;
@@ -27,7 +17,7 @@
 .inner,
 .shelf {
   margin: auto;
-  width: min(1140px, calc(100% - 64px));
+  width: var(--page-width);
 }
 .inner {
   padding: 32px 0 76px;
@@ -43,10 +33,6 @@
   color: inherit;
 }
 .page h1 {
-  font-size: clamp(42px, 5.55vw, 76px);
-  line-height: 1.04;
-  letter-spacing: -0.056em;
-  font-weight: 730;
   margin: 14px 0 20px;
 }
 .page h2,
@@ -61,7 +47,7 @@
   line-height: 1.28;
   letter-spacing: -0.02em;
 }
-.page :is(h1, h2, h3):lang(ja) {
+.page :is(h2, h3):lang(ja) {
   line-height: 1.34;
   letter-spacing: -0.025em;
 }
@@ -76,7 +62,7 @@
 }
 .page :focus-visible,
 .shelf :focus-visible {
-  outline: 3px solid #f57034;
+  outline: 3px solid var(--hs-accent);
   outline-offset: 4px;
 }
 .page small,
@@ -122,7 +108,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #de531c;
+  background: var(--hs-accent);
   margin-right: 8px;
 }
 .intro {
@@ -147,9 +133,10 @@
 .visual {
   position: relative;
   display: block;
-  border-radius: 18px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
   overflow: hidden;
-  background: #eaece9;
+  background: var(--card);
 }
 .visual img,
 .stage img,
@@ -170,7 +157,7 @@
   left: 18px;
   border-radius: 30px;
   color: var(--ink);
-  background: white;
+  background: rgb(11 14 12 / 86%);
   padding: 6px 14px;
   font-size: 13px;
 }
@@ -188,22 +175,24 @@
   min-height: 48px;
   padding: 12px 20px;
   font-size: 16px;
-  color: white;
-  background: var(--ink);
-  border-radius: 9px;
-  font-weight: 650;
+  color: #111;
+  background: var(--hs-accent);
+  border-radius: 10px;
+  font-weight: 700;
 }
 .page .secondary,
 .page .secondary:visited {
-  background: white;
+  background: transparent;
   color: var(--ink);
-  border: 1px solid #b3bfbe;
+  border: 1px solid var(--rule);
 }
-.page .primary:hover,
+.page .primary:hover {
+  text-decoration: none;
+  background: var(--hs-accent-hover);
+}
 .page .secondary:hover {
   text-decoration: none;
-  background: var(--green);
-  color: white;
+  border-color: var(--hs-line-strong);
 }
 .jump {
   border-block: 1px solid var(--rule);
@@ -243,7 +232,7 @@
   font-weight: 630;
 }
 .progress progress {
-  accent-color: var(--green);
+  accent-color: var(--hs-accent);
   height: 12px;
   width: 180px;
 }
@@ -271,7 +260,7 @@
   width: 20px;
   height: 20px;
   flex: none;
-  accent-color: var(--green);
+  accent-color: var(--hs-accent);
   margin: 4px 0;
   cursor: pointer;
 }
@@ -318,8 +307,8 @@
 }
 .stage img,
 .stage video {
-  border-radius: 12px;
-  background: #e9edea;
+  border-radius: 14px;
+  background: var(--card);
 }
 .stage video {
   aspect-ratio: 16/9;
@@ -339,8 +328,8 @@
 .stage .verify {
   font-size: 15px;
   padding: 14px 16px;
-  background: #eef3f0;
-  border-left: 3px solid #e95525;
+  background: var(--card);
+  border-left: 3px solid var(--hs-accent);
 }
 .verify strong {
   color: var(--green);
@@ -383,8 +372,9 @@
   margin-bottom: 4px;
 }
 .files a {
-  background: #eef3f0;
-  border-radius: 9px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -417,7 +407,7 @@
 }
 .shelfHead a {
   font-size: 16px;
-  color: #ff9652;
+  color: var(--accent);
   font-weight: 650;
 }
 .cards {
@@ -446,7 +436,7 @@
 }
 .shelf:not(.page .shelf) .cards small {
   margin-top: 10px;
-  color: #a6afa8;
+  color: var(--hs-muted);
   font-size: 13px;
 }
 @media (max-width: 640px) {
@@ -473,7 +463,7 @@
 .page .cards > a {
   display: block;
   overflow: hidden;
-  border-radius: 15px;
+  border-radius: 14px;
   background: var(--card);
   color: var(--ink);
   border: 1px solid var(--rule);
@@ -527,7 +517,7 @@
   margin: 0;
   border: none;
   padding: 0;
-  background: white;
+  background: var(--hs-bg);
   color: var(--ink);
   overflow: hidden;
 }
@@ -541,8 +531,8 @@
   padding: 0 20px;
   cursor: pointer;
   border: 0;
-  background: var(--ink);
-  color: white;
+  background: var(--card);
+  color: var(--ink);
 }
 .workshop iframe {
   display: block;
@@ -568,7 +558,6 @@
 }
 @media (max-width: 740px) {
   .inner {
-    width: calc(100% - 36px);
     padding-top: 22px;
   }
   .hero,
@@ -694,14 +683,14 @@
   border-radius: 24px;
   cursor: pointer;
   padding: 7px 12px;
-  background: white;
+  background: transparent;
   color: var(--ink);
   font: inherit;
 }
 .studio button[aria-pressed="true"] {
-  color: white;
-  background: var(--green);
-  border-color: var(--green);
+  color: #111;
+  background: var(--hs-accent);
+  border-color: var(--hs-accent);
 }
 .studio > div a {
   margin-left: auto;

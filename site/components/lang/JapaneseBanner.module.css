@@ -9,10 +9,10 @@
   gap: 12px;
   max-width: calc(100vw - 24px);
   padding: 8px 8px 8px 16px;
-  border: 1px solid #3f4a43;
+  border: 1px solid var(--hs-line);
   border-radius: 999px;
-  background: #151a16;
-  color: #e9efe9;
+  background: var(--hs-panel);
+  color: var(--hs-text);
   font-size: .9rem;
   box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
 }
@@ -29,7 +29,7 @@
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: #c2c7c2;
+  color: var(--hs-soft);
   font-size: 1.2rem;
   cursor: pointer;
 }

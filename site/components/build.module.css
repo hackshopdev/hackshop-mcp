@@ -4,7 +4,7 @@
   margin: 0;
   padding: 0;
   min-height: 100vh;
-  background: #080808;
+  background: var(--hs-bg);
   color: var(--fg);
 }
 
@@ -24,7 +24,7 @@
   width: 18px;
   height: 18px;
   margin: 0;
-  accent-color: #ff7a00;
+  accent-color: var(--hs-accent);
   cursor: pointer;
 }
 
@@ -74,13 +74,10 @@
 .hero h1,
 .projectsHero h1 {
   margin: 0 0 12px;
-  font-size: clamp(34px, 5vw, 56px);
-  line-height: 1;
-  letter-spacing: 0;
 }
 
 .summary {
-  color: #d7d7d7;
+  color: var(--hs-soft);
   font-size: 18px;
   max-width: 680px;
 }
@@ -117,9 +114,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
-  border-radius: 6px;
-  padding: 8px 13px;
+  min-height: 44px;
+  border-radius: 10px;
+  padding: 8px 14px;
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -129,7 +126,7 @@
 
 .primaryButton {
   border: 1px solid var(--accent);
-  background: #ff7a00;
+  background: var(--hs-accent);
   color: #111;
 }
 
@@ -177,8 +174,8 @@
 .stepCard,
 .projectCard {
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #111;
+  border-radius: 10px;
+  background: var(--hs-panel);
 }
 
 .heroPanel {
@@ -239,7 +236,7 @@
   justify-content: space-between;
   gap: 10px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--code-bg);
   padding: 9px 10px;
   color: var(--fg);
@@ -273,7 +270,7 @@
   padding: 14px 16px;
   border: 1px solid #3a2a18;
   border-radius: 10px;
-  background: #15100b;
+  background: var(--hs-panel);
 }
 
 .effortText {
@@ -297,9 +294,9 @@
   gap: 8px;
   min-height: 40px;
   padding: 8px 12px;
-  border: 1px solid #ff7a00;
-  border-radius: 8px;
-  background: #ff7a00;
+  border: 1px solid var(--hs-accent);
+  border-radius: 10px;
+  background: var(--hs-accent);
   color: #111;
   font-size: 14px;
   font-weight: 800;
@@ -307,7 +304,7 @@
 }
 
 .recommended:hover {
-  background: #ff8f2b;
+  background: var(--hs-accent-hover);
   text-decoration: none;
 }
 
@@ -322,7 +319,7 @@
 }
 
 .effortLink {
-  color: #ffb066;
+  color: var(--hs-accent-text);
   font-size: 14px;
   font-weight: 700;
 }
@@ -338,7 +335,7 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #ff7a00;
+  background: var(--hs-accent);
   color: #111;
   display: inline-flex;
   align-items: center;
@@ -347,7 +344,7 @@
 }
 
 .markdown {
-  color: #dedede;
+  color: var(--hs-soft);
   overflow-wrap: anywhere;
 }
 
@@ -384,7 +381,7 @@
   gap: 12px;
   align-items: center;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--code-bg);
   padding: 12px;
 }
@@ -410,8 +407,8 @@
 
 .svgPreview {
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #0c0c0c;
+  border-radius: 10px;
+  background: var(--hs-panel);
   padding: 12px;
   max-width: 360px;
 }
@@ -439,7 +436,7 @@
 .tabButtonActive {
   border-color: var(--accent);
   color: #111;
-  background: #ff7a00;
+  background: var(--hs-accent);
   font-weight: 800;
 }
 
@@ -454,7 +451,7 @@
   width: 100%;
   min-height: 44px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--code-bg);
   color: var(--fg);
   font: inherit;
@@ -471,7 +468,7 @@
   border: 1px solid var(--border);
   background: var(--code-bg);
   color: var(--fg);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 8px 10px;
   cursor: pointer;
 }

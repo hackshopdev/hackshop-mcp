@@ -22,7 +22,7 @@
 
 .eyebrow {
   margin: 0 0 10px;
-  color: #ff7a00;
+  color: var(--hs-accent);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -31,7 +31,7 @@
 
 .heading {
   margin: 0 0 10px;
-  color: #f4f4f2;
+  color: var(--hs-text);
   font-size: clamp(28px, 4vw, 40px);
   line-height: 1.12;
   letter-spacing: -0.02em;
@@ -39,7 +39,7 @@
 
 .intro {
   margin: 0;
-  color: #afb8af;
+  color: var(--hs-muted);
   font-size: 17px;
   line-height: 1.6;
 }
@@ -49,7 +49,7 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  color: #ff7a00;
+  color: var(--hs-accent);
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
@@ -77,10 +77,10 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  border: 1px solid #343d34;
+  border: 1px solid var(--hs-line);
   border-radius: 14px;
   overflow: hidden;
-  background: #0f1310;
+  background: var(--hs-panel);
   transition: border-color 0.15s ease;
 }
 
@@ -94,8 +94,8 @@
   margin: 0;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: #161b17;
-  border-bottom: 1px solid #252c26;
+  background: var(--hs-panel);
+  border-bottom: 1px solid var(--hs-line);
 }
 
 /* Absolute so the figure's aspect ratio sets the crop; two classes so the
@@ -117,7 +117,7 @@
   border-radius: 999px;
   background: rgba(11, 14, 12, 0.78);
   border: 1px solid rgba(244, 244, 242, 0.18);
-  color: #d9ddd9;
+  color: var(--hs-soft);
   font-size: 11px;
   font-weight: 600;
   line-height: 1.6;
@@ -134,7 +134,7 @@
 
 .title {
   margin: 0;
-  color: #f4f4f2;
+  color: var(--hs-text);
   font-size: 19px;
   font-weight: 750;
   line-height: 1.25;
@@ -179,14 +179,14 @@
 }
 
 .titleLink:focus-visible::after {
-  outline: 2px solid #ff7a00;
+  outline: 2px solid var(--hs-accent);
   outline-offset: -2px;
   border-radius: 14px;
 }
 
 .sentence {
   margin: 0;
-  color: #c4cbc5;
+  color: var(--hs-soft);
   font-size: 15px;
   line-height: 1.55;
 }
@@ -198,18 +198,18 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 2px 10px;
-  color: #a6afa8;
+  color: var(--hs-muted);
   font-size: 13px;
   line-height: 1.5;
 }
 
 .board {
-  color: #d6dad6;
+  color: var(--hs-soft);
   font-weight: 600;
 }
 
 .price {
-  color: #a6afa8;
+  color: var(--hs-muted);
 }
 
 .badge {
@@ -231,7 +231,7 @@
 }
 
 .credit a {
-  color: #8f9891;
+  color: var(--hs-muted);
 }
 
 .links {
@@ -243,7 +243,7 @@
   gap: 4px 18px;
   margin-top: 6px;
   padding-top: 12px;
-  border-top: 1px solid #252c26;
+  border-top: 1px solid var(--hs-line);
 }
 
 .build,
@@ -258,11 +258,11 @@
 }
 
 .build {
-  color: #ff7a00;
+  color: var(--hs-accent);
 }
 
 .external {
-  color: #e7ebe7;
+  color: var(--hs-text);
 }
 
 .build:hover,
@@ -273,7 +273,7 @@
 
 .note {
   margin: 14px 0 0;
-  color: #8f9891;
+  color: var(--hs-muted);
   font-size: 13px;
 }
 

@@ -1,9 +1,9 @@
 .footer {
   margin: clamp(3rem, 7vw, 6rem) 0 0;
   padding: 0;
-  border-block-start: 1px solid #3a403a;
-  background: #101310;
-  color: #b8c0b9;
+  border-block-start: 1px solid var(--hs-line);
+  background: var(--hs-panel);
+  color: var(--hs-soft);
   font-size: .94rem;
   line-height: 1.5;
 }
@@ -12,8 +12,8 @@
   padding-block: clamp(2rem, 5vw, 3.5rem) 1.2rem;
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3.4fr); gap: 2.5rem;
 }
-.brand { display: inline-flex; align-items: center; gap: .55rem; font-size: 1.5rem; letter-spacing: -.05em; font-weight: 800; color: #f3f5ef; }
-.mark { width: .65rem; height: .65rem; border-radius: 3px; background: #ff7a00; }
+.brand { display: inline-flex; align-items: center; gap: .55rem; font-size: 1.5rem; letter-spacing: -.05em; font-weight: 800; color: var(--hs-text); }
+.mark { width: .65rem; height: .65rem; border-radius: 3px; background: var(--hs-accent); }
 .about p { max-width: 34ch; margin: .75rem 0 .5rem; line-height: 1.55; }
 .socials, .legal { display: flex; flex-wrap: wrap; align-items: center; }
 .legal { gap: .3rem 1rem; }
@@ -21,13 +21,13 @@
 /* 44px targets; the first icon lines up with the text above it. */
 .socials { margin-inline-start: -13px; }
 .socials a { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
-.footer a { text-decoration: none; color: #d1d8cf; }
+.footer a { text-decoration: none; color: var(--hs-soft); }
 .footer a:hover { color: white; text-decoration: underline; text-underline-offset: .2em; }
 .cols { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 1.25rem; }
 .group { display: flex; flex-direction: column; align-items: start; min-width: 0; }
-.group h2 { color: #e6ede4; font-size: .94rem; font-weight: 700; line-height: 1.5; margin: 0 0 .45rem; }
+.group h2 { color: var(--hs-text); font-size: .94rem; font-weight: 700; line-height: 1.5; margin: 0 0 .45rem; }
 .group a { display: inline-block; padding: .3rem 0; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
-.legal { grid-column: 1 / -1; border-top: 1px solid #353b35; padding-top: 1rem; font-size: .81rem; }
+.legal { grid-column: 1 / -1; border-top: 1px solid var(--hs-line); padding-top: 1rem; font-size: .81rem; }
 .legal span { margin-inline-end: auto; }
 @media (max-width: 1020px) { .inner { grid-template-columns: 1fr; gap: 2rem; } .about p { max-width: 60ch; } }
 /* Phones: two columns, with the two short groups stacked beside Tools & guides. */

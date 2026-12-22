@@ -1,11 +1,11 @@
 .crumbs {
   margin: 28px 0 0;
-  color: #8c8c86;
+  color: var(--hs-muted);
   font-size: 14px;
 }
 
 .crumbs a {
-  color: #ffb066;
+  color: var(--hs-accent-text);
   text-decoration: none;
 }
 
@@ -16,10 +16,7 @@
 
 .hero h1 {
   margin: 10px 0 12px;
-  color: #f4f4f2;
-  font-size: clamp(32px, 5vw, 50px);
-  line-height: 1.06;
-  letter-spacing: -0.03em;
+  color: var(--hs-text);
 }
 
 .heroBadges {
@@ -32,7 +29,7 @@
 
 .intro {
   margin: 0;
-  color: #c4c4be;
+  color: var(--hs-soft);
   font-size: 18px;
 }
 
@@ -65,10 +62,10 @@
   gap: 12px;
   height: 100%;
   padding: 12px;
-  border: 1px solid var(--line, #2a2a2a);
-  border-radius: 16px;
-  background: var(--panel, #151515);
-  color: var(--text, #f4f4f2);
+  border: 1px solid var(--line, var(--hs-line));
+  border-radius: 14px;
+  background: var(--panel, var(--hs-panel));
+  color: var(--text, var(--hs-text));
   text-decoration: none;
   transition: border-color 0.15s ease, transform 0.15s ease;
 }
@@ -86,7 +83,7 @@
 
 .cardBody h2 {
   margin: 0;
-  color: #f4f4f2;
+  color: var(--hs-text);
   font-size: 18px;
   line-height: 1.25;
   letter-spacing: -0.01em;
@@ -94,12 +91,12 @@
 
 .meta {
   margin: 0;
-  color: var(--muted, #9a9a95);
+  color: var(--muted, var(--hs-muted));
   font-size: 14px;
 }
 
 .cta {
-  color: #ffb066;
+  color: var(--hs-accent-text);
   font-size: 14px;
   font-weight: 700;
 }
@@ -130,26 +127,26 @@
 .lessons li {
   margin: 0;
   padding: 14px 16px;
-  border: 1px solid var(--line, #2a2a2a);
-  border-radius: 12px;
-  background: var(--panel, #151515);
+  border: 1px solid var(--line, var(--hs-line));
+  border-radius: 14px;
+  background: var(--panel, var(--hs-panel));
 }
 
 .lessons h3 {
   margin: 0 0 4px;
-  color: #f4f4f2;
+  color: var(--hs-text);
   font-size: 16px;
 }
 
 .lessons p {
   margin: 0;
-  color: #c9c9c4;
+  color: var(--hs-soft);
   font-size: 15px;
 }
 
 .kind {
   margin-left: 6px;
-  color: var(--muted, #9a9a95);
+  color: var(--muted, var(--hs-muted));
   font-size: 13px;
   font-weight: 500;
 }
@@ -170,13 +167,13 @@
 .dimTable th,
 .dimTable td {
   padding: 9px 8px;
-  border-bottom: 1px solid var(--line, #2a2a2a);
+  border-bottom: 1px solid var(--line, var(--hs-line));
   text-align: left;
   vertical-align: top;
 }
 
 .dimTable th {
-  color: var(--muted, #9a9a95);
+  color: var(--muted, var(--hs-muted));
   font-weight: 600;
 }
 
@@ -193,13 +190,13 @@
 .dimNote {
   display: block;
   margin-top: 2px;
-  color: #b9b9b3;
+  color: var(--hs-muted);
 }
 
 .sources {
   margin: 14px 0 0;
   padding-left: 18px;
-  color: #c9c9c4;
+  color: var(--hs-soft);
   font-size: 14px;
 }
 

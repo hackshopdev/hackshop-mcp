@@ -1,15 +1,15 @@
 /* Own palette, so the strip looks the same on tool, guide and Japanese pages. */
 .kitSection {
-  --panel: #171717;
-  --panel2: #202020;
-  --line: #2c2c2c;
-  --text: #f4f4f2;
-  --muted: #a5a5a0;
-  --accent: #ff7a00;
+  --panel: var(--hs-panel);
+  --panel2: var(--hs-panel-raised);
+  --line: var(--hs-line);
+  --text: var(--hs-text);
+  --muted: var(--hs-muted);
+  --accent: var(--hs-accent);
   margin: 48px 0 0;
   padding: 26px;
   border: 1px solid rgba(255, 122, 0, 0.28);
-  border-radius: 16px;
+  border-radius: 14px;
   background: linear-gradient(180deg, #18130e 0%, var(--panel) 140px);
 }
 
@@ -21,7 +21,7 @@
 
 .kitHeader p {
   margin: 0 0 18px;
-  color: #c4c4be;
+  color: var(--hs-soft);
   font-size: 15px;
 }
 
@@ -37,7 +37,7 @@
   gap: 10px;
   padding: 16px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--panel2);
 }
 
@@ -65,7 +65,7 @@
   margin: 0;
   font-size: 14px;
   line-height: 1.45;
-  color: #c4c4be;
+  color: var(--hs-soft);
   flex: 1;
 }
 

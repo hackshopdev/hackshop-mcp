@@ -7,6 +7,7 @@ import popularIds from "./gallery-popular.json";
 import renderSources from "./catalog-render-sources.json";
 import { makerProjects } from "./maker-projects";
 import { benchProjects } from "./core/bench-projects";
+import { categoryName } from "./device-categories";
 import { renderCredit } from "./render-credits";
 
 export type GalleryLocale = "en" | "ja";
@@ -29,13 +30,6 @@ export type GalleryItem = {
   credit?: { text: string; href: string };
 };
 
-const categories: Record<string, [string, string]> = {
-  display: ["Display", "ディスプレイ"], sbc: ["Single-board computer", "シングルボードコンピューター"],
-  bulb: ["Lighting", "照明"], router: ["Router", "ルーター"], sensor: ["Sensor", "センサー"],
-  wearable: ["Wearable", "ウェアラブル"], "mini-pc": ["Mini PC", "ミニPC"],
-  handheld: ["Handheld", "携帯機器"], speaker: ["Speaker", "スピーカー"],
-  input: ["Input device", "入力機器"], other: ["Other hardware", "その他の機器"],
-};
 const sources: Record<string, {source: string; detail: string; detailJa?: string}> = renderSources;
 
 export function galleryItems(locale: GalleryLocale): GalleryItem[] {
@@ -55,7 +49,7 @@ export function galleryItems(locale: GalleryLocale): GalleryItem[] {
       .flatMap(example => example.exact_models).join(" ");
     const model = exists(base + "/model.glb") ? base + "/model.glb" : benchAsset && benchAsset + "/model.glb";
     const poster = base + "/poster.webp";
-    const categoryLabel = categories[category]?.[locale === "ja" ? 1 : 0] ?? category;
+    const categoryLabel = categoryName(category, locale);
     return {
       id, name, category, categoryLabel, modelNumbers, poster,
       image: base + "/hero.webp",

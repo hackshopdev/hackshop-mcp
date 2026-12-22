@@ -145,14 +145,13 @@ export default async function FirmwarePlaybookDetailPage({ params }: Props) {
           )}
 
           <aside className={styles.humanGateBanner} data-risk={peakRisk}>
-            <strong>Human-run safety boundary &amp; fail-closed compatibility</strong>
+            <strong>You run the risky steps yourself</strong>
             <p>
-              {compatibilityNotes[playbook.compatibility]} Destructive actions are strictly{" "}
-              <strong>human-run only</strong>—Hackshop never executes flashing commands and never
-              redistributes proprietary firmware binaries.
+              {compatibilityNotes[playbook.compatibility]} Hackshop never flashes a device for you
+              and never hosts firmware files.
             </p>
             <p className={styles.confirmPrompt}>
-              Stop-gate confirmation: &ldquo;{playbook.confirmation_prompt}&rdquo;
+              Before you start, confirm: &ldquo;{playbook.confirmation_prompt}&rdquo;
             </p>
           </aside>
         </header>
@@ -172,7 +171,7 @@ export default async function FirmwarePlaybookDetailPage({ params }: Props) {
           <div className={styles.mainCol}>
             <section aria-labelledby="targets-title">
               <h2 className={styles.sectionHeading} id="targets-title">
-                Exact target identifiers &amp; fail-closed compatibility
+                Exact models this works on
               </h2>
               {playbook.targets.map((target) => {
                 const requiredSet = new Set(target.required_identifiers);

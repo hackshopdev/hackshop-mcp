@@ -11,13 +11,13 @@
 
 .head h2 {
   margin: 0 0 4px;
-  color: #f4f4f2;
+  color: var(--hs-text);
   font-size: 20px;
 }
 
 .sub {
   margin: 0;
-  color: #b9b9b3;
+  color: var(--hs-muted);
   font-size: 14.5px;
   line-height: 1.5;
 }
@@ -35,9 +35,9 @@
   align-items: center;
   min-width: 0;
   padding: 12px;
-  border: 1px solid var(--border, #232323);
-  border-radius: 8px;
-  background: var(--code-bg, #161616);
+  border: 1px solid var(--border, var(--hs-line));
+  border-radius: 10px;
+  background: var(--code-bg, var(--hs-panel));
 }
 
 .partText {
@@ -50,13 +50,13 @@
 }
 
 .optional {
-  color: #8c8c86;
+  color: var(--hs-muted);
   font-weight: 500;
 }
 
 .note {
   margin: 4px 0 8px;
-  color: var(--muted, #888);
+  color: var(--muted, var(--hs-muted));
   font-size: 13px;
   overflow-wrap: anywhere;
 }
@@ -66,17 +66,17 @@
   align-items: center;
   min-height: 36px;
   padding: 6px 10px;
-  border: 1px solid var(--border, #232323);
-  border-radius: 6px;
-  background: var(--code-bg-2, #1c1c1c);
-  color: var(--fg, #f5f5f5);
+  border: 1px solid var(--border, var(--hs-line));
+  border-radius: 8px;
+  background: var(--code-bg-2, var(--hs-panel-raised));
+  color: var(--fg, var(--hs-text));
   font-size: 12.5px;
   font-weight: 700;
   text-decoration: none;
 }
 
 .link:hover {
-  border-color: #ff7a00;
+  border-color: var(--hs-accent);
   text-decoration: none;
 }
 
@@ -89,17 +89,17 @@
 .segment button {
   min-height: 40px;
   padding: 7px 10px;
-  border: 1px solid var(--border, #232323);
-  border-radius: 6px;
-  background: var(--code-bg, #161616);
-  color: var(--fg, #f5f5f5);
+  border: 1px solid var(--border, var(--hs-line));
+  border-radius: 8px;
+  background: var(--code-bg, var(--hs-panel));
+  color: var(--fg, var(--hs-text));
   font: inherit;
   font-size: 13.5px;
   cursor: pointer;
 }
 
 .segment button[aria-pressed="true"] {
-  border-color: #ff7a00;
+  border-color: var(--hs-accent);
   background: #281706;
   color: #ffd9ac;
 }
@@ -122,10 +122,10 @@
   justify-content: center;
   min-height: 40px;
   padding: 8px 13px;
-  border: 1px solid #333;
-  border-radius: 8px;
+  border: 1px solid var(--hs-line);
+  border-radius: 10px;
   background: transparent;
-  color: #f4f4f2;
+  color: var(--hs-text);
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -133,7 +133,7 @@
 }
 
 .secondary:hover {
-  border-color: #ff7a00;
+  border-color: var(--hs-accent);
 }
 
 .secondary:disabled {
@@ -142,7 +142,7 @@
 }
 
 .textLink {
-  color: #ffb066;
+  color: var(--hs-accent-text);
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
