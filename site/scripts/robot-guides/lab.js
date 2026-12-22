@@ -1,3 +1,4 @@
+import { voiceParts } from "./voice-steps.js";
 import { experiment, fieldColors } from "./field_lab.js";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -84,17 +85,18 @@ function reset() {
     dir = voice ? [1, -0.44, 0.34] : [0.48, -0.87, 1.35];
     focus = voice ? v3(0, 0, 49) : v3(0, -220, 70);
   } else if (voice) {
-    if (active === 2) {
+    const view = book.steps[active - 1]?.view;
+    if (view === "tray") {
       focus.z = 4;
       dir = [0.4, -0.9, 1.9];
       span = 186;
     }
-    if (active === 5 || active === 7 || active === 9) {
+    if (view === "board") {
       focus.z = 82;
       span = 139;
       dir = [0.18, -0.36, 1.49];
     }
-    if (active === 6 || active === 8) {
+    if (view === "ports") {
       focus.z = 70;
       dir = [1.8, 0.76, 0.7];
       span = 163;
@@ -332,7 +334,10 @@ function arrange() {
   }
   for (const o of parts) {
     const d = o.userData;
-    o.visible = sim || !active || active === 1 || d.stage <= active;
+    const shown = voice && !sim && voiceParts[active];
+    // The four screw heads belong to the board group, but go in last.
+    const part = d.group === "board" && d.role === "illustration" ? "screws" : d.group;
+    o.visible = shown ? shown.includes(part) : sim || !active || active === 1 || d.stage <= active;
     if (field) {
       if (active === 2) o.visible = d.role === "print";
       if (scan && active >= 3 && active < 9 && d.group === "gauge") o.visible = false;
