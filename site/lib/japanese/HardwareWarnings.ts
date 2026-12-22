@@ -8,6 +8,7 @@ export const hardwareWarnings: Record<string, string> = {
   "M5Stack StickC Plus2: back up the 8 MB flash before the first flash. Its CH9102 USB bridge drops out above 230400 baud.": "StickC Plus2 は初回書き込み前に 8 MB のフラッシュをバックアップしてください。CH9102 USB ブリッジでは 230400 baud を超えると接続が途切れます。",
   "Seeed reSpeaker Lite (experimental): the XMOS must run Seeed's 16 kHz I2S firmware v1.0.9. The ESP32 flash command doesn't update the XMOS.": "reSpeaker Lite の対応は実験段階です。XMOS には Seeed の 16 kHz I2S ファームウェア v1.0.9 が必要です。ESP32 用の書き込みコマンドでは XMOS は更新されません。",
   "M5Stack Cardputer ADV (experimental): back up the original 8 MB firmware before the first flash.": "Cardputer ADV の対応は実験段階です。初回書き込み前に出荷時の 8 MB のファームウェアをバックアップしてください。",
-  "Guition JC3248W535: back up the stock firmware before the first flash. It has no microphone, so push-to-talk records silence until you add an I2S mic.": "Guition JC3248W535 は初回書き込み前に純正ファームウェアをバックアップしてください。マイクは非搭載で、I2S マイクを接続するまではボタンを押しても無音で録音されます。",
+  "Guition JC3248W535: back up the stock firmware before the first flash. It has no microphone, so push-to-talk records silence until you add a PDM or I2S mic.": "Guition JC3248W535 は初回書き込み前に純正ファームウェアをバックアップしてください。マイクは非搭載で、PDM または I2S マイクを接続するまではボタンを押しても無音で録音されます。",
+  "Seeed reTerminal Sticky (experimental): back up the factory firmware and any device-specific data before the first flash.": "reTerminal Sticky の対応は実験段階です。初回書き込み前に、出荷時のファームウェアと機器固有のデータをバックアップしてください。",
   "M5Stack Core2: only v1.0 (AXP192) is supported; v1.1 (AXP2101) isn't. Check the back sticker or PCB, and back up the 16 MB flash before the first flash.": "M5Stack Core2 の対応機種は v1.0（AXP192）です。v1.1（AXP2101）は非対応です。背面ラベルまたは基板を確認し、初回書き込み前に 16 MB のフラッシュをバックアップしてください。",
 };

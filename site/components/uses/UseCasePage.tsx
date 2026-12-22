@@ -257,6 +257,16 @@ function BoardPrice({ useCase, locale }: { useCase: UseCase; locale: UsesLocale 
         {ja
           ? `${hardware.priceUsd}（米ドル表示のカタログ価格。${formatDate(hardware.checked!, "ja")}確認）`
           : `${hardware.priceUsd} catalog price, checked ${formatDate(hardware.checked!, "en")}. Cable and shipping extra.`}
+        {hardware.stock ? (
+          <>
+            {" "}
+            <strong>
+              {ja
+                ? `${hardware.stock.endOfLife ? "生産終了・在庫切れ" : "在庫切れ"}（${formatDate(hardware.stock.checked, "ja")}確認）`
+                : `${hardware.stock.endOfLife ? "End of life and out of stock" : "Out of stock"} when checked ${formatDate(hardware.stock.checked, "en")}.`}
+            </strong>
+          </>
+        ) : null}
       </span>
     </p>
   ) : null;

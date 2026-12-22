@@ -66,7 +66,7 @@ export interface MuseBoardRow {
   // Muse replies are text by default (captions on screen boards); spoken
   // replies and live voice calls are opt-in in the SDK.
   voiceLabel: "Voice in, text replies" | "Voice in, no speaker" | "Text replies" | null;
-  imageLabel: "Color" | "B&W" | null;
+  imageLabel: "Color" | "B&W" | "Grayscale" | null;
 }
 
 export interface MusePageData {
@@ -331,6 +331,7 @@ function voiceLabel(board: PlatformBoard): MuseBoardRow["voiceLabel"] {
 function imageLabel(board: PlatformBoard): MuseBoardRow["imageLabel"] {
   if (board.features.images === "color") return "Color";
   if (board.features.images === "black-and-white") return "B&W";
+  if (board.features.images === "grayscale") return "Grayscale";
   return null;
 }
 
@@ -353,6 +354,7 @@ function whatWorks(board: PlatformBoard): string[] {
   if (features.touch === true) works.push("Touchscreen");
   if (features.camera === true) works.push("Camera capture");
   if (features.air_sensors === true) works.push("Air sensors");
+  if (features.air_sensors === "temperature-humidity") works.push("Temperature and humidity sensor");
   if (features.home_tunnel === true) works.push("Home-network tunnel");
   if (features.ota === true) works.push("Over-the-air updates");
   if (features.battery === "yes" || features.battery === "optional") {

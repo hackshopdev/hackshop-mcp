@@ -87,6 +87,13 @@ export const DeviceEntry = z.object({
   // Whole dollars, or the seller's exact price in cents (e.g. 59.9 for $59.90).
   est_used_price_usd_min: UsdAmount.optional(),
   est_used_price_usd_max: UsdAmount.optional(),
+  /** When the price above was last read on the seller's page. */
+  price_checked: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  /** Set only when the seller page said the item can't be bought new. */
+  stock: z.object({
+    status: z.enum(["out_of_stock", "end_of_life"]),
+    checked: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  }).optional(),
   buy_url: z.string().url().optional(),
   // Best-effort hotlink to a manufacturer / Wikipedia / GitHub product image.
   // UI shows a neutral placeholder when missing. Optional because many older

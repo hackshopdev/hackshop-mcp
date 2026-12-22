@@ -475,7 +475,7 @@
       "https://atariage.com/forums/forum/116-modern-classic/"
     ],
     "community_size_bucket": "small",
-    "notes": "Retro-styled mini-console. Hacking is non-trivial. Llm-inferred + handheld = brick-risk score will be stripped from output by safety rule.",
+    "notes": "Retro-styled mini-console. Hacking is non-trivial, and it varies by revision.",
     "est_used_price_usd_min": 20,
     "est_used_price_usd_max": 40,
     "est_setup_hours_min": 2,
@@ -578,13 +578,13 @@
     "hack_difficulty": 2,
     "brick_risk": 1,
     "brick_provenance": "community-reported",
-    "last_verified": "2026-05-04",
+    "last_verified": "2026-12-22",
     "firmware_links": [
       "https://shop.pimoroni.com/products/inky-impression-7-3",
       "https://github.com/pimoroni/inky"
     ],
     "community_size_bucket": "active",
-    "notes": "800x480 SEVEN-COLOR e-paper HAT. 7-color e-ink is rare — great for ambient art rotation, family photos, weather displays. Slow refresh (~30s) so static-frame use only. Pi Zero W compatible.",
+    "notes": "800x480 color e-paper HAT. Two versions exist: the original has seven colors, and the one Pimoroni sells now uses six-color Spectra 6. Check which you have before installing the driver. Great for ambient art, family photos and weather displays. Slow refresh, about 30 seconds on the seven-color panel, so static images only. Pi Zero W compatible.",
     "est_used_price_usd_min": 90,
     "est_used_price_usd_max": 130,
     "est_setup_hours_min": 3,
@@ -605,14 +605,16 @@
     "hack_difficulty": 3,
     "brick_risk": 2,
     "brick_provenance": "community-reported",
-    "last_verified": "2026-05-04",
+    "last_verified": "2026-12-22",
     "firmware_links": [
       "https://remarkable.guide/",
+      "https://github.com/vellum-dev/vellum",
+      "https://remanager.io/",
       "https://github.com/Eeems-Org/oxide",
       "https://github.com/toltec-dev/toltec"
     ],
     "community_size_bucket": "active",
-    "notes": "10.3\" mono e-paper with stylus. Linux underneath. Toltec package manager + Oxide launcher = full custom OS. Premium ($300+) but a polished tinkerer device. Expensive failure mode if bricked.",
+    "notes": "10.3\" mono e-paper with stylus. Linux underneath. For recent OS versions, Toltec now recommends vellum and reManager for third-party software; Toltec itself is archived and only suits older OS versions. Premium ($300+) but a polished tinkerer device. Expensive failure mode if bricked.",
     "est_used_price_usd_min": 200,
     "est_used_price_usd_max": 400,
     "est_setup_hours_min": 2,
@@ -632,12 +634,12 @@
     "hack_difficulty": 1,
     "brick_risk": 1,
     "brick_provenance": "community-reported",
-    "last_verified": "2026-05-04",
+    "last_verified": "2026-12-22",
     "firmware_links": [
       "https://github.com/pimoroni/hyperpixel4"
     ],
     "community_size_bucket": "active",
-    "notes": "4-inch high-PPI IPS LCD that mounts directly on a Pi (no HDMI cable). Great for self-contained dashboards, smart-home controllers, pi-in-a-box projects. Touch variant available.",
+    "notes": "4-inch high-PPI IPS LCD that mounts directly on a Pi (no HDMI cable). Great for self-contained dashboards, smart-home controllers, pi-in-a-box projects. Touch variant available. Raspberry Pi OS has the driver built in (dtoverlay=vc4-kms-dpi-hyperpixel4, with I2C and SPI off). Pimoroni's own driver repository is deprecated and only for older OS releases.",
     "est_used_price_usd_min": 40,
     "est_used_price_usd_max": 70,
     "est_setup_hours_min": 1,
@@ -730,13 +732,13 @@
     "hack_difficulty": 2,
     "brick_risk": 2,
     "brick_provenance": "community-reported",
-    "last_verified": "2026-05-06",
+    "last_verified": "2026-12-22",
     "firmware_links": [
       "https://github.com/LineageOS/android_device_google_sargo",
       "https://wiki.lineageos.org/devices/sargo/"
     ],
     "community_size_bucket": "active",
-    "notes": "Official LineageOS support from 17.1 through 22.2 (Android 10-15). Snapdragon 670, 4GB RAM, OLED display. Unlock bootloader with fastboot flashing unlock. Firmware ships in ROM package so no manual firmware updates needed. eSIM enrollment broken if not enrolled before upgrade. Active maintainer (mikeNG), monthly-ish OTAs. Kernel source: github.com/LineageOS/android_kernel_google_msm-4.9. Large XDA community.",
+    "notes": "Official LineageOS support from 17.1 through 22.2 (Android 10-15). Snapdragon 670, 4GB RAM, OLED display. Unlock bootloader with fastboot flashing unlock. Firmware ships in ROM package so no manual firmware updates needed. eSIM enrollment broken if not enrolled before upgrade. The LineageOS wiki lists mikeioannina and npjohnson as maintainers. Kernel source: github.com/LineageOS/android_kernel_google_msm-4.9. Large XDA community.",
     "est_used_price_usd_min": 55,
     "est_used_price_usd_max": 90,
     "est_setup_hours_min": 1,
@@ -753,13 +755,13 @@
     "hack_difficulty": 2,
     "brick_risk": 2,
     "brick_provenance": "community-reported",
-    "last_verified": "2026-05-06",
+    "last_verified": "2026-12-22",
     "firmware_links": [
       "https://github.com/LineageOS/android_device_oneplus_dumpling",
       "https://wiki.lineageos.org/devices/dumpling/"
     ],
     "community_size_bucket": "active",
-    "notes": "Official LineageOS support from 15.1 through 22.2. Snapdragon 835, 6-8GB RAM, AMOLED display. OnePlus devices have unlockable bootloaders via fastboot oem unlock. 25+ contributors to device tree. Supports SELinux enforcing. Active maintainers including bgcngm and codeworkx. Good used condition units still hold 80%+ battery health. Catch: No official water resistance; USB-C is USB 2.0 only; device is from 2017 so battery replacement may be needed; dash charge requires proprietary adapter.",
+    "notes": "Official LineageOS support from 15.1 through 22.2. Snapdragon 835, 6-8GB RAM, AMOLED display. OnePlus devices have unlockable bootloaders via fastboot oem unlock. 25+ contributors to device tree. Supports SELinux enforcing. The LineageOS wiki lists qsnc as maintainer. Good used condition units still hold 80%+ battery health. Catch: No official water resistance; USB-C is USB 2.0 only; device is from 2017 so battery replacement may be needed; dash charge requires proprietary adapter.",
     "est_used_price_usd_min": 60,
     "est_used_price_usd_max": 100,
     "est_setup_hours_min": 1,
@@ -869,12 +871,13 @@
     "hack_difficulty": 3,
     "brick_risk": 2,
     "brick_provenance": "community-reported",
-    "last_verified": "2026-05-07",
+    "last_verified": "2026-12-22",
     "firmware_links": [
+      "https://github.com/themactep/thingino-firmware",
       "https://github.com/gtxaspec/wz_mini_hacks"
     ],
     "community_size_bucket": "active",
-    "notes": "wz_mini_hacks enables root shell, SSH, RTSP streaming, and custom kernel on Wyze Cam v3 without fully replacing firmware. Runs alongside stock firmware. Supports V3, Floodlight, Pan v2. Note: firmware newer than 4.36.9.139 has limited libcallback/RTSP support. Full guide in project wiki.",
+    "notes": "For a new setup, look at Thingino first: the wz_mini_hacks author no longer develops that project and recommends Thingino. Thingino replaces the stock firmware, so it is harder to undo; check your exact camera hardware against its list. wz_mini_hacks runs from a microSD card beside stock firmware and adds a root shell, SSH and RTSP. Stock firmware newer than 4.36.9.139 limits its RTSP support.",
     "est_used_price_usd_min": 20,
     "est_used_price_usd_max": 35,
     "est_setup_hours_min": 1,
@@ -963,12 +966,12 @@
     "hack_difficulty": 2,
     "brick_risk": 1,
     "brick_provenance": "llm-inferred",
-    "last_verified": "2026-05-07",
+    "last_verified": "2026-12-22",
     "firmware_links": [
       "https://github.com/thlucas1/bosesoundtouchapi"
     ],
     "community_size_bucket": "small",
-    "notes": "Bose published the official SoundTouch Web API before EOL (May 2026). bosesoundtouchapi is a Python 3 library wrapping this local API for media control, volume, multiroom zones, source selection. Also supports Home Assistant via soundtouchplus integration. Cloud services ending but local API works indefinitely. AirPlay and Spotify Connect still functional.",
+    "notes": "Bose ended SoundTouch cloud support on May 6, 2026, so preset buttons and in-app music browsing are no longer guaranteed. AirPlay still works, and so does the local SoundTouch Web API that Bose published. bosesoundtouchapi is a Python 3 library for that API: media control, volume, multiroom zones and source selection. Home Assistant works through soundtouchplus. SoundTouch Reborn (streborn) adds local replacements for the cloud features.",
     "est_used_price_usd_min": 40,
     "est_used_price_usd_max": 80,
     "est_setup_hours_min": 0.5,
@@ -1032,12 +1035,14 @@
     "hack_difficulty": 3,
     "brick_risk": 2,
     "brick_provenance": "community-reported",
-    "last_verified": "2026-05-07",
+    "last_verified": "2026-12-22",
     "firmware_links": [
+      "https://github.com/vellum-dev/vellum",
+      "https://remanager.io/",
       "https://github.com/toltec-dev/toltec"
     ],
     "community_size_bucket": "active",
-    "notes": "reMarkable 1 runs Linux with root SSH access out of the box. Toltec adds a community package manager (opkg) with dozens of packages: KOReader, custom launchers (Oxide, Draft), gesture controls, web serving, and development tools. rm2fb framebuffer compatibility layer enables RM1 software on RM2. No jailbreak needed - just enable developer password and run bootstrap script.",
+    "notes": "reMarkable 1 runs Linux with root SSH access out of the box. For recent OS versions, the Toltec project now recommends vellum and reManager for third-party software. Toltec itself, an opkg package repository with KOReader, launchers and tools, is archived and only suits the older OS versions it lists. Check your OS version before you install anything.",
     "est_used_price_usd_min": 100,
     "est_used_price_usd_max": 180,
     "est_setup_hours_min": 1,
@@ -1246,7 +1251,7 @@
     "firmware_links": [
       "https://github.com/arendst/mgos-to-tasmota",
       "https://tasmota.github.io/docs/devices/Shelly-1/",
-      "https://esphome.io/devices/shelly_1.html"
+      "https://devices.esphome.io/devices/shelly-1/"
     ],
     "community_size_bucket": "active",
     "notes": "ESP8266 relay switch with dry contact output - can switch low voltage (12V/24V) or mains. 16A relay, very small form factor (42mm). Tasmota supported since v6.2.1.7. Flash via serial (partially exposed programming header) or OTA using mgos-to-tasmota intermediate firmware. Newer Shelly devices (Gen3) use mgos32-to-tasmota32 for OTA conversion. ESPHome also fully supported.",
@@ -1561,13 +1566,13 @@
     "hack_difficulty": 2,
     "brick_risk": 2,
     "brick_provenance": "community-reported",
-    "last_verified": "2026-05-06",
+    "last_verified": "2026-12-22",
     "firmware_links": [
-      "https://github.com/christianhaitian/arkos",
-      "https://github.com/JustEnoughLinuxOS/distribution"
+      "https://rocknix.org/",
+      "https://github.com/ROCKNIX/distribution"
     ],
     "community_size_bucket": "active",
-    "notes": "Handheld with Rockchip RK3566 quad-core ARM, 2GB RAM, 3.5-inch IPS touchscreen, 3200mAh battery, WiFi 5 + Bluetooth. Supports multiple CFW: ArkOS (most popular), JELOS, UnofficialOS, ROCKNIX. RK3566 is well-supported in mainline Linux. Emulation up to PSP/Dreamcast/N64 depending on CFW. HDMI output for TV docking. CFW installation via SD card flash (Rufus/balenaEtcher). Active Reddit community and Discord servers.",
+    "notes": "Handheld with Rockchip RK3566 quad-core ARM, 2GB RAM, 3.5-inch IPS touchscreen, 3200mAh battery, WiFi 5 + Bluetooth. ROCKNIX lists the RG353V and is the maintained choice; JELOS has ended and the ArkOS repository is archived. RK3566 is well-supported in mainline Linux. Emulation up to PSP/Dreamcast/N64 depending on CFW. HDMI output for TV docking. CFW installation via SD card flash (Rufus/balenaEtcher). Active Reddit community and Discord servers.",
     "est_used_price_usd_min": 70,
     "est_used_price_usd_max": 120,
     "est_setup_hours_min": 1,
@@ -1799,7 +1804,8 @@
       "printables": [],
       "source_url": "https://www.thethingsnetwork.org/device-repository/devices/seeed/sensecap-indicator/"
     },
-    "buy_url": "https://www.seeedstudio.com/SenseCAP-Indicator-D1-p-5643.html"
+    "buy_url": "https://www.seeedstudio.com/SenseCAP-Indicator-D1-p-5643.html",
+    "price_checked": "2026-12-22"
   },
   {
     "id": "seeed-reterminal-e1001",
@@ -1824,7 +1830,7 @@
     ],
     "community_size_bucket": "small",
     "notes": "7.5\" 800x480 black-and-white e-paper, ESP32-S3, 2000mAh battery, temp/humidity sensor, ships with a stand. Muse shows status text and black-and-white images; the E1002 is the color sibling.",
-    "est_used_price_usd_min": 69,
+    "est_used_price_usd_min": 79,
     "est_used_price_usd_max": 79,
     "image_url": "https://media-cdn.seeedstudio.com/media/catalog/product/cache/48035b5512857d0ab907b31a092da78f/1/-/1-104991002-reterminal-e1001-epaper-display.jpg",
     "est_setup_hours_min": 1,
@@ -1853,7 +1859,8 @@
       "printables": [],
       "source_url": "https://wiki.seeedstudio.com/getting_started_with_reterminal_e1001/"
     },
-    "buy_url": "https://www.seeedstudio.com/reTerminal-E1001-p-6534.html"
+    "buy_url": "https://www.seeedstudio.com/reTerminal-E1001-p-6534.html",
+    "price_checked": "2026-12-22"
   },
   {
     "id": "seeed-reterminal-e1002",
@@ -1878,12 +1885,13 @@
     ],
     "community_size_bucket": "small",
     "notes": "7.3\" E Ink Spectra 6 full-color ePaper with ESP32-S3 and up to 3-month battery life. Muse shows status text and six-color images. Official SDK build command is reterminal-e1002.",
-    "est_used_price_usd_min": 99,
-    "est_used_price_usd_max": 109,
+    "est_used_price_usd_min": 89.1,
+    "est_used_price_usd_max": 99,
     "image_url": "https://media-cdn.seeedstudio.com/media/catalog/product/cache/48035b5512857d0ab907b31a092da78f/1/-/1-104991003-reterminal-e1002-epaper-display.jpg",
     "est_setup_hours_min": 1,
     "est_setup_hours_max": 3,
-    "buy_url": "https://www.seeedstudio.com/reTerminal-E1002-p-6533.html"
+    "buy_url": "https://www.seeedstudio.com/reTerminal-E1002-p-6533.html",
+    "price_checked": "2026-12-22"
   },
   {
     "id": "home-assistant-voice-pe",
@@ -2043,7 +2051,8 @@
       "printables": [],
       "source_url": "https://static.aipi.com/AIPI_InstructionBook/AIPI_InstructionBook.html"
     },
-    "buy_url": "https://aipi.com/products/aipi-lite"
+    "buy_url": "https://aipi.com/products/aipi-lite",
+    "price_checked": "2026-12-22"
   },
   {
     "id": "waveshare-esp32-c6-touch-amoled-1-8",
@@ -2122,8 +2131,8 @@
     ],
     "community_size_bucket": "small",
     "notes": "ESP32-S3 + Himax vision chip, 5MP camera, 1.45\" round touch LCD, mic, speaker, scroll wheel. Full Muse UI plus camera.capture, so Muse can look at a room or a 3D printer. Camera and on-device vision mean high privacy exposure; place it deliberately.",
-    "est_used_price_usd_min": 61,
-    "est_used_price_usd_max": 61,
+    "est_used_price_usd_min": 54.9,
+    "est_used_price_usd_max": 54.9,
     "image_url": "https://media-cdn.seeedstudio.com/media/catalog/product/cache/48035b5512857d0ab907b31a092da78f/1/-/1-113991315-sensecap-watcher-w1-a_1.jpg",
     "est_setup_hours_min": 1,
     "est_setup_hours_max": 3,
@@ -2152,7 +2161,8 @@
       "printables": [],
       "source_url": "https://www.seeed.cc/product/sensecap-watcher-the-physical-ai-agent-for-smarter-spaces"
     },
-    "buy_url": "https://www.seeedstudio.com/SenseCAP-Watcher-W1-A-p-5979.html"
+    "buy_url": "https://www.seeedstudio.com/SenseCAP-Watcher-W1-A-p-5979.html",
+    "price_checked": "2026-12-22"
   },
   {
     "id": "m5stack-sticks3",
@@ -2176,7 +2186,7 @@
       "https://github.com/m5stack/M5Unified"
     ],
     "community_size_bucket": "active",
-    "notes": "Pocket ESP32-S3 stick (8MB PSRAM) with 1.14\" LCD, mic, 1W speaker, IMU, IR TX/RX, 250mAh battery, magnetic back. Full Muse UI: push-to-talk, two-button menu, images. Successor to the StickC Plus2 and the best pocket remote for Muse. M5Stack listed it at $21.50 on 2026-12-15.",
+    "notes": "Pocket ESP32-S3 stick (8MB PSRAM) with 1.14\" LCD, mic, 1W speaker, IMU, IR TX/RX, 250mAh battery, magnetic back. Full Muse UI: push-to-talk, two-button menu, images. Successor to the StickC Plus2 and the best pocket remote for Muse. M5Stack listed it at $21.50 on 2026-12-22, out of stock.",
     "est_used_price_usd_min": 21.5,
     "est_used_price_usd_max": 21.5,
     "image_url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1207/K150-stickS3_main-products_01.webp",
@@ -2209,7 +2219,9 @@
       ],
       "source_url": "https://docs.m5stack.com/en/core/StickS3"
     },
-    "buy_url": "https://shop.m5stack.com/products/m5sticks3-esp32s3-mini-iot-dev-kit"
+    "buy_url": "https://shop.m5stack.com/products/m5sticks3-esp32s3-mini-iot-dev-kit",
+    "price_checked": "2026-12-22",
+    "stock": {"status": "out_of_stock", "checked": "2026-12-22"}
   },
   {
     "id": "m5stack-stickc-plus2",
@@ -2232,9 +2244,9 @@
       "https://github.com/m5stack/M5StickCPlus2"
     ],
     "community_size_bucket": "active",
-    "notes": "ESP32 stick (2MB PSRAM) with 1.14\" LCD, mic, buzzer, IMU, IR, 200mAh battery. Full Muse UI with push-to-talk, but it has a buzzer, not a speaker, so replies are quiet; they show as text on the screen. M5Stack lists it as end-of-life; buy the StickS3 unless you already own one.",
-    "est_used_price_usd_min": 15,
-    "est_used_price_usd_max": 20,
+    "notes": "ESP32 stick (2MB PSRAM) with 1.14\" LCD, mic, buzzer, IMU, IR, 200mAh battery. Full Muse UI with push-to-talk, but it has a buzzer, not a speaker, so replies are quiet; they show as text on the screen. M5Stack lists it as end-of-life at $19.95, out of stock on 2026-12-22; buy the StickS3 unless you already own one.",
+    "est_used_price_usd_min": 19.95,
+    "est_used_price_usd_max": 19.95,
     "image_url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/512/K016-P2.webp",
     "est_setup_hours_min": 1,
     "est_setup_hours_max": 2,
@@ -2265,7 +2277,9 @@
       ],
       "source_url": "https://docs.m5stack.com/en/core/M5StickC%20PLUS2"
     },
-    "buy_url": "https://shop.m5stack.com/products/m5stickc-plus2-esp32-mini-iot-development-kit"
+    "buy_url": "https://shop.m5stack.com/products/m5stickc-plus2-esp32-mini-iot-development-kit",
+    "price_checked": "2026-12-22",
+    "stock": {"status": "end_of_life", "checked": "2026-12-22"}
   },
   {
     "id": "raspberry-pi-5",
@@ -2508,10 +2522,12 @@
       "https://github.com/espressif/esp-bsp/tree/master/bsp/m5stack_core_s3"
     ],
     "community_size_bucket": "active",
-    "notes": "ESP32-S3 core with a 2\" 320x240 touch LCD, 16 MB flash, 8 MB PSRAM, 1 W speaker and mics. Full Muse UI: PWR is push-to-talk and pairing, settings on the touch screen. The camera, IMU and SD card aren't used yet. M5Stack listed it at $59.90 on 2026-12-15.",
+    "notes": "ESP32-S3 core with a 2\" 320x240 touch LCD, 16 MB flash, 8 MB PSRAM, 1 W speaker and mics. Full Muse UI: PWR is push-to-talk and pairing, settings on the touch screen. The camera, IMU and SD card aren't used yet. M5Stack listed it at $59.90 on 2026-12-22, out of stock.",
     "est_used_price_usd_min": 59.9,
     "est_used_price_usd_max": 59.9,
-    "buy_url": "https://shop.m5stack.com/products/m5stack-cores3-esp32s3-iotdevelopment-kit"
+    "buy_url": "https://shop.m5stack.com/products/m5stack-cores3-esp32s3-iotdevelopment-kit",
+    "price_checked": "2026-12-22",
+    "stock": {"status": "out_of_stock", "checked": "2026-12-22"}
   },
   {
     "id": "guition-jc3248w535",
@@ -2574,10 +2590,11 @@
       "https://github.com/Freenove/Freenove_ESP32_S3_Display"
     ],
     "community_size_bucket": "small",
-    "notes": "ESP32-S3 board with a 2.8\" 240x320 touch LCD, 16 MB flash, 8 MB PSRAM and ES8311 audio. Full Muse UI: BOOT is push-to-talk, settings on the touch screen, images. Battery shows voltage only. Freenove listed the touch version (FNK0104B) at $23.99 on 2026-10-05.",
+    "notes": "ESP32-S3 board with a 2.8\" 240x320 touch LCD, 16 MB flash, 8 MB PSRAM and ES8311 audio. Full Muse UI: BOOT is push-to-talk, settings on the touch screen, images. Battery shows voltage only. Freenove listed the touch version (FNK0104B) at $23.99 on 2026-10-05; every version showed as sold out on 2026-12-22.",
     "est_used_price_usd_min": 24,
     "est_used_price_usd_max": 24,
-    "buy_url": "https://store.freenove.com/products/fnk0104"
+    "buy_url": "https://store.freenove.com/products/fnk0104",
+    "stock": {"status": "out_of_stock", "checked": "2026-12-22"}
   },
   {
     "id": "amazon-echo-show-5-2nd-gen-techo5",
@@ -2708,7 +2725,8 @@
     "firmware_links": ["https://github.com/Xinyuan-LilyGO/T-Display-S3", "https://wiki.lilygo.cc/products/t-display-series/t-display-s3/"],
     "community_size_bucket": "active",
     "buy_url": "https://lilygo.cc/products/t-display-s3",
-    "notes": "170x320 LCD, ESP32-S3, 16MB flash/8MB PSRAM. Manufacturer examples/factory firmware with BOOT/RST recovery. GPIO15 enables display power. H587/H589 are touch variants. Seller new prices checked 2026-10-14: H569 China $9.04, H577 China $9.54/US $14.04, before shipping/tax. Native small agenda/AI-status UI with host or remote service; no desktop browser or local LLM."
+    "notes": "170x320 LCD, ESP32-S3, 16MB flash/8MB PSRAM. Manufacturer examples/factory firmware with BOOT/RST recovery. GPIO15 enables display power. H587/H589 are touch variants. Seller new prices checked 2026-10-14: H569 China $9.04, H577 China $9.54/US $14.04, before shipping/tax. Native small agenda/AI-status UI with host or remote service; no desktop browser or local LLM.",
+    "stock": {"status": "out_of_stock", "checked": "2026-12-22"}
   },
   {
     "id": "waveshare-esp32-s3-touch-lcd-7",
@@ -2736,7 +2754,8 @@
     "firmware_links": ["https://github.com/Xinyuan-LilyGO/LilyGo-EPD47/tree/esp32s3"],
     "community_size_bucket": "active",
     "buy_url": "https://lilygo.cc/products/t5-4-7-inch-e-paper-v2-3",
-    "notes": "Current ESP32-S3, 960x540/16-gray, 16MB flash/8MB PSRAM. Use esp32s3 branch, not classic ESP32 instructions. BOOT/RST USB recovery; persistent partial refresh discouraged. Seller new China prices $38.99-$39.99 checked2026-10-14 before battery/frame/shipping/tax. Host-rendered daily calendar, weather/chores or AI briefing image."
+    "notes": "Current ESP32-S3, 960x540/16-gray, 16MB flash/8MB PSRAM. Use esp32s3 branch, not classic ESP32 instructions. BOOT/RST USB recovery; persistent partial refresh discouraged. Seller new China prices $38.99-$39.99 checked2026-10-14 before battery/frame/shipping/tax. Host-rendered daily calendar, weather/chores or AI briefing image.",
+    "stock": {"status": "out_of_stock", "checked": "2026-12-22"}
   },
   {
     "id": "m5stack-coreink",
@@ -2746,11 +2765,12 @@
     "hack_difficulty": 2,
     "brick_risk": 1,
     "brick_provenance": "vendor-docs",
-    "last_verified": "2026-10-14",
+    "last_verified": "2026-12-22",
     "firmware_links": ["https://docs.m5stack.com/en/core/CoreInk", "https://github.com/m5stack/M5Unified", "https://github.com/m5stack/M5GFX"],
     "community_size_bucket": "active",
     "buy_url": "https://shop.m5stack.com/products/m5stack-esp32-core-ink-development-kit1-54-elnk-display",
-    "notes": "K048 finished magnetic case, RTC/390mAh battery, 200x200 mono e-paper. 4MB flash/520KB SRAM. Use M5Unified/M5GFX; old library deprecated. Factory Easyloader restore; refresh at least15s apart. Seller new $29.90, 10+ in stock checked2026-10-14 before cable/shipping/tax. Single appointment, room label or short host-generated summary."
+    "notes": "K048 finished magnetic case, RTC/390mAh battery, 200x200 mono e-paper. 4MB flash/520KB SRAM. Use M5Unified/M5GFX; old library deprecated. Factory Easyloader restore; refresh at least15s apart. Seller new $29.90, out of stock when checked 2026-12-22, before cable/shipping/tax. Single appointment, room label or short host-generated summary.",
+    "stock": {"status": "out_of_stock", "checked": "2026-12-22"}
   },
   {
     "id": "ulanzi-tc001-awtrix-ng",
@@ -2805,7 +2825,8 @@
     "firmware_links": ["https://www.fully-kiosk.com/en/"],
     "community_size_bucket": "active",
     "buy_url": "https://www.walmart.com/ip/5199902435",
-    "notes": "Exact2024 7in/32GB Android14Go MTKG36; newer Android16 units are separate. Stock browser kiosk, no root exploit verified. Fully Kiosk warns Go limits some features; test exact unit. Disable app-admin before uninstall. Walmart new $59 checked2026-10-14, Indigo out of stock; availability varies. Charger/mount/software/backend extra. Full HTML calendar or remote AI client."
+    "notes": "Exact2024 7in/32GB Android14Go MTKG36; newer Android16 units are separate. Stock browser kiosk, no root exploit verified. Fully Kiosk warns Go limits some features; test exact unit. Disable app-admin before uninstall. Walmart new $59 checked2026-10-14, Indigo and Lavender out of stock; availability varies. Charger/mount/software/backend extra. Full HTML calendar or remote AI client.",
+    "stock": {"status": "out_of_stock", "checked": "2026-12-22"}
   },
   {
     "id": "geekmagic-smalltv-ultra",
@@ -2991,7 +3012,10 @@
       "https://docs.m5stack.com/en/StackChan"
     ],
     "community_size_bucket": "active",
-    "notes": "M5Stack's official Stack-chan: a CoreS3 (2\" 320x240 touch, 16 MB flash, 8 MB PSRAM, dual mics, speaker) on a motorized base with two Feetech SCS0009 servos for pan and tilt, 12 RGB LEDs and a 550 mAh battery. Official Muse SDK board (stackchan): the head moves with Muse's states and the servos let go at idle. Hackshop hasn't checked a seller price."
+    "notes": "M5Stack's official Stack-chan: a CoreS3 (2\" 320x240 touch, 16 MB flash, 8 MB PSRAM, dual mics, speaker) on a motorized base with two Feetech SCS0009 servos for pan and tilt, 12 RGB LEDs and a 550 mAh battery. Official Muse SDK board (stackchan): the head moves with Muse's states and the servos let go at idle. M5Stack listed it at $99 on 2026-12-22.",
+    "est_used_price_usd_min": 99,
+    "est_used_price_usd_max": 99,
+    "price_checked": "2026-12-22"
   },
   {
     "id": "seeed-reterminal-e1003",
@@ -3013,7 +3037,10 @@
       "https://wiki.seeedstudio.com/getting_started_with_reterminal_e1003/"
     ],
     "community_size_bucket": "small",
-    "notes": "ESP32-S3 with a 10.3\" 1872x1404 e-paper panel (IT8951 controller), black and white or 16 gray levels, 32 MB flash, 8 MB PSRAM and a battery. Official Muse SDK board (reterminal-e1003): status text and images; no mic, speaker or touch. The SDK marks its home-network tunnel and battery percent unverified. Hackshop hasn't checked a seller price."
+    "notes": "ESP32-S3 with a 10.3\" 1872x1404 e-paper panel (IT8951 controller), black and white or 16 gray levels, 32 MB flash, 8 MB PSRAM and a battery. Official Muse SDK board (reterminal-e1003): status text and images; no mic, speaker or touch. The SDK marks its home-network tunnel and battery percent unverified. Seeed listed it at $159.90 on 2026-12-22.",
+    "est_used_price_usd_min": 159.9,
+    "est_used_price_usd_max": 159.9,
+    "price_checked": "2026-12-22"
   },
   {
     "id": "waveshare-esp32-p4-wifi6-touch-lcd-3-5",
@@ -3036,7 +3063,7 @@
       "https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-3.5"
     ],
     "community_size_bucket": "small",
-    "notes": "ESP32-P4 with an ESP32-C6 coprocessor for Wi-Fi 6 and BLE, a 3.5\" 320x480 touch LCD, 16 MB flash, 32 MB PSRAM, ES8311 mic and speaker codec, battery header and a MIPI-CSI camera connector. Official Muse SDK board (p4lcd35): full UI and push-to-talk; with an OV5647 module and the camera overlay, Muse can take 1280x960 photos. Hackshop hasn't checked a seller price.",
+    "notes": "ESP32-P4 with an ESP32-C6 coprocessor for Wi-Fi 6 and BLE, a 3.5\" 320x480 touch LCD, 16 MB flash, 32 MB PSRAM, ES8311 mic and speaker codec, battery header and a MIPI-CSI camera connector. Official Muse SDK board (p4lcd35): full UI and push-to-talk; with an OV5647 module and the camera overlay, Muse can take 1280x960 photos. Waveshare listed it at $39.99-41.99 on 2026-12-22.",
     "buy_url": "https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-3.5.htm"
   },
   {
@@ -3082,5 +3109,229 @@
     ],
     "community_size_bucket": "small",
     "notes": "Thumb-size Nordic nRF54L15 board with a PDM microphone (the Sense variant), Bluetooth LE and a battery charger; no Wi-Fi. Experimental Muse SDK board on Zephyr: a push-to-talk Bluetooth gadget that streams voice to the Muse app and keeps about 90 seconds of clips offline. Flashed with pyOCD through its on-board probe. Hackshop hasn't checked a seller price."
+  },
+  {
+    "id": "nvidia-jetson-orin-nano-super-devkit",
+    "name": "NVIDIA Jetson Orin Nano Super Developer Kit (8GB)",
+    "category": "sbc",
+    "idea_fit_tags": [
+      "sbc",
+      "peripheral",
+      "educational",
+      "creative-coding"
+    ],
+    "hack_difficulty": 2,
+    "brick_risk": 2,
+    "brick_provenance": "vendor-docs",
+    "last_verified": "2026-12-22",
+    "firmware_links": [
+      "https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/quick_start.html",
+      "https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/setup_bsp.html"
+    ],
+    "community_size_bucket": "thriving",
+    "notes": "67 TOPS, 8 GB shared memory, 7-25 W. No storage in the box: add a 64 GB+ microSD card or NVMe SSD. JetPack 7.2+ needs UEFI firmware 36.x or newer, so older kits need NVIDIA's JetPack 6 update path first; reflash from Force Recovery Mode if an install fails. $399 on 2026-12-22 (it launched at $249): in stock at SparkFun, out of stock on NVIDIA Marketplace. Not checked with the Muse Linux SDK.",
+    "est_used_price_usd_min": 399,
+    "est_used_price_usd_max": 399,
+    "buy_url": "https://www.sparkfun.com/nvidia-jetson-orin-nano-developer-kit.html",
+    "est_setup_hours_min": 2,
+    "est_setup_hours_max": 6
+  },
+  {
+    "id": "nvidia-jetson-agx-orin-64gb-devkit",
+    "name": "NVIDIA Jetson AGX Orin 64GB Developer Kit",
+    "category": "sbc",
+    "idea_fit_tags": [
+      "sbc",
+      "industrial",
+      "creative-coding"
+    ],
+    "hack_difficulty": 2,
+    "brick_risk": 2,
+    "brick_provenance": "vendor-docs",
+    "last_verified": "2026-12-22",
+    "firmware_links": [
+      "https://docs.nvidia.com/jetson/agx-orin-devkit/user-guide/latest/quick_start.html",
+      "https://docs.nvidia.com/jetson/agx-orin-devkit/user-guide/latest/setup_bsp.html"
+    ],
+    "community_size_bucket": "active",
+    "notes": "275 TOPS, 64 GB shared memory, 64 GB eMMC plus NVMe, 15-60 W. The JetPack 7.2 USB installer needs Jetson Linux r35.5 or newer already on the kit; confirm the QSPI firmware prompt when it appears. $3,499 on 2026-12-22 (it launched at $1,999): one left at SparkFun, out of stock on NVIDIA Marketplace. Not checked with the Muse Linux SDK.",
+    "est_used_price_usd_min": 3499,
+    "est_used_price_usd_max": 3499,
+    "buy_url": "https://www.sparkfun.com/nvidia-jetson-agx-orin-64gb-developer-kit.html",
+    "est_setup_hours_min": 2,
+    "est_setup_hours_max": 6
+  },
+  {
+    "id": "nvidia-jetson-agx-thor-devkit",
+    "name": "NVIDIA Jetson AGX Thor Developer Kit (128GB)",
+    "category": "sbc",
+    "idea_fit_tags": [
+      "sbc",
+      "industrial"
+    ],
+    "hack_difficulty": 3,
+    "brick_risk": 2,
+    "brick_provenance": "vendor-docs",
+    "last_verified": "2026-12-22",
+    "firmware_links": [
+      "https://docs.nvidia.com/jetson/agx-thor-devkit/user-guide/latest/quick_start.html",
+      "https://docs.nvidia.com/jetson/agx-thor-devkit/user-guide/latest/setup_bsp.html"
+    ],
+    "community_size_bucket": "small",
+    "notes": "2,070 FP4 TFLOPS (sparse), 128 GB memory, 40-130 W; aimed at robots and large local models. JetPack 7.2.1 installs from a USB stick; confirm the QSPI firmware prompt. NVIDIA list price $5,499 (it launched at $3,499), out of stock on NVIDIA Marketplace on 2026-12-22. Waveshare asked $6,629 on 2026-12-21, with no stock status shown. Not checked with the Muse Linux SDK.",
+    "est_used_price_usd_min": 5499,
+    "est_used_price_usd_max": 6629,
+    "buy_url": "https://www.waveshare.com/jetson-agx-thor-developer-kit.htm",
+    "est_setup_hours_min": 2,
+    "est_setup_hours_max": 8
+  },
+  {
+    "id": "seeed-recomputer-super-j4012",
+    "name": "Seeed reComputer Super J4012 (Jetson Orin NX 16GB)",
+    "category": "mini-pc",
+    "idea_fit_tags": [
+      "sbc",
+      "industrial",
+      "network"
+    ],
+    "hack_difficulty": 2,
+    "brick_risk": 2,
+    "brick_provenance": "llm-inferred",
+    "last_verified": "2026-12-22",
+    "firmware_links": [
+      "https://seeedstudio.com/reComputer-Super-J4012-p-6443.html"
+    ],
+    "community_size_bucket": "small",
+    "notes": "Finished computer with a Jetson Orin NX 16GB, a module NVIDIA sells without a developer kit of its own. Up to 157 TOPS, 10-40 W, 128 GB NVMe SSD, dual gigabit Ethernet, up to 4 CSI cameras. Ships with JetPack 6.2; Seeed says it supports 7.2. $1,449 at Seeed on 2026-12-22, with no stock status shown. ARM, not x86. Not checked with the Muse Linux SDK.",
+    "est_used_price_usd_min": 1449,
+    "est_used_price_usd_max": 1449,
+    "buy_url": "https://seeedstudio.com/reComputer-Super-J4012-p-6443.html",
+    "est_setup_hours_min": 1,
+    "est_setup_hours_max": 4
+  },
+  {
+    "id": "nvidia-jetson-nano-4gb-devkit",
+    "name": "NVIDIA Jetson Nano Developer Kit (4GB, discontinued)",
+    "category": "sbc",
+    "idea_fit_tags": [
+      "sbc",
+      "educational",
+      "low-power"
+    ],
+    "hack_difficulty": 3,
+    "brick_risk": 2,
+    "brick_provenance": "vendor-docs",
+    "last_verified": "2026-12-22",
+    "firmware_links": [
+      "https://developer.nvidia.com/embedded/linux-tegra-r3276",
+      "https://forums.developer.nvidia.com/t/jetson-nano-developer-kit-eol/276730"
+    ],
+    "community_size_bucket": "active",
+    "notes": "Discontinued: NVIDIA lists the kit as End of Life. Its software line ends at JetPack 4.6.6 (Ubuntu 18.04), so current AI tools often won't install. Buy only for an existing project or cheap vision experiments. Used asking prices on eBay were $95-$200 before shipping on 2026-12-22, not sold prices. Check for the 4GB P3450 kit, not the 2GB kit or a clone carrier board.",
+    "est_used_price_usd_min": 95,
+    "est_used_price_usd_max": 200,
+    "est_setup_hours_min": 3,
+    "est_setup_hours_max": 8
+  },
+  {
+    "id": "raspberry-pi-ai-hat-plus",
+    "name": "Raspberry Pi AI HAT+ (Hailo-8L 13 TOPS or Hailo-8 26 TOPS)",
+    "category": "other",
+    "idea_fit_tags": [
+      "peripheral",
+      "sensor",
+      "educational"
+    ],
+    "hack_difficulty": 1,
+    "brick_risk": 1,
+    "brick_provenance": "llm-inferred",
+    "last_verified": "2026-12-22",
+    "firmware_links": [
+      "https://www.raspberrypi.com/documentation/computers/ai.html",
+      "https://github.com/hailo-ai/hailo-apps"
+    ],
+    "community_size_bucket": "active",
+    "notes": "Vision accelerator for the Raspberry Pi 5 only; it can't run LLMs. Install hailo-all on 64-bit Raspberry Pi OS (Trixie). In production until at least January 2030. It replaces the discontinued Raspberry Pi AI Kit. PiShop.us on 2026-12-22: 13 TOPS $76.95 in stock; 26 TOPS $119.95 but not in stock. Other sellers charge more.",
+    "est_used_price_usd_min": 76.95,
+    "est_used_price_usd_max": 119.95,
+    "buy_url": "https://www.pishop.us/product/raspberry-pi-ai-hat-13-tops/",
+    "est_setup_hours_min": 0.5,
+    "est_setup_hours_max": 2
+  },
+  {
+    "id": "raspberry-pi-ai-hat-plus-2",
+    "name": "Raspberry Pi AI HAT+ 2 (Hailo-10H, 8GB)",
+    "category": "other",
+    "idea_fit_tags": [
+      "peripheral",
+      "voice",
+      "educational"
+    ],
+    "hack_difficulty": 2,
+    "brick_risk": 1,
+    "brick_provenance": "llm-inferred",
+    "last_verified": "2026-12-22",
+    "firmware_links": [
+      "https://www.raspberrypi.com/documentation/computers/ai.html",
+      "https://github.com/hailo-ai/hailo-apps"
+    ],
+    "community_size_bucket": "active",
+    "notes": "Raspberry Pi 5 accelerator with its own 8 GB of memory, so it can run small LLMs as well as vision models. 40 TOPS (INT4). Needs hailo-h10-all, which can't be installed alongside the older HAT's hailo-all. In production until at least January 2036. On 2026-12-22: $200 at PiShop.us and $225 at Adafruit, both in stock.",
+    "est_used_price_usd_min": 200,
+    "est_used_price_usd_max": 225,
+    "buy_url": "https://www.pishop.us/product/raspberry-pi-ai-hat-2/",
+    "est_setup_hours_min": 0.5,
+    "est_setup_hours_max": 3
+  },
+  {
+    "id": "waveshare-hailo-8-m2",
+    "name": "Hailo-8 M.2 AI Accelerator Module (sold by Waveshare)",
+    "category": "other",
+    "idea_fit_tags": [
+      "peripheral",
+      "sensor",
+      "industrial"
+    ],
+    "hack_difficulty": 3,
+    "brick_risk": 1,
+    "brick_provenance": "llm-inferred",
+    "last_verified": "2026-12-22",
+    "firmware_links": [
+      "https://github.com/hailo-ai/hailo-apps",
+      "https://www.waveshare.com/hailo-8.htm"
+    ],
+    "community_size_bucket": "active",
+    "notes": "26 TOPS vision accelerator for a PC or board with an M.2 Key M PCIe slot (22 x 42 mm, 2.5 W typical, 8.65 W max). Hailo's example apps cover the Raspberry Pi 5, x86 Ubuntu and Windows. Frigate supports it for camera object detection. Check that your slot carries PCIe, not only SATA. Waveshare listed it at $179.99 on 2026-12-18, with no stock status shown.",
+    "est_used_price_usd_min": 179.99,
+    "est_used_price_usd_max": 179.99,
+    "buy_url": "https://www.waveshare.com/hailo-8.htm",
+    "est_setup_hours_min": 1,
+    "est_setup_hours_max": 4
+  },
+  {
+    "id": "synaptics-coralboard-sl",
+    "name": "Synaptics Coralboard SL (Google Coral NPU)",
+    "category": "sbc",
+    "idea_fit_tags": [
+      "sbc",
+      "low-power",
+      "iot",
+      "sensor"
+    ],
+    "hack_difficulty": 3,
+    "brick_risk": 1,
+    "brick_provenance": "vendor-docs",
+    "last_verified": "2026-12-22",
+    "firmware_links": [
+      "https://developer.synaptics.com/docs/developer-kits/coralboard/sl/get-started",
+      "https://developers.google.com/coral/products"
+    ],
+    "community_size_bucket": "tiny",
+    "notes": "First board with Google's open Coral NPU. Models go through the Torq compiler, not the older Edge TPU tools. 1 TOPS, dual Cortex-A55, 2 GB memory. Boots Yocto Linux from a 16 GB+ microSD card, so a bad flash means rewriting the card. The image logs in as root with no password: set one before networking it. DigiKey listed it at $99.79 with 1,160 in stock on 2026-10-25; recheck before buying.",
+    "est_used_price_usd_min": 99.79,
+    "est_used_price_usd_max": 99.79,
+    "buy_url": "https://www.digikey.com/en/products/detail/synaptics-coralboard/720-KDVSL2619-11/29784108",
+    "est_setup_hours_min": 1,
+    "est_setup_hours_max": 4
   }
 ]

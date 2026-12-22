@@ -89,6 +89,15 @@ export const PlatformBoard = z.object({
   // words. support stays "possible" for experimental SDK boards.
   sdk_status: SdkStatus.optional(),
   sdk_caveat: z.string().min(1).optional(),
+  firmware: z
+    .object({
+      repo: z.string().url(),
+      setup: z.array(z.string().min(1)).min(1),
+      web_installer: z.string().url().optional(),
+      note: z.string().min(1).optional(),
+    })
+    .strict()
+    .optional(),
   // Installs from Meta's browser web flasher (web-flasher/boards.json).
   web_flasher: z.boolean().optional(),
   // false: listed on board pages and in get_build_plan, but plan_gadget doesn't
