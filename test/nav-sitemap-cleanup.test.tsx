@@ -76,7 +76,7 @@ describe("header", () => {
     expect(labels("en")).toEqual(["Projects", "Hardware", "Tools & guides", "Community"]);
     expect(labels("ja")).toEqual(["プロジェクト", "機器と部品", "ツールとガイド", "みんなの作例"]);
     expect(NAV_GROUPS.map((group) => group.links.map((link) => link.href))).toEqual([
-      ["/uses", "/guides", "/templates", "/kits", "/body"],
+      ["/uses", "/guides", "/workbench", "/templates", "/kits", "/body"],
       ["/muse", "/store", "/devices", "/gallery", "/displays"],
       ["/tools", "/learn", "/resources", "/reverse-engineering", "/firmware"],
     ]);
@@ -96,9 +96,9 @@ describe("header", () => {
       expect(hrefs.length).toBeGreaterThan(30);
       for (const href of hrefs) expect(pageFile(href), href).not.toBeNull();
     }
-    // Kits have no Japanese edition: the Japanese menu goes straight to the English page and says so.
+    // Kits and the workbench have no Japanese edition: the Japanese menu goes straight to the English page and says so.
     expect(header("ja", "/ja/about")).not.toContain('href="/ja/kits"');
-    expect(NAV_GROUPS.flatMap((group) => group.links).filter((link) => link.englishOnly).map((link) => [link.href, link.label.ja.includes("英語")])).toEqual([["/kits", true]]);
+    expect(NAV_GROUPS.flatMap((group) => group.links).filter((link) => link.englishOnly).map((link) => [link.href, link.label.ja.includes("英語")])).toEqual([["/workbench", true], ["/kits", true]]);
   });
 
   it("puts every panel, closed, in the server HTML with a button that controls it", () => {

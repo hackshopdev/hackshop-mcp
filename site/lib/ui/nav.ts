@@ -40,6 +40,12 @@ export const NAV_GROUPS: NavGroup[] = [
         description: { en: "Step-by-step robot and gadget guides", ja: "ロボットや機器の作り方を手順で紹介" },
       },
       {
+        href: "/workbench",
+        label: { en: "3D workbench", ja: "3D作業台（英語）" },
+        description: { en: "Take a kit apart and trace its wiring", ja: "キットを3Dで分解して配線をたどる" },
+        englishOnly: true,
+      },
+      {
         href: "/templates",
         label: { en: "Templates", ja: "工作テンプレート" },
         description: { en: "Ideas with hardware and a budget", ja: "機器と予算の目安がついたアイデア" },

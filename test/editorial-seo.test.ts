@@ -51,7 +51,7 @@ describe("editorial Wave-2 FAQs and striking-distance SEO upgrades", () => {
 
     for (const post of [setups, pi, desk]) {
       expect(post).toBeDefined();
-      expect(post!.updatedAt).toBe(post === pi ? "2026-12-21" : "2026-12-22");
+      expect(post!.updatedAt).toBe(post === pi ? "2026-12-22" : "2026-12-22");
     }
 
     expect(setups!.bodyHtml).toContain("Guition JC3248W535");
@@ -61,7 +61,7 @@ describe("editorial Wave-2 FAQs and striking-distance SEO upgrades", () => {
     expect(setups!.bodyHtml).toContain("CONFIG_MUSE_JC3248W535_MIC_GPIO");
     expect(setups!.bodyHtml).toContain("230400");
 
-    expect(pi!.bodyHtml).toContain("COMMAND_SPECS");
+    expect(pi!.bodyHtml).toContain("/etc/musegadget/commands.d/");
     expect(pi!.bodyHtml).toContain("musegadget send-user-msg");
     expect(pi!.bodyHtml).toContain("muse-widgets");
 

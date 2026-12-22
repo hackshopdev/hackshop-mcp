@@ -1,0 +1,371 @@
+{
+ "slug": "kippo-a03",
+ "revision": "A03-F1",
+ "facts": {
+  "Power": "5 V, 2 A barrel supply. No battery",
+  "Motion": "One servo, sampled to ±25° with no contact",
+  "Size": "85 x 85 x 120 mm"
+ },
+ "limits": [
+  "The study was never built. Touch response, cable wear, servo noise and heat are untested.",
+  "Wiring, the 1N5819 supply diode and firmware come from the A03 study and are unverified on hardware.",
+  "Servo horn and shaft offset vary by batch. Use the coupons."
+ ],
+ "print_notes": [
+  "PLA or PETG, 0.2 mm layers, 3 walls, 20 % infill.",
+  "Print P6 and P7 first. They test the servo and horn for a few grams of plastic.",
+  "Only the head shell needs supports, under the front opening."
+ ],
+ "steps": [
+  {
+   "title": "Load the base nuts",
+   "text": "Push four M3 nuts up the wells under the cup with a flat 5 mm rod.",
+   "check": "Each nut sits 22.5 mm in and does not spin.",
+   "parts": [
+    "P1_cup",
+    "NUT"
+   ]
+  },
+  {
+   "title": "Fix the controller",
+   "text": "Flash the XIAO over USB first. Stick it to the floor on foam, clear of the tie slots.",
+   "check": "No exposed joint touches the screws.",
+   "parts": [
+    "E_xiao",
+    "C_foam"
+   ]
+  },
+  {
+   "title": "Mount the servo",
+   "text": "Test the servo in coupon P6. Lower it into the deck and bolt both tabs with washers.",
+   "check": "The output shaft is centred on the deck within 0.5 mm.",
+   "parts": [
+    "P2_deck",
+    "E_servo",
+    "M2x10"
+   ]
+  },
+  {
+   "title": "Close the base",
+   "text": "Route the display and touch leads up the rear slot. Start four M3 x 25 screws by hand, then tighten opposite pairs.",
+   "check": "No wire is pinched under the rim.",
+   "parts": [
+    "P1_cup",
+    "P2_deck",
+    "M3x25"
+   ]
+  },
+  {
+   "title": "Load the head nuts",
+   "text": "Push four M3 nuts up the long wells from under the head.",
+   "check": "A lid screw threads into each one.",
+   "parts": [
+    "P3_head",
+    "NUT"
+   ]
+  },
+  {
+   "title": "Attach and lock the horn",
+   "text": "Check the horn against coupon P7. Bolt it under the head, centre the unloaded servo, then fit the centre screw.",
+   "check": "The head turns freely and does not lift off.",
+   "parts": [
+    "E_horn",
+    "M2x8",
+    "E_retainer"
+   ]
+  },
+  {
+   "title": "Fit the display and bezel",
+   "text": "Rest the glass in the relief, screw into the display spacers, then bolt the bezel to the head with four M3 nuts behind it.",
+   "check": "The glass carries no load.",
+   "parts": [
+    "P4_bezel",
+    "E_oled_pcb",
+    "M3x10",
+    "NUT"
+   ]
+  },
+  {
+   "title": "Add the touch pad and lid",
+   "text": "Stick the foil in the lid recess, seat the four bosses and tighten in pairs.",
+   "check": "Screw heads sit flush.",
+   "parts": [
+    "P5_lid",
+    "E_foil",
+    "M3x25"
+   ]
+  }
+ ],
+ "printed": [
+  {
+   "id": "P1_cup",
+   "name": "Base cup",
+   "area_mm2": 37653,
+   "volume_mm3": 62454,
+   "bed_mm": [
+    85,
+    85,
+    40
+   ],
+   "supports": "none",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "P2_deck",
+   "name": "Servo deck",
+   "area_mm2": 11618,
+   "volume_mm3": 19317,
+   "bed_mm": [
+    85,
+    85,
+    4
+   ],
+   "supports": "none",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "P3_head",
+   "name": "Head shell",
+   "area_mm2": 43263,
+   "volume_mm3": 76345,
+   "bed_mm": [
+    78,
+    60,
+    59
+   ],
+   "supports": "Tree supports under the 45 mm front opening only",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "P4_bezel",
+   "name": "Front bezel",
+   "area_mm2": 5815,
+   "volume_mm3": 7095,
+   "bed_mm": [
+    58,
+    54,
+    3.7
+   ],
+   "supports": "none",
+   "axis": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "P5_lid",
+   "name": "Touch lid",
+   "area_mm2": 10368,
+   "volume_mm3": 12920,
+   "bed_mm": [
+    78,
+    60,
+    5.4
+   ],
+   "supports": "none",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  }
+ ],
+ "bom": [
+  {
+   "sku": "Seeed 113991114",
+   "name": "Seeed Studio XIAO ESP32S3",
+   "use": "Controller, no headers",
+   "need": 1,
+   "pack": 1,
+   "price": 7.49,
+   "url": "https://www.seeedstudio.com/XIAO-ESP32S3-p-5627.html",
+   "checked": "2026-12-12",
+   "codes": [
+    "XIAO-S3"
+   ]
+  },
+  {
+   "sku": "Pololu 2818",
+   "name": "FEETECH FS90 servo",
+   "use": "Positional. Check horn before printing",
+   "need": 1,
+   "pack": 1,
+   "price": 8.4,
+   "url": "https://www.pololu.com/product/2818",
+   "checked": "2026-12-22",
+   "codes": [
+    "FS90"
+   ]
+  },
+  {
+   "sku": "Waveshare 25512",
+   "name": "1.54 in white OLED, SSD1309",
+   "use": "Display with rear spacers",
+   "need": 1,
+   "pack": 1,
+   "price": 11.99,
+   "url": "https://www.waveshare.com/1.54inch-oled-module.htm?sku=25512",
+   "checked": "2026-12-22",
+   "codes": [
+    "OLED-154"
+   ]
+  },
+  {
+   "sku": "Adafruit 276",
+   "name": "5 V 2 A adapter",
+   "use": "US plug, 2.1 mm centre positive",
+   "need": 1,
+   "pack": 1,
+   "price": 7.95,
+   "url": "https://www.adafruit.com/product/276",
+   "checked": "2026-12-22",
+   "codes": []
+  },
+  {
+   "sku": "Pololu 2449",
+   "name": "2.1 mm DC jack to terminals",
+   "use": "Outside the cup",
+   "need": 1,
+   "pack": 1,
+   "price": 2.95,
+   "url": "https://www.pololu.com/product/2449",
+   "checked": "2026-12-22",
+   "codes": []
+  },
+  {
+   "sku": "Adafruit 1128",
+   "name": "Copper foil, 6 mm",
+   "use": "Touch pad",
+   "need": 1,
+   "pack": 1,
+   "price": 5.95,
+   "url": "https://www.adafruit.com/product/1128",
+   "checked": "2026-12-22",
+   "codes": [
+    "FOIL"
+   ]
+  },
+  {
+   "sku": "Pololu 1077",
+   "name": "M3 x 25 pan screw",
+   "use": "",
+   "need": 8,
+   "pack": 25,
+   "price": 3.31,
+   "url": "https://www.pololu.com/product/1077",
+   "checked": "2026-12-22",
+   "codes": [
+    "M3x25"
+   ]
+  },
+  {
+   "sku": "Pololu 2695",
+   "name": "M3 x 10 pan screw",
+   "use": "",
+   "need": 4,
+   "pack": 25,
+   "price": 2.38,
+   "url": "https://www.pololu.com/product/2695",
+   "checked": "2026-12-22",
+   "codes": [
+    "M3x10"
+   ]
+  },
+  {
+   "sku": "Pololu 1069",
+   "name": "M3 hex nut",
+   "use": "5.5 mm across flats",
+   "need": 12,
+   "pack": 25,
+   "price": 2.97,
+   "url": "https://www.pololu.com/product/1069",
+   "checked": "2026-12-22",
+   "codes": [
+    "NUT"
+   ]
+  },
+  {
+   "sku": "Bolt Depot 22189",
+   "name": "M2 x 10 pan screw",
+   "use": "",
+   "need": 2,
+   "pack": 1,
+   "price": null,
+   "url": "https://boltdepot.com/Product-Details?product=22189",
+   "checked": "2026-12-22",
+   "codes": [
+    "M2x10"
+   ]
+  },
+  {
+   "sku": "Bolt Depot 22188",
+   "name": "M2 x 8 pan screw",
+   "use": "",
+   "need": 6,
+   "pack": 1,
+   "price": null,
+   "url": "https://boltdepot.com/Product-Details?product=22188",
+   "checked": "2026-12-22",
+   "codes": [
+    "M2x8"
+   ]
+  },
+  {
+   "sku": "Bolt Depot 22990",
+   "name": "M2 hex nut",
+   "use": "",
+   "need": 4,
+   "pack": 1,
+   "price": null,
+   "url": "https://boltdepot.com/Product-Details?product=22990",
+   "checked": "2026-12-22",
+   "codes": [
+    "M2NUT"
+   ]
+  },
+  {
+   "sku": "Bolt Depot 23036",
+   "name": "M2 flat washer",
+   "use": "5 mm OD, 0.3 thick",
+   "need": 2,
+   "pack": 1,
+   "price": null,
+   "url": "https://boltdepot.com/Product-Details?product=23036",
+   "checked": "2026-12-22",
+   "codes": [
+    "WASHER2"
+   ]
+  },
+  {
+   "sku": "Adafruit 5019",
+   "name": "Double-sided foam tape",
+   "use": "Fix boards and pucks",
+   "need": 1,
+   "pack": 1,
+   "price": 0.75,
+   "url": "https://www.adafruit.com/product/5019",
+   "checked": "2026-12-22",
+   "codes": [
+    "FOAM"
+   ]
+  }
+ ],
+ "checks": {
+  "pairs_tested": 116,
+  "min_wall_mm": 1.6,
+  "tip_deg": 30.79
+ }
+}

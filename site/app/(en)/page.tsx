@@ -4,6 +4,7 @@ import { HomeProjects } from "@/components/home/HomeProjects";
 import { RotatingHero } from "@/components/hero/RotatingHero";
 import { heroCopy, heroItems } from "@/components/hero/hero-items";
 import Link from "next/link";
+import { WorkbenchBand } from "@/components/workbench/WorkbenchBand";
 import { AgentConnect } from "@/components/AgentConnect";
 import { DemoForm } from "@/components/DemoForm";
 import { GadgetPlanner } from "@/components/GadgetPlanner";
@@ -102,6 +103,8 @@ export default function Home() {
 
         {/* Projects: what you can make, verb first, from the /uses data */}
         <HomeProjects locale="en" />
+
+        <div className={ui.section}><WorkbenchBand /></div>
 
         {/* How it works: the agent route and the do-it-yourself route, side by side */}
         <section className={ui.section} aria-labelledby="how">

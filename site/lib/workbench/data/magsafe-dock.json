@@ -1,0 +1,198 @@
+{
+ "slug": "magsafe-dock",
+ "revision": "F1",
+ "facts": {
+  "Tilt": "18°",
+  "Cable store": "About 1 m of 3 mm lead",
+  "Size": "92 x 114 x 137 mm"
+ },
+ "limits": [
+  "Apple does not publish the puck size. 55.9 x 5.6 mm is an estimate, so measure yours and set puck_d and puck_t.",
+  "Magnet pull on the arm and heat under charge have not been tested.",
+  "Sized for iPhone 17. Larger phones raise the centre of mass."
+ ],
+ "print_notes": [
+  "PLA or PETG, 0.2 mm layers, 4 walls, 25 % infill.",
+  "Base prints deck down. Arm prints standing on its foot. Cover prints feet side down.",
+  "No supports."
+ ],
+ "steps": [
+  {
+   "title": "Set the inserts",
+   "text": "Melt four M3 inserts into the base posts and four into the foot of the arm. Iron at printing temperature plus 10 °C.",
+   "check": "Every insert sits flush or slightly below.",
+   "parts": [
+    "P1_base",
+    "P2_arm",
+    "INSERT"
+   ]
+  },
+  {
+   "title": "Bolt on the arm",
+   "text": "Stand the arm on the deck and drive four M3 x 8 screws up from inside the base.",
+   "check": "The arm does not rock.",
+   "parts": [
+    "P2_arm",
+    "M3x8"
+   ]
+  },
+  {
+   "title": "Fit the puck",
+   "text": "Measure your puck first. Press it into the pocket on foam tape and run the lead down the front groove and through the deck slot.",
+   "check": "The puck face stands 0.4 mm proud of the arm.",
+   "parts": [
+    "E_puck"
+   ]
+  },
+  {
+   "title": "Coil the slack",
+   "text": "Coil the lead inside the base and out through the rear notch. Add a second USB-C lead up through the pocket floor if you want to charge the case.",
+   "check": "The coil sits below the cover posts.",
+   "parts": [
+    "P1_base"
+   ]
+  },
+  {
+   "title": "Close the base",
+   "text": "Drop the cover inside the walls and drive four M3 x 8 screws.",
+   "check": "The gap is even all round.",
+   "parts": [
+    "P3_cover",
+    "M3x8"
+   ]
+  },
+  {
+   "title": "Add the feet",
+   "text": "Stick one foot near each corner.",
+   "check": "The dock does not slide when you lift the phone off with one hand.",
+   "parts": [
+    "FEET"
+   ]
+  }
+ ],
+ "printed": [
+  {
+   "id": "P1_base",
+   "name": "Base",
+   "area_mm2": 40135,
+   "volume_mm3": 53692,
+   "bed_mm": [
+    92,
+    114,
+    20
+   ],
+   "supports": "none",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "P2_arm",
+   "name": "Charger arm",
+   "area_mm2": 20602,
+   "volume_mm3": 65373,
+   "bed_mm": [
+    63.9,
+    48.54,
+    114.26
+   ],
+   "supports": "none",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "P3_cover",
+   "name": "Cable cover",
+   "area_mm2": 20817,
+   "volume_mm3": 41163,
+   "bed_mm": [
+    86.2,
+    108.2,
+    4.8
+   ],
+   "supports": "none",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  }
+ ],
+ "bom": [
+  {
+   "sku": "Apple MX6X3AM/A",
+   "name": "Apple MagSafe Charger (1 m)",
+   "use": "Charging puck and cable",
+   "need": 1,
+   "pack": 1,
+   "price": 39,
+   "url": "https://www.apple.com/shop/product/MX6X3AM/A",
+   "checked": "2026-12-22",
+   "codes": [
+    "PUCK"
+   ]
+  },
+  {
+   "sku": "CNC Kitchen M3 standard",
+   "name": "M3 x 5.7 heat-set inserts",
+   "use": "4.0 mm hole, 1.6 mm minimum wall",
+   "need": 8,
+   "pack": 100,
+   "price": 11.99,
+   "url": "https://www.prusa3d.com/product/heat-set-inserts-m3-standard-100-pcs/",
+   "checked": "2026-12-22",
+   "codes": [
+    "INSERT"
+   ]
+  },
+  {
+   "sku": "Pololu 1076",
+   "name": "M3 x 8 pan screw",
+   "use": "",
+   "need": 8,
+   "pack": 25,
+   "price": 2.38,
+   "url": "https://www.pololu.com/product/1076",
+   "checked": "2026-12-22",
+   "codes": [
+    "M3x8"
+   ]
+  },
+  {
+   "sku": "Adafruit 550",
+   "name": "Small rubber bumper feet",
+   "use": "Non-slip feet",
+   "need": 4,
+   "pack": 4,
+   "price": 0.95,
+   "url": "https://www.adafruit.com/product/550",
+   "checked": "2026-12-22",
+   "codes": [
+    "FEET"
+   ]
+  },
+  {
+   "sku": "Adafruit 5019",
+   "name": "Double-sided foam tape",
+   "use": "Fix boards and pucks",
+   "need": 1,
+   "pack": 1,
+   "price": 0.75,
+   "url": "https://www.adafruit.com/product/5019",
+   "checked": "2026-12-22",
+   "codes": [
+    "FOAM"
+   ]
+  }
+ ],
+ "checks": {
+  "pairs_tested": 54,
+  "min_wall_mm": 1.71,
+  "tip_deg": 27.56
+ }
+}

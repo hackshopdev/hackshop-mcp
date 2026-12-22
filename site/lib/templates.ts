@@ -151,7 +151,7 @@ export const TEMPLATES: Template[] = [
     est_setup_hours_max: 3,
     viability: "experimental",
     viability_note:
-      "Meta lists Raspberry Pi 3B+/4/5/Zero 2 W and says other Linux machines with Bluetooth LE work. Thin clients aren't on the list and usually need a USB BLE adapter. Muse runs commands as your user: use a dedicated account.",
+      "Meta lists Raspberry Pi 3B+/4/5/Zero 2 W/Zero W and says other Linux machines with Bluetooth LE work. Thin clients aren't on the list and usually need a USB BLE adapter. Muse runs commands as your user: use a dedicated account.",
     device_id: "dell-wyse-5070",
     category: "agents",
   },

@@ -18,6 +18,7 @@ import { copyFor, featured, guidePath } from "@/lib/robot-guides";
 import { TOOLS } from "@/lib/tools/catalog";
 import { NAV_GROUPS, navHref, type Locale } from "@/lib/ui/nav";
 import { USE_CASES, usePath } from "@/lib/uses";
+import { KITS, kitPath } from "@/lib/workbench";
 import type { SearchEntry } from "./match";
 
 const short = (text: string) => (text.length > 150 ? text.slice(0, 149).replace(/\s+\S*$/, "") + "…" : text);
@@ -42,6 +43,10 @@ export function searchEntries(locale: Locale): SearchEntry[] {
       const copy = copyFor(guide, locale);
       return { title: copy.title, href: guidePath(guide, locale), kind: "guide" as const, text: copy.activity, words: `${guide.slug} ${copy.subject}` };
     }),
+    ...(ja ? [] : KITS).map((kit) => ({
+      title: `${kit.name} in 3D`, href: kitPath(kit), kind: "guide" as const, text: kit.tagline,
+      words: `${kit.slug} ${kit.name} 3d workbench exploded view wiring pinout printable kit ${kit.modules.map((item) => item.name).join(" ")}`,
+    })),
     ...communityEditorialEntries().map((entry) => ({
       title: ja ? hardwareRecipeCopy[entry.slug]?.title ?? entry.title : entry.title,
       href: `${prefix}/builds/${entry.slug}`,
