@@ -74,7 +74,7 @@
       ],
       "pc": [
         "Networked computer",
-        "Browser, Meshroom-compatible GPU, Blender and SD reader if imaging."
+        "Browser, NVIDIA GPU for Meshroom, Blender and SD reader if imaging."
       ]
     },
     "sources": [
@@ -459,7 +459,7 @@
       ],
       "pc": [
         "ネット接続PC",
-        "ブラウザー、Meshroom対応GPU、Blender。書込時はカードリーダー。"
+        "ブラウザー、Meshroom用のNVIDIA GPU、Blender。書込時はカードリーダー。"
       ]
     },
     "sources": [

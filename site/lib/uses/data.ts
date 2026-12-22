@@ -68,6 +68,8 @@ export interface UseCase {
    * for the hero fact and index card, long for the board card.
    */
   priceNote?: { short: Text; long: Text };
+  /** The exact model to buy when the catalog entry covers a series and links another variant. */
+  buy?: { url: string; priceUsd: number; checked: string };
   /** Honest caveats shown under "What you need". */
   caveats?: List;
   /** Primary build link first. */
@@ -671,13 +673,13 @@ export const USE_CASES: UseCase[] = [
       en: [
         "Confirm the exact model first: Echo Show 5 2nd gen, model number C76N8S, codename cronos.",
         "Unlock the bootloader and install TECHO5 Linux by following the upstream guide. You run every destructive step yourself.",
-        "Install Hey Muse, which pairs the Echo with the Muse app and listens for the wake word on the device.",
+        "Install Hey Muse, which pairs the Echo with the Muse app and listens for the wake word on the device. The wake word stays \"Alexa\" until you change it to \"Hey Muse\" in its settings.",
         "Privacy: after the wake word, up to 60 seconds of audio is uploaded to and kept by Muse. Cloud text-to-speech also receives the answer text.",
       ],
       ja: [
         "まず型番を確認します。Echo Show 5 第2世代、型番C76N8S、コードネームcronosです。",
         "上流のガイドに沿ってブートローダーをアンロックし、TECHO5（Linux）を入れます。機器を書き換える作業は、すべてご自身で行います。",
-        "Hey Museを入れると、EchoがMuseアプリとペアリングされ、ウェイクワードを本体で聞き取ります。",
+        "Hey Museを入れると、EchoがMuseアプリとペアリングされ、ウェイクワードを本体で聞き取ります。ウェイクワードは最初は「Alexa」のままなので、設定で「Hey Muse」に変えます。",
         "プライバシー：ウェイクワードの後、最大60秒の音声がMuseに送られて保存されます。クラウドの音声合成にも返答のテキストが送られます。",
       ],
     },
@@ -700,11 +702,13 @@ export const USE_CASES: UseCase[] = [
     ],
     extras: {
       en: [
+        "A Muse account, the Muse app and your own SDK token from gadgets.muse.ai.",
         "A computer with USB access to the Echo.",
         "The backups and TWRP recovery the playbook lists, read back on a second machine before any write.",
         "amonet v2.0.1 or later, and the LineageOS 18.1 cronos build the TECHO5 guide names.",
       ],
       ja: [
+        "Museのアカウント、Museアプリ、gadgets.muse.aiで作るSDKトークン。",
         "EchoとUSBでつなげるパソコン。",
         "手順書にあるバックアップとTWRPリカバリー。書き込みの前に、別のパソコンで読めることを確かめます。",
         "amonet v2.0.1以降と、TECHO5のガイドが指定するcronos用LineageOS 18.1。",
@@ -1077,13 +1081,13 @@ export const USE_CASES: UseCase[] = [
       en: [
         "Check your board's PCB revision, then flash one of the open-source trackers below over USB with your Wi-Fi and location set.",
         "The board asks adsb.lol for the aircraft within a radius of your location and draws them.",
-        "Without a key, adsb.lol allows 500 requests a day per IP address (checked Dec 19, 2026), so poll every few minutes, not every second.",
+        "Without a key, adsb.lol allows 500 requests a day per IP address (checked Dec 19, 2026), so poll every few minutes. The trackers below ask every 10 to 30 seconds as shipped: at 30 seconds the day's allowance is gone in about 4 hours. Lengthen the interval, or use one that switches between feeds.",
         "Want your own design? A coding agent such as Claude Code can write the firmware. The board itself runs no AI.",
       ],
       ja: [
         "ボードの基板リビジョンを確認してから、下のオープンソースのトラッカーにWi-Fiと位置を設定し、USBで書き込みます。",
         "ボードがadsb.lolに、現在地から一定の範囲内にいる航空機を問い合わせて表示します。",
-        "キーなしの場合、adsb.lolの上限はIPアドレスごとに1日500リクエストです（2026年12月19日確認）。毎秒ではなく、数分おきに問い合わせてください。",
+        "キーなしの場合、adsb.lolの上限はIPアドレスごとに1日500リクエストです（2026年12月19日確認）。数分おきに問い合わせてください。下のトラッカーの初期設定は10〜30秒おきで、30秒おきでも約4時間で1日分を使い切ります。間隔を延ばすか、複数のデータ元を切り替えるものを選んでください。",
         "自分でデザインしたい場合は、Claude Codeなどのコーディングエージェントにファームウェアを書かせられます。ボード自体はAIを動かしません。",
       ],
     },
@@ -1162,7 +1166,7 @@ export const USE_CASES: UseCase[] = [
       en: [
         "A chessboard on a 2.8-inch touch screen: tap a piece, then tap a square.",
         "A computer opponent that runs on the ESP32 itself, with no internet or account.",
-        "One community build adds checkers, Othello, Connect Four and more, and can play other CYD owners.",
+        "CYD Classic Games, one of the community builds, adds checkers, Othello, Connect Four and more, and can play other CYD owners.",
       ],
       ja: [
         "2.8インチのタッチ画面がチェス盤に。駒をタップしてから、マスをタップします。",
@@ -1203,8 +1207,8 @@ export const USE_CASES: UseCase[] = [
       ja: ["最初の書き込みに使う、パソコンとデータ通信対応のUSBケーブル。", "任意：抵抗膜式の画面用のスタイラス。"],
     },
     caveats: {
-      en: ["Hackshop hasn't flashed these games. They're written for the CYD's exact pins, so check your board's revision first."],
-      ja: ["Hackshopではまだこれらのゲームを書き込んでいません。CYDのピン配置に合わせて書かれているので、先にボードのリビジョンを確認してください。"],
+      en: ["Hackshop hasn't flashed these games. They're written for the CYD's exact pins, so check your board's revision first.", "CYD Classic Games is MIT licensed. CYD_Chess publishes its code without a license, so ask its author before you share a changed version."],
+      ja: ["Hackshopではまだこれらのゲームを書き込んでいません。CYDのピン配置に合わせて書かれているので、先にボードのリビジョンを確認してください。", "CYD Classic GamesはMITライセンスです。CYD_Chessにはライセンスの記載がないため、改変版を公開する前に作者に確認してください。"],
     },
     difficulty: {
       level: "blue",
@@ -1228,8 +1232,8 @@ export const USE_CASES: UseCase[] = [
     title: { en: "Let your AI watch the air in your room.", ja: "部屋の空気を、AIが見守る。" },
     projectTitle: { en: "Check the air in your room", ja: "部屋の空気を見える化する" },
     tagline: {
-      en: "A 4-inch screen on the desk that shows CO₂ and air quality, with sensors Muse can read.",
-      ja: "机の上の4インチ画面にCO₂と空気の質を表示。センサーの値はMuseも読み取れます。",
+      en: "A 4-inch screen on the desk with a real CO₂ sensor inside. Ask Muse about the air and it reads the sensor.",
+      ja: "CO₂センサーを内蔵した、机に置く4インチ画面。部屋の空気についてMuseに聞くと、センサーの値を読み取ります。",
     },
     metaTitle: {
       en: "CO2 and air-quality sensor for Muse (SenseCAP Indicator) · Hackshop",
@@ -1256,13 +1260,13 @@ export const USE_CASES: UseCase[] = [
     howItWorks: {
       en: [
         "Plug the small temperature and humidity sensor from the box into the back, and keep Seeed's stock RP2040 firmware: it reads the air sensors.",
-        "Flash the Muse gadget firmware to the ESP32-S3 and pair the Indicator in the Muse app.",
+        "Flash the Muse gadget firmware to the ESP32-S3 and pair the Indicator in the Muse app. This replaces Seeed's own air-quality screen, so the readings no longer show all the time.",
         "Ask Muse how the air is. It reads CO2, tVOC, temperature and humidity and can show them on the screen.",
         "Want the readings in Home Assistant instead? The community builds below use ESPHome or a JSON config.",
       ],
       ja: [
         "付属の温度・湿度センサーを背面に差し込みます。Seeed純正のRP2040のファームウェアは、空気センサーを読み取るのでそのまま残します。",
-        "ESP32-S3にMuse用のファームウェアを書き込み、Museアプリでペアリングします。",
+        "ESP32-S3にMuse用のファームウェアを書き込み、Museアプリでペアリングします。Seeed純正の空気質の画面は置き換わるので、値の常時表示はなくなります。",
         "Museに部屋の空気について聞くと、CO2、tVOC、温度、湿度を読み取り、画面にも表示できます。",
         "Home Assistantで値を使いたい場合は、ESPHomeやJSONの設定を使った下のコミュニティの作例があります。",
       ],
@@ -1272,10 +1276,11 @@ export const USE_CASES: UseCase[] = [
       ja: "Muse Gadget SDK経由のMuse（sensors.readでセンサーを読み取り）。下のコミュニティの作例は、代わりにHome Assistantに値を送ります。",
     },
     featured: "seeed-sensecap-indicator",
+    buy: { url: "https://www.seeedstudio.com/SenseCAP-Indicator-D1S-p-5645.html", priceUsd: 79, checked: "2026-12-22" },
     alternatives: [],
     extras: {
-      en: [DATA_CABLE.en, "Buy the D1S or D1Pro. The Seeed link on this page opens the D1, which has no air sensors."],
-      ja: [DATA_CABLE.ja, "D1SかD1Proを選んでください。このページの海外ストアのリンクはセンサーのないD1のページです。"],
+      en: [DATA_CABLE.en, "Buy the D1S or D1Pro. The Seeed link on this page opens the D1S. The plain D1 has no air sensors."],
+      ja: [DATA_CABLE.ja, "D1SかD1Proを選んでください。このページの海外ストアのリンクはD1Sのページです。無印のD1には空気センサーがありません。"],
     },
     caveats: {
       en: ["Hackshop hasn't checked the sensors' accuracy against a reference meter."],

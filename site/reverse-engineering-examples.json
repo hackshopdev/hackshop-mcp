@@ -2046,7 +2046,7 @@
     "design_ideas": [
       {
         "title": "A desk buddy that looks at you",
-        "description": "Flash the Muse StackChan build: the head tilts up while Muse listens, cocks to one side while it thinks and nods with its voice while it answers. The LEDs go dark and the servos relax when it is idle.",
+        "description": "Flash the Muse StackChan build: the head tilts up while Muse listens, sways from side to side while it thinks and nods while it answers. Replies are text on the screen unless you build in voice. The LEDs go dark and the servos relax when it is idle.",
         "use_case": "ai_interface"
       }
     ],

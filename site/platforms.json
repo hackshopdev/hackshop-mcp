@@ -3095,7 +3095,7 @@
       "file.write",
       "device.health"
     ],
-    "extending": "Add a spec to COMMAND_SPECS in linux/src/musegadget/executor.py (description, required/optional params with type + description, optional timeout_ms), handle it in Executor.run returning ok(payload) or error(message), then restart the service.",
+    "extending": "Drop a JSON file named after the command in /etc/musegadget/commands.d/ (description, exec, required/optional params with type + description, optional timeout_ms), then restart the service. The program gets the parameters as JSON on stdin and prints JSON back.",
     "tiers": [
       {
         "id": "linux",
