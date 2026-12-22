@@ -129,6 +129,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Kit pages themselves are in /kits-sitemap.xml (lib/kits/sitemap.ts).
     { url: `${site}/kits`, lastModified: KITS_UPDATED, changeFrequency: "daily", priority: 0.75 },
     { url: `${site}/community`, lastModified: COMMUNITY_UPDATED, changeFrequency: "weekly", priority: 0.75 },
+    { url: `${site}/community/builds`, lastModified: new Date("2026-12-22"), changeFrequency: "monthly", priority: 0.7 },
     { url: `${site}/learn`, lastModified: HOME_UPDATED, changeFrequency: "monthly", priority: 0.8 },
     ...communityEditorialEntries().map((entry) => ({
       url: `${site}/community/${entry.slug}`,

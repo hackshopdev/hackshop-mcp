@@ -1,0 +1,111 @@
+import communityBuilds from "@/community-builds.json";
+import { firmwareTitle } from "@/app/ja/firmware/ContentFirmware";
+import { editorialCopy } from "@/app/ja/resources/ContentEditorial";
+import { recordTitle } from "@/app/ja/reverse-engineering/ContentEvidence";
+import { toolCopy } from "@/app/ja/tools/UtilitiesDirectory";
+import { boardPath } from "@/lib/board-slugs";
+import { loadCatalog } from "@/lib/catalog";
+import { communityEditorialEntries } from "@/lib/community/editorial";
+import { DEVICE_NICKNAMES } from "@/lib/core/device-names";
+import { categoryName } from "@/lib/device-categories";
+import { editorialPosts } from "@/lib/editorial";
+import { ECHO_HUB_PATHS } from "@/lib/firmware-echo-hub";
+import { allFirmwarePlaybooks } from "@/lib/firmware-pages";
+import { hardwareRecipeCopy } from "@/lib/japanese/HardwareRecipes";
+import { japaneseOriginals } from "@/lib/japanese/originals";
+import { allReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
+import { copyFor, featured, guidePath } from "@/lib/robot-guides";
+import { TOOLS } from "@/lib/tools/catalog";
+import { NAV_GROUPS, navHref, type Locale } from "@/lib/ui/nav";
+import { USE_CASES, usePath } from "@/lib/uses";
+import type { SearchEntry } from "./match";
+
+const short = (text: string) => (text.length > 150 ? text.slice(0, 149).replace(/\s+\S*$/, "") + "…" : text);
+
+/** Every page worth finding, in the order ties are shown. */
+export function searchEntries(locale: Locale): SearchEntry[] {
+  const ja = locale === "ja";
+  const prefix = ja ? "/ja" : "";
+  const { devices } = loadCatalog();
+  const names = new Map(devices.map((device) => [device.id, device.name]));
+
+  const list: SearchEntry[] = [
+    ...USE_CASES.map((use) => ({
+      title: use.projectTitle[locale],
+      href: usePath(use.slug, locale),
+      kind: "project" as const,
+      text: use.tagline[locale],
+      words: [use.slug, use.title[locale], use.title.en, names.get(use.featured) ?? "", ...(DEVICE_NICKNAMES[use.featured] ?? [])].join(" "),
+      picture: use.featured,
+    })),
+    ...featured.map((guide) => {
+      const copy = copyFor(guide, locale);
+      return { title: copy.title, href: guidePath(guide, locale), kind: "guide" as const, text: copy.activity, words: `${guide.slug} ${copy.subject}` };
+    }),
+    ...communityEditorialEntries().map((entry) => ({
+      title: ja ? hardwareRecipeCopy[entry.slug]?.title ?? entry.title : entry.title,
+      href: `${prefix}/builds/${entry.slug}`,
+      kind: "guide" as const,
+      text: short(ja ? hardwareRecipeCopy[entry.slug]?.intro ?? "" : entry.summary),
+      words: `${entry.slug} ${entry.title} muse recipe`,
+    })),
+    ...devices.map((device) => {
+      const board = boardPath(device.id);
+      return {
+        title: device.name,
+        href: prefix + (board ?? `/devices/${device.id}`),
+        kind: board ? "board" as const : "device" as const,
+        text: categoryName(device.category, locale),
+        words: [device.id, device.category, ...device.idea_fit_tags, ...(DEVICE_NICKNAMES[device.id] ?? []), board ? "muse" : ""].join(" "),
+        picture: device.id,
+      };
+    }),
+    ...allFirmwarePlaybooks().map((playbook) => ({
+      title: ja ? firmwareTitle(playbook) : playbook.title,
+      href: `${prefix}/firmware/${playbook.id}`,
+      kind: "firmware" as const,
+      text: ja ? "" : short(playbook.summary),
+      words: [playbook.title, ...playbook.tags, ...playbook.targets.flatMap((target) => [target.marketing_name, ...(target.model_numbers ?? []), ...(target.codenames ?? [])])].join(" "),
+      picture: playbook.device_id,
+    })),
+    ...allReverseEngineeringExamples().map((example) => ({
+      title: ja ? recordTitle(example) : example.title,
+      href: `${prefix}/reverse-engineering/${example.id}`,
+      kind: "teardown" as const,
+      text: ja ? example.device_name : short(example.summary),
+      words: [example.title, example.device_name, ...example.exact_models, ...example.tags, ...example.catalog_device_ids.flatMap((id) => DEVICE_NICKNAMES[id] ?? [])].join(" "),
+      ...(example.catalog_device_ids.length === 1 ? { picture: example.catalog_device_ids[0] } : {}),
+    })),
+    ...communityBuilds.map((build) => ({
+      title: build.title,
+      href: `${prefix}/community/builds#${build.id}`,
+      kind: "community" as const,
+      text: short(build.summary),
+      words: [...build.tags, ...build.keywords, ...build.keywords_ja, ...build.hardware.map((part) => part.name)].join(" "),
+    })),
+    ...(ja ? japaneseOriginals : []).map((article) => ({
+      title: article.title, href: `/ja/resources/${article.slug}`, kind: "article" as const, text: short(article.summary), words: article.tags.join(" "),
+    })),
+    ...editorialPosts.map((post) => {
+      const copy = ja ? editorialCopy(post) : { title: post.title, summary: post.description };
+      return {
+        title: copy.title, href: `${prefix}/resources/${post.slug}`, kind: "article" as const, text: short(copy.summary),
+        words: [post.slug, ...post.tags, post.primaryKeyword ?? ""].join(" "),
+      };
+    }),
+    ...TOOLS.map((tool) => ({
+      title: ja ? toolCopy[tool.slug]?.[0] ?? tool.name : tool.name,
+      href: prefix + tool.path,
+      kind: "tool" as const,
+      text: ja ? short(toolCopy[tool.slug]?.[1] ?? "") : tool.blurb,
+      words: `${tool.slug} ${tool.name}`,
+    })),
+    ...NAV_GROUPS.flatMap((group) => group.links).map((link) => ({
+      title: link.label[locale], href: navHref(link, locale), kind: "page" as const, text: link.description[locale], words: link.label.en,
+    })),
+    { title: ja ? "Amazon Echo の対応機種" : "Which Echo models are supported", href: ECHO_HUB_PATHS[locale], kind: "firmware", text: "", words: "amazon echo dot show alexa techo5" },
+    { title: ja ? "iPadで作るキッチンカレンダー" : "iPad kitchen calendar", href: `${prefix}/displays/kitchen-calendar`, kind: "guide", text: "", words: "ipad mini calendar tablet kitchen" },
+    { title: ja ? "Stickyで作る家族カレンダー" : "Family calendar on a Sticky", href: `${prefix}/displays/sticky-calendar`, kind: "guide", text: "", words: "sticky calendar epaper seeed" },
+  ];
+  return list;
+}
