@@ -23,6 +23,8 @@ v0.0.9 is published on npm and hosted at `https://www.hackshop.dev/mcp`. The npm
   - Corrected build steps, pairing names and buttons, prices, stock and dead links. Catalog entries can carry `price_checked` and `stock`, and build plans warn when the seller has none.
   - Sticky family calendar guide: open firmware for the reTerminal Sticky. It compiles and its parser tests pass; Hackshop has not yet run it on a physical Sticky.
   - Six more use cases: pocket Muse phone, morning receipt printer, LED status board, plane radar, touchscreen chess and CO2 room sensor.
+  - `plan_gadget` ranks sold-out and end-of-life boards below boards on sale and marks them with `stock`. Offline voice ideas go to Home Assistant boards. Jetson, Hailo and Coral ideas get `fit: "none"` with links in `see_also.devices`. New `out_of_scope` values: `offline` and `ai-accelerator`.
+  - Board nicknames such as CYD resolve to the right device, and `simulate_assembly` says that it needs your own simulation service.
   - `find_firmware_playbooks` says when `risk_tolerance` hid matching playbooks, and `find_reverse_engineering_examples` handles Japanese queries.
   - Muse SDK moved to `meta/muse-gadget-sdk`; build plans use ESP-IDF v6.0.3, the SDK token file in `~/.config/muse-gadgets/`, "Allow community devices" pairing and, on the boards it lists, Meta's web flasher.
   - 31 detailed Muse ESP32 boards (new: M5Stack Stack-Chan, reTerminal E1003, Waveshare ESP32-P4 3.5" and S3 7" as official; Cheap Yellow Display, reTerminal Sticky and Waveshare ESP32-P4 4.3" as experimental), plus an index of every board on the SDK's list (`sdk_boards` in `platforms.json`).
