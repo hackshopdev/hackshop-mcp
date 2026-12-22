@@ -3,7 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { pageMetadata } from "@/lib/page-metadata";
 import { loadCatalog } from "@/lib/catalog";
 import { InventoryEditor } from "@/components/InventoryEditor";
-import { hasImage } from "@/lib/image-sources";
+import { categoryName } from "@/lib/device-categories";
 
 export const metadata = pageMetadata(
   "Your inventory · hackshop-mcp",
@@ -12,49 +12,28 @@ export const metadata = pageMetadata(
 );
 
 export default function InventoryPage() {
-  const { devices } = loadCatalog();
-  const lite = devices
-    .map((d) => ({
-      id: d.id,
-      name: d.name,
-      category: d.category,
-      imageUrl: hasImage(d.id) ? `/api/img?slug=${encodeURIComponent(d.id)}` : null,
-    }))
+  const devices = loadCatalog()
+    .devices.map(({ id, name, category }) => ({ id, name, category, categoryName: categoryName(category, "en") }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <>
-    <SiteHeader />
-    <main>
-      <header>
-        <h1>Your inventory</h1>
-        <p className="tagline">
-          Tell hackshop what hardware you already own. When inventory mode is
-          on, the agent ranks ideas you can build right now first, then
-          suggests additions.
-        </p>
-        <p style={{ color: "var(--muted)", fontSize: 13 }}>
-          Stored locally in your browser. Nothing is sent to a server until you
-          submit an idea.
-        </p>
-      </header>
-
-      <p><a href="/devices">Browse all device reviews</a> · <a href="/devices#suggest">Suggest a device</a></p>
-      <InventoryEditor devices={lite} />
-
-      <hr />
-
-      <footer>
-        <p>
-          <a href="/">← Back to the agent</a> · {devices.length} devices in
-          catalog ·{" "}
-          <a href="https://github.com/hackshopdev/hackshop-mcp/blob/main/CONTRIBUTING.md">
-            request a missing device
-          </a>
-        </p>
-      </footer>
-    </main>
-    <SiteFooter />
+      <SiteHeader />
+      <main className="wide">
+        <header>
+          <h1>Your inventory</h1>
+          <p className="tagline">
+            Pick the hardware you already own. Hackshop then ranks ideas you can build with it first, and suggests
+            something new only when a project needs it.
+          </p>
+          <p className="fine">
+            Saved in your browser. Nothing is sent to a server until you submit an idea.{" "}
+            <a href="/devices#suggest">Suggest a missing device</a>
+          </p>
+        </header>
+        <InventoryEditor devices={devices} />
+      </main>
+      <SiteFooter />
     </>
   );
 }

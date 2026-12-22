@@ -46,7 +46,7 @@
 .blurb {
   grid-column: 1 / -1;
   margin: 10px 0 0;
-  color: #c8cec8;
+  color: var(--hs-soft);
   font-size: 15px;
   line-height: 1.5;
 }

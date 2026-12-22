@@ -22,7 +22,7 @@
 }
 
 .crumbs a {
-  color: #c9c9c4;
+  color: var(--hs-soft);
 }
 
 .hero {
@@ -33,15 +33,12 @@
 .hero h1 {
   margin: 0 0 16px;
   color: var(--text);
-  font-size: clamp(32px, 5vw, 52px);
-  line-height: 1.06;
-  letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
 
 .intro p {
   margin: 0 0 12px;
-  color: #c4c4be;
+  color: var(--hs-soft);
   font-size: 18px;
   line-height: 1.6;
 }
@@ -77,7 +74,7 @@
 
 .prose {
   max-width: 760px;
-  color: #c4c4be;
+  color: var(--hs-soft);
 }
 
 .prose p {
@@ -121,7 +118,7 @@
 
 .faqItem p {
   margin: 0;
-  color: #b9b9b3;
+  color: var(--hs-muted);
   font-size: 15.5px;
   line-height: 1.6;
 }
@@ -168,7 +165,7 @@
   margin: 64px 0 0;
   padding: 28px;
   border: 1px solid rgba(255, 122, 0, 0.32);
-  border-radius: 16px;
+  border-radius: 14px;
   background: linear-gradient(180deg, #1a130c 0%, var(--panel) 140px);
 }
 
@@ -179,7 +176,7 @@
 
 .cta p {
   margin: 0;
-  color: #c4c4be;
+  color: var(--hs-soft);
 }
 
 .sources {
@@ -216,7 +213,7 @@
   min-width: 0;
   padding: 24px;
   border: 1px solid rgba(255, 122, 0, 0.28);
-  border-radius: 16px;
+  border-radius: 14px;
   background: linear-gradient(180deg, #171310 0%, var(--panel) 120px);
 }
 
@@ -249,7 +246,7 @@
   padding: 9px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #101010;
+  background: var(--hs-panel);
   color: var(--text);
   font: inherit;
   font-size: 16px;
@@ -286,7 +283,7 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--panel2);
-  color: #d6d6d2;
+  color: var(--hs-soft);
   font: inherit;
   font-size: 15px;
   font-weight: 600;
@@ -294,13 +291,13 @@
 }
 
 .segmentButton:hover {
-  border-color: #4a4a45;
+  border-color: var(--hs-line-strong);
 }
 
 .segmentButton[aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--accentSoft);
-  color: #ffb066;
+  color: var(--hs-accent-text);
 }
 
 .codeRow {
@@ -317,8 +314,8 @@
   padding: 11px 14px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #0d0d0d;
-  color: #f0f0ea;
+  background: var(--hs-panel);
+  color: var(--hs-text);
   font-size: 14px;
   line-height: 1.5;
   white-space: pre-wrap;
@@ -372,7 +369,7 @@
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--panel);
   color: var(--text);
   text-decoration: none;
@@ -401,7 +398,7 @@
 
 .toolCard p {
   margin: 0;
-  color: #b9b9b3;
+  color: var(--hs-muted);
   font-size: 15px;
   line-height: 1.5;
 }

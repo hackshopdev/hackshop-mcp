@@ -7,7 +7,7 @@
 .note {
   max-width: 780px;
   margin: 0 0 14px;
-  color: #d6d6d1;
+  color: var(--hs-soft);
   font-size: 0.95rem;
   line-height: 1.62;
 }
@@ -68,7 +68,7 @@
 }
 
 .matrix td {
-  color: #d6d6d1;
+  color: var(--hs-soft);
 }
 
 .mono {
@@ -86,8 +86,8 @@
   margin-top: 32px;
   padding: 22px;
   border: 1px dashed var(--line-strong);
-  border-radius: 12px;
-  background: #0f0f0f;
+  border-radius: 14px;
+  background: var(--hs-panel);
 }
 
 .upstreamOnly h3 {

@@ -3,19 +3,19 @@
    flow rows so they never overlap or leave the stage at any width. */
 
 .experience {
-  --ax-line: #2c3038;
-  --ax-panel: #111318;
-  --ax-panel2: #171a21;
-  --ax-text: #f4f4f2;
-  --ax-muted: #a3a6ad;
-  --ax-accent: #ff7a00;
+  --ax-line: var(--hs-line);
+  --ax-panel: var(--hs-panel);
+  --ax-panel2: var(--hs-panel-raised);
+  --ax-text: var(--hs-text);
+  --ax-muted: var(--hs-muted);
+  --ax-accent: var(--hs-accent);
   display: grid;
   gap: 14px;
   min-width: 0;
   padding: 14px;
   border: 1px solid var(--ax-line);
-  border-radius: 22px;
-  background: #0c0e12;
+  border-radius: 20px;
+  background: var(--hs-panel);
   color: var(--ax-text);
   overflow: hidden;
 }
@@ -36,7 +36,7 @@
   max-width: 100%;
   padding: 4px;
   border: 1px solid var(--ax-line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--ax-panel);
 }
 
@@ -44,7 +44,7 @@
   min-height: 36px;
   padding: 7px 13px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   background: transparent;
   color: var(--ax-muted);
   font: inherit;
@@ -58,7 +58,7 @@
 }
 
 .mode[aria-pressed="true"] {
-  background: #2a190b;
+  background: var(--hs-accent-soft);
   color: #ffd7b0;
   box-shadow: inset 0 0 0 1px rgba(255, 122, 0, 0.55);
 }
@@ -97,7 +97,7 @@
   grid-template-rows: auto 1fr auto;
   min-width: 0;
   height: clamp(440px, 52vw, 640px);
-  border-radius: 18px;
+  border-radius: 14px;
   overflow: hidden;
 }
 
@@ -172,7 +172,7 @@
   align-items: center;
   gap: 6px;
   padding: 5px;
-  border-radius: 12px;
+  border-radius: 14px;
   background: rgba(251, 252, 250, 0.86);
   color: #13231d;
   pointer-events: auto;
@@ -197,7 +197,7 @@
   width: 36px;
   height: 36px;
   border: 1px solid rgba(19, 35, 29, 0.18);
-  border-radius: 9px;
+  border-radius: 10px;
   background: #fbfcfa;
   color: #13231d;
   font: inherit;
@@ -218,7 +218,7 @@
 .iconAccent:not(:disabled) {
   border-color: #13231d;
   background: #13231d;
-  color: #fff;
+  color: var(--hs-text);
 }
 
 .labels {
@@ -266,7 +266,7 @@
   top: 0;
   padding: 3px 8px;
   border-left: 3px solid var(--tone);
-  border-radius: 6px;
+  border-radius: 8px;
   background: #fbfcfa;
   box-shadow: 0 1px 4px rgba(20, 36, 30, 0.2);
   color: #13231d;
@@ -284,7 +284,7 @@
   max-height: clamp(440px, 52vw, 640px);
   padding: 14px;
   border: 1px solid var(--ax-line);
-  border-radius: 18px;
+  border-radius: 14px;
   background: var(--ax-panel);
   overflow-y: auto;
 }
@@ -304,7 +304,7 @@
 
 .card p {
   margin: 0;
-  color: #d6d7da;
+  color: var(--hs-soft);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -333,9 +333,9 @@
 .badge {
   justify-self: start;
   padding: 2px 8px;
-  border: 1px solid #3a3e47;
+  border: 1px solid var(--hs-line);
   border-radius: 999px;
-  color: #cfd2d8;
+  color: var(--hs-soft);
   font-size: 11.5px;
   font-weight: 650;
   white-space: nowrap;
@@ -397,8 +397,8 @@
 
 .chips li {
   padding: 3px 8px;
-  border: 1px solid #343842;
-  border-radius: 7px;
+  border: 1px solid var(--hs-line);
+  border-radius: 8px;
   font-size: 12.5px;
 }
 
@@ -424,7 +424,7 @@
   padding: 8px 10px;
   border: 1px solid var(--ax-line);
   border-left: 3px solid #9ad7bd;
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--ax-panel2);
 }
 
@@ -437,7 +437,7 @@
 }
 
 .edges span {
-  color: #c9cbd0;
+  color: var(--hs-soft);
 }
 
 .edges small {
@@ -452,7 +452,7 @@
   position: relative;
   padding: 7px 10px 7px 34px;
   border: 1px solid var(--ax-line);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--ax-panel2);
   counter-increment: flow;
 }
@@ -467,7 +467,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #2a190b;
+  background: var(--hs-accent-soft);
   color: #ffd7b0;
   font-size: 11px;
   font-weight: 700;
@@ -526,7 +526,7 @@
 }
 
 .row:hover {
-  border-color: #464b56;
+  border-color: var(--hs-line-strong);
 }
 
 .row[aria-pressed="true"] {
@@ -554,7 +554,7 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: #2a190b;
+  background: var(--hs-accent-soft);
   color: #ffd7b0;
   font-size: 13px;
   font-weight: 700;
@@ -607,7 +607,7 @@
   flex-wrap: wrap;
   gap: 4px 14px;
   margin: 0;
-  color: #d6d7da;
+  color: var(--hs-soft);
   font-size: 13.5px;
   line-height: 1.5;
 }
@@ -638,7 +638,7 @@
 @media (max-width: 520px) {
   .experience {
     padding: 10px;
-    border-radius: 16px;
+    border-radius: 14px;
   }
 
   .bar,

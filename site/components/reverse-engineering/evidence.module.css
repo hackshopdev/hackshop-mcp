@@ -15,7 +15,7 @@
 
 .legend dd {
   margin: 0;
-  color: #c8cec8;
+  color: var(--hs-soft);
   font-size: 15px;
   line-height: 1.5;
 }

@@ -31,6 +31,9 @@ const config: NextConfig = {
   async redirects() {
     return [
       { source: "/resources/muse", destination: "/muse", permanent: true },
+      // A new build starts in the planner.
+      { source: "/projects/new", destination: "/#start", permanent: false },
+      { source: "/ja/projects/new", destination: "/ja#start", permanent: false },
       // Kits are community-written in English and have no /ja edition.
       { source: "/ja/kits", destination: "/kits", permanent: true },
       { source: "/ja/kits/:path*", destination: "/kits/:path*", permanent: true },
