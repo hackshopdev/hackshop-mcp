@@ -8,7 +8,7 @@ import styles from "./community.module.css";
 export function ConceptDemo({ entry }: { entry: CommunityEditorialEntry }) {
   return (
     <figure className={styles.demo}>
-      <video controls playsInline preload="none" poster={entry.demo.posterHref} aria-label={`${entry.title}: concept animation`}>
+      <video controls loop muted playsInline preload="none" poster={entry.demo.posterHref} aria-label={`${entry.title}: concept animation`}>
         <source src={entry.demo.href} type="video/mp4" />
         <a href={entry.demo.href}>Open the concept animation</a>
       </video>

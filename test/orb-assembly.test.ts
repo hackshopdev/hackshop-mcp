@@ -188,6 +188,7 @@ describe("Muse Desk Orb assembly package", () => {
     expect(recipe.proof.maturity).toBe("concept");
     expect(recipe.proof.finished_build_photo).toEqual({ status: "unavailable", reason: "not-built" });
     expect(pkg.evidence.statement).toMatch(/not been physically built/i);
-    expect(pkg.film.durationSeconds).toBe(recipe.proof.demo_video!.duration_seconds);
+    // The six-second demo is its own Blender film; the interactive page keeps its longer timeline.
+    expect(recipe.proof.demo_video).toMatchObject({ kind: "concept-animation", duration_seconds: 6, shows_real_hardware: false });
   });
 });

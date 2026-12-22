@@ -104,6 +104,8 @@ export default async function EmbodimentRecipePage({ params }: Props) {
               <div className={styles.videoCard}>
                 <video
                   controls
+                  loop
+                  muted
                   playsInline
                   preload="metadata"
                   poster={
@@ -119,7 +121,7 @@ export default async function EmbodimentRecipePage({ params }: Props) {
                   />
                 </video>
                 <div className={styles.proofCaption}>
-                  <strong>{Math.round(recipe.proof.demo_video.duration_seconds)}-second 3D build tour</strong>
+                  <strong>{Math.round(recipe.proof.demo_video.duration_seconds)}-second concept film</strong>
                   <span>No real hardware is shown.</span>
                 </div>
               </div>

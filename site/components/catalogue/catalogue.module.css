@@ -168,13 +168,6 @@
   }
 }
 
-.iconThumb {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #7f8c80;
-}
-
 .body {
   display: grid;
   align-content: start;

@@ -2,11 +2,14 @@
 
 Run from any directory. Supply LATIN_FONT, JAPANESE_FONT and MONO_FONT to
 override the default macOS fonts on another system. No network access needed.
+Name cards to redraw only those, for example `reverse-engineering/ devices/raspberry-pi-5`;
+a name ending in a slash matches the whole folder.
 """
 import json
 import os
 import re
 import subprocess
+import sys
 import unicodedata
 from pathlib import Path
 
@@ -26,7 +29,7 @@ ACCENT = "#fa6b30"
 # Each library cover identifies its example render. Detail cards for the
 # featured projects and known board models instead show that exact model.
 COVERS = {
-    "home": ("Hardware for\nyour AI agent", "AI エージェントの\nハードウェア", "m5stack-stopwatch"),
+    "home": ("Hardware for\nyour AI agent", "AI エージェントの\nハードウェア", "seeed-reterminal-e1001"),
     "muse": ("Muse boards", "Muse 対応ボード", "m5stack-sticks3"),
     "devices": ("Device catalog", "デバイス図鑑", "raspberry-pi-5"),
     "models": ("The 3D\nworkbench", "3D モデル集", "waveshare-esp32-s3-touch-amoled-1-75c"),
@@ -70,6 +73,13 @@ PROJECT_CARDS = {
 }
 
 
+ONLY = sys.argv[1:]
+
+
+def wanted(key):
+    return not ONLY or any(key == name or (name.endswith("/") and key.startswith(name)) for name in ONLY)
+
+
 CATALOG = {row["id"]: row["name"] for row in json.loads((ROOT / "catalog.json").read_text())}
 
 
@@ -96,17 +106,19 @@ def lines_for(draw, title, lang):
 
 
 def draw_card(key, lang, title, model, source, bench=False, assembly=False):
+    if not wanted(key):
+        return
     directory = OUT / lang
     directory.mkdir(parents=True, exist_ok=True)
     card = Image.new("RGB", (1200, 630), PAPER)
     draw = ImageDraw.Draw(card)
     photo = Image.open(source).convert("RGB")
     if bench:
-        # Existing film posters have an English typesetting panel on the left.
-        photo = photo.crop((round(photo.width * .37), 0, photo.width, photo.height))
+        # The film posters are full-frame product shots; keep the device, which sits in the middle.
+        photo = photo.crop((round(photo.width * .2), 0, round(photo.width * .8), photo.height))
     if assembly:
-        # The original concept film frame places its type on the right.
-        photo = photo.crop((0, 0, round(photo.width * .59), photo.height))
+        # The film posters are full-frame product shots too.
+        photo = photo.crop((round(photo.width * .2), 0, round(photo.width * .8), photo.height))
     photo = ImageOps.fit(photo, (646, 630), method=Image.Resampling.LANCZOS)
     card.paste(photo, (554, 0))
     draw.rounded_rectangle((46, 45, 67, 66), radius=5, fill=ACCENT)
@@ -130,6 +142,8 @@ def draw_card(key, lang, title, model, source, bench=False, assembly=False):
 
 
 def draw_article(path, lang, title):
+    if not wanted(path):
+        return
     section, slug = path.split("/")
     ink, background = {
         "resources": (INK, PAPER),
@@ -170,7 +184,52 @@ def draw_article(path, lang, title):
     card.save(directory / (slug + ".jpg"), quality=85, optimize=True, progressive=True)
 
 
+def draw_teardown(path, lang, title, device, picture):
+    """The headline beside the picture of the device the teardown is about."""
+    if not wanted(path):
+        return
+    card = Image.new("RGB", (1200, 630), PAPER)
+    draw = ImageDraw.Draw(card)
+    with Image.open(PUBLIC / picture.lstrip("/")) as photo:
+        card.paste(ImageOps.fit(photo.convert("RGB"), (606, 630), method=Image.Resampling.LANCZOS), (594, 0))
+    draw.rounded_rectangle((46, 45, 67, 66), radius=5, fill=ACCENT)
+    draw.text((80, 32), "hackshop", font=label(40, "en"), fill=INK)
+    draw.line((47, 106, 548, 106), fill="#c6c8bf", width=2)
+    # Keep Latin, katakana and kanji words together, and never start a line with a closing mark.
+    tokens = re.findall(r"[「（(]*(?:[A-Za-z0-9]+(?:[’'./-][A-Za-z0-9]+)*|[ァ-ヶー]+|[一-龠々]+|\s+|.)[、。，．）」!?:,.]*", title)
+    for point in range(62, 27, -2):
+        font = label(point, lang)
+        lines, line = [], ""
+        for token in tokens:
+            if line and draw.textlength((line + token).rstrip(), font=font) > 500:
+                lines.append(line.rstrip())
+                line = token.lstrip()
+            else:
+                line += token
+        lines.append(line.rstrip())
+        if len(lines) * point * 1.2 <= 370 and all(draw.textlength(line, font=font) <= 500 for line in lines):
+            break
+    else:
+        raise ValueError(f"Title does not fit: {title}")
+    top = 312 - len(lines) * point * 1.2 / 2
+    for i, line in enumerate(lines):
+        draw.text((44, top + point * 1.2 * i), line, font=font, fill=INK, anchor="lt")
+    draw.line((47, 517, 548, 517), fill="#c6c8bf", width=2)
+    draw.text((46, 540), "Studio render" if lang == "en" else "スタジオレンダー", font=label(18, lang), fill="#47534f")
+    kind = "mono" if device.isascii() else "ja"
+    for size in range(20, 11, -1):
+        font = label(size, kind)
+        if draw.textlength(device, font=font) <= 500:
+            break
+    draw.text((46, 567), device, font=font, fill=INK)
+    directory = (OUT / lang / path).parent
+    directory.mkdir(parents=True, exist_ok=True)
+    card.save(OUT / lang / (path + ".jpg"), quality=85, optimize=True, progressive=True)
+
+
 def draw_gallery(lang):
+    if not wanted("gallery"):
+        return
     card = Image.new("RGB", (1200, 630), PAPER)
     draw = ImageDraw.Draw(card)
     draw.rounded_rectangle((40, 40, 60, 60), radius=4, fill=ACCENT)
@@ -203,14 +262,13 @@ def draw_device(device, source, manifest, bench=False):
 def main():
     manifest = {}
     for key, (en, ja, device) in COVERS.items():
-        source = PUBLIC / "renders" / device / "hero.webp"
         model = CATALOG[device]
-        for lang, title in [("en", en), ("ja", ja)]:
-            draw_card(key, lang, title, model, source)
+        if key != "home":  # the home card has its own scene picture
+            for lang, title in [("en", en), ("ja", ja)]:
+                draw_card(key, lang, title, model, PUBLIC / "renders" / device / "hero.webp")
         manifest[key] = model
     for source in sorted((PUBLIC / "renders").glob("*/hero.webp")):
         draw_device(source.parent.name, source, manifest)
-    draw_device("geekmagic-smalltv-ultra", PUBLIC / "bench/signal/poster.webp", manifest, bench=True)
     for lang in ("en", "ja"):
         draw_gallery(lang)
     manifest["gallery"] = None
@@ -249,7 +307,11 @@ def main():
             manifest[entry["path"]] = model
             continue
         for lang in ["en", "ja"]:
-            draw_article(entry["path"], lang, re.sub(r" [·|] Hackshop$", "", entry[lang], flags=re.I))
+            title = re.sub(r" [·|] Hackshop$", "", entry[lang], flags=re.I)
+            if entry.get("picture"):
+                draw_teardown(entry["path"], lang, title, entry["device"], entry["picture"])
+            else:
+                draw_article(entry["path"], lang, title)
         # Article cards carry the localized headline instead of a studio subject.
         manifest[entry["path"]] = None
     (ROOT / "site/lib/social-card-subjects.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")

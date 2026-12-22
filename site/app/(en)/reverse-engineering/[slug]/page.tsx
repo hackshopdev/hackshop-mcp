@@ -6,6 +6,7 @@ import { pageMetadata } from "@/lib/page-metadata";
 import { BenchProjectGuide } from "@/components/bench/BenchProjectGuide";
 import { benchProjects, benchResourceUri } from "@/lib/bench-projects";
 import { AgentPageBar } from "@/components/AgentPageBar";
+import { TeardownPicture } from "@/components/reverse-engineering/TeardownPicture";
 import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -110,6 +111,8 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
         </nav>
 
         <header className={styles.hero}>
+          <div className={styles.heroGrid}>
+          <div>
           <div className={styles.badges}>
             <span className={styles.badge} data-evidence={example.evidence}>
               {evidenceLabels[example.evidence]}
@@ -141,6 +144,9 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
               </time>
             </span>
             <span>Category: {categoryLabels[example.category]}</span>
+          </div>
+          </div>
+          <TeardownPicture example={example} />
           </div>
           <aside className={styles.evidenceBanner} data-evidence={example.evidence}>
             <strong>Evidence &amp; repeatability boundary</strong>

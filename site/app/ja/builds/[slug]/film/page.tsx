@@ -23,8 +23,8 @@ export default async function Page({ params }: Props) {
     {slug === "muse-respeaker-voice-node"
       ? <OrbFilm model={RESPEAKER_VOICE_NODE_ASSEMBLY.model} variant="voice-node" />
       : <OrbFilm model={MUSE_DESK_ORB_PACKAGE.model} variant="orb" assembly={MUSE_DESK_ORB_PACKAGE} />}
-    <details><summary>録画版（英語）を再生する</summary><video aria-label="組み付けの設計アニメーション（英語）" controls playsInline preload="metadata" poster={demo.poster_href ? `/${demo.poster_href}` : undefined} src={`/${demo.href}`} /></details>
-    <p>{demo.duration_seconds} 秒（録画版）</p>
+    <details><summary>6秒の設計アニメーションを再生する</summary><video aria-label="設計アニメーション" controls loop muted playsInline preload="metadata" poster={demo.poster_href ? `/${demo.poster_href}` : undefined} src={`/${demo.href}`} /></details>
+    <p>{demo.duration_seconds} 秒。Blender で制作した別の設計アニメーションです。</p>
     <HardwareLink href={`/ja/builds/${slug}#interactive-build`}>3D モデルで配置を確認する</HardwareLink>
   </HardwarePage>;
 }

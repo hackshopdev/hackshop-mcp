@@ -2053,6 +2053,14 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
            "push-to-talk-remote": lambda: device_stick("sticks3"), "old-echo-muse-speaker": device_echo,
            "body-camera": device_watcher, "body-microphone": device_respeaker, "body-speaker": device_voicepe,
            "body-robot": device_stackchan}
+    # Devices that only appear in the teardown library live one per function in teardowns/*.py.
+    # Each file defines register(kit) -> {id: (builder, pose, turn, azimuth, elevation, frame share)}.
+    if slug.startswith("hero-") and slug[5:] not in HEROES:
+        import runpy
+        from types import SimpleNamespace
+        kit = SimpleNamespace(**{**globals(), **locals()})
+        for extra in sorted((HERE / "teardowns").glob("*.py")):
+            HEROES.update(runpy.run_path(str(extra))["register"](kit))
     for hero, make in HEROES.items():
         DEV[f"hero-{hero}"] = make[0]
 
@@ -2568,6 +2576,7 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
     scene.cycles.use_adaptive_sampling = True
     scene.cycles.adaptive_threshold = 0.006
     scene.cycles.use_denoising = True
+    scene.cycles.denoising_use_gpu = True
     scene.cycles.max_bounces = 12
     scene.cycles.glossy_bounces = 8
     scene.cycles.transmission_bounces = 8

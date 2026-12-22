@@ -74,19 +74,19 @@
       "id": "espressif-esp32-c5-devkitc-1",
       "files": {
         "hero.webp": {
-          "bytes": 37024,
+          "bytes": 114894,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 14342,
+          "bytes": 49946,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 580724,
+          "bytes": 758350,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -94,7 +94,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 347144,
+          "bytes": 659469,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -102,10 +102,10 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 979234,
+      "totalBytes": 1582659,
       "sourceGlb": {
-        "sha256": "088570c06cb7050a568500e25a0212be43c1b72ea7c92fd5dfbc78f16aea3d33",
-        "bytes": 2074504
+        "sha256": "75896b82f07d2ef89f710c4daa4c8ebf00797167a04378e9c4c437b17a90bcf7",
+        "bytes": 858872
       },
       "name": "Espressif ESP32-C5-DevKitC-1",
       "sizeMm": [
@@ -115,40 +115,37 @@
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
+        "device": "OPTIX: NVIDIA GeForce RTX 4090",
         "hero": {
           "res": "1600x1200",
-          "samples": 128,
-          "seconds": 8.3
+          "samples": 256
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 32,
-          "seconds": 208.6,
-          "seconds_per_frame": 2.9
+          "samples": 40
         },
-        "seconds": 217.7
+        "generator": "scripts/blender/catalog/pcb.py"
       }
     },
     {
       "id": "home-assistant-voice-pe",
       "files": {
         "hero.webp": {
-          "bytes": 17794,
+          "bytes": 20056,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 8592,
+          "bytes": 8268,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 242540,
+          "bytes": 243465,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -156,7 +153,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 91104,
+          "bytes": 99028,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -164,10 +161,10 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 360030,
+      "totalBytes": 370817,
       "sourceGlb": {
-        "sha256": "410f5aa97effe0c6c70dd2e812f96924f0a35f82a77a70ddabcacabcfb074a02",
-        "bytes": 3205684
+        "sha256": "863ba4f2205dc78addcb8f7467e53bdfdeb8fe80c98862ac9d9c9d2bf526c91f",
+        "bytes": 672516
       },
       "name": "Home Assistant Voice Preview Edition",
       "sizeMm": [
@@ -180,18 +177,15 @@
         "device": "METAL: Apple M3 Max (GPU - 30 cores)",
         "hero": {
           "res": "1600x1200",
-          "samples": 128,
-          "seconds": 7.6
+          "samples": 256
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 32,
-          "seconds": 60.4,
-          "seconds_per_frame": 0.84
+          "samples": 64
         },
-        "seconds": 73.9
+        "generator": "scripts/blender/photoreal_scenes.py"
       }
     },
     {
@@ -260,19 +254,19 @@
       "id": "m5stack-stickc-plus2",
       "files": {
         "hero.webp": {
-          "bytes": 22968,
+          "bytes": 31500,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 11508,
+          "bytes": 13320,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 266313,
+          "bytes": 324663,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -280,7 +274,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 136359,
+          "bytes": 185898,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -288,10 +282,10 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 437148,
+      "totalBytes": 555381,
       "sourceGlb": {
-        "sha256": "e4fa3805422d00a3ff813127058ecc71d36bf44b38d2ddbcba13e180c88083b1",
-        "bytes": 6088056
+        "sha256": "2062b0bba2c9ea9fa0d8eed9aadb7bf0fec63d9438948b2dee9d4d2a8c763ac9",
+        "bytes": 726580
       },
       "name": "M5Stack StickC Plus2",
       "sizeMm": [
@@ -304,18 +298,15 @@
         "device": "METAL: Apple M3 Max (GPU - 30 cores)",
         "hero": {
           "res": "1600x1200",
-          "samples": 128,
-          "seconds": 6.6
+          "samples": 256
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 32,
-          "seconds": 61.4,
-          "seconds_per_frame": 0.85
+          "samples": 64
         },
-        "seconds": 72.9
+        "generator": "scripts/blender/photoreal_scenes.py"
       }
     },
     {
@@ -381,19 +372,19 @@
       "id": "raspberry-pi-4b",
       "files": {
         "hero.webp": {
-          "bytes": 46232,
+          "bytes": 130446,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 20680,
+          "bytes": 58640,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 579122,
+          "bytes": 920390,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -401,7 +392,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 425375,
+          "bytes": 779459,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -409,10 +400,10 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 1071409,
+      "totalBytes": 1888935,
       "sourceGlb": {
-        "sha256": "2d4736d0a5b1acfed140195fa0944b6d606e3d85dc651ddba6de4fa7dd5ec3af",
-        "bytes": 2264256
+        "sha256": "690822454578fab8d973c9e28f826c6f81a0c46f1704080759557bf95324dd82",
+        "bytes": 1623956
       },
       "name": "Raspberry Pi 4 Model B",
       "sizeMm": [
@@ -422,40 +413,37 @@
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
+        "device": "OPTIX: NVIDIA GeForce RTX 4090",
         "hero": {
           "res": "1600x1200",
-          "samples": 128,
-          "seconds": 13.1
+          "samples": 256
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 32,
-          "seconds": 110.3,
-          "seconds_per_frame": 1.53
+          "samples": 40
         },
-        "seconds": 125.8
+        "generator": "scripts/blender/catalog/pcb.py"
       }
     },
     {
       "id": "raspberry-pi-5",
       "files": {
         "hero.webp": {
-          "bytes": 43768,
+          "bytes": 127750,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 18944,
+          "bytes": 55056,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 527127,
+          "bytes": 879794,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -463,7 +451,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 362331,
+          "bytes": 743399,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -471,10 +459,10 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 952170,
+      "totalBytes": 1805999,
       "sourceGlb": {
-        "sha256": "a6dec4c63bfc23b1d79b1034cb18d50a5c42fb4a1770cd26286eb0f36363eda2",
-        "bytes": 2168612
+        "sha256": "2c135432462c41be48cbccb79896f11b0e4960648e7bf8f185294177c12ae850",
+        "bytes": 1772452
       },
       "name": "Raspberry Pi 5",
       "sizeMm": [
@@ -484,40 +472,37 @@
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
+        "device": "OPTIX: NVIDIA GeForce RTX 4090",
         "hero": {
           "res": "1600x1200",
-          "samples": 128,
-          "seconds": 14.2
+          "samples": 256
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 32,
-          "seconds": 76.7,
-          "seconds_per_frame": 1.07
+          "samples": 40
         },
-        "seconds": 93.5
+        "generator": "scripts/blender/catalog/pcb.py"
       }
     },
     {
       "id": "raspberry-pi-zero-2w",
       "files": {
         "hero.webp": {
-          "bytes": 40682,
+          "bytes": 138644,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 17764,
+          "bytes": 53944,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 484498,
+          "bytes": 696755,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -525,7 +510,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 332878,
+          "bytes": 574759,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -533,10 +518,10 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 875822,
+      "totalBytes": 1464102,
       "sourceGlb": {
-        "sha256": "808802e629d35d05455bcfb67942962a0bc8134b0d361441cd20d0b670f4c9a5",
-        "bytes": 627268
+        "sha256": "430ecc69d34fca563fbc2c4922c19aa0ef51dd168eddc969c7fc942a9a734740",
+        "bytes": 948736
       },
       "name": "Raspberry Pi Zero 2 W",
       "sizeMm": [
@@ -546,21 +531,18 @@
       ],
       "render": {
         "blender": "5.3.0",
-        "device": "METAL: Apple M3 Max (GPU - 30 cores)",
+        "device": "OPTIX: NVIDIA GeForce RTX 4090",
         "hero": {
           "res": "1600x1200",
-          "samples": 128,
-          "seconds": 5.8
+          "samples": 256
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 32,
-          "seconds": 58.2,
-          "seconds_per_frame": 0.81
+          "samples": 40
         },
-        "seconds": 64.4
+        "generator": "scripts/blender/catalog/pcb.py"
       }
     },
     {
@@ -877,19 +859,19 @@
       "id": "waveshare-esp32-s3-touch-amoled-1-75c",
       "files": {
         "hero.webp": {
-          "bytes": 43584,
+          "bytes": 29412,
           "width": 1600,
           "height": 1200,
           "codec": "webp"
         },
         "poster.webp": {
-          "bytes": 21432,
+          "bytes": 12298,
           "width": 960,
           "height": 720,
           "codec": "webp"
         },
         "turntable.mp4": {
-          "bytes": 463174,
+          "bytes": 288730,
           "width": 960,
           "height": 720,
           "codec": "h264",
@@ -897,7 +879,7 @@
           "fps": 24.0
         },
         "turntable.webm": {
-          "bytes": 306423,
+          "bytes": 165638,
           "width": 960,
           "height": 720,
           "codec": "vp9",
@@ -905,10 +887,10 @@
           "fps": 24.0
         }
       },
-      "totalBytes": 834613,
+      "totalBytes": 496078,
       "sourceGlb": {
-        "sha256": "f4df7a9e6d9850138f13e4fd6bdb171a897e5bca3c0f93ce19b959011f0d3fcc",
-        "bytes": 4555612
+        "sha256": "8ed6075bdcb4badfb411908abdb3f6b2e2ee95c76cff956cbe52395a57704bad",
+        "bytes": 545948
       },
       "name": "Waveshare ESP32-S3-Touch-AMOLED-1.75C (round)",
       "sizeMm": [
@@ -921,18 +903,15 @@
         "device": "METAL: Apple M3 Max (GPU - 30 cores)",
         "hero": {
           "res": "1600x1200",
-          "samples": 128,
-          "seconds": 13.0
+          "samples": 256
         },
         "turntable": {
           "frames": 72,
           "fps": 24,
           "res": "960x720",
-          "samples": 32,
-          "seconds": 77.3,
-          "seconds_per_frame": 1.07
+          "samples": 64
         },
-        "seconds": 92.1
+        "generator": "scripts/blender/photoreal_scenes.py"
       }
     }
   ]

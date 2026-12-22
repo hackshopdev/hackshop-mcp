@@ -12,12 +12,29 @@ screens from `scripts/blender/hero_screens.py`; sources and licences in the tabl
 - `site/public/scenes/`: `muse-stopwatch`, `ai-charm`, `claude-lamp`
 - `site/public/body/`: `robot`, `microphone`, `speaker`
 - `site/public/tools/`: `esp32-failed-to-connect`, `esp32-usb-driver-finder`, `muse-board-picker`
-- `site/public/renders/`: the M5Stack StickS3 and StackChan. The GeekMagic SmallTV Ultra has
-  no published 3D file, so it is modelled from its product photos.
+- `site/public/renders/`: the M5Stack StickS3, StickC Plus2, StopWatch, CoreS3 and StackChan,
+  the Seeed reSpeaker Lite, the Home Assistant Voice PE and the Waveshare 1.75C. The GeekMagic
+  SmallTV Ultra has no published 3D file, so it is modelled from its product photos.
+- `site/public/bench/`: the StopWatch counter and SmallTV signal films, with the same models.
+
+**Blender renders of our own models**, built from product photos and published sizes, with no
+downloaded 3D file:
+
+- `site/public/teardowns/`: one picture for each teardown whose device is not in the hardware
+  library (`scripts/blender/teardowns/`). The Blue Star and Della air conditioners show a typical
+  unit, because their authors never named the model.
+- `site/public/renders/`: the Philips Hue A19, LCA003 and LCA006 bulbs (`scripts/blender/teardowns/library.py`),
+  and 11 circuit boards: Raspberry Pi 4B, 5 and Zero 2 W, Arduino Uno R3, ESP32-DevKitC,
+  ESP32-S3, C5 and C6 DevKitC-1, Olimex ESP32-POE, Seeed XIAO nRF54L15 Sense and the Beken BK7258
+  board (`scripts/blender/catalog/pcb*.py`). Connectors, chips and board outlines follow the makers'
+  photos and drawings. The copper traces are filler, not the real routing.
+- `site/public/builds/`: the Desk Orb and Voice Node films (`scripts/blender/films/`) and the community
+  covers, which are frames of those films. The orb uses the
+  Waveshare case built for the scenes above and our own printable stand; the node uses Seeed's
+  published STEP files (CC BY-SA 4.0).
 
 **Image-model pictures** (Higgsfield: Nano Banana 3 and Seedream 5.5): the other
-pictures in `site/public/scenes/`, `site/public/body/` and `site/public/tools/`, and the
-two project covers on `/community` (`site/public/builds/*/cover.webp`). For the scene and
+pictures in `site/public/scenes/`, `site/public/body/` and `site/public/tools/`. For the scene and
 `/body` pictures, our own renders of each device were the reference, so the device keeps
 its real shape. The `/tools` pictures show generic parts.
 

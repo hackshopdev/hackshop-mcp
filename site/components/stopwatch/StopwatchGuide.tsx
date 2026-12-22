@@ -108,7 +108,7 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
         </div>
         <p>
           <Link href={ja ? "/ja/reverse-engineering/m5stack-stopwatch-bench-counter" : "/reverse-engineering/m5stack-stopwatch-bench-counter"}>
-            {ja ? "StopWatchで作る部品カウンター：配布スケッチと16秒のデモ" : "Build a two-button parts counter with the C152 sketch and 16-second demo →"}
+            {ja ? "StopWatchで作る部品カウンター：配布スケッチと5秒のデモ" : "Build a two-button parts counter with the C152 sketch and 5-second demo →"}
           </Link>
         </p>
         <p className={styles.credit}>

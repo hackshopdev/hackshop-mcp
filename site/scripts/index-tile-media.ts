@@ -7,17 +7,22 @@ import { IMAGE_SOURCES } from "../lib/image-sources";
 
 async function main() {
   const site = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-  const root = join(site, "public", "renders");
-  const renders: Record<string, number[]> = {};
-  for (const dir of readdirSync(root, { withFileTypes: true }).sort((a,b) => a.name.localeCompare(b.name, "en"))) {
-    if (!dir.isDirectory()) continue;
-    const poster = join(root, dir.name, "poster.webp");
-    const hero = join(root, dir.name, "hero.webp");
-    if (!existsSync(poster) || !existsSync(hero)) continue;
-    const sizes = await Promise.all([sharp(poster).metadata(), sharp(hero).metadata()]);
-    renders[dir.name] = sizes.map(image => image.width);
+  // Folders holding a poster.webp and a hero.webp, with the width of each.
+  async function pictures(folder: string) {
+    const root = join(site, "public", folder);
+    const found: Record<string, number[]> = {};
+    if (!existsSync(root)) return found;
+    for (const dir of readdirSync(root, { withFileTypes: true }).sort((a,b) => a.name.localeCompare(b.name, "en"))) {
+      if (!dir.isDirectory()) continue;
+      const poster = join(root, dir.name, "poster.webp");
+      const hero = join(root, dir.name, "hero.webp");
+      if (!existsSync(poster) || !existsSync(hero)) continue;
+      const sizes = await Promise.all([sharp(poster).metadata(), sharp(hero).metadata()]);
+      found[dir.name] = sizes.map(image => image.width);
+    }
+    return found;
   }
-  const json = JSON.stringify({ renders, photos: Object.keys(IMAGE_SOURCES).sort() });
+  const json = JSON.stringify({ renders: await pictures("renders"), teardowns: await pictures("teardowns"), photos: Object.keys(IMAGE_SOURCES).sort() });
   writeFileSync(join(site, "lib", "tile-media.json"), json + "\n");
 }
 void main();
