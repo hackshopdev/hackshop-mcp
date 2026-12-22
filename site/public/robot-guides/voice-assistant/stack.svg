@@ -15,36 +15,54 @@
 			<text x="776" y="564" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,1128) scale(1,-1)">HACKSHOP    /    MM</text>
 			<path d="M 40,532 L 1000,532 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
 			<path d="M 40,80 L 1000,80 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
-			<text x="40" y="40" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,80) scale(1,-1)">Exploded view. The 88.4 height is from the assembly drawing, without our plinth.</text>
+			<text x="40" y="40" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,80) scale(1,-1)">Not to scale. Order and the 88.4 height follow the assembly drawing. The plinth is ours.</text>
 			<rect x="195" y="117" width="494" height="20" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
 			<rect x="241" y="184" width="402" height="13" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(7%,16%,19%); fill-rule: evenodd;"/>
 			<rect x="241" y="201" width="402" height="141" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
 			<rect x="241" y="346" width="402" height="14" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(7%,16%,19%); fill-rule: evenodd;"/>
-			<rect x="241" y="433" width="402" height="12" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
-			<rect x="241" y="469" width="402" height="26" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(25%,36%,40%); fill-rule: evenodd;"/>
+			<rect x="241" y="385" width="402" height="11" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(7%,16%,19%); fill-rule: evenodd;"/>
+			<rect x="241" y="445" width="402" height="12" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
 			<rect x="280" y="169" width="18" height="15" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(25%,36%,40%); fill-rule: evenodd;"/>
-			<rect x="280" y="368" width="15" height="53" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
 			<rect x="587" y="169" width="18" height="15" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(25%,36%,40%); fill-rule: evenodd;"/>
-			<rect x="587" y="368" width="15" height="53" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<rect x="300" y="362" width="52" height="21" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(25%,36%,40%); fill-rule: evenodd;"/>
+			<rect x="530" y="362" width="52" height="21" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(25%,36%,40%); fill-rule: evenodd;"/>
+			<rect x="262" y="398" width="13" height="45" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<rect x="505" y="398" width="13" height="45" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(85%,32%,9%); fill-rule: evenodd;"/>
+			<rect x="545" y="427" width="86" height="16" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(7%,16%,19%); fill-rule: evenodd;"/>
+			<rect x="619" y="421" width="38" height="16" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(25%,36%,40%); fill-rule: evenodd;"/>
+			<rect x="565" y="457" width="20" height="8" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
+			<rect x="601" y="457" width="20" height="8" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
 			<circle cx="440" cy="272" r="59" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(25%,36%,40%); fill-rule: evenodd;"/>
 			<circle cx="440" cy="272" r="47" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(7%,16%,19%); fill-rule: evenodd;"/>
 			<circle cx="440" cy="272" r="18" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2; fill: rgb(89%,93%,93%); fill-rule: evenodd;"/>
-			<path d="M 660,479 L 726,479 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
-			<text x="740" y="472" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,944) scale(1,-1)">XIAO controller</text>
-			<path d="M 660,439 L 726,439 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
-			<text x="740" y="432" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,864) scale(1,-1)">Mic board</text>
-			<path d="M 660,394 L 726,394 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
-			<text x="740" y="387" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,774) scale(1,-1)">Spacers</text>
-			<path d="M 660,270 L 726,270 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
-			<text x="740" y="263" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,526) scale(1,-1)">Speaker enclosure</text>
-			<path d="M 660,183 L 726,183 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
-			<text x="740" y="176" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,352) scale(1,-1)">Feet / lower panel</text>
-			<path d="M 660,127 L 726,127 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
-			<text x="740" y="120" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,240) scale(1,-1)">Printed plinth</text>
-			<path d="M 155,184 L 155,495 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 643,451 L 700,451 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 700,451 L 726,490 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="736" y="483" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,966) scale(1,-1)">Mic board, Usr and Mute</text>
+			<path d="M 657,429 L 700,429 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 700,429 L 726,456 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="736" y="449" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,898) scale(1,-1)">XIAO and BOOT, face down</text>
+			<path d="M 518,408 L 700,408 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 700,408 L 726,422 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="736" y="415" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,830) scale(1,-1)">M2 x 10 studs</text>
+			<path d="M 643,390 L 700,390 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 700,390 L 726,388 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="736" y="381" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,762) scale(1,-1)">Small plate</text>
+			<path d="M 582,372 L 700,372 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 700,372 L 726,354 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="736" y="347" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,694) scale(1,-1)">Foam blocks</text>
+			<path d="M 643,270 L 700,270 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 700,270 L 726,270 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="736" y="263" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,526) scale(1,-1)">Speaker enclosure</text>
+			<path d="M 643,183 L 700,183 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 700,183 L 726,183 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="736" y="176" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,352) scale(1,-1)">Feet / lower panel</text>
+			<path d="M 689,127 L 700,127 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 700,127 L 726,127 Z" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="736" y="120" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,240) scale(1,-1)">Printed plinth</text>
+			<path d="M 155,184 L 155,465 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
 			<path d="M 149,178 L 161,190 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
-			<path d="M 149,489 L 161,501 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
-			<text x="167.0" y="332.5" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,665) scale(1,-1)">88.4</text>
+			<path d="M 149,459 L 161,471 Z" style="stroke: rgb(85%,32%,9%); stroke-linecap: butt; stroke-width: 2;"/>
+			<text x="167.0" y="317.5" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(85%,32%,9%); stroke:none;" transform="translate(0,635) scale(1,-1)">88.4</text>
 		</g>
 	</g>
 </svg>

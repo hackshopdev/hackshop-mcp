@@ -1,5 +1,6 @@
 """Build English, print-ready documents and bundles from the same data as the web guides.
 Run with Python 3.12, ReportLab and Pillow. Argument 1 is the studio.py output folder.
+Name one or more guides after it to rebuild only those.
 """
 from reportlab.graphics import renderSVG,renderPDF
 from reportlab.graphics.shapes import Drawing, Rect, Circle, Line, String, Polygon
@@ -151,14 +152,18 @@ def diagram(code,title,note):
         text(746,365,'6 deep');text(720,260,'4 floor   /   10 overall')
         text(708,198,'2 slots   5 × 10');text(708,162,'20 center to center')
     elif code=='stack':
-        for y,h,col in [(117,20,orange),(184,13,ink),(201,141,fog),(346,14,ink),(433,12,green),(469,26,sub)]:
+        for y,h,col in [(117,20,orange),(184,13,ink),(201,141,fog),(346,14,ink),(385,11,ink),(445,12,green)]:
             rect(195 if y==117 else 241,y,494 if y==117 else 402,h,col)
-        for x in (280,587):
-            rect(x,169,18,15,sub);rect(x,368,15,53,orange)
+        for x in (280,587):rect(x,169,18,15,sub)
+        for x in (300,530):rect(x,362,52,21,sub)
+        for x in (262,505):rect(x,398,13,45,orange)
+        rect(545,427,86,16,ink);rect(619,421,38,16,sub)
+        for x in (565,601):rect(x,457,20,8,fog)
         dot(440,272,59,sub);dot(440,272,47,ink);dot(440,272,18,fog)
-        for y,t in [(479,'XIAO controller'),(439,'Mic board'),(394,'Spacers'),(270,'Speaker enclosure'),(183,'Feet / lower panel'),(127,'Printed plinth')]:
-            line(660,y,726,y,green);text(740,y-7,t)
-        dim(155,184,155,495,'88.4')
+        for a,y,t in [(643,451,'Mic board, Usr and Mute'),(657,429,'XIAO and BOOT, face down'),(518,408,'M2 x 10 studs'),(643,390,'Small plate'),(582,372,'Foam blocks'),(643,270,'Speaker enclosure'),(643,183,'Feet / lower panel'),(689,127,'Printed plinth')]:
+            v={451:490,429:456,408:422,390:388,372:354}.get(y,y)
+            line(a,y,700,y,green);line(700,y,726,v,green);text(736,v-7,t)
+        dim(155,184,155,465,'88.4')
     elif code=='marker':
         rect(110,110,296,12.8,orange);rect(166,123,184,364,orange)
         rect(190,123,136,337,white)
@@ -228,7 +233,7 @@ sheets={
 'portb':('P.03    CoreS3 to U101','Signal map only. Use the keyed four-wire cable in black PORT.B. Check labels before power.'),
 'pulse':('P.04    Calibrate the dose','Keep the inlet submerged. Stop on leaks or missing flow. Never leave a powered pump unattended.'),
 'week':('P.05    Reservoir drawdown','Example model. Start with 108 mL in the soil and a 45% threshold. Check once after each daily loss.'),
-'stack':('V.01    Speaker assembly','Exploded view. The 88.4 height is from the assembly drawing, without our plinth.'),
+'stack':('V.01    Speaker assembly','Not to scale. Order and the 88.4 height follow the assembly drawing. The plinth is ours.'),
 'seat':('V.02    Plinth and pocket','Plan view. Slots at rear. Measure the actual feet and case before printing.'),
 'ports':('V.03    Connecting the board','Connection map only. Connect one USB port at a time for the indicated operation.'),
 'flow':('V.04    Voice path','Release BOOT to send. A text reply verifies the request path. Speaker output is separate.'),
@@ -418,8 +423,10 @@ def manual(folder,copy,report,connections,images):
 
 
 field=('plant-caretaker','3d-scanner')
+only=[a for a in sys.argv[2:] if a!='field']
 for folder in public.iterdir():
     if (folder.name in field) != ('field' in sys.argv):continue
+    if only and folder.name not in only:continue
     if folder.name=='3d-scanner':
         refs=read(folder/'cad.json')['references']
         csvfile(folder/'V1.csv',[['V1 part','Filename','Choice','Original STL','X mm','Y mm','Z mm','Material','Layer mm','Nozzle mm','Walls','Infill','Support','Mass g','Check','確認','SHA256']]+

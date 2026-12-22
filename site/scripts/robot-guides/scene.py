@@ -75,24 +75,28 @@ def speaker():
         for h in [17,57]:
             add('screw',Pos(x,-21.3,h)*Rot(90,0,0)*Cylinder(1.65,.5),'metal','speaker',3)
     add('deck',Pos(0,0,66.1)*Box(91.1,42.4,3),'graphite','speaker',4)
-    for x in [-38.4,38.4]:
-        for y in [-14,14]:
-            add('spacer',Pos(x,y,74.6)*Cylinder(1.75,14),'brass','spacers',4)
-    # Flip so microphones and buttons face up. Preserve the original component positions.
-    loc=Pos(0,0,83.2)*Rot(180,0,0)*Pos(-82.039,90.9535,0)
+    # Two studs meet the board's holes. The other two only hold it level.
+    holes=[(-18.5,-14.4),(39.3,14.5)]
+    for x,y in holes+[(-24.9,14.5),(39.3,-14.4)]:
+        add('spacer',Pos(x,y,74.6)*Cylinder(1.75,14),'brass','spacers',4)
+    # Flip so microphones and buttons face up, speaker socket on the left as in Seeed's enclosure drawing.
+    loc=Rot(0,0,180)*Pos(0,0,83.2)*Rot(180,0,0)*Pos(-82.039,90.9535,0)
     for i,o in enumerate(board.children[0].children):
         if not o.solids(): continue
         color={212:'board',67:'metal',176:'cream',207:'cyan',209:'orange',206:'metal',208:'metal',210:'brass',211:'brass'}.get(i,'metal' if 'LEAD' in o.label else 'graphite' if 'R_' in o.label else 'sand' if 'C_' in o.label else 'rubber')
         add('board-'+str(i),loc*Compound([o]),color,'board',5,'supplier')
-    add('controller',Pos(-22,-1,85)*Box(18,21,1.6),'board','controller',6)
-    add('controller-shield',Pos(-22,-3,87.1)*Box(13,12,2.6),'metal','controller',6)
-    add('data-port',Pos(-22,8,87.3)*Box(9,6,3),'metal','controller',6)
+    # The XIAO is soldered to the underside, on the CAD's empty 21 x 17.8 mm patch, USB-C out of the right end.
+    add('controller',Pos(31.36,-1.16,81.05)*Box(20.96,17.78,1.2),'ink','controller',6)
+    add('controller-shield',Pos(28.9,-1.16,79.45)*Box(12,12,2),'metal','controller',6)
+    add('data-port',Pos(39.54,-1.16,78.85)*Box(7.4,9,3.2),'metal','controller',6)
+    add('boot',Pos(40.2,5.5,80)*Box(1.8,2.6,.9),'cream','controller',6)
+    add('reset',Pos(40.2,-7.82,80)*Box(1.8,2.6,.9),'cream','controller',6)
+    add('antenna-socket',Pos(22.7,-7.4,79.85)*Cylinder(1.3,1.2),'brass','controller',6)
     for i in range(7):
-        for x in [-30,-14]:
-            add('pin',Pos(x,2.54*(i-3)-1,85.95)*Box(1,1.25,.6),'brass','controller',6)
-    for x in (-39,39):
-        for y in [-14,14]:
-            add('screw-head',Pos(x,y,83.69)*Cylinder(1.7,1),'metal','board',5)
+        for y in [-9.55,7.23]:
+            add('pin',Pos(31.36+2.54*(i-3),y,80.45)*Box(1.25,1,.3),'brass','controller',6)
+    for x,y in holes:
+        add('screw-head',Pos(x,y,83.69)*Cylinder(1.7,1),'metal','board',5)
     save('voice','voice-assistant',board,'The v1.1 board comes from Seeed STEP. The XIAO, speaker stack, feet and spacers illustrate placement. The plinth is the printable solid. Wiring, fastener fit, actual weight and acoustic response require a bench check.')
 
 def camera():

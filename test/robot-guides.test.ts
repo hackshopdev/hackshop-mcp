@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { unzipSync } from "three/addons/libs/fflate.module.js";
 import { describe, expect, it } from "vitest";
+import { voiceParts } from "../site/scripts/robot-guides/voice-steps.js";
 import sitemap from "../site/app/sitemap";
 import { buildProofIssues } from "../site/lib/build-proof";
 import { guides, guidePath, copyFor, guideSchema } from "../site/lib/robot-guides";
@@ -102,4 +104,37 @@ describe("robot build guide publishing", () => {
           .includes('id="' + (g.slug === "camera-rover" ? "panel" : "demo") + '"'),
       ).toBe(true);
     });
+  it("ships the voice assistant kit with the same files the page serves", () => {
+    const base = "site/public/robot-guides/voice-assistant/";
+    const kit = unzipSync(new Uint8Array(readFileSync(base + "kit.zip")));
+    for (const name of ["guide.pdf", "sequence.json", "checklist.csv", "notices.txt", "stack.svg", "template.pdf"])
+      expect(Buffer.from(kit[name]).equals(readFileSync(base + name)), name).toBe(true);
+  });
+  it("shows the parts each voice assistant step works on", () => {
+    const steps = guides.find((g) => g.slug === "voice-assistant")!.en.steps;
+    const at = (title: RegExp) => steps.findIndex((s) => title.test(s.title)) + 1;
+    const parts = voiceParts as Record<number, string[]>;
+    for (const loose of [/audio firmware/, /Flash/, /Pair and test/]) expect(parts[at(loose)]).toEqual(["board", "controller"]);
+    expect(parts[at(/speaker shell/)]).toEqual(["speaker"]);
+    expect(parts[at(/small plate/)]).not.toContain("board");
+    expect(parts[at(/Connect the speaker/)]).not.toContain("screws");
+    expect(parts[at(/Fix the microphone board/)]).toContain("screws");
+    expect(parts[at(/wide base/)]).toEqual(["plinth"]);
+    expect(Object.keys(parts)).toHaveLength(steps.length - 1);
+  });
+  it("hangs the voice assistant's XIAO under the board, with its USB-C out of the right end", () => {
+    const meshes: [string, string, string, number, string, number[][]][] = JSON.parse(
+      gunzipSync(readFileSync("site/public/robot-guides/voice-assistant/model.bin")).toString(),
+    );
+    const range = (name: string, axis: number) => {
+      const v = meshes.filter((m) => m[0] === name).flatMap((m) => m[5].map((p) => p[axis]));
+      return [Math.min(...v), Math.max(...v)];
+    };
+    const [bottom] = range("board-212", 2);
+    for (const m of meshes.filter((m) => m[2] === "controller"))
+      expect(Math.max(...m[5].map((p) => p[2])), m[0]).toBeLessThanOrEqual(bottom);
+    expect(range("data-port", 0)[1]).toBeGreaterThan(range("board-212", 0)[1]);
+    // Facing the USB-C end, BOOT is to the right of the port, as step 10 says.
+    expect(range("boot", 1)[0]).toBeGreaterThan(range("data-port", 1)[1]);
+  });
 });

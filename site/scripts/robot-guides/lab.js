@@ -1,3 +1,4 @@
+import { voiceParts } from "./voice-steps.js";
 import { experiment, fieldColors } from "./field_lab.js";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -74,6 +75,9 @@ function resize() {
   gl.setSize(w, h, false);
   paint();
 }
+/** Steps 3 to 5 work on the board before it goes in the case, turned over so the XIAO faces up. */
+const loose = () =>
+  voice && mode !== "simulate" && !!voiceParts[active]?.includes("board") && !voiceParts[active].includes("speaker");
 function reset() {
   if (!orbit) return;
   let dir = voice ? [0.58, -1.35, 0.73] : [0.52, -1.2, 0.57];
@@ -84,20 +88,21 @@ function reset() {
     dir = voice ? [1, -0.44, 0.34] : [0.48, -0.87, 1.35];
     focus = voice ? v3(0, 0, 49) : v3(0, -220, 70);
   } else if (voice) {
-    if (active === 2) {
+    const view = book.steps[active - 1]?.view;
+    if (view === "tray") {
       focus.z = 4;
       dir = [0.4, -0.9, 1.9];
       span = 186;
     }
-    if (active === 5 || active === 7 || active === 9) {
+    if (view === "board") {
       focus.z = 82;
       span = 139;
       dir = [0.18, -0.36, 1.49];
     }
-    if (active === 6 || active === 8) {
+    if (view === "ports") {
       focus.z = 70;
-      dir = [1.8, 0.76, 0.7];
-      span = 163;
+      dir = loose() ? [1.1, -0.8, 1] : [-1.8, 0.76, 0.7];
+      span = loose() ? 139 : 163;
     }
   } else {
     if (active === 2 || active === 9) {
@@ -142,7 +147,7 @@ function reset() {
     }
   }
   if (separated) {
-    focus.z += voice ? 56 : 48;
+    focus.z += loose() ? 20 : voice ? 56 : 48;
     span *= 1.54;
   }
   camera.zoom = 1;
@@ -332,7 +337,10 @@ function arrange() {
   }
   for (const o of parts) {
     const d = o.userData;
-    o.visible = sim || !active || active === 1 || d.stage <= active;
+    const shown = voice && !sim && voiceParts[active];
+    // The two screw heads belong to the board group, but go in last.
+    const part = d.group === "board" && d.role === "illustration" ? "screws" : d.group;
+    o.visible = shown ? shown.includes(part) : sim || !active || active === 1 || d.stage <= active;
     if (field) {
       if (active === 2) o.visible = d.role === "print";
       if (scan && active >= 3 && active < 9 && d.group === "gauge") o.visible = false;
@@ -359,10 +367,15 @@ function arrange() {
       o.visible = false;
     if (!voice && !sim && active === 9) o.visible = ["tower", "target"].includes(d.group);
     o.position.copy(d.origin);
+    if (voice) {
+      o.rotation.x = loose() ? Math.PI : 0;
+      if (loose()) o.position.z += 164;
+    }
     if (separated)
       o.position.z +=
-        { board: 78, controller: 110, spacers: 46, speaker: 26, tilt: 100, pan: 54, target: 48 }[d.group] ||
-        0;
+        (loose()
+          ? { controller: 40 }
+          : { board: 98, controller: 70, spacers: 46, speaker: 26, tilt: 100, pan: 54, target: 48 })[d.group] || 0;
   }
   if (sim && !field) simulate(0);
   paint();
