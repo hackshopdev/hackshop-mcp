@@ -3,6 +3,8 @@ import { repo } from "@/lib/sticky-calendar";
 /** Commands, shown on the page and repeated in the HowTo data. Keep in step with the firmware README. */
 export const commands = {
   sd: "mkdir -p ~/sticky-backup/sd && rsync -a --progress /Volumes/STICKY/ ~/sticky-backup/sd/",
+  sdLinux: "mkdir -p ~/sticky-backup/sd && rsync -a --progress /media/$USER/STICKY/ ~/sticky-backup/sd/",
+  sdWindows: "robocopy E:\\ $HOME\\sticky-backup\\sd /E /XD \"System Volume Information\" '$RECYCLE.BIN'",
   port: [
     "ls /dev/cu.usbmodem*",
     "PORT=/dev/cu.usbmodem1101",
@@ -59,10 +61,10 @@ export function instructions(ja: boolean) {
     {
       id: "backup",
       name: t("Back up the Sticky first", "最初にStickyをバックアップする"),
-      text: t("Flashing replaces Seeed's firmware and its saved settings. Before anything else, turn the Sticky off, take out the microSD card and copy all of it, hidden folders included. Replace STICKY with the card's name in /Volumes.",
-        "書き込むとSeeedのファームウェアと保存済みの設定が置き換わります。何よりも先に、Stickyの電源を切ってmicroSDカードを取り出し、隠しフォルダも含めて全体をコピーします。STICKYは/Volumesに表示されるカード名に置き換えてください。"),
-      more: t("Put the card back, connect USB-C and hold Power until the screen wakes. Find the port and check that esptool can reach the chip. Note the detected flash size: units seen so far report 32MB. Then read the whole flash. It takes about 50 minutes at the default speed; faster rates have been reported to stop partway. The file must be 33,554,432 bytes (use 0x1000000 and expect 16,777,216 bytes if flash-id says 16MB). If esptool can't connect after re-plugging, stop here: there is no documented button combination.",
-        "カードを戻してUSB-Cでつなぎ、画面が点くまで電源ボタンを長押しします。ポートを確認し、esptoolがチップに接続できるか調べます。表示されたフラッシュ容量を控えてください（これまでの個体は32MB）。続けてフラッシュ全体を読み出します。標準の速度で約50分かかり、速度を上げると途中で止まる報告があります。ファイルは33,554,432バイトになるはずです（16MBなら0x1000000を指定し、16,777,216バイト）。差し直してもesptoolが接続できない場合はここで中止してください。ボタン操作による方法は公開されていません。"),
+      text: t("Flashing replaces Seeed's firmware and its saved settings. Before anything else, turn the Sticky off, take out the microSD card and copy all of it, hidden folders included. The first command is for a Mac, the second for Linux and the third for Windows PowerShell. Replace STICKY with the card's name, or E: with its drive letter.",
+        "書き込むとSeeedのファームウェアと保存済みの設定が置き換わります。何よりも先に、Stickyの電源を切ってmicroSDカードを取り出し、隠しフォルダも含めて全体をコピーします。コマンドは上から順にMac用、Linux用、Windows PowerShell用です。STICKYはカード名に、E:はカードのドライブ文字に置き換えてください。"),
+      more: t("Put the card back, connect USB-C and hold Power until the screen wakes. The commands use a Mac port name. On Linux it looks like /dev/ttyACM0. On Windows it is a COM port listed in Device Manager, and you type it in place of $PORT. Find the port and check that esptool can reach the chip. Note the detected flash size: units seen so far report 32MB. Then read the whole flash. It takes about 50 minutes at the default speed; faster rates have been reported to stop partway. The file must be 33,554,432 bytes (use 0x1000000 and expect 16,777,216 bytes if flash-id says 16MB). If esptool can't connect after re-plugging, stop here: there is no documented button combination.",
+        "カードを戻してUSB-Cでつなぎ、画面が点くまで電源ボタンを長押しします。コマンドのポート名はMacの例です。Linuxでは/dev/ttyACM0のような名前、Windowsではデバイスマネージャーに出るCOMポートで、$PORTの代わりに入力します。ポートを確認し、esptoolがチップに接続できるか調べます。表示されたフラッシュ容量を控えてください（これまでの個体は32MB）。続けてフラッシュ全体を読み出します。標準の速度で約50分かかり、速度を上げると途中で止まる報告があります。ファイルは33,554,432バイトになるはずです（16MBなら0x1000000を指定し、16,777,216バイト）。差し直してもesptoolが接続できない場合はここで中止してください。ボタン操作による方法は公開されていません。"),
     },
     {
       id: "panel",
@@ -115,8 +117,8 @@ export function instructions(ja: boolean) {
   ];
   const questions: Array<[string, string]> = [
     [t("Is this a Muse board?", "Museに対応していますか？"),
-      t("No. The Sticky isn't one of the Muse-supported boards. This firmware talks to your calendar directly and doesn't need an assistant at all. Claude Code helps you build and flash it.",
-        "いいえ。StickyはMuse対応ボードではありません。このファームウェアはカレンダーと直接通信し、アシスタントは不要です。ビルドと書き込みをClaude Codeが手伝います。")],
+      t("Yes, but Meta marks its Sticky support as experimental, and it is a separate firmware. The calendar firmware on this page isn't Muse: it talks to your calendar directly and doesn't need an assistant. The Sticky runs one or the other. Claude Code helps you build and flash it.",
+        "はい。ただしMetaはStickyへの対応を実験段階としており、別のファームウェアが必要です。このページのカレンダー用ファームウェアはMuseではなく、カレンダーと直接通信するためアシスタントは不要です。Stickyで動かせるのはどちらか一方です。ビルドと書き込みをClaude Codeが手伝います。")],
     [t("Which calendars work?", "どのカレンダーが使えますか？"),
       t("Any service that gives you an iCal (.ics) address over https or webcal, such as Google Calendar's secret address. The parser handles all-day and timed events, time zones, repeating events (daily, weekly, monthly, yearly, with exceptions and moved instances) and cancelled events. Rare rules such as “the last weekday of the month” show only their first date, and the footer says so.",
         "httpsまたはwebcalのiCal（.ics）アドレスを出せるサービスなら使えます。Google カレンダーの非公開URLなどです。終日・時刻指定の予定、タイムゾーン、繰り返し（毎日・毎週・毎月・毎年、例外や移動した回を含む）、キャンセルに対応します。「月の最終平日」のような珍しい規則は最初の日付だけを表示し、画面下部にその旨を表示します。")],

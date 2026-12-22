@@ -258,7 +258,7 @@ function featureChips(row: MuseBoardRow): string[] {
   if (f.air_sensors === true) chips.push("Air sensors");
   if (f.round_display === true) chips.push("Round");
   if (f.battery === "yes") chips.push("Battery");
-  if (row.imageLabel === "B&W") chips.push("E-paper");
+  if (row.imageLabel === "B&W" || row.imageLabel === "Grayscale") chips.push("E-paper");
   if (f.compute !== undefined) {
     return ["Shell and files", f.compute === "light" ? "Light tasks" : "Server-ready"];
   }

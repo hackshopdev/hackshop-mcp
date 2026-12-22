@@ -8,7 +8,7 @@ You describe a project. The agent surfaces 3-5 hackable hardware options you wou
 
 A tinkerer has an idea. The idea would be cooler with the right piece of hardware attached: an old screen, an abandoned smart speaker, a bricked frame, a hackable handheld. The tinkerer doesn't know what hardware exists, what's hackable, or what would creatively *fit* the idea. So the idea stays purely software, or gets paired with a Raspberry Pi.
 
-This is a hardware-knowledge layer on top of LLMs. Thirteen tools, six build guides, 44 third-party community builds (not tested by Hackshop), 110 researched devices, 15 curated firmware playbooks, 55 source-linked reverse-engineering examples, one closed-set tag vocabulary, and safety rules that fail closed when brick risk or exact firmware compatibility is unknown. `simulate_assembly` drops a proposed robot into a MuJoCo physics world and tells you, honestly, whether it would actually move.
+This is a hardware-knowledge layer on top of LLMs. Thirteen tools, seven build guides, 44 third-party community builds (not tested by Hackshop), 121 researched devices, 15 curated firmware playbooks, 59 source-linked reverse-engineering examples, one closed-set tag vocabulary, and safety rules that fail closed when brick risk or exact firmware compatibility is unknown. `simulate_assembly` drops a proposed robot into a MuJoCo physics world and tells you, honestly, whether it would actually move.
 
 hackshop knows Meta's Muse Gadgets SDK: ESP32 boards, Linux machines and the experimental Beken BK7258 and Zephyr (Seeed XIAO nRF54L15 Sense) Bluetooth gadgets that can become a physical body for Muse, Meta's personal AI agent. Muse recommendations include the SDK tier, a ski-style difficulty level, board-specific flash warnings, setup path, supported features, printable stand/enclosure links when available, and the required terms caveat: personal, non-commercial use only, at most 50 devices per token, no selling or public marketplace listing, and revocable access.
 
@@ -28,7 +28,7 @@ v0.0.8 is published on npm and hosted at `https://www.hackshop.dev/mcp`. The npm
     - Exact, fail-closed compatibility checks for model, codename, hardware revision, SoC, sensor, radio and firmware where a playbook requires them.
     - Five deterministic MCP tools for discovery, compatibility, playbook retrieval, artifact-metadata verification and non-executing job preparation.
     - No generic flash tool: every destructive action remains human-run and requires backup, recovery and an explicit confirmation prompt.
-  - Reverse Engineering Library: 55 source-linked examples covering exact-model documented builds, independent replications, author demos and saved-evidence analysis methods.
+  - Reverse Engineering Library: 59 source-linked examples covering exact-model documented builds, independent replications, author demos and saved-evidence analysis methods.
     - `find_reverse_engineering_examples` plus index/item resources expose exact models, outcomes, evidence, repeatability, risk, warnings and checked sources.
     - Eleven display design starters at `/displays`, with dated seller price observations and device-budget/use-case filters.
     - REA's public showcase remains labeled software-only; its corpus artifacts are represented as analysis methods, not physical-device proof.
