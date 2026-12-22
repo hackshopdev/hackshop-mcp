@@ -2,12 +2,11 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DeviceEntry } from "../src/catalog/schema.js";
 
-// Local AI boards drafted on 2026-12-22. They stay in catalog-candidates.json
-// until each has editorial notes and a picture, and is approved for catalog.json.
+// Local AI boards added on 2026-12-22, promoted from catalog-candidates.json.
 
 const read = (file: string) => readFileSync(file, "utf8");
 const { candidates } = JSON.parse(read("catalog-candidates.json")) as { candidates: Array<{ id: string }> };
-const catalogIds = new Set((JSON.parse(read("catalog.json")) as Array<{ id: string }>).map((device) => device.id));
+const catalog = JSON.parse(read("catalog.json")) as Array<{ id: string }>;
 const tags = new Set([...read("tags.md").matchAll(/^- `([^`]+)`/gm)].map((match) => match[1]));
 
 const IDS = [
@@ -22,9 +21,9 @@ const IDS = [
   "synaptics-coralboard-sl",
 ];
 
-describe("staged local AI boards", () => {
-  it.each(IDS)("%s is a valid, sourced draft with a dated price, outside the live catalog", (id) => {
-    const matches = candidates.filter((candidate) => candidate.id === id);
+describe("local AI boards", () => {
+  it.each(IDS)("%s is a valid, sourced entry with a dated price, no longer a draft", (id) => {
+    const matches = catalog.filter((device) => device.id === id);
     expect(matches).toHaveLength(1);
     const entry = DeviceEntry.parse(matches[0]);
     expect(entry.last_verified).toBe("2026-12-22");
@@ -34,11 +33,11 @@ describe("staged local AI boards", () => {
     for (const tag of entry.idea_fit_tags) expect(tags.has(tag), tag).toBe(true);
     // agent-gadget means an officially supported agent body, which none of these is confirmed to be.
     expect(entry.idea_fit_tags).not.toContain("agent-gadget");
-    expect(catalogIds.has(id)).toBe(false);
+    expect(candidates.some((candidate) => candidate.id === id)).toBe(false);
   });
 
   it("labels the discontinued Jetson Nano kit in its name", () => {
-    const nano = DeviceEntry.parse(candidates.find((candidate) => candidate.id === "nvidia-jetson-nano-4gb-devkit"));
+    const nano = DeviceEntry.parse(catalog.find((device) => device.id === "nvidia-jetson-nano-4gb-devkit"));
     expect(nano.name).toMatch(/discontinued/);
   });
 });
