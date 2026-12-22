@@ -1,8 +1,8 @@
 import type { BoardModel, ModelPart, Vec3 } from "../types";
 
-// The model in the concept film at /builds/muse-respeaker-voice-node/film. It is
-// kept as it was filmed, with the components of the board facing up and invented
-// acrylic decks. Seeed's drawing puts the XIAO and the speaker socket underneath:
+// The model animated at /builds/muse-respeaker-voice-node/film. It keeps the
+// earlier arrangement, with the components of the board facing up and invented
+// acrylic decks; concept-demo.mp4 no longer does. Seeed's drawing puts the XIAO and the speaker socket underneath:
 // see respeaker-voice-node.ts for the model that follows it.
 
 const BOARD_CAD_URL =
