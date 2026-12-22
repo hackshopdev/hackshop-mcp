@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 export const NOINDEX: Metadata = { robots: { index: false, follow: true } };
 
 /** English paths of the sections above; the sitemap skips them and their /ja twins. */
-export const NOINDEX_SECTIONS = ["/inventory", "/ideas", "/projects"] as const;
+export const NOINDEX_SECTIONS = ["/inventory", "/ideas", "/projects", "/search"] as const;
 
 /** English pages whose /ja twin is noindex (the English page stays indexed). */
 export const NOINDEX_JA_TWINS = ["/studio"] as const;

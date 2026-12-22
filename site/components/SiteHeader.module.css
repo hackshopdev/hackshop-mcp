@@ -251,6 +251,24 @@ main:has(> .header) {
   background: var(--hs-panel-raised);
 }
 
+.header .search {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-inline: -8px;
+  border-radius: 10px;
+  color: var(--hs-soft);
+}
+
+.header .search:hover,
+.header .search[aria-current] {
+  background: var(--hs-panel-raised);
+  color: var(--hs-text);
+}
+
 .header .cta {
   display: inline-flex;
   flex: 0 0 auto;
@@ -320,9 +338,9 @@ main:has(> .header) {
 }
 
 /* Before the row is measured (server render), collapse by width. With Sign in,
-   the full row needs about 944px in English and 1048px in Japanese; the
+   the full row needs about 992px in English and 1096px in Japanese; the
    script corrects either way. */
-@media (max-width: 1047px) {
+@media (max-width: 1095px) {
   .inner:not([data-nav]) .row {
     position: absolute;
     top: 0;
