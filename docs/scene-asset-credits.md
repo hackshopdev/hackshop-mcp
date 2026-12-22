@@ -50,8 +50,8 @@ downloaded 3D file:
    the exact render. Only the room around it is retouched.
 
 The voice assistant guide's pictures (`site/public/robot-guides/voice-assistant/`) are plain Blender renders from
-`scripts/blender/rooms/voice_guide.py`, with Seeed's STEP files (CC BY-SA 4.0). Its film and 3D viewer still use the
-simpler model.
+`scripts/blender/rooms/voice_guide.py`, with Seeed's STEP files (CC BY-SA 4.0). Its film is recorded from the 3D viewer,
+which has its own lighter model of the same parts (`site/scripts/robot-guides/scene.py`).
 
 The Seeed (CC BY-SA 4.0) and Voice PE (CC BY 4.0) credits stay visible on the pages.
 The share cards in `site/public/social/<locale>/uses/` use the same scene pictures.

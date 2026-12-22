@@ -9,6 +9,8 @@ import { HardwareKitStrip } from "@/components/HardwareKitStrip";
 import { hardwareKitForGuide } from "@/lib/hardware-kits";
 import { HardwareGuideMedia } from "@/components/hardware/HardwareGuideMedia";
 import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
+import { LeadPicture, LeadSplit } from "@/components/editorial/LeadPicture";
+import { articleLead, articlePictureUrls, withArticlePictures } from "@/lib/article-pictures";
 import { boardPath } from "@/lib/board-slugs";
 import { loadCatalog } from "@/lib/catalog";
 import {
@@ -87,6 +89,8 @@ export default async function ResourceArticle({ params }: Props) {
     .map(getEditorialPost)
     .filter((value): value is NonNullable<typeof value> => Boolean(value));
   const canonical = `https://www.hackshop.dev/resources/${post.slug}`;
+  const lead = articleLead(post.slug);
+  const pictures = articlePictureUrls(post.slug);
   const reviewed = longDate(post.updatedAt);
   const graph: Record<string, unknown>[] = [
     {
@@ -96,6 +100,7 @@ export default async function ResourceArticle({ params }: Props) {
       datePublished: post.publishedAt,
       dateModified: post.updatedAt,
       wordCount: post.wordCount,
+      ...(pictures.length > 0 ? { image: pictures } : {}),
       mainEntityOfPage: canonical,
       author: { "@type": "Organization", name: "hackshop", url: "https://www.hackshop.dev" },
       publisher: { "@type": "Organization", name: "hackshop", url: "https://www.hackshop.dev" },
@@ -136,6 +141,7 @@ export default async function ResourceArticle({ params }: Props) {
       <SiteHeader />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }} />
       <div className={styles.shell}>
+        <LeadSplit picture={lead ? <LeadPicture lead={lead} /> : null}>
         <header className={styles.articleHero}>
           <p className={styles.eyebrow}>{post.pillar ? "Deep guide" : "Field guide"}</p>
           <h1>{post.title}</h1>
@@ -152,13 +158,14 @@ export default async function ResourceArticle({ params }: Props) {
             ))}
           </div>
         </header>
+        </LeadSplit>
         {ARTICLE_PROJECTS[post.slug] ? (
           <MakeThis projects={ARTICLE_PROJECTS[post.slug]} locale="en" surface="article" boardName={null} />
         ) : null}
         <div className={styles.articleLayout}>
           <article className={styles.article}>
             <HardwareGuideMedia slug={post.slug} />
-            <div dangerouslySetInnerHTML={{ __html: post.bodyHtml }} />
+            <div dangerouslySetInnerHTML={{ __html: withArticlePictures(post.slug, post.bodyHtml, "en") }} />
             <div className={styles.convMobileWrap}>
               <ArticleConversionCard
                 kind={conversionKind}

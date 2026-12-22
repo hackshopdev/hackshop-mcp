@@ -374,3 +374,5 @@
 .tile img.originalArtwork { padding: 0; }
 .galleryCover { display: inline-flex; align-items: center; gap: .75rem; max-width: 100%; min-height: 44px; color: #c4e7c4; text-decoration: underline; text-underline-offset: .22em; }
 .galleryCover .tile { width: 6rem; flex: 0 0 6rem; border-radius: 8px; }
+.galleryCoverLarge { display: grid; width: 100%; max-width: 460px; margin-bottom: 16px; }
+.galleryCoverLarge .tile { width: 100%; border-radius: 14px; }
