@@ -500,6 +500,57 @@ def aimor():
     save(im, slug, "calendar.png")
 
 
+def skylight():
+    """A home-made week view: the point of the teardown is running your own page, not the maker's app."""
+    slug = "skylight-calendar-15-local-dashboard"
+    W, H = 2560, 1440
+    ink, mut = (12, 14, 18), (78, 80, 82)
+    im = Image.new("RGB", (W, H), (200, 197, 188))
+    d = ImageDraw.Draw(im)
+    mac = Path(SFD, "Avenir Next.ttc").exists()
+
+    def f(s, i=0):  # 0 bold, 2 demi, 5 medium, 7 regular; Inter where macOS fonts are missing
+        if mac:
+            return font(s, "Avenir Next.ttc", index=i)
+        face = {0: "Bold", 2: "SemiBold", 5: "Medium", 7: "Regular"}[i]
+        return ImageFont.truetype(f"/usr/share/fonts/opentype/inter/Inter-{face}.otf", int(s * 0.9))
+
+    # side panel
+    d.rectangle((0, 0, 640, H), fill=(30, 66, 88))
+    d.text((70, 70), "08:10", font=f(210, 2), fill=(255, 255, 255))
+    d.text((76, 330), "Wednesday", font=f(82, 2), fill=(255, 255, 255))
+    d.text((76, 432), "14 October", font=f(62, 5), fill=(176, 206, 222))
+    d.line((76, 560, 564, 560), fill=(82, 122, 146), width=4)
+    d.text((76, 604), "JOBS TODAY", font=f(44, 2), fill=(150, 196, 218))
+    for j, (t, done) in enumerate((("Feed the cat", True), ("Water plants", True), ("Pack gym bag", False), ("Library books", False), ("Bins out", False))):
+        y = 700 + j * 124
+        d.rounded_rectangle((76, y, 140, y + 64), 16, outline=(150, 196, 218), width=6, fill=(150, 196, 218) if done else None)
+        if done:
+            d.line((92, y + 32, 105, y + 46, 126, y + 18), fill=(30, 66, 88), width=9, joint="curve")
+        d.text((172, y - 4), t, font=f(56, 5), fill=(150, 184, 202) if done else (255, 255, 255))
+    # five days
+    red, blue, green, gold, plum = (190, 72, 46), (44, 104, 168), (38, 124, 92), (186, 122, 16), (124, 70, 134)
+    days = [("Mon", 12, [(0, 210, "08:45", "Bus pass", blue), (350, 250, "16:00", "Swimming", green)]),
+            ("Tue", 13, [(130, 250, "12:30", "Dentist", red), (640, 210, "18:30", "Soup night", gold)]),
+            ("Wed", 14, [(0, 250, "09:00", "School trip", plum), (480, 250, "17:15", "Football", green)]),
+            ("Thu", 15, [(250, 210, "14:00", "Parcel due", gold), (560, 290, "18:00", "Choir", blue)]),
+            ("Fri", 16, [(60, 210, "10:00", "Spelling", red), (430, 290, "16:30", "Film night", plum)])]
+    for i, (n, num, items) in enumerate(days):
+        x, w = 690 + i * 368, 344
+        today = num == 14
+        d.rounded_rectangle((x, 60, x + w, H - 60), 40, fill=(240, 238, 230) if today else (222, 219, 211))
+        d.text((x + 36, 92), n, font=f(62, 2), fill=ink if today else mut)
+        if today:
+            d.ellipse((x + w - 138, 82, x + w - 30, 190), fill=red)
+        ctext(d, (x + w - 84, 136), str(num), f(62, 2), (255, 255, 255) if today else ink)
+        for y, h, t, s, c in items:
+            y += 250
+            d.rounded_rectangle((x + 22, y, x + w - 22, y + h), 28, fill=c)
+            d.text((x + 50, y + 26), t, font=f(46, 5), fill=(236, 236, 232))
+            d.text((x + 50, y + 90), s, font=f(52, 2), fill=(255, 255, 255))
+    save(im, slug, "week.png")
+
+
 # ------------------------------------------------------------------ Vestaboard
 VB = ["", "  GOOD MORNING", "  SOUP TODAY: LEEK", "  TRAIN 08:52 ON TIME", "  ROOF GARDEN OPEN", "     ROYGBV"]
 
@@ -694,7 +745,8 @@ def apartment():
 
 ALL = {"waveshare-esp32-s3-rlcd-4-2-muse-display": rlcd, "apple-watch-ultra-2-android-companion": watch,
        "ulanzi-tc002-custom-runtime": ulanzi, "colorlight-5a-75b-led-stock-ticker": ticker, "lenovo-smart-clock-2-helios": lenovo,
-       "biuframe-synergy-10x1-dashboard": biuframe, "aimor-pf1007l-photo-frame": aimor, "vestaboard-cm4-offline": vesta,
+       "biuframe-synergy-10x1-dashboard": biuframe, "aimor-pf1007l-photo-frame": aimor,
+       "skylight-calendar-15-local-dashboard": skylight, "vestaboard-cm4-offline": vesta,
        "solum-st-gr29000-openepaperlink": solum, "apartment-iot-3d-menu-demo": apartment}
 
 if __name__ == "__main__":

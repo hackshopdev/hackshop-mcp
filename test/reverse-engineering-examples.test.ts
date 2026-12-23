@@ -173,6 +173,20 @@ describe("reverse-engineering MCP surface", () => {
     expect(JSON.parse(item?.text ?? "{}")).toEqual(first);
   });
 
+  it("finds the rescued Skylight calendar and keeps its firmware boundaries", () => {
+    const ctx = loadCoreContext();
+    const id = "skylight-calendar-15-local-dashboard";
+    for (const query of ["Skylight", "150-CAL"]) {
+      expect(findReverseEngineeringExamples({ query, limit: 5 }, ctx).matches)
+        .toContainEqual(expect.objectContaining({ id, reproducibility: "limited", risk_level: "high" }));
+    }
+    const record = JSON.parse(readCoreResource("hackshop://reverse-engineering/" + id, ctx)?.text ?? "{}");
+    const urls = record.sources.map((source: { url: string }) => source.url);
+    expect(urls).toContain("https://wesbos.com/hacking-smart-photo-frames");
+    expect(urls).toContain("https://github.com/wesbos/photo-frame-dashboard");
+    expect(record.warnings.join(" ")).toContain("manufacturer code is deliberately not published");
+  });
+
   it("finds the iPad mini 4 browser project by either exact Apple model and preserves the maker's evidence", () => {
     const ctx = loadCoreContext();
     const id = "ipad-mini-4-browser-dashboard";

@@ -812,6 +812,33 @@ def register(kit):
         objs += [rod, cap]
         return finish(objs, 0.31)
 
+    # ------------------------------------------------------------ Skylight Calendar 15
+
+    def skylight():
+        """390.5 x 238 x 31.8 mm from the maker's specification page: white rim, recessed white mat, 15.6 inch 16:9 panel."""
+        W, H, D = 390.5, 238.0, 31.8
+        aw, ah = 344.2, 193.6
+        white = grain(plastic("sk-white", "#ecebe7", 0.45, var=0.02), 3.0, 0.12)
+        matte = plastic("sk-mat", "#e4e3df", 0.55, var=0.02)
+        rim = frame("sk-rim", W, H, W - 12, H - 12, D - 8, white, r=3.0, wr=1.2, bevel=0.9)
+        objs = [up(rim, 0, -8, 0)]
+        mat = frame("sk-matte", W - 11, H - 11, aw, ah, 3.0, matte, r=1.0, wr=0.8, bevel=0.4)
+        objs.append(up(mat, 0, -D + 8.0, 0))
+        pane = slab("sk-glass", aw + 5, ah + 5, 1.0, 0.6, glass_black("sk-glass", 0.05))
+        objs.append(up(pane, 0, -D + 9.6, 0))
+        scr = quad("sk-screen", aw - 1.4, ah - 1.4, screen_mat("sk-screen", PAINT / "week.png", 3.0, smudge=0.05))
+        objs.append(up(scr, 0, -D + 8.5, 0))
+        light = slab("sk-light", 2.6, 2.6, 0.3, 1.29, glass_black("sk-lightm", 0.03), seg=16)  # ambient light sensor
+        objs.append(up(light, 0, -D + 5.0, ah / 2 + 7.5))
+        back = slab("sk-back", W - 5, H - 5, 8.4, 4.0, white, bevel=1.4)
+        objs.append(up(back, 0, 0, 0))
+        tilt = math.radians(10)
+        move(objs, Matrix.Rotation(-tilt, 4, "X") @ Matrix.Translation((0, 0, H / 2)))
+        # a plain prop behind the lower edge, so it stands like the other frames
+        prop = kit.rbox("sk-prop", (70, 74, 5), (0, 44, 2.5), white, bevel=1.5)
+        objs.append(prop)
+        return finish(objs, 0.21)
+
     # ------------------------------------------------------------ Vestaboard
 
     def vestaboard():
@@ -997,6 +1024,7 @@ def register(kit):
         "lenovo-smart-clock-2-helios": (smartclock, "up", 20, -10, 14, 1.10),
         "biuframe-synergy-10x1-dashboard": (lambda: photo_frame("dash.png", False, "bf"), "up", 18, -6, 12, 1.16),
         "aimor-pf1007l-photo-frame": (lambda: photo_frame("calendar.png", True, "pf"), "up", -24, 6, 12, 1.10),
+        "skylight-calendar-15-local-dashboard": (skylight, "up", -20, 8, 12, 1.16),
         "vestaboard-cm4-offline": (vestaboard, "up", -16, 6, 10, 1.22),
         "solum-st-gr29000-openepaperlink": (shelf_label, "flat", -16, -6, 48, 1.24),
         "apartment-iot-3d-menu-demo": (phone_bulb, "up", 12, -4, 12, 1.12),
