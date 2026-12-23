@@ -11,7 +11,8 @@ describe("build guide shorts", () => {
   it("has a film and a poster for every entry, and no strays", () => {
     const keys = Object.values(SHORTS).map((s) => s.key);
     expect(new Set(keys).size).toBe(keys.length);
-    expect(readdirSync(dir).sort()).toEqual(keys.flatMap((k) => [`${k}.jpg`, `${k}.mp4`]).sort());
+    const files = Object.values(SHORTS).flatMap((s) => (s.ja ? [s.key, `${s.key}-ja`] : [s.key]));
+    expect(readdirSync(dir).sort()).toEqual(files.flatMap((k) => [`${k}.jpg`, `${k}.mp4`]).sort());
   });
 
   it("points at pages that exist, with both languages and a render disclosure", () => {
@@ -24,5 +25,6 @@ describe("build guide shorts", () => {
       expect(film.note.en, path).toContain("3D render");
     }
     expect(shortFor("/guides/camera-rover")).toBeNull();
+    expect(shortFor("/uses/muse-stopwatch")).toBe(shortFor("/muse/stopwatch"));
   });
 });

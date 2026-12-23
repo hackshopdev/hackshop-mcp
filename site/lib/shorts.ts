@@ -2,11 +2,13 @@ import type { Locale } from "./ui/nav";
 
 /**
  * The vertical films in public/shorts (9:16, English voice and burned-in
- * captions). Each is a 3D render; `note` is the disclosure shown beside it.
+ * captions). `ja` is the length of the Japanese version, `<key>-ja`, where one
+ * exists. Each is a 3D render; `note` is the disclosure shown beside it.
  */
 export interface BuildShort {
   key: string;
   seconds: number;
+  ja?: number;
   title: Record<Locale, string>;
   note: Record<Locale, string>;
 }
@@ -20,11 +22,15 @@ const RENDER = {
   ja: "実機の映像ではなく3D映像です。画面の内容は例です。",
 };
 
+/** Films with a Japanese voice and captions, in seconds. */
+const JAPANESE: Readonly<Record<string, number>> = { pi: 36, echo: 37, stopwatch: 38 };
+
 const short = (key: string, seconds: number, en: string, ja: string, note = RENDER): BuildShort => ({
   key,
   seconds,
   title: { en, ja },
   note,
+  ja: JAPANESE[key],
 });
 
 /** English page path (without /ja) to its film. */
@@ -47,4 +53,7 @@ export const SHORTS: Readonly<Record<string, BuildShort>> = {
   "/resources/muse-on-a-raspberry-pi": short("pi", 35, "One sentence turns on the lamp", "ひと言でランプを点ける"),
 };
 
-export const shortFor = (path: string): BuildShort | null => SHORTS[path] ?? null;
+/** Pages about a device whose film sits on another page. */
+const SAME_FILM: Readonly<Record<string, string>> = { "/uses/muse-stopwatch": "/muse/stopwatch" };
+
+export const shortFor = (path: string): BuildShort | null => SHORTS[SAME_FILM[path] ?? path] ?? null;
