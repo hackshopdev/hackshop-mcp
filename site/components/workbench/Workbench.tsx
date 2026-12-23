@@ -252,6 +252,7 @@ export function Workbench({ kit }: { kit: Kit }) {
         </section>
 
         <div className={s.files}>
+          {kit.files.length === 0 && <p>Printable CAD, STL and PDF files are currently unavailable for this digital prototype. <a href="/guides">Browse available build guides and downloads</a>.</p>}
           {kit.files.map((file) => (
             <a key={file.kind} href={file.url} {...(file.url.startsWith("/") ? { download: true } : { target: "_blank", rel: "noopener noreferrer" })} onClick={() => track("workbench_file", { kit: kit.slug, kind: file.kind })}>
               <b>{file.kind}</b><span>{file.label}</span>

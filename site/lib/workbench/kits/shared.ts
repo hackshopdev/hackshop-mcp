@@ -25,16 +25,8 @@ export function printedParts(parts: Data["printed"]): PrintedPart[] {
   }));
 }
 
-const FOUNDRY = "https://conjureanything.com/foundry";
-
-/** The half of a Conjure Anything Foundry kit that comes from its published data file. */
+/** Local preview of archived Foundry prototype data. Printable source files are unavailable. */
 export function foundryKit(data: Data) {
-  const file = `${FOUNDRY}/${data.slug}/${data.slug}`;
-  const files: Kit["files"] = [
-    { kind: "STL", label: "Print files", url: `${file}-stl.zip` },
-    { kind: "STEP", label: "Editable CAD", url: `${file}-step.zip` },
-    { kind: "PDF", label: "Build guide", url: `${file}-build-guide.pdf` },
-  ];
   return {
     slug: data.slug,
     facts: data.facts,
@@ -44,8 +36,8 @@ export function foundryKit(data: Data) {
     printed: printedParts(data.printed),
     skinMm: 1.2,
     bom: data.bom,
-    files,
-    guide: { label: "Kit page at Conjure Anything", href: `${FOUNDRY}/${data.slug}` },
+    files: [] as Kit["files"],
+    guide: { label: "Browse other available Hackshop build guides", href: "/guides" },
     source: "Geometry: Conjure Anything Foundry. Bought parts are simplified to their real outside dimensions.",
   };
 }
