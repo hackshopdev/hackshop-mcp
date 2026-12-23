@@ -1,7 +1,7 @@
 import type { Locale } from "./ui/nav";
 
 /**
- * The vertical films in public/shorts (720 x 1280, English voice and burned-in
+ * The vertical films in public/shorts (9:16, English voice and burned-in
  * captions). Each is a 3D render; `note` is the disclosure shown beside it.
  */
 export interface BuildShort {
@@ -38,6 +38,10 @@ export const SHORTS: Readonly<Record<string, BuildShort>> = {
   "/uses/plane-radar": short("radar", 33, "Which plane is overhead?", "頭上を飛んでいるのはどの便？"),
   "/uses/touchscreen-chess": short("chess", 32, "A chess opponent on the board itself", "ボードの上で動くチェスの相手"),
   "/uses/room-air-sensor": short("co2", 33, "Ask Muse about the air", "Museに部屋の空気を聞く"),
+  "/displays/sticky-calendar": short("sticky", 33, "A family calendar for the fridge door", "冷蔵庫に貼る家族カレンダー", {
+    en: "3D render with demo data. Hackshop has not yet run this on a real Sticky.",
+    ja: "デモデータを使った3D映像です。Hackshopではまだ実機のStickyで動作を確認していません。",
+  }),
   "/muse/stackchan": short("stackchan", 38, "A desk robot that moves while Muse thinks", "Museが考えるあいだ動く卓上ロボット"),
   "/muse/stopwatch": short("stopwatch", 37, "Hold one button and ask", "ボタンを押して質問"),
   "/resources/muse-on-a-raspberry-pi": short("pi", 35, "One sentence turns on the lamp", "ひと言でランプを点ける"),
