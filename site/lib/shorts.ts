@@ -54,10 +54,17 @@ export const SHORTS: Readonly<Record<string, BuildShort>> = {
     en: "3D render with example screens. The trackpad and the globe are other makers' projects that run on their own units. Hackshop's counter compiles but has not been tested on a real StopWatch.",
     ja: "画面の内容が例の3D映像です。トラックパッドと地球儀は、それぞれの作者が実機で確認した作品です。Hackshopのカウンターはコンパイル確認のみで、実機では未検証です。",
   }),
+  "/reverse-engineering/biuframe-synergy-10x1-dashboard": short("frame", 38, "The $50 photo frame that is an Android tablet", "50ドルのフォトフレームの中身はAndroidタブレット", {
+    en: "3D render with example screens. The hack is Wes Bos's; Hackshop has not tested it on a real frame.",
+    ja: "画面の内容が例の3D映像です。改造はWes Bosによるもので、Hackshopでは実機で未検証です。",
+  }),
   "/resources/muse-on-a-raspberry-pi": short("pi", 35, "One sentence turns on the lamp", "ひと言でランプを点ける"),
 };
 
 /** Pages about a device whose film sits on another page. */
-const SAME_FILM: Readonly<Record<string, string>> = { "/uses/muse-stopwatch": "/muse/stopwatch" };
+const SAME_FILM: Readonly<Record<string, string>> = {
+  "/uses/muse-stopwatch": "/muse/stopwatch",
+  "/reverse-engineering/skylight-calendar-15-local-dashboard": "/reverse-engineering/biuframe-synergy-10x1-dashboard",
+};
 
 export const shortFor = (path: string): BuildShort | null => SHORTS[SAME_FILM[path] ?? path] ?? null;
