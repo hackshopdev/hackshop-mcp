@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 // Outbound links the 2026-12-15 QA crawl found dead (404) or redirected
 // elsewhere. Archived copies (web.archive.org/web/<timestamp>/<url>) are fine.
@@ -21,7 +22,7 @@ const DEAD = [
   "https://cursor.com/docs/context/mcp",
 ];
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url));
 const SCAN = [
   "catalog.json", "site/catalog.json",
   "reverse-engineering-examples.json", "site/reverse-engineering-examples.json",

@@ -148,7 +148,7 @@ Also update the OpenGraph image (`opengraph-image.tsx`) with the same headline a
   - the board name links to `/muse/<slug>`.
 - Board cards: keep the **"Start a build"** buttons and add "Board details".
 - Fixes from QA:
-  - the printable caveat must not tell visitors to run a Python command "from `sim-worker/`". Replace it with "No printable stand yet." plus a link "Request one" to `https://github.com/msanchezgrice/hackshop-mcp/issues/new?title=Stand%20for%20<device>`;
+  - the printable caveat must not tell visitors to run a Python command "from `sim-worker/`". Replace it with "No printable stand yet." plus a link "Request one" to `https://github.com/hackshopdev/hackshop-mcp/issues/new?title=Stand%20for%20<device>`;
   - fix the double period;
   - make the home-tunnel FAQ answer start with a definition ("The home-network tunnel lets Muse reach devices on your Wi-Fi…"), with caveats after;
   - any pairing text on the page must include turning on Developer mode first (Settings > Devices > Developer mode, then Add Device).

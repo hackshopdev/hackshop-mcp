@@ -9,7 +9,10 @@
     "build": "next build --webpack",
     "postbuild": "node tests/document-language.contract.mjs",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "workbench:shorts": "node scripts/workbench/shorts/render.mjs",
+    "workbench:qa": "node scripts/workbench/qa.mjs",
     "sync-data": "cp ../catalog.json ./catalog.json && cp ../build-guides.json ./build-guides.json && cp ../community-builds.json ./community-builds.json && cp ../firmware-playbooks.json ./firmware-playbooks.json && cp ../reverse-engineering-examples.json ./reverse-engineering-examples.json && cp ../tags.md ./tags.md && cp ../platforms.json ./platforms.json && mkdir -p ./lib/build-plan ./lib/core && cp ../src/build-plan/*.ts ./lib/build-plan/ && cp ../src/core/*.ts ./lib/core/"
   },
   "dependencies": {
@@ -33,11 +36,17 @@
   },
   "devDependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",
+    "@next/eslint-plugin-next": "^16.3.6",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/three": "^0.185.1",
+    "@typescript-eslint/eslint-plugin": "^8.77.0",
+    "@typescript-eslint/parser": "^8.77.0",
     "esbuild": "0.25.12",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "playwright-core": "^1.66.1",
     "typescript": "^5.6.0"
   }
 }

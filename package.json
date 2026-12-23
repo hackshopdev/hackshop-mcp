@@ -25,6 +25,8 @@
   ],
   "scripts": {
     "build": "tsc",
+    "typecheck": "tsc --noEmit && npm --prefix site run typecheck",
+    "lint": "node site/node_modules/eslint/bin/eslint.js --config site/eslint.config.mjs --max-warnings 0 src scripts test && npm --prefix site run lint",
     "dev": "tsx src/server.ts",
     "test": "vitest run",
     "test:watch": "vitest",

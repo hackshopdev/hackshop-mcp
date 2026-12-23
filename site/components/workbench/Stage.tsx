@@ -32,12 +32,13 @@ export interface StageProps {
   seek: { t: number } | null;
   onPinHover?: (pin: string | null) => void;
   onPinPick?: (pin: string) => void;
+  wireNav?: { index: number; pick: (index: number) => void };
   onStep?: (step: number) => void;
 }
 
 const CARD = { w: 196, h: 74 };
 
-export function Stage({ kit, mode, colorway, lit, tags, focus, glow, seek, onPinHover, onPinPick, onStep }: StageProps) {
+export function Stage({ kit, mode, colorway, lit, tags, focus, glow, seek, onPinHover, onPinPick, wireNav, onStep }: StageProps) {
   const frame = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const lines = useRef<SVGSVGElement>(null);
@@ -66,7 +67,8 @@ export function Stage({ kit, mode, colorway, lit, tags, focus, glow, seek, onPin
     const paths: string[] = [];
     const dots: string[] = [];
     const showCallouts = live.current.mode === "assembly";
-    const spread = showCallouts && wide && b.progress > 0.2;
+    const spread = showCallouts && b.progress > 0.2;
+    const label = wide ? CARD : { w: 44, h: 44 };
     const now = performance.now();
     const look = now - looked.current > 140;
     if (look) looked.current = now;
@@ -85,27 +87,30 @@ export function Stage({ kit, mode, colorway, lit, tags, focus, glow, seek, onPin
     const half = Math.ceil(sorted.length / 2);
     for (const [side, list] of [["left", sorted.slice(0, half)], ["right", sorted.slice(half)]] as const) {
       list.sort((p, q) => p.y - q.y);
-      const top = 58;
+      const top = wide ? 58 : 64;
       const bottom = h - 16;
-      const gap = Math.min(CARD.h + 8, (bottom - top - CARD.h) / Math.max(1, list.length - 1));
-      const ys = list.map((p) => p.y - CARD.h / 2);
+      const gap = Math.min(label.h + 8, (bottom - top - label.h) / Math.max(1, list.length - 1));
+      const ys = list.map((p) => p.y - label.h / 2);
       for (let i = 0; i < ys.length; i++) ys[i] = Math.max(ys[i], i ? ys[i - 1] + gap : top);
-      for (let i = ys.length - 1; i >= 0; i--) ys[i] = Math.min(ys[i], i === ys.length - 1 ? bottom - CARD.h : ys[i + 1] - gap);
+      for (let i = ys.length - 1; i >= 0; i--) ys[i] = Math.min(ys[i], i === ys.length - 1 ? bottom - label.h : ys[i + 1] - gap);
       list.forEach((p, i) => {
         const card = cards.current.get(p.n);
         if (!card) return;
         const visible = seen.current.get(p.n) !== false;
-        card.dataset.form = spread ? "card" : "dot";
+        card.dataset.form = spread ? (wide ? "card" : "rail") : "dot";
         card.dataset.side = side;
         card.dataset.behind = String(!visible);
-        card.hidden = !showCallouts || (!spread && (!visible || crowded.has(p.n)));
+        const outside = p.x < 16 || p.y < 16 || p.x > w - 16 || p.y > h - 16;
+        const underTools = p.y < 72 && p.x > w - 172;
+        card.hidden = !showCallouts || (!spread && (outside || underTools || !visible || crowded.has(p.n))) || (spread && !wide && outside);
         if (spread) {
-          const x = side === "left" ? 14 : w - CARD.w - 14;
+          const edge = wide ? 14 : 2;
+          const x = side === "left" ? edge : w - label.w - edge;
           card.style.transform = `translate(${x}px, ${ys[i]}px)`;
-          const from = side === "left" ? x + CARD.w : x;
+          const from = wide ? (side === "left" ? x + label.w : x) : x + 22;
           const elbow = side === "left" ? from + 16 : from - 16;
-          if (!visible) return;
-          const y = ys[i] + 17;
+          if (wide && !visible) return;
+          const y = ys[i] + (wide ? 17 : 22);
           paths.push(`M${from} ${y}H${elbow}L${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
           dots.push(`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5"/>`);
         } else card.style.transform = `translate(${(p.x - 14).toFixed(1)}px, ${(p.y - 14).toFixed(1)}px)`;
@@ -121,15 +126,18 @@ export function Stage({ kit, mode, colorway, lit, tags, focus, glow, seek, onPin
       const cw = card.offsetWidth;
       const ch = card.offsetHeight;
       const left = other ? p.x < other.x || (p.x === other.x && i === 0) : p.x > w / 2;
-      const above = other ? p.y <= other.y : true;
+      // Opposite vertical lanes also separate stacked pads and nearly horizontal leads.
+      const above = other ? p.y < other.y || (p.y === other.y && i === 0) : p.y > h / 2;
       let x = left ? p.x - cw - 34 : p.x + 34;
-      let y = above ? p.y - ch - 26 : p.y + 26;
+      const middle = (h + 46) / 2;
+      let y = above ? Math.min(p.y - ch - 32, middle - ch - 6) : Math.max(p.y + 32, middle + 6);
       x = Math.min(w - cw - 12, Math.max(12, x));
-      y = Math.min(h - ch - 12, Math.max(56, y));
+      y = Math.min(h - ch - 12, Math.max(62, y));
       card.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       const ex = Math.min(x + cw, Math.max(x, p.x));
       const ey = Math.min(y + ch, Math.max(y, p.y));
-      paths.push(`M${ex.toFixed(1)} ${ey.toFixed(1)}L${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+      const length = Math.hypot(ex - p.x, ey - p.y);
+      if (length > 12) paths.push(`M${ex} ${ey}L${p.x + 11 * (ex - p.x) / length} ${p.y + 11 * (ey - p.y) / length}`);
     });
     svg.innerHTML = `<path d="${paths.join("")}"/>${dots.join("")}`;
   }, [kit]);
@@ -145,7 +153,7 @@ export function Stage({ kit, mode, colorway, lit, tags, focus, glow, seek, onPin
         if (gone || !canvas.current) return;
         const engine = new Engine(canvas.current, { kit, reducedMotion, ...VIEWS[kit.slug], onMove: place, onSettle: () => { looked.current = 0; place(); } });
         bench.current = engine;
-        const size = () => engine.resize(box.clientWidth, box.clientHeight, box.clientWidth >= 720 ? CARD.w * 0.95 : 0);
+        const size = () => engine.resize(box.clientWidth, box.clientHeight, box.clientWidth >= 720 ? CARD.w * 0.95 : 38);
         size();
         await engine.load();
         if (gone) return;
@@ -169,7 +177,13 @@ export function Stage({ kit, mode, colorway, lit, tags, focus, glow, seek, onPin
   }, [kit, place]);
 
   const ready = state === "ready";
-  useEffect(() => { if (ready) bench.current?.setMode(mode); }, [ready, mode]);
+  useEffect(() => {
+    if (ready) bench.current?.setMode(mode);
+    if (mode !== "assembly") {
+      setOpen(null);
+      bench.current?.highlight(null);
+    }
+  }, [ready, mode]);
   useEffect(() => { if (ready) bench.current?.colorway(colorway); }, [ready, colorway]);
   useEffect(() => { if (ready) bench.current?.light(lit); }, [ready, lit, mode]);
   useEffect(() => { if (ready) bench.current?.focus(focus); }, [ready, focus, mode]);
@@ -228,7 +242,8 @@ export function Stage({ kit, mode, colorway, lit, tags, focus, glow, seek, onPin
     if (others.length) {
       const before = Math.hypot(last.x - others[0][1].x, last.y - others[0][1].y);
       const after = Math.hypot(event.clientX - others[0][1].x, event.clientY - others[0][1].y);
-      if (after > 0) bench.current?.zoomBy(before / after);
+      if (before > 0 && after > 0) bench.current?.zoomBy(before / after);
+      travelled.current = 6;
     } else bench.current?.rotate((event.clientX - last.x) * 0.0072, (event.clientY - last.y) * 0.0058);
     travelled.current += Math.abs(event.clientX - last.x) + Math.abs(event.clientY - last.y);
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -298,9 +313,13 @@ export function Stage({ kit, mode, colorway, lit, tags, focus, glow, seek, onPin
             );
           })}
         </div>
-        {card ? (
-          <p className={s.caption} role="status"><b>{card.n}</b><span><strong>{card.title}.</strong> {card.text}</span></p>
-        ) : null}
+        {mode === "wiring" && wireNav && (
+          <div className={s.traceTools} aria-label="Wire controls" role="group">
+            <button type="button" disabled={wireNav.index <= 0} onClick={() => wireNav.pick(wireNav.index - 1)} aria-label="Previous connection">‹</button>
+            <output aria-label="Wire number">{wireNav.index + 1}/{kit.wires.length}</output>
+            <button type="button" disabled={wireNav.index >= kit.wires.length - 1} onClick={() => wireNav.pick(wireNav.index + 1)} aria-label="Next connection">›</button>
+          </div>
+        )}
         <div className={s.viewTools}>
           <button type="button" onClick={() => bench.current?.zoomBy(0.8)} aria-label="Zoom in">+</button>
           <button type="button" onClick={() => bench.current?.zoomBy(1.25)} aria-label="Zoom out">−</button>
@@ -309,6 +328,9 @@ export function Stage({ kit, mode, colorway, lit, tags, focus, glow, seek, onPin
         {state === "loading" ? <p className={s.status} role="status">Setting up the bench…</p> : null}
         {state === "failed" ? <p className={s.status} role="status">The 3D view couldn&apos;t start in this browser. The steps, wiring and prices still work.</p> : null}
       </div>
+      {card && mode === "assembly" ? (
+        <p className={s.caption} role="status"><b>{card.n}</b><span><strong>{card.title}.</strong> {card.text}</span></p>
+      ) : null}
       <div className={s.scrub}>
         <button type="button" className={s.play} onClick={play} disabled={!ready} aria-label={isPlaying ? "Pause the build" : "Play the build"}>
           {isPlaying ? "❚❚" : "▶"}

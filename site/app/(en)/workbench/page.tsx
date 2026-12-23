@@ -31,7 +31,7 @@ export default function WorkbenchPage() {
         <header className={s.head}>
           <div>
             <h1>3D workbench</h1>
-            <p>Pull a kit apart, trace its wiring pin by pin, and price the build. Use the available build guides and downloads where provided.</p>
+            <p>Explore five digital prototypes. Pull one apart, trace a wire from pin to pin, or price the parts you need.</p>
           </div>
         </header>
         <div className={s.grid}>
@@ -43,7 +43,7 @@ export default function WorkbenchPage() {
                 <div className={s.cardText}>
                   <h2>{kit.name}</h2>
                   <p>{kit.tagline}</p>
-                  <small>{usd(cost.checkout)} parts · {Math.round(cost.print.grams)} g · prints in {formatMinutes(cost.print.minutes)}</small>
+                  <small>{usd(cost.checkout)}{cost.unpriced ? "+" : ""} in parts · {Math.round(cost.print.grams)} g PLA · {formatMinutes(cost.print.minutes)} print</small>
                 </div>
               </Link>
             );

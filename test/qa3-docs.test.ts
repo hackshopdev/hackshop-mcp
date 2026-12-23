@@ -162,7 +162,7 @@ describe("items 20-21: replies are text, no personal names", () => {
       .filter((file) => file.endsWith(".md"))
       .map((file) => read("docs", file));
     for (const text of [read("LICENSE"), read("README.md"), read("AGENTS.md"), ...docs]) {
-      expect(text).not.toMatch(/msanchezgrice|\/Users\/(?!YOU\b)[a-z]+\//);
+      expect(text).not.toMatch(/github\.com\/(?!hackshopdev\/)[\w-]+\/hackshop-mcp\b|\/Users\/(?!YOU\b)[a-z]+\//i);
     }
   });
 });

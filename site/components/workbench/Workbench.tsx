@@ -20,7 +20,7 @@ const MODES: { id: Mode; label: string }[] = [
 /** On a phone the list is longer than the screen: bring the model back when a choice changes it. */
 const showStage = () => {
   const stage = document.getElementById("bench-stage");
-  if (stage && stage.getBoundingClientRect().bottom < 200) stage.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  if (stage && stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 };
 
 const touches = (wire: Wire, pin: string) => wire.from === pin || wire.to === pin;
@@ -49,6 +49,7 @@ export function Workbench({ kit }: { kit: Kit }) {
     setPin(null);
     setPeek(null);
     if (next === "wiring") setSeek({ t: 0 });
+    if (next !== "cost") showStage();
     window.history.replaceState(null, "", next === "assembly" ? window.location.pathname : `#${next}`);
     track("workbench_mode", { kit: kit.slug, mode: next });
   }, [kit.slug]);
@@ -98,6 +99,9 @@ export function Workbench({ kit }: { kit: Kit }) {
     if (!wire) return;
     setWireId(wire.id);
     setModuleId(null);
+    setPeek(null);
+    setPin(null);
+    setFocus({ wire: wire.id });
   }, [kit]);
 
   const index = kit.wires.findIndex((wire) => wire.id === wireId);
@@ -110,6 +114,7 @@ export function Workbench({ kit }: { kit: Kit }) {
     <div className={s.bench}>
       <Stage
         kit={kit} mode={mode} colorway={colorway} lit={lit} tags={tags} focus={focus} glow={glow} seek={seek}
+        wireNav={index >= 0 ? { index, pick: (next) => pickWire(kit.wires[next]) } : undefined}
         onPinHover={setPin} onPinPick={pickPin} onStep={setStep}
       />
       <div className={s.side}>

@@ -25,8 +25,8 @@ const CORE = `
   float bead(float dir) { float s = fract(vU * uLength / max(24.0, uLength / 5.0) - dir * uTime * 0.85); return smoothstep(0.55, 0.96, s) * (1.0 - smoothstep(0.97, 1.0, s)); }
   void main() {
     float b = uDirection == 0.0 ? max(bead(1.0), bead(-1.0)) : bead(uDirection);
-    float round = 0.72 + 0.28 * abs(dot(vN, vV));
-    gl_FragColor = vec4(mix(uGlow * round, vec3(1.0), b * 0.92), uAlpha * (0.86 + 0.14 * b));
+    float shade = 0.82 + 0.18 * abs(dot(vN, vV));
+    gl_FragColor = vec4(mix(uGlow * shade, vec3(1.0), b * 0.92), uAlpha * (0.86 + 0.14 * b));
   }`;
 const HALO = `
   uniform vec3 uGlow; uniform float uTime; uniform float uLength; uniform float uDirection; uniform float uAlpha;
@@ -67,9 +67,9 @@ export class WireMesh {
       mesh.frustumCulled = false;
       this.light.add(mesh);
     };
-    const core = wire.kind === "track" ? 0.16 : 0.08;
+    const core = wire.kind === "track" ? 0.28 : 0.18;
     layer(HALO, wire.kind === "track" ? 0.75 : Math.max(2.2, radius * 2.2), 0.85, false, true, 1);
-    layer(CORE, core, 0.42, false, false, 2);
+    layer(CORE, core, 0.68, false, false, 2);
     layer(CORE, core, 1, true, false, 3);
     this.light.visible = false;
   }
