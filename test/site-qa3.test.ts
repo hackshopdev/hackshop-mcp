@@ -397,7 +397,7 @@ describe("header nav (item 14)", () => {
   it("leads with projects: three groups and Community, then the utility items and Start a build", () => {
     expect([...NAV_GROUPS, COMMUNITY_LINK].map((item) => item.label.en)).toEqual(["Projects", "Hardware", "Tools & guides", "Community"]);
     expect(NAV_GROUPS.map((group) => group.links.map((link) => [link.label.en, link.href]))).toEqual([
-      [["All projects", "/uses"], ["Build guides", "/guides"], ["Templates", "/templates"], ["Starter kits", "/kits"], ["Eyes & ears", "/body"]],
+      [["All projects", "/uses"], ["Build guides", "/guides"], ["3D workbench", "/workbench"], ["Templates", "/templates"], ["Starter kits", "/kits"], ["Eyes & ears", "/body"]],
       [["Muse boards", "/muse"], ["Parts & sellers", "/store"], ["All devices", "/devices"], ["3D gallery", "/gallery"], ["Displays", "/displays"]],
       [["Free tools", "/tools"], ["Learn to build", "/learn"], ["Field guides", "/resources"], ["Teardowns & hacks", "/reverse-engineering"], ["Firmware playbooks", "/firmware"]],
     ]);

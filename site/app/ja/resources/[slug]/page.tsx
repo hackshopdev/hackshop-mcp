@@ -1,3 +1,5 @@
+import { StartHere } from "@/components/StartHere";
+import { BuildShort } from "@/components/shorts/BuildShort";
 import { LanguageSwitchLink } from "@/components/lang/LanguageSwitchLink";
 import { MakeThis } from "@/components/uses/MakeThis";
 import { ARTICLE_PROJECTS } from "@/lib/uses";
@@ -67,12 +69,15 @@ export default async function Page({ params }: Props) {
       "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a },
     })) }] : []),
   ];
-  return <ContentPage category={clusters[post.cluster ?? "field-guides"]} title={title} intro={summary} picture={lead && <LeadPicture lead={lead} locale="ja" />}>
+  return <ContentPage category={clusters[post.cluster ?? "field-guides"]} title={title} intro={summary} picture={lead && <LeadPicture lead={lead} locale="ja" />}
+    action={<StartHere path={path} locale="ja" placement="top" />}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c") }} />
     <p className={styles.dateline}>原文更新 <time dateTime={post.updatedAt}>{post.updatedAt}</time> · <LanguageSwitchLink href={path} to="en">English</LanguageSwitchLink></p>
     {ARTICLE_PROJECTS[post.slug] && <MakeThis projects={ARTICLE_PROJECTS[post.slug]} locale="ja" surface="article" boardName={null} />}
     {/* Only checked-in editorial HTML. The translation process escapes text and retains the source document markup. */}
+    <BuildShort path={`/resources/${post.slug}`} locale="ja" />
     <div className={styles.body} dangerouslySetInnerHTML={{ __html: withArticlePictures(post.slug, translation.bodyHtml, "ja") }} />
+    <StartHere path={path} locale="ja" placement="end" />
     {kit && <HardwareKitStrip locale="ja" heading="このガイドで使う部品" intro="まず手持ちの機器で足りるか確認し、足りないものだけ販売店で比べてください。" items={kit} surface={`resource:${post.slug}`} />}
     <RelatedGuides locale="ja" from="resource" article={post} />
     <ContentSection title="記事が参照する資料"><ul>{post.sources.map(({ label, url }) =>

@@ -31,11 +31,11 @@
         "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/README.md"
       ],
       [
-        "Color tracking logic",
+        "Color tracking logic and blue limits",
         "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/cv_ctrl.py"
       ],
       [
-        "Color and radius settings",
+        "Radius setting",
         "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/config.yaml"
       ],
       [
@@ -103,7 +103,7 @@
       "cube": [
         "1 print",
         "Blue tracking cube",
-        "Matte blue PLA, 40 mm on each edge. Avoid shiny filament.",
+        "Bright, light blue matte PLA, 40 mm on each edge. Avoid navy and shiny filament.",
         null
       ]
     },
@@ -134,7 +134,7 @@
       {
         "title": "Print the two target parts",
         "actions": [
-          "Print tower.3mf upright on its 74 mm foot. Print target.3mf separately in matte blue. Use the individual settings below and cool both parts before measuring.",
+          "Print tower.3mf upright on its 74 mm foot. Print target.3mf separately in bright matte blue. Use the individual settings below and cool both parts before measuring.",
           "Seat the cube in the square rim without force. Its center sits 134.2 mm above the table."
         ],
         "check": "A 40 mm cube in the 41.2 mm pocket has 0.6 mm clearance on each side.",
@@ -157,7 +157,7 @@
       {
         "title": "Prepare the Pi and lower plates",
         "actions": [
-          "Use a spare microSD. Confirm the device name and capacity, then follow the vendor’s Pi 4B imaging instructions for a supported OS. Insert the card with power off.",
+          "Use a spare microSD. Confirm the device name and capacity, then follow the vendor’s Pi 4B imaging instructions for Raspberry Pi OS Bookworm. Insert the card with power off.",
           "Match the host, driver and standoff positions to the Waveshare exploded diagram. Leave access for the camera cable."
         ],
         "check": "No exposed solder joint touches metal. The card and connectors remain accessible.",
@@ -295,7 +295,7 @@
         "title": "Find the blue cube while locked",
         "actions": [
           "Select LOCK, then COLOR. Center the stand about 400 mm in front of the camera on an uncluttered desk. Remove other blue objects.",
-          "Check the overlay. The linked configuration uses blue with a minimum radius of 12 pixels. Move closer within the clear area or improve lighting if detection drops."
+          "Check the overlay. The software looks for a bright, light blue and a minimum radius of 12 pixels, so navy is likely missed. Move closer within the clear area or improve lighting if detection drops."
         ],
         "check": "The overlay follows only the cube. The camera remains stationary.",
         "view": "prints",
@@ -311,7 +311,7 @@
           "cube"
         ],
         "link": [
-          "Color and radius settings",
+          "Radius setting",
           "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/config.yaml"
         ],
         "files": []
@@ -391,11 +391,11 @@
         "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/README.md"
       ],
       [
-        "追跡プログラム",
+        "追跡プログラムと青の範囲",
         "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/cv_ctrl.py"
       ],
       [
-        "色と半径の設定",
+        "半径の設定",
         "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/config.yaml"
       ],
       [
@@ -463,7 +463,7 @@
       "cube": [
         "1個造形",
         "青い立方体",
-        "つや消しの青いPLA。一辺40 mm。",
+        "明るい青のつや消しPLA。一辺40 mm。紺色は避けます。",
         null
       ]
     },
@@ -655,7 +655,7 @@
         "title": "ロック中に青を検出",
         "actions": [
           "LOCK、続けてCOLORを選択。カメラ前方約400 mmに台を置き、周囲から青い物を除きます。",
-          "青の検出円を確認。指定版のしきい値は半径12画素です。見失う場合は安全な範囲で近づけるか照明を調整。"
+          "青の検出円を確認。指定版が探すのは明るい青で、最小半径は12画素です。紺色は検出されにくくなります。見失う場合は安全な範囲で近づけるか照明を調整。"
         ],
         "check": "カメラが動かず、検出表示だけが立方体を追います。",
         "view": "prints",
@@ -671,7 +671,7 @@
           "cube"
         ],
         "link": [
-          "色と半径の設定",
+          "半径の設定",
           "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/config.yaml"
         ],
         "files": []

@@ -3,7 +3,11 @@
     "id": "biuframe-synergy-10x1-dashboard",
     "title": "Root a $50 BIUFRAME into a home dashboard",
     "device_name": "BIUFRAME 10.1-inch smart photo frame",
-    "exact_models": ["Synergy 10X1", "Rockchip RK3126", "Android 6.0.1"],
+    "exact_models": [
+      "Synergy 10X1",
+      "Rockchip RK3126",
+      "Android 6.0.1"
+    ],
     "category": "display",
     "summary": "Wes Bos documented a guarded ADB-and-SuperSU workflow that identifies the board, verifies a full backup, removes vendor/FOTA apps, updates the browser stack and turns the frame into a USB-powered kiosk.",
     "outcome": "A rooted touch display running a modern web dashboard. Independent photos and videos from Philip Ideson and Deepak show the broader frame-dashboard idea reproduced, although their exact boards are undisclosed.",
@@ -12,26 +16,217 @@
     "reproducibility": "repeatable",
     "published_at": "2026-10-09",
     "catalog_device_ids": [],
-    "tags": ["photo-frame", "dashboard", "android", "adb", "kiosk", "no-declared-license"],
+    "tags": [
+      "photo-frame",
+      "dashboard",
+      "android",
+      "adb",
+      "kiosk",
+      "mit-license"
+    ],
     "design_ideas": [
-      { "title": "Family calendar and chores hub", "description": "Run a responsive browser dashboard with the next appointments, weather and chores. A computer or server supplies authenticated data; a matching rooted frame displays it.", "use_case": "calendar" },
-      { "title": "AI briefing panel", "description": "Render a short daily briefing as a web page. Keep AI generation and account credentials on a trusted backend; expose only the finished display content to the frame.", "use_case": "ai_interface" }
+      {
+        "title": "Family calendar and chores hub",
+        "description": "Run a responsive browser dashboard with the next appointments, weather and chores. A computer or server supplies authenticated data; a matching rooted frame displays it.",
+        "use_case": "calendar"
+      },
+      {
+        "title": "AI briefing panel",
+        "description": "Render a short daily briefing as a web page. Keep AI generation and account credentials on a trusted backend; expose only the finished display content to the frame.",
+        "use_case": "ai_interface"
+      }
     ],
     "risk_level": "medium",
     "warnings": [
-      "The same Amazon listing now ships materially different boards; confirm the Rockchip RK3126 fingerprint and partition layout before using this guide.",
+      "The Amazon listing from the video now often ships a different board, the Allwinner PF1007L, which takes more work to unlock. Check Settings → About and confirm the Rockchip RK3126 fingerprint and partition layout before using this guide.",
+      "The stock firmware lets any app become root without asking, and its last security patch is from July 2016. Install only apps you trust.",
       "The Android 6 security base is obsolete. Keep the frame on an isolated network and do not use primary accounts.",
       "The community replications do not disclose their board identity, so they do not establish compatibility for every frame sold under the listing."
     ],
     "sources": [
-      { "label": "Wes Bos article", "url": "https://wesbos.com/hacking-smart-photo-frames", "kind": "guide", "checked_at": "2026-10-14" },
-      { "label": "Photo Frame Dashboard repository", "url": "https://github.com/wesbos/photo-frame-dashboard", "kind": "repo", "checked_at": "2026-10-14" },
-      { "label": "BIUFRAME setup guide", "url": "https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/biuframe-setup-guide.md", "kind": "guide", "checked_at": "2026-10-14" },
-      { "label": "Original Wes Bos post", "url": "https://x.com/wesbos/status/2108550413599265045", "kind": "social_post", "checked_at": "2026-10-14" },
-      { "label": "Philip Ideson family-hub replication", "url": "https://x.com/pideson/status/2110211959752683597", "kind": "social_post", "checked_at": "2026-10-14" },
-      { "label": "Deepak build video", "url": "https://x.com/software_chef/status/2110118983001428202", "kind": "social_post", "checked_at": "2026-10-14" }
+      {
+        "label": "Wes Bos article",
+        "url": "https://wesbos.com/hacking-smart-photo-frames",
+        "kind": "guide",
+        "checked_at": "2026-12-23"
+      },
+      {
+        "label": "Photo Frame Dashboard repository",
+        "url": "https://github.com/wesbos/photo-frame-dashboard",
+        "kind": "repo",
+        "checked_at": "2026-12-23"
+      },
+      {
+        "label": "BIUFRAME setup guide",
+        "url": "https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/biuframe-setup-guide.md",
+        "kind": "guide",
+        "checked_at": "2026-12-23"
+      },
+      {
+        "label": "Video walkthrough: Jailbreaking a $50 photo frame (Wes Bos, Syntax)",
+        "url": "https://www.youtube.com/watch?v=ZLycoUMltNI",
+        "kind": "video",
+        "checked_at": "2026-12-23"
+      },
+      {
+        "label": "Device index: which board each frame has and where to start",
+        "url": "https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/devices.md",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-23"
+      },
+      {
+        "label": "Community builds: dashboards other owners put on their frames",
+        "url": "https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/community-builds.md",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-23"
+      },
+      {
+        "label": "Original Wes Bos post",
+        "url": "https://x.com/wesbos/status/2108550413599265045",
+        "kind": "social_post",
+        "checked_at": "2026-10-14"
+      },
+      {
+        "label": "Philip Ideson family-hub replication",
+        "url": "https://x.com/pideson/status/2110211959752683597",
+        "kind": "social_post",
+        "checked_at": "2026-10-14"
+      },
+      {
+        "label": "Deepak build video",
+        "url": "https://x.com/software_chef/status/2110118983001428202",
+        "kind": "social_post",
+        "checked_at": "2026-10-14"
+      }
     ],
     "last_verified": "2026-10-14"
+  },
+  {
+    "id": "skylight-calendar-15-local-dashboard",
+    "title": "Rescue a Skylight Calendar as a home dashboard",
+    "device_name": "Skylight Calendar 15-inch (150-CAL)",
+    "exact_models": [
+      "Skylight Calendar 150-CAL (USB name rockchip D156)",
+      "Rockchip RK3566",
+      "Android 12",
+      "Firmware skylightOS-D156-user (locked) or D156.V0.10 (userdebug)"
+    ],
+    "category": "display",
+    "summary": "Wes Bos's sister had a $500 Skylight calendar headed for the trash because its Wi-Fi had died. With a coding agent's help, Bos found a hidden manufacturer menu in the Skylight app that turns on ADB, rooted the unit and got it back online with an $11 USB Wi-Fi dongle. It is a 1920×1080 Android 12 touch tablet inside, so it can run a full-screen web dashboard in place of the vendor app.",
+    "outcome": "Three owners' units are documented, each on different firmware. Wes Bos's unit needed a patched boot image and a custom-built driver for the dongle, and it rejoined Wi-Fi by itself after a reboot. Two other owners reached a kiosk without writing a firmware image: one unit (D156.V0.10) shipped with USB ADB and root already on, and the other used the hidden menu with ordinary ADB and no root.",
+    "method": "root",
+    "evidence": "documented",
+    "reproducibility": "limited",
+    "published_at": "2026-10-09",
+    "catalog_device_ids": [],
+    "tags": [
+      "skylight",
+      "calendar",
+      "photo-frame",
+      "dashboard",
+      "android",
+      "rockchip",
+      "rk3566",
+      "adb",
+      "kiosk",
+      "usb-wifi",
+      "repair",
+      "mit-license"
+    ],
+    "design_ideas": [
+      {
+        "title": "Family calendar without the vendor app",
+        "description": "Show a web calendar you host, fed by a read-only calendar link, with chores and weather beside it. Add a last-updated time so a stale screen is obvious.",
+        "use_case": "calendar"
+      },
+      {
+        "title": "School email agent board",
+        "description": "In Wes Bos's version, an agent turns school emails into calendar events and reminders. Run the agent and its credentials on a server you trust, and let the calendar show only the finished page.",
+        "use_case": "ai_interface"
+      },
+      {
+        "title": "Home Assistant wall panel",
+        "description": "One documented unit runs a Home Assistant dashboard in the kiosk app. Give it a limited account of its own.",
+        "use_case": "smart_home"
+      }
+    ],
+    "risk_level": "high",
+    "warnings": [
+      "The steps depend on the firmware. Identify the unit over USB first, and stop if the fingerprint, disk size or hashes differ from the notes. This is the 15-inch 150-CAL, not the Skylight Calendar Max.",
+      "Try the routes that write no firmware first. If the onboard Wi-Fi works, you need neither the patched boot image nor the dongle.",
+      "Make a verified full backup and get the owner's approval before any boot write. A wrong image can stop the calendar from starting.",
+      "The manufacturer code is deliberately not published. The notes show where the app checks it, so you read it from the app on your own unit.",
+      "Connecting the stock app to the internet during setup can install app updates automatically. The unit unlocked through the hidden menu stayed offline until the vendor app was disabled.",
+      "On firmware D156.V0.10, add Wi-Fi through Android Settings before disabling the Skylight app. Networks saved by that app are deleted with it, and the calendar drops offline.",
+      "The dongle is not plug and play. It needs a USB OTG adapter, an RTL8188EU chip (USB ID 0bda:8179), a kernel module built for this exact kernel and a startup script. Do not factory-reset or wipe the metadata partition while that startup script is installed; restore the earlier boot image first.",
+      "Use a micro-USB data cable: a power-only cable shows no device. On D156.V0.10 no authorization prompt appeared, so any computer plugged in may get root.",
+      "The calendar has no camera and no microphone, so it is a touch screen only: a voice assistant needs separate hardware.",
+      "Disabling the Skylight app removes its calendar sync and phone app features. To go back, re-enable the app; on D156.V0.10 it then needs activating again.",
+      "Hackshop has not tested this on a physical calendar. The $500 and $11 figures are Wes Bos's, not current prices."
+    ],
+    "sources": [
+      {
+        "label": "Wes Bos article: Hacking Cheap Smart Photo Frames into a Family Dashboard",
+        "url": "https://wesbos.com/hacking-smart-photo-frames",
+        "kind": "guide",
+        "checked_at": "2026-12-23"
+      },
+      {
+        "label": "Photo Frame Dashboard repository (MIT)",
+        "url": "https://github.com/wesbos/photo-frame-dashboard",
+        "kind": "repo",
+        "checked_at": "2026-12-23"
+      },
+      {
+        "label": "Video walkthrough: Jailbreaking a $50 photo frame (Wes Bos, Syntax)",
+        "url": "https://www.youtube.com/watch?v=ZLycoUMltNI",
+        "kind": "video",
+        "checked_at": "2026-12-23"
+      },
+      {
+        "label": "Skylight's specifications for the 15-inch Calendar",
+        "url": "https://skylight.zendesk.com/hc/en-us/articles/36052993626651-Technical-Specifications-for-15-Calendar",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-23"
+      },
+      {
+        "label": "Firmware D156.V0.10: ADB and root already on (second owner)",
+        "url": "https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/skylight-d156.md",
+        "kind": "guide",
+        "checked_at": "2026-12-23"
+      },
+      {
+        "label": "Newer 150-CAL firmware: hidden menu, no flash write (third owner)",
+        "url": "https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/skylight-150cal-ddr-v126.md",
+        "kind": "guide",
+        "checked_at": "2026-12-23"
+      },
+      {
+        "label": "How the hidden manufacturer menu works",
+        "url": "https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/app-analysis.md",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-23"
+      },
+      {
+        "label": "Wes Bos's root route: debug boot image",
+        "url": "https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/debug-ramdisk-research.md",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-23"
+      },
+      {
+        "label": "USB Wi-Fi dongle: driver, startup script and recovery",
+        "url": "https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/usb-wifi-dongle.md",
+        "kind": "guide",
+        "checked_at": "2026-12-23"
+      },
+      {
+        "label": "What the stock app updates by itself",
+        "url": "https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/app-updates.md",
+        "kind": "primary_docs",
+        "checked_at": "2026-12-23"
+      }
+    ],
+    "last_verified": "2026-12-23"
   },
   {
     "id": "aimor-pf1007l-photo-frame",
@@ -61,19 +256,19 @@
         "url": "https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/pf1007l-start-here.md",
         "kind": "guide",
         "label": "PF1007L start page",
-        "checked_at": "2026-10-14"
+        "checked_at": "2026-12-23"
       },
       {
         "url": "https://github.com/wesbos/photo-frame-dashboard/blob/main/docs/devices.md",
         "kind": "primary_docs",
         "label": "Photo-frame device index",
-        "checked_at": "2026-10-14"
+        "checked_at": "2026-12-23"
       },
       {
         "url": "https://github.com/wesbos/photo-frame-dashboard",
         "kind": "repo",
         "label": "Photo Frame Dashboard repository",
-        "checked_at": "2026-10-14"
+        "checked_at": "2026-12-23"
       },
       {
         "url": "https://github.com/pangoleen/ormarch-picture-frame/blob/4207b5c2f6d6615bf6a18fb725cc7a77dd532065/README.md",
@@ -105,6 +300,7 @@
     "evidence": "documented",
     "warnings": [
       "Android and Linux are separate procedures. Do not apply Rockchip/Synergy 10X1 instructions to an Allwinner frame, and do not infer the Linux configuration from an Amazon listing or the PF1007L name alone.",
+      "Use a USB-A to USB-C data cable on the Android route. Wes Bos's notes report that USB-C to USB-C gives no power or data on these frames.",
       "Require exact identity checks and a byte-verified backup before a write. Preserve the original card, use a separate removable microSD for the Linux route, and stop on identity, disk, size or hash mismatches. The Linux project does not support installing to internal eMMC.",
       "The Linux README reports one working configuration; the original image-builder documentation includes QEMU-only validation and unproven hardware steps. This is limited, source-documented evidence, not independent reproduction or a tested fresh-card install by Hackshop.",
       "Matching proprietary touch firmware must come from the owner's original backup. The Linux project's original scripts are MIT-licensed; upstream software and firmware keep their own licenses. Do not redistribute private backups, vendor blobs or credentials.",
@@ -2046,7 +2242,7 @@
     "design_ideas": [
       {
         "title": "A desk buddy that looks at you",
-        "description": "Flash the Muse StackChan build: the head tilts up while Muse listens, cocks to one side while it thinks and nods with its voice while it answers. The LEDs go dark and the servos relax when it is idle.",
+        "description": "Flash the Muse StackChan build: the head tilts up while Muse listens, sways from side to side while it thinks and nods while it answers. Replies are text on the screen unless you build in voice. The LEDs go dark and the servos relax when it is idle.",
         "use_case": "ai_interface"
       }
     ],

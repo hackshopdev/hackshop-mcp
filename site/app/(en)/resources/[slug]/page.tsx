@@ -1,3 +1,5 @@
+import { StartHere } from "@/components/StartHere";
+import { BuildShort } from "@/components/shorts/BuildShort";
 import { withStock } from "@/lib/ui/stock";
 import { pageMetadata } from "@/lib/page-metadata";
 import { MakeThis } from "@/components/uses/MakeThis";
@@ -141,7 +143,10 @@ export default async function ResourceArticle({ params }: Props) {
       <SiteHeader />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }} />
       <div className={styles.shell}>
-        <LeadSplit picture={lead ? <LeadPicture lead={lead} /> : null}>
+        <LeadSplit
+          picture={lead ? <LeadPicture lead={lead} /> : null}
+          action={<StartHere path={`/resources/${post.slug}`} locale="en" placement="top" />}
+        >
         <header className={styles.articleHero}>
           <p className={styles.eyebrow}>{post.pillar ? "Deep guide" : "Field guide"}</p>
           <h1>{post.title}</h1>
@@ -162,6 +167,7 @@ export default async function ResourceArticle({ params }: Props) {
         {ARTICLE_PROJECTS[post.slug] ? (
           <MakeThis projects={ARTICLE_PROJECTS[post.slug]} locale="en" surface="article" boardName={null} />
         ) : null}
+        <BuildShort path={`/resources/${post.slug}`} locale="en" />
         <div className={styles.articleLayout}>
           <article className={styles.article}>
             <HardwareGuideMedia slug={post.slug} />

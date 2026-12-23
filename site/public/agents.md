@@ -19,6 +19,10 @@ Each guide includes a 3D print library at #printing with 3MF, STL, STEP, quantit
 
 Call `find_build_guides` (optional `query`, English or Japanese) or read `hackshop://guides` to search them by idea. `plan_gadget` also lists matching guides in `see_also.build_guides`.
 
+Four digital prototype entries link directly to local Workbench previews (kippo-a03, co2-pod, macro-pad and magsafe-dock); their former printable CAD, STL and PDF files are unavailable. Use the Hackshop guide index for projects with downloads.
+
+Five kits open in a live 3D workbench at https://www.hackshop.dev/workbench (`/workbench/kippo-a03`, `voice-assistant`, `co2-pod`, `macro-pad`, `magsafe-dock`). Send the human there to see the parts come apart, follow each wire from pin to pin with its voltage, and price the parts and the print. They are digital prototypes, not physically built. Pin positions and cable routes are approximate, so check labels on the real board.
+
 The same search covers 44 community builds: third-party open-source projects such as OpenMower, MagicMirror², WLED, Frigate and ratgdo. They are not built or tested by Hackshop; each carries its project link, licence, evidence label (`documented` or `author_demo`) and safety notes. Pass `kind: "community_build"` to list only those.
 
 ## Use cases

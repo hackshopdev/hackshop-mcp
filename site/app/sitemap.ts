@@ -17,6 +17,7 @@ import { guide as stickyGuide, published as stickyPublished, render as stickyRen
 import { usesSitemapEntries } from "@/lib/uses";
 import catalogJson from "../catalog.json";
 import { duplicatesBuildPage } from "@/lib/devices/canonical";
+import { KITS, kitPath, WORKBENCH_UPDATED } from "@/lib/workbench";
 import { NOINDEX_JA_TWINS, NOINDEX_SECTIONS } from "@/lib/noindex";
 
 const site = "https://www.hackshop.dev";
@@ -126,6 +127,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${site}/store`, lastModified: STORE_UPDATED, changeFrequency: "daily", priority: 0.85 },
     { url: `${site}/templates`, lastModified: TEMPLATES_UPDATED, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${site}/workbench`, lastModified: new Date(WORKBENCH_UPDATED), changeFrequency: "monthly", priority: 0.8 },
+    ...KITS.map((kit) => ({ url: site + kitPath(kit), lastModified: new Date(WORKBENCH_UPDATED), changeFrequency: "monthly" as const, priority: 0.75 })),
     // Kit pages themselves are in /kits-sitemap.xml (lib/kits/sitemap.ts).
     { url: `${site}/kits`, lastModified: KITS_UPDATED, changeFrequency: "daily", priority: 0.75 },
     { url: `${site}/community`, lastModified: COMMUNITY_UPDATED, changeFrequency: "weekly", priority: 0.75 },

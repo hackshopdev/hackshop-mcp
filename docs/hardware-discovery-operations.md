@@ -97,12 +97,16 @@ GitHub may require workflow approval for bot-created PR checks; a successful
 PR creation is not a passed CI or deployed preview. No global personal token is
 copied into repository secrets.
 
-Activation check on October 14: GitHub rejected enabling repository-token PR
-creation with HTTP 409, "The organization does not allow GitHub Actions to create
-or approve pull requests." Discovery and the private review queue can run without
-that permission; automated publication stays disabled. A repository-scoped
-publisher integration or an explicit organization-policy change is required
-before enabling it. Never substitute the operator's broad personal token.
+Activated on December 22, 2026: the organization and repository now allow Actions
+to create and approve pull requests, and `DISCOVERY_PUBLISHER_ENABLED` is `true`.
+The publisher itself never approves or merges. Set the variable back to `false`
+to stop publication without stopping discovery. Never substitute the operator's
+broad personal token.
+
+The publisher pins GitHub REST version `2022-11-28` because `2026-03-10` omits
+`merge_commit_sha`, which it needs to prove a merge. A record merged by hand from
+another branch is accepted only when the queue already holds that exact PR URL
+and head commit; every content and live-site check still applies.
 
 ## Health and recovery
 

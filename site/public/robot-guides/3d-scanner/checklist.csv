@@ -10,4 +10,4 @@ Ready,Item,Count,Check
 ,Drivers + tweezers,1,Match M2 and M3 heads. Use a small nut driver for M2.
 ,FDM printer or service,1,0.4 mm nozzle. Use a 220 × 220 mm bed for the frame and check the brim.
 ,Calipers,1,Zero before checking both spans. Keep a record.
-,Networked computer,1,"Browser, Meshroom-compatible GPU, Blender and SD reader if imaging."
+,Networked computer,1,"Browser, NVIDIA GPU for Meshroom, Blender and SD reader if imaging."

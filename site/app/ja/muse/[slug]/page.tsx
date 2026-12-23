@@ -1,3 +1,4 @@
+import { BuildShort } from "@/components/shorts/BuildShort";
 import { withStock } from "@/lib/ui/stock";
 import Link from "next/link";
 import { MakeThis } from "@/components/uses/MakeThis";
@@ -59,7 +60,7 @@ export default async function Page({ params }: Props) {
     <Link href={`/ja/devices/${device.id}#reviews`}>ユーザーの評価</Link>
     <HardwareLink href={`/ja/build/${device.id}`}>部品表と製作計画を見る</HardwareLink>
     {getBoardModel(device.id) && <Link href={`/ja/models/${device.id}`}>3D モデルを見る</Link>}
-  </div><section className={styles.section}><h2>このボードの仕様</h2><dl>
+  </div><BuildShort path={`/muse/${slug}`} locale="ja" /><section className={styles.section}><h2>このボードの仕様</h2><dl>
     <dt>SDK の対応状況</dt><dd>{b.support === "official" ? "公式対応" : "対応候補（要確認）"}</dd>
     <dt>機種 ID</dt><dd>{device.id}</dd><dt>ボード区分</dt><dd>{row.tier}</dd>
     {b.chip && <><dt>チップ</dt><dd>{b.chip}</dd></>}

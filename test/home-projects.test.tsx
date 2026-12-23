@@ -46,13 +46,13 @@ describe("home project cards data", () => {
     expect(useCaseFor("pocket-muse-phone")!.tagline.en).toMatch(/experimental/i);
   });
 
-  it("takes buy links only from the catalog or the checked Japanese shops, never affiliate or search links", () => {
+  it("takes buy links only from the catalog, a checked model or the checked Japanese shops, never affiliate or search links", () => {
     for (const locale of ["en", "ja"] as UsesLocale[]) {
       for (const card of homeProjectCards(locale)) {
         const useCase = useCaseFor(card.slug)!;
         expect(card.price).toBe(useCasePriceLabel(useCase, locale));
         const device = catalog.find((d) => d.id === useCase.featured)!;
-        const allowed = [device.buy_url, ...JAPANESE_SELLERS.filter((s) => s.deviceId === useCase.featured).map((s) => s.url)];
+        const allowed = [device.buy_url, useCase.buy?.url, ...JAPANESE_SELLERS.filter((s) => s.deviceId === useCase.featured).map((s) => s.url)];
         if (card.buy) {
           expect(allowed, card.slug).toContain(card.buy.href);
           expect(card.buy.href).not.toMatch(/[?&](tag|campid|mkcid|aff)/i);

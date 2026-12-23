@@ -1,3 +1,4 @@
+import { BuildShort } from "@/components/shorts/BuildShort";
 import Link from "next/link";
 import { LanguageSwitchLink } from "@/components/lang/LanguageSwitchLink";
 import { StartBuildButton } from "@/components/StartBuildButton";
@@ -81,14 +82,17 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
           </div>
           <p>{ja ? "標準のWi-Fi版では右上の青ボタンを押して話し、丸い画面でMuseの返事を読めます。通話版やBLE版では左上の黄ボタンで話します。" : "Hold blue at the top right to talk on the standard Wi-Fi build, or yellow at the top left on live-call and BLE builds. Read Muse’s reply on the round touchscreen."}</p>
           <div className={styles.actions}>
-            {ja && <a href="#projects" className={styles.primary}>作れるものを比較する ↓</a>}
-            <StopwatchLink action="board_quickstart_opened" locale={locale} href="#quickstart" className={ja ? styles.secondary : styles.primary}>{ja ? "必要なものと手順を見る ↓" : "See the parts and setup steps ↓"}</StopwatchLink>
-            <StartBuildButton deviceId={deviceId} source={ja ? "board_page_ja" : "board_page"} label={ja ? "このビルドを保存" : "Save this build"} busyLabel={ja ? "保存中…" : undefined} className={styles.secondary} />
+            <StartBuildButton deviceId={deviceId} source={ja ? "board_page_ja" : "board_page"} label={ja ? "この製作を始める" : "Start this build"} busyLabel={ja ? "作成中…" : undefined} className={styles.primary} />
+            <StopwatchLink action="board_quickstart_opened" locale={locale} href="#quickstart" className={styles.secondary}>{ja ? "必要なものと手順を見る ↓" : "See the parts and setup steps ↓"}</StopwatchLink>
+            {ja && <a href="#projects" className={styles.secondary}>作れるものを比較する ↓</a>}
           </div>
+          <p className={styles.startNote}>{ja ? "始めると、部品リストと手順のチェックリストが開きます。無料、登録は不要です。" : "Starting opens a parts list and a step-by-step checklist. Free, no account needed."}</p>
         </div>
       </section>
       <MakeThis deviceIds={[deviceId]} locale={locale} surface="board_page" boardName="StopWatch" />
+      <BuildShort path="/muse/stopwatch" locale={locale} />
       {ja && <>
+        <BuildShort path="/reverse-engineering/m5stack-stopwatch-bench-counter" locale={locale} />
         <StopwatchProjects />
         <StopwatchProjectsVideo />
       </>}

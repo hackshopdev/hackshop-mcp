@@ -331,5 +331,125 @@
       "電子ペーパーの予定表",
       "冷蔵庫 カレンダー"
     ]
+  },
+  {
+    "id": "printable-kippo-a03",
+    "kind": "hackshop_guide",
+    "title": "Kippo A03 desk companion",
+    "subject": "XIAO ESP32-S3, 1.54-inch OLED, FS90 servo",
+    "summary": "A pocket-sized focus timer with an OLED face that turns its head. Explore the digital prototype in Hackshop’s 3D workbench with wiring where applicable and parts estimates. Printable CAD and PDF files are not available.",
+    "url": "https://www.hackshop.dev/workbench/kippo-a03",
+    "status": "digital_prototype",
+    "evidence": "Local interactive 3D preview; not physically built or tested; original printable files unavailable",
+    "device_ids": [],
+    "needs": [
+      "screen",
+      "touch"
+    ],
+    "tags": [
+      "screen",
+      "movement",
+      "3d-printing"
+    ],
+    "keywords": [
+      "pomodoro timer",
+      "pomodoro robot",
+      "focus timer",
+      "desk companion",
+      "desk robot kit",
+      "printable desk robot",
+      "3d printed desk robot",
+      "kippo a03"
+    ],
+    "keywords_ja": [
+      "ポモドーロ タイマー",
+      "集中 タイマー"
+    ]
+  },
+  {
+    "id": "printable-magsafe-dock",
+    "kind": "hackshop_guide",
+    "title": "Tilted MagSafe and AirPods dock",
+    "subject": "Apple MagSafe charger",
+    "summary": "A printed dock that holds a MagSafe puck at 18 degrees with a pocket for an AirPods Pro case. Explore the digital prototype in Hackshop’s 3D workbench with wiring where applicable and parts estimates. Printable CAD and PDF files are not available.",
+    "url": "https://www.hackshop.dev/workbench/magsafe-dock",
+    "status": "digital_prototype",
+    "evidence": "Local interactive 3D preview; not physically built or tested; original printable files unavailable",
+    "device_ids": [],
+    "needs": [],
+    "tags": [
+      "3d-printing"
+    ],
+    "keywords": [
+      "magsafe dock",
+      "magsafe stand",
+      "phone dock",
+      "phone charging stand",
+      "charging dock",
+      "3d printed phone stand"
+    ],
+    "keywords_ja": [
+      "MagSafe スタンド",
+      "充電 スタンド"
+    ]
+  },
+  {
+    "id": "printable-macro-pad",
+    "kind": "hackshop_guide",
+    "title": "Four-key macro pad case",
+    "subject": "XIAO ESP32-C3, MX switches",
+    "summary": "A two-part case for four MX switches and a XIAO ESP32-C3, wired straight to pins. Explore the digital prototype in Hackshop’s 3D workbench with wiring where applicable and parts estimates. Printable CAD and PDF files are not available. Firmware is not included.",
+    "url": "https://www.hackshop.dev/workbench/macro-pad",
+    "status": "digital_prototype",
+    "evidence": "Local interactive 3D preview; not physically built or tested; original printable files unavailable",
+    "device_ids": [],
+    "needs": [],
+    "tags": [
+      "buttons",
+      "3d-printing"
+    ],
+    "keywords": [
+      "macro pad",
+      "macropad",
+      "macro keypad case",
+      "four key keypad",
+      "3d printed macro pad",
+      "shortcut keypad"
+    ],
+    "keywords_ja": [
+      "マクロパッド"
+    ]
+  },
+  {
+    "id": "printable-co2-pod",
+    "kind": "hackshop_guide",
+    "title": "Desk CO2 gauge pod",
+    "subject": "XIAO ESP32-C3, SCD-41, 0.96-inch OLED",
+    "summary": "A printed housing for a true CO2 sensor and OLED that keeps the warm controller below a shelf. Explore the digital prototype in Hackshop’s 3D workbench with wiring where applicable and parts estimates. Printable CAD and PDF files are not available. Firmware is not included.",
+    "url": "https://www.hackshop.dev/workbench/co2-pod",
+    "status": "digital_prototype",
+    "evidence": "Local interactive 3D preview; not physically built or tested; original printable files unavailable",
+    "device_ids": [],
+    "needs": [
+      "air-sensors",
+      "screen"
+    ],
+    "tags": [
+      "air-quality",
+      "screen",
+      "3d-printing"
+    ],
+    "keywords": [
+      "co2 gauge",
+      "co2 display",
+      "desk co2 monitor",
+      "co2 monitor case",
+      "co2 sensor case",
+      "co2 meter"
+    ],
+    "keywords_ja": [
+      "CO2 メーター",
+      "CO2 モニター ケース"
+    ]
   }
 ]

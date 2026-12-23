@@ -23,7 +23,10 @@ a.item.item { display: grid; grid-template-rows: auto auto 1fr; gap: 2px; color:
 .split { display: grid; gap: 24px; margin-bottom: 24px; }
 @media (min-width: 900px) {
   .split { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); align-items: center; gap: 40px; }
+  .action { order: 1; grid-column: 1 / -1; }
 }
+.action:empty { display: none; }
+.action > * { margin-bottom: 0; }
 
 .sockets { margin: 22px 0; max-width: 620px; }
 .photo { position: relative; }

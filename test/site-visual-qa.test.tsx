@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+vi.mock("../site/node_modules/next/navigation.js", async (original) => ({
+  ...(await original<object>()),
+  useRouter: () => ({ push: () => undefined }),
+  usePathname: () => "/uses",
+}));
 
 vi.mock("server-only", () => ({}));
 

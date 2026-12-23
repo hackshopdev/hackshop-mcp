@@ -25,8 +25,9 @@ export function useGuideTracking(root: RefObject<HTMLElement | null>, guide: str
     current.current = tracker;
 
     // Media events do not bubble. A capturing listener on the wrapper sees them.
+    // Only the demo counts: the page's short film is a second video.
     const media = (event: Event) => {
-      if (!(event.target instanceof HTMLVideoElement)) return;
+      if (!(event.target instanceof HTMLVideoElement) || event.target.id !== "demo") return;
       if (event.type === "play") tracker.videoPlayed();
       else tracker.videoCompleted();
     };

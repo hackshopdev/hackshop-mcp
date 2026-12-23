@@ -22,6 +22,7 @@ import {
   type ViewerWindowLike,
 } from "../site/lib/guide-analytics";
 import { featured, guidePath, guides } from "../site/lib/robot-guides";
+import { shortFor } from "../site/lib/shorts";
 
 describe("guide file kinds", () => {
   it("classifies every published download into the fixed set", () => {
@@ -293,7 +294,10 @@ describe("guide pages, server rendered", () => {
         const html = renderToStaticMarkup(createElement(Project, { g, locale }));
         const steps = [...html.matchAll(/data-guide-step="(\d+)"/g)].map((m) => Number(m[1]));
         expect(steps, g.slug).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-        expect(html.match(/<video /g), g.slug).toHaveLength(1);
+        // One demo video, plus the vertical film on the guides that have one.
+        const videos = html.match(/<video [^>]*>/g) ?? [];
+        expect(videos.filter((v) => v.includes('id="demo"')), g.slug).toHaveLength(1);
+        expect(videos, g.slug).toHaveLength(shortFor(`/guides/${g.slug}`) ? 2 : 1);
 
         const anchors = [...html.matchAll(/<a ([^>]*)>/g)].map((m) => m[1]!);
         const downloads = anchors.filter((a) => / download(=|$| )/.test(" " + a));

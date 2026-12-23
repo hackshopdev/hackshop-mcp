@@ -1,0 +1,22 @@
+/* A saved Japanese build: parts and steps first, its name and notes after. */
+.form { display: grid; gap: 18px; margin: 8px 0 0; padding: 0; border: 0; min-width: 0; }
+.panel { min-width: 0; padding: 20px; border: 1px solid var(--hs-line); border-radius: 14px; background: var(--hs-panel); }
+.panel h2 { margin: 0 0 12px; font-size: clamp(1.25rem, 2.4vw, 1.6rem); line-height: 1.4; }
+.links { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 0; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--hs-accent-text); }
+.rows { margin: 0; padding: 0; list-style: none; }
+.rows li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; min-height: 52px; padding: 10px 0; border-top: 1px solid var(--hs-line); }
+.rows li:first-child { border-top: 0; }
+.part { flex: 1 1 220px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.part a { display: inline-flex; align-items: center; min-height: 32px; color: var(--hs-accent-text); }
+.step { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; cursor: pointer; }
+.step input { flex: 0 0 auto; width: 22px; height: 22px; margin: 0; accent-color: var(--hs-accent); }
+.field { display: grid; gap: 6px; margin: 0 0 16px; }
+.field > span { color: var(--hs-muted); font-size: 14px; }
+.panel :is(select, textarea, .text) { box-sizing: border-box; min-height: 44px; padding: 8px 12px; border: 1px solid var(--hs-line); border-radius: 10px; background: var(--hs-panel-raised); color: var(--hs-text); font: inherit; }
+.panel :is(textarea, .text) { width: 100%; }
+.panel textarea { min-height: 92px; }
+.copy { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.copy button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--hs-line); border-radius: 10px; background: var(--hs-panel-raised); color: var(--hs-text); font: inherit; font-weight: 650; cursor: pointer; }
+.save { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 0; background: var(--hs-bg); }
+.save p { margin: 0; color: var(--hs-soft); font-size: 14px; }

@@ -1,4 +1,8 @@
+import { BuildShort } from "@/components/shorts/BuildShort";
 import Link from "next/link";
+import { StartBuildButton } from "@/components/StartBuildButton";
+import { StartHere } from "@/components/StartHere";
+import { STARTABLE_USES } from "@/lib/start-here";
 import { japaneseDate, japaneseSellersFor, yen } from "@/lib/japanese-sellers";
 import { jsonForScript } from "@/lib/seo-schema";
 import {
@@ -8,6 +12,7 @@ import {
   creditField,
   creditsFor,
   hardwareFor,
+  useCaseHardware,
   hoursLabel,
   localHref,
   relatedUses,
@@ -30,7 +35,7 @@ const formatDate = (iso: string, locale: UsesLocale) =>
 
 export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: UsesLocale }) {
   const ja = locale === "ja";
-  const hardware = hardwareFor(useCase.featured, locale);
+  const hardware = useCaseHardware(useCase, locale);
   // No timed build, no stat: an empty "Setup" figure tells the reader nothing.
   const hours = useCase.untimed ? null : hardware.hours;
   const jpSellers = japaneseSellersFor(useCase.featured);
@@ -39,6 +44,7 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
   const [primary, ...moreBuild] = useCase.build;
   // Hackshop has its own build page only when the primary link is one.
   const hackshopBuild = primary.href.startsWith("/build/") || primary.href.startsWith("/muse/");
+  const startable = STARTABLE_USES.has(useCase.slug);
   const t = (en: string, jp: string) => (ja ? jp : en);
 
   return (
@@ -85,13 +91,26 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
             <li><span>{t("Board", "ボード")}</span>{hardware.priceUsd || jpSellers[0] || useCase.priceNote ? useCasePriceLabel(useCase, locale) : t("You already own it", "手持ちの機器")}</li>
           </ul>
           <div className={styles.actions}>
-            <TrackedLink href={localHref(primary, locale)} cta="build" className={styles.primary}>
+            {startable ? (
+              <StartBuildButton
+                deviceId={useCase.featured}
+                locale={locale}
+                source={`use_page:${useCase.slug}`}
+                label={t("Start this build", "この製作を始める")}
+                busyLabel={ja ? "作成中…" : undefined}
+                className={styles.primary}
+              />
+            ) : null}
+            <TrackedLink href={localHref(primary, locale)} cta="build" className={startable ? styles.secondary : styles.primary}>
               {primary.label[locale]} {primary.href.startsWith("http") ? "↗" : "→"}
             </TrackedLink>
             <a href="#need" className={styles.secondary}>{t("What you need ↓", "必要なもの ↓")}</a>
           </div>
+          {startable ? <p className={styles.startNote}>{t("Opens a parts list and a step-by-step checklist. Free, no account needed.", "部品リストと手順のチェックリストが開きます。無料、登録は不要です。")}</p> : null}
         </div>
       </section>
+
+      <div className={styles.startHere}><StartHere path={`/uses/${useCase.slug}`} locale={locale} placement="top" /></div>
 
       <section className={styles.section} aria-labelledby="get">
         <h2 id="get">{t("What you get", "できること")}</h2>
@@ -99,6 +118,8 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
           {useCase.whatYouGet[locale].map((line) => <li key={line}>{line}</li>)}
         </ul>
       </section>
+
+      <BuildShort path={`/uses/${useCase.slug}`} locale={locale} />
 
       <section className={styles.section} aria-labelledby="how">
         <h2 id="how">{t("How it works", "しくみ")}</h2>
@@ -244,7 +265,7 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
 }
 
 function BoardPrice({ useCase, locale }: { useCase: UseCase; locale: UsesLocale }) {
-  const hardware = hardwareFor(useCase.featured, locale);
+  const hardware = useCaseHardware(useCase, locale);
   const ja = locale === "ja";
   // Japanese shops come from japanese-sellers.ts, the one list the /ja/muse pages use too.
   const sellers = japaneseSellersFor(useCase.featured);
@@ -255,8 +276,8 @@ function BoardPrice({ useCase, locale }: { useCase: UseCase; locale: UsesLocale 
       </TrackedLink>
       <span>
         {ja
-          ? `${hardware.priceUsd}（米ドル表示のカタログ価格。${formatDate(hardware.checked!, "ja")}確認）`
-          : `${hardware.priceUsd} catalog price, checked ${formatDate(hardware.checked!, "en")}. Cable and shipping extra.`}
+          ? `${hardware.priceUsd}（${useCase.buy ? "米ドル" : "米ドル表示のカタログ価格"}。${formatDate(hardware.checked!, "ja")}確認）`
+          : `${hardware.priceUsd}${useCase.buy ? "" : " catalog price"}, checked ${formatDate(hardware.checked!, "en")}. Cable and shipping extra.`}
         {hardware.stock ? (
           <>
             {" "}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { TellMyAgent } from "@/components/TellMyAgent";
+import { WorkbenchBand } from "@/components/workbench/WorkbenchBand";
 import ui from "@/components/ui.module.css";
 import { KIT_AGENT_PROMPT } from "@/lib/agent-prompts";
 import { kitUrl, SITE_URL } from "@/lib/kits/present";
@@ -57,6 +58,8 @@ export function KitsFeed({
           </a>
         </div>
       </section>
+
+      <WorkbenchBand slug="macro-pad" />
 
       <TellMyAgent
         prompt={KIT_AGENT_PROMPT}

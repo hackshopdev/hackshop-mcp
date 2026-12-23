@@ -117,6 +117,14 @@ export function hardwareFor(id: string, locale: UsesLocale = "en"): UseHardware 
   };
 }
 
+/** The featured board as a use case sells it: its own `buy` model when it names one, else the catalog entry. */
+export function useCaseHardware(useCase: Pick<UseCase, "featured" | "buy">, locale: UsesLocale = "en"): UseHardware {
+  const hardware = hardwareFor(useCase.featured, locale);
+  if (!useCase.buy) return hardware;
+  const { url, priceUsd, checked } = useCase.buy;
+  return { ...hardware, priceUsd: `US$${usd(priceUsd)}`, checked, stock: null, buyUrl: url, seller: retailerLabel(url) };
+}
+
 /**
  * Short board price for a card or fact row. Japanese pages use the checked
  * Japanese shop price (tax included) when japanese-sellers.ts has one, the
@@ -141,10 +149,13 @@ export function boardPriceLabel(id: string, locale: UsesLocale): string {
  * Japanese shop price when there is one, else the use case's own priceNote
  * (a dated seller listing), else boardPriceLabel's fallback.
  */
-export function useCasePriceLabel(useCase: Pick<UseCase, "featured" | "priceNote">, locale: UsesLocale): string {
-  const hardware = hardwareFor(useCase.featured);
+export function useCasePriceLabel(useCase: Pick<UseCase, "featured" | "priceNote" | "buy">, locale: UsesLocale): string {
+  const hardware = useCaseHardware(useCase);
   const hasPrice = Boolean(hardware.priceUsd) || (locale === "ja" && japaneseSellersFor(useCase.featured).length > 0);
   if (!hasPrice && useCase.priceNote) return useCase.priceNote.short[locale];
+  if (useCase.buy && !(locale === "ja" && japaneseSellersFor(useCase.featured).length > 0)) {
+    return locale === "ja" ? `約${hardware.priceUsd}（米ドル）` : hardware.priceUsd!;
+  }
   return boardPriceLabel(useCase.featured, locale);
 }
 
@@ -239,12 +250,12 @@ const MUSE_SDK_LINK = "github.com/meta/muse-gadget-sdk";
  * catalog's seller link. Null when there is no seller link (a used device,
  * or a listing that has gone). Never an affiliate or search link.
  */
-export function projectBuyLink(useCase: Pick<UseCase, "featured">, locale: UsesLocale): { href: string; seller: string } | null {
+export function projectBuyLink(useCase: Pick<UseCase, "featured" | "buy">, locale: UsesLocale): { href: string; seller: string } | null {
   if (locale === "ja") {
     const shop = japaneseSellersFor(useCase.featured)[0];
     if (shop) return { href: shop.url, seller: shop.seller };
   }
-  const hardware = hardwareFor(useCase.featured);
+  const hardware = useCaseHardware(useCase);
   return hardware.buyUrl && hardware.seller ? { href: hardware.buyUrl, seller: hardware.seller } : null;
 }
 

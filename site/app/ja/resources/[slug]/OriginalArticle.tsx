@@ -1,3 +1,4 @@
+import { StartHere } from "@/components/StartHere";
 import Link from "next/link";
 import { ContentPage, ContentSection } from "@/components/japanese/ContentPage";
 import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
@@ -43,6 +44,7 @@ export function OriginalArticle({ article }: { article: JapaneseOriginal }) {
     </p>
     {/* Only checked-in editorial HTML from lib/japanese/originals.json. */}
     <div className={styles.body} dangerouslySetInnerHTML={{ __html: article.bodyHtml }} />
+    <StartHere path={"/resources/" + article.slug} locale="ja" placement="end" />
     {/* The questions shown here are the same ones the FAQPage data lists. */}
     {article.faq.length > 0 && <div className={styles.body}><section>
       <h2>よくある質問</h2>

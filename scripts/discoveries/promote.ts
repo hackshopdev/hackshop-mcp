@@ -97,7 +97,9 @@ function client(options: Options) {
     if (scope === "github") {
       headers.authorization = `Bearer ${options.githubToken}`;
       headers.accept = "application/vnd.github+json";
-      headers["x-github-api-version"] = "2026-03-10";
+      // Version 2026-03-10 drops merge_commit_sha from pull requests, which the
+      // merged-publication proof below depends on.
+      headers["x-github-api-version"] = "2022-11-28";
     }
     if (scope === "worker") headers.authorization = `Bearer ${options.workerToken}`;
     if (body !== undefined) headers["content-type"] = "application/json";
@@ -159,6 +161,17 @@ function client(options: Options) {
     if (!list.length) return null;
     const found = checkPull(list[0], branch);
     return checkPull(await github(`/pulls/${found.number}`), branch);
+  }
+  // A reviewed record can also be merged by hand from a differently named branch.
+  // Accept only the exact merged PR and head commit already recorded in the queue;
+  // the branch, diff, content-hash and live-site checks still apply to it.
+  async function findRecordedMerge(candidate: DiscoveryCandidate): Promise<Pull | null> {
+    const number = candidate.pr_url?.match(/^https:\/\/github\.com\/hackshopdev\/hackshop-mcp\/pull\/([1-9]\d*)$/)?.[1];
+    if (!number || !candidate.pr_head_sha) return null;
+    const value = await github(`/pulls/${number}`);
+    if (typeof value?.head?.ref !== "string") throw new Error("unexpected_pull_request");
+    const found = checkPull(value, value.head.ref);
+    return found.merged && found.head.sha === candidate.pr_head_sha ? found : null;
   }
   async function verifyBranch(candidate: DiscoveryCandidate, head: string) {
     const commit = await github(`/git/commits/${sha(head)}`);
@@ -239,6 +252,7 @@ function client(options: Options) {
     const current = await main();
     let pull = await findPull(branch);
     if (candidate.publication_status !== "approved") {
+      pull ??= await findRecordedMerge(candidate);
       if (!candidate.pr_url || !candidate.pr_head_sha || !pull || candidate.pr_url !== pull.html_url || candidate.pr_head_sha !== pull.head.sha) throw new Error("pr_head_changed");
       if (!pull.merged && pull.state === "open") buildPromotion(candidate, current.examples, current.catalog);
       await verifyBranch(candidate, pull.head.sha);

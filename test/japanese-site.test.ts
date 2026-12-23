@@ -6,10 +6,10 @@ import { languagePaths } from "../site/lib/japanese/paths";
 import { japaneseMetadata } from "../site/lib/japanese/metadata";
 
 describe("Japanese site discovery", () => {
-  it("provides a Japanese page for every public page template", () => {
+  it("provides a Japanese page for every public page template except the English-only workbench", () => {
     const root = resolve(process.cwd(), "site/app");
     const pages = readdirSync(resolve(root, "(en)"), { recursive: true, encoding: "utf8" })
-      .filter(path => /(?:^|\/)page\.tsx$/.test(path) && !/^admin\//.test(path));
+      .filter(path => /(?:^|\/)page\.tsx$/.test(path) && !/^(admin|workbench)\//.test(path));
     for (const path of pages) expect(existsSync(resolve(root, "ja", path)), path).toBe(true);
   });
 
