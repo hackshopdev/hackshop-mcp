@@ -110,6 +110,7 @@ export class Bench {
   private width = 1;
   private height = 1;
   private margin = 0;
+  private viewOffsetY = 0;
   private night = 0;
   private lift = 0;
 
@@ -194,7 +195,7 @@ export class Bench {
       transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
       uniforms: { uColor: { value: new THREE.Color("#ff8a2a").convertLinearToSRGB() } },
       vertexShader: "varying vec3 vN; varying vec3 vV; void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-p.xyz); gl_Position = projectionMatrix * p; }",
-      fragmentShader: "uniform vec3 uColor; varying vec3 vN; varying vec3 vV; void main() { float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.6); gl_FragColor = vec4(uColor * (0.12 + 0.75 * f), 1.0); }",
+      fragmentShader: "uniform vec3 uColor; varying vec3 vN; varying vec3 vV; void main() { float f = pow(max(0.0, 1.0 - abs(dot(normalize(vN), normalize(vV)))), 1.6); gl_FragColor = vec4(uColor * (0.12 + 0.75 * f), 1.0); }",
     });
     this.dots = this.createDots();
     this.overlay.add(this.highlights, this.dots);
@@ -261,7 +262,7 @@ export class Bench {
     for (const { part, screen } of dressing.screens) { this.parts.get(part)!.over.add(screen.group); this.screens.push(screen); }
     for (const object of dressing.bench) this.rig.add(object);
 
-    for (const module of this.kit.modules) for (const pin of module.pins) this.pins.push({ key: `${module.id}.${pin.id}`, pin, at: new THREE.Vector3() });
+    for (const board of this.kit.modules) for (const pin of board.pins) this.pins.push({ key: `${board.id}.${pin.id}`, pin, at: new THREE.Vector3() });
     const count = this.pins.length;
     const geometry = this.dots.geometry;
     geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(count * 3), 3));
@@ -284,7 +285,10 @@ export class Bench {
     this.renderer.setSize(width, height, false);
     this.sizeTargets();
     this.camera.aspect = this.eye.aspect = width / height;
-    this.eye.updateProjectionMatrix();
+    // Leave 64 px above the subject for touch controls, 14 px below it.
+    // Shift the projection, so ray tests and pin labels use the same framing.
+    this.viewOffsetY = width < 720 ? -25 : 0;
+    this.eye.setViewOffset(width, height, 0, this.viewOffsetY, width, height);
     if (this.ready) this.fit(1);
     this.wake(true);
   }
@@ -310,7 +314,7 @@ export class Bench {
     this.litPins.clear();
     for (const mesh of this.wires) {
       mesh.lit = lit.has(mesh.wire.id) && this.mode === "wiring";
-      mesh.dim(lit.size > 0 && !lit.has(mesh.wire.id));
+      mesh.dim(this.mode === "wiring" && lit.size > 0 && !mesh.lit);
       if (mesh.lit) { this.litPins.add(mesh.wire.from); this.litPins.add(mesh.wire.to); }
     }
     this.wake(true);
@@ -327,13 +331,13 @@ export class Bench {
     this.focusBox = null;
     this.zoomGoal = 1;
     if (on?.module) {
-      const module = this.kit.modules.find((item) => item.id === on.module);
-      if (module) {
-        [this.yawGoal, this.pitchGoal] = this.angles(new THREE.Vector3(...module.look));
+      const board = this.kit.modules.find((item) => item.id === on.module);
+      if (board) {
+        [this.yawGoal, this.pitchGoal] = this.angles(new THREE.Vector3(...board.look));
         this.focusBox = () => {
           const box = new THREE.Box3();
-          for (const id of module.parts) { const part = this.parts.get(id); if (part) box.union(part.box.clone().translate(part.offset)); }
-          for (const item of this.pins) if (item.key.startsWith(module.id + ".")) box.expandByPoint(item.at);
+          for (const id of board.parts) { const part = this.parts.get(id); if (part) box.union(part.box.clone().translate(part.offset)); }
+          for (const item of this.pins) if (item.key.startsWith(board.id + ".")) box.expandByPoint(item.at);
           return box.expandByScalar(9);
         };
       }
@@ -418,6 +422,24 @@ export class Bench {
 
   setShown(shown: boolean) { this.shown = shown; if (shown) this.wake(); }
 
+  /** Offline capture uses the same materials, poses, screen updates and pin projections as the live stage.
+   * Call setShown(false) before loading so the real-time loop cannot race the frame clock. */
+  renderStill(time: number, pose: { yaw: number; pitch: number; zoom: number; apart: number }) {
+    if (this.shown || !this.ready) throw new Error("Capture requires a loaded, paused bench");
+    this.yaw = THREE.MathUtils.degToRad(pose.yaw);
+    this.pitch = THREE.MathUtils.degToRad(pose.pitch);
+    this.zoom = pose.zoom;
+    this.night = this.mode === "wiring" ? 1 : 0;
+    if (pose.apart !== this.explodeNow) {
+      this.explodeNow = pose.apart;
+      this.arrange();
+    }
+    this.fit(1);
+    this.samples = 0;
+    this.sample();
+    this.presentFrame(time);
+  }
+
   dispose() {
     this.alive = false;
     cancelAnimationFrame(this.raf);
@@ -480,14 +502,16 @@ export class Bench {
       transparent: true, depthTest: false, depthWrite: false, uniforms: { uRatio: { value: this.renderer.getPixelRatio() } },
       vertexShader: `
         attribute vec3 tint; attribute float state; varying vec3 vTint; varying float vState; uniform float uRatio;
-        void main() { vTint = tint; vState = state; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = (state > 0.5 ? 20.0 : 9.0) * uRatio; }`,
+        void main() { vTint = tint; vState = state; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = (state > 0.5 ? 26.0 : 9.0) * uRatio; }`,
       fragmentShader: `
         varying vec3 vTint; varying float vState;
         void main() {
           float r = length(gl_PointCoord - 0.5) * 2.0; float w = fwidth(r);
           if (vState > 0.5) {
-            float ring = smoothstep(0.52, 0.52 + w, r) * (1.0 - smoothstep(0.76 - w, 0.76, r)); float core = 1.0 - smoothstep(0.32 - w, 0.32, r);
-            gl_FragColor = vec4(mix(vTint, vec3(1.0), core * 0.75), max(ring, core));
+            float ring = smoothstep(0.48, 0.48 + w, r) * (1.0 - smoothstep(0.80 - w, 0.80, r));
+            float core = 1.0 - smoothstep(0.30 - w, 0.30, r);
+            vec3 ink = mix(vec3(0.025), mix(vTint, vec3(1.0), 0.25), ring);
+            gl_FragColor = vec4(mix(ink, vec3(1.0), core), 1.0 - smoothstep(0.92 - w, 0.92, r));
           } else {
             float disc = 1.0 - smoothstep(0.9 - w, 0.9, r); float rim = smoothstep(0.55, 0.6, r);
             gl_FragColor = vec4(mix(vTint, vec3(0.02, 0.03, 0.025), rim), disc * (vState < -0.5 ? 0.35 : 0.95));
@@ -572,14 +596,30 @@ export class Bench {
     const right = new THREE.Vector3(0, 1, 0).cross(towards).normalize();
     const up = towards.clone().cross(right);
     const tanY = Math.tan(THREE.MathUtils.degToRad(this.eye.fov / 2));
-    const roomX = tanY * this.eye.aspect * Math.max(0.3, 1 - (2 * this.margin * (this.mode === "wiring" ? 0.65 : 1)) / this.width) * 0.94;
-    const roomY = tanY * 0.86;
+    // Reserve the side gutters only while the corresponding callout cards are visible.
+    const gutters = this.mode === "assembly" ? THREE.MathUtils.smoothstep(this.explodeNow, 0.04, 0.24) : 0;
+    const roomX = tanY * this.eye.aspect * Math.max(0.3, 1 - (2 * this.margin * gutters) / this.width) * 0.91;
+    const roomY = tanY * (this.viewOffsetY ? Math.min(0.86, Math.max(0.5, 1 - 78 / this.height)) : 0.86);
     let distance = 0;
     const corner = new THREE.Vector3();
-    for (let i = 0; i < 8; i++) {
-      corner.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).sub(centre);
+    // Project individual part boxes. The corners of the combined exploded box are mostly empty.
+    const include = (point: THREE.Vector3) => {
+      corner.copy(point).sub(centre);
       const depth = corner.dot(towards);
       distance = Math.max(distance, Math.abs(corner.dot(right)) / roomX + depth, Math.abs(corner.dot(up)) / roomY + depth);
+    };
+    const vertex = new THREE.Vector3();
+    const includeBox = (bounds: THREE.Box3, offset?: THREE.Vector3) => {
+      for (let i = 0; i < 8; i++) {
+        vertex.set(i & 1 ? bounds.max.x : bounds.min.x, i & 2 ? bounds.max.y : bounds.min.y, i & 4 ? bounds.max.z : bounds.min.z);
+        if (offset) vertex.add(offset);
+        include(vertex);
+      }
+    };
+    if (this.focusBox) includeBox(box);
+    else {
+      for (const part of this.parts.values()) if (part.root.visible) includeBox(part.box, part.offset);
+      if (this.mode === "wiring") for (const item of this.pins) include(item.at);
     }
     const goal = Math.max(95, distance) * this.zoom;
     const gap = Math.abs(goal - this.distance) / goal + this.target.distanceTo(centre) / goal;
@@ -644,9 +684,7 @@ export class Bench {
     if (moving) this.samples = 0;
     const began = performance.now();
     if (this.samples < this.maxSamples) this.sample();
-    for (const screen of this.screens) screen.draw(time);
-    for (const mesh of this.wires) if (mesh.lit) mesh.tick(time);
-    this.show();
+    this.presentFrame(time);
     if (moving) this.pace(performance.now() - began);
     if (moving || this.samples <= 2) this.options.onMove?.();
     this.canvas.dataset.samples = String(this.samples);
@@ -719,8 +757,7 @@ export class Bench {
 
     this.camera.copy(this.eye, false);
     this.camera.layers.enable(GLASS);
-    if (n) this.camera.setViewOffset(this.width, this.height, halton(n, 2) - 0.5, halton(n, 3) - 0.5, this.width, this.height);
-    else this.camera.clearViewOffset();
+    if (n) this.camera.setViewOffset(this.width, this.height, halton(n, 2) - 0.5, this.viewOffsetY + halton(n, 3) - 0.5, this.width, this.height);
     this.camera.updateMatrixWorld();
 
     this.renderer.shadowMap.needsUpdate = true;
@@ -750,6 +787,12 @@ export class Bench {
   }
 
   /** Puts the averaged picture on screen, then draws the live layer over it. */
+  private presentFrame(time: number) {
+    for (const screen of this.screens) screen.draw(time);
+    for (const mesh of this.wires) if (mesh.lit) mesh.tick(time);
+    this.show();
+  }
+
   private show() {
     const state = this.dots.geometry.getAttribute("state") as THREE.BufferAttribute | undefined;
     if (state && this.dots.visible) {

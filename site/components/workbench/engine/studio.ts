@@ -27,6 +27,18 @@ export function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture 
   floor.position.y = -2;
   scene.add(floor);
   const generator = new THREE.PMREMGenerator(renderer);
+  // Three r185 allocates its convolution material just before rendering the room.
+  // At normal incidence the projected disk radius squared is exactly Xi.x.
+  // Using that identity avoids subtracting sin²(π) from 1 in ANGLE's D3D compiler
+  // (X4122). Keep shader diagnostics enabled and leave other Three versions alone.
+  scene.onBeforeRender = () => {
+    const ggx = (generator as { _ggxMaterial?: THREE.ShaderMaterial })._ggxMaterial;
+    if (ggx?.fragmentShader.includes("importanceSampleGGX_VNDF(Xi, vec3(0.0, 0.0, 1.0), roughness)")) {
+      ggx.fragmentShader = ggx.fragmentShader
+        .replace("t2 = (1.0 - s) * sqrt(1.0 - t1 * t1) + s * t2;", "") // s = 1
+        .replace("1.0 - t1 * t1 - t2 * t2", "1.0 - Xi.x");
+    }
+  };
   const target = generator.fromScene(scene, 0.015);
   generator.dispose();
   scene.traverse((node) => {

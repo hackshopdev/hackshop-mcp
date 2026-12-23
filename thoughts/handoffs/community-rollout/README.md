@@ -2,7 +2,7 @@
 
 Approved plan: `thoughts/shared/plans/2026-10-15-community-builds-and-video-walkthroughs.md`.
 Branch: `codex/community-foundation`, based on production main `5b86b93`.
-Workspace: `/Users/miguel/.codex/worktrees/hardware-library/hackshop-mcp`.
+Workspace: `<repo-root>`.
 
 ## Current slice
 
