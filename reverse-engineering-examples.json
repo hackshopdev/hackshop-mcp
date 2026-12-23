@@ -378,7 +378,10 @@
     "evidence": "documented",
     "reproducibility": "limited",
     "published_at": "2026-09-21",
-    "catalog_device_ids": ["amazon-echo-dot-2nd-gen-echocli"],
+    "catalog_device_ids": [
+      "amazon-echo-dot-2nd-gen-echocli", "amazon-echo-show-5-1st-gen-techo5",
+      "amazon-echo-show-5-2nd-gen-techo5", "amazon-echo-show-8-1st-gen-techo5"
+    ],
     "tags": ["echo", "home-assistant", "voice", "wyoming", "esphome", "mit"],
     "risk_level": "high",
     "warnings": [
@@ -581,7 +584,7 @@
     "evidence": "documented",
     "reproducibility": "repeatable",
     "published_at": "2026-07-21",
-    "catalog_device_ids": [],
+    "catalog_device_ids": ["geekmagic-smalltv-ultra"],
     "tags": ["pixel-display", "esp8266", "ota", "creative-coding", "gpl-3.0"],
     "risk_level": "medium",
     "warnings": [

@@ -1,3 +1,4 @@
+import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { BuildShort } from "@/components/shorts/BuildShort";
 import Link from "next/link";
 import { StartBuildButton } from "@/components/StartBuildButton";
@@ -180,6 +181,7 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
             </ul>
           </>
         ) : null}
+        <DeviceUsesLinks deviceIds={[useCase.featured, ...useCase.alternatives.map((alt) => alt.device)]} locale={locale} />
       </section>
 
       <section className={styles.buildBand} aria-labelledby="build">

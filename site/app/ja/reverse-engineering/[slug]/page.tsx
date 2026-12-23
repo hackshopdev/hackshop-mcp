@@ -1,3 +1,5 @@
+import { DeviceUses, DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
+import { usesForLibraryPage } from "@/lib/device-uses";
 import { StartHere } from "@/components/StartHere";
 import { MakerGuide } from "@/components/maker-projects/MakerGuide";
 import { BuildShort } from "@/components/shorts/BuildShort";
@@ -50,13 +52,17 @@ export default async function Page({ params }: Props) {
   const maker = makerProjects.find(item => item.slug === p.id);
   if (maker) return <>
     <MakerGuide project={maker} example={p} locale="ja" />
-    <MakeThis deviceIds={p.catalog_device_ids} locale="ja" surface="library_page" />
+    <div className={styles.contained}>
+      <MakeThis deviceIds={p.catalog_device_ids} locale="ja" surface="library_page" />
+      <DeviceUsesLinks deviceIds={p.catalog_device_ids} locale="ja" from={`/reverse-engineering/${p.id}`} />
+    </div>
     <RelatedGuides locale="ja" from="reverse-engineering" device={p.catalog_device_ids[0]} contained />
   </>;
   const related = getRelatedReverseEngineeringExamples(p, 3);
   return <ContentPage category={categories[p.category]} title={recordTitle(p)} intro={recordDescription(p)}
     picture={<TeardownPicture example={p} locale="ja" />}>
     <MakeThis deviceIds={p.catalog_device_ids} locale="ja" surface="library_page" />
+    <DeviceUsesLinks deviceIds={p.catalog_device_ids} locale="ja" from={`/reverse-engineering/${p.id}`} />
     <StartHere path={"/reverse-engineering/" + p.id} locale="ja" placement="top" />
     <BuildShort path={`/reverse-engineering/${p.id}`} locale="ja" />
     {bench && <BenchProjectGuide project={japaneseBench(bench)} locale="ja" />}
@@ -68,6 +74,7 @@ export default async function Page({ params }: Props) {
       <p>カタログのリスク評価：{risks[p.risk_level]}。機器の変更を検討する際は、所有する機種についてメーカーが案内するサポート範囲と復旧方法をご確認ください。</p>
       <p className={styles.meta}>公開日：{p.published_at ?? "記載なし"} ／ 資料の最終確認日：{p.last_verified}</p>
     </ContentSection>
+    <DeviceUses uses={usesForLibraryPage(p.id, "ja")} locale="ja" />
     <ContentSection title="出典と確認日"><ul>{p.sources.map(s => <li key={s.url}>
       {linkedRecords.has(p.id) ? <a href={s.url}>{s.label}</a> : s.label}（原文） · {sourceKind[s.kind]} · {s.checked_at}
     </li>)}</ul></ContentSection>

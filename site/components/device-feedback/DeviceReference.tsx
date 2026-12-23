@@ -79,7 +79,9 @@ export function DeviceSpecs({ reference, locale }: Props) {
 }
 
 export function DeviceRelated({ reference, locale }: Props) {
-  const { related, device } = reference;
+  const { device } = reference;
+  // Library examples are in the "how it has been used" section (components/device-uses).
+  const related = reference.related.filter(link => link.kind !== "reverse-engineering");
   if (related.length === 0) return null;
   const ja = locale === "ja";
   return <section id="on-hackshop" className={styles.section} aria-labelledby="device-related-title">

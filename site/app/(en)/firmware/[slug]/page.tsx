@@ -1,3 +1,4 @@
+import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { DevicePicture, LeadSplit } from "@/components/editorial/LeadPicture";
 import { originalTile } from "@/lib/tile-media";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -160,6 +161,7 @@ export default async function FirmwarePlaybookDetailPage({ params }: Props) {
           </aside>
         </header>
         <MakeThis deviceIds={[playbook.device_id]} locale="en" surface="firmware_page" />
+        <DeviceUsesLinks deviceIds={[playbook.device_id]} locale="en" />
 
         <div style={{ margin: "0 0 28px" }}>
           <AgentPageBar

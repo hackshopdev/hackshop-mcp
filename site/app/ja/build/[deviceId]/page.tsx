@@ -1,3 +1,4 @@
+import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { GalleryDeviceCover } from "@/components/gallery/GalleryDeviceCover";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -37,6 +38,7 @@ export default async function Page({ params }: Props) {
       {getBoardModel(deviceId) && <Link href={`/ja/models/${deviceId}`}>3D で見る</Link>}
     </div>
     <MakeThis deviceIds={[deviceId]} locale="ja" surface="build_page" />
+    <DeviceUsesLinks deviceIds={[deviceId]} locale="ja" />
     <section className={styles.section}><h2>始める前に</h2>
       <p>本体の型番とリビジョンを部品表と照合し、手持ちの部品に印を付けてください。最初に確認したい動作を一つ決めておくと、作業結果を記録しやすくなります。</p>
       {plan.difficulty && <p>製作難易度 <strong>{{green:"初級",blue:"中級",black:"上級"}[plan.difficulty.level]}</strong></p>}

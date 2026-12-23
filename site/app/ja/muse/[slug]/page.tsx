@@ -1,3 +1,4 @@
+import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { BuildShort } from "@/components/shorts/BuildShort";
 import { withStock } from "@/lib/ui/stock";
 import Link from "next/link";
@@ -53,6 +54,7 @@ export default async function Page({ params }: Props) {
     <TellMyAgent prompt={prompt} surface="board_page_ja" locale="ja" label="AIに渡す指示をコピー" />
   </div>
   <MakeThis deviceIds={[device.id]} locale="ja" surface="board_page" />
+  <DeviceUsesLinks deviceIds={[device.id]} locale="ja" />
   {render && <figure className={styles.boardFigure}>
     <EagerImage src={render.hero.src} width={render.hero.width} height={render.hero.height} alt={`${device.name} の外観を示す3Dレンダリング`} fetchPriority="high" />
     <figcaption><a href={`/ja/gallery#view=${device.id}`}>ギャラリーで外観を見る ↗</a>{credit && <> · <a href={credit.href} rel="license noopener">{credit.text.ja}</a></>}</figcaption>

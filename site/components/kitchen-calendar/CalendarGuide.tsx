@@ -1,3 +1,4 @@
+import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/page-metadata";
 import { jsonForScript, SEO_SITE_URL as origin } from "@/lib/seo-schema";
@@ -197,6 +198,7 @@ export function CalendarGuide({ locale }: { locale: Locale }) {
         <summary>{question}</summary><p>{answer}</p>
       </details>)}</div>
     </section>
+    <DeviceUsesLinks deviceIds={["apple-ipad-mini-4"]} locale={locale} from="/displays/kitchen-calendar" />
     <section className={s.step} id="research">
       <div><h2>{t("Sources & files", "出典とファイル")}</h2><p className={s.fine}>{t("Reviewed December 12, 2026", "2026年12月12日確認")}</p></div>
       <div>
