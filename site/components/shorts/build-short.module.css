@@ -1,0 +1,10 @@
+.short { display: grid; grid-template-columns: minmax(0, 270px) minmax(0, 1fr); align-items: center; gap: clamp(20px, 4vw, 48px); padding: clamp(30px, 5vw, 52px) 0 0; }
+.short video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 14px; background: #0b0e0c; }
+.short h2 { margin: 0 0 12px; font-size: clamp(1.45rem, 3vw, 2.1rem); line-height: 1.2; letter-spacing: -.02em; }
+.short h2:lang(ja) { word-break: auto-phrase; letter-spacing: -.01em; }
+.short p { max-width: 46ch; margin: 0 0 10px; }
+.note { font-size: .86rem; opacity: .75; }
+@media (max-width: 620px) {
+  .short { grid-template-columns: minmax(0, 1fr); }
+  .short video { max-width: 300px; margin-inline: auto; }
+}

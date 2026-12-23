@@ -1,3 +1,4 @@
+import { BuildShort } from "@/components/shorts/BuildShort";
 import Link from "next/link";
 import { japaneseDate, japaneseSellersFor, yen } from "@/lib/japanese-sellers";
 import { jsonForScript } from "@/lib/seo-schema";
@@ -100,6 +101,8 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
           {useCase.whatYouGet[locale].map((line) => <li key={line}>{line}</li>)}
         </ul>
       </section>
+
+      <BuildShort path={`/uses/${useCase.slug}`} locale={locale} />
 
       <section className={styles.section} aria-labelledby="how">
         <h2 id="how">{t("How it works", "しくみ")}</h2>

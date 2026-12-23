@@ -73,7 +73,7 @@
     ],
     "pc": [
       "Networked computer",
-      "Browser, Meshroom-compatible GPU, Blender and SD reader if imaging."
+      "Browser, NVIDIA GPU for Meshroom, Blender and SD reader if imaging."
     ]
   },
   "sources": [

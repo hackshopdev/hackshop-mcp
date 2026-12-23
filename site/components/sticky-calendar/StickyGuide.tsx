@@ -3,6 +3,7 @@ import { pageMetadata } from "@/lib/page-metadata";
 import { jsonForScript, SEO_SITE_URL as origin } from "@/lib/seo-schema";
 import { guide, config, device, evidence, evidenceJa, metadataCopy, price, published, readme, render, repo } from "@/lib/sticky-calendar";
 import { brief, commands, instructions, sources } from "./instructions";
+import { BuildShort } from "../shorts/BuildShort";
 import s from "../kitchen-calendar/calendar.module.css";
 import own from "./sticky.module.css";
 
@@ -117,6 +118,8 @@ export function StickyGuide({ locale }: { locale: Locale }) {
         </div>
       </div>
     </section>
+
+    <BuildShort path="/displays/sticky-calendar" locale={locale} />
 
     {steps.map(({ id, name, text, more }, i) => <section className={s.step} id={id} key={id}>
       <div><span className={s.number}>0{i + 1}</span><h2>{name}</h2></div>

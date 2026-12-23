@@ -311,7 +311,7 @@
           "cube"
         ],
         "link": [
-          "Color and radius settings",
+          "Radius setting",
           "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/config.yaml"
         ],
         "files": []
@@ -671,7 +671,7 @@
           "cube"
         ],
         "link": [
-          "色と半径の設定",
+          "半径の設定",
           "https://github.com/waveshareteam/ugv_rpi/blob/3ae9f203f61bfaaf123ee376f78247d007880b0c/config.yaml"
         ],
         "files": []

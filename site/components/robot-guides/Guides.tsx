@@ -1,3 +1,4 @@
+import { BuildShort } from "@/components/shorts/BuildShort";
 import { GuideCardLink } from "./GuideCardLink";
 import { PrintLibrary } from "./PrintLibrary";
 import {
@@ -233,6 +234,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
             <a href="#simulation">{ja ? "動作試験" : "Simulation"}</a>
             <a href="#downloads">{ja ? "ダウンロード" : "Downloads"} ↓</a>
           </nav>
+          <BuildShort path={`/guides/${g.slug}`} locale={ja ? "ja" : "en"} />
           <section id="checklist" className={s.section}>
             <div className={s.heading}>
               <div>

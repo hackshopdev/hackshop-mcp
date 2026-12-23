@@ -1,3 +1,4 @@
+import { BuildShort } from "@/components/shorts/BuildShort";
 import { withStock } from "@/lib/ui/stock";
 import { pageMetadata } from "@/lib/page-metadata";
 import { MakeThis } from "@/components/uses/MakeThis";
@@ -162,6 +163,7 @@ export default async function ResourceArticle({ params }: Props) {
         {ARTICLE_PROJECTS[post.slug] ? (
           <MakeThis projects={ARTICLE_PROJECTS[post.slug]} locale="en" surface="article" boardName={null} />
         ) : null}
+        <BuildShort path={`/resources/${post.slug}`} locale="en" />
         <div className={styles.articleLayout}>
           <article className={styles.article}>
             <HardwareGuideMedia slug={post.slug} />
