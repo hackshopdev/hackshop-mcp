@@ -1,4 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+vi.mock("../site/node_modules/next/navigation.js", async (original) => ({
+  ...(await original<object>()),
+  useRouter: () => ({ push: () => undefined }),
+  usePathname: () => "/uses",
+}));
 import { createElement } from "../site/node_modules/react";
 import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
 import { UseCasePage } from "../site/components/uses/UseCasePage";

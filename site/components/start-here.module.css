@@ -1,0 +1,103 @@
+/* "Start here": the next step on pages people reach from search. */
+.block {
+  box-sizing: border-box;
+  margin: 0 0 36px;
+  padding: 18px 20px;
+  border: 1px solid var(--hs-line);
+  border-radius: 14px;
+  background: var(--hs-panel);
+}
+
+.block .heading {
+  margin: 0 0 4px;
+  color: var(--hs-text);
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  line-height: 1.35;
+}
+
+.block .intro {
+  margin: 0 0 14px;
+  color: var(--hs-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--hs-line);
+  border-radius: 10px;
+  background: var(--hs-panel-raised);
+}
+
+.text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  min-width: 0;
+  color: var(--hs-text);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.price {
+  color: var(--hs-accent-text);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.note {
+  flex-basis: 100%;
+  color: var(--hs-muted);
+  font-size: 14px;
+}
+
+.button {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--hs-accent);
+  color: var(--hs-bg);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--hs-accent-hover);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.block .more {
+  margin: 6px 0 -8px;
+}
+
+.block .more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--hs-accent-text);
+  font-size: 15px;
+}

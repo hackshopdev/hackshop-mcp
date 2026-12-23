@@ -22,7 +22,10 @@ export function DevicePicture({ deviceId, name, locale = "en" }: { deviceId: str
     caption: { en: "3D render, not a photo.", ja: "3Dレンダリング画像です。" } }} />;
 }
 
-/** Title on the left, picture on the right; stacked on a phone. Without a picture the title keeps its own layout. */
-export function LeadSplit({ picture, children }: { picture: ReactNode; children: ReactNode }) {
-  return picture ? <div className={styles.split}><div>{children}</div>{picture}</div> : <>{children}</>;
+/**
+ * Title on the left, picture on the right; stacked on a phone. Without a picture the title keeps its own layout.
+ * `action` is the page's next step: under both on a wide screen, between title and picture on a phone.
+ */
+export function LeadSplit({ picture, action, children }: { picture: ReactNode; action?: ReactNode; children: ReactNode }) {
+  return picture ? <div className={styles.split}><div>{children}</div>{action && <div className={styles.action}>{action}</div>}{picture}</div> : <>{children}{action}</>;
 }

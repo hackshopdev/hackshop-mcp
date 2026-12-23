@@ -1,3 +1,4 @@
+import { StartHere } from "@/components/StartHere";
 import { BuildShort } from "@/components/shorts/BuildShort";
 import { withStock } from "@/lib/ui/stock";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -142,7 +143,10 @@ export default async function ResourceArticle({ params }: Props) {
       <SiteHeader />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(jsonLd) }} />
       <div className={styles.shell}>
-        <LeadSplit picture={lead ? <LeadPicture lead={lead} /> : null}>
+        <LeadSplit
+          picture={lead ? <LeadPicture lead={lead} /> : null}
+          action={<StartHere path={`/resources/${post.slug}`} locale="en" placement="top" />}
+        >
         <header className={styles.articleHero}>
           <p className={styles.eyebrow}>{post.pillar ? "Deep guide" : "Field guide"}</p>
           <h1>{post.title}</h1>
