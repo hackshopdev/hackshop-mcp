@@ -31,7 +31,7 @@ export default function WorkbenchPage() {
         <header className={s.head}>
           <div>
             <h1>3D workbench</h1>
-            <p>Pull a kit apart, trace its wiring pin by pin, and price the build. Then download the files and print it.</p>
+            <p>Pull a kit apart, trace its wiring pin by pin, and price the build. Use the available build guides and downloads where provided.</p>
           </div>
         </header>
         <div className={s.grid}>
@@ -51,7 +51,7 @@ export default function WorkbenchPage() {
         </div>
         <div className={s.below}>
           <section><h2>Digital prototypes</h2><p>Nobody has built these kits yet. The CAD was checked for fit, but print a test piece and measure your parts before you commit.</p></section>
-          <section><h2>Where the models come from</h2><p>Four kits are from the <a href="https://conjureanything.com/foundry">Conjure Anything Foundry</a>. The voice assistant uses Seeed&apos;s own board CAD and our printed plinth.</p></section>
+          <section><h2>Where the models come from</h2><p>Four previews preserve geometry originally made by the Conjure Anything Foundry. Their printable CAD and PDF files are no longer available; inspect the local 3D models here instead. The voice assistant uses Seeed&apos;s own board CAD and our printed plinth.</p></section>
           <section><h2>More to build</h2><p>See the <Link href="/guides">build guides</Link> for full instructions, or the <Link href="/kits">starter kits</Link> other makers have shared.</p></section>
         </div>
       </div>

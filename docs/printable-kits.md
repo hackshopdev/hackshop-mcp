@@ -1,32 +1,17 @@
-# Conjure Anything printable kits
+# Digital prototype workbench
 
-`find_build_guides` returns eight printable kits made by [Conjure Anything](https://conjureanything.com/foundry). Hackshop links to them. The files live on the Conjure Anything site.
+Hackshop hosts four local interactive previews of previously published Conjure Anything prototypes. The original printable source files, receipts and PDFs are unavailable. No kit has been physically built or tested. The workbench has local 3D models, parts estimates, assembly steps and wiring where applicable.
 
-Maturity label: `digital-prototype`. Software has checked the geometry. No kit has been physically built, by Hackshop or by Conjure Anything.
-
-| Kit | Electronics | Printed parts | Page |
-| --- | --- | --- | --- |
-| Kippo A03 desk companion | XIAO ESP32-S3, 1.54-inch OLED, FS90 servo | 7, including two test coupons | https://conjureanything.com/foundry/kippo-a03 |
-| Desk CO2 gauge pod | XIAO ESP32-C3, SCD-41, 0.96-inch OLED | 3 | https://conjureanything.com/foundry/co2-pod |
-| Four-key macro pad | XIAO ESP32-C3, four MX switches | 2 | https://conjureanything.com/foundry/macro-pad |
-| MagSafe and AirPods dock | MagSafe charger | 3 | https://conjureanything.com/foundry/magsafe-dock |
-| Headphone and controller clamp | None | 5 | https://conjureanything.com/foundry/headphone-clamp |
-| Exponential phone horn | None | 3 | https://conjureanything.com/foundry/acoustic-horn |
-| Camera and light arm | None | 9 | https://conjureanything.com/foundry/camera-arm |
-| Cable comb and brick cradle | None | 2 | https://conjureanything.com/foundry/cable-comb |
-
-## Files for each kit
-
-All paths start with `https://conjureanything.com/foundry/<slug>/`.
-
-| File | Contents |
+| Prototype | Local preview |
 | --- | --- |
-| `<slug>-step.zip` | Assembly and one STEP file per printed part |
-| `<slug>-stl.zip` | STL files in print orientation |
-| `<slug>.glb` | Named parts in metres, Y up. Each node has `explode`, `step`, `kind` and `mass_g` in its extras |
-| `<slug>-build-guide.pdf` | Drawings, print settings, steps and a parts list with links |
-| `physics.json` | Input for the simulation, described below |
-| `receipt.json` | Every check with its measured value, and a SHA-256 for each file above |
+| kippo-a03 | https://www.hackshop.dev/workbench/kippo-a03 |
+| magsafe-dock | https://www.hackshop.dev/workbench/magsafe-dock |
+| macro-pad | https://www.hackshop.dev/workbench/macro-pad |
+| co2-pod | https://www.hackshop.dev/workbench/co2-pod |
+
+The headphone clamp, acoustic horn, camera arm and cable comb are no longer included in the guide search because they have no available local preview or downloadable source. For available printable projects, start at [Hackshop build guides](https://www.hackshop.dev/guides).
+
+## Historical methods (not current downloads)
 
 ## What the receipt proves
 
@@ -52,7 +37,7 @@ Two lessons that apply to any simulator:
 1. Contact a flat desk through points at the corners of the footprint. A many-sided face or a triangle mesh tipped at the wrong angle in Rapier. Points brought every kit within 1.5 degrees of the CAD figure.
 2. Compare the simulator with a calculated answer before trusting it. A 100 mm cube must tip at 45 degrees.
 
-You can run the same tests at `https://conjureanything.com/foundry/<slug>/test`.
+The former hosted simulator and downloadable receipts are no longer available. These notes document the historical methodology, not newly verified results.
 
 ## For agents
 

@@ -134,6 +134,14 @@ describe("the five kits", () => {
     expect(KITS.map((kit) => kit.slug)).toEqual(["kippo-a03", "voice-assistant", "co2-pod", "macro-pad", "magsafe-dock"]);
   });
 
+  it("links only to available local guides and never promises retired downloads", () => {
+    for (const kit of KITS) {
+      expect(kit.guide.href).toMatch(/^\/guides/);
+      expect(kit.files.every(file => file.url.startsWith("/"))).toBe(true);
+      if (kit.slug !== "voice-assistant") expect(kit.files).toEqual([]);
+    }
+  });
+
   for (const kit of KITS) describe(kit.slug, () => {
     const nodes = model(kit.slug);
     const parts = new Map<string, Node[]>();
@@ -192,7 +200,7 @@ describe("the five kits", () => {
         expect(Math.hypot(...part.axis)).toBeCloseTo(1, 3);
       }
       expect(kit.proof).toMatch(/not (been )?(physically )?built|hasn't been built/i);
-      expect(kit.files.map((file) => file.kind)).toEqual(["STL", "STEP", "PDF"]);
+      expect(kit.files.map((file) => file.kind)).toEqual(kit.slug === "voice-assistant" ? ["STL", "STEP", "PDF"] : []);
     });
   });
 });

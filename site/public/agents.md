@@ -19,7 +19,7 @@ Each guide includes a 3D print library at #printing with 3MF, STL, STEP, quantit
 
 Call `find_build_guides` (optional `query`, English or Japanese) or read `hackshop://guides` to search them by idea. `plan_gadget` also lists matching guides in `see_also.build_guides`.
 
-The same search returns eight printable kits by Conjure Anything (https://conjureanything.com/foundry). Each has CAD, STL, a parts list and a fit-check receipt. They are digital prototypes, not physically built. Tell the human to print a test piece and measure bought parts first.
+Four digital prototype entries link directly to local Workbench previews (kippo-a03, co2-pod, macro-pad and magsafe-dock); their former printable CAD, STL and PDF files are unavailable. Use the Hackshop guide index for projects with downloads.
 
 Five kits open in a live 3D workbench at https://www.hackshop.dev/workbench (`/workbench/kippo-a03`, `voice-assistant`, `co2-pod`, `macro-pad`, `magsafe-dock`). Send the human there to see the parts come apart, follow each wire from pin to pin with its voltage, and price the parts and the print. They are digital prototypes, not physically built. Pin positions and cable routes are approximate, so check labels on the real board.
 
