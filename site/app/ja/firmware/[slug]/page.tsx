@@ -1,3 +1,4 @@
+import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import Link from "next/link";
 import { MakeThis } from "@/components/uses/MakeThis";
 import { notFound } from "next/navigation";
@@ -32,6 +33,7 @@ export default async function Page({ params }: Props) {
   return <ContentPage category={families[p.family] ?? p.family} title={firmwareTitle(p)} intro={firmwareDescription(p)}
     picture={originalTile(p.device_id) && <DevicePicture deviceId={p.device_id} name={p.targets[0]?.marketing_name ?? firmwareTitle(p)} locale="ja" />}>
     <MakeThis deviceIds={[p.device_id]} locale="ja" surface="firmware_page" />
+    <DeviceUsesLinks deviceIds={[p.device_id]} locale="ja" />
     <ContentSection title="対象機種と必須の識別情報">
       <p>{firmwareNote(p)}</p>
       {p.family === ECHO_HUB_FAMILY && <p>ほかの Echo については、<Link href={ECHO_HUB_PATHS.ja}>Amazon Echo の対応機種一覧</Link>で型番ごとに確認できます。</p>}

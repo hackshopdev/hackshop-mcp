@@ -1,3 +1,5 @@
+import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
+import { guideHardware } from "@/lib/robot-guides/related";
 import { BuildShort } from "@/components/shorts/BuildShort";
 import { GuideCardLink } from "./GuideCardLink";
 import { PrintLibrary } from "./PrintLibrary";
@@ -234,6 +236,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
             <a href="#simulation">{ja ? "動作試験" : "Simulation"}</a>
             <a href="#downloads">{ja ? "ダウンロード" : "Downloads"} ↓</a>
           </nav>
+          <DeviceUsesLinks deviceIds={guideHardware.find((item) => item.slug === g.slug)?.devices ?? []} locale={l} from={guidePath(g, "en")} />
           <BuildShort path={`/guides/${g.slug}`} locale={ja ? "ja" : "en"} />
           <section id="checklist" className={s.section}>
             <div className={s.heading}>

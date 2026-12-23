@@ -50,3 +50,4 @@
 .heroAction { margin-bottom: 24px; }
 .heroAction:empty { display: none; }
 .heroAction > * { margin-bottom: 0; }
+.contained { width: var(--page-width); margin: 0 auto; }

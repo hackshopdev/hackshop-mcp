@@ -27,6 +27,11 @@
   padding-bottom: 88px;
 }
 
+.contained {
+  width: var(--page-width);
+  margin: 0 auto;
+}
+
 .breadcrumbs {
   display: flex;
   flex-wrap: wrap;

@@ -1,3 +1,4 @@
+import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { BuildShort } from "@/components/shorts/BuildShort";
 import { StockPill } from "@/components/StockPill";
 import { withStock } from "@/lib/ui/stock";
@@ -158,6 +159,7 @@ export default async function BoardPage({ params }: Props) {
           </div>
         </section>
         <MakeThis deviceIds={[row.device.id]} locale="en" surface="board_page" />
+        <DeviceUsesLinks deviceIds={[row.device.id]} locale="en" />
         <BuildShort path={`/muse/${slug}`} locale="en" />
 
         </>}

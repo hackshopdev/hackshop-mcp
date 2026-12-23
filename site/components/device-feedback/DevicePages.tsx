@@ -1,4 +1,6 @@
 import { makerProjects, makerProjectPath } from "@/lib/maker-projects";
+import { DeviceUses } from "../device-uses/DeviceUses";
+import { countUses, usesForDevice } from "@/lib/device-uses";
 import { DeviceEditorial } from "../editorial/DeviceEditorial";
 import { ModelTile } from "../renders/ModelTile";
 import { RelatedGuides } from "../robot-guides/RelatedGuides";
@@ -59,6 +61,7 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
   const base = ja ? "/ja" : "";
   const board = boardPath(id);
   const maker = makerProjects.find(item => item.deviceId === id);
+  const uses = usesForDevice(id, locale);
   return <Shell locale={locale}>
     <DeviceJsonLd reference={reference} />
     <Link href={base + "/devices"}>{titles[locale]}</Link>
@@ -72,6 +75,7 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
           {board && <Link href={base + board}>{ja ? "ボードの詳細" : "Board guide"}</Link>}
           {id === "seeed-reterminal-sticky" && <Link href={base + "/displays/sticky-calendar"}>{ja ? "家族カレンダーを作る" : "Make a family calendar"}</Link>}
           {id === "apple-ipad-mini-4" && <Link href={base + "/reverse-engineering/ipad-mini-4-browser-dashboard"}>{ja ? "卓上ダッシュボードを作る" : "Make a desk dashboard"}</Link>}
+          {uses && <a href="#uses">{ja ? `使用例（${countUses(uses)}件）` : `How it's been used (${countUses(uses)})`}</a>}
           <a href="#specs">{ja ? "仕様" : "Specifications"}</a>
           <a href="#reviews">{ja ? "ユーザーの評価" : "Owner reviews"}</a>
         </div>
@@ -84,6 +88,7 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
         </a>}
     </header>
     <MakeThis deviceIds={[id]} locale={locale} surface="device_page" />
+    <DeviceUses uses={uses} locale={locale} />
     <DeviceEditorial deviceId={id} locale={locale} />
     <DeviceSpecs reference={reference} locale={locale} />
     <DeviceRelated reference={reference} locale={locale} />

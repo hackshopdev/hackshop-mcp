@@ -1,3 +1,4 @@
+import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/page-metadata";
 import { jsonForScript, SEO_SITE_URL as origin } from "@/lib/seo-schema";
@@ -155,6 +156,7 @@ export function StickyGuide({ locale }: { locale: Locale }) {
         <summary>{question}</summary><p>{answer}</p>
       </details>)}</div>
     </section>
+    <DeviceUsesLinks deviceIds={[device]} locale={locale} from="/displays/sticky-calendar" />
     <section className={s.step} id="research">
       <div><h2>{t("Sources & files", "出典とファイル")}</h2><p className={s.fine}>{t("Reviewed December 19, 2026", "2026年12月19日確認")}</p></div>
       <div>
