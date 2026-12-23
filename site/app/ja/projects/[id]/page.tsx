@@ -12,5 +12,5 @@ export async function generateMetadata({ params }: Props) {
 }
 export default async function Page({ params }: Props) {
   const { id } = await params;
-  return <div className={styles.page}><Link href="/ja/projects">保存した工作に戻る</Link><h1>工作の編集</h1><UtilitiesProject key={id} id={id} /></div>;
+  return <div className={styles.page}><Link href="/ja/projects">保存した工作に戻る</Link><h1>製作の部品と手順</h1><UtilitiesProject key={id} id={id} /></div>;
 }

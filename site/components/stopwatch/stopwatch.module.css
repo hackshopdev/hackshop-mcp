@@ -95,6 +95,7 @@
 .buyPrimary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; background: var(--hs-accent); color: #111; font-weight: 700; text-decoration: none; }
 .buySecondary { color: #cfebd9; text-decoration: underline; text-underline-offset: .2em; font-size: .9rem; min-height: 44px; display: inline-flex; align-items: center; }
 .buyBox .buyNote { flex-basis: 100%; margin: 0; color: var(--hs-muted); font-size: .78rem; max-width: none; }
+.guide .startNote { margin: 0 0 12px; color: var(--hs-muted); font-size: .88rem; }
 .buyNote a { color: #cfebd9; text-decoration: underline; }
 .running { padding: 34px 0 6px; }
 .running h2 { font-size: clamp(1.45rem, 3vw, 2.1rem); margin: 0 0 6px; }

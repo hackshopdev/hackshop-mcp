@@ -1,5 +1,8 @@
 import { BuildShort } from "@/components/shorts/BuildShort";
 import Link from "next/link";
+import { StartBuildButton } from "@/components/StartBuildButton";
+import { StartHere } from "@/components/StartHere";
+import { STARTABLE_USES } from "@/lib/start-here";
 import { japaneseDate, japaneseSellersFor, yen } from "@/lib/japanese-sellers";
 import { jsonForScript } from "@/lib/seo-schema";
 import {
@@ -41,6 +44,7 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
   const [primary, ...moreBuild] = useCase.build;
   // Hackshop has its own build page only when the primary link is one.
   const hackshopBuild = primary.href.startsWith("/build/") || primary.href.startsWith("/muse/");
+  const startable = STARTABLE_USES.has(useCase.slug);
   const t = (en: string, jp: string) => (ja ? jp : en);
 
   return (
@@ -87,13 +91,26 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
             <li><span>{t("Board", "ボード")}</span>{hardware.priceUsd || jpSellers[0] || useCase.priceNote ? useCasePriceLabel(useCase, locale) : t("You already own it", "手持ちの機器")}</li>
           </ul>
           <div className={styles.actions}>
-            <TrackedLink href={localHref(primary, locale)} cta="build" className={styles.primary}>
+            {startable ? (
+              <StartBuildButton
+                deviceId={useCase.featured}
+                locale={locale}
+                source={`use_page:${useCase.slug}`}
+                label={t("Start this build", "この製作を始める")}
+                busyLabel={ja ? "作成中…" : undefined}
+                className={styles.primary}
+              />
+            ) : null}
+            <TrackedLink href={localHref(primary, locale)} cta="build" className={startable ? styles.secondary : styles.primary}>
               {primary.label[locale]} {primary.href.startsWith("http") ? "↗" : "→"}
             </TrackedLink>
             <a href="#need" className={styles.secondary}>{t("What you need ↓", "必要なもの ↓")}</a>
           </div>
+          {startable ? <p className={styles.startNote}>{t("Opens a parts list and a step-by-step checklist. Free, no account needed.", "部品リストと手順のチェックリストが開きます。無料、登録は不要です。")}</p> : null}
         </div>
       </section>
+
+      <div className={styles.startHere}><StartHere path={`/uses/${useCase.slug}`} locale={locale} placement="top" /></div>
 
       <section className={styles.section} aria-labelledby="get">
         <h2 id="get">{t("What you get", "できること")}</h2>

@@ -13,6 +13,7 @@ export function StartBuildButton({
   className,
   style,
   label = "Start this build",
+  accessibleLabel,
   locale = "en",
   busyLabel = "Starting…",
 }: {
@@ -23,6 +24,8 @@ export function StartBuildButton({
   className?: string;
   style?: CSSProperties;
   label?: string;
+  /** Fuller name for screen readers when several short buttons sit together. */
+  accessibleLabel?: string;
   locale?: "en" | "ja";
   busyLabel?: string;
 }) {
@@ -37,6 +40,7 @@ export function StartBuildButton({
       className={className}
       style={style}
       disabled={busy}
+      aria-label={busy ? undefined : accessibleLabel}
       onClick={async () => {
         setBusy(true);
         try {

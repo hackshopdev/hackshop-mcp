@@ -1,3 +1,4 @@
+import { StartHere } from "@/components/StartHere";
 import { MakerGuide } from "@/components/maker-projects/MakerGuide";
 import { MakeThis } from "@/components/uses/MakeThis";
 import { makerProjects } from "@/lib/maker-projects";
@@ -154,6 +155,7 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
           </aside>
         </header>
         <MakeThis deviceIds={example.catalog_device_ids} locale="en" surface="library_page" />
+        <StartHere path={`/reverse-engineering/${example.id}`} locale="en" placement="top" />
 
         {project && <BenchProjectGuide project={project} />}
         {slug === ipadDashboardSlug && <IpadMiniDashboard locale="en" />}

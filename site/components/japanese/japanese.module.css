@@ -45,4 +45,8 @@
 @media (min-width: 900px) {
   .heroSplit { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,440px); align-items: center; gap: 40px; padding-block: 40px 8px; }
   .heroSplit .hero { padding: 0; }
+  .heroSplit .heroAction { order: 1; grid-column: 1 / -1; margin: 0; }
 }
+.heroAction { margin-bottom: 24px; }
+.heroAction:empty { display: none; }
+.heroAction > * { margin-bottom: 0; }

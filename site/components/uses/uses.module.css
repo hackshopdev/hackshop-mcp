@@ -43,6 +43,11 @@
 .page .primary, .page .secondary { display: inline-flex; align-items: center; min-height: 44px; border-radius: 10px; font-weight: 680; padding: 10px 16px; text-decoration: none; }
 .page .primary { background: var(--hs-accent); color: #111; }
 .page .secondary { border: 1px solid #56615b; color: var(--hs-text); }
+.page button.primary { border: 0; font: inherit; font-weight: 680; cursor: pointer; }
+.page button.primary:disabled { opacity: .6; cursor: wait; }
+.startNote { margin: 4px 0 0; color: var(--hs-muted); font-size: .88rem; }
+.startHere:not(:empty) { padding-top: clamp(24px, 4vw, 40px); }
+.startHere > * { margin-bottom: 0; }
 
 .section { padding: clamp(30px, 5vw, 52px) 0 0; scroll-margin-top: 72px; }
 .getList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; padding: 0; margin: 0; list-style: none; }

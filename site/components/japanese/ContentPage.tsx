@@ -4,15 +4,18 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import styles from "./japanese.module.css";
 
-export function ContentPage({ category, title, intro, children, cover, picture }: {
-  category: string; title: string; intro: string; cover?: "resources"; picture?: ReactNode; children: ReactNode;
+export function ContentPage({ category, title, intro, children, cover, picture, action }: {
+  category: string; title: string; intro: string; cover?: "resources"; picture?: ReactNode;
+  /** The page's next step: under the picture on a wide screen, above it on a phone. */
+  action?: ReactNode; children: ReactNode;
 }) {
   const hero = <header className={styles.hero}>
       <p className={styles.eyebrow}>{category}</p><h1>{title}</h1><p>{intro}</p>
     </header>;
-  if (picture) return <article className={styles.page}><div className={styles.heroSplit}>{hero}{picture}</div>{children}</article>;
+  if (picture) return <article className={styles.page}><div className={styles.heroSplit}>{hero}{action && <div className={styles.heroAction}>{action}</div>}{picture}</div>{children}</article>;
   return <article className={styles.page}>
     {cover ? <CollectionCover kind={cover} locale="ja">{hero}</CollectionCover> : hero}
+    {action}
     {children}
   </article>;
 }
