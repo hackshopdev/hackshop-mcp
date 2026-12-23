@@ -23,7 +23,7 @@ const RENDER = {
 };
 
 /** Films with a Japanese voice and captions, in seconds. */
-const JAPANESE: Readonly<Record<string, number>> = { pi: 36, echo: 37, stopwatch: 38 };
+const JAPANESE: Readonly<Record<string, number>> = { pi: 36, echo: 37, stopwatch: 38, watch3: 39 };
 
 const short = (key: string, seconds: number, en: string, ja: string, note = RENDER): BuildShort => ({
   key,
@@ -50,6 +50,10 @@ export const SHORTS: Readonly<Record<string, BuildShort>> = {
   }),
   "/muse/stackchan": short("stackchan", 38, "A desk robot that moves while Muse thinks", "Museが考えるあいだ動く卓上ロボット"),
   "/muse/stopwatch": short("stopwatch", 37, "Hold one button and ask", "ボタンを押して質問"),
+  "/reverse-engineering/m5stack-stopwatch-bench-counter": short("watch3", 38, "One StopWatch, three more gadgets", "StopWatchで作れる3つの道具", {
+    en: "3D render with example screens. The trackpad and the globe are other makers' projects that run on their own units. Hackshop's counter compiles but has not been tested on a real StopWatch.",
+    ja: "画面の内容が例の3D映像です。トラックパッドと地球儀は、それぞれの作者が実機で確認した作品です。Hackshopのカウンターはコンパイル確認のみで、実機では未検証です。",
+  }),
   "/resources/muse-on-a-raspberry-pi": short("pi", 35, "One sentence turns on the lamp", "ひと言でランプを点ける"),
 };
 

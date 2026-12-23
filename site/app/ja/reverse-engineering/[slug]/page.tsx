@@ -1,5 +1,6 @@
 import { StartHere } from "@/components/StartHere";
 import { MakerGuide } from "@/components/maker-projects/MakerGuide";
+import { BuildShort } from "@/components/shorts/BuildShort";
 import { MakeThis } from "@/components/uses/MakeThis";
 import { makerProjects } from "@/lib/maker-projects";
 import { IpadMiniDashboard, ipadDashboardSlug } from "@/components/editorial/IpadMiniDashboard";
@@ -57,6 +58,7 @@ export default async function Page({ params }: Props) {
     picture={<TeardownPicture example={p} locale="ja" />}>
     <MakeThis deviceIds={p.catalog_device_ids} locale="ja" surface="library_page" />
     <StartHere path={"/reverse-engineering/" + p.id} locale="ja" placement="top" />
+    <BuildShort path={`/reverse-engineering/${p.id}`} locale="ja" />
     {bench && <BenchProjectGuide project={japaneseBench(bench)} locale="ja" />}
     {p.id === ipadDashboardSlug && <IpadMiniDashboard locale="ja" />}
     <ContentSection title="資料が扱う機器"><p>{p.device_name}</p>
