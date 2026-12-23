@@ -6,6 +6,7 @@ const topics: Record<string, string> = {
   "m5stack-stopwatch-bench-counter": "M5Stack StopWatch で作る卓上カウンター",
   "geekmagic-ultra-desk-signal": "GeekMagic SmallTV Ultra で作る集中サイン",
   "biuframe-synergy-10x1-dashboard": "BIUFRAME Synergy 10X1 の家庭用ダッシュボード",
+  "skylight-calendar-15-local-dashboard": "Skylight Calendar 15 インチを自作ダッシュボードとして再利用",
   "aimor-pf1007l-photo-frame": "PF1007L 写真フレームの機種差と Linux 表示環境",
   "echo-show-5-2nd-gen-hey-muse": "Echo Show 5 第2世代での Muse 表示の記録",
   "echo-dot-and-echo-2-local-assist": "Echo Dot と Echo 2 の音声端末としての再利用",
