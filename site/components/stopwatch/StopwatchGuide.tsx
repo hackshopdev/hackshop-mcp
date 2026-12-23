@@ -92,6 +92,7 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
       <MakeThis deviceIds={[deviceId]} locale={locale} surface="board_page" boardName="StopWatch" />
       <BuildShort path="/muse/stopwatch" locale={locale} />
       {ja && <>
+        <BuildShort path="/reverse-engineering/m5stack-stopwatch-bench-counter" locale={locale} />
         <StopwatchProjects />
         <StopwatchProjectsVideo />
       </>}
