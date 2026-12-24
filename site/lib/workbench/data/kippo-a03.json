@@ -8,12 +8,12 @@
  },
  "limits": [
   "The study was never built. Touch response, cable wear, servo noise and heat are untested.",
-  "Wiring, the 1N5819 supply diode and firmware come from the A03 study and are unverified on hardware.",
-  "Servo horn and shaft offset vary by batch. Use the coupons."
+  "Firmware is not included. Wiring and the 1N5819 supply diode come from the A03 study and are unverified on hardware.",
+  "Servo horn and shaft offset vary by batch. Test-fit yours before the final print."
  ],
  "print_notes": [
   "PLA or PETG, 0.2 mm layers, 3 walls, 20 % infill.",
-  "Print P6 and P7 first. They test the servo and horn for a few grams of plastic.",
+  "The original study tested the servo and horn on two small pieces, P6 and P7. Their files are not available, so test-fit both parts before the final print.",
   "Only the head shell needs supports, under the front opening."
  ],
  "steps": [
@@ -28,7 +28,7 @@
   },
   {
    "title": "Fix the controller",
-   "text": "Flash the XIAO over USB first. Stick it to the floor on foam, clear of the tie slots.",
+   "text": "Flash the XIAO over USB first. Then solder on every lead that ends at the XIAO: the servo signal (D1), power (5V, through the diode) and ground, the seven display leads (3V3, GND, D10, D8, D3, D4, D5) and the touch lead (D0). You can't reach the pads after step 4, so label the free ends. Stick the board to the floor on foam, clear of the tie slots.",
    "check": "No exposed joint touches the screws.",
    "parts": [
     "E_xiao",
@@ -37,7 +37,7 @@
   },
   {
    "title": "Mount the servo",
-   "text": "Test the servo in coupon P6. Lower it into the deck and bolt both tabs with washers.",
+   "text": "Test-fit the servo. Lower it into the deck and bolt both tabs with washers.",
    "check": "The output shaft is centred on the deck within 0.5 mm.",
    "parts": [
     "P2_deck",
@@ -66,7 +66,7 @@
   },
   {
    "title": "Attach and lock the horn",
-   "text": "Check the horn against coupon P7. Bolt it under the head, centre the unloaded servo, then fit the centre screw.",
+   "text": "Test-fit the horn. Bolt it under the head, centre the unloaded servo, then fit the centre screw.",
    "check": "The head turns freely and does not lift off.",
    "parts": [
     "E_horn",
@@ -257,6 +257,17 @@
    "codes": [
     "FOIL"
    ]
+  },
+  {
+   "sku": "SparkFun COM-10926",
+   "name": "1N5819 Schottky diode",
+   "use": "Between the 5 V splice and the XIAO's 5V pad, stripe towards the XIAO",
+   "need": 1,
+   "pack": 1,
+   "price": null,
+   "url": "https://www.sparkfun.com/schottky-diode.html",
+   "checked": "2026-12-24",
+   "codes": []
   },
   {
    "sku": "Pololu 1077",

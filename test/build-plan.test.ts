@@ -161,6 +161,7 @@ describe("buildPlan", () => {
 
     expect(plan.steps.map((step) => step.id)).toEqual([
       "parts",
+      "sd-card",
       "assemble",
       "token",
       "install",

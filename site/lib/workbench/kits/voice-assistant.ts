@@ -39,6 +39,7 @@ export const voice: Kit = {
   limits: [
     "Spoken replies from the Muse app haven't been verified on this board. Replies currently appear as text.",
     "The antenna position is a suggestion. Seeed's enclosure drawing leaves it out.",
+    "Set up the board before you put it in the case. The audio chip must run Seeed's 16 kHz I2S firmware v1.0.9, and flashing the XIAO is easier while BOOT is in reach. The full guide has both steps.",
     "Choose the pre-soldered XIAO version. The loose version needs 14 solder joints.",
   ],
   printNotes: ["PLA, 0.2 mm layers, 4 walls, 20% infill, no supports.", "PrusaSlicer 2.9.8 puts the plinth at 32.6 g."],

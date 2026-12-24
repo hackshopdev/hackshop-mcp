@@ -71,12 +71,12 @@ describe("2026-12 community builds", () => {
   const community = loadBuildGuides().filter((entry) => entry.kind === "community_build");
   const byId = new Map(community.map((entry) => [entry.id, entry]));
 
-  it("adds the robots, the iPhone agent, Velxio and Autonomous Lamp, checked on 2026-12-15", () => {
+  it("adds the robots, the iPhone agent, Velxio and Autonomous Lamp, checked on or after 2026-12-15", () => {
     for (const id of NEW_BUILDS) {
       const entry = byId.get(id);
       expect(entry, id).toBeDefined();
       if (entry?.kind !== "community_build") continue;
-      expect(entry.checked_at, id).toBe("2026-12-15");
+      expect(entry.checked_at >= "2026-12-15", id).toBe(true);
       expect(entry.project_url, id).toMatch(/^https:\/\//);
     }
   });

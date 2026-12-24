@@ -430,6 +430,7 @@ function buildSteps(args: {
   if (args.platform.sdk_path === "linux") {
     return [
       partsStep(args.parts),
+      ...(partIdsMatching(args.parts, SD_CARD).length > 0 ? [sdCardStep()] : []),
       assembleStep(args.platform, args.board, args.printables),
       tokenStep(args.platform, "linux"),
       linuxInstallStep(args.platform),
@@ -941,6 +942,20 @@ function esphomeAdoptStep(platform: Platform): BuildPlanStep {
   };
 }
 
+const SD_CARD = /microsd|sd card/i;
+
+function sdCardStep(): BuildPlanStep {
+  return {
+    id: "sd-card",
+    title: "Write the SD card",
+    why: "The board starts from this card, and you need its login and network before you can install anything.",
+    body_md:
+      "In Raspberry Pi Imager, choose your board and Raspberry Pi OS Lite (64-bit). In the settings, enter a hostname, a username and password and your Wi-Fi, and turn on SSH. Then write the card, which erases it. After the board starts, connect from your computer with `ssh USER@HOSTNAME.local`.",
+    commands: [],
+    links: [{ label: "Raspberry Pi: getting started", url: "https://www.raspberrypi.com/documentation/computers/getting-started.html" }],
+  };
+}
+
 function linuxInstallStep(platform: Platform): BuildPlanStep {
   return {
     id: "install",
@@ -1370,7 +1385,7 @@ function linuxAssembly(parts: BuildPlanPart[], trySaying: string[]): AssemblySte
       ? "USB-C"
       : null;
   const steps: AssemblyStep[] = [];
-  const storage = partIdsMatching(parts, /microsd|sd card/i);
+  const storage = partIdsMatching(parts, SD_CARD);
   if (storage.length > 0) {
     steps.push(assemblyStep({
       action: "insert",
@@ -1424,7 +1439,7 @@ function linuxAssembly(parts: BuildPlanPart[], trySaying: string[]): AssemblySte
     action: "pair",
     part_ids: ["board"],
     tools: ["Muse app"],
-    instruction: "Pair from the Muse app within 10 minutes of install, or run sudo musegadget pair and add the device again.",
+    instruction: "Connect to the machine over SSH and run install.sh with your SDK token, as in the steps above. Pair from the Muse app within 10 minutes of install, or run sudo musegadget pair and add the device again.",
     check: "Muse app shows the gadget as connected.",
     verify: [
       { method: "command", command: "sudo musegadget info", expect: "The pairing state shows it is paired." },

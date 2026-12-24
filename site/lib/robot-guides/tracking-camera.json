@@ -103,7 +103,7 @@
       "cube": [
         "1 print",
         "Blue tracking cube",
-        "Bright, light blue matte PLA, 40 mm on each edge. Avoid navy and shiny filament.",
+        "Vivid sky blue or cyan matte PLA, 40 mm on each edge. Avoid pale, royal, navy and shiny blue filament.",
         null
       ]
     },
@@ -134,7 +134,7 @@
       {
         "title": "Print the two target parts",
         "actions": [
-          "Print tower.3mf upright on its 74 mm foot. Print target.3mf separately in bright matte blue. Use the individual settings below and cool both parts before measuring.",
+          "Print tower.3mf upright on its 74 mm foot. Print target.3mf separately in vivid matte sky blue or cyan. Use the individual settings below and cool both parts before measuring.",
           "Seat the cube in the square rim without force. Its center sits 134.2 mm above the table."
         ],
         "check": "A 40 mm cube in the 41.2 mm pocket has 0.6 mm clearance on each side.",
@@ -295,7 +295,7 @@
         "title": "Find the blue cube while locked",
         "actions": [
           "Select LOCK, then COLOR. Center the stand about 400 mm in front of the camera on an uncluttered desk. Remove other blue objects.",
-          "Check the overlay. The software looks for a bright, light blue and a minimum radius of 12 pixels, so navy is likely missed. Move closer within the clear area or improve lighting if detection drops."
+          "Check the overlay. The software looks for a vivid sky blue to cyan and a minimum radius of 12 pixels, so pale, royal and navy blues are likely missed. Move closer within the clear area or improve lighting if detection drops."
         ],
         "check": "The overlay follows only the cube. The camera remains stationary.",
         "view": "prints",
@@ -463,7 +463,7 @@
       "cube": [
         "1個造形",
         "青い立方体",
-        "明るい青のつや消しPLA。一辺40 mm。紺色は避けます。",
+        "鮮やかな空色かシアンのつや消しPLA。一辺40 mm。淡い水色、濃い青、紺色、光沢のある素材は避けます。",
         null
       ]
     },
@@ -494,7 +494,7 @@
       {
         "title": "台と立方体を造形",
         "actions": [
-          "tower.3mfは74 mm角の底を下に。target.3mfは別に青で造形。各設定で印刷してから冷却。",
+          "tower.3mfは74 mm角の底を下に。target.3mfは別に鮮やかな空色かシアンで造形。各設定で印刷してから冷却。",
           "無理なく台に載せ、中心高134.2 mmを確認します。"
         ],
         "check": "40 mm角に対し内寸41.2 mm、片側0.6 mmの余裕。",
@@ -517,7 +517,7 @@
       {
         "title": "Piと下部プレートを準備",
         "actions": [
-          "空のmicroSDの名前と容量を確認し、メーカー指定のPi 4B用OSを書き込みます。電源を切って挿入。",
+          "空のmicroSDの名前と容量を確認し、メーカーの手順に従い、Pi 4B用のRaspberry Pi OS Bookwormを書き込みます。電源を切って挿入。",
           "分解図通りに基板と支柱を並べ、フレキを通す余裕を残します。"
         ],
         "check": "はんだ面が金属に触れず、カードと端子に届きます。",
@@ -655,7 +655,7 @@
         "title": "ロック中に青を検出",
         "actions": [
           "LOCK、続けてCOLORを選択。カメラ前方約400 mmに台を置き、周囲から青い物を除きます。",
-          "青の検出円を確認。指定版が探すのは明るい青で、最小半径は12画素です。紺色は検出されにくくなります。見失う場合は安全な範囲で近づけるか照明を調整。"
+          "青の検出円を確認。指定版が探すのは鮮やかな空色からシアンで、最小半径は12画素です。淡い水色、濃い青、紺色は検出されにくくなります。見失う場合は安全な範囲で近づけるか照明を調整。"
         ],
         "check": "カメラが動かず、検出表示だけが立方体を追います。",
         "view": "prints",
