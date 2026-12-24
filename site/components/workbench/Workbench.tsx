@@ -76,6 +76,7 @@ export function Workbench({ kit }: { kit: Kit }) {
 
   const pickWire = (wire: Wire) => {
     setWireId(wire.id);
+    setPin(null);
     setModuleId(null);
     setPeek(null);
     setFocus({ wire: wire.id });

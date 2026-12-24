@@ -3,7 +3,7 @@ import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
 import { tune } from "./materials";
 
-/** A photographer's light tent: one big overhead softbox, two strips and a warm kicker. */
+/** A photographer's light tent: a broad key, narrow edge lights and a warm kicker. */
 export function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
   const scene = new THREE.Scene();
   const box = new THREE.BoxGeometry();
@@ -17,9 +17,11 @@ export function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture 
     mesh.lookAt(0, 0, 0);
     scene.add(mesh);
   };
-  panel(7, 5, [-2.5, 5.6, 1.5], 9);
-  panel(1.3, 7, [-8, 1.6, 3], 7, "#eef5ff");
-  panel(1, 6, [8, 2, -2.5], 11, "#fff1e2");
+  panel(6.8, 4.4, [-2.5, 5.6, 1.5], 9.6, "#fff6ed");
+  panel(1.15, 7, [-8, 1.6, 3], 9, "#d9ecff");
+  panel(0.85, 6, [8, 2, -2.5], 14, "#ffdfb5");
+  panel(0.4, 5.4, [6, 1.9, 7], 7, "#d9f1ff");
+  panel(5.5, 0.5, [0, 4.1, -7], 12, "#d3e9ff");
   panel(5, 1, [2, 1.6, 8.6], 2.4);
   panel(4, 1.6, [1, 2.5, -8.8], 6, "#e4f0ff");
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.03, 0.045, 0.036) }));
@@ -39,7 +41,7 @@ export function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture 
         .replace("1.0 - t1 * t1 - t2 * t2", "1.0 - Xi.x");
     }
   };
-  const target = generator.fromScene(scene, 0.015);
+  const target = generator.fromScene(scene, 0.006);
   generator.dispose();
   scene.traverse((node) => {
     if (node instanceof THREE.Mesh) { node.geometry.dispose(); (node.material as THREE.Material).dispose(); }
@@ -66,7 +68,7 @@ function matPrint(): THREE.CanvasTexture {
   g.lineWidth = 0.35;
   for (let mm = -180; mm <= 180; mm += 1) {
     const long = mm % 10 === 0 ? 4.4 : mm % 5 === 0 ? 3 : 1.8;
-    for (const side of [-1, 1]) { g.beginPath(); g.moveTo(mm, side * 130); g.lineTo(mm, side * (130 - long) + side * long * 0); g.moveTo(mm, side * 130); g.lineTo(mm, side * (130 - long)); g.stroke(); }
+    for (const side of [-1, 1]) { g.beginPath(); g.moveTo(mm, side * 130); g.lineTo(mm, side * (130 - long)); g.stroke(); }
   }
   g.textAlign = "left";
   g.font = "700 7px -apple-system, 'Helvetica Neue', Arial, sans-serif";
@@ -105,13 +107,18 @@ export function createBench(background: THREE.Color): THREE.Group {
   const slab = new THREE.ExtrudeGeometry(shape, { depth: MAT.h - 0.6, bevelEnabled: true, bevelThickness: 0.3, bevelSize: 0.5, bevelOffset: -0.5, bevelSegments: 3, curveSegments: 10 });
   slab.rotateX(-Math.PI / 2);
   slab.translate(0, -MAT.h + 0.3, 0);
-  const mat = tune(new THREE.MeshPhysicalMaterial({ color: "#0a3a2a", roughness: 0.78, specularIntensity: 0.45 }), (shader) => {
+  const mat = tune(new THREE.MeshPhysicalMaterial({ color: "#094539", roughness: 0.69, specularIntensity: 0.38 }), (shader) => {
     shader.uniforms.uPrint = { value: matPrint() };
     shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vMat; varying float vUp;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvMat = position; vUp = normal.y;");
     shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>
       varying vec3 vMat; varying float vUp; uniform sampler2D uPrint;
+      float stipple(vec2 p) {
+        vec3 v = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+        v += dot(v, v.yzx + 33.33);
+        return fract((v.x + v.y) * v.z) - 0.5;
+      }
       float hsGrid(vec2 p, float pitch, float width) {
-        vec2 w = fwidth(p); vec2 d = abs(fract(p / pitch + 0.5) - 0.5) * pitch;
+        vec2 w = max(fwidth(p), vec2(0.0001)); vec2 d = abs(fract(p / pitch + 0.5) - 0.5) * pitch;
         vec2 l = (1.0 - smoothstep(vec2(width) * 0.5, vec2(width) * 0.5 + w, d)) * clamp(width / w, 0.0, 1.0);
         return max(l.x, l.y);
       }`)
@@ -121,7 +128,11 @@ export function createBench(background: THREE.Color): THREE.Group {
         float inside = step(abs(p.x), 180.3) * step(abs(p.y), 130.3);
         float line = max(hsGrid(p, 10.0, 0.22) * 0.34, hsGrid(p + vec2(20.0, 30.0), 50.0, 0.4) * 0.62) * inside;
         float print = texture2D(uPrint, vec2(p.x / ${MAT.w.toFixed(1)} + 0.5, 0.5 - p.y / ${MAT.d.toFixed(1)})).a * 0.72;
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3, 0.66, 0.47), max(line, print) * 0.72);
+        // Millimetre-space grain stays on the vinyl as the camera moves.
+        float grain = stipple(floor(p * 5.0)) * (1.0 - smoothstep(0.08, 0.38, length(fwidth(p))));
+        float pool = 1.0 - smoothstep(35.0, 228.0, length((p + vec2(32.0, 12.0)) * vec2(0.87, 1.14)));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.67, 0.53), max(line, print) * 0.58);
+        diffuseColor.rgb *= (0.42 + 0.72 * pool) * (1.0 + grain * 0.18);
       }`);
   }, "mat");
   const mesh = new THREE.Mesh(mergeVertices(slab), mat);

@@ -36,7 +36,9 @@ export interface StageProps {
   onStep?: (step: number) => void;
 }
 
-const CARD = { w: 196, h: 74 };
+const CARD = { w: 196, h: 80 };
+// Keep markers off the OLED, lock screen and printed board legend.
+const READABLE_FACES = new Set(["E_oled_glass", "X_phone", "board"]);
 
 export function Stage({ kit, mode, colorway, lit, tags, focus, glow, seek, onPinHover, onPinPick, wireNav, onStep }: StageProps) {
   const frame = useRef<HTMLDivElement>(null);
@@ -76,15 +78,21 @@ export function Stage({ kit, mode, colorway, lit, tags, focus, glow, seek, onPin
       const at = b.partScreen(callout.part, look && showCallouts, callout.at);
       if (!at) return [];
       if (at.visible !== null) seen.current.set(callout.n, at.visible);
-      return [{ n: callout.n, x: at.x, y: at.y }];
+      const direction = at.x < w / 2 ? -1 : 1;
+      const badgeX = READABLE_FACES.has(callout.part)
+        ? Math.min(w - 24, Math.max(24, at.x + direction * (wide ? 96 : 53)))
+        : at.x;
+      return [{ n: callout.n, x: at.x, y: at.y, badgeX }];
     });
     // Assembled, markers sit right on the model: keep the ones that would overlap an earlier one out of the way.
     const crowded = new Set<number>();
     if (!spread) points.forEach((p, i) => {
-      if (points.slice(0, i).some((q) => !crowded.has(q.n) && seen.current.get(q.n) !== false && Math.hypot(p.x - q.x, p.y - q.y) < 34)) crowded.add(p.n);
+      if (points.slice(0, i).some((q) => !crowded.has(q.n) && seen.current.get(q.n) !== false && Math.abs(p.badgeX - q.badgeX) < 44 && Math.abs(p.y - q.y) < 44)) crowded.add(p.n);
     });
     const sorted = [...points].sort((p, q) => p.x - q.x);
-    const half = Math.ceil(sorted.length / 2);
+    // An odd middle label belongs to the nearer edge, avoiding a line across the controller.
+    const mid = Math.floor(sorted.length / 2);
+    const half = mid + (sorted.length % 2 && sorted[mid].x < w / 2 ? 1 : 0);
     for (const [side, list] of [["left", sorted.slice(0, half)], ["right", sorted.slice(half)]] as const) {
       list.sort((p, q) => p.y - q.y);
       const top = wide ? 58 : 64;
@@ -100,20 +108,25 @@ export function Stage({ kit, mode, colorway, lit, tags, focus, glow, seek, onPin
         card.dataset.form = spread ? (wide ? "card" : "rail") : "dot";
         card.dataset.side = side;
         card.dataset.behind = String(!visible);
-        const outside = p.x < 16 || p.y < 16 || p.x > w - 16 || p.y > h - 16;
-        const underTools = p.y < 72 && p.x > w - 172;
+        const inset = spread ? 5 : 22;
+        const outside = p.x < inset || p.y < inset || p.x > w - inset || p.y > h - inset;
+        const underTools = p.y < 78 && p.badgeX > w - 182;
         card.hidden = !showCallouts || (!spread && (outside || underTools || !visible || crowded.has(p.n))) || (spread && !wide && outside);
+        if (card.hidden) return;
         if (spread) {
           const edge = wide ? 14 : 2;
           const x = side === "left" ? edge : w - label.w - edge;
           card.style.transform = `translate(${x}px, ${ys[i]}px)`;
           const from = wide ? (side === "left" ? x + label.w : x) : x + 22;
           const elbow = side === "left" ? from + 16 : from - 16;
-          if (wide && !visible) return;
+          if (outside || (wide && !visible)) return;
           const y = ys[i] + (wide ? 17 : 22);
           paths.push(`M${from} ${y}H${elbow}L${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
           dots.push(`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5"/>`);
-        } else card.style.transform = `translate(${(p.x - 14).toFixed(1)}px, ${(p.y - 14).toFixed(1)}px)`;
+        } else {
+          if (p.x !== p.badgeX) paths.push(`M${p.x} ${p.y}H${p.badgeX}`);
+          card.style.transform = `translate(${(p.badgeX - 22).toFixed(1)}px, ${(p.y - 22).toFixed(1)}px)`;
+        }
       });
     }
     const named = live.current.mode === "wiring" ? live.current.tags : [];
@@ -128,9 +141,15 @@ export function Stage({ kit, mode, colorway, lit, tags, focus, glow, seek, onPin
       const left = other ? p.x < other.x || (p.x === other.x && i === 0) : p.x > w / 2;
       // Opposite vertical lanes also separate stacked pads and nearly horizontal leads.
       const above = other ? p.y < other.y || (p.y === other.y && i === 0) : p.y > h / 2;
-      let x = left ? p.x - cw - 34 : p.x + 34;
+      // Give the central hardware a clear window, especially the gauge display.
+      const gutter = wide ? w * 0.21 : 0;
+      let x = left ? Math.min(p.x - 34, w / 2 - gutter) - cw : Math.max(p.x + 34, w / 2 + gutter);
       const middle = (h + 46) / 2;
-      let y = above ? Math.min(p.y - ch - 32, middle - ch - 6) : Math.max(p.y + 32, middle + 6);
+      // On short PCB traces both pins sit near the centre. Park their cards
+      // above and below the silkscreen instead of covering the printed legend.
+      const span = other ? Math.abs(p.y - other.y) : h;
+      const offset = wide ? Math.max(32, h * 0.27 - span) : 54;
+      let y = above ? Math.min(p.y - ch - offset, middle - ch - 6) : Math.max(p.y + offset, middle + 6);
       x = Math.min(w - cw - 12, Math.max(12, x));
       y = Math.min(h - ch - 12, Math.max(62, y));
       card.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;

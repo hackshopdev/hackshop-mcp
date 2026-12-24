@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { launch, qa, watch } from "./browser.mjs";
+import { join, resolve } from "node:path";
+import { launch, qa as defaultDir, watch } from "./browser.mjs";
+
+const flagship = process.argv.includes("--flagship");
+const qa = process.env.BENCH_PROOF ? resolve(process.env.BENCH_PROOF) :
+  flagship ? resolve(defaultDir, "../hackshop-w11") : defaultDir;
 
 const origin = new URL(process.env.BENCH_ORIGIN || "http://127.0.0.1:3248");
 if (!["127.0.0.1", "localhost"].includes(origin.hostname)) throw Error("Use a local production build.");
@@ -16,7 +20,7 @@ try {
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     const mobile = width < 500;
     const page = await browser.newPage({
-      viewport: { width, height }, deviceScaleFactor: 1, hasTouch: mobile, isMobile: mobile,
+      viewport: { width, height }, deviceScaleFactor: flagship ? 2 : 1, hasTouch: mobile, isMobile: mobile,
       locale: "en-US", reducedMotion: "reduce",
     });
     const check = watch(page);
@@ -25,7 +29,7 @@ try {
     const snap = async name => {
       const file = name + "-" + width + "x" + height + ".png";
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), file + " overflow");
-      await page.screenshot({ path: join(qa, file), animations: "disabled" });
+      await page.screenshot({ path: join(qa, file), animations: "disabled", scale: "css" });
       check();
       shots.push(file);
       console.log(file);
@@ -46,10 +50,23 @@ try {
       };
       await page.waitForSelector('#bench-stage[data-state="ready"]', { timeout: 90000 });
       await settle();
+      if (flagship) {
+        const size = await stage.locator("canvas").evaluate(el => [el.width / el.clientWidth, el.height / el.clientHeight]);
+        assert.deepEqual(size, [2, 2], slug + " drawing buffer");
+      }
       await snap(slug + "-assembled");
       await slider.press("End");
       await page.waitForSelector('[aria-valuetext="100 percent apart"]');
       await settle();
+      const cards = stage.locator("button[data-form]");
+      const clear = await cards.evaluateAll(nodes => {
+        const bounds = document.getElementById("bench-stage").getBoundingClientRect();
+        const rects = nodes.map(node => node.getBoundingClientRect());
+        return rects.length > 0 && rects.every((a, i) => a.width && a.height &&
+          a.left >= bounds.left && a.top >= bounds.top && a.right <= bounds.right && a.bottom <= bounds.bottom &&
+          rects.slice(0, i).every(b => a.left >= b.right || b.left >= a.right || a.top >= b.bottom || b.top >= a.bottom));
+      });
+      assert(clear, slug + " missing, clipped or overlapping callouts");
       await snap(slug + "-exploded");
       const dot = stage.locator("button[aria-label^='1.']:visible");
       if (await dot.count()) await dot.click();
@@ -75,6 +92,7 @@ try {
       });
       assert(valid, slug + " overlapping or clipped pin cards");
       traces.push({ width, slug, pins: await tags.allTextContents() });
+      if (!mobile && flagship) await page.evaluate(() => scrollTo(0, 0));
       await snap(slug + "-wiring");
       if (mobile) {
         const next = stage.getByRole("button", { name: "Next connection" });
@@ -98,12 +116,12 @@ try {
       if (mobile) await page.getByRole("tablist").evaluate(el => el.parentElement.scrollIntoView({ block: "start" }));
       else await page.evaluate(() => scrollTo(0, 0));
       await page.mouse.move(2, 2);
-      await snap(slug + "-cost");
+      if (!flagship) await snap(slug + "-cost");
     }
     check();
     await page.close();
   }
-  writeFileSync(join(qa, "browser-qa.json"), JSON.stringify({ shots, traces, errors: [] }, null, 2));
+  writeFileSync(join(qa, "browser-qa.json"), JSON.stringify({ deviceScaleFactor: flagship ? 2 : 1, shots, traces, errors: [] }, null, 2));
 } finally {
   await browser.close();
 }

@@ -74,6 +74,14 @@ function mask(g: CanvasRenderingContext2D, w: number, h: number, base: string, c
   }
 }
 
+// Use the same artwork for the relief and colour so even very fine tracks
+// catch a moving strip light without adding a mesh per conductor.
+function lacquer(map: THREE.CanvasTexture) {
+  return tune(new THREE.MeshPhysicalMaterial({
+    map, bumpMap: map, bumpScale: 0.045, roughness: 0.34, clearcoat: 0.65, clearcoatRoughness: 0.18,
+  }));
+}
+
 /** A USB-C socket: rolled steel shell, dark cavity and the contact tongue. Opens towards +y. */
 export function usbSocket(finishes: Finishes): THREE.Group {
   const group = new THREE.Group();
@@ -102,7 +110,7 @@ export function xiaoFace(chip: "S3" | "C3", matrix: THREE.Matrix4, finishes: Fin
   const left = ["D0", "D1", "D2", "D3", "D4", "D5", "D6"];
   const right = ["5V", "GND", "3V3", "D10", "D9", "D8", "D7"];
   const texture = drawn(17.6, 20.8, 48, (g) => {
-    mask(g, 17.6, 20.8, "#12171a", "#1a2226", chip === "S3" ? 41 : 97);
+    mask(g, 17.6, 20.8, "#0c191c", "#39504a", chip === "S3" ? 41 : 97);
     g.fillStyle = "#eef2ee";
     g.font = `600 1.05px ${MONO}`;
     for (let i = 0; i < 7; i++) {
@@ -113,7 +121,7 @@ export function xiaoFace(chip: "S3" | "C3", matrix: THREE.Matrix4, finishes: Fin
       g.fillText(right[i], 6.35, y);
     }
   });
-  add(group, new THREE.PlaneGeometry(17.6, 20.8), tune(new THREE.MeshPhysicalMaterial({ map: texture, roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.3 })), 0, 0, 0.03, false);
+  add(group, new THREE.PlaneGeometry(17.6, 20.8), lacquer(texture), 0, 0, 0.03, false);
   const pad = new THREE.CylinderGeometry(0.88, 0.88, 0.1, 24).rotateX(Math.PI / 2);
   const hole = new THREE.CircleGeometry(0.45, 20);
   const edge = new THREE.BoxGeometry(0.9, 1.5, 0.1);
@@ -135,7 +143,7 @@ export function xiaoFace(chip: "S3" | "C3", matrix: THREE.Matrix4, finishes: Fin
     g.font = `500 0.8px ${MONO}`; g.fillText("Wi-Fi  Bluetooth", 0, 2.4);
   });
   add(group, new RoundedBoxGeometry(12.1, 10.1, 1.9, 3, 0.35), finishes.steel, 0, -3.6, 1.02);
-  add(group, new THREE.PlaneGeometry(11.3, 9.3), tune(new THREE.MeshPhysicalMaterial({ map: marking, roughness: 0.36, metalness: 0.85 })), 0, -3.6, 1.985, false);
+  add(group, new THREE.PlaneGeometry(11.3, 9.3), tune(new THREE.MeshPhysicalMaterial({ map: marking, roughness: 0.27, metalness: 0.88 })), 0, -3.6, 1.985, false);
   const cap = new THREE.BoxGeometry(1, 0.5, 0.45);
   for (const [x, y] of [[-2.2, 3.4], [-0.6, 3.4], [1.1, 3.4], [2.6, 3.4], [-3.2, 2.5], [3.3, 2.5]]) add(group, cap, finishes.sand, x, y, 0.25);
   for (const x of [-5.6, 5.6]) {
@@ -160,7 +168,7 @@ export function boardFace(matrix: THREE.Matrix4, w: number, h: number, mask_: { 
     g.font = `500 ${Math.min(1.5, w / 19)}px ${MONO}`;
     lines.forEach((line, i) => g.fillText(line, 0, h * 0.06 + i * 2.2));
   });
-  add(group, new THREE.PlaneGeometry(w, h), tune(new THREE.MeshPhysicalMaterial({ map: texture, roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.3 })), 0, 0, 0.04, false);
+  add(group, new THREE.PlaneGeometry(w, h), lacquer(texture), 0, 0, 0.04, false);
   return group;
 }
 
