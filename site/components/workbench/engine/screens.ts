@@ -9,8 +9,10 @@ const H = 64;
 function eyes(g: CanvasRenderingContext2D, time: number) {
   const beat = time % 5.2;
   const blink = beat > 4.9 ? Math.abs(Math.cos(((beat - 4.9) / 0.3) * Math.PI)) : 1;
-  const glance = Math.round(Math.sin(time * 0.55) > 0.55 ? 7 : Math.sin(time * 0.55) < -0.75 ? -7 : 0);
-  const h = Math.max(4, 34 * blink);
+  const look = Math.sin(time * 0.55);
+  const glance = 7 * (THREE.MathUtils.smoothstep(look, 0.46, 0.64) - THREE.MathUtils.smoothstep(-look, 0.66, 0.84));
+  // Negative capture times lead into the awake pose at zero.
+  const h = Math.max(3, 34 * blink * THREE.MathUtils.smoothstep(time, -0.42, 0));
   g.fillStyle = "#fff";
   for (const x of [38, 90]) {
     g.beginPath();
@@ -19,7 +21,7 @@ function eyes(g: CanvasRenderingContext2D, time: number) {
   }
   if (h > 20) {
     g.fillStyle = "#000";
-    for (const x of [38, 90]) { g.beginPath(); g.arc(x + 5 + glance * 1.3, 25, 4, 0, 7); g.fill(); }
+    for (const x of [38, 90]) { g.beginPath(); g.arc(x + 5 + glance * 1.3, 25, 4 * THREE.MathUtils.smoothstep(h, 20, 29), 0, 7); g.fill(); }
   }
 }
 
@@ -51,7 +53,7 @@ export class Screen {
   private readonly texture: THREE.CanvasTexture;
   private readonly halo: THREE.CanvasTexture;
   private readonly soft = document.createElement("canvas");
-  private last = -1;
+  private last = Number.NaN;
 
   constructor(private readonly kind: ScreenKind, width: number, matrix: THREE.Matrix4) {
     this.canvas.width = W;
@@ -80,7 +82,7 @@ export class Screen {
     const glow = new THREE.Mesh(new THREE.PlaneGeometry(width * 1.35, width * 0.85), new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
       uniforms: { uMap: { value: this.halo } }, vertexShader,
-      fragmentShader: "uniform sampler2D uMap; varying vec2 vUv; void main() { gl_FragColor = vec4(vec3(0.5, 0.72, 1.0) * texture2D(uMap, vUv).r * 0.5, 1.0); }",
+      fragmentShader: "uniform sampler2D uMap; varying vec2 vUv; void main() { gl_FragColor = vec4(vec3(0.5, 0.72, 1.0) * texture2D(uMap, vUv).r * 0.61, 1.0); }",
     }));
     glow.position.z = 0.02;
     this.group.add(panel, glow);
@@ -88,9 +90,9 @@ export class Screen {
     this.draw(0);
   }
 
-  /** Redraws at up to 24 frames a second. */
+  /** Smooth eyelid motion without constantly uploading a static gauge. */
   draw(time: number) {
-    const frame = Math.floor(time * 24);
+    const frame = Math.floor(time * (this.kind === "eyes" ? 60 : 12));
     if (frame === this.last) return;
     this.last = frame;
     const g = this.canvas.getContext("2d")!;

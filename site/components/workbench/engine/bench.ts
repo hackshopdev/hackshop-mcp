@@ -77,7 +77,7 @@ export class Bench {
   private readonly fill = new THREE.DirectionalLight("#eef4ff", 0.5);
   private readonly finishes = createFinishes();
   private readonly ghost = ghostMaterial();
-  private readonly edgeInk = new THREE.LineBasicMaterial({ color: "#a9c9b6", transparent: true, opacity: 0.34, depthWrite: false });
+  private readonly edgeInk = new THREE.LineBasicMaterial({ color: "#91d5cc", transparent: true, opacity: 0.26, depthWrite: false });
   private readonly depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
   private readonly prints: { material: THREE.MeshPhysicalMaterial; slot: keyof Colorway }[] = [];
   private readonly parts = new Map<string, Part>();
@@ -424,7 +424,7 @@ export class Bench {
 
   /** Offline capture uses the same materials, poses, screen updates and pin projections as the live stage.
    * Call setShown(false) before loading so the real-time loop cannot race the frame clock. */
-  renderStill(time: number, pose: { yaw: number; pitch: number; zoom: number; apart: number }) {
+  renderStill(time: number, pose: { yaw: number; pitch: number; zoom: number; apart: number; samples?: number; target?: Vec3 }) {
     if (this.shown || !this.ready) throw new Error("Capture requires a loaded, paused bench");
     this.yaw = THREE.MathUtils.degToRad(pose.yaw);
     this.pitch = THREE.MathUtils.degToRad(pose.pitch);
@@ -435,8 +435,12 @@ export class Bench {
       this.arrange();
     }
     this.fit(1);
+    if (pose.target) {
+      this.target.set(...pose.target);
+      this.place();
+    }
     this.samples = 0;
-    this.sample();
+    for (let i = 0; i < (pose.samples ?? 1); i++) this.sample();
     this.presentFrame(time);
   }
 
@@ -682,6 +686,13 @@ export class Bench {
     const time = this.options.reducedMotion ? 0 : this.clock.getElapsed();
     const moving = this.animate(dt);
     if (moving) this.samples = 0;
+    else if (this.scale < 1) {
+      // Downsample only in motion. Never accumulate a soft frame into the final still.
+      this.scale = 1;
+      this.samples = 0;
+      this.slowFrames = 0;
+      this.sizeTargets();
+    }
     const began = performance.now();
     if (this.samples < this.maxSamples) this.sample();
     this.presentFrame(time);
@@ -731,18 +742,18 @@ export class Bench {
     const centre = box.getCenter(new THREE.Vector3());
     const reach = Math.max(150, box.getSize(new THREE.Vector3()).length() * 0.62);
     const day = 1 - this.night;
-    this.key.intensity = 0.8 + 1.65 * day;
-    this.dome.intensity = 0.55 + 0.75 * day;
-    this.scene.environmentIntensity = 0.42 + 0.4 * day;
+    this.key.intensity = 0.98 + 1.76 * day;
+    this.dome.intensity = 0.47 + 0.56 * day;
+    this.scene.environmentIntensity = 0.48 + 0.35 * day;
 
     // A weak fill from the other side of the camera keeps the shaded faces readable.
-    this.fill.intensity = 0.25 + 0.4 * day;
+    this.fill.intensity = 0.2 + 0.27 * day;
     this.fill.target.position.copy(centre);
     this.fill.position.copy(centre).addScaledVector(this.direction(this.heading + 0.55, 0.28), 1000);
 
     // The key light is a softbox, so sample points across its face. It follows the camera's side of the bench.
-    const side = this.heading - 0.6;
-    const spread = n ? 0.17 : 0;
+    const side = this.heading - 0.82;
+    const spread = n ? 0.21 : 0;
     const angle = 2 * Math.PI * halton(n, 3);
     const radius = Math.sqrt(halton(n, 2)) * spread;
     const lamp = new THREE.Vector3(Math.sin(side) * 0.62, 0.92, Math.cos(side) * 0.62).normalize();
@@ -757,7 +768,12 @@ export class Bench {
 
     this.camera.copy(this.eye, false);
     this.camera.layers.enable(GLASS);
-    if (n) this.camera.setViewOffset(this.width, this.height, halton(n, 2) - 0.5, this.viewOffsetY + halton(n, 3) - 0.5, this.width, this.height);
+    if (n) {
+      // Projection offsets use CSS pixels. Jitter within a single render-target texel.
+      const dx = (halton(n, 2) - 0.5) * this.width / this.frameTarget.width;
+      const dy = (halton(n, 3) - 0.5) * this.height / this.frameTarget.height;
+      this.camera.setViewOffset(this.width, this.height, dx, this.viewOffsetY + dy, this.width, this.height);
+    }
     this.camera.updateMatrixWorld();
 
     this.renderer.shadowMap.needsUpdate = true;

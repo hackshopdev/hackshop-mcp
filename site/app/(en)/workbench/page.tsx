@@ -31,7 +31,7 @@ export default function WorkbenchPage() {
         <header className={s.head}>
           <div>
             <h1>3D workbench</h1>
-            <p>Explore five digital prototypes. Pull one apart, trace a wire from pin to pin, or price the parts you need.</p>
+            <p>Take apart five digital prototypes, trace each wire from pin to pin, and price the parts for your build.</p>
           </div>
         </header>
         <div className={s.grid}>
