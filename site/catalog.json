@@ -2841,10 +2841,10 @@
     "brick_risk": 1,
     "brick_provenance": "vendor-docs",
     "last_verified": "2026-10-14",
-    "firmware_links": ["https://www.fully-kiosk.com/en/"],
+    "firmware_links": ["https://www.fully-kiosk.com/docs/en/faq/go"],
     "community_size_bucket": "active",
     "buy_url": "https://www.walmart.com/ip/5199902435",
-    "notes": "Exact2024 7in/32GB Android14Go MTKG36; newer Android16 units are separate. Stock browser kiosk, no root exploit verified. Fully Kiosk warns Go limits some features; test exact unit. Disable app-admin before uninstall. Walmart new $59 checked2026-10-14, Indigo and Lavender out of stock; availability varies. Charger/mount/software/backend extra. Full HTML calendar or remote AI client.",
+    "notes": "Exact2024 7in/32GB Android14Go MTKG36; newer Android16 units are separate. Stock browser kiosk, no root exploit verified. Fully Kiosk says its Kiosk Mode doesn't work on Android Go 10+, which includes this tablet; test exact unit. Disable app-admin before uninstall. Walmart new $59 checked2026-10-14, Indigo and Lavender out of stock; availability varies. Charger/mount/software/backend extra. Full HTML calendar or remote AI client.",
     "stock": {"status": "out_of_stock", "checked": "2026-12-22"}
   },
   {

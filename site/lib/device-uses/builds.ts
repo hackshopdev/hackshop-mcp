@@ -11,7 +11,6 @@ type Text = Record<UsesLocale, string>;
 export const RECORD_DEVICES: Readonly<Record<number, readonly string[]>> = {
   6: ["seeed-reterminal-e1002"],
   8: ["m5stack-stopwatch"],
-  12: ["m5stack-core2-v1-0"],
   15: ["seeed-reterminal-e1001"],
   17: ["seeed-reterminal-sticky", "seeed-reterminal-e1002"],
   28: ["m5stack-stackchan"],

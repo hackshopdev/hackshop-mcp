@@ -1207,8 +1207,8 @@ export const USE_CASES: UseCase[] = [
       ja: ["最初の書き込みに使う、パソコンとデータ通信対応のUSBケーブル。", "任意：抵抗膜式の画面用のスタイラス。"],
     },
     caveats: {
-      en: ["Hackshop hasn't flashed these games. They're written for the CYD's exact pins, so check your board's revision first.", "CYD Classic Games is MIT licensed. CYD_Chess publishes its code without a license, so ask its author before you share a changed version."],
-      ja: ["Hackshopではまだこれらのゲームを書き込んでいません。CYDのピン配置に合わせて書かれているので、先にボードのリビジョンを確認してください。", "CYD Classic GamesはMITライセンスです。CYD_Chessにはライセンスの記載がないため、改変版を公開する前に作者に確認してください。"],
+      en: ["Hackshop hasn't flashed these games. They're written for the CYD's exact pins, so check your board's revision first.", "CYD Classic Games is MIT licensed. CYD_Chess publishes its code without a license, so ask its author before you share a changed version. It also mirrors the board on a 16×16 NeoPixel LED matrix, and its README doesn't say whether that is optional. If you add one, don't power it from the ESP32's 3.3 V pin."],
+      ja: ["Hackshopではまだこれらのゲームを書き込んでいません。CYDのピン配置に合わせて書かれているので、先にボードのリビジョンを確認してください。", "CYD Classic GamesはMITライセンスです。CYD_Chessにはライセンスの記載がないため、改変版を公開する前に作者に確認してください。CYD_Chessは盤面を16×16のNeoPixel LEDマトリクスにも表示しますが、省略できるかはREADMEに書かれていません。追加する場合、ESP32の3.3Vピンから給電しないでください。"],
     },
     difficulty: {
       level: "blue",
