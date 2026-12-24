@@ -666,7 +666,8 @@
     "warnings": [
       "The local controller binds to 0.0.0.0:7000 without documented authentication; add authentication or isolate the LAN.",
       "The workflow requires root/SSH and disables the vendor cloud.",
-      "Confirm the CM4/A-B image layout before modifying any Vestaboard revision."
+      "Confirm the CM4/A-B image layout before modifying any Vestaboard revision.",
+      "The project says this voids the warranty and can brick the board if you are careless, and that older and newer Vestaboard generations differ."
     ],
     "sources": [
       { "label": "Vestaboard Offline", "url": "https://github.com/luizpersechini/vestaboard-offline", "kind": "repo", "checked_at": "2026-10-14" }
