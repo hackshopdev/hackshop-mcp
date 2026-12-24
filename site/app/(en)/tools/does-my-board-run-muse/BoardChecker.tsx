@@ -235,7 +235,7 @@ export function BoardChecker({
         {selection?.kind === "choose" && selection.query === query.trim() ? (
           <article className={styles.result} data-testid="checker-choose">
             <h2 ref={headingRef} tabIndex={-1}>{ja ? `「${selection.query}」に近いボード` : `Which one is it? “${selection.query}” isn’t an exact match.`}</h2>
-            <p>{ja ? "次の中にお使いのボードがあれば選んでください。なければ、SDK の一覧に記載がない機種です。" : "Pick yours if it’s here. If it isn’t, it isn’t on the SDK’s lists, so don’t assume Muse runs on it."}</p>
+            <p>{ja ? "次の中にお使いのボードがあれば選んでください。なければ、正確な型番を入力してください。名前が似ていても、Muse が動くとは限りません。" : "Pick yours if it’s here. If it isn’t, type the full model name; a similar name doesn’t mean Muse runs on it."}</p>
             <ul className={styles.matches} aria-label={ja ? "近いボード" : "Close matches"}>
               {matches.map((entry) => (
                 <li key={entry.id}>
