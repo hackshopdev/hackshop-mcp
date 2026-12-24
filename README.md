@@ -24,6 +24,8 @@ v0.0.10 is published on npm and hosted at `https://www.hackshop.dev/mcp`. The np
   - Build plans for devices that can brick now say so in the plan and the agent brief, and link the firmware playbook. Plans for devices outside the Muse SDK are titled as research.
   - `find_firmware_playbooks` and `find_reverse_engineering_examples` match more Japanese queries.
   - Corrected purchase links, prices and stock. A build plan no longer returns a dead link as the store link.
+  - Corrected build steps, wiring and safety notes in community builds, reverse-engineering examples and firmware playbooks: mains voltage, servo voltage, battery polarity and lockout warnings. These come from checking the sources, not from building the projects.
+  - Raspberry Pi build plans include writing the SD card and turning on SSH. Waveshare ESP32-P4 3.5" and 4.3" plans say to update the ESP32-C6 first.
   - 60 reverse-engineering examples (new: Skylight Calendar 15" local dashboard).
   - Four Conjure Anything prototypes were removed because their downloads are no longer available; the other four now open in the Hackshop workbench.
 - **0.0.9**
