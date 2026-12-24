@@ -308,7 +308,8 @@
       "No built-in microphone is verified on the Linux target. The reported local dictation path receives audio from a Mac; do not advertise a standalone voice assistant.",
       "Stock Android units may expose root ADB or vendor remote-root services. Isolate them from untrusted networks. Read the current unit-specific security and recovery notes before changing their services.",
       "No Hackshop real-device walkthrough or finished-build photo is available. Our setup diagram is an illustration, not physical proof.",
-      "On the Android route, prove the way back before you close the way in: check by hand on the panel that your kiosk can open Android Settings → Apps before you disable an app or end the access session. Wes Bos's project reports that one PF1007L was locked out this way."
+      "On the Android route, prove the way back before you close the way in: check by hand on the panel that your kiosk can open Android Settings → Apps before you disable an app or end the access session. Wes Bos's project reports that one PF1007L was locked out this way.",
+      "On the Linux route, don't run a normal kernel upgrade: the project pins the kernel, panel, Wi-Fi modules and firmware to one version."
     ],
     "risk_level": "high",
     "device_name": "PF1007L Allwinner photo-frame family (variant-specific routes)",
@@ -718,7 +719,7 @@
     "risk_level": "high",
     "warnings": [
       "Stock-dongle listener and ESP32 takeover configurations are mutually exclusive; two push-pull transmitters can damage hardware.",
-      "The bus is 5 V logic and requires the documented level shifting; wire colors are nonstandard.",
+      "The bus is 5 V logic and requires the documented level shifting. Wire colors are nonstandard: yellow is +5 V and white is ground, and swapping yellow and red puts 5 V straight into an ESP32 pin, so check them with a meter. Never power the ESP32 from USB and the harness at once: pull the CN-16 5 V lead before every USB flash, because back-feeding destroys boards and USB ports.",
       "Exact-model only: other ACiQ ducted systems use a different XYE/RS-485 project.",
       "The indoor unit is mains equipment. Switch it off at the breaker or disconnect, and confirm it is dead, before opening it or touching the bus connector."
     ],
@@ -759,7 +760,7 @@
     "exact_models": ["HT25-0000 fw0085/0041", "HT25G2-0001 fw0111", "HT25A-0001 fw0098", "HT34A-0001 fw0107", "HT32A-0001 fw0107", "HT31-0001 fw0058"],
     "category": "other",
     "summary": "orbit-bhyve-ble obtains per-device AES keys once, then uses local BLE with a hardware-and-firmware compatibility matrix rather than claiming blanket brand support.",
-    "outcome": "Local watering status and actuation for six tested model/firmware combinations after one cloud-assisted key retrieval.",
+    "outcome": "Local watering status for six tested model/firmware combinations, and valve control tested on five of them, after one cloud-assisted key retrieval. On the HT34A-0001 only battery and status were checked on hardware; its valve control is inferred from the HT32A-0001.",
     "method": "protocol",
     "evidence": "documented",
     "reproducibility": "limited",
@@ -1307,7 +1308,7 @@
     "risk_level": "low",
     "warnings": ["Requires a working bridge and locally authorized application key. Match commands to each bulb's reported capabilities; white-only bulbs cannot display RGB states."],
     "sources": [
-      { "label": "Hue official local API tutorial", "url": "https://developers.meethue.com/develop/get-started-2/", "kind": "primary_docs", "checked_at": "2026-10-14" },
+      { "label": "Hue official local API docs (needs a Hue developer account)", "url": "https://developers.meethue.com/develop/get-started-2/", "kind": "primary_docs", "checked_at": "2026-10-14" },
       { "label": "Home Assistant Hue local push integration", "url": "https://www.home-assistant.io/integrations/hue/", "kind": "primary_docs", "checked_at": "2026-10-14" }
     ],
     "last_verified": "2026-10-14"
@@ -1510,7 +1511,7 @@
     "device_name": "onn 7-inch tablet (2024)",
     "exact_models": ["2024 7-inch 32GB model", "Android 14 Go / MTK G36"],
     "category": "display",
-    "summary": "The stock Android tablet can host a browser kiosk through normal app installation. Fully Kiosk documents Android Go restrictions, so exact-unit testing remains necessary.",
+    "summary": "The stock Android tablet can show a full-screen web page through normal app installation. Fully Kiosk says its Kiosk Mode doesn't work on Android Go 10 or later, so don't count on locking this tablet to one page; test the exact unit.",
     "outcome": "A full HTML calendar, dashboard or remote AI chat interface on stock Android without a verified root modification.",
     "method": "repurpose",
     "evidence": "documented",
@@ -1523,10 +1524,10 @@
       { "title": "Remote AI chat panel", "description": "Display a web chat interface that talks to a trusted backend. This finding supports a remote-AI client, not local LLM inference.", "use_case": "ai_interface" }
     ],
     "risk_level": "low",
-    "warnings": ["This is stock kiosk repurposing; no root exploit is verified.", "Do not conflate the 2024 Android14Go unit with newer Android16 listings.", "Fully Kiosk cautions that Android Go restricts some features; exact-unit testing is required. Disable app administrator permission before uninstalling."],
+    "warnings": ["This is stock kiosk repurposing; no root exploit is verified.", "Do not conflate the 2024 Android14Go unit with newer Android16 listings.", "Fully Kiosk says its Kiosk Mode and visual motion detection don't work on Android Go 10 or later, which includes this tablet. It gives an ADB command that grants the overlay permission, but users report no effect on some Android 12+ devices. Plan on a full-screen browser page, not a locked kiosk, and test the exact unit. Disable app administrator permission before uninstalling."],
     "sources": [
       { "label": "Exact seller listing", "url": "https://www.walmart.com/ip/5199902435", "kind": "primary_docs", "checked_at": "2026-10-14" },
-      { "label": "Fully Kiosk Android support and limitations", "url": "https://www.fully-kiosk.com/en/", "kind": "primary_docs", "checked_at": "2026-10-14" }
+      { "label": "Fully Kiosk Android support and limitations", "url": "https://www.fully-kiosk.com/docs/en/faq/go", "kind": "primary_docs", "checked_at": "2026-10-14" }
     ],
     "last_verified": "2026-10-14"
   },
