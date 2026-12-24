@@ -84,7 +84,7 @@ export const PRINTERS: readonly Printer[] = [
     absAsaOk: false,
     detail: "180 mm build volume, open frame. Made for PLA, PETG and TPU.",
     source: "https://us.store.bambulab.com/products/a1-mini",
-    checked: CHECKED,
+    checked: RECHECKED,
   },
   {
     id: "p1s",
@@ -95,7 +95,7 @@ export const PRINTERS: readonly Printer[] = [
     absAsaOk: null,
     detail: "256 mm build volume, enclosed.",
     source: "https://us.store.bambulab.com/products/p1s",
-    checked: CHECKED,
+    checked: RECHECKED,
   },
   {
     id: "prusa-mini",
@@ -106,7 +106,7 @@ export const PRINTERS: readonly Printer[] = [
     absAsaOk: null,
     detail: "Semi-assembled kit. Out of stock at Prusa on December 24, 2026.",
     source: "https://www.prusa3d.com/product/original-prusa-mini-semi-assembled-3d-printer-9/",
-    checked: CHECKED,
+    checked: RECHECKED,
   },
 ];
 
