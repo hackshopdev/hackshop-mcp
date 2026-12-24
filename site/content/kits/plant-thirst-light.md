@@ -26,6 +26,11 @@ parts:
     qty: 1
     price_usd: 2
     role: Glows green when the soil is fine and amber when it is dry (~ price)
+  - id: jumper-wires
+    name: Female-to-female jumper wires, pack of at least 6
+    qty: 1
+    price_usd: 3
+    role: Three for the sensor and three for the light; solder the header pins onto the board first (~ price)
   - id: usb-power
     name: USB-C phone charger, 5 V 1 A or more
     qty: 1
@@ -62,11 +67,11 @@ A capacitive sensor pushed into the soil gives a voltage that drops as the soil 
 ## Steps
 
 1. **Flash the board.** Install ESPHome, create a device for an ESP32-C3 with the configuration under Tips, and flash it over USB. Untested by Hackshop: this kit is a starting point, not a finished build.
-   Check: the ESPHome dashboard shows the device online.
+   Check: the ESPHome dashboard shows the device online, and its log prints a soil voltage once a minute.
 2. **Wire the sensor.** Connect the sensor's power to 3V3, ground to GND and its signal to pin D1. Avoid D0 (also marked A0): it can affect how this board starts.
-   Check: the raw reading changes when you dip the sensor tip in a glass of water.
+   Check: the voltage in the ESPHome log changes when you dip the sensor tip in a glass of water.
 3. **Wire the light.** Connect the LED's data input to pin D6, power to 5V and ground to GND.
-   Check: the LED lights when you set it on from the dashboard.
+   Check: restart the board with the sensor tip dry in air and the LED turns amber within about a minute. Put the tip in a glass of water and it turns green.
 4. **Set the thresholds.** Note the voltage when the soil is dry enough to need water, and again an hour after watering. The dry number is the higher one. Set `dry_volts` a little below your dry reading and `damp_volts` about halfway between the two, then flash again.
    Check: the light turns amber in dry soil and green within a few minutes after watering.
 
@@ -103,11 +108,15 @@ esp32:
 logger:
 
 api:
+  # Without this, the board restarts every 15 minutes when Home Assistant is not connected.
+  reboot_timeout: 0s
 
 ota:
   - platform: esphome
 
 wifi:
+  # The same for Wi-Fi: keep running if the network is down.
+  reboot_timeout: 0s
   ssid: !secret wifi_ssid
   password: !secret wifi_password
 

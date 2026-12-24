@@ -93,7 +93,7 @@ describe("/kits/[slug]", () => {
   it("lists every part with qty, price, link and role, and a computed total", () => {
     for (const part of entry.kit.header.parts) expect(html).toContain(`data-kit-part="${part.id}"`);
     expect(html).toContain('href="https://www.seeedstudio.com/Seeed-XIAO-ESP32C3-p-5431.html"');
-    expect(html).toMatch(/data-kit-total="">\$10</);
+    expect(html).toMatch(/data-kit-total="">\$13</);
     expect(html).toContain("plus $8 for optional parts");
     expect(html).toContain("Optional");
   });

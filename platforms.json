@@ -519,7 +519,7 @@
             "name": "3.7 V Li-ion cell with MX1.25 connector",
             "qty": 1,
             "required": false,
-            "note": "Optional, for cordless use. Buy the battery SKU or check the Waveshare wiki for the cell size before ordering one separately.",
+            "note": "Optional, for cordless use. Buy the battery SKU or check the Waveshare wiki for the cell size before ordering one separately. Check that the plug's + and - match the board before you connect it: cells with this plug aren't all wired the same way, and a reversed cell can damage the board.",
             "info_url": "https://www.waveshare.com/esp32-s3-touch-amoled-1.75c.htm",
             "search": "3.7V Li-ion cell MX1.25 connector",
             "est_price_usd": 8
@@ -1955,6 +1955,15 @@
           "level": "blue",
           "why": "The camera needs an extra module and a build with the camera overlay; the board itself flashes over USB-C."
         },
+        "flash": {
+          "warning": "Waveshare P4 3.5: the board's ESP32-C6 handles Wi-Fi and Bluetooth, and pairing needs it on ESP-Hosted 2.12 (the SDK tested 2.12.13). If yours shipped with an older version, pairing can fail: update it once, then flash Muse again.",
+          "port": "This board has a CH343 USB bridge (1a86:55d3). It shows up as a USB serial port, not as the chip's own USB.",
+          "before": [
+            "Check that the board has P4 silicon v3.x; the Muse build targets that version. Boards with v1.x need other build settings, listed on the SDK's page and untested there.",
+            "Update the ESP32-C6 to ESP-Hosted 2.12.13 with the update example named on the SDK's setup page for this board, then flash Muse."
+          ],
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/waveshare-p4-lcd35.md"
+        },
         "parts": [
           {
             "name": "USB-C data cable",
@@ -2209,6 +2218,15 @@
         "difficulty": {
           "level": "blue",
           "why": "Experimental port; read the board's setup page before flashing."
+        },
+        "flash": {
+          "warning": "Waveshare P4 4.3: the board's ESP32-C6 handles Wi-Fi and Bluetooth, and pairing needs it on ESP-Hosted 2.12 (the SDK tested 2.12.13). If yours shipped with an older version, update it first. That update overwrites Muse's settings partition, so erase the partition before you flash Muse again.",
+          "port": "This board has a CH343 USB bridge (1a86:55d3). It shows up as a USB serial port, not as the chip's own USB.",
+          "before": [
+            "Check that the board has P4 silicon v3.x; the Muse build targets that version.",
+            "Update the ESP32-C6 to ESP-Hosted 2.12.13 as the SDK's setup page for this board shows, then run esptool erase-region 0x11000 0xC000 before you flash Muse again."
+          ],
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/waveshare-p4-lcd43.md"
         },
         "parts": [
           {

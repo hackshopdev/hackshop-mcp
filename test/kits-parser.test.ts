@@ -53,7 +53,7 @@ describe("parseKit: accepts", () => {
     expect(result.kit.sections.map((s) => s.heading)).toEqual([
       "What it does", "How it works", "Steps", "Safety and privacy", "Wiring", "Tips",
     ]);
-    expect(partsTotal(result.kit)).toEqual({ required: 10, optional: 8, unpriced: 0 });
+    expect(partsTotal(result.kit)).toEqual({ required: 13, optional: 8, unpriced: 0 });
   });
 
   it("accepts the header example in format.md verbatim (comments, flow maps, free-name endpoints)", () => {
@@ -146,7 +146,7 @@ describe("parseKit: body rules", () => {
   });
 
   it("needs each step to start with a bold name and end with a Check", () => {
-    const noCheck = SEED.replace("   Check: the ESPHome dashboard shows the device online.\n", "");
+    const noCheck = SEED.replace("   Check: the ESPHome dashboard shows the device online, and its log prints a soil voltage once a minute.\n", "");
     expect(errorsOf(noCheck)).toContainEqual({ field: "Steps", message: expect.stringMatching(/^Step 1: End with a line "Check:/) });
     const noBold = SEED.replace("1. **Flash the board.**", "1. Flash the board.");
     expect(errorsOf(noBold)).toContainEqual({ field: "Steps", message: expect.stringMatching(/^Step 1: Start with a bold short name/) });

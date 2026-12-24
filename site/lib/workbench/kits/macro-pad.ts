@@ -8,7 +8,7 @@ const KEYS: [number, number][] = [[-9.5, 20.6], [9.5, 20.6], [-9.5, 1.6], [9.5, 
 const PIN_Y = 14.6;
 
 const switches = KEYS.map(([x, z], n): Module => ({
-  id: `sw${n + 1}`, name: `Key ${n + 1}, tactile MX switch`, short: `Key ${n + 1}`, parts: [`E_switch${n}`, `E_cap${n}`], look: [x < 0 ? -0.7 : 0.7, 0.9, 0.8],
+  id: `sw${n + 1}`, name: `Key ${n + 1}, linear MX switch`, short: `Key ${n + 1}`, parts: [`E_switch${n}`, `E_cap${n}`], look: [x < 0 ? -0.7 : 0.7, 0.9, 0.8],
   text: "Pressing the key joins its two pins. It doesn't matter which one goes to ground.",
   pins: [
     { id: "A", label: "Pin 1", volts: "3.3 V logic", role: "signal", at: [x - 3.81, PIN_Y, z - 2.54], part: `E_switch${n}`, note: "Held at 3.3 V by the chip until you press the key." },

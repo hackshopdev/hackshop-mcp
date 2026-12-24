@@ -102,7 +102,7 @@
     "cube": [
       "1 print",
       "Blue tracking cube",
-      "Bright, light blue matte PLA, 40 mm on each edge. Avoid navy and shiny filament.",
+      "Vivid sky blue or cyan matte PLA, 40 mm on each edge. Avoid pale, royal, navy and shiny blue filament.",
       null
     ]
   },
@@ -133,7 +133,7 @@
     {
       "title": "Print the two target parts",
       "actions": [
-        "Print tower.3mf upright on its 74 mm foot. Print target.3mf separately in bright matte blue. Use the individual settings below and cool both parts before measuring.",
+        "Print tower.3mf upright on its 74 mm foot. Print target.3mf separately in vivid matte sky blue or cyan. Use the individual settings below and cool both parts before measuring.",
         "Seat the cube in the square rim without force. Its center sits 134.2 mm above the table."
       ],
       "check": "A 40 mm cube in the 41.2 mm pocket has 0.6 mm clearance on each side.",
@@ -294,7 +294,7 @@
       "title": "Find the blue cube while locked",
       "actions": [
         "Select LOCK, then COLOR. Center the stand about 400 mm in front of the camera on an uncluttered desk. Remove other blue objects.",
-        "Check the overlay. The software looks for a bright, light blue and a minimum radius of 12 pixels, so navy is likely missed. Move closer within the clear area or improve lighting if detection drops."
+        "Check the overlay. The software looks for a vivid sky blue to cyan and a minimum radius of 12 pixels, so pale, royal and navy blues are likely missed. Move closer within the clear area or improve lighting if detection drops."
       ],
       "check": "The overlay follows only the cube. The camera remains stationary.",
       "view": "prints",
