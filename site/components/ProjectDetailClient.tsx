@@ -16,7 +16,7 @@ import {
   shoppingListText,
   stillNeededPartIds,
 } from "@/lib/projects/build";
-import { getLocalProject } from "@/lib/projects/local";
+import { getLocalProject, saveLocalProject } from "@/lib/projects/local";
 import { track } from "@/lib/analytics";
 import { difficultyMap } from "@/lib/ui/difficulty";
 import { projectStatusLabel } from "@/lib/ui/labels";
@@ -38,6 +38,7 @@ export function ProjectDetailClient({ id }: { id: string }) {
   const [project, setProject] = useState<Project | null | undefined>(undefined);
   const [saveLabel, setSaveLabel] = useState(LOCAL_LABEL);
   const lastSavedJson = useRef<string | null>(null);
+  const unsaved = useRef<{ project: Project; signedIn: boolean } | null>(null);
   const loadedId = useRef<string | null>(null);
 
   // Load once per id. The browser copy shows right away; the server copy is
@@ -86,7 +87,12 @@ export function ProjectDetailClient({ id }: { id: string }) {
     const snapshot = JSON.stringify(project);
     if (snapshot === lastSavedJson.current) return;
     setSaveLabel("Saving...");
+    // The browser copy is written at once, so a reload or a click away never
+    // loses a tick or a note. Only the synced copy waits for typing to pause.
+    saveLocalProject({ ...project, updated_at: new Date().toISOString() });
+    unsaved.current = { project, signedIn: auth.signedIn };
     const timer = window.setTimeout(async () => {
+      unsaved.current = null;
       const result = await saveProjectFor(project, auth.signedIn);
       const saved = result.project;
       lastSavedJson.current = JSON.stringify(saved);
@@ -95,6 +101,11 @@ export function ProjectDetailClient({ id }: { id: string }) {
     }, 600);
     return () => window.clearTimeout(timer);
   }, [project, auth.signedIn]);
+
+  // Leaving the page inside that pause still syncs the last change.
+  useEffect(() => () => {
+    if (unsaved.current?.signedIn) void saveProjectFor(unsaved.current.project, true);
+  }, []);
 
   if (project === undefined) {
     return <ProjectShell><p className={styles.muted}>Loading build...</p></ProjectShell>;

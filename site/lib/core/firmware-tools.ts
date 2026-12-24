@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { englishQuery } from "./japanese-terms.js";
 import type { CoreContext } from "./types.js";
 import type {
   FirmwareIdentifier,
@@ -72,7 +73,8 @@ export function findFirmwarePlaybooks(
   input: z.infer<typeof findFirmwarePlaybooksInput>,
   ctx: FirmwareContext,
 ) {
-  const queryTokens = tokens(input.query);
+  // The playbooks are in English, so add a Japanese query's device words in English.
+  const queryTokens = tokens(`${input.query} ${englishQuery(input.query) ?? ""}`);
   const tolerance = input.risk_tolerance ?? "moderate";
   const limit = input.limit ?? 5;
   const devices = new Map(ctx.catalog.map((device) => [device.id, device]));

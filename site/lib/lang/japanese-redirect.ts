@@ -84,7 +84,22 @@ export function japaneseRedirectTarget(input: RedirectInput): string | null {
   if (!lang || !(lang === "ja" || lang.startsWith("ja-"))) return null;
   const twin = japaneseTwinPath(pathname);
   if (!twin) return null;
+  // Someone who follows a link from a /ja page to the English original asked
+  // for the English page; sending them back would make the link do nothing.
+  if (cameFromJapanesePage(headers)) return null;
   return `${twin}${search}`;
+}
+
+function cameFromJapanesePage(headers: RedirectInput["headers"]): boolean {
+  const referer = headers.get("referer");
+  if (!referer) return false;
+  try {
+    const { host, pathname } = new URL(referer);
+    const own = headers.get("x-forwarded-host") ?? headers.get("host");
+    return host === own && (pathname === "/ja" || pathname.startsWith("/ja/"));
+  } catch {
+    return false;
+  }
 }
 
 /** Client side: remember the visitor's language for a year. */

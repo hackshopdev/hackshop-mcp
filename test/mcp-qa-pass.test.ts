@@ -94,7 +94,9 @@ describe("find_reverse_engineering_examples: non-Latin queries", () => {
     const all = findReverseEngineeringExamples({ query: "", limit: 50 }, ctx);
     const ja = findReverseEngineeringExamples({ query: "冷蔵庫に貼る家族カレンダー", limit: 50 }, ctx);
     expect(all.total).toBeGreaterThan(0);
-    expect(ja.total).toBe(0);
+    // カレンダー is searched as "calendar": some examples, never the whole library.
+    expect(ja.total).toBeGreaterThan(0);
+    expect(ja.total).toBeLessThan(all.total);
     // ASCII queries behave as before.
     expect(findReverseEngineeringExamples({ query: "echo", limit: 50 }, ctx).total).toBeGreaterThan(0);
   });

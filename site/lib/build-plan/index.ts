@@ -50,6 +50,8 @@ const DEFAULT_LIST_PORTS =
 /** A healthy boot logs this line (esp32/AGENTS.md, "Monitor"). */
 export const HEALTHY_BOOT_LOG = "link.main: Muse Gadget starting";
 
+const WEB_FLASHER_LABEL = "Install from your browser (web flasher)";
+
 const STORE_SITE_URL = "https://www.hackshop.dev";
 
 export function buildPlan(input: {
@@ -59,7 +61,12 @@ export function buildPlan(input: {
   printables: Printable[];
   siteUrl: string;
   affiliate?: AffiliateTags;
+  /** Firmware playbooks to link when the device has no Muse board to build. */
+  playbooks?: PlaybookLink[];
 }): BuildPlan {
+  const playbooks = input.platform
+    ? []
+    : (input.playbooks ?? []).filter((playbook) => playbook.device_id === input.device.id);
   const urls = buildUrls(input.device.id, input.siteUrl, input.platform !== null);
   const tierLabel = input.platform && input.board
     ? tierLabelFor(input.platform, input.board)
@@ -81,7 +88,8 @@ export function buildPlan(input: {
     ? { summary: input.platform.terms.summary, url: input.platform.terms.url }
     : null;
   const flash = input.platform?.sdk_path === "esp32" ? input.board?.flash ?? null : null;
-  const warnings = flash?.warning ? [flash.warning] : [];
+  const reflash = input.platform ? null : reflashWarning(input.device, playbooks);
+  const warnings = [...(flash?.warning ? [flash.warning] : []), ...(reflash ? [reflash] : [])];
   const difficulty = difficultySummary(input.board?.difficulty);
   const summary = buildSummary(input.device, input.platform, tierLabel);
   const steps = buildSteps({
@@ -92,6 +100,7 @@ export function buildPlan(input: {
     printables: input.printables,
     trySaying,
     urls,
+    playbooks: playbooks.map((playbook) => playbookLink(playbook, input.siteUrl)),
   });
   const assembly = buildAssembly({
     device: input.device,
@@ -130,6 +139,28 @@ export function buildPlan(input: {
       platform: input.platform,
     }),
   };
+}
+
+export interface PlaybookLink {
+  id: string;
+  device_id: string;
+  title: string;
+  risks: { brick: string };
+}
+
+function playbookLink(playbook: PlaybookLink, siteUrl: string): { label: string; url: string } {
+  return {
+    label: `Firmware playbook: ${playbook.title}`,
+    url: `${normalizeSiteUrl(siteUrl)}/firmware/${playbook.id}`,
+  };
+}
+
+/** The brick risk of reflashing a device Hackshop has no Muse build for. */
+function reflashWarning(device: DeviceEntry, playbooks: PlaybookLink[]): string | null {
+  const high = (device.brick_risk ?? 0) >= 4 || playbooks.some((playbook) => playbook.risks.brick === "high");
+  if (!high) return null;
+  return "Changing the firmware on this device can brick it, and it is a job for experts. Only try it on one you already own and can afford to lose: match the exact model, make and read back every backup, and have the recovery path ready first." +
+    (playbooks.length > 0 ? " Follow the firmware playbook linked under Steps, and leave every destructive step to the human." : "");
 }
 
 export function buildUrls(
@@ -277,7 +308,7 @@ export function buildShoppingList(args: {
     price_checked: PRICE_CHECKED,
     purchase_policy: PURCHASE_POLICY,
     notes,
-    store_url: `${STORE_SITE_URL}/store#${boardSlug(args.device.id) ?? args.device.id}`,
+    store_url: `${STORE_SITE_URL}/store${args.board ? `#${boardSlug(args.device.id) ?? args.device.id}` : ""}`,
     store_json_url: `${STORE_SITE_URL}/store.json`,
   };
 }
@@ -373,11 +404,12 @@ function buildSteps(args: {
   printables: Printable[];
   trySaying: string[];
   urls: BuildPlan["urls"];
+  playbooks: Array<{ label: string; url: string }>;
 }): BuildPlanStep[] {
   if (!args.platform || !args.board) {
     return [
       partsStep(args.parts),
-      researchStep(args.device),
+      researchStep(args.device, args.playbooks),
       assembleStep(args.platform, args.board, args.printables),
       tryStep(args.trySaying, false),
     ];
@@ -523,7 +555,7 @@ function esp32FlashStep(
     ],
     links: [
       ...(board.web_flasher && platform.web_flasher_url
-        ? [{ label: "Install from your browser (web flasher)", url: platform.web_flasher_url }]
+        ? [{ label: WEB_FLASHER_LABEL, url: platform.web_flasher_url }]
         : []),
       { label: "Muse Gadget SDK", url: platform.sdk_repo },
       { label: "ESP32 SDK docs", url: platform.docs_url },
@@ -940,7 +972,7 @@ function linuxPairStep(platform: Platform): BuildPlanStep {
   };
 }
 
-function researchStep(device: DeviceEntry): BuildPlanStep {
+function researchStep(device: DeviceEntry, playbooks: Array<{ label: string; url: string }>): BuildPlanStep {
   return {
     id: "research",
     title: "Research the firmware path",
@@ -948,10 +980,13 @@ function researchStep(device: DeviceEntry): BuildPlanStep {
     body_md:
       "Review the firmware and community links before buying accessories, flashing firmware, or changing bootloaders. Confirm recovery instructions for your exact hardware revision.",
     commands: [],
-    links: device.firmware_links.map((url, index) => ({
-      label: `Firmware reference ${index + 1}`,
-      url,
-    })),
+    links: [
+      ...playbooks,
+      ...device.firmware_links.map((url, index) => ({
+        label: `Firmware reference ${index + 1}`,
+        url,
+      })),
+    ],
   };
 }
 
@@ -1476,7 +1511,7 @@ function buildAgentBrief(args: Omit<BuildPlan, "agent_brief_md"> & {
   const lines = [
     isEsphome && args.platform
       ? `# Build: ${args.name} (${args.platform.name})`
-      : `# Build: ${args.name} as a Muse gadget`,
+      : args.platform ? `# Build: ${args.name} as a Muse gadget` : `# Research: ${args.name}`,
     ...(difficulty ? [difficulty] : []),
     "",
     "## Goal",
@@ -1506,6 +1541,8 @@ function buildAgentBrief(args: Omit<BuildPlan, "agent_brief_md"> & {
         "- Use `mgst_YOUR_TOKEN` as the placeholder; never commit a real token.",
         "- This board is experimental in the Muse SDK; follow its README exactly and stop if a step differs.",
       ]
+      : !args.platform
+      ? ["- Hackshop has no Muse install for this device. Match its exact model and read the firmware references before changing anything; destructive steps are for the human."]
       : [
         "- Use `mgst_YOUR_TOKEN` as the placeholder; never commit a real token.",
         "- ESP-IDF v6.0.3 only for ESP32 builds; do not substitute another ESP-IDF version.",
@@ -1521,6 +1558,7 @@ function buildAgentBrief(args: Omit<BuildPlan, "agent_brief_md"> & {
       step.why,
       ...briefStepBody(step, args.flash, isEsphome || isBleSdk).map((line) => `   ${line}`),
       ...step.commands.map((command) => `   - \`${command}\``),
+      ...step.links.filter((link) => link.label.startsWith("Firmware playbook")).map((link) => `   - ${link.label}: ${link.url}`),
     ]),
     "",
     "## Assemble",
@@ -1573,7 +1611,11 @@ function briefStepBody(step: BuildPlanStep, overlay: FlashOverlay | null, isEsph
       ? `Find the serial port: \`${overlay.list_ports}\`; Windows Device Manager shows the COM port for the ESP-IDF shell.`
       : "Find the serial port: macOS `ls /dev/cu.usbmodem* /dev/cu.usbserial*`; Linux `ls /dev/ttyACM* /dev/ttyUSB*`; Windows Device Manager shows the COM port for the ESP-IDF shell.";
     const lines = overlay ? flashOverlayLines(overlay) : { lead: [], rest: [] };
+    const webFlasher = step.links.find((link) => link.label === WEB_FLASHER_LABEL);
     return [
+      ...(webFlasher
+        ? [`No terminal? After this board's warnings and backup, open ${webFlasher.url} in Chrome or Edge on a computer, pick the board, install and paste the token. It replaces the commands in this step.`]
+        : []),
       ...lines.lead,
       ...(overlay ? snippetLines(overlay) : []),
       ...lines.rest,

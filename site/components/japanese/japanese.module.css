@@ -20,7 +20,8 @@
 .primary { color: #1a1005; background: #ff8a2c; border-color: #ff8a2c; }
 .list { padding-inline-start: 1.4em; }
 .table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
-.table th, .table td { padding: .7rem; border-bottom: 1px solid var(--hs-line); text-align: start; }
+.table th, .table td { padding: .7rem; border-bottom: 1px solid var(--hs-line); text-align: start; min-width: 7.5rem; }
+.table td:last-child { min-width: 14rem; }
 .prose { line-height: 1.95; }
 
 .boardFigure { margin: 0 0 20px; max-width: 580px; }

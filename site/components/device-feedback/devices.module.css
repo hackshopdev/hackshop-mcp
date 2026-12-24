@@ -21,7 +21,7 @@
 .deviceVisual { flex: 1 1 15rem; max-width: 25rem; min-width: 0; }
 .notes { max-width: 70ch; margin: 1rem 0; }
 .notes summary { cursor: pointer; color: var(--hs-soft); padding-block: .5rem; }
-.notes p { line-height: 1.75; color: var(--hs-soft); margin-top: .6rem; }
+.notes p { line-height: 1.75; color: var(--hs-soft); margin-top: .6rem; overflow-wrap: anywhere; }
 
 .deviceVisual > img { display: block; width: 100%; height: auto; border-radius: 10px; }
 .deviceVisual > span { display: inline-flex; align-items: center; min-height: 44px; color: #c4e7c4; text-decoration: underline; text-underline-offset: .22em; }

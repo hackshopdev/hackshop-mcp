@@ -1,3 +1,4 @@
+import type { Stock } from "@/lib/ui/stock";
 import type { Metadata, MetadataRoute } from "next";
 import catalogJson from "../../catalog.json";
 import { retailerLabel } from "../build-plan/buy-links";
@@ -132,6 +133,17 @@ export function useCaseHardware(useCase: Pick<UseCase, "featured" | "buy">, loca
  * catalog figure, labelled as approximate and in dollars, never converted.
  * With no price: a used device (no buy link) says the price varies.
  */
+/**
+ * Stock for the shop whose price boardPriceLabel shows: the Japanese shop on
+ * /ja when there is one, else the catalog's seller.
+ */
+export function priceStock(id: string, locale: UsesLocale): Stock {
+  const seller = locale === "ja" ? japaneseSellersFor(id)[0] : undefined;
+  if (seller) return seller.inStock ? null : { status: "out_of_stock", checked: seller.checked };
+  const { stock } = hardwareFor(id, locale);
+  return stock && { status: stock.endOfLife ? "end_of_life" : "out_of_stock", checked: stock.checked };
+}
+
 export function boardPriceLabel(id: string, locale: UsesLocale): string {
   const hardware = hardwareFor(id);
   const used = !hardware.buyUrl;

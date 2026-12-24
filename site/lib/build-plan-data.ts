@@ -1,6 +1,7 @@
 import { benchProjects, planForBench } from "./bench-projects";
 import catalogJson from "../catalog.json";
 import platformsJson from "../platforms.json";
+import firmwarePlaybooksJson from "../firmware-playbooks.json";
 import cadManifestJson from "../public/cad/manifest.json";
 import { buildPlan } from "./build-plan/index";
 import type { BuildPlan, Printable } from "./build-plan/types";
@@ -41,6 +42,7 @@ export function buildPlanForDevice(
     platform,
     board,
     printables: printablesForDevice(deviceId, siteUrl),
+    playbooks: firmwarePlaybooksJson,
     siteUrl,
     affiliate: {
       amazonTag: process.env.AMAZON_ASSOCIATE_TAG,
@@ -98,6 +100,7 @@ function deviceForBuildPlan(device: DeviceEntry) {
     name: device.name,
     buy_url: device.buy_url,
     firmware_links: device.firmware_links,
+    brick_risk: device.brick_risk,
     est_used_price_usd_min: device.est_used_price_usd_min,
     est_used_price_usd_max: device.est_used_price_usd_max,
     price_checked: device.price_checked,

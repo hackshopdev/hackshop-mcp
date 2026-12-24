@@ -568,7 +568,7 @@ function PickCard({
           <TellMyAgent
             locale={ja ? "ja" : "en"}
             label={ja ? "AI に相談する" : "Ask my agent"}
-            prompt={ja ? boardPromptJa(pick.name, pick.device_id) : boardAgentPrompt({ name: pick.name, deviceId: pick.device_id })}
+            prompt={ja ? boardPromptJa(pick.name, pick.device_id, idea) : boardAgentPrompt({ name: pick.name, deviceId: pick.device_id, idea })}
             surface={`planner_${source}`}
           />
           <Link className={styles.textLink} href={`${ja ? "/ja" : ""}${pathOf(pick.build_page_url)}`}>

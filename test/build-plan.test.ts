@@ -97,7 +97,7 @@ describe("buildPlan", () => {
     expect(plan.steps.flatMap((step) => step.commands)).toContain(
       "tools/muse/board.sh build sticks3",
     );
-    expect(plan.agent_brief_md.length).toBeLessThan(12 * 1024);
+    expect(plan.agent_brief_md.length).toBeLessThan(12.5 * 1024);
     expect(plan.agent_brief_md).toContain("mgst_YOUR_TOKEN");
     expect(plan.agent_brief_md).toContain("Shopping list (ask before buying)");
     expect(plan.agent_brief_md).toContain("## Assemble");

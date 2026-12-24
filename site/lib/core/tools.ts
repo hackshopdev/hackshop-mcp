@@ -310,7 +310,7 @@ export const CORE_TOOLS = [
     name: "find_build_guides",
     title: "Find build guides",
     description:
-      "Search Hackshop's build guides for projects beyond the agent-gadget boards: a 3D scanner, plant caretaker, voice assistant, tracking camera, twin-arm table and camera rover, plus a library of third-party open-source community builds (robot mowers, drones, smart mirrors, LED walls, pet feeders and more). Hackshop guides are digital prototypes: designed and simulated in 3D, not physically built. Community builds are third-party projects Hackshop has not built or tested. Each match has a url, summary, kind, status note and the catalog device ids it uses. With no query, lists every entry, Hackshop guides first.",
+      "Search Hackshop's build guides for projects beyond the agent-gadget boards: a 3D scanner, plant caretaker, voice assistant, tracking camera, twin-arm table and camera rover, plus a library of third-party open-source community builds (robot mowers, drones, smart mirrors, LED walls, pet feeders and more). Hackshop guides are digital prototypes: designed and simulated in 3D, not physically built. Community builds are third-party projects Hackshop has not built or tested. Each match has a url, summary, kind, status note and the catalog device ids it uses. With no query, lists entries from the start, Hackshop guides first: `total` says how many there are and `limit` (default 10, maximum 50) how many come back. The hackshop://guides resource has all of them.",
     inputSchema: {
       type: "object",
       properties: {
@@ -318,7 +318,7 @@ export const CORE_TOOLS = [
           type: "string",
           maxLength: 2000,
           default: "",
-          description: "Optional idea or keywords, English or Japanese (e.g. \"3d scanner\", \"water my plants\", \"robot arm\", \"水やり\"). Empty lists everything.",
+          description: "Optional idea or keywords, English or Japanese (e.g. \"3d scanner\", \"water my plants\", \"robot arm\", \"水やり\"). Empty lists entries from the start, up to `limit`.",
         },
         kind: {
           type: "string",
@@ -763,6 +763,7 @@ export function getBuildPlan(
     board,
     printables: ctx.printablesFor(device, ctx.siteUrl),
     siteUrl: ctx.siteUrl,
+    playbooks: ctx.firmwarePlaybooks,
   });
 }
 
