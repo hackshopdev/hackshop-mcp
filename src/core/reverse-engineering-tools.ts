@@ -7,6 +7,7 @@ import {
   ReverseEngineeringUseCase,
   type ReverseEngineeringExample,
 } from "./reverse-engineering.js";
+import { englishQuery } from "./japanese-terms.js";
 import type { CoreContext } from "./types.js";
 
 export const findReverseEngineeringExamplesInput = z.object({
@@ -29,15 +30,21 @@ export function findReverseEngineeringExamples(
   const queryTokens = tokens(query);
   const limit = input.limit ?? 20;
 
-  const filtered = (ctx.reverseEngineeringExamples ?? [])
+  const candidates = (ctx.reverseEngineeringExamples ?? [])
     .filter((example) => !input.category || example.category === input.category)
     .filter((example) => !input.evidence || example.evidence === input.evidence)
     .filter((example) => !input.method || example.method === input.method)
     .filter((example) => !input.use_case || example.design_ideas?.some((design) => design.use_case === input.use_case))
     .filter((example) => input.max_device_price_usd === undefined ||
       (example.price !== undefined && example.price.min_usd <= input.max_device_price_usd))
-    .filter((example) => matchesQuery(example, query, queryTokens))
     .sort(compareNewestFirst);
+  let filtered = candidates.filter((example) => matchesQuery(example, query, queryTokens));
+  // The library is in English: try a Japanese query's device words in English.
+  const english = filtered.length === 0 ? englishQuery(input.query ?? "") : null;
+  if (english) {
+    const translated = normalize(english);
+    filtered = candidates.filter((example) => matchesQuery(example, translated, tokens(translated)));
+  }
 
   return {
     total: filtered.length,

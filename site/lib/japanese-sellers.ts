@@ -48,7 +48,14 @@ export function overseasStoreLabel(url: string): string {
   return `${host}で見る（米ドル表示・海外ショップ）`;
 }
 
+/** One sentence naming the Japanese shops, for prompts; the build brief lists overseas stores only. */
+export function japaneseSellersSentence(deviceId: string): string {
+  const shops = japaneseSellersFor(deviceId);
+  if (shops.length === 0) return "";
+  return `国内の取扱店も案内してください：${shops.map((shop) => `${shop.seller} ${shop.product} ${yen(shop.priceJpy)}（税込、${japaneseDate(shop.checked)}時点で${shop.inStock ? "在庫あり" : "在庫切れ"}） ${shop.url} `).join("、")}。`;
+}
+
 /** Prompt a Japanese reader can paste into their agent for one board. */
 export function japaneseBuildPrompt(name: string, deviceId: string): string {
-  return `${name}をMuse用のガジェットにしたいです。https://www.hackshop.dev/build/${deviceId}/build.md を読み、必要な部品と価格、書き込み前の注意事項を日本語で説明してください。書き込む前に機種と接続先を一緒に確認し、購入は私がはっきり同意するまで行わないでください。`;
+  return `${name}をMuse用のガジェットにしたいです。https://www.hackshop.dev/build/${deviceId}/build.md を読み、必要な部品と価格、書き込み前の注意事項を日本語で説明してください。${japaneseSellersSentence(deviceId)}書き込む前に機種と接続先を一緒に確認し、購入は私がはっきり同意するまで行わないでください。`;
 }

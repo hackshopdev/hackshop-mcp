@@ -389,7 +389,7 @@ const NEED_KEYWORDS: Record<Need, string[]> = {
 // Japanese words for the same needs and sizes, matched as substrings. Only
 // words whose meaning is unambiguous in a gadget idea.
 const NEED_KEYWORDS_JA: Partial<Record<Need, string[]>> = {
-  voice: ["話す", "話せ", "話し", "会話", "音声", "しゃべ", "喋"],
+  voice: ["声", "話す", "話せ", "話し", "会話", "音声", "しゃべ", "喋"],
   screen: ["画面", "ディスプレイ", "表示"],
   touch: ["タッチ"],
   camera: ["カメラ"],
@@ -498,6 +498,9 @@ const MOVEMENT_KEYWORDS = [
 ];
 const MOVEMENT_JA = /ドローン|芝刈り|車輪|ロボットカー|ラジコン|ロボット掃除機|自走|スケートボード|アニマトロニクス|階段を(?:上|登|昇)/g;
 const MOVEMENT_ROBOT_JA = /動く|動き|走る|走り|歩く|移動/;
+// "A robot that fetches me a beer": the verb alone is too broad, the robot isn't.
+const ROBOT_ERRAND =
+  /\brobots?\b[^.!?]*\b(?:fetch(?:es)?|brings?|carr(?:y|ies)|delivers?|serves?|picks?\s+up|cleans?|tidies|folds?)\b|\brobot(?:ic)?\s+(?:butler|waiter|maid|servant)s?\b/i;
 const NOT_MOVEMENT = /\b(hard|flash|usb|thumb|google|external|network|disk|ssd|nas|shared)\s+drives?\b/gi;
 
 export const MOVEMENT_WARNING =
@@ -626,6 +629,9 @@ export function impliesOffline(idea: string): boolean {
 export const DEVICE_REUSE_WARNING =
   "This idea reuses hardware you already have. The picks below are new boards; reusing or reflashing your own device is a separate path; Hackshop lists firmware playbooks and reverse-engineering examples for some devices.";
 
+export const OWN_FIRMWARE_WARNING =
+  "This project runs its own firmware, not Muse. The boards below are Muse gadgets and won't do it; use the project page for the right board and steps.";
+
 export const UNKNOWN_IDEA_WARNING =
   "The idea didn't name a need the planner recognises (voice, screen, camera, sensors and so on), so the picks below are general-purpose boards, not a match.";
 
@@ -753,6 +759,12 @@ export function planGadget(
     ...(input.owned_device_ids ?? []).filter((id) => catalogById.has(id)),
     ...namedOwnedBoards(idea, ctx.catalog.filter((device) => plannable.includes(device.id))),
   ]);
+  // An idea that describes a use case leads with that project's board when the
+  // board does everything the idea named, so the pick matches the linked page.
+  // Only where the generic ranking picks a poor substitute (leads_from_idea).
+  const hintedUseCase = chosenUseCase || input.use_case === SOMETHING_ELSE
+    ? undefined
+    : useCaseFor(inferUseCase(idea) ?? undefined);
   const candidates: ScoredBoard[] = [];
   const seenDevices = new Set<string>();
 
@@ -775,6 +787,7 @@ export function planGadget(
         budgetUsd,
         owned: owned.has(device.id),
         featured: chosenUseCase?.featured_device_id === device.id,
+        suggested: hintedUseCase?.leads_from_idea === true && hintedUseCase.featured_device_id === device.id,
         cheapPreference: inferredPreferences.includes("cheap"),
         size: inferredSize,
       }));
@@ -849,6 +862,9 @@ export function planGadget(
     top: selected[0],
     size: inferredSize,
   }));
+  if (input.budget_usd === undefined && input.answers?.budget === undefined && FOREIGN_BUDGET.test(idea)) {
+    notes.push(FOREIGN_BUDGET_NOTE);
+  }
   const top = selected[0];
   // Without the stock mark this board would lead, so say why it doesn't.
   const passedOver = needs.length > 0
@@ -870,8 +886,15 @@ export function planGadget(
   // idea with no recognised need is never a match, whatever else is given.
   const unrecognised = idea.trim().length > 0 && needs.length === 0 && outOfScope.length === 0;
   if (unrecognised) warnings.push(UNKNOWN_IDEA_WARNING);
+  // The project runs its own firmware: every pick here would install Muse instead.
+  const ownFirmware = chosenUseCase?.own_firmware === true;
+  // An idea that also names a need keeps its Muse picks, but still says so.
+  const suggestedUseCase = chosenUseCase ? null : inferUseCase(idea);
+  const resemblesOwnFirmware = suggestedUseCase !== null && useCaseFor(suggestedUseCase)?.own_firmware === true;
+  if (ownFirmware || resemblesOwnFirmware) warnings.push(OWN_FIRMWARE_WARNING);
+  if (chosenUseCase?.extras_note) warnings.push(chosenUseCase.extras_note);
   // Out of scope and the top pick meets none of the needs: nothing here does the job.
-  const noneMet = namedAiBoards.length > 0 || (outOfScope.length > 0 &&
+  const noneMet = ownFirmware || namedAiBoards.length > 0 || (outOfScope.length > 0 &&
     !needs.some((need) => selected[0]?.satisfied.includes(need)));
   const fit: PlanFit = unrecognised
     ? "unknown"
@@ -882,7 +905,7 @@ export function planGadget(
         first: selected[0],
         budgetUsd,
         anyWorkableWithinBudget,
-        outOfScope: outOfScope.length > 0,
+        outOfScope: outOfScope.length > 0 || resemblesOwnFirmware,
       });
   // GPS words would point at builds that merely contain a GPS (a robot mower), not at the idea.
   const guideLimits = limits.filter((limit) => limit.id !== "gps-cellular");
@@ -897,7 +920,6 @@ export function planGadget(
     ctx,
   });
   const reusePointers = related.tools.some((tool) => tool.tool !== "find_build_guides");
-  const suggestedUseCase = chosenUseCase ? null : inferUseCase(idea);
   const useCase = chosenUseCase
     ? useCaseSummary(chosenUseCase.slug, request.useCaseFrom ?? "input", ctx)
     : suggestedUseCase
@@ -955,8 +977,19 @@ export function planGadget(
       max_devices_per_token: platform.terms.max_devices_per_token,
       selling_allowed: platform.terms.selling_allowed,
     })),
-    next_steps: noneMet ? outOfScopeSteps(related) : nextSteps(picks),
+    next_steps: ownFirmware && useCase
+      ? ownFirmwareSteps(useCase)
+      : noneMet ? outOfScopeSteps(related) : nextSteps(picks),
   };
+}
+
+/** Next steps for a project with its own firmware: the use-case page, not a Muse build. */
+function ownFirmwareSteps(useCase: UseCaseSummary): string[] {
+  return [
+    "Don't start a build from these picks: they install Muse, which doesn't do this project.",
+    `Open ${useCase.page_url} (Japanese: ${useCase.page_url_ja}). It names the board to buy, the firmware, its limits and the build links; follow those with the human.`,
+    "Offer the picks only if the human would rather have a Muse gadget instead.",
+  ];
 }
 
 /** Next steps when no board does the core of the idea: point at see_also, not a build. */
@@ -1048,9 +1081,13 @@ function useCaseHint(
   if (reusesDevice) {
     return `${lead} This use case reflashes the human's own ${board} instead of buying a board: confirm the exact model, then follow the firmware path in see_also.tools. The picks are new boards to offer only if they'd rather not reflash.`;
   }
+  const useCaseEntry = useCaseFor(useCase.slug);
+  if (useCaseEntry?.own_firmware) {
+    return `${lead} ${useCaseEntry.planner_note} ${soldOut ? `The ${board} may be hard to buy: ${boardStockNote(soldOut)} ` : ""}The picks are Muse boards that don't do this; say so before showing them.`;
+  }
   if (soldOut) return `${lead} Tell the human the ${board} may be hard to buy: ${boardStockNote(soldOut)} Offer the first available pick unless they already own one.`;
   if (featuredPicked) return lead;
-  const note = useCaseFor(useCase.slug)?.planner_note;
+  const note = useCaseEntry?.planner_note;
   return lead + (note
     ? ` The ${board} isn't among the picks. ${note} Say so before offering the picks.`
     : ` The ${board} isn't among the picks because another answer ruled it out; say so before offering the picks.`);
@@ -1126,6 +1163,7 @@ function cloneQuestion(question: PlanGadgetQuestion): PlanGadgetQuestion {
 export function impliesMovement(idea: string): boolean {
   const text = idea.replace(NOT_MOVEMENT, " ");
   if (MOVEMENT_KEYWORDS.some((keyword) => wordBoundaryMatch(text, keyword))) return true;
+  if (ROBOT_ERRAND.test(text)) return true;
   return new RegExp(MOVEMENT_JA.source).test(idea) || (idea.includes("ロボット") && MOVEMENT_ROBOT_JA.test(idea));
 }
 
@@ -1195,7 +1233,15 @@ function inferSize(idea: string): Size {
   return "any";
 }
 
+// Budgets in other currencies are never read as dollars or converted.
+const FOREIGN_BUDGET =
+  /[¥￥€£]\s*\d|\d[\d,.]*\s*[万千]?\s*(?:円(?!形|型)|ユーロ|ポンド)|\d[\d,.]*\s*(?:euros?|eur|gbp|yen|jpy)\b/i;
+
+export const FOREIGN_BUDGET_NOTE =
+  "The budget isn't in US dollars, so it wasn't used. Give a US dollar amount to filter by price.";
+
 export function inferBudget(idea: string): number | undefined {
+  if (FOREIGN_BUDGET.test(idea)) return undefined;
   const patterns = [
     // Japanese: 予算50ドル, 50ドル以下, $50以内. Yen isn't converted.
     /予算\s*[:：は]?\s*\$?\s*(\d+(?:\.\d+)?)\s*(?:ドル|USD|usd|\$)/,
@@ -1243,6 +1289,8 @@ function scoreBoard(args: {
   budgetUsd?: number;
   owned: boolean;
   featured: boolean;
+  /** Featured board of a use case the idea only resembles. */
+  suggested: boolean;
   cheapPreference: boolean;
   size: Size;
 }): ScoredBoard {
@@ -1320,7 +1368,7 @@ function scoreBoard(args: {
     sizeFit,
     owned: args.owned,
     available,
-    featured: args.featured,
+    featured: args.featured || (args.suggested && args.needs.length > 0 && satisfied.length === args.needs.length),
   };
 }
 

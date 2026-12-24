@@ -283,6 +283,7 @@ export function buildFirmwareAgentPrompt(playbook: FirmwarePlaybook): string {
   return (
     `Use the Hackshop MCP server (https://www.hackshop.dev/mcp) to run check_firmware_compatibility and get_firmware_playbook ` +
     `for playbook_id "${playbook.id}" (${playbook.title}). ` +
+    `If you don't have the Hackshop tools, read https://www.hackshop.dev/firmware/${playbook.id} instead. ` +
     `First ask me for the exact observed device identifiers (${required}) and fail closed if anything is missing or mismatched. ` +
     `Walk me through prerequisites, required backups, recovery preparation, and validation checks. ` +
     `Never execute destructive flashing commands automatically or source unverified binaries—keep all destructive steps human-run only.`
@@ -293,6 +294,7 @@ export function buildFirmwareHubAgentPrompt(): string {
   return (
     "Use the Hackshop MCP server (https://www.hackshop.dev/mcp) to call find_firmware_playbooks for my hardware, " +
     "then run check_firmware_compatibility and get_firmware_playbook before suggesting any procedure. " +
+    "If you don't have the Hackshop tools, start from https://www.hackshop.dev/firmware instead. " +
     "Prefer the least-invasive local-control path, fail closed on missing model/revision identifiers, " +
     "and keep every destructive step human-run only."
   );

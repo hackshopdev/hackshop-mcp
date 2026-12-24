@@ -11,6 +11,7 @@ import {
   UNKNOWN_BOARD_CHECKS,
   boardById,
   searchBoards,
+  sureMatch,
   whatWorks,
   type BoardEntry,
   type SupportStatus,
@@ -29,7 +30,7 @@ export interface ResolvedLink {
   buildPage: string | null;
 }
 
-type Selection = { kind: "board"; entry: BoardEntry } | { kind: "unknown"; query: string } | null;
+type Selection = { kind: "board"; entry: BoardEntry } | { kind: "unknown"; query: string } | { kind: "choose"; query: string } | null;
 
 const GROUPS: Array<{ title: string; test: (entry: BoardEntry) => boolean }> = [
   { title: "ESP32 boards on the SDK list", test: (e) => e.family === "esp32" && e.status === "supported" },
@@ -88,9 +89,16 @@ export function BoardChecker({
   const submit = () => {
     const text = query.trim();
     if (!text) return;
-    const top = searchBoards(text, boards)[0];
-    if (top) {
-      pick(top);
+    const sure = sureMatch(text, boards);
+    if (sure) {
+      pick(sure);
+      return;
+    }
+    if (matches.length > 0) {
+      setSelection({ kind: "choose", query: text });
+      syncUrl({ q: text });
+      focusResult.current = true;
+      track("tool_result_shown", { tool: "board_checker", status: "choose" });
       return;
     }
     setSelection({ kind: "unknown", query: text });
@@ -111,8 +119,10 @@ export function BoardChecker({
       const q = params.get("q")?.trim();
       if (q) {
         setQuery(q);
-        const top = searchBoards(q, boards)[0];
-        setSelection(top ? { kind: "board", entry: top } : { kind: "unknown", query: q });
+        const sure = sureMatch(q, boards);
+        setSelection(sure
+          ? { kind: "board", entry: sure }
+          : { kind: searchBoards(q, boards).length > 0 ? "choose" : "unknown", query: q });
       }
     } catch {
       // ignore malformed URLs
@@ -221,6 +231,22 @@ export function BoardChecker({
             {links[selection.entry.id]?.map(link => <p key={link.deviceId}><Link href={"/ja" + (link.buildPage ?? link.boardPage ?? "/muse")}>{link.name} の製作情報</Link></p>)}
             <a href={selection.entry.sdkUrl}>機種別の SDK 資料で対応機能と注意事項を確認</a>
           </article> : <BoardResult entry={selection.entry} links={links[selection.entry.id] ?? []} headingRef={headingRef} />
+        ) : null}
+        {selection?.kind === "choose" && selection.query === query.trim() ? (
+          <article className={styles.result} data-testid="checker-choose">
+            <h2 ref={headingRef} tabIndex={-1}>{ja ? `「${selection.query}」に近いボード` : `Which one is it? “${selection.query}” isn’t an exact match.`}</h2>
+            <p>{ja ? "次の中にお使いのボードがあれば選んでください。なければ、SDK の一覧に記載がない機種です。" : "Pick yours if it’s here. If it isn’t, it isn’t on the SDK’s lists, so don’t assume Muse runs on it."}</p>
+            <ul className={styles.matches} aria-label={ja ? "近いボード" : "Close matches"}>
+              {matches.map((entry) => (
+                <li key={entry.id}>
+                  <button type="button" className={styles.match} onClick={() => pick(entry)}>
+                    <span>{entry.name}</span>
+                    <span className={`${styles.status} ${STATUS_CLASS[entry.status]}`}>{ja ? statusNames[entry.status] : STATUS_LABEL[entry.status]}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </article>
         ) : null}
         {selection?.kind === "unknown" ? ja ? <p role="status">「{selection.query}」は一覧にありません。メーカー名、チップ名、基板に印刷された型番でも検索できます。</p> : <UnknownResult query={selection.query} headingRef={headingRef} /> : null}
       </div>

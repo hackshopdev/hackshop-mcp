@@ -9,6 +9,7 @@ import {
   USES_INDEX,
   USE_CASES,
   hardwareFor,
+  priceStock,
   useCampaign,
   useCasePriceLabel,
   usePath,
@@ -52,7 +53,7 @@ export function UsesIndex({ locale }: { locale: UsesLocale }) {
                   <span className={styles.cardTitle}>{useCase.title[locale]}</span>
                   <span className={styles.cardTagline}>{useCase.tagline[locale]}</span>
                   <span className={styles.cardMeta}>
-                    {hardware.name} · {withStock(price, hardware.stock && { status: hardware.stock.endOfLife ? "end_of_life" : "out_of_stock", checked: hardware.stock.checked }, locale)} · {DIFFICULTY_TEXT[useCase.difficulty.level][locale]}
+                    {hardware.name} · {withStock(price, priceStock(useCase.featured, locale), locale)} · {DIFFICULTY_TEXT[useCase.difficulty.level][locale]}
                   </span>
                 </span>
               </TrackedLink>

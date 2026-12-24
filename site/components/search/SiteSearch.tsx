@@ -62,13 +62,17 @@ export function SiteSearch({ locale }: { locale: "en" | "ja" }) {
 
   useEffect(() => {
     setQuery(new URLSearchParams(window.location.search).get("q") ?? remembered());
+    // Select after the restored words are in the box, so typing replaces them.
     input.current?.focus();
+    const select = window.requestAnimationFrame(() => {
+      if (document.activeElement === input.current) input.current?.select();
+    });
     let gone = false;
     fetch(locale === "ja" ? "/ja/search-index.json" : "/search-index.json")
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
       .then((entries: SearchEntry[]) => { if (!gone) setPages(prepare(entries)); })
       .catch(() => { if (!gone) setPages("failed"); });
-    return () => { gone = true; };
+    return () => { gone = true; window.cancelAnimationFrame(select); };
   }, [locale]);
 
   const change = (value: string) => {

@@ -1,3 +1,4 @@
+import { japaneseSellersSentence } from "../japanese-sellers";
 import type { IntakeQuestionId, PlanRequestFromAnswers } from "../ui/intake";
 
 export const questionLabels: Record<IntakeQuestionId, string> = {
@@ -51,8 +52,9 @@ const purchasePrompt = '購入前に品目・数量・販売店・合計額を�
 export const generalPromptJa = "hackshopのツールを使ってください。まず、AIに何をしてほしいか、どこで使いたいかを聞いてから、https://www.hackshop.dev/ja/uses の使い方の中から合うものとボードを提案してください。ツールが使えない場合は https://www.hackshop.dev/agents.md を読んでください。そのあと、まだ決まっていないこと（話しかけ方、センサー、予算）だけを聞き、ボードを選んだ理由と必要な部品を日本語で説明してください。" + purchasePrompt;
 /** 「動作を確認する」用の短い依頼文。 */
 export const testPromptJa = "hackshopのツールを使ってください。まず、AIに何をしてほしいか、どこで使いたいかを私に聞いてから、合う使い方とボードを提案してください。";
-export function boardPromptJa(name: string, deviceId: string) {
-  return `${name} を使う計画です。https://www.hackshop.dev/build/${deviceId}/build.md を読み、必要な部品と組み立て前の注意点を日本語で説明してください。${purchasePrompt}`;
+export function boardPromptJa(name: string, deviceId: string, idea = "") {
+  const goal = idea.trim() ? `やりたいこと：${[...idea.trim()].slice(0, 45).join("")}${[...idea.trim()].length > 45 ? "…" : ""}。` : "";
+  return `${name} を使う計画です。${goal}https://www.hackshop.dev/build/${deviceId}/build.md を読み、必要な部品と組み立て前の注意点を日本語で説明してください。${japaneseSellersSentence(deviceId)}${purchasePrompt}`;
 }
 
 export const gapLabels: Record<string, string> = {
@@ -89,6 +91,8 @@ const WARNING_SUMMARIES_JA: Array<[string, string]> = [
   ["These boards are indoor devices", "このボードは屋内用です。屋外では防水・通気のあるケースに入れるか、屋外センサーの値を屋内で読み取ってください。"],
   ["This idea reuses hardware", "手持ちの機器を再利用するアイデアです。下の候補は新しいボードです。再利用や書き換えは、ファームウェアの手順集と解析事例を参照してください。"],
   ["The idea didn't name a need", "必要な機能（音声・画面・カメラ・センサーなど）が読み取れなかったため、下の候補は汎用ボードです。上の質問に答えると絞り込めます。"],
+  ["This project runs its own firmware", "この作品は Muse ではなく専用のファームウェアで動きます。下のボードは Muse 用で、この用途には使えません。対応するボードと手順は作品のページで確認してください。"],
+  ["This project also needs a USB thermal", "この作品には、USB接続のサーマルプリンター、用紙、microUSBのOTGアダプターも必要です。部品表と合計額は Raspberry Pi の分だけです。"],
   ["Unknown device id", "カタログにない機器 ID が指定されたため、無視しました。"],
 ];
 
@@ -104,6 +108,7 @@ export function warningSummaryJa(warning: string) {
 }
 
 export function noteSummaryJa(note: string): string {
+  if (note.startsWith("The budget isn't in US dollars")) return "予算は米ドルで入力してください。円などの金額は換算されないため、絞り込みに使っていません。";
   if (note.startsWith("Nothing on")) return "予算内で条件に合う候補がありません。";
   if (note.includes("would come first")) return "条件に最も合うボードは、確認時点で在庫切れまたは販売終了のため候補から外しました。";
   return "すべての機能を備えたボードはありません。";

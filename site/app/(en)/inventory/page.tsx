@@ -6,7 +6,7 @@ import { InventoryEditor } from "@/components/InventoryEditor";
 import { categoryName } from "@/lib/device-categories";
 
 export const metadata = pageMetadata(
-  "Your inventory · hackshop-mcp",
+  "Your inventory · Hackshop",
   "Add the hardware you already own. Hackshop will rank ideas you can build with what you have first, and only suggest new gear when the project genuinely benefits.",
   "/inventory",
 );

@@ -617,7 +617,8 @@ export function breakEven(raw: CostInputs, printer = bestPrinter(raw)): BreakEve
       return { printer, parts, versus: alternative.name, versusKind: alternative.kind };
     }
   }
-  const alternative = bestAlternative(inputs);
+  // Name what stays cheaper at the largest count searched, not at today's count.
+  const alternative = bestAlternative({ ...inputs, partsPerYear: BREAK_EVEN_SEARCH_MAX });
   return {
     printer,
     parts: null,

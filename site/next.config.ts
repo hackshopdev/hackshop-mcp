@@ -34,6 +34,28 @@ const config: NextConfig = {
       // A new build starts in the planner.
       { source: "/projects/new", destination: "/#start", permanent: false },
       { source: "/ja/projects/new", destination: "/ja#start", permanent: false },
+      // Short addresses people guess.
+      ...[
+        ["/builds", "/uses"],
+        ["/build", "/uses"],
+        ["/boards", "/muse"],
+        ["/catalog", "/devices"],
+        ["/library", "/devices"],
+        ["/teardowns", "/reverse-engineering"],
+        ["/hacks", "/reverse-engineering"],
+        ["/shop", "/store"],
+        ["/echo", "/firmware/amazon-echo"],
+        ["/sticky-calendar", "/displays/sticky-calendar"],
+        ["/stopwatch", "/muse/stopwatch"],
+        ["/planner", "/#start"],
+      ].flatMap(([source, destination]) => ["", "/ja"].map((prefix) => ({
+        source: `${prefix}${source}`,
+        destination: destination.startsWith("/#") ? `${prefix || "/"}${destination.slice(1)}` : `${prefix}${destination}`,
+        permanent: false,
+      }))),
+      // The 3D workbench has no /ja edition.
+      { source: "/ja/workbench", destination: "/workbench", permanent: false },
+      { source: "/ja/workbench/:slug", destination: "/workbench/:slug", permanent: false },
       // Kits are community-written in English and have no /ja edition.
       { source: "/ja/kits", destination: "/kits", permanent: true },
       { source: "/ja/kits/:path*", destination: "/kits/:path*", permanent: true },

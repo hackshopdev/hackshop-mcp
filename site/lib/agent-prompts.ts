@@ -13,9 +13,21 @@ export const GENERAL_AGENT_PROMPT =
   "with links (don't buy anything without asking me), then walk me through " +
   "putting it together and pairing it.";
 
-export function boardAgentPrompt(input: { name: string; deviceId: string }): string {
+// Chat links must stay under about 2,000 characters, and a Japanese character
+// takes nine of them once encoded. Only what the person typed is shortened,
+// never the instructions around it.
+const IDEA_URL_BUDGET = 420;
+
+/** "a" or "an" by how the name is said: "an M5Stack", "an ESP32", "a Seeed". */
+function article(name: string): "a" | "an" {
+  return /^(?:[AEIOaeio]|[Uu]l|[FHLMNRSX]\d|NVIDIA)/.test(name) ? "an" : "a";
+}
+
+export function boardAgentPrompt(input: { name: string; deviceId: string; idea?: string }): string {
+  const idea = fitForUrl(input.idea ?? "", IDEA_URL_BUDGET);
   return (
-    `Help me build a ${input.name} gadget for Muse. ` +
+    `Help me build ${article(input.name)} ${input.name} gadget for Muse. ` +
+    (idea ? `What I want it to do: ${idea} ` : "") +
     `Read ${SITE_URL}/build/${input.deviceId}/build.md and follow it: ` +
     "confirm the parts with me, give me the shopping list with links " +
     "(ask before buying), then walk me through assembly, flashing and pairing."
@@ -56,22 +68,22 @@ export function buildWithAgentPrompt(input: {
   const planUrl = input.deviceId
     ? `${SITE_URL}/build/${input.deviceId}/build.md`
     : `${SITE_URL}/agents.md`;
-  const gadget = input.name ? `a ${input.name} gadget for Muse` : "a gadget for Muse";
+  const gadget = input.name ? `${article(input.name)} ${input.name} gadget for Muse` : "a gadget for Muse";
   const items = (input.items ?? []).slice(0, 8);
   const need =
     items.length > 0
       ? ` I still need: ${items.map((item) => `${item.qty} × ${item.name}`).join("; ")}.`
       : "";
-  // The idea goes up front and is capped, so the buying rules below are
-  // never cut off by the chat-URL length limit.
-  const ideaText = input.idea?.trim() ?? "";
+  // The idea goes up front and is capped by its length in a chat URL, so the
+  // steps and buying rules below are never cut off, in any language.
+  const ideaText = fitForUrl(input.idea ?? "", IDEA_URL_BUDGET);
   const idea = ideaText
-    ? ` It's for: ${ideaText.length > 280 ? `${ideaText.slice(0, 279).trimEnd()}…` : `${ideaText.replace(/[.\s]+$/, "")}.`}`
+    ? ` It's for: ${ideaText.endsWith("…") ? ideaText : `${ideaText.replace(/[.\s]+$/, "")}.`}`
     : "";
   const pick = input.name
     ? `3. Tell me if the ${input.name} is the right board or recommend a better one, and say why, including how hard it is to build.`
     : "3. Recommend a board and say why, including how hard it is to build.";
-  return clampForUrl(
+  return (
     `Help me build ${gadget}.${idea} ` +
       `1. Read ${planUrl}. ` +
       "2. Ask me 2 to 4 short questions: where it will live, how I'll use it (talk, touch, or light and button), " +
@@ -81,7 +93,7 @@ export function buildWithAgentPrompt(input: {
       '5. To buy: show me the exact items and total, then ask "Place this order for $<total> at <seller>?" ' +
       "and wait for a clear yes. If you can't check out on a site, or it doesn't allow automated checkout " +
       "(Amazon and eBay don't), give me the links instead. " +
-      "6. Then walk me through flashing and pairing step by step, and tell me where to pick up next time.",
+      "6. Then walk me through flashing and pairing step by step, and tell me where to pick up next time."
   );
 }
 
@@ -96,18 +108,12 @@ export function projectAgentPrompt(input: {
   notes?: string;
   idea?: string;
 }): string {
-  let prompt = boardAgentPrompt(input);
-  const idea = input.idea?.trim();
-  const notes = input.notes?.trim();
-  if (idea) prompt += ` What I want it to do: ${idea}`;
-  if (notes) prompt += ` My notes: ${notes}`;
-  return clampForUrl(prompt);
+  const notes = fitForUrl(input.notes ?? "", IDEA_URL_BUDGET);
+  return boardAgentPrompt(input) + (notes ? ` My notes: ${notes}` : "");
 }
 
 export function ideaAgentPrompt(idea: string): string {
-  return clampForUrl(
-    `${GENERAL_AGENT_PROMPT} What I want my AI to do (so skip that question): ${idea.trim()}`,
-  );
+  return `${GENERAL_AGENT_PROMPT} What I want my AI to do (so skip that question): ${fitForUrl(idea, 2 * IDEA_URL_BUDGET)}`;
 }
 
 export type ChatTarget = "claude" | "chatgpt";
@@ -117,15 +123,22 @@ export function chatUrl(target: ChatTarget, prompt: string): string {
   return `${base}${encodeURIComponent(prompt)}`;
 }
 
-// Keep generated chat URLs under ~2000 characters.
-function clampForUrl(prompt: string): string {
-  const max = 1400;
-  if (encodeURIComponent(prompt).length <= max * 1.4) return prompt;
-  let out = prompt;
-  while (encodeURIComponent(out).length > max * 1.4 && out.length > 200) {
-    out = out.slice(0, Math.floor(out.length * 0.9));
+function fitForUrl(text: string, budget: number): string {
+  const trimmed = text.trim();
+  if (encodedLength(trimmed) <= budget) return trimmed;
+  let out = "";
+  let used = encodedLength("…");
+  for (const char of trimmed) {
+    used += encodedLength(char);
+    if (used > budget) break;
+    out += char;
   }
   return `${out.trimEnd()}…`;
+}
+
+function encodedLength(text: string): number {
+  // A lone surrogate from a cut emoji would make encodeURIComponent throw.
+  return encodeURIComponent(text.replace(/\p{Surrogate}/gu, "")).length;
 }
 
 export function buildPlanToolHint(deviceId: string): string {
