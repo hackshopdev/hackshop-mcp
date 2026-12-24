@@ -37,7 +37,7 @@
   },
   {
    "title": "Wire and seat the board",
-   "text": "Run one lead from each switch to D0, D1, D2 and D3. Join the other pins to GND. Stick the XIAO between the rails on foam.",
+   "text": "Press the antenna that came with the XIAO onto its small round connector and lay it flat in the tray, away from the wires. Run one lead from each switch to D0, D1, D2 and D3. Join the other pins to GND. Stick the XIAO between the rails on foam.",
    "check": "The USB-C plug clicks in through the back wall.",
    "parts": [
     "E_xiao_pcb"

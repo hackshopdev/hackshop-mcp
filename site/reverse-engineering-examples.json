@@ -9,7 +9,7 @@
       "Android 6.0.1"
     ],
     "category": "display",
-    "summary": "Wes Bos documented a guarded ADB-and-SuperSU workflow that identifies the board, verifies a full backup, removes vendor/FOTA apps, updates the browser stack and turns the frame into a USB-powered kiosk.",
+    "summary": "Wes Bos documented a guarded ADB-and-SuperSU workflow that identifies the board, verifies a backup of the firmware (not your photos or Wi-Fi settings), removes vendor/FOTA apps, updates the browser stack and turns the frame into a USB-powered kiosk.",
     "outcome": "A rooted touch display running a modern web dashboard. Independent photos and videos from Philip Ideson and Deepak show the broader frame-dashboard idea reproduced, although their exact boards are undisclosed.",
     "method": "root",
     "evidence": "reproduced",
@@ -307,7 +307,9 @@
       "No current exact-variant seller price is verified. Include the card, power, mounting and recovery host in the total; a historical low price is not current availability.",
       "No built-in microphone is verified on the Linux target. The reported local dictation path receives audio from a Mac; do not advertise a standalone voice assistant.",
       "Stock Android units may expose root ADB or vendor remote-root services. Isolate them from untrusted networks. Read the current unit-specific security and recovery notes before changing their services.",
-      "No Hackshop real-device walkthrough or finished-build photo is available. Our setup diagram is an illustration, not physical proof."
+      "No Hackshop real-device walkthrough or finished-build photo is available. Our setup diagram is an illustration, not physical proof.",
+      "On the Android route, prove the way back before you close the way in: check by hand on the panel that your kiosk can open Android Settings → Apps before you disable an app or end the access session. Wes Bos's project reports that one PF1007L was locked out this way.",
+      "On the Linux route, don't run a normal kernel upgrade: the project pins the kernel, panel, Wi-Fi modules and firmware to one version."
     ],
     "risk_level": "high",
     "device_name": "PF1007L Allwinner photo-frame family (variant-specific routes)",
@@ -665,7 +667,8 @@
     "warnings": [
       "The local controller binds to 0.0.0.0:7000 without documented authentication; add authentication or isolate the LAN.",
       "The workflow requires root/SSH and disables the vendor cloud.",
-      "Confirm the CM4/A-B image layout before modifying any Vestaboard revision."
+      "Confirm the CM4/A-B image layout before modifying any Vestaboard revision.",
+      "The project says this voids the warranty and can brick the board if you are careless, and that older and newer Vestaboard generations differ."
     ],
     "sources": [
       { "label": "Vestaboard Offline", "url": "https://github.com/luizpersechini/vestaboard-offline", "kind": "repo", "checked_at": "2026-10-14" }
@@ -690,7 +693,8 @@
     "warnings": [
       "The stock device exposes unauthenticated control, root ADB and weak credential storage; use an isolated IoT network.",
       "Run the reversible in-place mode first and preserve a verified res-partition backup before flashing.",
-      "Replacement runtime is beta-quality and the repository has no declared license."
+      "Replacement runtime is beta-quality and the repository has no declared license.",
+      "Flash on USB power, not on a low battery, and do not switch the clock off while it reboots partway through."
     ],
     "sources": [
       { "label": "TC002 customisation repository", "url": "https://github.com/atomicstack/tc002-customisation", "kind": "repo", "checked_at": "2026-10-14" },
@@ -715,8 +719,9 @@
     "risk_level": "high",
     "warnings": [
       "Stock-dongle listener and ESP32 takeover configurations are mutually exclusive; two push-pull transmitters can damage hardware.",
-      "The bus is 5 V logic and requires the documented level shifting; wire colors are nonstandard.",
-      "Exact-model only: other ACiQ ducted systems use a different XYE/RS-485 project."
+      "The bus is 5 V logic and requires the documented level shifting. Wire colors are nonstandard: yellow is +5 V and white is ground, and swapping yellow and red puts 5 V straight into an ESP32 pin, so check them with a meter. Never power the ESP32 from USB and the harness at once: pull the CN-16 5 V lead before every USB flash, because back-feeding destroys boards and USB ports.",
+      "Exact-model only: other ACiQ ducted systems use a different XYE/RS-485 project.",
+      "The indoor unit is mains equipment. Switch it off at the breaker or disconnect, and confirm it is dead, before opening it or touching the bus connector."
     ],
     "sources": [
       { "label": "ACiQ mini-split protocol", "url": "https://github.com/codypendant/aciq-minisplit-protocol", "kind": "repo", "checked_at": "2026-10-14" }
@@ -755,7 +760,7 @@
     "exact_models": ["HT25-0000 fw0085/0041", "HT25G2-0001 fw0111", "HT25A-0001 fw0098", "HT34A-0001 fw0107", "HT32A-0001 fw0107", "HT31-0001 fw0058"],
     "category": "other",
     "summary": "orbit-bhyve-ble obtains per-device AES keys once, then uses local BLE with a hardware-and-firmware compatibility matrix rather than claiming blanket brand support.",
-    "outcome": "Local watering status and actuation for six tested model/firmware combinations after one cloud-assisted key retrieval.",
+    "outcome": "Local watering status for six tested model/firmware combinations, and valve control tested on five of them, after one cloud-assisted key retrieval. On the HT34A-0001 only battery and status were checked on hardware; its valve control is inferred from the HT32A-0001.",
     "method": "protocol",
     "evidence": "documented",
     "reproducibility": "limited",
@@ -791,7 +796,8 @@
     "warnings": [
       "Preserve thermal and watchdog cutoffs; software control is not a safety system.",
       "Check the exact controller identity before OTA and keep the stock-restore image available.",
-      "OEM historical analytics and AirControl features are not preserved."
+      "OEM historical analytics and AirControl features are not preserved.",
+      "The controller's relays switch mains AC. The normal Bluetooth install needs no disassembly. For UART recovery, disconnect mains power before opening it, and don't probe the board while it is powered."
     ],
     "sources": [
       { "label": "QuietCool ESPHome Native", "url": "https://github.com/CrazyCoder/quietcool-esphome-native", "kind": "repo", "checked_at": "2026-10-14" }
@@ -815,7 +821,7 @@
     "risk_level": "high",
     "warnings": [
       "Only the exact RNC6-ES/DXPL-03 combination is tested.",
-      "The low-voltage bus is inside a 120 V appliance and installation requires cutting a wire; switch off the breaker before opening.",
+      "The low-voltage bus is inside a 120 V appliance and installation requires cutting a wire; unplug the HRV before opening it, cutting the wire or connecting anything.",
       "Never connect 5 V directly to an ESP32 GPIO or hard-drive the open-collector line."
     ],
     "sources": [
@@ -1302,7 +1308,7 @@
     "risk_level": "low",
     "warnings": ["Requires a working bridge and locally authorized application key. Match commands to each bulb's reported capabilities; white-only bulbs cannot display RGB states."],
     "sources": [
-      { "label": "Hue official local API tutorial", "url": "https://developers.meethue.com/develop/get-started-2/", "kind": "primary_docs", "checked_at": "2026-10-14" },
+      { "label": "Hue official local API docs (needs a Hue developer account)", "url": "https://developers.meethue.com/develop/get-started-2/", "kind": "primary_docs", "checked_at": "2026-10-14" },
       { "label": "Home Assistant Hue local push integration", "url": "https://www.home-assistant.io/integrations/hue/", "kind": "primary_docs", "checked_at": "2026-10-14" }
     ],
     "last_verified": "2026-10-14"
@@ -1327,7 +1333,7 @@
       { "title": "Desk status panel", "description": "Display weather, transit or build status refreshed by an HTTP/MQTT service. Use a native screen layout rather than expecting a desktop web browser.", "use_case": "info_panel" }
     ],
     "risk_level": "low",
-    "warnings": ["Match touch versus non-touch variants and GPIO definitions. GPIO15 must enable display power.", "Factory firmware and BOOT/RST download mode provide the documented recovery route.", "There is no onboard SD slot without an add-on, and this board is not a general-purpose LLM computer."],
+    "warnings": ["Match touch versus non-touch variants and GPIO definitions. GPIO15 must enable display power.", "Factory firmware and BOOT/RST download mode provide the documented recovery route.", "There is no onboard SD slot without an add-on, and this board is not a general-purpose LLM computer.", "For the Arduino examples, use Arduino-ESP32 core 2.0.14. LILYGO's guide says newer versions may not run, and that TFT_eSPI did not work on them as of 2024-08-02."],
     "sources": [
       { "label": "T-Display-S3 code and factory image", "url": "https://github.com/Xinyuan-LilyGO/T-Display-S3", "kind": "repo", "checked_at": "2026-10-14" },
       { "label": "Manufacturer setup guide", "url": "https://wiki.lilygo.cc/products/t-display-series/t-display-s3/", "kind": "guide", "checked_at": "2026-10-14" },
@@ -1383,7 +1389,7 @@
       { "title": "Chores and room noticeboard", "description": "Show a few tasks or room status changes with occasional full refreshes to limit ghosting.", "use_case": "info_panel" }
     ],
     "risk_level": "medium",
-    "warnings": ["Use the esp32s3 branch; classic ESP32 T5 instructions target a different board.", "The manufacturer warns against persistent partial refresh. screen_repair may reduce ghosting but is not guaranteed.", "Use USB BOOT/RST download mode for recovery."],
+    "warnings": ["Use the esp32s3 branch; classic ESP32 T5 instructions target a different board.", "Don't use partial refresh for long periods: LILYGO warns that it leaves residual images and can damage the screen permanently. screen_repair may reduce ghosting but is not guaranteed.", "Use USB BOOT/RST download mode for recovery."],
     "sources": [
       { "label": "ESP32-S3 display implementation", "url": "https://github.com/Xinyuan-LilyGO/LilyGo-EPD47/tree/esp32s3", "kind": "repo", "checked_at": "2026-10-14" },
       { "label": "Seller hardware variants", "url": "https://lilygo.cc/products/t5-4-7-inch-e-paper-v2-3", "kind": "primary_docs", "checked_at": "2026-10-14" }
@@ -1394,7 +1400,7 @@
     "id": "m5stack-coreink-designs",
     "title": "Use a $29.90 magnetic e-paper status tile",
     "device_name": "M5Stack CoreInk",
-    "exact_models": ["K048", "ESP32-PICO-D4", "GDEW0154M09, 200x200 monochrome"],
+    "exact_models": ["K048", "ESP32-PICO-D4", "GDEY0154D67 (GDEW0154M09 before 2024-10-25), 200x200 monochrome"],
     "category": "display",
     "summary": "CoreInk combines a finished magnetic case, RTC and 390 mAh battery with supported M5Unified/M5GFX libraries and factory Easyloader recovery.",
     "outcome": "A compact battery information tile for one appointment, task, room label or short AI summary.",
@@ -1505,7 +1511,7 @@
     "device_name": "onn 7-inch tablet (2024)",
     "exact_models": ["2024 7-inch 32GB model", "Android 14 Go / MTK G36"],
     "category": "display",
-    "summary": "The stock Android tablet can host a browser kiosk through normal app installation. Fully Kiosk documents Android Go restrictions, so exact-unit testing remains necessary.",
+    "summary": "The stock Android tablet can show a full-screen web page through normal app installation. Fully Kiosk says its Kiosk Mode doesn't work on Android Go 10 or later, so don't count on locking this tablet to one page; test the exact unit.",
     "outcome": "A full HTML calendar, dashboard or remote AI chat interface on stock Android without a verified root modification.",
     "method": "repurpose",
     "evidence": "documented",
@@ -1518,10 +1524,10 @@
       { "title": "Remote AI chat panel", "description": "Display a web chat interface that talks to a trusted backend. This finding supports a remote-AI client, not local LLM inference.", "use_case": "ai_interface" }
     ],
     "risk_level": "low",
-    "warnings": ["This is stock kiosk repurposing; no root exploit is verified.", "Do not conflate the 2024 Android14Go unit with newer Android16 listings.", "Fully Kiosk cautions that Android Go restricts some features; exact-unit testing is required. Disable app administrator permission before uninstalling."],
+    "warnings": ["This is stock kiosk repurposing; no root exploit is verified.", "Do not conflate the 2024 Android14Go unit with newer Android16 listings.", "Fully Kiosk says its Kiosk Mode and visual motion detection don't work on Android Go 10 or later, which includes this tablet. It gives an ADB command that grants the overlay permission, but users report no effect on some Android 12+ devices. Plan on a full-screen browser page, not a locked kiosk, and test the exact unit. Disable app administrator permission before uninstalling."],
     "sources": [
       { "label": "Exact seller listing", "url": "https://www.walmart.com/ip/5199902435", "kind": "primary_docs", "checked_at": "2026-10-14" },
-      { "label": "Fully Kiosk Android support and limitations", "url": "https://www.fully-kiosk.com/en/", "kind": "primary_docs", "checked_at": "2026-10-14" }
+      { "label": "Fully Kiosk Android support and limitations", "url": "https://www.fully-kiosk.com/docs/en/faq/go", "kind": "primary_docs", "checked_at": "2026-10-14" }
     ],
     "last_verified": "2026-10-14"
   },
@@ -1543,7 +1549,7 @@
       { "title": "Tiny information label", "description": "Show one appliance, task or service status with occasional e-paper updates. Confirm the exact ST-GR29000 variant before sourcing or flashing.", "use_case": "info_panel" }
     ],
     "risk_level": "medium",
-    "warnings": ["No current compatible seller price was verified; unrelated Newton Pro listings do not establish the cost.", "NFC ST-GR2900N and low-temperature variants require separate compatibility records.", "Initial pin programming requires AP-Flasher/ZBS hardware; a bad wireless downgrade can require physical reflashing."],
+    "warnings": ["No current compatible seller price was verified; unrelated Newton Pro listings do not establish the cost.", "NFC ST-GR2900N and low-temperature variants require separate compatibility records.", "Initial pin programming requires AP-Flasher/ZBS hardware; a bad wireless downgrade can require physical reflashing.", "Some of these tags use a UC8151 display controller instead of SSD1619. The OpenEPaperLink guide reports vertical-line artifacts on some UC8151 tags with the latest firmware and a Nano access point."],
     "sources": [
       { "label": "Exact ST-GR29000 guide", "url": "https://github.com/OpenEPaperLink/OpenEPaperLink/wiki/2.9%E2%80%B3-ST%E2%80%90GR29000", "kind": "guide", "checked_at": "2026-10-14" },
       { "label": "OpenEPaperLink", "url": "https://github.com/OpenEPaperLink/OpenEPaperLink", "kind": "repo", "checked_at": "2026-10-14" }
@@ -2109,7 +2115,8 @@
     "warnings": [
       "Confirm the physical 4.3B marking. The USB identity identifies the chip and flash capacity but cannot establish screen wiring.",
       "Installation replaces the board's application. Keep full device backup enabled and connect USB throughout backup, writing and verification.",
-      "The Slim case fits the 4.3B without a battery. ClawPal also supports other boards with different enclosure dimensions."
+      "The Slim case fits the 4.3B without a battery. ClawPal also supports other boards with different enclosure dimensions.",
+      "Traffic between the Windows companion and the display is not encrypted. Keep both on a network you trust."
     ],
     "sources": [
       {
@@ -2371,7 +2378,7 @@
       "The screen has no backlight, so it can't be read in the dark. Waveshare says it performs well in bright light.",
       "Battery life is short with the screen on: the v-cu clock author measured about 8 mA in light sleep, roughly 14 days on one 18650 charge. Waveshare's WRN light stays on if the battery is fitted backwards.",
       "The Muse SDK token is for personal, non-commercial use, at most 50 devices per token, and Meta can revoke it.",
-      "Printed cases and stands for this board on MakerWorld and Printables are community designs. Check which board version they fit and their licence before printing; Hackshop hasn't checked them."
+      "Printed cases and stands for this board on MakerWorld and Printables are community designs. Boards shipped since October 10, 2026 are 14.1 mm thick instead of 13.5 mm, and Waveshare warns that squeezing the screen can damage it. Measure your board and check the licence before printing; Hackshop hasn't checked these designs."
     ],
     "sources": [
       {
@@ -2547,7 +2554,7 @@
     "device_name": "ESP32 or nRF5x board as a DIY Find My tag",
     "exact_models": [
       "OpenHaystack firmware: BBC micro:bit v1 (nRF51822) and ESP32-WROOM / ESP32-WROVER",
-      "Macless Haystack v3.0.0 firmware: ESP32 (WROOM, WROVER) and ESP32-S3, or nRF5x; ESP32-C3 and C6 are not targets of that build",
+      "Macless Haystack v3.0.0 firmware: ESP32 (WROOM, WROVER) or nRF5x. Its firmware README does not list ESP32-S3, so check the release notes before buying one; ESP32-C3 and C6 are not targets of that build",
       "ESP32-C3 modules with 4 MB flash through the separate esp32c3-openhaystack port"
     ],
     "category": "other",
@@ -2593,7 +2600,7 @@
       "These tags are not anti-stalking safe. They sit outside Apple's accessory program and its unwanted-tracking protections, so never use or present one as a covert tracker or as a way around those protections.",
       "OpenHaystack tags broadcast a fixed public key, so the tag itself can be followed by other Bluetooth devices nearby. The authors state this in their own disclaimer.",
       "Fetching reports means signing in with an Apple ID through private, unofficial Apple interfaces. Apple does not endorse this and could block it or act on the account; use an account you can afford to lose rather than your main one.",
-      "Macless Haystack's Docker endpoint (christld/macless-haystack, port 6176) needs an Apple ID with two-factor authentication, SMS or a trusted Apple device for the first sign-in (OSX-KVM if you have no Apple device), and Apple's proprietary x86_64 CoreADI library extracted from an iTunes installer, as its FAQ explains.",
+      "Macless Haystack's Docker endpoint (christld/macless-haystack, port 6176) needs an Apple ID with two-factor authentication and Apple's proprietary x86_64 CoreADI library extracted from an iTunes installer. The project's README says SMS is the only second factor it supports.",
       "Keep the endpoint off the open internet. If it must be reachable from an untrusted network, put it behind HTTPS and turn on endpoint authentication, as the Macless Haystack README advises.",
       "An ESP32 is a Wi-Fi-class chip. Even with the battery-optimised firmware it drains a coin cell quickly; plan on a Li-ion pack or USB power, or use an nRF5x board for a long-lived battery tag.",
       "Bluetooth LE only: there is no ultra-wideband Precision Finding, no sound and no live tracking. A location appears only when an Apple device passes within range, it is approximate, and the Macless Haystack app keeps just the last seven days.",

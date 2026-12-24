@@ -11,7 +11,6 @@ type Text = Record<UsesLocale, string>;
 export const RECORD_DEVICES: Readonly<Record<number, readonly string[]>> = {
   6: ["seeed-reterminal-e1002"],
   8: ["m5stack-stopwatch"],
-  12: ["m5stack-core2-v1-0"],
   15: ["seeed-reterminal-e1001"],
   17: ["seeed-reterminal-sticky", "seeed-reterminal-e1002"],
   28: ["m5stack-stackchan"],
@@ -117,8 +116,8 @@ export const FRAME_BUILDS: readonly OwnerBuild[] = [
     id: "ajbates93-kitchen", by: "Alex Bates", date: "2026-10-23",
     url: "https://alexbates.dev/blog/hacking-a-photo-frame-into-a-family-dashboard",
     what: {
-      en: "A kitchen screen with calendars, tasks, a shopping list, photos, smart-home controls and a Claude page, served from a Raspberry Pi.",
-      ja: "台所の家族用画面。予定、やること、買い物リスト、写真、家電の操作、Claudeの画面を、Raspberry Piから配信します。",
+      en: "A family screen with calendars, tasks, a shopping list, photos, smart-home controls and a Claude page, served from a Raspberry Pi.",
+      ja: "家族用の画面。予定、やること、買い物リスト、写真、家電の操作、Claudeの画面を、Raspberry Piから配信します。",
     },
     hardware: { en: "Humblestead 10.1-inch frame (Allwinner)", ja: "Humblesteadの10.1インチフレーム（Allwinner）" },
   },

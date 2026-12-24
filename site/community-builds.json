@@ -407,7 +407,7 @@
     "id": "elato-ai-talking-toy",
     "kind": "community_build",
     "title": "ElatoAI talking toy (ESP32-S3 voice companion)",
-    "summary": "An ESP32-S3 with an I2S microphone, amplifier and speaker that you hide inside a plush or toy so it holds spoken conversations through a cloud realtime voice model or a local model server on your own computer.",
+    "summary": "An ESP32-S3 with an I2S microphone, amplifier and speaker that you hide inside a plush or toy so it holds spoken conversations through a cloud realtime voice model, or through local models on an Apple Silicon Mac with the author's separate OpenToys project.",
     "needs": [
       "voice"
     ],
@@ -442,14 +442,14 @@
     "license": "MIT",
     "evidence": "documented",
     "safety_notes": [
-      "Child privacy: in cloud mode the child's voice is sent to a third-party AI service; prefer the local-server mode and check the provider's terms for children.",
+      "Child privacy: in cloud mode the child's voice is sent to a third-party AI service; prefer the local OpenToys route and check the provider's terms for children.",
       "AI replies are not guaranteed to be age-appropriate; set the character prompt carefully and supervise young children.",
       "Child safety: seal the electronics inside the toy so small parts, wires and any battery cannot be reached or swallowed; if you add a Li-ion cell, use a protected cell and charge it outside the plush.",
       "The maintainers also sell ready-made devices; the DIY path needs your own server or a hosted account."
     ],
     "hardware": [
       {
-        "name": "ESP32-S3 dev board (N16R8 recommended for PSRAM)",
+        "name": "ESP32-S3 dev board (PSRAM not required)",
         "role": "controller"
       },
       {
@@ -479,7 +479,7 @@
     "cost_note": null,
     "last_activity": "2026-11-23",
     "community": "large",
-    "checked_at": "2026-12-14"
+    "checked_at": "2026-12-24"
   },
   {
     "id": "esp-drone-wifi-mini-quad",
@@ -531,7 +531,7 @@
         "role": "sensors"
       },
       {
-        "name": "A/B propellers, motors and battery (not specified in the guide)",
+        "name": "4x 716 brushed motors, 2x A and 2x B 46 mm propellers, 300 mAh 1S LiPo and a 1S LiPo charging board (ESP32-S2-Drone V1.2 list)",
         "role": "airframe"
       }
     ],
@@ -545,7 +545,7 @@
     "cost_note": null,
     "last_activity": "2026-10-26",
     "community": "medium",
-    "checked_at": "2026-12-14"
+    "checked_at": "2026-12-24"
   },
   {
     "id": "esp32-cam-pet-feeder-object-detection",
@@ -660,7 +660,8 @@
     "evidence": "documented",
     "safety_notes": [
       "Li-ion/LiPo pack: do not puncture or short, use the board's charging circuit, and keep it out of enclosed hot spots.",
-      "Needs an OpenWeatherMap API key (README notes free daily call allowance)."
+      "Needs an OpenWeatherMap API key and the separate \"One Call by Call\" subscription (1,000 free calls a day). Set the daily call limit to 1,000 so you are never charged.",
+      "JST-PH2.0 battery connectors have no standard polarity: check + and - against the board before plugging in, because a reversed battery can damage it."
     ],
     "hardware": [
       {
@@ -686,14 +687,13 @@
     ],
     "difficulty": 3,
     "skills": [
-      "soldering",
       "arduino"
     ],
     "est_cost_usd": null,
     "cost_note": null,
     "last_activity": "2026-07-22",
     "community": "large",
-    "checked_at": "2026-12-14"
+    "checked_at": "2026-12-24"
   },
   {
     "id": "esphome-ld2410-mmwave-presence",
@@ -1206,12 +1206,16 @@
         "role": "motor control"
       },
       {
-        "name": "L298N motor driver (Compact body)",
+        "name": "L298N motor driver (DIY wiring option; the PCB option uses a custom board)",
         "role": "motor driver"
       },
       {
         "name": "3D-printed body with TT motors (DIY body)",
         "role": "chassis"
+      },
+      {
+        "name": "3x 18650 Li-ion cells with holder (DIY body)",
+        "role": "power"
       }
     ],
     "difficulty": 3,
@@ -1228,7 +1232,7 @@
     "cost_note": "Cost from https://www.openbot.org",
     "last_activity": "2026-12-07",
     "community": "large",
-    "checked_at": "2026-12-14"
+    "checked_at": "2026-12-24"
   },
   {
     "id": "opencat-petoi-quadruped",
@@ -1539,7 +1543,7 @@
     "safety_notes": [
       "Your pet depends on this: test the new firmware for days with someone at home before relying on it, and keep a manual way to feed.",
       "Back up the factory firmware before writing anything; a failed flash can leave the feeder unusable and voids the vendor app.",
-      "Use 3.3 V logic only; the guide warns not to connect the adapter's 5 V pin or mix power sources.",
+      "Disconnect wall power and the battery before opening the feeder. Use 3.3 V only: never connect the adapter's 5 V pin, and if you power the board from an external 3.3 V supply, leave the adapter's VCC unconnected and share ground only.",
       "Tested by the author on one unit; Petlibro may change internal boards without changing the model number."
     ],
     "hardware": [
@@ -1550,19 +1554,22 @@
       {
         "name": "USB-to-TTL serial adapter (3.3 V) and jumper wires",
         "role": "flashing"
+      },
+      {
+        "name": "External regulated 3.3 V supply (may not be needed; the author needed it)",
+        "role": "bench power while flashing"
       }
     ],
     "difficulty": 3,
     "skills": [
       "esphome",
-      "soldering",
       "firmware-flashing"
     ],
     "est_cost_usd": null,
     "cost_note": null,
     "last_activity": "2026-07-17",
     "community": "small",
-    "checked_at": "2026-12-14"
+    "checked_at": "2026-12-24"
   },
   {
     "id": "phoniebox-raspberry-pi-jukebox",
@@ -1615,14 +1622,13 @@
     ],
     "difficulty": 2,
     "skills": [
-      "linux",
-      "soldering"
+      "linux"
     ],
     "est_cost_usd": null,
     "cost_note": null,
     "last_activity": "2026-11-28",
     "community": "large",
-    "checked_at": "2026-12-14"
+    "checked_at": "2026-12-24"
   },
   {
     "id": "plant133-four-pot-waterer",
@@ -1942,13 +1948,14 @@
     ],
     "difficulty": 2,
     "skills": [
-      "firmware-flashing"
+      "firmware-flashing",
+      "soldering"
     ],
     "est_cost_usd": null,
     "cost_note": null,
     "last_activity": "2026-07-05",
     "community": "large",
-    "checked_at": "2026-12-14"
+    "checked_at": "2026-12-24"
   },
   {
     "id": "stack-chan-desk-companion",
@@ -2071,7 +2078,7 @@
     "license": "GPL-2.0 (software)",
     "evidence": "documented",
     "safety_notes": [
-      "Uses rechargeable lithium batteries: use the supplied charger, do not leave charging unattended.",
+      "Uses rechargeable lithium batteries: charge them through the Robot HAT's USB-C port with a 5V/2A supply, and do not leave charging unattended.",
       "Small parts and motors: not suitable for young children without supervision.",
       "The chassis is a commercial kit; only the Python libraries and docs are open (GPL-2.0)."
     ],
@@ -2102,7 +2109,7 @@
     "cost_note": null,
     "last_activity": "2026-08-13",
     "community": "medium",
-    "checked_at": "2026-12-14"
+    "checked_at": "2026-12-24"
   },
   {
     "id": "tonuino-kids-music-box",
@@ -2140,7 +2147,7 @@
     "evidence": "documented",
     "safety_notes": [
       "Child-safety: build in a closed enclosure that small hands cannot open; tags, screws and coin cells are choking hazards for young children.",
-      "If battery powered, use a protected Li-ion/LiPo pack with a proper charger and keep it inside a screw-closed compartment.",
+      "If battery powered, match the cell to the charger. The AiO board is made for one 3.2 V LiFePO4 cell (1S) with a protection circuit and a JST-PH 2 mm plug: check the plug's polarity before you connect it, and don't plug in a Li-ion or LiPo pack. An Arduino Nano build can run from a USB power bank. Keep any battery inside a screw-closed compartment.",
       "Set the DFPlayer volume limit low to protect children's hearing.",
       "Documentation is mostly in German."
     ],
@@ -2158,7 +2165,7 @@
         "role": "card reader"
       },
       {
-        "name": "SD card with audio files",
+        "name": "microSD card (32 GB maximum, FAT32) with audio files",
         "role": "storage"
       },
       {
@@ -2175,7 +2182,7 @@
     "cost_note": null,
     "last_activity": "2026-12-14",
     "community": "large",
-    "checked_at": "2026-12-14"
+    "checked_at": "2026-12-24"
   },
   {
     "id": "voron-0-small-3d-printer",
@@ -2268,7 +2275,7 @@
     "license": "GPL-3.0",
     "evidence": "documented",
     "safety_notes": [
-      "Mains voltage: the larger heated bed is usually mains-powered through a relay. Wire it with correct gauge, earthing and fuses, or have a qualified person do it.",
+      "Mains voltage: the larger heated bed is usually mains-powered through a solid-state relay (SSR). Use a quality SSR (cheap clones can fail switched on), add a 115-125°C thermal fuse to the bed heater, and earth the bed. Use at least 18 AWG (0.75 mm²) mains wire and a fused inlet. Unplug before touching any wiring, and have a qualified person do it if unsure.",
       "Heated bed and hotend can start fires: enable thermal-runaway protection and test before leaving a print unattended.",
       "Hot surfaces and moving gantry: keep fingers clear."
     ],
@@ -2296,7 +2303,7 @@
     "cost_note": null,
     "last_activity": "2026-10-22",
     "community": "large",
-    "checked_at": "2026-12-14"
+    "checked_at": "2026-12-24"
   },
   {
     "id": "wled-sound-reactive-led-wall",
@@ -2414,7 +2421,7 @@
     ],
     "hardware": [
       {
-        "name": "Reachy Mini Lite (USB to your Mac, PC or Linux machine)",
+        "name": "Reachy Mini Lite (USB to your Mac, PC or Linux machine, plus its own wall power supply)",
         "role": "robot"
       },
       {
@@ -2432,13 +2439,13 @@
     ],
     "cost_note": "Pollen Robotics' price on 2026-12-15: $399 Lite, $499 Wireless, plus taxes and shipping. Delivery was quoted at about 90 days on 2026-12-22. Assembly takes about 2.5 hours per Pollen.",
     "last_activity": "2026-12-15",
-    "checked_at": "2026-12-15"
+    "checked_at": "2026-12-24"
   },
   {
     "id": "rebot-arm-t701-bimanual",
     "kind": "community_build",
     "title": "Seeed reBot Arm T701 open-source bimanual robot",
-    "summary": "A torso with two 7-DOF arms and two grippers on 16 CAN-bus joint actuators, with RealSense camera mounts and a Jetson Orin mount, for robot learning and real-world data collection. Seeed sells it assembled; STEP models, the BOM with purchase links, the SDK and guides are open and released in stages.",
+    "summary": "A torso with two 7-DOF arms and two grippers on 16 CAN-bus joint actuators, with RealSense camera mounts and a Jetson Orin mount, for robot learning and real-world data collection. Seeed sells it as pre-built arms and a torso that you bolt together and cable; STEP models, the BOM with purchase links, the SDK and guides are open and released in stages.",
     "needs": [
       "camera",
       "linux"
@@ -2471,8 +2478,8 @@
     "license": "CERN-OHL-W-2.0",
     "evidence": "documented",
     "safety_notes": [
-      "Seeed rates each arm for up to 10 kg peak payload: the CAN-bus motors can pinch or strike hard. Clamp the base, keep people out of reach and be ready to stop the motors (Ctrl+C or cut power).",
-      "Keep the joint torque limits that Seeed's SDK demo applies before running your own control code.",
+      "Seeed rates each arm for up to 10 kg peak payload: the CAN-bus motors can pinch or strike hard. Secure the base, remove any payload, stay out of reach and keep a hardware emergency stop within hand's reach. Do not rely on Ctrl+C as an emergency stop: in some of Seeed's demos it first drives the arm home. Braking or cutting power does not hold the arms up, so support them at startup and shutdown.",
+      "Seeed's gravity-compensation demo limits torque, but its single-motor MIT example bypasses the high-level joint limits and starts moving immediately. Read each demo's warnings, reduce its range first, and add your own limits before running your own control code.",
       "A product-grade robot, not a beginner kit: read Seeed's getting-started guide before powering it."
     ],
     "hardware": [
@@ -2485,7 +2492,7 @@
         "role": "controller link"
       },
       {
-        "name": "Intel RealSense D405 wrist and D435 head cameras (mounts provided)",
+        "name": "Intel RealSense D405 wrist and D435i head cameras (mounting points provided; the Basic version does not include cameras)",
         "role": "vision"
       },
       {
@@ -2504,7 +2511,7 @@
     ],
     "cost_note": "Seeed's price for the complete T701 HT on 2026-12-15: US$3,999, in stock, shipping and duties extra. Building from the open BOM is possible; that cost wasn't checked.",
     "last_activity": "2026-12-01",
-    "checked_at": "2026-12-15"
+    "checked_at": "2026-12-24"
   },
   {
     "id": "pal9000-phone-desktop-robot",
@@ -2567,6 +2574,10 @@
       {
         "name": "3D-printed phone mounting plate",
         "role": "mount"
+      },
+      {
+        "name": "USB webcam, plugged into the Mac",
+        "role": "camera"
       }
     ],
     "difficulty": 4,
@@ -2578,7 +2589,7 @@
     "est_cost_usd": null,
     "cost_note": null,
     "last_activity": "2026-12-03",
-    "checked_at": "2026-12-15"
+    "checked_at": "2026-12-24"
   },
   {
     "id": "xlerobot-household-robot",
@@ -2619,11 +2630,12 @@
     "safety_notes": [
       "Moving base and two servo arms: test in a clear space and keep children and pets away while it drives.",
       "The project's power station is a 288 Wh lithium battery: use its own charger and keep it ventilated.",
-      "The author notes low-torque motors and short arms limit harm, but pinch points remain at the grippers and joints."
+      "The author notes low-torque motors and short arms limit harm, but pinch points remain at the grippers and joints.",
+      "Connect the power cables last and unplug them before touching any other cable, to protect the motor boards. Once built, lift the robot (about 12 kg) instead of pushing the cart, which can damage the motor gears."
     ],
     "hardware": [
       {
-        "name": "2x SO-100/SO-101 arms",
+        "name": "2x SO-100/SO-101 arms with 12 V STS3215 servos (not the 7.4 V version, which 12 V can burn out)",
         "role": "arms"
       },
       {
@@ -2655,7 +2667,7 @@
     ],
     "cost_note": "The project's BOM total on 2026-12-15: about $660 for the basic version, excluding 3D printing, tools, shipping and taxes. The README also lists a $579 developer kit from Wowrobo without the battery and cart.",
     "last_activity": "2026-12-08",
-    "checked_at": "2026-12-15"
+    "checked_at": "2026-12-24"
   },
   {
     "id": "oomwoo-robot-vacuum",
@@ -2722,9 +2734,9 @@
       "soldering"
     ],
     "est_cost_usd": null,
-    "cost_note": "No bill of materials yet; the hardware is still being designed (checked 2026-12-15).",
+    "cost_note": "A draft bill of materials is public, but it is not validated on real hardware yet and the design is still changing (checked 2026-12-24).",
     "last_activity": "2026-12-14",
-    "checked_at": "2026-12-15"
+    "checked_at": "2026-12-24"
   },
   {
     "id": "manina-esp32-iphone-agent",
@@ -2760,7 +2772,7 @@
     "safety_notes": [
       "The agent acts on your real phone: it can send messages, place calls or buy things. Watch the first runs and keep it out of banking and payment apps.",
       "Screenshots of your phone go to the AI service you choose, over cellular data. Pick a provider you trust with what is on screen.",
-      "Needs an iPhone XS or newer on iOS 18 or later, and a short USB-C data cable (Lightning models need Apple's camera adapter)."
+      "Needs an iPhone XS or newer on iOS 18 or later (iPhone 8 and X work on iOS 16.4+ with the TestFlight app). USB-C iPhones use a short USB-C data cable. For Lightning iPhones the project recommends its Bluetooth firmware, with the board on its own USB charger (TestFlight app for now); the wired way needs a Lightning to USB 3 Camera Adapter with a charger plugged into it."
     ],
     "hardware": [
       {
@@ -2783,7 +2795,7 @@
     "est_cost_usd": null,
     "cost_note": "Seller price for the XIAO ESP32S3 wasn't checked.",
     "last_activity": "2026-12-15",
-    "checked_at": "2026-12-15"
+    "checked_at": "2026-12-24"
   },
   {
     "id": "velxio-browser-simulator",

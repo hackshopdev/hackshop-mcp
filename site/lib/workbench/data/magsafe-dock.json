@@ -7,7 +7,7 @@
   "Size": "92 x 114 x 137 mm"
  },
  "limits": [
-  "Apple does not publish the puck size. 55.9 x 5.6 mm is an estimate, so measure yours and set puck_d and puck_t.",
+  "Apple does not publish the puck size. 55.9 x 5.6 mm is an estimate, so measure yours before you rely on this pocket size.",
   "Magnet pull on the arm and heat under charge have not been tested.",
   "Sized for iPhone 17. Larger phones raise the centre of mass."
  ],

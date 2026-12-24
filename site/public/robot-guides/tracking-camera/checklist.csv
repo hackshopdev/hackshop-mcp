@@ -4,7 +4,7 @@ Ready,Item,Count,Check
 ,Spare microSD card,1,Use a spare card compatible with the selected host image. Imaging erases its contents.
 ,Matching Waveshare supply,1,"Select the vendor’s 12 V, 5 A supply option for this kit. Verify your board labels and local plug."
 ,Freestanding marker stand,1 print,Print in a neutral or orange PLA. Keep it distinct from the blue cube.
-,Blue tracking cube,1 print,"Bright, light blue matte PLA, 40 mm on each edge. Avoid navy and shiny filament."
+,Blue tracking cube,1 print,"Vivid sky blue or cyan matte PLA, 40 mm on each edge. Avoid pale, royal, navy and shiny blue filament."
 ,Calipers,1,Check the print and the hardware before assembly.
 ,FDM printer or print service,1,Use a 0.4 mm nozzle and the files below. A local print shop can do this step.
 ,Computer and browser,1,Open the manufacturer instructions before disconnecting anything.
