@@ -37,7 +37,7 @@ describe("HS-SEC-001 / item 19: one purchase policy", () => {
     const body = await (await storeJson()).json();
     expect(body.purchase_policy).toContain(PURCHASE_POLICY);
     expect(body.ebay_live).toBe(false);
-    expect(body.price_checked).toBe("2026-10-05");
+    expect(body.price_checked).toBe("2026-12-24");
     for (const board of body.boards) {
       expect(board.ebay).not.toHaveProperty("listings");
       expect(board.difficulty === null || ["green", "blue", "black"].includes(board.difficulty.level)).toBe(true);

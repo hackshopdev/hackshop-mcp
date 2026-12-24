@@ -1,10 +1,10 @@
 // Board prices from the seller's own US page, last checked
-// 2026-12-22. Keyed by hackshop device id. Boards without a checked
+// 2026-12-24. Keyed by hackshop device id. Boards without a checked
 // price are left out on purpose: the tools say "price not checked" for them.
 
 
-export const BOARD_PRICES_CHECKED_ISO = "2026-12-22";
-export const BOARD_PRICES_CHECKED_LABEL = "Prices checked December 22, 2026";
+export const BOARD_PRICES_CHECKED_ISO = "2026-12-24";
+export const BOARD_PRICES_CHECKED_LABEL = "Prices checked December 24, 2026";
 
 export interface BoardPrice {
   /** Short display text, e.g. "$21.50" or "$39.99-41.99". */
@@ -22,7 +22,7 @@ export const BOARD_PRICES: Readonly<Record<string, BoardPrice>> = {
     label: "$21.50",
     low: 21.5,
     seller: "M5Stack",
-    note: "Out of stock on the check date.",
+    note: "Out of stock on the check date. M5Stack takes backorders.",
     source: "https://shop.m5stack.com/products/m5sticks3-esp32s3-mini-iot-dev-kit",
     checked: BOARD_PRICES_CHECKED_ISO,
   },
@@ -84,7 +84,8 @@ export const BOARD_PRICES: Readonly<Record<string, BoardPrice>> = {
   "raspberry-pi-zero-2w": {
     label: "$15",
     low: 15,
-    seller: "Raspberry Pi",
+    seller: "Raspberry Pi list price",
+    note: "Four US resellers asked $16.35-19.05 and were out of stock on the check date.",
     source: "https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/",
     checked: BOARD_PRICES_CHECKED_ISO,
   },

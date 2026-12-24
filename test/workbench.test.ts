@@ -64,11 +64,10 @@ describe("print and parts cost", () => {
 
   it("counts lines without a published price instead of pricing them at zero", () => {
     const options = { owned: new Set<string>(), infill: 20, perKg: 20, printer: PRINTERS[0] };
-    const cost = buildCost(kippo, options);
-    expect(cost.unpriced).toBe(kippo.bom.filter((line) => line.price === null).length);
-    expect(cost.unpriced).toBeGreaterThan(0);
-    expect(buildCost(kippo, { ...options, owned: new Set(kippo.bom.map((line) => line.sku)) }).unpriced).toBe(0);
-    expect(bomLines(kippo, new Set()).find((line) => line.sku === "Bolt Depot 22189")!.checkout).toBeNull();
+    const unpriced = { ...kippo, bom: kippo.bom.map((line, index) => (index === 0 ? { ...line, price: null } : line)) };
+    expect(buildCost(unpriced, options).unpriced).toBe(kippo.bom.filter((line) => line.price === null).length + 1);
+    expect(buildCost(unpriced, { ...options, owned: new Set(kippo.bom.map((line) => line.sku)) }).unpriced).toBe(0);
+    expect(bomLines(unpriced, new Set())[0]!.checkout).toBeNull();
   });
 });
 

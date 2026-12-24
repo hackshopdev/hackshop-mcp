@@ -85,7 +85,7 @@ export const EBAY_QUERIES: Readonly<Record<string, string>> = {
   "raspberry-pi-5": "Raspberry Pi 5 board 8GB",
   "raspberry-pi-4b": "Raspberry Pi 4 Model B 4GB board",
   "raspberry-pi-zero-2w": "Raspberry Pi Zero 2 W",
-  "waveshare-esp32-s3-touch-amoled-1-75c": "Waveshare ESP32-S3 AMOLED 1.75",
+  "waveshare-esp32-s3-touch-amoled-1-75c": "Waveshare ESP32-S3 AMOLED 1.75C",
   "waveshare-esp32-c6-touch-amoled-1-8": "Waveshare ESP32-C6 AMOLED 1.8",
   "seeed-reterminal-e1001": "Seeed reTerminal E1001",
   "seeed-reterminal-e1002": "Seeed reTerminal E1002",
@@ -111,7 +111,7 @@ export const EBAY_QUERIES: Readonly<Record<string, string>> = {
   "m5stack-stopwatch": "M5Stack StopWatch",
   "m5stack-cores3": "M5Stack CoreS3",
   "guition-jc3248w535": "JC3248W535",
-  "m5stack-core2-v1-0": "M5Stack Core2",
+  "m5stack-core2-v1-0": "M5Stack Core2 -v1.1",
   "freenove-fnk0104b": "Freenove FNK0104B",
   "m5stack-stackchan": "M5Stack Stack-Chan CoreS3",
   "seeed-reterminal-e1003": "Seeed reTerminal E1003",
@@ -187,8 +187,22 @@ export function ebayNewestUrl(query: string, affiliate?: AffiliateTags): string 
   return `https://www.ebay.com/sch/i.html?${params.join("&")}`;
 }
 
+/**
+ * A catalog name as a shop search. Bracketed notes such as "(thin client)" or
+ * "(4GB, discontinued)" hide real listings, but the generation in
+ * "(2nd Generation, 2021)" and the chip in "(Exynos)" tell two models apart, so they stay.
+ */
+export function searchName(name: string): string {
+  return name
+    .replace(/\(([^)]*)\)/g, (_match, inside: string) =>
+      inside.match(/\b(?:\d+(?:st|nd|rd|th) gen(?:eration)?|gen \d+|exynos)\b(?!\/)/i)?.[0] ?? "")
+    .replace(/["']/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function ebayQueryFor(deviceId: string, name: string): string {
-  return EBAY_QUERIES[deviceId] ?? name;
+  return EBAY_QUERIES[deviceId] ?? searchName(name);
 }
 
 /**
@@ -210,7 +224,7 @@ export function buyLinksFor(input: {
   if (!links.some((link) => retailerLabel(link.url) === "Amazon")) {
     links.push({
       label: "Amazon",
-      url: amazonSearchUrl(input.name, input.affiliate),
+      url: amazonSearchUrl(searchName(input.name), input.affiliate),
       kind: "search",
     });
   }

@@ -120,7 +120,7 @@ describe("StopWatch page", () => {
 describe("prices agree everywhere", () => {
   it("uses M5Stack's exact prices for CoreS3 and StickS3", () => {
     expect(byId("m5stack-cores3")).toMatchObject({ est_used_price_usd_min: 59.9, est_used_price_usd_max: 59.9 });
-    expect(byId("m5stack-cores3").notes).toContain("$59.90 on 2026-12-22");
+    expect(byId("m5stack-cores3").notes).toContain("$59.90 on 2026-12-24");
     expect(byId("m5stack-sticks3")).toMatchObject({ est_used_price_usd_min: 21.5, est_used_price_usd_max: 21.5 });
     const rows = museRows();
     expect(rows.find((r) => r.device.id === "m5stack-cores3")!.priceLabel).toBe("$59.90");

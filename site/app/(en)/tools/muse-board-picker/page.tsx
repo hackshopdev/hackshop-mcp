@@ -47,7 +47,7 @@ const QUICK_PICKS: Array<{ want: string; deviceId: string; name: string; why: st
     want: "A wall or fridge display",
     deviceId: "seeed-reterminal-e1002",
     name: "Seeed reTerminal E1002",
-    why: "7.3\" six-colour e-paper. The black-and-white E1001 is $69.",
+    why: "7.3\" six-colour e-paper. The black-and-white E1001 is $79.",
   },
   {
     want: "Talk to it, no screen",
@@ -67,7 +67,7 @@ const FAQ: FaqItem[] = [
   {
     question: "Which Muse board is best for beginners?",
     answer:
-      "Muse's own docs suggest the ESP32-C5 DevKitC-1 as the quickest start: it works as-is with its status light and BOOT button. If you want a screen and voice, the M5Stack StickS3 costs $21.50, but it was out of stock at M5Stack on December 22, 2026 and its first flash needs a workaround. The AIPI Lite ($35.99) and the Waveshare 1.75C ($39.99-41.99) have no special first-flash steps in the SDK docs.",
+      "Muse's own docs suggest the ESP32-C5 DevKitC-1 as the quickest start: it works as-is with its status light and BOOT button. If you want a screen and voice, the M5Stack StickS3 costs $21.50, but it was out of stock at M5Stack on December 24, 2026 and its first flash needs a workaround. The AIPI Lite ($35.99) and the Waveshare 1.75C ($39.99-41.99) have no special first-flash steps in the SDK docs.",
   },
   {
     question: "Can a Muse gadget talk back?",
@@ -77,7 +77,7 @@ const FAQ: FaqItem[] = [
   {
     question: "What does the all-in price include?",
     answer:
-      "The board's price from the seller's page, checked December 22, 2026, plus hackshop's estimate for the parts each build needs, usually a USB-C data cable. A Raspberry Pi also needs a power supply and a microSD card.",
+      "The board's price from the seller's page, checked December 24, 2026, plus hackshop's estimate for the parts each build needs, usually a USB-C data cable. A Raspberry Pi also needs a power supply and a microSD card.",
   },
   {
     question: "Do I need a 3D printer?",

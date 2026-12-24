@@ -134,9 +134,9 @@
    "use": "Controller, 21 x 17.8 mm",
    "need": 1,
    "pack": 1,
-   "price": 4.99,
+   "price": 4.9,
    "url": "https://www.seeedstudio.com/Seeed-XIAO-ESP32C3-p-5431.html",
-   "checked": "2026-12-22",
+   "checked": "2026-12-24",
    "codes": [
     "XIAO-C3"
    ]
@@ -170,23 +170,23 @@
   {
    "sku": "Adafruit 4399",
    "name": "STEMMA QT cable, 50 mm",
-   "use": "Sensor to display",
+   "use": "Sensor to display. Out of stock on December 24, 2026; Pololu 5523 is a 10 cm alternative",
    "need": 1,
    "pack": 1,
    "price": 0.95,
    "url": "https://www.adafruit.com/product/4399",
-   "checked": "2026-12-22",
+   "checked": "2026-12-24",
    "codes": []
   },
   {
    "sku": "Adafruit 4209",
    "name": "STEMMA QT to male header cable, 150 mm",
-   "use": "Display to XIAO pads",
+   "use": "Display to XIAO pads. Out of stock on December 24, 2026; Pololu 5520 is a 12 cm bare-wire alternative",
    "need": 1,
    "pack": 1,
    "price": 0.95,
    "url": "https://www.adafruit.com/product/4209",
-   "checked": "2026-12-22",
+   "checked": "2026-12-24",
    "codes": []
   },
   {
@@ -221,9 +221,9 @@
    "use": "",
    "need": 8,
    "pack": 1,
-   "price": null,
+   "price": 0.08,
    "url": "https://boltdepot.com/Product-Details?product=22189",
-   "checked": "2026-12-22",
+   "checked": "2026-12-24",
    "codes": [
     "M2x10"
    ]
@@ -234,9 +234,9 @@
    "use": "",
    "need": 8,
    "pack": 1,
-   "price": null,
+   "price": 0.05,
    "url": "https://boltdepot.com/Product-Details?product=22990",
-   "checked": "2026-12-22",
+   "checked": "2026-12-24",
    "codes": [
     "M2NUT"
    ]
@@ -244,12 +244,12 @@
   {
    "sku": "Adafruit 550",
    "name": "Small rubber bumper feet",
-   "use": "Non-slip feet",
+   "use": "Non-slip feet. Out of stock on December 24, 2026; other 8 mm stick-on feet work",
    "need": 4,
    "pack": 4,
    "price": 0.95,
    "url": "https://www.adafruit.com/product/550",
-   "checked": "2026-12-22",
+   "checked": "2026-12-24",
    "codes": [
     "FEET"
    ]

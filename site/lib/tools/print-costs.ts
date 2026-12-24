@@ -6,6 +6,8 @@ import { formatUsd } from "./sources";
 import { PRICES_CHECKED_ISO, type SourceLink } from "./sources";
 
 const CHECKED = PRICES_CHECKED_ISO;
+/** Prices reread after the fact sheet. */
+const RECHECKED = "2026-12-24";
 
 export interface Sourced {
   source: string;
@@ -32,16 +34,23 @@ export const URGENCIES: ReadonlyArray<{ id: Urgency; label: string }> = [
 
 const BAMBU_PLATE: Sourced & { price: number; label: string } = {
   price: 19.99,
-  label: "Bambu Textured PEI build plate, from $19.99",
+  label: "Bambu Textured PEI build plate for the A1 mini, $19.99",
   source: "https://us.store.bambulab.com/products/bambu-textured-pei-plate",
-  checked: CHECKED,
+  checked: RECHECKED,
+};
+
+const BAMBU_P1_PLATE: Sourced & { price: number; label: string } = {
+  price: 34.99,
+  label: "Bambu Textured PEI build plate for the P1 series, $34.99",
+  source: "https://us.store.bambulab.com/products/bambu-textured-pei-plate",
+  checked: RECHECKED,
 };
 
 const PRUSA_SHEET: Sourced & { price: number; label: string } = {
-  price: 37,
-  label: "Prusa print sheet replacement, about $37",
-  source: "https://www.prusa3d.com/product/prusa-core-one/",
-  checked: CHECKED,
+  price: 24.99,
+  label: "Prusa MINI smooth PEI print sheet, $24.99",
+  source: "https://www.prusa3d.com/en/category/mini/",
+  checked: RECHECKED,
 };
 
 export const NOZZLE: Sourced & { price: number; label: string } = {
@@ -81,7 +90,7 @@ export const PRINTERS: readonly Printer[] = [
     id: "p1s",
     name: "Bambu Lab P1S",
     price: 399,
-    plate: BAMBU_PLATE,
+    plate: BAMBU_P1_PLATE,
     enclosed: true,
     absAsaOk: null,
     detail: "256 mm build volume, enclosed.",
@@ -95,8 +104,8 @@ export const PRINTERS: readonly Printer[] = [
     plate: PRUSA_SHEET,
     enclosed: null,
     absAsaOk: null,
-    detail: "Semi-assembled kit.",
-    source: "https://www.prusa3d.com/category/original-prusa-mini/",
+    detail: "Semi-assembled kit. Out of stock at Prusa on December 24, 2026.",
+    source: "https://www.prusa3d.com/product/original-prusa-mini-semi-assembled-3d-printer-9/",
     checked: CHECKED,
   },
 ];
@@ -105,16 +114,16 @@ export const PRINTERS: readonly Printer[] = [
 
 export const FILAMENT_PRICES = {
   bambuWithSpool: {
-    price: 18.99,
-    label: "Bambu PLA Basic, 1 kg with spool: $18.99",
+    price: 17.99,
+    label: "Bambu PLA Basic, 1 kg with spool: $17.99",
     source: "https://us.store.bambulab.com/products/pla-basic-filament",
-    checked: CHECKED,
+    checked: RECHECKED,
   },
   bambuRefill: {
-    price: 15.99,
-    label: "Bambu PLA Basic refill: $15.99",
+    price: 14.99,
+    label: "Bambu PLA Basic refill: $14.99",
     source: "https://us.store.bambulab.com/products/pla-basic-filament",
-    checked: CHECKED,
+    checked: RECHECKED,
   },
   prusaEstimate: {
     price: 25,
@@ -167,6 +176,8 @@ export interface Library extends Sourced {
   turnaround: string;
   timing: Record<Urgency, Fit>;
   note: string;
+  /** The only filament the library prints with, when its page names one. */
+  onlyMaterial?: Material;
 }
 
 export const LIBRARIES: readonly Library[] = [
@@ -199,7 +210,8 @@ export const LIBRARIES: readonly Library[] = [
     minPerPrint: 0,
     turnaround: "not listed",
     timing: { "same-day": "maybe", "this-week": "maybe", "no-rush": "yes" },
-    note: "$0.20 per gram, charged after the print finishes. STL files and library filament only.",
+    note: "$0.20 per gram, charged after the print finishes. STL files and the library's ABS filament only.",
+    onlyMaterial: "abs-asa",
     source: "https://arlingtonlibrary.org/maker",
     checked: CHECKED,
   },
@@ -211,7 +223,7 @@ export const LIBRARIES: readonly Library[] = [
     freePrintsPerYear: 12,
     turnaround: "not listed",
     timing: { "same-day": "maybe", "this-week": "maybe", "no-rush": "yes" },
-    note: "One free print a month for Austin residents with a full access card.",
+    note: "One free print a month for Austin residents with a full access card, from the library's own set of 3D models, not your file.",
     source: "https://library.austintexas.gov/node/7751100",
     checked: CHECKED,
   },
@@ -483,7 +495,8 @@ export function libraryOption(raw: CostInputs): OptionCost {
   const total = parts * perPrint;
   const free = library.freePrintsPerYear;
   const volumeOk = free === undefined || parts <= free;
-  const material: Fit = inputs.material === "pla" ? "yes" : "maybe";
+  const only = library.onlyMaterial;
+  const material: Fit = only ? (only === inputs.material ? "yes" : "no") : inputs.material === "pla" ? "yes" : "maybe";
   return {
     id: "library",
     kind: "library",
@@ -506,7 +519,9 @@ export function libraryOption(raw: CostInputs): OptionCost {
     materialNote:
       material === "maybe"
         ? "Libraries print with their own filament. Ask before you count on PETG, ABS or ASA."
-        : undefined,
+        : material === "no"
+          ? `This library prints only ${only === "abs-asa" ? "ABS" : only?.toUpperCase()}.`
+          : undefined,
     volumeOk,
     volumeNote: volumeOk ? undefined : `Covers ${free} of your ${parts} parts a year.`,
     sources: [{ label: library.name, url: library.source }],

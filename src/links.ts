@@ -2,6 +2,7 @@
 // no auth — pure URL templating. Lets users (or downstream agents like
 // ebay-mcp) jump straight to live data.
 
+import { searchName } from "./build-plan/buy-links.js";
 import type { DeviceEntry } from "./catalog/schema.js";
 
 export interface DeviceLinks {
@@ -18,13 +19,13 @@ function ebayCondition(brick_risk: number | null): string {
 
 export function buildEbayQuery(device: DeviceEntry): string {
   const cond = ebayCondition(device.brick_risk);
-  return `${device.name} ${cond}`;
+  return `${searchName(device.name)} ${cond}`;
 }
 
 export function buildLinks(device: DeviceEntry): DeviceLinks {
   const ebayQuery = buildEbayQuery(device);
   return {
-    ebay_search_url: `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(ebayQuery)}&_sop=15`,
+    ebay_search_url: `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(ebayQuery)}&_sop=12`,
     hackaday_search_url: `https://hackaday.com/?s=${encodeURIComponent(device.name)}`,
     reddit_search_url: `https://www.reddit.com/search/?q=${encodeURIComponent(device.name + " hack")}&sort=new`,
     google_search_url: `https://www.google.com/search?q=${encodeURIComponent(device.name + " custom firmware OR hack OR mod")}`,

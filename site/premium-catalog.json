@@ -53,9 +53,9 @@
       "ROS support",
       "MATLAB / Simulink integration"
     ],
-    "price_usd_min": 220,
-    "price_usd_max": 480,
-    "vendor_url": "https://www.bitcraze.io/products/crazyflie-2-1/",
+    "price_usd_min": 240,
+    "price_usd_max": 240,
+    "vendor_url": "https://store.bitcraze.io/products/crazyflie-2-1-plus",
     "open_source_repo": "https://github.com/bitcraze/crazyflie-firmware",
     "idea_fit_tags": [
       "sensor",
@@ -87,7 +87,7 @@
       "Adafruit IO integration"
     ],
     "price_usd_min": 35,
-    "price_usd_max": 45,
+    "price_usd_max": 35,
     "vendor_url": "https://www.adafruit.com/product/4800",
     "open_source_repo": "https://github.com/adafruit/Adafruit_CircuitPython_MagTag",
     "idea_fit_tags": [
@@ -98,7 +98,7 @@
       "framed-art",
       "ambient"
     ],
-    "notes": "Magnetic e-paper display you slap on the fridge. CircuitPython supported. Batteries last weeks. Drop-in replacement for the 'Pi + Waveshare HAT' build if you want it pre-assembled. Out of stock at Adafruit on 2026-12-22.",
+    "notes": "Magnetic e-paper display you slap on the fridge. CircuitPython supported. Batteries last weeks. Drop-in replacement for the 'Pi + Waveshare HAT' build if you want it pre-assembled.",
     "actuation_risk": 1,
     "privacy_risk": 1,
     "image_url": "https://cdn-shop.adafruit.com/970x728/4800-09.jpg",
@@ -232,7 +232,7 @@
       "iot",
       "creative-coding"
     ],
-    "notes": "Full ROS 2 mobile robot kit: Create 3 + Pi 4 + lidar + stereo cam. Comes ready for SLAM + autonomous navigation out of the box. Price reflects the full sensor stack.",
+    "notes": "Full ROS 2 mobile robot kit: Create 3 + Pi 4 + lidar + stereo cam. Comes ready for SLAM + autonomous navigation out of the box. Price reflects the full sensor stack. Clearpath's page shows no price and only leads to the documentation, so ask a distributor for price and stock.",
     "actuation_risk": 4,
     "privacy_risk": 4,
     "est_setup_hours_min": 2,
@@ -301,7 +301,7 @@
       "sensor",
       "creative-coding"
     ],
-    "notes": "Most popular Adafruit ESP32 dev board. Reverse TFT means the screen faces you when the board sits flat on a desk. Pairs with the entire FeatherWing accessory ecosystem. Out of stock at Adafruit on 2026-12-22.",
+    "notes": "Most popular Adafruit ESP32 dev board. Reverse TFT means the screen faces you when the board sits flat on a desk. Pairs with the entire FeatherWing accessory ecosystem.",
     "actuation_risk": 1,
     "privacy_risk": 2,
     "est_setup_hours_min": 1,
@@ -326,7 +326,7 @@
       "CircuitPython"
     ],
     "price_usd_min": 7,
-    "price_usd_max": 14,
+    "price_usd_max": 20,
     "vendor_url": "https://www.seeedstudio.com/XIAO-ESP32S3-p-5627.html",
     "open_source_repo": "https://github.com/Seeed-Studio/OSHW-XIAO-Series",
     "idea_fit_tags": [
@@ -337,7 +337,7 @@
       "creative-coding",
       "wearable"
     ],
-    "notes": "Cheapest credible ESP32-S3 dev board. The Sense variant ($14) adds a camera + mic \u2014 turning it into a $14 vision module. Common in wearable + always-on projects.",
+    "notes": "Cheapest credible ESP32-S3 dev board. The Sense variant ($18.90, or $19.99 from the US warehouse) adds a camera + mic; Seeed showed it out of stock on 2026-12-24. Common in wearable + always-on projects.",
     "actuation_risk": 1,
     "privacy_risk": 2,
     "est_setup_hours_min": 1,
@@ -362,7 +362,7 @@
       "OpenCV"
     ],
     "price_usd_min": 89,
-    "price_usd_max": 440,
+    "price_usd_max": 460,
     "vendor_url": "https://www.waveshare.com/so-arm100-3dp-parts-kit.htm",
     "open_source_repo": "https://github.com/TheRobotStudio/SO-ARM100",
     "idea_fit_tags": [
@@ -370,7 +370,7 @@
       "creative-coding",
       "peripheral"
     ],
-    "notes": "3D-printed 6-DOF robotic arm designed for HuggingFace LeRobot. Leader-follower teleoperation kit for imitation learning. Includes 30kg torque bus servos, magnetic encoders, and gripper-mounted camera mount. Works out-of-box with LeRobot record/train/deploy pipeline. Requires 3D printing (STL provided) unless buying assembled. Multiple vendors: Waveshare ($90 parts), Seeed ($235 kit), Hiwonder ($440 assembled).",
+    "notes": "3D-printed 6-DOF robotic arm designed for HuggingFace LeRobot. Leader-follower teleoperation kit for imitation learning. Includes 30kg torque bus servos, magnetic encoders, and gripper-mounted camera mount. Works out-of-box with LeRobot record/train/deploy pipeline. Requires 3D printing (STL provided) unless buying assembled. Multiple vendors: Waveshare (from $90, depending on the kit), Seeed ($250 servo kit), Hiwonder ($390 to $460 assembled).",
     "actuation_risk": 3,
     "privacy_risk": 1,
     "est_setup_hours_min": 2,
@@ -403,7 +403,7 @@
       "creative-coding",
       "peripheral"
     ],
-    "notes": "Low-cost 6-DOF robotic arm using Robotis Dynamixel XL330/XL430 servos. Leader-follower teleoperation pair for under $500 total. Direct integration with HuggingFace LeRobot ML pipeline for dataset recording and policy training. 3D-printed hardware design (STL files in original repo). Pre-assembled TwinArm sets also available from WowRobo. Supports folding clothes, grasping objects, and drawer opening tasks. ROBOTIS showed the follower arm as sold out on 2026-12-22.",
+    "notes": "Low-cost 6-DOF robotic arm using Robotis Dynamixel XL330/XL430 servos. Leader-follower teleoperation pair for under $500 total. Direct integration with HuggingFace LeRobot ML pipeline for dataset recording and policy training. 3D-printed hardware design (STL files in original repo). Pre-assembled TwinArm sets also available from WowRobo. Supports folding clothes, grasping objects, and drawer opening tasks. On 2026-12-24 ROBOTIS had only the follower without printed parts in stock.",
     "actuation_risk": 3,
     "privacy_risk": 1,
     "est_setup_hours_min": 4,
@@ -427,7 +427,7 @@
       "Python API",
       "Raspberry Pi"
     ],
-    "price_usd_min": 289,
+    "price_usd_min": 279,
     "price_usd_max": 349,
     "vendor_url": "https://www.petoi.com/products/petoi-bittle-robot-dog",
     "open_source_repo": "https://github.com/PetoiCamp/OpenCat-Quadruped-Robot",
@@ -436,7 +436,7 @@
       "iot",
       "creative-coding"
     ],
-    "notes": "Open-source quadruped robot dog kit. 9 joints (2 per leg and 1 in the neck), NyBoard V1 controller, 1-hour playtime. Pre-programmed with 35+ lifelike movements. Programmable via block-based coding, Python, C++, or Arduino. Optional Raspberry Pi and camera modules for AI vision tasks. Mobile app and Bluetooth remote control. STEM curriculum included. Assembles in ~1 hour. MIT-licensed OpenCat firmware. The maker's page was marked sold out and \"Final Stock\" on 2026-12-22.",
+    "notes": "Open-source quadruped robot dog kit. 9 joints (2 per leg and 1 in the neck), NyBoard V1 controller, 1-hour playtime. Pre-programmed with 35+ lifelike movements. Programmable via block-based coding, Python, C++, or Arduino. Optional Raspberry Pi and camera modules for AI vision tasks. Mobile app and Bluetooth remote. Assembles in ~1 hour. MIT-licensed OpenCat firmware. Final stock: on 2026-12-24 only the pre-assembled Robotics Kit was available, at $278.99 on sale (regular $349).",
     "actuation_risk": 3,
     "privacy_risk": 2,
     "est_setup_hours_min": 1,
@@ -497,7 +497,7 @@
     "price_usd_min": 649,
     "price_usd_max": 649,
     "vendor_url": "https://mangdang.store/products/mp2",
-    "open_source_repo": "https://github.com/mangdangroboticsclub/QuadrupedRobot",
+    "open_source_repo": "https://github.com/mangdangroboticsclub/mini_pupper_ros",
     "idea_fit_tags": [
       "educational",
       "sensor",
@@ -543,7 +543,7 @@
       "creative-coding",
       "wearable"
     ],
-    "notes": "Compact ESP32-S3 dev board with 1.9-inch color TFT. I8080 parallel interface for fast refresh. Non-soldered and soldered pin versions. Optional touch and acrylic shell variants. Arduino/PlatformIO libs include TFT_eSPI and LVGL examples. JST-GH 1.25mm battery connector. WiFi+BLE for connected displays. Sold out at the maker when checked 2026-12-22.",
+    "notes": "Compact ESP32-S3 dev board with 1.9-inch color TFT. I8080 parallel interface for fast refresh. Non-soldered and soldered pin versions. Optional touch and acrylic shell variants. Arduino/PlatformIO libs include TFT_eSPI and LVGL examples. JST-GH 1.25mm battery connector. WiFi+BLE for connected displays.",
     "actuation_risk": 1,
     "privacy_risk": 1,
     "est_setup_hours_min": 1,
@@ -582,7 +582,7 @@
       "wearable",
       "creative-coding"
     ],
-    "notes": "ESP32-S3 with vibrant AMOLED display. Individual pixel illumination for true blacks and high contrast. Plus variant adds RTC, PMU, SD card slot, and battery holder. QSPI interface for fast screen updates. Supports touch input. Self-illuminating pixels work well in dark environments. Arduino/PlatformIO/MicroPython all supported. Sold out at the maker when checked 2026-12-22.",
+    "notes": "ESP32-S3 with vibrant AMOLED display. Individual pixel illumination for true blacks and high contrast. Plus variant adds RTC, PMU, SD card slot, and battery holder. QSPI interface for fast screen updates. Supports touch input. Self-illuminating pixels work well in dark environments. Arduino/PlatformIO/MicroPython all supported.",
     "actuation_risk": 1,
     "privacy_risk": 1,
     "est_setup_hours_min": 1,
@@ -610,10 +610,10 @@
       "EPDiy",
       "LVGL"
     ],
-    "price_usd_min": 40,
+    "price_usd_min": 39,
     "price_usd_max": 40,
     "vendor_url": "https://lilygo.cc/en-us/products/t5-4-7-inch-e-paper-v2-3",
-    "open_source_repo": "https://github.com/Xinyuan-LilyGO/T5S3-4.7-e-paper-PRO",
+    "open_source_repo": "https://github.com/Xinyuan-LilyGO/LilyGo-EPD47",
     "idea_fit_tags": [
       "display",
       "e-ink",
@@ -621,7 +621,7 @@
       "ambient",
       "iot"
     ],
-    "notes": "Large high-res e-paper dev board with ESP32-S3. 16 grayscale levels for photo-quality images. 540x960 resolution at 4.7 inches. RTC for scheduled wake/sleep. SD card for image caching. EPDiy library provides optimized parallel e-ink driving. Good for weather stations, e-readers, price tags, and info panels. Battery connector for portable use. Sold out at the maker when checked 2026-12-22.",
+    "notes": "Large high-res e-paper dev board with ESP32-S3. 16 grayscale levels for photo-quality images. 540x960 resolution at 4.7 inches. RTC for scheduled wake/sleep. SD card for image caching. EPDiy library provides optimized parallel e-ink driving. Good for weather stations, e-readers, price tags, and info panels. Battery connector for portable use. The non-touch versions were in stock at LILYGO on 2026-12-24; the touch version was sold out.",
     "actuation_risk": 1,
     "privacy_risk": 1,
     "est_setup_hours_min": 1,
@@ -652,9 +652,9 @@
       "UIFlow",
       "ESP-IDF"
     ],
-    "price_usd_min": 70,
-    "price_usd_max": 90,
-    "vendor_url": "https://docs.m5stack.com/en/core/M5Paper_V1.1",
+    "price_usd_min": 85,
+    "price_usd_max": 85,
+    "vendor_url": "https://shop.m5stack.com/products/m5paper-esp32-development-kit-v1-1-960x540-4-7-eink-display-235-ppi",
     "open_source_repo": "https://github.com/m5stack/M5Unified",
     "idea_fit_tags": [
       "display",
@@ -664,7 +664,7 @@
       "iot",
       "kiosk"
     ],
-    "notes": "Pocket-sized programmable e-ink tablet with touch. 235 ppi 16-shade grayscale for crisp text and images. 1150mAh battery lasts weeks with RTC wake. 3 expansion ports connect to M5Stack sensor ecosystem. Pre-installed apps include calculator, weather, e-book reader. M5Unified/M5GFX libs provide display, audio, power, IMU abstraction. Good for smart remote, info panel, e-reader.",
+    "notes": "Pocket-sized programmable e-ink tablet with touch. 235 ppi 16-shade grayscale for crisp text and images. 1150mAh battery lasts weeks with RTC wake. 3 expansion ports connect to M5Stack sensor ecosystem. Pre-installed apps include calculator, weather, e-book reader. M5Unified/M5GFX libs provide display, audio, power, IMU abstraction. Good for smart remote, info panel, e-reader. End of life at M5Stack and sold out on 2026-12-24.",
     "actuation_risk": 1,
     "privacy_risk": 1,
     "est_setup_hours_min": 1,
@@ -692,9 +692,9 @@
       "Pimoroni Unicorn library",
       "C/C++ SDK"
     ],
-    "price_usd_min": 80,
-    "price_usd_max": 80,
-    "vendor_url": "https://shop.pimoroni.com/products/cosmic-unicorn",
+    "price_usd_min": 87,
+    "price_usd_max": 87,
+    "vendor_url": "https://shop.pimoroni.com/en-us/products/space-unicorns?variant=40842626596947",
     "open_source_repo": "https://github.com/pimoroni/unicorn",
     "idea_fit_tags": [
       "display",
@@ -703,7 +703,7 @@
       "creative-coding",
       "iot"
     ],
-    "notes": "Large square RGB LED matrix display with wireless connectivity. 1024 individually addressable squircular RGB LEDs with built-in diffusion. 300fps at 14-bit for flicker-free video recording. Onboard speaker for audio alerts. 4 buttons for mode selection. Pre-loaded MicroPython with flame, rainbow, pixel, and prompt demos. Web-based paint example lets you draw from a browser. Battery-powered for portable installations. Sold out at the maker when checked 2026-12-22.",
+    "notes": "Large square RGB LED matrix display with wireless connectivity. 1024 individually addressable squircular RGB LEDs with built-in diffusion. 300fps at 14-bit for flicker-free video recording. Onboard speaker for audio alerts. 4 buttons for mode selection. Pre-loaded MicroPython with flame, rainbow, pixel, and prompt demos. Web-based paint example lets you draw from a browser. Battery-powered for portable installations. Now sold as the Pico 2 W Cosmic Unicorn; sold out on 2026-12-24.",
     "actuation_risk": 1,
     "privacy_risk": 1,
     "est_setup_hours_min": 0.5,
@@ -813,7 +813,7 @@
       "iot",
       "low-power"
     ],
-    "notes": "Fourth-gen Sensirion SHT40 with true I2C. Measures 0-75\u00b0C at \u00b10.2\u00b0C and 25-75% RH at \u00b11.8%. STEMMA QT connectors allow plug-and-play with no soldering. 3V/5V compliant. 25.5x17.7x4.8mm. Ideal for environmental monitoring, HVAC, and weather stations. Out of stock at Adafruit on 2026-12-22.",
+    "notes": "Fourth-gen Sensirion SHT40 with true I2C. Measures 0-75\u00b0C at \u00b10.2\u00b0C and 25-75% RH at \u00b11.8%. STEMMA QT connectors allow plug-and-play with no soldering. 3V/5V compliant. 25.5x17.7x4.8mm. Ideal for environmental monitoring, HVAC, and weather stations.",
     "actuation_risk": 1,
     "privacy_risk": 1,
     "est_setup_hours_min": 0.5,
@@ -1071,7 +1071,7 @@
       "Debian Linux",
       "Python"
     ],
-    "price_usd_min": 111,
+    "price_usd_min": 79,
     "price_usd_max": 111,
     "vendor_url": "https://www.seeedstudio.com/Coral-USB-Accelerator-p-2899.html",
     "open_source_repo": "https://github.com/google-coral/edgetpu",
@@ -1080,7 +1080,7 @@
       "sensor",
       "peripheral"
     ],
-    "notes": "Older Edge TPU stick (4 TOPS int8, 65x30mm, USB 3.0) for TensorFlow Lite vision models compiled for the Edge TPU. Nearing its end: Mouser lists it as End of Life and Frigate no longer recommends Coral for new installs. Google's runtime builds no longer work with current TensorFlow Lite; the community feranick/libedgetpu builds do. Seeed had it in stock at $111 on 2026-12-22 (the original list price was $59.99). For a new project, compare a Hailo accelerator.",
+    "notes": "Older Edge TPU stick (4 TOPS int8, 65x30mm, USB 3.0) for TensorFlow Lite vision models compiled for the Edge TPU. Nearing its end: Mouser lists it as End of Life and Frigate no longer recommends Coral for new installs. Google's runtime builds no longer work with current TensorFlow Lite; the community feranick/libedgetpu builds do. In stock at Seeed on 2026-12-24: $111, or $79 from its US warehouse (first sold at $59.99). For a new project, compare a Hailo accelerator.",
     "actuation_risk": 1,
     "privacy_risk": 2,
     "est_setup_hours_min": 2,
@@ -1113,7 +1113,7 @@
       "pico-sdk"
     ],
     "price_usd_min": 45,
-    "price_usd_max": 305,
+    "price_usd_max": 385,
     "vendor_url": "https://www.raspberrypi.com/products/raspberry-pi-5/",
     "open_source_repo": "https://github.com/raspberrypi/linux",
     "idea_fit_tags": [
@@ -1123,7 +1123,7 @@
       "iot",
       "kiosk"
     ],
-    "notes": "Latest flagship SBC from Raspberry Pi. 2-3x faster than Pi 4. PCIe 2.0 enables NVMe SSD via M.2 HAT. In production until Jan 2036. All major OSes supported. Broadcom BCM2712 is the first RPi chip with in-house designed silicon (RP1 I/O controller). GPIO compatible with HAT ecosystem. Kernel and firmware fully open source. List prices rose on April 1, 2026: 4GB $110, 8GB $175, 16GB $305. Prices vary by seller.",
+    "notes": "Latest flagship SBC from Raspberry Pi. 2-3x faster than Pi 4. PCIe 2.0 enables NVMe SSD via M.2 HAT. In production until Jan 2036. All major OSes supported. Broadcom BCM2712 is the first RPi chip with in-house designed silicon (RP1 I/O controller). GPIO compatible with HAT ecosystem. Kernel and firmware fully open source. List prices: 4GB $110 and 8GB $175 since April 2026, 16GB $385 since November 2026. Prices vary by seller.",
     "actuation_risk": 1,
     "privacy_risk": 1,
     "est_setup_hours_min": 1,
@@ -1360,7 +1360,7 @@
       "qFlipper desktop app"
     ],
     "price_usd_min": 169,
-    "price_usd_max": 199,
+    "price_usd_max": 169,
     "vendor_url": "https://flipper.net/products/flipper-zero",
     "open_source_repo": "https://github.com/flipperdevices/flipperzero-firmware",
     "idea_fit_tags": [
@@ -1411,7 +1411,7 @@
       "peripheral",
       "creative-coding"
     ],
-    "notes": "All-in-one educational board with sensors, LEDs, speaker, and BLE. Designed for beginners with no soldering required. Runs CircuitPython out of the box. Ten NeoPixels enable color/light projects. Capacitive touch pads support gesture input. Popular in STEM education and rapid prototyping. nRF52840 provides ample compute for wireless sensor projects. Out of stock at Adafruit on 2026-12-22.",
+    "notes": "All-in-one educational board with sensors, LEDs, speaker, and BLE. Designed for beginners with no soldering required. Runs CircuitPython out of the box. Ten NeoPixels enable color/light projects. Capacitive touch pads support gesture input. Popular in STEM education and rapid prototyping. nRF52840 provides ample compute for wireless sensor projects.",
     "actuation_risk": 1,
     "privacy_risk": 1,
     "est_setup_hours_min": 1,
@@ -1445,7 +1445,7 @@
     ],
     "price_usd_min": 18,
     "price_usd_max": 22,
-    "vendor_url": "https://microbit.org/",
+    "vendor_url": "https://microbit.org/buy/",
     "open_source_repo": "https://github.com/lancaster-university/microbit-v2-samples",
     "idea_fit_tags": [
       "educational",
