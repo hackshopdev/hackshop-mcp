@@ -117,8 +117,8 @@ export const FRAME_BUILDS: readonly OwnerBuild[] = [
     id: "ajbates93-kitchen", by: "Alex Bates", date: "2026-10-23",
     url: "https://alexbates.dev/blog/hacking-a-photo-frame-into-a-family-dashboard",
     what: {
-      en: "A kitchen screen with calendars, tasks, a shopping list, photos, smart-home controls and a Claude page, served from a Raspberry Pi.",
-      ja: "台所の家族用画面。予定、やること、買い物リスト、写真、家電の操作、Claudeの画面を、Raspberry Piから配信します。",
+      en: "A family screen with calendars, tasks, a shopping list, photos, smart-home controls and a Claude page, served from a Raspberry Pi.",
+      ja: "家族用の画面。予定、やること、買い物リスト、写真、家電の操作、Claudeの画面を、Raspberry Piから配信します。",
     },
     hardware: { en: "Humblestead 10.1-inch frame (Allwinner)", ja: "Humblesteadの10.1インチフレーム（Allwinner）" },
   },

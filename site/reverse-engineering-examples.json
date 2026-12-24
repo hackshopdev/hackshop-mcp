@@ -692,7 +692,8 @@
     "warnings": [
       "The stock device exposes unauthenticated control, root ADB and weak credential storage; use an isolated IoT network.",
       "Run the reversible in-place mode first and preserve a verified res-partition backup before flashing.",
-      "Replacement runtime is beta-quality and the repository has no declared license."
+      "Replacement runtime is beta-quality and the repository has no declared license.",
+      "Flash on USB power, not on a low battery, and do not switch the clock off while it reboots partway through."
     ],
     "sources": [
       { "label": "TC002 customisation repository", "url": "https://github.com/atomicstack/tc002-customisation", "kind": "repo", "checked_at": "2026-10-14" },
@@ -2113,7 +2114,8 @@
     "warnings": [
       "Confirm the physical 4.3B marking. The USB identity identifies the chip and flash capacity but cannot establish screen wiring.",
       "Installation replaces the board's application. Keep full device backup enabled and connect USB throughout backup, writing and verification.",
-      "The Slim case fits the 4.3B without a battery. ClawPal also supports other boards with different enclosure dimensions."
+      "The Slim case fits the 4.3B without a battery. ClawPal also supports other boards with different enclosure dimensions.",
+      "Traffic between the Windows companion and the display is not encrypted. Keep both on a network you trust."
     ],
     "sources": [
       {
@@ -2551,7 +2553,7 @@
     "device_name": "ESP32 or nRF5x board as a DIY Find My tag",
     "exact_models": [
       "OpenHaystack firmware: BBC micro:bit v1 (nRF51822) and ESP32-WROOM / ESP32-WROVER",
-      "Macless Haystack v3.0.0 firmware: ESP32 (WROOM, WROVER) and ESP32-S3, or nRF5x; ESP32-C3 and C6 are not targets of that build",
+      "Macless Haystack v3.0.0 firmware: ESP32 (WROOM, WROVER) or nRF5x. Its firmware README does not list ESP32-S3, so check the release notes before buying one; ESP32-C3 and C6 are not targets of that build",
       "ESP32-C3 modules with 4 MB flash through the separate esp32c3-openhaystack port"
     ],
     "category": "other",

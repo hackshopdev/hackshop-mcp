@@ -2147,7 +2147,7 @@
     "evidence": "documented",
     "safety_notes": [
       "Child-safety: build in a closed enclosure that small hands cannot open; tags, screws and coin cells are choking hazards for young children.",
-      "If battery powered, use a protected Li-ion/LiPo pack with a proper charger and keep it inside a screw-closed compartment.",
+      "If battery powered, match the cell to the charger. The AiO board is made for one 3.2 V LiFePO4 cell (1S) with a protection circuit and a JST-PH 2 mm plug: check the plug's polarity before you connect it, and don't plug in a Li-ion or LiPo pack. An Arduino Nano build can run from a USB power bank. Keep any battery inside a screw-closed compartment.",
       "Set the DFPlayer volume limit low to protect children's hearing.",
       "Documentation is mostly in German."
     ],
@@ -2574,6 +2574,10 @@
       {
         "name": "3D-printed phone mounting plate",
         "role": "mount"
+      },
+      {
+        "name": "USB webcam, plugged into the Mac",
+        "role": "camera"
       }
     ],
     "difficulty": 4,
@@ -2585,7 +2589,7 @@
     "est_cost_usd": null,
     "cost_note": null,
     "last_activity": "2026-12-03",
-    "checked_at": "2026-12-15"
+    "checked_at": "2026-12-24"
   },
   {
     "id": "xlerobot-household-robot",
