@@ -14,10 +14,18 @@ hackshop knows Meta's Muse Gadgets SDK: ESP32 boards, Linux machines and the exp
 
 ## Status
 
-v0.0.9 is published on npm and hosted at `https://www.hackshop.dev/mcp`. The npm server additionally includes `propose_hardware` and `simulate_assembly`. The simulation layer is live at [hackshop.dev](https://hackshop.dev). Source: [github.com/hackshopdev/hackshop-mcp](https://github.com/hackshopdev/hackshop-mcp).
+v0.0.10 is published on npm and hosted at `https://www.hackshop.dev/mcp`. The npm server additionally includes `propose_hardware` and `simulate_assembly`. The simulation layer is live at [hackshop.dev](https://hackshop.dev). Source: [github.com/hackshopdev/hackshop-mcp](https://github.com/hackshopdev/hackshop-mcp).
 
 ### Changelog
 
+- **0.0.10**
+  - `plan_gadget` answers `fit: "none"` with a warning for the four projects that run their own firmware instead of Muse (Claude desk signal, LED status board, plane radar and touchscreen chess), and at most `partial` for ideas that resemble them.
+  - `plan_gadget` reads budgets in other currencies as unset and says so, recognizes Japanese voice requests, and leads family calendar ideas with that use case's featured board.
+  - Build plans for devices that can brick now say so in the plan and the agent brief, and link the firmware playbook. Plans for devices outside the Muse SDK are titled as research.
+  - `find_firmware_playbooks` and `find_reverse_engineering_examples` match more Japanese queries.
+  - Corrected purchase links, prices and stock. A build plan no longer returns a dead link as the store link.
+  - 60 reverse-engineering examples (new: Skylight Calendar 15" local dashboard).
+  - Four Conjure Anything prototypes were removed because their downloads are no longer available; the other four now open in the Hackshop workbench.
 - **0.0.9**
   - 130 devices, 59 reverse-engineering examples, seven build guides, eight Conjure Anything printable kits (CAD files, not physically built) and 44 community builds. New devices: Waveshare ESP32-P4 3.5" and 4.3", M5Stack Stack-Chan, reTerminal E1003, Beken BK7258 AI toy board, Seeed XIAO nRF54L15 Sense, and nine local AI boards: Jetson Orin Nano Super, AGX Orin 64GB, AGX Thor and Nano 4GB kits, Seeed reComputer Super J4012, Raspberry Pi AI HAT+ and AI HAT+ 2, a Hailo-8 M.2 module and the Synaptics Coralboard SL.
   - Corrected build steps, pairing names and buttons, prices, stock and dead links, and out-of-date facts in the reverse-engineering and community build entries. Catalog entries can carry `price_checked` and `stock`, and build plans warn when the seller has none.

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "hackshop planner API",
-    "version": "0.0.9",
+    "version": "0.0.10",
     "description": "Deterministic Muse gadget planner (no LLM, no key). The same planner as the plan_gadget MCP tool at https://www.hackshop.dev/mcp. Ask the human what they want their AI to do first (the use_case question), then the remaining intake questions, and send their answers. hackshop never buys anything.",
     "license": {
       "name": "MIT",
