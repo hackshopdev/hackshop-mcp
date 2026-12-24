@@ -35,7 +35,7 @@ const PRINT_AXIS = {
 const BOM_CODES = {
   "Seeed 113991114": ["XIAO-S3"], "Seeed 113991054": ["XIAO-C3"], "Pololu 2818": ["FS90"], "Waveshare 25512": ["OLED-154"],
   "Adafruit 326": ["OLED-096"], "Adafruit 5190": ["SCD-41"], "Adafruit 1128": ["FOIL"], "Adafruit 4953": ["MX"], "Adafruit 4997": ["DSA"],
-  "Apple MX6X3AM/A": ["PUCK"], "Pololu 1077": ["M3x25"], "Pololu 2695": ["M3x10"], "Pololu 1069": ["NUT"], "Pololu 1076": ["M3x8"],
+  "Apple MGD74LL/A": ["PUCK"], "Pololu 1077": ["M3x25"], "Pololu 2695": ["M3x10"], "Pololu 1069": ["NUT"], "Pololu 1076": ["M3x8"],
   "Bolt Depot 22189": ["M2x10"], "Bolt Depot 22188": ["M2x8"], "Bolt Depot 22990": ["M2NUT"], "Bolt Depot 23036": ["WASHER2"],
   "Adafruit 5019": ["FOAM"], "Adafruit 550": ["FEET"], "CNC Kitchen M3 standard": ["INSERT"],
 };

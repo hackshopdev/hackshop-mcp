@@ -4,7 +4,7 @@
   "description": "Build an OpenScan Mini V1 photogrammetry scanner. Get the printer files, check camera angles in 3D, capture a target and measure your reconstructed mesh.",
   "alt": "Digital rendering of the blue OpenScan Mini with an orange measurement target",
   "activity": "Turn a small object into a mesh. Try two camera passes and find the surfaces the lens misses.",
-  "note": "Choose one bundle. OS-KIT-MINI-PRT+RPI includes the Pi and frame. For a self-printed frame choose OS-KIT-MINI-nPRT+RPI. Check the V1 revision and plug type. Use the rows below to check the contents.",
+  "note": "Choose one bundle. OS-KIT-MINI-PRT+RPI includes the Pi and frame. For a self-printed frame choose OS-KIT-MINI-nPRT+RPI. Both were sold out on 24 Dec 2026. The same kits without a Pi were in stock at $314 and $254: add your own Pi 4B and prepare the SD card. Check the V1 revision and plug type. Use the rows below to check the contents.",
   "scope": "The 24 mm gauge uses our CAD. The scanner body, wiring and motor positions are illustrations. Use the linked V1 STLs for the frame.",
   "match": "Check the V1 shield, IMX519 and 05b holder. V2 hardware and prints differ.",
   "limits": "Rays test the center of each gauge triangle for obstruction by the gauge itself. Blue means two usable views. This estimates coverage only. Texture, focus, physical stops, supports and reconstruction error are outside the model.",

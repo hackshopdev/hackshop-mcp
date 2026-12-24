@@ -40,8 +40,8 @@ describe("print cost constants", () => {
     expect(a1.price).toBe(219);
     expect(p1s.price).toBe(399);
     expect(mini.price).toBe(508.33);
-    expect(FILAMENT_PRICES.bambuWithSpool.price).toBe(18.99);
-    expect(FILAMENT_PRICES.bambuRefill.price).toBe(15.99);
+    expect(FILAMENT_PRICES.bambuWithSpool.price).toBe(17.99);
+    expect(FILAMENT_PRICES.bambuRefill.price).toBe(14.99);
     expect(FILAMENT_PRICES.prusaEstimate.price).toBe(25);
     expect(NOZZLE.price).toBe(20);
     expect(ELECTRICITY.perTenHourPrint).toBe(0.18);
@@ -61,7 +61,7 @@ describe("print cost constants", () => {
     ];
     for (const item of sourced) {
       expect(item.source, JSON.stringify(item)).toMatch(/^https:\/\//);
-      expect(item.checked).toBe("2026-10-05");
+      expect(["2026-10-05", "2026-12-24"]).toContain(item.checked);
     }
     for (const source of ELECTRICITY.sources) expect(source.url).toMatch(/^https:\/\//);
   });
@@ -72,19 +72,19 @@ describe("print cost math", () => {
     expect(filamentCost(20, 40, 18.99)).toBeCloseTo(15.192, 6);
     expect(filamentCost(1, 1000, 25)).toBe(25);
     expect(electricityCost(20)).toBeCloseTo(3.6, 6);
-    expect(printerCostPerPart(inputs())).toBeCloseTo(0.04 * 18.99 + 0.18, 6);
+    expect(printerCostPerPart(inputs())).toBeCloseTo(0.04 * 17.99 + 0.18, 6);
   });
 
   it("adds printer, nozzle, build plate, filament and power for year one", () => {
     const option = printerOption(a1, inputs());
-    // 219 + (20 + 19.99) + 15.192 + 3.6
-    expect(option.total).toBeCloseTo(277.78, 2);
-    expect(option.yearTwo).toBeCloseTo(58.78, 2);
-    expect(option.lines.map((line) => line.amount)).toEqual([219, 39.99, 15.19, 3.6]);
+    // 219 + (20 + 19.99) + 14.392 + 3.6
+    expect(option.total).toBeCloseTo(276.98, 2);
+    expect(option.yearTwo).toBeCloseTo(57.98, 2);
+    expect(option.lines.map((line) => line.amount)).toEqual([219, 39.99, 14.39, 3.6]);
 
     const prusa = printerOption(mini, inputs());
-    // 508.33 + (20 + 37) + 15.192 + 3.6
-    expect(prusa.total).toBeCloseTo(584.12, 2);
+    // 508.33 + (20 + 24.99) + 14.392 + 3.6
+    expect(prusa.total).toBeCloseTo(571.31, 2);
   });
 
   it("charges the service per part plus shipping per order, capped at one order per part", () => {
@@ -114,9 +114,9 @@ describe("print cost math", () => {
 
   it("charges makerspace months plus filament", () => {
     const year = makerspaceOption(inputs({ makerspaceId: "dallas", makerspaceMonths: 12 }));
-    expect(year.total).toBeCloseTo(12 * 72 + 15.192, 2);
+    expect(year.total).toBeCloseTo(12 * 72 + 14.392, 2);
     const month = makerspaceOption(inputs({ makerspaceId: "asmbly", makerspaceMonths: 1 }));
-    expect(month.total).toBeCloseTo(95 + 15.192, 2);
+    expect(month.total).toBeCloseTo(95 + 14.392, 2);
   });
 
   it("drops options that miss the deadline or the material", () => {
@@ -131,6 +131,9 @@ describe("print cost math", () => {
     expect(bestPrinter(abs).id).toBe("p1s");
     expect(bestPrinter(inputs()).id).toBe("a1-mini");
     expect(libraryOption(inputs({ material: "petg" })).material).toBe("maybe");
+    // Arlington's page says ABS filament only.
+    expect(libraryOption(inputs({ libraryId: "arlington" })).material).toBe("no");
+    expect(libraryOption(inputs({ libraryId: "arlington", material: "abs-asa" })).material).toBe("yes");
   });
 
   it("clamps bad input instead of returning NaN", () => {
@@ -150,14 +153,14 @@ describe("break-even and recommendation", () => {
     const setup = inputs({ urgency: "no-rush", servicePricePerPart: 50 });
     const result = breakEven(setup);
     expect(result.printer.id).toBe("a1-mini");
-    // Printer: 258.99 + 0.9396n. Library: 6n. Equal at n = 51.2, so 52.
-    expect(result.parts).toBe(52);
+    // Printer: 258.99 + 0.8996n. Library: 6n. Equal at n = 50.8, so 51.
+    expect(result.parts).toBe(51);
     expect(result.versus).toMatch(/library/i);
-    expect(printerOption(a1, { ...setup, partsPerYear: 52 }).total).toBeLessThanOrEqual(
-      libraryOption({ ...setup, partsPerYear: 52 }).total,
-    );
-    expect(printerOption(a1, { ...setup, partsPerYear: 51 }).total).toBeGreaterThan(
+    expect(printerOption(a1, { ...setup, partsPerYear: 51 }).total).toBeLessThanOrEqual(
       libraryOption({ ...setup, partsPerYear: 51 }).total,
+    );
+    expect(printerOption(a1, { ...setup, partsPerYear: 50 }).total).toBeGreaterThan(
+      libraryOption({ ...setup, partsPerYear: 50 }).total,
     );
   });
 
@@ -178,8 +181,8 @@ describe("break-even and recommendation", () => {
   it("gives the quote above which the printer is cheaper", () => {
     const setup = inputs();
     const threshold = serviceQuoteThreshold(setup)!;
-    // (277.782 - 32) / 20
-    expect(threshold).toBeCloseTo(12.29, 2);
+    // (276.982 - 32) / 20
+    expect(threshold).toBeCloseTo(12.25, 2);
     const atQuote = serviceOption({ ...setup, servicePricePerPart: threshold + 0.01 }).total;
     expect(printerOption(a1, setup).total).toBeLessThan(atQuote);
   });
@@ -188,7 +191,7 @@ describe("break-even and recommendation", () => {
     const rec = recommend(inputs());
     expect(rec.winner?.id).toBe("service");
     expect(rec.options[0]!.total).toBeLessThanOrEqual(rec.options[1]!.total);
-    expect(rec.batchedMakerspace).toBeCloseTo(72 + 15.192, 2);
+    expect(rec.batchedMakerspace).toBeCloseTo(72 + 14.392, 2);
 
     const sameDay = recommend(inputs({ urgency: "same-day", partsPerYear: 150 }));
     expect(sameDay.winner?.kind).toBe("printer");
@@ -202,7 +205,7 @@ describe("calculator advice", () => {
     const advice = adviceFor(inputs());
     expect(advice.headline).toBe("Use an online print service");
     expect(advice.body.join(" ")).toContain("$52");
-    expect(advice.body.join(" ")).toContain("above $12.29 a part");
+    expect(advice.body.join(" ")).toContain("above $12.25 a part");
     expect(advice.breakEvenLine).toMatch(/doesn't pay for itself/);
     for (const line of [advice.headline, ...advice.body, advice.breakEvenLine, ...advice.tips]) {
       expect(line).not.toMatch(/\u2014/);
@@ -214,7 +217,7 @@ describe("calculator advice", () => {
     const advice = adviceFor(inputs({ urgency: "no-rush", servicePricePerPart: 50, partsPerYear: 20 }));
     expect(advice.headline).toBe("Use your public library");
     expect(advice.breakEvenLine).toBe(
-      "At 52 parts a year, buying the Bambu Lab A1 mini pays for itself compared with the library. You're 32 parts a year short of that.",
+      "At 51 parts a year, buying the Bambu Lab A1 mini pays for itself compared with the library. You're 31 parts a year short of that.",
     );
     expect(adviceFor(inputs({ urgency: "same-day", partsPerYear: 150 })).headline).toBe(
       "Buy a printer: the Bambu Lab A1 mini",

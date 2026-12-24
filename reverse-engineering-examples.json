@@ -1320,7 +1320,7 @@
     "reproducibility": "repeatable",
     "catalog_device_ids": ["lilygo-t-display-s3"],
     "tags": ["cheap-display", "esp32-s3", "calendar", "ai-interface", "info-panel", "mit"],
-    "price": { "min_usd": 9.04, "max_usd": 14.04, "condition": "new", "availability": "out_of_stock", "scope": "device_only", "checked_at": "2026-12-22", "source_url": "https://lilygo.cc/products/t-display-s3", "note": "Sold out when checked 2026-12-22; prices from 2026-10-14. H569 China $9.04; H577 China $9.54 or US $14.04. Touch variants $12.61-$13.02. Add USB power, cable and enclosure; shipping/tax extra. This MCU renders data from a host or remote AI service." },
+    "price": { "min_usd": 9.04, "max_usd": 14.04, "condition": "new", "availability": "in_stock", "scope": "device_only", "checked_at": "2026-12-24", "source_url": "https://lilygo.cc/products/t-display-s3", "note": "Checked 2026-12-24: in stock from China, sold out in the US. H569 China $9.04; H577 China $9.54 or US $14.04. Touch variants $12.61-$13.02. Add USB power, cable and enclosure; shipping/tax extra. This MCU renders data from a host or remote AI service." },
     "design_ideas": [
       { "title": "Next appointment countdown", "description": "Have a trusted calendar service send the next event and minutes remaining over Wi-Fi. The 170x320 screen fits a single event rather than a whole month.", "use_case": "calendar" },
       { "title": "AI response tile", "description": "Show the latest short response or agent state using native text/image rendering. AI inference and private account access stay on a computer or remote service.", "use_case": "ai_interface" },
@@ -1376,7 +1376,7 @@
     "reproducibility": "repeatable",
     "catalog_device_ids": ["lilygo-t5-epaper-s3"],
     "tags": ["cheap-display", "e-paper", "calendar", "low-power", "info-panel", "gpl-3.0"],
-    "price": { "min_usd": 38.99, "max_usd": 39.99, "condition": "new", "availability": "out_of_stock", "scope": "device_only", "checked_at": "2026-12-22", "source_url": "https://lilygo.cc/products/t5-4-7-inch-e-paper-v2-3", "note": "Sold out when checked 2026-12-22; prices from 2026-10-14. China H578 $38.99, H580 $39.62, H716 $39.99. Add a compatible battery or USB power and frame; a host renders authenticated calendar/AI images. Shipping/tax extra." },
+    "price": { "min_usd": 38.99, "max_usd": 39.99, "condition": "new", "availability": "in_stock", "scope": "device_only", "checked_at": "2026-12-24", "source_url": "https://lilygo.cc/products/t5-4-7-inch-e-paper-v2-3", "note": "Checked 2026-12-24: China H578 $38.99 and H580 $39.62 in stock; touch H716 $39.99 sold out. Add a compatible battery or USB power and frame; a host renders authenticated calendar/AI images. Shipping/tax extra." },
     "design_ideas": [
       { "title": "Daily calendar sheet", "description": "Render the day's agenda and weather as a 960x540 grayscale bitmap on a host, then fetch it periodically and sleep between updates.", "use_case": "calendar" },
       { "title": "AI morning briefing", "description": "Generate a short briefing remotely and rasterize it into a static grayscale page. Slow, deliberate refreshes suit e-paper better than chat animation.", "use_case": "ai_interface" },
@@ -1458,7 +1458,7 @@
     "reproducibility": "repeatable",
     "catalog_device_ids": ["sunton-esp32-2432s028r"],
     "tags": ["cheap-display", "touchscreen", "calendar", "info-panel", "mit"],
-    "price": { "min_usd": 13.90, "max_usd": 13.90, "condition": "new", "availability": "out_of_stock", "scope": "device_only", "checked_at": "2026-10-14", "source_url": "https://web.archive.org/web/20260910122948/https://www.makerfabs.com/sunton-esp32-2-8-inch-tft-with-touch.html", "note": "Makerfabs price $13.90, currently out of stock. Verify another seller's exact board/revision before buying. Add USB power, enclosure and a host/data service; shipping/tax extra." },
+    "price": { "min_usd": 13.90, "max_usd": 13.90, "condition": "new", "availability": "out_of_stock", "scope": "device_only", "checked_at": "2026-10-14", "source_url": "https://web.archive.org/web/20260910122948/https://www.makerfabs.com/sunton-esp32-2-8-inch-tft-with-touch.html", "note": "Makerfabs listed it at $13.90, out of stock, on 2026-10-14; that page is now gone. Verify another seller's exact board/revision before buying. Add USB power, enclosure and a host/data service; shipping/tax extra." },
     "design_ideas": [
       { "title": "Compact room dashboard", "description": "Render weather, next event and a few smart-home buttons in a native TFT layout sourced from a trusted host.", "use_case": "info_panel" },
       { "title": "Touch calendar agenda", "description": "Show a short agenda with large touch targets rather than a full web application. A calendar service on the host supplies event data.", "use_case": "calendar" }

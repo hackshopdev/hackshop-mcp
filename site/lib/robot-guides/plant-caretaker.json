@@ -5,7 +5,7 @@
     "description": "Make a single-pot plant caretaker with M5Stack CoreS3 and Unit Watering. Print the hose stake and dock, measure one pump pulse and simulate a week of watering.",
     "alt": "Rendered plant pot with a probe, a blue intake tube, an orange hose stake and a CoreS3 screen",
     "activity": "Measure one dose in a cup. Change the threshold and daily water loss to see when the reservoir runs low.",
-    "note": "Two products cover the controller, probe, pump, leads and hoses. Step 1 links to another K128 supplier. Arm each dose in person. Keep electronics dry and never run the pump dry.",
+    "note": "Two products cover the controller, probe, pump, leads and hoses. Step 1 links to Digi-Key, another K128 supplier, which had none in stock on 24 Dec 2026. Arm each dose in person. Keep electronics dry and never run the pump dry.",
     "scope": "The dock and stake use our CAD. The U101 reference STL shows multiple bodies. The illustrated pump, hoses, controller and pot are placement models. Measure your unit.",
     "match": "Check the complete K128 with DinBase and the black PORT.B. Verify that the foot clears a 56 mm square and the hose fits between the tie slots.",
     "limits": "One daily check after water loss. Capacity 180 mL, starting water 108 mL. A full dose is skipped if supply is short. The percentage is a model of stored water, independent of the sensor voltage. No plant-specific prescription or automatic schedule.",
@@ -13,7 +13,7 @@
       "core": [
         "1",
         "M5Stack CoreS3 K128",
-        "Use the kit with DinBase and black PORT.B. The K128 was sold out at M5Stack on 22 Dec 2026. The newer K128-V1B was $49.00 there: check that it comes with DinBase. Skip Lite and SE.",
+        "Use the kit with DinBase and black PORT.B. On 24 Dec 2026 M5Stack had two K128 left at $59.90 and the newer K128-V1B in stock at $49.00. Both list DinBase. Skip Lite and SE.",
         "https://shop.m5stack.com/products/m5stack-cores3-esp32s3-iotdevelopment-kit"
       ],
       "unit": [
@@ -359,7 +359,7 @@
     "description": "CoreS3とU101で鉢植えの給水端末を製作。チューブ支持具と台座の印刷、吐出量の実測、7日間のシミュレーション。",
     "alt": "センサーと給水チューブ、オレンジの支柱とCoreS3を備えた鉢植えのCG",
     "activity": "1回の水量を計り、しきい値と1日の減少量を変えて水切れを確認。",
-    "note": "主要部品は2製品。K128は工程1のDigiKeyでも探せます。毎回手動で給水を許可。電子部を濡らさず空運転を避けます。",
+    "note": "主要部品は2製品。K128は工程1のDigiKeyでも扱っていますが、2026年12月24日は在庫切れでした。毎回手動で給水を許可。電子部を濡らさず空運転を避けます。",
     "scope": "台座と支柱は専用CADです。U101の参照STLは複数部品を含みます。機器と鉢は配置用の模式図です。現物を測定してください。",
     "match": "DinBase付きK128と黒いPORT.Bを確認。底が56 mm角に収まり、チューブが結束穴の間に通ることを確認。",
     "limits": "容量180 mL、初期108 mL。毎日減少後に1回判定。残量不足なら給水を見送ります。割合は貯水量モデルで、電圧とは別です。自動運転や栽培の推奨値ではありません。",
@@ -367,7 +367,7 @@
       "core": [
         "1",
         "M5Stack CoreS3 K128",
-        "DinBaseと黒いPORT.Bを確認。K128は2026年12月22日時点でM5Stackでは売り切れ、新しいK128-V1Bは49.00米ドルです。DinBaseの有無を確認してください。LiteやSEは対象外。",
+        "DinBaseと黒いPORT.Bを確認。2026年12月24日時点でM5StackのK128は残り2個（59.90米ドル）、新しいK128-V1Bは在庫あり（49.00米ドル）。どちらもDinBase付きです。LiteやSEは対象外。",
         "https://shop.m5stack.com/products/m5stack-cores3-esp32s3-iotdevelopment-kit"
       ],
       "unit": [

@@ -23,6 +23,7 @@ import {
   ebayNewestUrl,
   ebayQueryFor,
   retailerLabel,
+  searchName,
   type AffiliateTags,
   type BuyOption,
 } from "./buy-links.js";
@@ -38,7 +39,7 @@ export const PURCHASE_POLICY =
 export const PURCHASE_CONFIRM_PHRASE = "Place this order for $<total> at <seller>?";
 
 /** Date the board and part prices were last checked against seller pages. */
-export const PRICE_CHECKED = "2026-10-05";
+export const PRICE_CHECKED = "2026-12-24";
 
 const SHIPPING_NOTE =
   `Prices are estimates checked on ${PRICE_CHECKED}, rounded up to the dollar, before shipping and tax. M5Stack, Waveshare and Seeed often ship from China (1 to 3 weeks); Amazon or a US reseller is usually faster.`;
@@ -1659,7 +1660,7 @@ function formatNumber(value: number): string {
 }
 
 function ebaySearchUrl(name: string): string {
-  return `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(name)}`;
+  return `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(searchName(name))}`;
 }
 
 function normalizeSiteUrl(siteUrl: string): string {

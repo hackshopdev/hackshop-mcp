@@ -42,9 +42,10 @@
       "https://www.raspberrypi.com/documentation/"
     ],
     "community_size_bucket": "thriving",
-    "notes": "Default tinkerer choice. Boring but always works. Use as baseline; recommend more interesting hardware first.",
+    "notes": "Default tinkerer choice. Boring but always works. Use as baseline; recommend more interesting hardware first. List prices: 1GB $35, 2GB $67.50, 4GB $100, 8GB $165. Prices vary by seller.",
     "est_used_price_usd_min": 35,
-    "est_used_price_usd_max": 65,
+    "est_used_price_usd_max": 165,
+    "price_checked": "2026-12-24",
     "image_url": "https://en.wikipedia.org/wiki/Special:FilePath/Raspberry_Pi_4_Model_B_-_Side.jpg?width=640",
     "est_setup_hours_min": 1,
     "est_setup_hours_max": 2,
@@ -70,9 +71,10 @@
       "https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/"
     ],
     "community_size_bucket": "thriving",
-    "notes": "Smaller than Pi 4B, lower power. Good for projects that need to be embedded/hidden. Reasonable Wi-Fi. Slightly slow CPU but usually enough.",
+    "notes": "Smaller than Pi 4B, lower power. Good for projects that need to be embedded/hidden. Reasonable Wi-Fi. Slightly slow CPU but usually enough. List price $15. Four US resellers asked $16.35 to $19.05 on 2026-12-24, and all four were out of stock.",
     "est_used_price_usd_min": 15,
     "est_used_price_usd_max": 15,
+    "price_checked": "2026-12-24",
     "est_setup_hours_min": 1,
     "est_setup_hours_max": 2,
     "buy_url": "https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/"
@@ -532,7 +534,7 @@
     "community_size_bucket": "thriving",
     "notes": "800x480 mono e-paper, drives off Pi Zero W via SPI. THE canonical kitchen-calendar build (MagInkCal, InkyPi). Refresh ~2-5s; perfect for static daily layouts. Pair with Pi Zero W for the classic combo.",
     "est_used_price_usd_min": 50,
-    "est_used_price_usd_max": 90,
+    "est_used_price_usd_max": 57,
     "est_setup_hours_min": 4,
     "est_setup_hours_max": 8
   },
@@ -584,9 +586,10 @@
       "https://github.com/pimoroni/inky"
     ],
     "community_size_bucket": "active",
-    "notes": "800x480 color e-paper HAT. Two versions exist: the original has seven colors, and the one Pimoroni sells now uses six-color Spectra 6. Check which you have before installing the driver. Great for ambient art, family photos and weather displays. Slow refresh, about 30 seconds on the seven-color panel, so static images only. Pi Zero W compatible.",
-    "est_used_price_usd_min": 90,
-    "est_used_price_usd_max": 130,
+    "notes": "800x480 color e-paper HAT. Two versions exist: the original has seven colors, and the one Pimoroni sells now uses six-color Spectra 6. Check which you have before installing the driver. Great for ambient art, family photos and weather displays. Slow refresh, about 30 seconds on the seven-color panel, so static images only. Pi Zero W compatible. Pimoroni sold it new for $87 on 2026-12-24.",
+    "est_used_price_usd_min": 87,
+    "est_used_price_usd_max": 87,
+    "price_checked": "2026-12-24",
     "est_setup_hours_min": 3,
     "est_setup_hours_max": 6
   },
@@ -662,12 +665,13 @@
     "last_verified": "2026-05-04",
     "firmware_links": [
       "https://github.com/Xinyuan-LilyGO/LilyGo-EPD47",
-      "https://www.lilygo.cc/products/t5-2-13-inch-e-paper"
+      "https://lilygo.cc/products/t5-v2-4"
     ],
     "community_size_bucket": "active",
-    "notes": "All-in-one ESP32 + 2.13\" e-paper. Tiny, battery-friendly, $20-30. Perfect for badge displays, weather stations, status indicators. Larger 4.7\" T5 variant exists for bigger projects.",
-    "est_used_price_usd_min": 20,
-    "est_used_price_usd_max": 40,
+    "notes": "All-in-one ESP32 + 2.13\" e-paper. Tiny, battery-friendly. LILYGO now sells the V2.4 at $14.36 to $14.98 (2026-12-24). Perfect for badge displays, weather stations, status indicators. Larger 4.7\" T5 variant exists for bigger projects.",
+    "est_used_price_usd_min": 14.36,
+    "est_used_price_usd_max": 14.98,
+    "price_checked": "2026-12-24",
     "est_setup_hours_min": 2,
     "est_setup_hours_max": 4
   },
@@ -688,7 +692,7 @@
     "brick_provenance": "community-reported",
     "last_verified": "2026-05-04",
     "firmware_links": [
-      "https://www.mobileread.com/forums/forumdisplay.php?f=275"
+      "https://www.mobileread.com/forums/forumdisplay.php?f=220"
     ],
     "community_size_bucket": "small",
     "notes": "6\" e-ink with stock Android 10 + Google Play. Sideload any Android app — Google Calendar, custom dashboards, kiosk launchers. Less hacking required than a Kindle/Kobo because it's already open.",
@@ -1674,6 +1678,7 @@
     "notes": "Muse Gadgets' recommended starter board: status light + button only, no screen. Dual-band Wi-Fi 6, BLE, Thread/Zigbee, 8MB flash + 4/8MB PSRAM, so it gets Muse's home-network tunnel. Cheapest way to give Muse a physical presence or a local-network foothold.",
     "est_used_price_usd_min": 15,
     "est_used_price_usd_max": 20,
+    "price_checked": "2026-12-24",
     "image_url": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c5/_images/esp32-c5-devkitc-1-isometric_v1.1.png",
     "est_setup_hours_min": 1,
     "est_setup_hours_max": 3,
@@ -1725,6 +1730,7 @@
     "notes": "Classic ESP32 (no PSRAM) with a 1.9\" 170x320 ST7789 LCD. Muse shows status and draws images straight to the screen, but there is no home-network tunnel. Needs chip rev 3.0+ for signed apps (the D0WD-V3 qualifies). Cheap, bare PCB, no case.",
     "est_used_price_usd_min": 12,
     "est_used_price_usd_max": 18,
+    "price_checked": "2026-12-24",
     "est_setup_hours_min": 1,
     "est_setup_hours_max": 3,
     "physical": {
@@ -1773,8 +1779,8 @@
       "https://github.com/Seeed-Solution/SenseCAP_Indicator_ESP32"
     ],
     "community_size_bucket": "active",
-    "notes": "4\" 480x480 touchscreen (ESP32-S3 + RP2040) in a finished case with kickstand. Muse: status screen + images. D1S/D1Pro add CO2, tVOC and temp/humidity that Muse can read with sensors.read; D1 has no sensors. Buzzer only, no mic/speaker.",
-    "est_used_price_usd_min": 49,
+    "notes": "4\" 480x480 touchscreen (ESP32-S3 + RP2040) in a finished case with kickstand. Muse: status screen + images. D1S/D1Pro add CO2, tVOC and temp/humidity that Muse can read with sensors.read; D1 has no sensors. Buzzer only, no mic/speaker. On 2026-12-24 Seeed had the D1S ($79) and D1Pro ($89) in stock; the D1 ($49) was out of stock.",
+    "est_used_price_usd_min": 79,
     "est_used_price_usd_max": 89,
     "image_url": "https://media-cdn.seeedstudio.com/media/catalog/product/cache/48035b5512857d0ab907b31a092da78f/_/1/_1_5.png",
     "est_setup_hours_min": 1,
@@ -1804,8 +1810,8 @@
       "printables": [],
       "source_url": "https://www.thethingsnetwork.org/device-repository/devices/seeed/sensecap-indicator/"
     },
-    "buy_url": "https://www.seeedstudio.com/SenseCAP-Indicator-D1-p-5643.html",
-    "price_checked": "2026-12-22"
+    "buy_url": "https://www.seeedstudio.com/SenseCAP-Indicator-D1S-p-5645.html",
+    "price_checked": "2026-12-24"
   },
   {
     "id": "seeed-reterminal-e1001",
@@ -1860,7 +1866,7 @@
       "source_url": "https://wiki.seeedstudio.com/getting_started_with_reterminal_e1001/"
     },
     "buy_url": "https://www.seeedstudio.com/reTerminal-E1001-p-6534.html",
-    "price_checked": "2026-12-22"
+    "price_checked": "2026-12-24"
   },
   {
     "id": "seeed-reterminal-e1002",
@@ -1891,7 +1897,7 @@
     "est_setup_hours_min": 1,
     "est_setup_hours_max": 3,
     "buy_url": "https://www.seeedstudio.com/reTerminal-E1002-p-6533.html",
-    "price_checked": "2026-12-22"
+    "price_checked": "2026-12-24"
   },
   {
     "id": "home-assistant-voice-pe",
@@ -1917,6 +1923,7 @@
     "notes": "ESP32-S3 + XMOS voice puck: dual mics, speaker, 3.5mm out, LED ring, rotary dial, hardware mute. Under Muse it is push-to-talk with status on the LED ring and the dial as volume; replies show as text in the Muse app. Flashing Muse replaces the ESPHome firmware; reflash ESPHome to go back to Home Assistant.",
     "est_used_price_usd_min": 69,
     "est_used_price_usd_max": 69,
+    "price_checked": "2026-12-24",
     "image_url": "https://www.home-assistant.io/images/voice-pe/vpe-top.webp",
     "est_setup_hours_min": 1,
     "est_setup_hours_max": 3,
@@ -1971,6 +1978,7 @@
     "notes": "Round 1.75\" 466x466 touch AMOLED in a CNC aluminum case (the C SKU). ESP32-S3, 8MB PSRAM, dual mics, speaker, IMU. Full Muse UI: animated avatar, push-to-talk, settings, images. The closest DIY match to a Muse Charm on your desk. Optional internal battery.",
     "est_used_price_usd_min": 40,
     "est_used_price_usd_max": 42,
+    "price_checked": "2026-12-24",
     "image_url": "https://www.waveshare.com/img/devkit/ESP32-S3-Touch-AMOLED-1.75C/ESP32-S3-Touch-AMOLED-1.75C-details-1.jpg",
     "est_setup_hours_min": 1,
     "est_setup_hours_max": 3,
@@ -2052,7 +2060,7 @@
       "source_url": "https://static.aipi.com/AIPI_InstructionBook/AIPI_InstructionBook.html"
     },
     "buy_url": "https://aipi.com/products/aipi-lite",
-    "price_checked": "2026-12-22"
+    "price_checked": "2026-12-24"
   },
   {
     "id": "waveshare-esp32-c6-touch-amoled-1-8",
@@ -2078,6 +2086,7 @@
     "notes": "1.8\" 368x448 touch AMOLED in a case, ESP32-C6, mic + speaker, IMU, RTC. No PSRAM: full Muse UI, but push-to-talk replies scroll past as text, no images and no home-network tunnel. Cheapest full-UI board.",
     "est_used_price_usd_min": 29,
     "est_used_price_usd_max": 30,
+    "price_checked": "2026-12-24",
     "image_url": "https://www.waveshare.com/img/devkit/ESP32-C6-Touch-AMOLED-1.8/ESP32-C6-Touch-AMOLED-1.8-1.jpg",
     "est_setup_hours_min": 1,
     "est_setup_hours_max": 3,
@@ -2162,7 +2171,7 @@
       "source_url": "https://www.seeed.cc/product/sensecap-watcher-the-physical-ai-agent-for-smarter-spaces"
     },
     "buy_url": "https://www.seeedstudio.com/SenseCAP-Watcher-W1-A-p-5979.html",
-    "price_checked": "2026-12-22"
+    "price_checked": "2026-12-24"
   },
   {
     "id": "m5stack-sticks3",
@@ -2186,7 +2195,7 @@
       "https://github.com/m5stack/M5Unified"
     ],
     "community_size_bucket": "active",
-    "notes": "Pocket ESP32-S3 stick (8MB PSRAM) with 1.14\" LCD, mic, 1W speaker, IMU, IR TX/RX, 250mAh battery, magnetic back. Full Muse UI: push-to-talk, two-button menu, images. Successor to the StickC Plus2 and the best pocket remote for Muse. M5Stack listed it at $21.50 on 2026-12-22, out of stock.",
+    "notes": "Pocket ESP32-S3 stick (8MB PSRAM) with 1.14\" LCD, mic, 1W speaker, IMU, IR TX/RX, 250mAh battery, magnetic back. Full Muse UI: push-to-talk, two-button menu, images. Successor to the StickC Plus2 and the best pocket remote for Muse. M5Stack listed it at $21.50 on 2026-12-24, out of stock but open for backorder.",
     "est_used_price_usd_min": 21.5,
     "est_used_price_usd_max": 21.5,
     "image_url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1207/K150-stickS3_main-products_01.webp",
@@ -2220,8 +2229,8 @@
       "source_url": "https://docs.m5stack.com/en/core/StickS3"
     },
     "buy_url": "https://shop.m5stack.com/products/m5sticks3-esp32s3-mini-iot-dev-kit",
-    "price_checked": "2026-12-22",
-    "stock": {"status": "out_of_stock", "checked": "2026-12-22"}
+    "price_checked": "2026-12-24",
+    "stock": {"status": "out_of_stock", "checked": "2026-12-24"}
   },
   {
     "id": "m5stack-stickc-plus2",
@@ -2278,8 +2287,8 @@
       "source_url": "https://docs.m5stack.com/en/core/M5StickC%20PLUS2"
     },
     "buy_url": "https://shop.m5stack.com/products/m5stickc-plus2-esp32-mini-iot-development-kit",
-    "price_checked": "2026-12-22",
-    "stock": {"status": "end_of_life", "checked": "2026-12-22"}
+    "price_checked": "2026-12-24",
+    "stock": {"status": "end_of_life", "checked": "2026-12-24"}
   },
   {
     "id": "raspberry-pi-5",
@@ -2303,6 +2312,7 @@
     "notes": "The board gadgets.muse.ai features for the Muse Linux SDK: install script, systemd service, and Muse gets shell, file and health commands as your user. Good host for Home Assistant plus a Muse bridge. Anything Muse runs here runs with your account's permissions. List price after the April 2026 rise: 4GB $110, 8GB $175; prices vary by seller.",
     "est_used_price_usd_min": 110,
     "est_used_price_usd_max": 175,
+    "price_checked": "2026-12-24",
     "est_setup_hours_min": 0.5,
     "est_setup_hours_max": 2,
     "buy_url": "https://www.raspberrypi.com/products/raspberry-pi-5/"
@@ -2326,10 +2336,11 @@
       "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c6/esp32-c6-devkitc-1/user_guide.html"
     ],
     "community_size_bucket": "active",
-    "notes": "ESP32-C6 dev board without PSRAM (8 MB flash). Muse shows status on its RGB light and uses the BOOT button. No PSRAM, so no home-network tunnel; Muse can still reach and control it. Adafruit listed the N8 at $9.95 (out of stock) on 2026-10-05.",
-    "est_used_price_usd_min": 10,
-    "est_used_price_usd_max": 10,
-    "buy_url": "https://www.adafruit.com/product/5672"
+    "notes": "ESP32-C6 dev board without PSRAM (8 MB flash). Muse shows status on its RGB light and uses the BOOT button. No PSRAM, so no home-network tunnel; Muse can still reach and control it. Digi-Key listed the N8 at $9.00, in stock, on 2026-12-24.",
+    "est_used_price_usd_min": 9,
+    "est_used_price_usd_max": 9,
+    "price_checked": "2026-12-24",
+    "buy_url": "https://www.digikey.com/en/products/detail/espressif-systems/ESP32-C6-DEVKITC-1-N8/17728861"
   },
   {
     "id": "espressif-esp32-s3-devkitc-1",
@@ -2350,9 +2361,14 @@
       "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html"
     ],
     "community_size_bucket": "active",
-    "notes": "ESP32-S3 dev board with 8 MB flash and 8 MB PSRAM. Muse shows status on its RGB light, uses the BOOT button and gets the home-network tunnel. No screen or audio. Micro-USB ports. Adafruit listed it at $19.95 (out of stock) on 2026-10-05.",
+    "notes": "ESP32-S3 dev board with 8 MB flash and 8 MB PSRAM. Muse shows status on its RGB light, uses the BOOT button and gets the home-network tunnel. No screen or audio. Micro-USB ports. Adafruit listed it at $19.95 on 2026-12-24 but has discontinued it.",
     "est_used_price_usd_min": 20,
     "est_used_price_usd_max": 20,
+    "price_checked": "2026-12-24",
+    "stock": {
+      "status": "end_of_life",
+      "checked": "2026-12-24"
+    },
     "buy_url": "https://www.adafruit.com/product/5336"
   },
   {
@@ -2377,6 +2393,7 @@
     "notes": "ESP32-C6 board with a 1.47\" 172x320 ST7789 LCD and 4 MB flash, no PSRAM. Muse shows status on the screen and draws images; no PSRAM, so no home-network tunnel. Uses the BOOT button.",
     "est_used_price_usd_min": 12,
     "est_used_price_usd_max": 13,
+    "price_checked": "2026-12-24",
     "buy_url": "https://www.waveshare.com/esp32-c6-lcd-1.47.htm"
   },
   {
@@ -2397,9 +2414,10 @@
       "https://wiki.seeedstudio.com/xiao_respeaker/"
     ],
     "community_size_bucket": "small",
-    "notes": "Experimental in the Muse SDK. reSpeaker Lite 2-mic array with a XIAO ESP32-S3 (8 MB flash, 8 MB PSRAM). RGB status LED and push-to-talk on the XIAO BOOT button; replies show as text in the Muse app. The XMOS must run Seeed's 16 kHz I2S firmware v1.0.9. Seeed listed the pre-soldered reSpeaker/XIAO board at $30.99, the 4 ohm / 5 W speaker at $2, and the self-assembled acrylic enclosure at $5 on 2026-10-07.",
-    "est_used_price_usd_min": 31,
-    "est_used_price_usd_max": 31,
+    "notes": "Experimental in the Muse SDK. reSpeaker Lite 2-mic array with a XIAO ESP32-S3 (8 MB flash, 8 MB PSRAM). RGB status LED and push-to-talk on the XIAO BOOT button; replies show as text in the Muse app. The XMOS must run Seeed's 16 kHz I2S firmware v1.0.9. Seeed listed the pre-soldered reSpeaker/XIAO board at $29.90, the 4 ohm / 5 W speaker at $2, and the self-assembled acrylic enclosure at $5 on 2026-12-24.",
+    "est_used_price_usd_min": 29.9,
+    "est_used_price_usd_max": 29.9,
+    "price_checked": "2026-12-24",
     "buy_url": "https://www.seeedstudio.com/ReSpeaker-Lite-Voice-Assistant-Kit-Full-Kit-of-2-Mic-Array-pre-soldered-XIAO-ESP32S3-Mono-Enclosed-Speaker-and-Enclosure.html"
   },
   {
@@ -2426,6 +2444,7 @@
     "notes": "Round 1.75\" 466x466 touch AMOLED with ESP32-S3, 16 MB flash and 8 MB PSRAM. Full Muse UI: animated avatar, push-to-talk on BOOT, settings and images. The 1.75C sibling has 32 MB flash. Waveshare listed it at $29.99-39.99 on 2026-10-05.",
     "est_used_price_usd_min": 30,
     "est_used_price_usd_max": 40,
+    "price_checked": "2026-12-24",
     "buy_url": "https://www.waveshare.com/esp32-s3-touch-amoled-1.75.htm"
   },
   {
@@ -2449,10 +2468,11 @@
       "https://github.com/espressif/esp-box"
     ],
     "community_size_bucket": "active",
-    "notes": "ESP32-S3 kit with a 2.4\" 320x240 touch LCD, 16 MB flash, 16 MB PSRAM, speaker and mics. Full Muse UI: BOOT/CONFIG push-to-talk, touch settings and images. Dock sensors, SD card, IR and battery telemetry aren't used. Adafruit listed it at $49.95 (out of stock) on 2026-10-05.",
-    "est_used_price_usd_min": 50,
-    "est_used_price_usd_max": 50,
-    "buy_url": "https://www.adafruit.com/product/5835"
+    "notes": "ESP32-S3 kit with a 2.4\" 320x240 touch LCD, 16 MB flash, 16 MB PSRAM, speaker and mics. Full Muse UI: BOOT/CONFIG push-to-talk, touch settings and images. Dock sensors, SD card, IR and battery telemetry aren't used. Digi-Key listed it at $49.00, in stock, on 2026-12-24.",
+    "est_used_price_usd_min": 49,
+    "est_used_price_usd_max": 49,
+    "price_checked": "2026-12-24",
+    "buy_url": "https://www.digikey.com/en/products/detail/espressif-systems/ESP32-S3-BOX-3/21556209"
   },
   {
     "id": "m5stack-cardputer-adv",
@@ -2475,6 +2495,7 @@
     "notes": "Experimental in the Muse SDK. ESP32-S3 keyboard computer (8 MB flash, no PSRAM) with a 1.14\" LCD. Hold Space/GO to send a voice note; replies show as scrolling text. No images, home-network tunnel or battery telemetry. M5Stack listed it at $29.90 on 2026-10-05.",
     "est_used_price_usd_min": 30,
     "est_used_price_usd_max": 30,
+    "price_checked": "2026-12-24",
     "buy_url": "https://shop.m5stack.com/products/m5stack-cardputer-adv-version-esp32-s3"
   },
   {
@@ -2500,6 +2521,7 @@
     "notes": "ESP32-S3 with a round 1.75\" 466x466 touch AMOLED, 16 MB flash, 8 MB PSRAM and the StickS3's ES8311 audio. The standard Muse Wi-Fi build uses the blue top-right button to talk and yellow to toggle the speaker. Live-call and BLE builds swap those two controls. Red at bottom left controls sleep and power. M5Stack listed it at $45 on 2026-12-15.",
     "est_used_price_usd_min": 45,
     "est_used_price_usd_max": 45,
+    "price_checked": "2026-12-24",
     "buy_url": "https://shop.m5stack.com/products/m5stack-stopwatch-dev-kit-esp32-s3"
   },
   {
@@ -2522,12 +2544,11 @@
       "https://github.com/espressif/esp-bsp/tree/master/bsp/m5stack_core_s3"
     ],
     "community_size_bucket": "active",
-    "notes": "ESP32-S3 core with a 2\" 320x240 touch LCD, 16 MB flash, 8 MB PSRAM, 1 W speaker and mics. Full Muse UI: PWR is push-to-talk and pairing, settings on the touch screen. The camera, IMU and SD card aren't used yet. M5Stack listed it at $59.90 on 2026-12-22, out of stock.",
+    "notes": "ESP32-S3 core with a 2\" 320x240 touch LCD, 16 MB flash, 8 MB PSRAM, 1 W speaker and mics. Full Muse UI: PWR is push-to-talk and pairing, settings on the touch screen. The camera, IMU and SD card aren't used yet. M5Stack listed it at $59.90 on 2026-12-24, with two left in stock.",
     "est_used_price_usd_min": 59.9,
     "est_used_price_usd_max": 59.9,
     "buy_url": "https://shop.m5stack.com/products/m5stack-cores3-esp32s3-iotdevelopment-kit",
-    "price_checked": "2026-12-22",
-    "stock": {"status": "out_of_stock", "checked": "2026-12-22"}
+    "price_checked": "2026-12-24"
   },
   {
     "id": "guition-jc3248w535",
@@ -2590,11 +2611,11 @@
       "https://github.com/Freenove/Freenove_ESP32_S3_Display"
     ],
     "community_size_bucket": "small",
-    "notes": "ESP32-S3 board with a 2.8\" 240x320 touch LCD, 16 MB flash, 8 MB PSRAM and ES8311 audio. Full Muse UI: BOOT is push-to-talk, settings on the touch screen, images. Battery shows voltage only. Freenove listed the touch version (FNK0104B) at $23.99 on 2026-10-05; every version showed as sold out on 2026-12-22.",
-    "est_used_price_usd_min": 24,
-    "est_used_price_usd_max": 24,
-    "buy_url": "https://store.freenove.com/products/fnk0104",
-    "stock": {"status": "out_of_stock", "checked": "2026-12-22"}
+    "notes": "ESP32-S3 board with a 2.8\" 240x320 touch LCD, 16 MB flash, 8 MB PSRAM and ES8311 audio. Full Muse UI: BOOT is push-to-talk, settings on the touch screen, images. Battery shows voltage only. Freenove listed the touch version (FNK0104B) at $23.99 on 2026-12-24, in stock.",
+    "est_used_price_usd_min": 23.99,
+    "est_used_price_usd_max": 23.99,
+    "price_checked": "2026-12-24",
+    "buy_url": "https://store.freenove.com/products/fnk0104?variant=45040270213318"
   },
   {
     "id": "amazon-echo-show-5-2nd-gen-techo5",
@@ -2725,8 +2746,7 @@
     "firmware_links": ["https://github.com/Xinyuan-LilyGO/T-Display-S3", "https://wiki.lilygo.cc/products/t-display-series/t-display-s3/"],
     "community_size_bucket": "active",
     "buy_url": "https://lilygo.cc/products/t-display-s3",
-    "notes": "170x320 LCD, ESP32-S3, 16MB flash/8MB PSRAM. Manufacturer examples/factory firmware with BOOT/RST recovery. GPIO15 enables display power. H587/H589 are touch variants. Seller new prices checked 2026-10-14: H569 China $9.04, H577 China $9.54/US $14.04, before shipping/tax. Native small agenda/AI-status UI with host or remote service; no desktop browser or local LLM.",
-    "stock": {"status": "out_of_stock", "checked": "2026-12-22"}
+    "notes": "170x320 LCD, ESP32-S3, 16MB flash/8MB PSRAM. Manufacturer examples/factory firmware with BOOT/RST recovery. GPIO15 enables display power. H587/H589 are touch variants. Seller new prices checked 2026-12-24: H569 China $9.04, H577 China $9.54/US $14.04 (US stock sold out), before shipping/tax. Native small agenda/AI-status UI with host or remote service; no desktop browser or local LLM."
   },
   {
     "id": "waveshare-esp32-s3-touch-lcd-7",
@@ -2754,8 +2774,7 @@
     "firmware_links": ["https://github.com/Xinyuan-LilyGO/LilyGo-EPD47/tree/esp32s3"],
     "community_size_bucket": "active",
     "buy_url": "https://lilygo.cc/products/t5-4-7-inch-e-paper-v2-3",
-    "notes": "Current ESP32-S3, 960x540/16-gray, 16MB flash/8MB PSRAM. Use esp32s3 branch, not classic ESP32 instructions. BOOT/RST USB recovery; persistent partial refresh discouraged. Seller new China prices $38.99-$39.99 checked2026-10-14 before battery/frame/shipping/tax. Host-rendered daily calendar, weather/chores or AI briefing image.",
-    "stock": {"status": "out_of_stock", "checked": "2026-12-22"}
+    "notes": "Current ESP32-S3, 960x540/16-gray, 16MB flash/8MB PSRAM. Use esp32s3 branch, not classic ESP32 instructions. BOOT/RST USB recovery; persistent partial refresh discouraged. Seller new China prices $38.99-$39.99 checked 2026-12-24 (touch H716 sold out) before battery/frame/shipping/tax. Host-rendered daily calendar, weather/chores or AI briefing image."
   },
   {
     "id": "m5stack-coreink",
@@ -2847,7 +2866,7 @@
       "https://github.com/GeekMagicClock/smalltv-ultra/blob/main/Latest%20GeekMagic%20SmallTV-Ultra%20User%20Manual%20V9.0.30.pdf"
     ],
     "community_size_bucket": "active",
-    "notes": "The stock Picture Display plays local 240 × 240 GIFs and JPGs uploaded through the web console. A 5 V USB-C supply powers the unit; the seller includes a cable. Match the Ultra model, distinct from Pro and SmallTV. New unit $9.90 at GeekMagic on 2026-12-11.",
+    "notes": "The stock Picture Display plays local 240 × 240 GIFs and JPGs uploaded through the web console. A 5 V USB-C supply powers the unit; the seller includes a cable. Match the Ultra model, distinct from Pro and SmallTV. New unit $12.67 at GeekMagic on 2026-12-24.",
     "buy_url": "https://shop.geekmagic.cc/products/geekmagic-ultra",
     "interfaces": [
       "usb",
@@ -3015,7 +3034,7 @@
     "notes": "M5Stack's official Stack-chan: a CoreS3 (2\" 320x240 touch, 16 MB flash, 8 MB PSRAM, dual mics, speaker) on a motorized base with two Feetech SCS0009 servos for pan and tilt, 12 RGB LEDs and a 550 mAh battery. Official Muse SDK board (stackchan): the head moves with Muse's states and the servos let go at idle. M5Stack listed it at $99 on 2026-12-22.",
     "est_used_price_usd_min": 99,
     "est_used_price_usd_max": 99,
-    "price_checked": "2026-12-22"
+    "price_checked": "2026-12-24"
   },
   {
     "id": "seeed-reterminal-e1003",
@@ -3040,7 +3059,7 @@
     "notes": "ESP32-S3 with a 10.3\" 1872x1404 e-paper panel (IT8951 controller), black and white or 16 gray levels, 32 MB flash, 8 MB PSRAM and a battery. Official Muse SDK board (reterminal-e1003): status text and images; no mic, speaker or touch. The SDK marks its home-network tunnel and battery percent unverified. Seeed listed it at $159.90 on 2026-12-22.",
     "est_used_price_usd_min": 159.9,
     "est_used_price_usd_max": 159.9,
-    "price_checked": "2026-12-22"
+    "price_checked": "2026-12-24"
   },
   {
     "id": "waveshare-esp32-p4-wifi6-touch-lcd-3-5",
@@ -3086,7 +3105,7 @@
       "https://docs.bekencorp.com/HW/BK7258/AIDK_AI_TOY_DEV_BOARD_SCH.pdf"
     ],
     "community_size_bucket": "tiny",
-    "notes": "BK7258 with 16 MB PSRAM, 8 MB flash, two round 160x160 LCDs as eyes, mic, speaker amp, 2 MP camera, motion sensor, 128 MB SD NAND and a Li-ion charger. Experimental Muse SDK board: builds on Linux x86_64 only, flashes with Beken's closed BKFIL tool, and the first boot formats the SD NAND. Digi-Key sells it as BK7258-DEV-BOARD; Hackshop hasn't checked a price.",
+    "notes": "BK7258 with 16 MB PSRAM, 8 MB flash, two round 160x160 LCDs as eyes, mic, speaker amp, 2 MP camera, motion sensor, 128 MB SD NAND and a Li-ion charger. Experimental Muse SDK board: builds on Linux x86_64 only, flashes with Beken's closed BKFIL tool, and the first boot formats the SD NAND. Digi-Key sells it as BK7258-DEV-BOARD ($49.99, 18 in stock on 2026-12-24).",
     "buy_url": "https://www.digikey.com/en/products/detail/riselink-technologies-inc/BK7258-DEV-BOARD/28523198"
   },
   {
@@ -3178,9 +3197,9 @@
       "https://docs.nvidia.com/jetson/agx-thor-devkit/user-guide/latest/setup_bsp.html"
     ],
     "community_size_bucket": "small",
-    "notes": "2,070 FP4 TFLOPS (sparse), 128 GB memory, 40-130 W; aimed at robots and large local models. JetPack 7.2.1 installs from a USB stick; confirm the QSPI firmware prompt. NVIDIA list price $5,499 (it launched at $3,499), out of stock on NVIDIA Marketplace on 2026-12-22. Waveshare asked $6,629 on 2026-12-21, with no stock status shown. Not checked with the Muse Linux SDK.",
+    "notes": "2,070 FP4 TFLOPS (sparse), 128 GB memory, 40-130 W; aimed at robots and large local models. JetPack 7.2.1 installs from a USB stick; confirm the QSPI firmware prompt. NVIDIA list price $5,499 (it launched at $3,499), out of stock on NVIDIA Marketplace on 2026-12-22. Waveshare asked $6,769 on 2026-12-24, in stock. Not checked with the Muse Linux SDK.",
     "est_used_price_usd_min": 5499,
-    "est_used_price_usd_max": 6629,
+    "est_used_price_usd_max": 6769,
     "buy_url": "https://www.waveshare.com/jetson-agx-thor-developer-kit.htm",
     "est_setup_hours_min": 2,
     "est_setup_hours_max": 8
@@ -3202,9 +3221,10 @@
       "https://seeedstudio.com/reComputer-Super-J4012-p-6443.html"
     ],
     "community_size_bucket": "small",
-    "notes": "Finished computer with a Jetson Orin NX 16GB, a module NVIDIA sells without a developer kit of its own. Up to 157 TOPS, 10-40 W, 128 GB NVMe SSD, dual gigabit Ethernet, up to 4 CSI cameras. Ships with JetPack 6.2; Seeed says it supports 7.2. $1,449 at Seeed on 2026-12-22, with no stock status shown. ARM, not x86. Not checked with the Muse Linux SDK.",
+    "notes": "Finished computer with a Jetson Orin NX 16GB, a module NVIDIA sells without a developer kit of its own. Up to 157 TOPS, 10-40 W, 128 GB NVMe SSD, dual gigabit Ethernet, up to 4 CSI cameras. Ships with JetPack 6.2; Seeed says it supports 7.2. Seeed had it in stock on 2026-12-24: $1,449 from China, $1,503.99 from its US warehouse. ARM, not x86. Not checked with the Muse Linux SDK.",
     "est_used_price_usd_min": 1449,
-    "est_used_price_usd_max": 1449,
+    "est_used_price_usd_max": 1503.99,
+    "price_checked": "2026-12-24",
     "buy_url": "https://seeedstudio.com/reComputer-Super-J4012-p-6443.html",
     "est_setup_hours_min": 1,
     "est_setup_hours_max": 4

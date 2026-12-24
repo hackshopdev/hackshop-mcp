@@ -162,11 +162,11 @@ describe("finding the 2026-12 additions", () => {
 describe("planner picks stay on Muse-supported boards", () => {
   beforeAll(() => setLoadedPlatforms(platforms));
 
-  // Recorded before the additions; new robots and boards must not change them.
+  // Recorded before the additions; new robots and boards must not change them. A seller price change can.
   const BASELINE: Array<[string, string[]]> = [
     ["desk robot", ["ideaspark-esp32-1-9-lcd", "waveshare-esp32-c6-lcd-1-47", "freenove-fnk0104b"]],
     ["a desk robot that talks", ["freenove-fnk0104b", "waveshare-esp32-s3-touch-amoled-1-75", "aipi-lite"]],
-    ["desk buddy that shows my calendar", ["seeed-sensecap-indicator", "seeed-reterminal-e1001", "seeed-reterminal-e1002"]],
+    ["desk buddy that shows my calendar", ["seeed-reterminal-e1001", "seeed-sensecap-indicator", "seeed-reterminal-e1002"]],
     ["desk voice assistant under $50", ["freenove-fnk0104b", "waveshare-esp32-s3-touch-amoled-1-75", "aipi-lite"]],
     ["e-paper calendar on my fridge", ["seeed-reterminal-e1001", "seeed-reterminal-e1002", "seeed-reterminal-e1003"]],
     ["round screen keychain that talks", ["m5stack-stopwatch", "waveshare-esp32-s3-touch-amoled-1-75", "waveshare-esp32-s3-touch-amoled-1-75c"]],

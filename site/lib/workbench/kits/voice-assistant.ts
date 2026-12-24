@@ -45,7 +45,7 @@ export const voice: Kit = {
   printed: printedParts(data.printed),
   skinMm: 0.8,
   bom: [
-    { sku: "BOARD", name: "reSpeaker Lite with pre-soldered XIAO ESP32S3", use: "Microphones, audio chip and controller", need: 1, pack: 1, price: 30.99, url: KIT, checked: "2026-10-07", codes: ["BOARD"] },
+    { sku: "BOARD", name: "reSpeaker Lite with pre-soldered XIAO ESP32S3", use: "Microphones, audio chip and controller", need: 1, pack: 1, price: 29.9, url: KIT, checked: "2026-12-24", codes: ["BOARD"] },
     { sku: "SPEAKER", name: "Mono enclosed speaker, 4 ohm 5 W", use: "Plugs into the SPK socket", need: 1, pack: 1, price: 2, url: `${SEEED}/Mono-Enclosed-Speaker-4R-5W-p-5931.html`, checked: "2026-10-07", codes: ["SPEAKER"] },
     { sku: "CASE", name: "Acrylic enclosure with studs, screws, foam and feet", use: "The case around the speaker", need: 1, pack: 1, price: 5, url: `${SEEED}/Acrylic-Speaker-DIY-Kit-for-Respeaker-Lite-p-5937.html`, checked: "2026-10-07", codes: ["CASE"] },
   ],
