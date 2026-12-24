@@ -16,6 +16,7 @@ import { ContentPage, ContentSection } from "@/components/japanese/ContentPage";
 import { TeardownPicture } from "@/components/reverse-engineering/TeardownPicture";
 import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import styles from "@/components/japanese/japanese.module.css";
+import teardownWarnings from "@/lib/japanese/teardown-warnings.json";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 import { recordTitle, recordDescription, evidence, categories } from "../ContentEvidence";
 
@@ -44,6 +45,8 @@ const linkedRecords = new Set([
   "wii-nunchuk-i2c-capture", "max3232e-rea-uart-capture", "siri-remote-a1962-linux-events",
 ]);
 const sourceKind = { repo: "リポジトリ", guide: "解説", social_post: "投稿", video: "動画", primary_docs: "一次資料", dataset: "データセット" };
+// Keyed by the exact English warning, so an edited warning shows in English until it is translated.
+const warningCopy: Record<string, string> = teardownWarnings;
 const risks = { low: "低", medium: "中", high: "高", extreme: "非常に高い" };
 export default async function Page({ params }: Props) {
   const p = getReverseEngineeringExample((await params).slug);
@@ -65,6 +68,12 @@ export default async function Page({ params }: Props) {
     <DeviceUsesLinks deviceIds={p.catalog_device_ids} locale="ja" from={`/reverse-engineering/${p.id}`} />
     <StartHere path={"/reverse-engineering/" + p.id} locale="ja" placement="top" />
     <BuildShort path={`/reverse-engineering/${p.id}`} locale="ja" />
+    <section className={styles.warningCard} data-risk={p.risk_level} aria-labelledby="warnings-title">
+      <h2 id="warnings-title">作業前の注意（バックアップ・復旧・互換性）</h2>
+      <ul>{p.warnings.length
+        ? p.warnings.map(warning => <li key={warning} lang={warningCopy[warning] ? undefined : "en"}>{warningCopy[warning] ?? warning}</li>)
+        : <li>機器を変更する前に、型番、基板のリビジョン、ファームウェアを照合し、検証できるバックアップを取ってください。</li>}</ul>
+    </section>
     {bench && <BenchProjectGuide project={japaneseBench(bench)} locale="ja" />}
     {p.id === ipadDashboardSlug && <IpadMiniDashboard locale="ja" />}
     <ContentSection title="資料が扱う機器"><p>{p.device_name}</p>
