@@ -15,7 +15,8 @@ screens from `scripts/blender/hero_screens.py`; sources and licences in the tabl
   the Seeed reTerminal E1001 and E1002 (one STEP file for both, CC BY-SA 4.0), the Seeed reSpeaker
   Lite with its XIAO ESP32-S3 (CC BY-SA 4.0), the Home Assistant Voice PE (CC BY 4.0) and the
   Waveshare 1.75C. The CC BY and CC BY-SA ones are credited on the device, board and gallery pages
-  through `site/lib/render-credits.ts`. The GeekMagic SmallTV Ultra and the Amazon
+  through `site/lib/render-credits.ts`, and in the footer of every page, which covers listings, build
+  plans and tools. The GeekMagic SmallTV Ultra and the Amazon
   Echo Show 5 (2nd gen) have no published 3D file, so they are modelled from their product photos
   and published sizes. Ports, labels and buttons that a maker's file leaves out are ours.
 - `site/public/bench/`: the StopWatch counter and SmallTV signal films, with the same models.

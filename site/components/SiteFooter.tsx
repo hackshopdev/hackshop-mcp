@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Fragment } from "react";
+import { MODEL_CREDITS } from "@/lib/render-credits";
 import { FOOTER_GROUPS } from "@/lib/ui/footer";
 import { navHref } from "@/lib/ui/nav";
 import { navLinkAttrs } from "@/lib/ui/nav-analytics";
@@ -59,6 +61,16 @@ export function SiteFooter({ locale = "en" }: { locale?: "en" | "ja" }) {
           <Link href={navHref({ href: "/privacy" }, locale)}>{ja ? "プライバシー" : "Privacy"}</Link>
           <Link href={navHref({ href: "/terms" }, locale)}>{ja ? "利用規約" : "Terms"}</Link>
         </div>
+        <p className={styles.credits}>
+          {ja ? "一部の 3D 画像はメーカー公開のモデルをもとに制作：" : "Some 3D pictures are adapted from makers’ own models: "}
+          {MODEL_CREDITS.map(({ models, maker, license, href }, i) => (
+            <Fragment key={maker}>
+              {i > 0 ? (ja ? "、" : "; ") : ""}
+              {ja ? `${models.ja}（${maker}、` : `${models.en} by ${maker} (`}
+              <a href={href} rel="license noopener">{license}</a>{ja ? "）" : ")"}
+            </Fragment>
+          ))}{ja ? "" : "."}
+        </p>
       </div>
     </footer>
   );

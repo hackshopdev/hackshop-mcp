@@ -29,10 +29,14 @@
 .group a { display: inline-block; padding: .3rem 0; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
 .legal { grid-column: 1 / -1; border-top: 1px solid var(--hs-line); padding-top: 1rem; font-size: .81rem; }
 .legal span { margin-inline-end: auto; }
-@media (max-width: 1020px) { .inner { grid-template-columns: 1fr; gap: 2rem; } .about p { max-width: 60ch; } }
+.credits { grid-column: 1 / -1; margin: 0; font-size: .81rem; line-height: 1.55; }
+.inner > .credits { margin-block-start: -1.75rem; }
+.credits a { text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 1020px) { .inner { grid-template-columns: 1fr; gap: 2rem; } .inner > .credits { margin-block-start: -1.25rem; } .about p { max-width: 60ch; } }
 /* Phones: two columns, with the two short groups stacked beside Tools & guides. */
 @media (max-width: 700px) {
   .inner { gap: 1.25rem; padding-block-start: 1.75rem; }
+  .inner > .credits { margin-block-start: -.75rem; }
   .about p { margin-block: .5rem .25rem; }
   .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: normal; gap: 1.25rem 1rem; }
   .group { grid-column: 1; }

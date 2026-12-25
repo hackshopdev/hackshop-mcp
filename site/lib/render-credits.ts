@@ -39,7 +39,24 @@ const RECOMPUTER_MODEL_CREDIT: RenderCredit = {
   href: CC_BY_SA_4,
 };
 
-// Sources and licences: docs/scene-asset-credits.md.
+/**
+ * Every maker whose CC-licensed 3D files our pictures adapt, for the credit line in the site footer.
+ * Listings, search, the planner and other tools show these pictures without a credit of their own.
+ */
+export const MODEL_CREDITS: { models: Record<"en" | "ja", string>; maker: string; license: string; href: string }[] = [
+  {
+    models: {
+      en: "reTerminal, reSpeaker Lite, XIAO ESP32-S3, reComputer Super and SenseCAP Indicator",
+      ja: "reTerminal、reSpeaker Lite、XIAO ESP32-S3、reComputer Super、SenseCAP Indicator",
+    },
+    maker: "Seeed Studio",
+    license: "CC BY-SA 4.0",
+    href: CC_BY_SA_4,
+  },
+  { models: { en: "Voice PE", ja: "Voice PE" }, maker: "Nabu Casa / Home Assistant", license: "CC BY 4.0", href: CC_BY_4 },
+];
+
+// Sources and licences: docs/scene-asset-credits.md. A new maker or model also goes in MODEL_CREDITS.
 const CREDITS: Record<string, RenderCredit> = {
   "home-assistant-voice-pe": VOICE_PE_MODEL_CREDIT,
   "seeed-recomputer-super-j4012": RECOMPUTER_MODEL_CREDIT,
@@ -52,3 +69,6 @@ const CREDITS: Record<string, RenderCredit> = {
 export function renderCredit(deviceId: string): RenderCredit | null {
   return CREDITS[deviceId] ?? null;
 }
+
+/** Devices whose library render needs a credit. */
+export const CREDITED_DEVICE_IDS = Object.keys(CREDITS);

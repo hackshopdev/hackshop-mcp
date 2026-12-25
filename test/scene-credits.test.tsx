@@ -10,6 +10,8 @@ import { USE_CASES } from "../site/lib/uses/data";
 import { allBoardSlugs, deviceIdForSlug } from "../site/lib/board-slugs";
 import { deviceReference } from "../site/lib/device-reference";
 import { galleryItems } from "../site/lib/gallery";
+import { SiteFooter } from "../site/components/SiteFooter";
+import { CREDITED_DEVICE_IDS } from "../site/lib/render-credits";
 
 // The board pages render client buttons that ask for the router.
 vi.mock("../site/node_modules/next/navigation.js", async (original) => ({
@@ -98,5 +100,18 @@ describe("credit for library pictures made from a maker's CC-licensed file", () 
       expect(html).toContain(`/renders/${id}/hero.webp`);
       expect(licenceLink(html, CREDITED[id].href)).toMatch(CREDITED[id].text);
     }
+  });
+
+  // Listings, search, the planner and the build pages show these pictures without their own credit.
+  it.each(["en", "ja"] as const)("the %s footer credits every maker and model, with the licence linked", (locale) => {
+    expect([...CREDITED_DEVICE_IDS].sort()).toEqual(ids);
+    const html = renderToStaticMarkup(createElement(SiteFooter, { locale }));
+    const text = html.replace(/<[^>]+>/g, "");
+    for (const model of ["reTerminal", "reSpeaker Lite", "XIAO", "reComputer Super", "SenseCAP Indicator"]) {
+      expect(text).toMatch(new RegExp(`${model}.*Seeed Studio.*CC BY-SA 4\\.0`));
+    }
+    expect(text).toMatch(/Voice PE.*Nabu Casa \/ Home Assistant.*CC BY 4\.0/);
+    expect(licenceLink(html, LICENSE)).toBe("CC BY-SA 4.0");
+    expect(licenceLink(html, BY)).toBe("CC BY 4.0");
   });
 });
