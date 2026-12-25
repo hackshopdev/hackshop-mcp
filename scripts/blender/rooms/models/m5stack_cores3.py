@@ -25,8 +25,8 @@ def _port(name, colour, w, h, d):
     return [b] + [F.rbox(name + "-pin", (0.0005, 0.0045, 0.0005), (0.002 * (k - 1.5), d - 0.0045, 0), pin, bevel=0.0001) for k in range(4)]
 
 
-def build(cache, screen, labels, glow=1.5):
-    """labels: folder with cores3-ce.png, cores3-port-b.png, cores3-port-c.png."""
+def shell(cache, screen, labels, glow=1.5, colour="#55565a", base=True, port_a="#9c1f26", port_c="#1d8fc9", approval="cores3-ce"):
+    """The loose parts, glass facing -Y at y = 0, middle of the glass at the origin. Without the DIN base this is StackChan's head."""
     before = set(bpy.data.objects)
     bpy.ops.wm.stl_import(filepath=str(cache / "cad/m5stack-cores3/CoreS3.stl"))
     o = next(x for x in bpy.data.objects if x not in before)
@@ -37,11 +37,11 @@ def build(cache, screen, labels, glow=1.5):
         bpy.ops.mesh.select_all(action="SELECT")
         bpy.ops.mesh.separate(type="LOOSE")
         bpy.ops.object.mode_set(mode="OBJECT")
-    grey = F.plastic("cores3-shell", "#55565a", 0.52, grain=5200.0, grain_depth=0.000012)
+    grey = F.plastic("cores3-shell", colour, 0.52, grain=5200.0, grain_depth=0.000012)
     parts = []
     for x in [x for x in bpy.data.objects if x not in before]:
         lx = min(v.co.x for v in x.data.vertices)
-        shift = {221: (-248.4, 17.9, 0.0), 127: (-154.5, 15.6, 0.6)}.get(int(lx))
+        shift = {221: (-248.4, 17.9, 0.0), 127: (-154.5, 15.6, 0.6) if base else None}.get(int(lx))
         if shift is None:
             bpy.data.objects.remove(x, do_unlink=True)
             continue
@@ -80,12 +80,12 @@ def build(cache, screen, labels, glow=1.5):
     for p in (usb, tongue, back):
         p.matrix_world = Matrix.Translation((-0.0268, 0.0082, 0.0)) @ left @ lay @ p.matrix_basis
         parts.append(p)
-    for p in _port("cores3-port-a", "#9c1f26", 0.0101, 0.0052, 0.006):
+    for p in _port("cores3-port-a", port_a, 0.0101, 0.0052, 0.006):
         p.matrix_world = Matrix.Translation((-0.02695, 0.0092, -0.0140)) @ left @ lay @ p.matrix_basis
         parts.append(p)
     # the edge above the screen: approval label, port B and port C in the base
     up = Matrix(((-1, 0, 0), (0, 0, -1), (0, -1, 0))).to_4x4()  # faces +Z, its own up towards the screen
-    for colour, name, x in (("#1d8fc9", "cores3-port-c", 0.0110), ("#17171a", "cores3-port-b", -0.0110)):
+    for colour, name, x in ((port_c, "cores3-port-c", 0.0110), ("#17171a", "cores3-port-b", -0.0110)):
         for p in _port(name, colour, 0.0100, 0.0049, 0.007):
             p.matrix_world = Matrix.Translation((x, 0.0181, 0.02695)) @ up @ p.matrix_basis
             parts.append(p)
@@ -96,9 +96,16 @@ def build(cache, screen, labels, glow=1.5):
         p = C.panel(name, w, h, m)
         p.matrix_world = Matrix.Translation((x, y, 0.02702)) @ up
         parts.append(p)
-    label("cores3-ce", 0.0158, 0.0121, -0.0081, 0.00795)
-    label("cores3-port-c", 0.0100, 0.0039, 0.0110, 0.0225)
-    label("cores3-port-b", 0.0100, 0.0039, -0.0110, 0.0225)
+    label(approval, 0.0158, 0.0121, -0.0081, 0.00795)
+    if base:
+        label("cores3-port-c", 0.0100, 0.0039, 0.0110, 0.0225)
+        label("cores3-port-b", 0.0100, 0.0039, -0.0110, 0.0225)
+    return parts
+
+
+def build(cache, screen, labels, glow=1.5):
+    """labels: folder with cores3-ce.png, cores3-port-b.png, cores3-port-c.png."""
+    parts = shell(cache, screen, labels, glow)
     r = C.rig(parts, "cores3")
     r.location.z = 0.027
     return r, parts

@@ -301,7 +301,7 @@ async function exportTarget(target: Target, createCanvas: CanvasFactory | undefi
   root.add(board.group);
   root.scale.setScalar(0.001);
   root.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(root);
+  const box = new THREE.Box3().setFromObject(root, true);
   root.position.y = -box.min.y;
   root.position.x = -(box.min.x + box.max.x) / 2;
   root.position.z = -(box.min.z + box.max.z) / 2;
@@ -317,7 +317,7 @@ async function exportTarget(target: Target, createCanvas: CanvasFactory | undefi
   await mkdir(OUT_DIR, { recursive: true });
   const glbPath = join(OUT_DIR, `${target.slug}.glb`);
   await writeFile(glbPath, Buffer.from(glb));
-  const finalBox = new THREE.Box3().setFromObject(root);
+  const finalBox = new THREE.Box3().setFromObject(root, true);
   const size = finalBox.getSize(new THREE.Vector3());
   await writeFile(
     join(OUT_DIR, `${target.slug}.parts.json`),

@@ -17,7 +17,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 PUBLIC = ROOT / "site/public/renders"
 # Rendered from the makers' files or measured models by photoreal_scenes.py (see README.md). Only their notes live here.
-PHOTOREAL = {"m5stack-cores3", "amazon-echo-show-5-2nd-gen-techo5"}
+PHOTOREAL = {"m5stack-cores3", "m5stack-stackchan", "amazon-echo-show-5-1st-gen-techo5",
+             "amazon-echo-show-5-2nd-gen-techo5", "amazon-echo-show-8-1st-gen-techo5"}
 
 
 def sources():

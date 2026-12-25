@@ -7,7 +7,7 @@ from studio import box, cyl, mat, sphere, text
 FRONT = (pi / 2, 0, 0)
 PALETTE = {
     "abs": ("#32343a", 0, .34), "rubber": ("#17191c", 0, .72),
-    "fabric": ("#515760", 0, .94), "weave": ("#737985", 0, .82),
+    "fabric": ("#515760", 0, .94),
     "hole": ("#101317", 0, .85), "glass": ("#111a24", .18, .14),
     "navy": ("#183443", 0, .29), "ink": ("#334e5c", 0, .37),
     "ivory": ("#edeadf", 0, .36), "mint": ("#75e7b9", .05, .38),
@@ -402,80 +402,6 @@ def rest_on_slope(new_objects, pitch, y, z):
         obj.matrix_world = transform @ obj.matrix_world
 
 
-def picture_scene(width,height,theme):
-    """An original landscape study for a smart-display sample screen."""
-    sky,back,front,sun = {
-        "lake":("navy","blue","ink","amber"),
-        "mesa":("clay","amber","navy","ivory"),
-        "mist":("ink","blue","navy","mint"),
-    }[theme]
-    xmin=-width/2; xmax=width/2; ymin=-height/2; ymax=height/2
-    panel("Illustrated sky",0,-.040,0,width,height,.025,sky)
-    disk("Evening sun",width*.25,-.056,height*.16,height*.145,.012,sun)
-    ridge1=[(0,.40),(.11,.50),(.19,.44),(.35,.68),(.45,.50),(.56,.57),(.70,.36),(.84,.54),(1,.43)]
-    ridge2=[(0,.12),(.12,.24),(.25,.18),(.47,.38),(.60,.29),(.71,.39),(.84,.24),(1,.29)]
-    for i,(ridge,col) in enumerate(((ridge1,back),(ridge2,front))):
-        co=[(xmax,ymin),(xmin,ymin)]+[(xmin+u*width,ymin+v*height) for u,v in ridge]
-        poly("Landscape silhouette",[(x,-.07-i*.014,z) for x,z in co],[tuple(reversed(range(len(co))))],col)
-    label("Local clock","08:42",-.29*width,-.094,.22*height,.265*height)
-    label("Day","FRIDAY",-.29*width,-.094,.01*height,.073*height,"mint" if theme!="mesa" else "ivory")
-
-
-def echo_show(generation, eight=False):
-    h=2.10 if eight else 1.78
-    w=3.18 if eight else 3.07
-    d=1.53 if eight else 1.49
-    pitch=.243 if eight else .263
-    fy=-d/2
-    # First/second-gen Show 5 share the same external envelope. Their bezels follow
-    # the selected charcoal and glacier-white finishes. Show 8 uses a 16:10 panel.
-    skin="fabric" if generation==1 else "pale"
-    frame="rubber" if generation==1 else "ivory"
-    sections=[]
-    for z,back_fraction,scale in ((.04,.24,.91),(.12,.41,.974),(.25,.49,.984),
-                                  (.54*h,.43,.971),(.85*h,.23,.954),(.975*h,.028,.946)):
-        front=fy+z*sin(pitch)+.064; back=fy+d*(.5+back_fraction)
-        sections.append((z,w*scale,back-front,(back+front)/2,min(.19,(back-front)*.27)))
-    housing("Tapered fabric speaker enclosure",sections,skin)
-    # Rows of small woven stitches on the sides and rear stay legible in the GLB.
-    stitch_points=[];stitch_faces=[]
-    for j in range(27):
-        zz=.14+j*(.89*h-.14)/26
-        for a,b in zip(sections,sections[1:]):
-            if a[0]<=zz<=b[0]:
-                t=(zz-a[0])/(b[0]-a[0])
-                sw,sd,sy,sr=[a[i]+t*(b[i]-a[i]) for i in range(1,5)]
-                break
-        for side in (-1,1):
-            for i in range(14):
-                yy=sy-sd/2+sr+(i+.5*(j%2))/14*(sd-2*sr)
-                xx=side*(sw/2+.002); k=len(stitch_points)
-                stitch_points.extend([(xx,yy-.010,zz-.012),(xx,yy+.005,zz-.012),
-                                      (xx,yy+.014,zz+.013),(xx,yy-.001,zz+.013)])
-                stitch_faces.append((k,k+1,k+2,k+3))
-    poly("Speaker textile stitches",stitch_points,stitch_faces,"weave" if skin=="fabric" else "silver")
-    before=set(bpy.context.scene.objects)
-    panel("Front display frame",0,.018,0,w,h,.115,frame,.112)
-    active_w=w*(.887 if eight else .852)
-    active_h=active_w/(1.6 if eight else 2.0)
-    picture_scene(active_w,active_h,"mist" if eight else ("lake" if generation==1 else "mesa"))
-    lens_x=w*.424;lens_z=h*.434
-    disk("Camera surround",lens_x,-.049,lens_z,.043,.016,"abs")
-    disk("Front camera glass",lens_x,-.060,lens_z,.026,.012,"glass")
-    disk("Lens reflection",lens_x-.007,-.069,lens_z+.006,.008,.006,"blue")
-    bpy.context.view_layer.update()
-    rest_on_slope(set(bpy.context.scene.objects)-before,pitch,fy+.5*h*sin(pitch),.04+.5*h*cos(pitch))
-    top_z=sections[-1][0]+.014
-    top_y=sections[-1][3]
-    for idx,key in enumerate(("O","-","+")):
-        x=-w*.30+idx*w*.143
-        disk("Top physical button",x,top_y,top_z,.089,.026,frame,None)
-        label("Key legend",key,x,top_y,top_z+.016,.098,"pale" if generation==1 else "abs",(0,0,0))
-    block("Mechanical shutter slide",(w*.34,top_y,top_z),(.31,.089,.035),frame,.015)
-    block("Shutter thumb tab",(w*.36,top_y,top_z+.025),(.10,.067,.021),"abs",.009)
-    housing("Rubber footing",[(.01,w*.88,d*.69,0,.13),(.048,w*.91,d*.72,0,.135)],"rubber")
-
-
 def echo_spot():
     # The 2017 Spot is a truncated globe with a circular face inclined upward.
     pitch=.39; radius=1.07; zc=.938
@@ -581,8 +507,6 @@ def build(device_id):
         "amazon-echo-dot-2nd-gen-echocli": echo_dot,
         "bose-soundtouch-10-api": bose,
         "sonos-play-1-soco": sonos,
-        "amazon-echo-show-5-1st-gen-techo5": lambda: echo_show(1),
-        "amazon-echo-show-8-1st-gen-techo5": lambda: echo_show(1, eight=True),
         "amazon-echo-spot-1st-gen-techo5": echo_spot,
         "ulanzi-tc001-awtrix-ng": ulanzi,
         "sonoff-nspanel-original": nspanel,

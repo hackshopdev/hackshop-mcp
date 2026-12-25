@@ -59,7 +59,8 @@ export default function BenchViewer({ file, folder, label, ja = false, gallery =
       if (disposed) { release(model); return; }
       model.traverse((obj) => { if (obj instanceof THREE.Mesh) { obj.castShadow = true; obj.receiveShadow = true; } });
       scene.add(model);
-      const bounds = new THREE.Box3().setFromObject(model);
+      // Exact, from the vertices: the box around a tilted part reaches below it, which left the model floating above its shadow.
+      const bounds = new THREE.Box3().setFromObject(model, true);
       const sphere = bounds.getBoundingSphere(new THREE.Sphere());
       radius = sphere.radius;
       studio = createStudio(renderer, scene, { ...STUDIO_PRESETS.recipe, center: sphere.center, radius, floorY: bounds.min.y, subject: model });

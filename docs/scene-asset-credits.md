@@ -16,8 +16,9 @@ screens from `scripts/blender/hero_screens.py`; sources and licences in the tabl
   Lite with its XIAO ESP32-S3 (CC BY-SA 4.0), the Home Assistant Voice PE (CC BY 4.0) and the
   Waveshare 1.75C. The CC BY and CC BY-SA ones are credited on the device, board and gallery pages
   through `site/lib/render-credits.ts`. The GeekMagic SmallTV Ultra and the Amazon
-  Echo Show 5 (2nd gen) have no published 3D file, so they are modelled from their product photos
-  and published sizes. Ports, labels and buttons that a maker's file leaves out are ours.
+  Echo Show 5 (1st and 2nd gen) and Echo Show 8 (1st gen) have no published 3D file, so they are
+  modelled from their product photos and published sizes. Ports, labels and buttons that a maker's
+  file leaves out are ours.
 - `site/public/bench/`: the StopWatch counter and SmallTV signal films, with the same models.
 
 **Blender renders of our own models**, built from product photos and published sizes, with no
@@ -220,7 +221,8 @@ Notes:
 - The manufacturers' files are exploded or unassembled. The script seats each part on its mating
   face: the Voice PE lid, dial, LED diffuser, button and feet into the base (dial flush with the lid);
   StackChan's servo disc on the base turntable, the servo column centred in the head shell and the
-  CoreS3 on the shell's open front, which matches M5Stack's drawing (54 x 61.5 x 70.5 mm). The Voice PE
+  CoreS3 on the shell's open front, which matches M5Stack's drawing (54 x 61.5 x 70.5 mm). Its light bars, stickers, ports, label and the
+  parts in the open back are ours, from M5Stack's photos (`rooms/models/m5stack_stackchan.py`). The Voice PE
   mic switch position and the dark block standing in for its PCB are approximate.
 - Seeed's reSpeaker Lite STEP has the board outline and every part but no copper or silkscreen, and
   most parts carry no colour. Part colours are set by type (capacitor, resistor, IC, connector), and
