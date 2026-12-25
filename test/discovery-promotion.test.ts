@@ -15,7 +15,7 @@ const candidate = (patch: Partial<DiscoveryCandidate> = {}): DiscoveryCandidate 
   approved_at: "2026-10-14T12:00:00Z", approved_hash: hashDiscoveryRecord(draft), approved_version: 3,
   base_record_hash: null, pr_url: null, created_at: "2026-10-14T12:00:00Z", updated_at: "2026-10-14T12:00:00Z", ...patch,
 });
-const SHA_MAIN = "a".repeat(40), SHA_HEAD = "b".repeat(40), SHA_TREE = "c".repeat(40), SHA_MERGE = "d".repeat(40);
+const SHA_MAIN = "a".repeat(40), SHA_HEAD = "b".repeat(40), SHA_TREE = "c".repeat(40), SHA_MERGE = "d".repeat(40), SHA_NOW = "f".repeat(40);
 const PATHS = ["reverse-engineering-examples.json", "site/reverse-engineering-examples.json"];
 
 function fixture(input: { approved?: DiscoveryCandidate[]; publication?: DiscoveryCandidate[]; main?: unknown[]; existing?: boolean; merged?: boolean; closed?: boolean } = {}) {
@@ -30,7 +30,7 @@ function fixture(input: { approved?: DiscoveryCandidate[]; publication?: Discove
     site: proposed, mcp: reverseEngineeringExampleSummary(c.draft!), siteStatus: 200, mcpError: false,
     failReads: false, corruptQueue: false, movedMain: false,
     historicalFile: false, prBranch: branch, wrongReceipt: false, raceRef: false, racePull: false,
-    wrongLiveReceipt: false, mcpText: null as any,
+    wrongLiveReceipt: false, mcpText: null as any, now: undefined as unknown[] | undefined,
   };
   const pr = () => ({ number: 7, html_url: "https://github.com/hackshopdev/hackshop-mcp/pull/7", state: state.closed || state.merged ? "closed" : "open", merged: state.merged, merge_commit_sha: state.merged ? SHA_MERGE : null,
     head: { ref: state.prBranch, sha: state.prHead, repo: { full_name: "hackshopdev/hackshop-mcp" } }, base: { ref: "main", repo: { full_name: "hackshopdev/hackshop-mcp" } } });
@@ -52,13 +52,13 @@ function fixture(input: { approved?: DiscoveryCandidate[]; publication?: Discove
     }
     const path = url.pathname.replace("/repos/hackshopdev/hackshop-mcp", "");
     if (state.failReads && method === "GET") return json({ message: "unavailable" }, 503);
-    if (path === "/git/ref/heads/main") return json({ object: { sha: state.movedMain ? SHA_MERGE : SHA_MAIN } });
+    if (path === "/git/ref/heads/main") return json({ object: { sha: state.now ? SHA_NOW : state.movedMain ? SHA_MERGE : SHA_MAIN } });
     if (path === `/git/ref/heads/${branch}`) return state.branch ? json({ object: { sha: SHA_HEAD } }) : json({ message: "Not Found" }, 404);
     if (path.startsWith("/git/commits/") && method === "GET") return json({ sha: path.split("/").at(-1), tree: { sha: SHA_TREE }, parents: path.endsWith(SHA_HEAD) ? [{ sha: SHA_MAIN }] : [] });
     if (path.startsWith("/contents/")) {
       const file = decodeURIComponent(path.slice("/contents/".length));
       const ref = url.searchParams.get("ref");
-      const records = file === "catalog.json" ? catalog : ref === SHA_HEAD ? state.head : ref === SHA_MERGE ? state.main : state.base;
+      const records = file === "catalog.json" ? catalog : ref === SHA_NOW ? state.now : ref === SHA_HEAD ? state.head : ref === SHA_MERGE ? state.main : state.base;
       const selected = file === PATHS[1] && state.mirror ? state.mirror : records;
       return json({ type: "file", encoding: "base64", content: Buffer.from(JSON.stringify(selected, null, 2) + "\n").toString("base64") });
     }
@@ -224,6 +224,21 @@ describe("approval-only discovery publisher", () => {
       const result = await f.run();
       expect(result?.results[0]).toBeDefined();
       expect(result?.results[0].status).not.toBe("site_live");
+      expect(f.calls.some((call) => call.body?.action === "mark_live")).toBe(false);
+    }
+  });
+  it("accepts a later edit on main only for a record already proven live", async () => {
+    const recorded = { pr_url: "https://github.com/hackshopdev/hackshop-mcp/pull/7", pr_head_sha: SHA_HEAD };
+    const edited = [...library, { ...draft, title: "Edited after publication" }];
+    for (const [status, now, expected] of [
+      ["site_live", edited, { status: "superseded" }],
+      ["pr_open", edited, { status: "blocked", error: "main_record_superseded" }],
+      ["site_live", library, { status: "blocked", error: "main_record_missing" }],
+    ] as const) {
+      const f = fixture({ publication: [candidate({ publication_status: status, ...recorded })], existing: true, merged: true, main: [...library, draft] });
+      // The merge still holds the approved record; only the latest main differs.
+      f.state.now = now as unknown[];
+      expect((await f.run())?.results[0]).toMatchObject(expected);
       expect(f.calls.some((call) => call.body?.action === "mark_live")).toBe(false);
     }
   });
