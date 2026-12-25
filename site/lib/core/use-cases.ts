@@ -58,6 +58,12 @@ export interface UseCaseEntry {
    * missing from the picks because the planner doesn't offer it at all.
    */
   planner_note?: string;
+  /** Runs its own firmware, so no Muse board or Muse install does this job. */
+  own_firmware?: boolean;
+  /** An idea that only resembles this use case still leads with its board. */
+  leads_from_idea?: boolean;
+  /** What the featured board's shopping list leaves out, for the human. */
+  extras_note?: string;
 }
 
 export const USE_CASES: readonly UseCaseEntry[] = [
@@ -68,6 +74,7 @@ export const USE_CASES: readonly UseCaseEntry[] = [
     featured_device_id: "seeed-reterminal-e1001",
     answers: { size: "wall" },
     needs: ["e-ink"],
+    leads_from_idea: true,
     keywords: ["fridge", "refrigerator", "family calendar", "kitchen calendar", "calendar"],
     keywords_ja: ["冷蔵庫", "カレンダー", "家族の予定"],
   },
@@ -115,6 +122,9 @@ export const USE_CASES: readonly UseCaseEntry[] = [
     ],
     keywords_ja: ["卓上サイン", "ランプ", "ライト", "光って", "光る", "呼ばれたら", "承認", "待って"],
     requires_any: ["claude", "claude code", "クロード"],
+    own_firmware: true,
+    planner_note:
+      "This project runs Anthropic's open-source Hardware Buddy firmware with the Claude desktop app, not Muse, and that firmware targets the original M5StickC Plus: newer sticks need a driver fork Hackshop hasn't tested.",
   },
   {
     slug: "push-to-talk-remote",
@@ -159,6 +169,8 @@ export const USE_CASES: readonly UseCaseEntry[] = [
     needs: ["linux"],
     keywords: ["receipt printer", "thermal printer", "printer", "print my day", "prints my day", "print my morning", "receipt"],
     keywords_ja: ["レシートプリンター", "サーマルプリンター", "プリンター", "印刷", "レシート"],
+    extras_note:
+      "This project also needs a USB thermal receipt printer, paper and a micro-USB OTG adapter. The build plan's shopping list and total cover only the Raspberry Pi; Hackshop has no checked price for a printer, and the printer script is yours to write and test.",
   },
   {
     slug: "agent-status-board",
@@ -173,6 +185,7 @@ export const USE_CASES: readonly UseCaseEntry[] = [
     ],
     keywords_ja: ["ステータスボード", "LEDマトリクス", "ピクセル時計", "パタパタ", "エージェントの状況"],
     featured_page_path: "/devices/ulanzi-tc001-awtrix-ng",
+    own_firmware: true,
     planner_note:
       "The planner doesn't offer it: it runs AWTRIX NG, not Muse, and shows what the human's agent sends over HTTP or MQTT.",
   },
@@ -186,6 +199,7 @@ export const USE_CASES: readonly UseCaseEntry[] = [
     keywords: ["plane", "planes", "airplane", "airplanes", "aircraft", "flight", "flights", "flight tracker", "ads-b", "adsb", "flight radar"],
     keywords_ja: ["飛行機", "フライト", "航空機", "フライトレーダー"],
     featured_page_path: "/devices/sunton-esp32-2432s028r",
+    own_firmware: true,
     planner_note:
       "The planner doesn't offer it: the Cheap Yellow Display runs open-source tracker firmware with adsb.lol data, not Muse.",
   },
@@ -199,6 +213,7 @@ export const USE_CASES: readonly UseCaseEntry[] = [
     keywords: ["chess", "checkers", "othello", "connect four", "board game"],
     keywords_ja: ["チェス", "オセロ", "ボードゲーム"],
     featured_page_path: "/devices/sunton-esp32-2432s028r",
+    own_firmware: true,
     planner_note:
       "The planner doesn't offer it: the Cheap Yellow Display runs open-source game firmware with the engine on the board, not Muse.",
   },
@@ -241,7 +256,8 @@ export function useCaseFor(slug: string | undefined): UseCaseEntry | undefined {
 
 /** The use case an idea describes, in English or Japanese; null when none fits. */
 export function inferUseCase(idea: string): UseCaseSlug | null {
-  const text = idea.normalize("NFKC");
+  // A 3D printer is something to watch or control, not the receipt printer.
+  const text = idea.normalize("NFKC").replace(/\b3-?d[\s-]*print(?:er|ers|ing|s)?\b|3Dプリンター?|3D印刷/gi, " ");
   if (!text.trim()) return null;
   for (const slug of MATCH_ORDER) {
     const useCase = useCaseFor(slug)!;

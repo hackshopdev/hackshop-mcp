@@ -23,7 +23,7 @@ export function tune<T extends THREE.MeshStandardMaterial>(material: T, extra?: 
 /** Printed plastic: 0.2 mm layer lines across the print direction, 0.42 mm raster on flat faces. */
 export function filament(color: string, axis: THREE.Vector3): THREE.MeshPhysicalMaterial {
   const raster = new THREE.Vector3(1, 0, 1).cross(axis).normalize();
-  const material = new THREE.MeshPhysicalMaterial({ color, roughness: 0.58, metalness: 0, specularIntensity: 0.5 });
+  const material = new THREE.MeshPhysicalMaterial({ color, roughness: 0.5, metalness: 0, specularIntensity: 0.56 });
   return tune(material, (shader) => {
     shader.uniforms.uAxis = { value: axis };
     shader.uniforms.uRaster = { value: raster };
@@ -48,7 +48,7 @@ export function filament(color: string, axis: THREE.Vector3): THREE.MeshPhysical
         float hsRun = dot(vMm, uRaster) / 0.42;
         float hsRunFade = (1.0 - smoothstep(0.22, 0.75, fwidth(hsRun))) * smoothstep(0.9, 0.99, vFlat);
         normal = normalize(normal
-          + normalize(vAxisView) * hsWall * (cos(6.28318 * hsLayer) * 0.2 * hsFine + hsBand * 0.06 * hsBandFade)
+          + normalize(vAxisView) * hsWall * (cos(6.28318 * hsLayer) * 0.2 * hsFine + hsBand * 0.037 * hsBandFade)
           + normalize(vRasterView) * cos(6.28318 * hsRun) * 0.1 * hsRunFade);`);
   }, "pla");
 }
@@ -80,13 +80,13 @@ export const GOLD = "#e9b95c";
 /** Shared materials by finish name. Printed parts get their own filament material instead. */
 export function createFinishes() {
   const finishes: Record<string, THREE.MeshPhysicalMaterial> = {
-    steel: metal("#c3c8cc", 0.27),
-    metal: metal("#c3c8cc", 0.3),
-    brass: metal("#d8a748", 0.28),
-    gold: metal(GOLD, 0.24),
-    copper: metal("#d98452", 0.3),
-    pcb: plain("#171d20", 0.42, { clearcoat: 0.6, clearcoatRoughness: 0.3 }),
-    glass: plain("#050608", 0.05, { clearcoat: 1, clearcoatRoughness: 0.02 }),
+    steel: metal("#d2d9df", 0.19),
+    metal: metal("#c3c8cc", 0.23),
+    brass: metal("#e4b05a", 0.22),
+    gold: metal(GOLD, 0.18),
+    copper: metal("#f39764", 0.2),
+    pcb: plain("#112126", 0.35, { clearcoat: 0.68, clearcoatRoughness: 0.18 }),
+    glass: plain("#040912", 0.085, { clearcoat: 1, clearcoatRoughness: 0.04, ior: 1.52 }),
     servo: plain("#1c57c9", 0.32, { clearcoat: 0.35, clearcoatRoughness: 0.25 }),
     white: plain("#eeeeea", 0.38, { clearcoat: 0.25, clearcoatRoughness: 0.3 }),
     sky: plain("#59aee0", 0.5),
@@ -108,12 +108,15 @@ export function createFinishes() {
 export function ghostMaterial(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { uColor: { value: new THREE.Color("#b9d2c2") } },
+    uniforms: { uColor: { value: new THREE.Color("#8bbfbd") } },
     vertexShader: `
       varying vec3 vN; varying vec3 vV;
       void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-p.xyz); gl_Position = projectionMatrix * p; }`,
     fragmentShader: `
       uniform vec3 uColor; varying vec3 vN; varying vec3 vV;
-      void main() { float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.4); gl_FragColor = vec4(uColor * (0.25 + 0.55 * f), 0.045 + 0.3 * f); }`,
+      void main() {
+        float f = pow(max(0.0, 1.0 - abs(dot(normalize(vN), normalize(vV)))), 2.8);
+        gl_FragColor = vec4(uColor * (0.24 + 0.68 * f), 0.036 + 0.34 * f);
+      }`,
   });
 }

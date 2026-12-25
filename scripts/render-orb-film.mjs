@@ -187,13 +187,5 @@ try {
     new Promise((resolvePromise) => chrome.once("exit", resolvePromise)),
     wait(1500),
   ]);
-  for (let attempt = 0; attempt < 4; attempt += 1) {
-    try {
-      await rm(workspace, { recursive: true, force: true });
-      break;
-    } catch (error) {
-      if (attempt === 3) throw error;
-      await wait(250);
-    }
-  }
+  await rm(workspace, { recursive: true, force: true, maxRetries: 3, retryDelay: 250 });
 }

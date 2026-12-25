@@ -73,7 +73,7 @@ When the host does **not** advertise the `sampling` capability (`server.getClien
 - Rate limit 300 requests / 10 min per IP → JSON-RPC error.
 - `GET /mcp` from a browser (Accept: text/html) → a tiny HTML page or redirect to `/#use-with-your-agent` explaining how to add the connector. JSON-RPC GET (SSE) isn't needed in stateless mode; return 405 for non-HTML GET.
 - `site/proxy.ts`: exclude `/mcp` and `/api/plan` from the Clerk middleware matcher.
-- Discovery: add `site/public/.well-known/mcp.json` (`{ name, description, url: "https://www.hackshop.dev/mcp", transport: "streamable-http", tools: [...], resources: [...], npm: "hackshop-mcp", docs: "https://github.com/msanchezgrice/hackshop-mcp" }`); update `agent-card.json` and `ai-agent.json` to describe Muse gadget planning, list the tools, and point at the hosted endpoint.
+- Discovery: add `site/public/.well-known/mcp.json` (`{ name, description, url: "https://www.hackshop.dev/mcp", transport: "streamable-http", tools: [...], resources: [...], npm: "hackshop-mcp", docs: "https://github.com/hackshopdev/hackshop-mcp" }`); update `agent-card.json` and `ai-agent.json` to describe Muse gadget planning, list the tools, and point at the hosted endpoint.
 
 Tests: a vitest test that calls the route's `POST` with JSON-RPC `initialize`, `tools/list` (exactly 3 tools), `tools/call plan_gadget` (returns picks), `tools/call get_build_plan` with a bad id (`isError: true`), `resources/read hackshop://muse/boards`. Use fixtures like the existing `test/fixtures/next-server.ts` so it runs without `site/node_modules` — or, if the SDK import makes that impossible, put this test under `site/` and document how to run it; the root `npm test` must still pass in CI, which installs only the root package.
 

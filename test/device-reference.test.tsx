@@ -704,7 +704,13 @@ describe("every device page in both languages", () => {
         // Related pages: every link of the page data, and none to the build guides.
         expect(count('id="on-hackshop"'), label).toBe(1);
         const related = html.slice(at('<section id="on-hackshop"'), at("<details"));
-        for (const link of reference.related) expect(related, `${label} ${link.href}`).toContain(`href="${link.href}"`);
+        // Library examples sit in the "how it has been used" section instead (test/device-uses.test.tsx).
+        for (const link of reference.related) {
+          if (link.kind === "reverse-engineering") {
+            expect(related, `${label} ${link.href}`).not.toContain(`href="${link.href}"`);
+            expect(html.slice(at('<section id="uses"'), at('<section id="specs"')), `${label} ${link.href}`).toContain(`href="${link.href}"`);
+          } else expect(related, `${label} ${link.href}`).toContain(`href="${link.href}"`);
+        }
         expect(related, label).not.toMatch(/href="(?:\/ja)?\/guides/);
 
         // Catalog notes: open on the English page, collapsed and marked as English on the Japanese page.

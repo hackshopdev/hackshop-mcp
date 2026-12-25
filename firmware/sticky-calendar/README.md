@@ -80,12 +80,20 @@ documents.
 
    For a 16MB chip use `0x1000000` and expect 16777216 bytes.
 
+   In Windows PowerShell, type the COM port instead of `$PORT` and use
+   `$HOME\sticky-backup\flash-32mb.bin` instead of `~/sticky-backup/flash-32mb.bin`,
+   here and when restoring. PowerShell before 7.6 does not expand `~` for esptool,
+   and esptool only opens the file after the 50-minute read.
+
 ### Restore Seeed's firmware
 
 ```sh
 esptool --chip esp32s3 --port $PORT --baud 921600 write-flash 0x0 ~/sticky-backup/flash-32mb.bin
 rsync -a --delete --progress ~/sticky-backup/sd/ /Volumes/STICKY/
 ```
+
+`--delete` removes anything on the card that isn't in the backup, so check the
+card's name first.
 
 Seeed also offers its factory firmware at
 <https://www.seeedstudio.com/sticky/playground/official-firmware/>.

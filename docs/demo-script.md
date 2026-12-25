@@ -49,7 +49,7 @@ Cut back to a clean shot. Caption on screen:
 
 > **`hackshop-mcp` — Idea-to-hardware mapping for tinkerers**
 > `npx hackshop-mcp` (or add to your MCP client config)
-> github.com/USERNAME/hackshop-mcp
+> github.com/hackshopdev/hackshop-mcp
 
 Voice-over: *"It's open-source. Two tools. Fifty hand-vetted devices. Built because the agent should know what's hackable, even when I don't."*
 

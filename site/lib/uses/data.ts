@@ -702,13 +702,13 @@ export const USE_CASES: UseCase[] = [
     ],
     extras: {
       en: [
-        "A Muse account, the Muse app and your own SDK token from gadgets.muse.ai.",
+        "A Muse account (the Hey Muse project asks for a Muse subscription), the Muse app and your own SDK token from gadgets.muse.ai.",
         "A computer with USB access to the Echo.",
         "The backups and TWRP recovery the playbook lists, read back on a second machine before any write.",
         "amonet v2.0.1 or later, and the LineageOS 18.1 cronos build the TECHO5 guide names.",
       ],
       ja: [
-        "Museのアカウント、Museアプリ、gadgets.muse.aiで作るSDKトークン。",
+        "Museのアカウント（Hey MuseのREADMEはMuseの有料登録を求めています）、Museアプリ、gadgets.muse.aiで作るSDKトークン。",
         "EchoとUSBでつなげるパソコン。",
         "手順書にあるバックアップとTWRPリカバリー。書き込みの前に、別のパソコンで読めることを確かめます。",
         "amonet v2.0.1以降と、TECHO5のガイドが指定するcronos用LineageOS 18.1。",
@@ -979,13 +979,13 @@ export const USE_CASES: UseCase[] = [
       en: [
         "Back up the stock firmware, then flash AWTRIX NG from the browser or with esptool.",
         "A small script on your computer posts messages to the clock over HTTP or MQTT.",
-        "Claude Code's hooks or status line run that script when a session starts, finishes or waits for you. The community builds below do exactly this.",
+        "Claude Code's hooks or status line run that script when a session starts, finishes or waits for you. The community builds below show the idea, but none was written for a TC001 with AWTRIX NG, so expect to adapt them: one is for AWTRIX 3, which has a different API, one for the larger TC002 and one for a Tidbyt.",
         "The clock has no AI of its own. It shows what your agent sends it.",
       ],
       ja: [
         "純正ファームウェアをバックアップしてから、ブラウザーまたはesptoolでAWTRIX NGを書き込みます。",
         "パソコン上の小さなスクリプトが、HTTPやMQTTで時計にメッセージを送ります。",
-        "Claude Codeのフックやステータスラインから、セッションの開始、完了、確認待ちのたびにそのスクリプトを実行します。下のコミュニティの作例がこの仕組みです。",
+        "Claude Codeのフックやステータスラインから、セッションの開始、完了、確認待ちのたびにそのスクリプトを実行します。下のコミュニティの作例は参考になりますが、AWTRIX NGを入れたTC001向けのものはないため、手直しが必要です。1つはAPIの異なるAWTRIX 3用、1つは画面の大きいTC002用、もう1つはTidbyt用です。",
         "時計自体にAIはありません。エージェントが送った内容を表示します。",
       ],
     },
@@ -1207,8 +1207,8 @@ export const USE_CASES: UseCase[] = [
       ja: ["最初の書き込みに使う、パソコンとデータ通信対応のUSBケーブル。", "任意：抵抗膜式の画面用のスタイラス。"],
     },
     caveats: {
-      en: ["Hackshop hasn't flashed these games. They're written for the CYD's exact pins, so check your board's revision first.", "CYD Classic Games is MIT licensed. CYD_Chess publishes its code without a license, so ask its author before you share a changed version."],
-      ja: ["Hackshopではまだこれらのゲームを書き込んでいません。CYDのピン配置に合わせて書かれているので、先にボードのリビジョンを確認してください。", "CYD Classic GamesはMITライセンスです。CYD_Chessにはライセンスの記載がないため、改変版を公開する前に作者に確認してください。"],
+      en: ["Hackshop hasn't flashed these games. They're written for the CYD's exact pins, so check your board's revision first.", "CYD Classic Games is MIT licensed. CYD_Chess publishes its code without a license, so ask its author before you share a changed version. It also mirrors the board on a 16×16 NeoPixel LED matrix, and its README doesn't say whether that is optional. If you add one, don't power it from the ESP32's 3.3 V pin."],
+      ja: ["Hackshopではまだこれらのゲームを書き込んでいません。CYDのピン配置に合わせて書かれているので、先にボードのリビジョンを確認してください。", "CYD Classic GamesはMITライセンスです。CYD_Chessにはライセンスの記載がないため、改変版を公開する前に作者に確認してください。CYD_Chessは盤面を16×16のNeoPixel LEDマトリクスにも表示しますが、省略できるかはREADMEに書かれていません。追加する場合、ESP32の3.3Vピンから給電しないでください。"],
     },
     difficulty: {
       level: "blue",

@@ -1,3 +1,4 @@
+import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { BuildShort } from "@/components/shorts/BuildShort";
 import Link from "next/link";
 import { LanguageSwitchLink } from "@/components/lang/LanguageSwitchLink";
@@ -90,6 +91,7 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
         </div>
       </section>
       <MakeThis deviceIds={[deviceId]} locale={locale} surface="board_page" boardName="StopWatch" />
+      <DeviceUsesLinks deviceIds={[deviceId]} locale={locale} />
       <BuildShort path="/muse/stopwatch" locale={locale} />
       {ja && <>
         <BuildShort path="/reverse-engineering/m5stack-stopwatch-bench-counter" locale={locale} />

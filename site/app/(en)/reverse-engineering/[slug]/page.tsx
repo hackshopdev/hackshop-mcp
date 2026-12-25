@@ -1,3 +1,5 @@
+import { DeviceUses, DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
+import { usesForLibraryPage } from "@/lib/device-uses";
 import { StartHere } from "@/components/StartHere";
 import { MakerGuide } from "@/components/maker-projects/MakerGuide";
 import { BuildShort } from "@/components/shorts/BuildShort";
@@ -84,7 +86,10 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
     <SiteHeader />
     <main className={styles.page}>
       <MakerGuide project={maker} example={example} locale="en" />
-      <MakeThis deviceIds={example.catalog_device_ids} locale="en" surface="library_page" />
+      <div className={styles.contained}>
+        <MakeThis deviceIds={example.catalog_device_ids} locale="en" surface="library_page" />
+        <DeviceUsesLinks deviceIds={example.catalog_device_ids} locale="en" from={`/reverse-engineering/${example.id}`} />
+      </div>
       <RelatedGuides locale="en" from="reverse-engineering" device={example.catalog_device_ids[0]} contained />
     </main>
     <SiteFooter />
@@ -156,6 +161,7 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
           </aside>
         </header>
         <MakeThis deviceIds={example.catalog_device_ids} locale="en" surface="library_page" />
+        <DeviceUsesLinks deviceIds={example.catalog_device_ids} locale="en" from={`/reverse-engineering/${example.id}`} />
         <StartHere path={`/reverse-engineering/${example.id}`} locale="en" placement="top" />
         <BuildShort path={`/reverse-engineering/${example.id}`} locale="en" />
 
@@ -277,6 +283,8 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
                 </div>
               </section>
             )}
+
+            <DeviceUses uses={usesForLibraryPage(example.id, "en")} locale="en" />
 
             <section aria-labelledby="sources-title">
               <h2 className={styles.sectionHeading} id="sources-title">

@@ -95,7 +95,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -103,7 +103,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -160,7 +160,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -168,7 +168,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -229,7 +229,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Seeed cable is USB-C to USB-A and carries USB 3.1 data ($2.50 on 2026-10-05). If your computer has only USB-C ports, use the USB-C to USB-C option.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Seeed cable is USB-C to USB-A and carries USB 3.1 data ($2.50 on 2026-12-24). If your computer has only USB-C ports, use the USB-C to USB-C option.",
             "buy_url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
             "search": "USB-C data cable",
             "est_price_usd": 3,
@@ -237,7 +237,7 @@
               {
                 "label": "Adafruit (USB-C to USB-C)",
                 "url": "https://www.adafruit.com/product/4199",
-                "note": "USB 3.1 cable with all data pins connected, 1 m, $9.95 on 2026-10-05.",
+                "note": "USB 3.1 cable with all data pins connected, 1 m, $9.95 on 2026-12-24.",
                 "est_price_usd": 10
               }
             ]
@@ -301,7 +301,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Seeed cable is USB-C to USB-A and carries USB 3.1 data ($2.50 on 2026-10-05). If your computer has only USB-C ports, use the USB-C to USB-C option.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Seeed cable is USB-C to USB-A and carries USB 3.1 data ($2.50 on 2026-12-24). If your computer has only USB-C ports, use the USB-C to USB-C option.",
             "buy_url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
             "search": "USB-C data cable",
             "est_price_usd": 3,
@@ -309,7 +309,7 @@
               {
                 "label": "Adafruit (USB-C to USB-C)",
                 "url": "https://www.adafruit.com/product/4199",
-                "note": "USB 3.1 cable with all data pins connected, 1 m, $9.95 on 2026-10-05.",
+                "note": "USB 3.1 cable with all data pins connected, 1 m, $9.95 on 2026-12-24.",
                 "est_price_usd": 10
               }
             ]
@@ -366,7 +366,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Seeed cable is USB-C to USB-A and carries USB 3.1 data ($2.50 on 2026-10-05). If your computer has only USB-C ports, use the USB-C to USB-C option.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Seeed cable is USB-C to USB-A and carries USB 3.1 data ($2.50 on 2026-12-24). If your computer has only USB-C ports, use the USB-C to USB-C option.",
             "buy_url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
             "search": "USB-C data cable",
             "est_price_usd": 3,
@@ -374,7 +374,7 @@
               {
                 "label": "Adafruit (USB-C to USB-C)",
                 "url": "https://www.adafruit.com/product/4199",
-                "note": "USB 3.1 cable with all data pins connected, 1 m, $9.95 on 2026-10-05.",
+                "note": "USB 3.1 cable with all data pins connected, 1 m, $9.95 on 2026-12-24.",
                 "est_price_usd": 10
               }
             ]
@@ -444,7 +444,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -452,7 +452,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -502,7 +502,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -510,7 +510,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -519,7 +519,7 @@
             "name": "3.7 V Li-ion cell with MX1.25 connector",
             "qty": 1,
             "required": false,
-            "note": "Optional, for cordless use. Buy the battery SKU or check the Waveshare wiki for the cell size before ordering one separately.",
+            "note": "Optional, for cordless use. Buy the battery SKU or check the Waveshare wiki for the cell size before ordering one separately. Check that the plug's + and - match the board before you connect it: cells with this plug aren't all wired the same way, and a reversed cell can damage the board.",
             "info_url": "https://www.waveshare.com/esp32-s3-touch-amoled-1.75c.htm",
             "search": "3.7V Li-ion cell MX1.25 connector",
             "est_price_usd": 8
@@ -576,7 +576,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -584,7 +584,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -641,7 +641,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -649,7 +649,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -740,7 +740,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Seeed cable is USB-C to USB-A and carries USB 3.1 data ($2.50 on 2026-10-05). If your computer has only USB-C ports, use the USB-C to USB-C option.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Seeed cable is USB-C to USB-A and carries USB 3.1 data ($2.50 on 2026-12-24). If your computer has only USB-C ports, use the USB-C to USB-C option.",
             "buy_url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
             "search": "USB-C data cable",
             "est_price_usd": 3,
@@ -748,7 +748,7 @@
               {
                 "label": "Adafruit (USB-C to USB-C)",
                 "url": "https://www.adafruit.com/product/4199",
-                "note": "USB 3.1 cable with all data pins connected, 1 m, $9.95 on 2026-10-05.",
+                "note": "USB 3.1 cable with all data pins connected, 1 m, $9.95 on 2026-12-24.",
                 "est_price_usd": 10
               }
             ]
@@ -830,7 +830,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -838,7 +838,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -912,7 +912,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -920,7 +920,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -976,7 +976,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -984,7 +984,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -1040,7 +1040,7 @@
             "name": "Micro-USB data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. The ESP32-S3-DevKitC-1 has micro-USB ports. This Adafruit USB-A to Micro-B cable carries USB 2.0 data ($2.95 on 2026-10-05).",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. The ESP32-S3-DevKitC-1 has micro-USB ports. This Adafruit USB-A to Micro-B cable carries USB 2.0 data ($2.95 on 2026-12-24).",
             "buy_url": "https://www.adafruit.com/product/592",
             "search": "micro USB data cable",
             "est_price_usd": 3
@@ -1097,7 +1097,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -1105,7 +1105,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -1186,7 +1186,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Seeed cable is USB-C to USB-A and carries USB 3.1 data ($2.50 on 2026-10-05). If your computer has only USB-C ports, use the USB-C to USB-C option.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Seeed cable is USB-C to USB-A and carries USB 3.1 data ($2.50 on 2026-12-24). If your computer has only USB-C ports, use the USB-C to USB-C option.",
             "buy_url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
             "search": "USB-C data cable",
             "est_price_usd": 3,
@@ -1194,7 +1194,7 @@
               {
                 "label": "Adafruit (USB-C to USB-C)",
                 "url": "https://www.adafruit.com/product/4199",
-                "note": "USB 3.1 cable with all data pins connected, 1 m, $9.95 on 2026-10-05.",
+                "note": "USB 3.1 cable with all data pins connected, 1 m, $9.95 on 2026-12-24.",
                 "est_price_usd": 10
               }
             ]
@@ -1252,7 +1252,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -1260,7 +1260,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -1322,7 +1322,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -1330,7 +1330,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -1411,13 +1411,13 @@
               {
                 "label": "Adafruit (USB-C to USB-C)",
                 "url": "https://www.adafruit.com/product/4199",
-                "note": "For a USB-C board. All data pins connected, $9.95 on 2026-10-05.",
+                "note": "For a USB-C board. All data pins connected, $9.95 on 2026-12-24.",
                 "est_price_usd": 10
               },
               {
                 "label": "Adafruit (USB-A to Micro-B)",
                 "url": "https://www.adafruit.com/product/592",
-                "note": "For a micro-USB board. USB 2.0 data, $2.95 on 2026-10-05.",
+                "note": "For a micro-USB board. USB 2.0 data, $2.95 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -1475,7 +1475,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -1483,7 +1483,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -1541,7 +1541,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -1549,7 +1549,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -1629,13 +1629,13 @@
               {
                 "label": "Adafruit (USB-C to USB-C)",
                 "url": "https://www.adafruit.com/product/4199",
-                "note": "For a USB-C board. All data pins connected, $9.95 on 2026-10-05.",
+                "note": "For a USB-C board. All data pins connected, $9.95 on 2026-12-24.",
                 "est_price_usd": 10
               },
               {
                 "label": "Adafruit (USB-A to Micro-B)",
                 "url": "https://www.adafruit.com/product/592",
-                "note": "For a micro-USB board. USB 2.0 data, $2.95 on 2026-10-05.",
+                "note": "For a micro-USB board. USB 2.0 data, $2.95 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -1707,7 +1707,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -1715,7 +1715,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -1772,7 +1772,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -1780,7 +1780,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -1840,7 +1840,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -1848,7 +1848,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -1900,7 +1900,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Seeed cable is USB-C to USB-A and carries USB 3.1 data ($2.50 on 2026-10-05). If your computer has only USB-C ports, use the USB-C to USB-C option.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Seeed cable is USB-C to USB-A and carries USB 3.1 data ($2.50 on 2026-12-24). If your computer has only USB-C ports, use the USB-C to USB-C option.",
             "buy_url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
             "search": "USB-C data cable",
             "est_price_usd": 3,
@@ -1908,7 +1908,7 @@
               {
                 "label": "Adafruit (USB-C to USB-C)",
                 "url": "https://www.adafruit.com/product/4199",
-                "note": "USB 3.1 cable with all data pins connected, 1 m, $9.95 on 2026-10-05.",
+                "note": "USB 3.1 cable with all data pins connected, 1 m, $9.95 on 2026-12-24.",
                 "est_price_usd": 10
               }
             ]
@@ -1955,12 +1955,21 @@
           "level": "blue",
           "why": "The camera needs an extra module and a build with the camera overlay; the board itself flashes over USB-C."
         },
+        "flash": {
+          "warning": "Waveshare P4 3.5: the board's ESP32-C6 handles Wi-Fi and Bluetooth, and pairing needs it on ESP-Hosted 2.12 (the SDK tested 2.12.13). If yours shipped with an older version, pairing can fail: update it once, then flash Muse again.",
+          "port": "This board has a CH343 USB bridge (1a86:55d3). It shows up as a USB serial port, not as the chip's own USB.",
+          "before": [
+            "Check that the board has P4 silicon v3.x; the Muse build targets that version. Boards with v1.x need other build settings, listed on the SDK's page and untested there.",
+            "Update the ESP32-C6 to ESP-Hosted 2.12.13 with the update example named on the SDK's setup page for this board, then flash Muse."
+          ],
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/waveshare-p4-lcd35.md"
+        },
         "parts": [
           {
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -1968,7 +1977,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -2020,7 +2029,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -2028,7 +2037,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -2082,7 +2091,7 @@
             "name": "Micro-USB data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. The ESP32-2432S028R has a micro-USB port. Similar two-USB boards differ, so check yours first. This Adafruit USB-A to Micro-B cable carries USB 2.0 data ($2.95 on 2026-10-05).",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. The ESP32-2432S028R has a micro-USB port. Similar two-USB boards differ, so check yours first. This Adafruit USB-A to Micro-B cable carries USB 2.0 data ($2.95 on 2026-12-24).",
             "buy_url": "https://www.adafruit.com/product/592",
             "search": "micro USB data cable",
             "est_price_usd": 3
@@ -2135,7 +2144,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Seeed cable is USB-C to USB-A and carries USB 3.1 data ($2.50 on 2026-10-05). If your computer has only USB-C ports, use the USB-C to USB-C option.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Seeed cable is USB-C to USB-A and carries USB 3.1 data ($2.50 on 2026-12-24). If your computer has only USB-C ports, use the USB-C to USB-C option.",
             "buy_url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
             "search": "USB-C data cable",
             "est_price_usd": 3,
@@ -2143,7 +2152,7 @@
               {
                 "label": "Adafruit (USB-C to USB-C)",
                 "url": "https://www.adafruit.com/product/4199",
-                "note": "USB 3.1 cable with all data pins connected, 1 m, $9.95 on 2026-10-05.",
+                "note": "USB 3.1 cable with all data pins connected, 1 m, $9.95 on 2026-12-24.",
                 "est_price_usd": 10
               }
             ]
@@ -2210,12 +2219,21 @@
           "level": "blue",
           "why": "Experimental port; read the board's setup page before flashing."
         },
+        "flash": {
+          "warning": "Waveshare P4 4.3: the board's ESP32-C6 handles Wi-Fi and Bluetooth, and pairing needs it on ESP-Hosted 2.12 (the SDK tested 2.12.13). If yours shipped with an older version, update it first. That update overwrites Muse's settings partition, so erase the partition before you flash Muse again.",
+          "port": "This board has a CH343 USB bridge (1a86:55d3). It shows up as a USB serial port, not as the chip's own USB.",
+          "before": [
+            "Check that the board has P4 silicon v3.x; the Muse build targets that version.",
+            "Update the ESP32-C6 to ESP-Hosted 2.12.13 as the SDK's setup page for this board shows, then run esptool erase-region 0x11000 0xC000 before you flash Muse again."
+          ],
+          "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/waveshare-p4-lcd43.md"
+        },
         "parts": [
           {
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -2223,7 +2241,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -3484,7 +3502,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -3492,7 +3510,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -3541,7 +3559,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -3549,7 +3567,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -3624,7 +3642,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Seeed cable is USB-C to USB-A and carries USB 3.1 data ($2.50 on 2026-10-05). If your computer has only USB-C ports, use the USB-C to USB-C option.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Seeed cable is USB-C to USB-A and carries USB 3.1 data ($2.50 on 2026-12-24). If your computer has only USB-C ports, use the USB-C to USB-C option.",
             "buy_url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
             "search": "USB-C data cable",
             "est_price_usd": 3,
@@ -3632,7 +3650,7 @@
               {
                 "label": "Adafruit (USB-C to USB-C)",
                 "url": "https://www.adafruit.com/product/4199",
-                "note": "USB 3.1 cable with all data pins connected, 1 m, $9.95 on 2026-10-05.",
+                "note": "USB 3.1 cable with all data pins connected, 1 m, $9.95 on 2026-12-24.",
                 "est_price_usd": 10
               }
             ]
@@ -3759,7 +3777,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -3767,7 +3785,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]
@@ -3882,7 +3900,7 @@
             "name": "USB-C data cable",
             "qty": 1,
             "required": true,
-            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-10-05). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
+            "note": "Must carry data, not just charge. Most flashing problems are charge-only cables. This Adafruit cable is USB-C on both ends with all data pins connected ($9.95 on 2026-12-24). If your computer has USB-A ports, the Seeed USB-C to USB-A cable works too.",
             "buy_url": "https://www.adafruit.com/product/4199",
             "search": "USB-C data cable",
             "est_price_usd": 10,
@@ -3890,7 +3908,7 @@
               {
                 "label": "Seeed Studio (USB-C to USB-A)",
                 "url": "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html",
-                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-10-05.",
+                "note": "USB 3.1 data cable, USB-C to USB-A, 1 m, $2.50 on 2026-12-24.",
                 "est_price_usd": 3
               }
             ]

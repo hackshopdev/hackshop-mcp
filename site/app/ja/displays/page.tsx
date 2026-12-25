@@ -30,7 +30,7 @@ const exactModels: Record<string, string> = {
   "800x480, 16 MB flash, 8 MB PSRAM": "800×480、16 MB フラッシュ、8 MB PSRAM",
   "H578 basic / H580 soldered / H716 touch": "H578 標準 / H580 ピンヘッダーはんだ付け済み / H716 タッチ対応",
   "ESP32-S3, 960x540 grayscale e-paper": "ESP32-S3、960×540 グレースケール電子ペーパー",
-  "GDEW0154M09, 200x200 monochrome": "GDEW0154M09、200×200 白黒",
+  "GDEY0154D67 (GDEW0154M09 before 2024-10-25), 200x200 monochrome": "GDEY0154D67（2024年10月25日より前はGDEW0154M09）、200×200 白黒",
   "2.8-inch resistive touch": "2.8 インチ 抵抗膜式タッチ",
   "2024 7-inch 32GB model": "2024 年版 7 インチ 32 GB モデル",
   "Android 14 Go / MTK G36": "Android 14 Go / MediaTek G36",

@@ -319,6 +319,51 @@ export function getRelatedFirmwarePlaybooksForExample(
   return playbooks.filter((playbook) => ids.has(playbook.device_id));
 }
 
+/**
+ * Used-part searches for entries whose device name finds the wrong model, a
+ * whole product family or nothing. null: there is no one device to buy.
+ */
+const SEARCH_QUERIES: Readonly<Record<string, string | null>> = {
+  "biuframe-synergy-10x1-dashboard": "BIUFRAME digital photo frame 10.1",
+  "skylight-calendar-15-local-dashboard": "Skylight Calendar 150-CAL",
+  "aimor-pf1007l-photo-frame": "PF1007L digital photo frame",
+  "echo-show-5-2nd-gen-hey-muse": "Echo Show 5 2nd generation C76N8S",
+  "echo-dot-and-echo-2-local-assist": "Echo Dot 2nd generation RS03QR",
+  "lg-thinq-rethink-local-cloud": "LG LW1822HRSM",
+  "haier-hs25vrb03-local-control": "Haier HS-25VRB03",
+  "sengled-z01-z02-hub-reclaim": "Sengled Element Hub Z02-HUB",
+  "geekmagic-open-firmware": "GeekMagic SmallTV Ultra",
+  "anycubic-kobra-3-rinkhals": "Anycubic Kobra 3",
+  "xiaomi-xiaoai-lx06-patch": "Xiaomi XiaoAI Speaker Pro LX06",
+  "ulanzi-tc002-custom-runtime": "Ulanzi TC002",
+  "aciq-k18w-uart-local-control": "ACIQ-K18W-W-32-HP2300",
+  "orbit-bhyve-local-ble": "Orbit B-hyve hose timer HT25",
+  "quietcool-it-af-smt-esphome": "QuietCool IT-AF-SMT",
+  "lifebreath-rnc6-es-proxy": "Lifebreath RNC6-ES",
+  "microair-398ulbt-local-ble": "Micro-Air EasyStart Flex 398ULBT",
+  "govee-h7172-local-ble": "Govee H7172",
+  "ilter-della-ac-control-demo": null,
+  "apartment-iot-3d-menu-demo": null,
+  "blue-star-ac-mcp-demo": null,
+  "hue-lca003-openhue-ble-schedules": "Philips Hue LCA003",
+  "hue-lca006-hueble-local-control": "Philips Hue LCA006 9290024688",
+  "hue-bulbs-zigbee2mqtt-direct-control": "Philips Hue LCA001",
+  "hue-bridge-v2-local-api": "Philips Hue Bridge V2 square",
+  "lilygo-t5-epaper-s3-designs": "LILYGO T5 4.7 e-paper S3",
+  "sunton-cyd-native-panel": "ESP32-2432S028R",
+  "sonoff-nspanel-original-local-dashboard": "SONOFF NSPanel -Pro",
+  "onn-7-2024-stock-kiosk": "onn 7 tablet 2024 32GB",
+  "solum-st-gr29000-openepaperlink": "SOLUM ST-GR29000",
+  "alexa-jukebox-personal-music-radio": null,
+  "siri-remote-a1962-linux-events": "Apple Siri Remote A1962",
+  "ipad-mini-4-browser-dashboard": "Apple iPad mini 4 A1538",
+  "echo-dot-3rd-gen-localdot-board": "Echo Dot 3rd generation",
+  "m5stack-stackchan-muse-body": "M5Stack StackChan K151",
+  "waveshare-esp32-s3-rlcd-4-2-muse-display": "ESP32-S3-RLCD-4.2",
+  "colorlight-5a-75b-led-stock-ticker": "Colorlight 5A-75B",
+  "openhaystack-esp32-find-my-tag": "ESP32-WROOM-32 development board",
+};
+
 export function buildReverseEngineeringSearchLinks(example: ReverseEngineeringExample): Array<{
   label: string;
   url: string;
@@ -327,12 +372,14 @@ export function buildReverseEngineeringSearchLinks(example: ReverseEngineeringEx
   if (example.evidence === "analysis_method" && example.category === "other") {
     return [];
   }
-  const query = cleanForSearch(example.device_name);
+  const override = SEARCH_QUERIES[example.id];
+  if (override === null) return [];
+  const query = override ?? cleanForSearch(example.device_name);
   if (!query) return [];
   return [
     {
       label: `Search used ${query} on eBay`,
-      url: `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(query)}&_sop=15&LH_BIN=1&LH_ItemCondition=3000%7C2000`,
+      url: `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(query)}&_sop=12&LH_BIN=1&LH_ItemCondition=3000%7C2000`,
       note: "Always confirm exact model/board revision with the seller before buying.",
     },
     {

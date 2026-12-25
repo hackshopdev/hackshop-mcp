@@ -16,6 +16,8 @@ export function GoogleAnalytics() {
             "(function(){",
             "var dnt = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.doNotTrack === 'yes';",
             "if (dnt) return;",
+            // Local copies and previews are not visits.
+            "if (!/(^|\\.)hackshop\\.dev$/.test(location.hostname)) return;",
             "window.dataLayer = window.dataLayer || [];",
             "window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};",
             "window.gtag('js', new Date());",

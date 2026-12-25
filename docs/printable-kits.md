@@ -43,5 +43,5 @@ The former hosted simulator and downloadable receipts are no longer available. T
 
 - Say that a kit is a digital prototype and has not been built.
 - Tell the person to print a small test piece and measure bought parts first. Sizes marked `estimate` in the parts list were not published by the maker.
-- The macro pad and CO2 pod do not include firmware. Use `find_firmware_playbooks` or write it with the person.
+- Kippo, the macro pad and the CO2 pod do not include firmware. Use `find_firmware_playbooks` or write it with the person.
 - Prices carry the date they were read. Check them again before anyone buys.

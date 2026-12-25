@@ -152,7 +152,7 @@ export default function Home() {
           <div className={ui.sectionHead}>
             <p className={ui.eyebrow}>Hardware</p>
             <h2 id="boards">Popular boards</h2>
-            <p>Four of the {esp32.length} boards Meta&apos;s Muse SDK supports today. Any Raspberry Pi works too.</p>
+            <p>Four of the {esp32.length} ESP32 boards Hackshop covers for Meta&apos;s Muse. Any Raspberry Pi works too.</p>
           </div>
           <div className={`${ui.grid4} ${styles.boardRow}`}>
             {popular.map((row) => (
@@ -246,7 +246,7 @@ function BoardCard({ row }: { row: MuseBoardRow }) {
       <div className={ui.pillRow}>
         <span className={row.tier === "full-ui" ? ui.pillAccent : ui.pill}>{plainTierLabel(row.tier) ?? row.tierLabel}</span>
         <span className={ui.pill}>{row.priceLabel}</span>
-        <StockPill stock={row.device.stock} />
+        <StockPill stock={row.device.stock} short />
       </div>
       <p className={styles.boardFeatures}>{featureChips(row).join(" · ") || "Status light and button"}</p>
     </article>

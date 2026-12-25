@@ -47,7 +47,7 @@ export const benchProjects: BenchProject[] = [
     download: "/bench/signal/focus.gif", downloadLabel: "Download 240 × 240 GIF",
     geometry: "The model approximates the seller’s 45 × 35 × 40 mm enclosure, screen, and trailing USB-C cable. This exterior study shows desk clearance.",
     parts: [
-      { name: "GeekMagic SmallTV Ultra", note: "The seller lists the 1.54-inch screen, enclosure and USB to USB-C cable together.", source: ultra, unitPrice: 9.90 },
+      { name: "GeekMagic SmallTV Ultra", note: "The seller lists the 1.54-inch screen, enclosure and USB to USB-C cable together.", source: ultra, unitPrice: 12.67 },
       { name: "5 V USB power and a setup browser", note: "Use a 5 V USB supply rated for at least 1 A. A phone or computer on your own 2.4 GHz network opens the console.", source: ultraManual },
     ],
     steps: [

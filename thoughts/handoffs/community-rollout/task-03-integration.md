@@ -1,7 +1,7 @@
 # Phase 0 integration and manual-review handoff
 
 Date: October 15, 2026. Branch: `codex/community-foundation`, based on `5b86b93`.
-Worktree: `/Users/miguel/.codex/worktrees/hardware-library/hackshop-mcp`.
+Worktree: `<repo-root>`.
 Status: technical slice verified locally, awaiting manual/owner gates. Uncommitted; no PR, push, deployment or provider mutation was performed.
 
 ## Delivered

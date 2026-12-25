@@ -7,6 +7,8 @@ import { editorialPosts } from "@/lib/editorial";
 import { japaneseOriginals } from "@/lib/japanese/originals";
 import { allFirmwarePlaybooks } from "@/lib/firmware-pages";
 import { allReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
+import { makerProjects } from "@/lib/maker-projects";
+import teardownWarnings from "@/lib/japanese/teardown-warnings.json";
 
 // The build button needs a mounted App Router and is covered through the browser journey.
 vi.mock("@/components/StartBuildButton", () => ({ StartBuildButton: () => null }));
@@ -40,5 +42,23 @@ describe.each(groups)("Japanese $prefix details", ({ pages, prefix, slugs, japan
     }
     expect(titles.size).toBe(slugs.length);
     expect(descriptions.size).toBe(slugs.length);
+  });
+});
+
+describe("Japanese teardown warnings", () => {
+  const records = allReverseEngineeringExamples().filter(p => !makerProjects.some(m => m.slug === p.id));
+
+  it("translates every warning the English pages show, with none left over", () => {
+    expect(Object.keys(teardownWarnings).sort()).toEqual([...new Set(records.flatMap(p => p.warnings))].sort());
+    for (const text of Object.values(teardownWarnings)) expect(text).toMatch(/[ぁ-ん]/);
+  });
+
+  it("shows them in Japanese on the page", async () => {
+    const copy: Record<string, string> = teardownWarnings;
+    for (const record of records) {
+      const markup = renderToStaticMarkup(await hardware.default({ params: Promise.resolve({ slug: record.id }) }));
+      expect(markup, record.id).toContain('id="warnings-title"');
+      for (const warning of record.warnings) expect(markup, record.id).toContain(copy[warning]);
+    }
   });
 });

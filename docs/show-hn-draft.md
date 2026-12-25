@@ -14,7 +14,7 @@ I had an Electric Objects digital art frame that bricked when the company shut d
 
 V1 is two tools, 50 hand-vetted devices, and a strict safety rule that refuses to hallucinate brick-risk for hardware classes where bricks are unrecoverable.
 
-GitHub: github.com/USERNAME/hackshop-mcp
+GitHub: github.com/hackshopdev/hackshop-mcp
 
 I'm building this for myself. If you tinker, please try it and tell me what's missing.
 
@@ -30,7 +30,7 @@ A pattern I keep seeing: AI agents have eBay tools (`ebay-mcp` exposes 325 of th
 
 The design choice I'm proudest of: it doesn't try to be a marketplace. eBay is already a marketplace. `ebay-mcp` already exposes it. `hackshop-mcp` is just the knowledge layer that tells the host "for that idea, surface these devices." Two MCP servers, one workflow at the host.
 
-GitHub: github.com/USERNAME/hackshop-mcp
+GitHub: github.com/hackshopdev/hackshop-mcp
 
 Feedback welcome — particularly from people who've shipped MCP servers and want to argue about the sampling-delegation pattern.
 

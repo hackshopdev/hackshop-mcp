@@ -6,3 +6,11 @@ site/public/robot-guides/**/*.csv -text whitespace=cr-at-eol
 site/public/robot-guides/player.js binary
 site/public/robot-guides/lab.js binary
 site/public/robot-guides/**/*.3mf binary
+# Keep the served files identical to their copies in the kit archive.
+site/public/robot-guides/voice-assistant/sequence.json text eol=lf
+site/public/robot-guides/voice-assistant/notices.txt text eol=lf
+site/public/robot-guides/voice-assistant/stack.svg text eol=lf
+
+# Markdown examples, kit templates and executable shebangs have LF contracts.
+*.md text eol=lf
+*.mjs text eol=lf

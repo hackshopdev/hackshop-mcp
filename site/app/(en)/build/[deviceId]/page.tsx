@@ -1,3 +1,4 @@
+import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { notFound } from "next/navigation";
 import { BuildExperience } from "@/components/BuildExperience";
 import { SeeInside } from "@/components/exploded/SeeInside";
@@ -65,7 +66,10 @@ export default async function BuildPage({
         has3dModel={has3dModel}
         seeInside={<SeeInside deviceId={plan.device_id} name={plan.name} />}
         guides={<RelatedGuides locale="en" from="build" device={plan.device_id} />}
-        makeThis={<MakeThis deviceIds={[plan.device_id]} locale="en" surface="build_page" />}
+        makeThis={<>
+          <MakeThis deviceIds={[plan.device_id]} locale="en" surface="build_page" />
+          <DeviceUsesLinks deviceIds={[plan.device_id]} locale="en" />
+        </>}
       />
     </>
   );

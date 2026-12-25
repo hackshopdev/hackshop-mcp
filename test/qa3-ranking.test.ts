@@ -132,7 +132,7 @@ describe("HS-RANK-003: hard needs and warnings", () => {
     });
     expect(out.picks[0]?.needs_met).toContain("voice");
     expect(out.warnings.join("\n")).toMatch(/No wall board can talk\./);
-    expect(out.warnings.join("\n")).toMatch(/SenseCAP Indicator .* fits a wall but can't talk; pair it with .*, or drop voice\./);
+    expect(out.warnings.join("\n")).toMatch(/(?:SenseCAP Indicator|reTerminal) .* fits a wall but can't talk; pair it with .*, or drop voice\./);
   });
 
   it("warns which hard need the top pick misses and what to do", () => {

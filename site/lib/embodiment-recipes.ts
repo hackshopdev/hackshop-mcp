@@ -250,9 +250,9 @@ const MUSE_RESPEAKER_VOICE_NODE: EmbodimentRecipe = {
   platform_id: "muse-esp32",
   reviewed_at: "2026-12-22",
   price: {
-    min_usd: 40.99,
-    max_usd: 47.94,
-    checked_at: "2026-10-07",
+    min_usd: 39.4,
+    max_usd: 46.85,
+    checked_at: "2026-12-24",
     note:
       "Pre-soldered reSpeaker/XIAO board, Seeed 4 ohm / 5 W speaker, acrylic enclosure and one data cable. Shipping and tax are not included; the higher estimate uses the listed USB-C to USB-C cable alternative.",
   },

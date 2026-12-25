@@ -52,10 +52,10 @@ export function xiaoPins(chip: "S3" | "C3", pads: Record<XiaoPad, Vec3>, part: s
 
 export function findPin(kit: Pick<Kit, "modules">, end: string): { module: Module; pin: Pin } {
   const dot = end.indexOf(".");
-  const module = kit.modules.find((item) => item.id === end.slice(0, dot));
-  const pin = module?.pins.find((item) => item.id === end.slice(dot + 1));
-  if (!module || !pin) throw new Error(`No pin ${end}`);
-  return { module, pin };
+  const board = kit.modules.find((item) => item.id === end.slice(0, dot));
+  const pin = board?.pins.find((item) => item.id === end.slice(dot + 1));
+  if (!board || !pin) throw new Error(`No pin ${end}`);
+  return { module: board, pin };
 }
 
 export function connection(kit: Pick<Kit, "modules">, wire: Wire) {

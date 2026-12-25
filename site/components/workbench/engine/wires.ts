@@ -18,24 +18,33 @@ const VERTEX = `
     vU = uv.x; vN = normalize(normalMatrix * normal); vV = normalize(-p.xyz); gl_Position = projectionMatrix * p;
   }`;
 
-/** The lit core: steady colour with bright beads of current running along it. */
-const CORE = `
+// Tube UVs follow arc length. A soft, asymmetric pulse crosses the UV seam
+// continuously, with a longer tail behind the bright leading edge.
+const PULSE = `
   uniform vec3 uGlow; uniform float uTime; uniform float uLength; uniform float uDirection; uniform float uAlpha;
   varying float vU; varying vec3 vN; varying vec3 vV;
-  float bead(float dir) { float s = fract(vU * uLength / max(24.0, uLength / 5.0) - dir * uTime * 0.85); return smoothstep(0.55, 0.96, s) * (1.0 - smoothstep(0.97, 1.0, s)); }
+  float pulse(float dir) {
+    float cycles = clamp(uLength / 46.0, 1.0, 4.0);
+    float phase = fract(dir * vU * cycles - uTime * 0.74 + 0.5) - 0.5;
+    float width = phase < 0.0 ? 0.17 : 0.064;
+    float r = phase / width;
+    return exp(-r * r);
+  }
+  float signalLevel() {
+    return uDirection == 0.0 ? max(pulse(1.0), pulse(-1.0)) : pulse(uDirection);
+  }
+  float facing() { return abs(dot(normalize(vN), normalize(vV))); }
+`;
+const CORE = PULSE + `
   void main() {
-    float b = uDirection == 0.0 ? max(bead(1.0), bead(-1.0)) : bead(uDirection);
-    float round = 0.72 + 0.28 * abs(dot(vN, vV));
-    gl_FragColor = vec4(mix(uGlow * round, vec3(1.0), b * 0.92), uAlpha * (0.86 + 0.14 * b));
+    float b = signalLevel();
+    vec3 body = uGlow * (0.72 + 0.26 * facing());
+    gl_FragColor = vec4(mix(body, vec3(1.0), b * 0.96), uAlpha * (0.92 + 0.08 * b));
   }`;
-const HALO = `
-  uniform vec3 uGlow; uniform float uTime; uniform float uLength; uniform float uDirection; uniform float uAlpha;
-  varying float vU; varying vec3 vN; varying vec3 vV;
-  float bead(float dir) { float s = fract(vU * uLength / max(24.0, uLength / 5.0) - dir * uTime * 0.85); return smoothstep(0.35, 0.95, s) * (1.0 - smoothstep(0.97, 1.0, s)); }
+const HALO = PULSE + `
   void main() {
-    float b = uDirection == 0.0 ? max(bead(1.0), bead(-1.0)) : bead(uDirection);
-    float f = pow(abs(dot(normalize(vN), normalize(vV))), 2.2);
-    gl_FragColor = vec4(uGlow * f * (0.2 + 0.55 * b) * uAlpha, 1.0);
+    float f = pow(facing(), 3.5);
+    gl_FragColor = vec4(uGlow * f * (0.14 + 0.66 * signalLevel()) * uAlpha, 1.0);
   }`;
 
 export class WireMesh {
@@ -50,7 +59,7 @@ export class WireMesh {
   constructor(readonly wire: Wire, private readonly from: Vec3, private readonly to: Vec3) {
     this.color = new THREE.Color(wire.color);
     this.solid = new THREE.Mesh(new THREE.BufferGeometry(), tune(new THREE.MeshPhysicalMaterial({
-      color: this.color, roughness: wire.kind === "track" ? 0.3 : 0.42, metalness: wire.kind === "track" ? 0.6 : 0, clearcoat: 0.35, clearcoatRoughness: 0.35,
+      color: this.color, roughness: wire.kind === "track" ? 0.2 : 0.4, metalness: wire.kind === "track" ? 0.82 : 0, clearcoat: 0.42, clearcoatRoughness: 0.24,
     })));
     this.solid.castShadow = this.solid.receiveShadow = wire.kind !== "track";
     this.uniforms = {
@@ -67,9 +76,9 @@ export class WireMesh {
       mesh.frustumCulled = false;
       this.light.add(mesh);
     };
-    const core = wire.kind === "track" ? 0.16 : 0.08;
-    layer(HALO, wire.kind === "track" ? 0.75 : Math.max(2.2, radius * 2.2), 0.85, false, true, 1);
-    layer(CORE, core, 0.42, false, false, 2);
+    const core = wire.kind === "track" ? 0.28 : 0.18;
+    layer(HALO, wire.kind === "track" ? 1.1 : Math.max(3.1, radius * 2.6), 0.8, false, true, 1);
+    layer(CORE, core, 0.68, false, false, 2);
     layer(CORE, core, 1, true, false, 3);
     this.light.visible = false;
   }

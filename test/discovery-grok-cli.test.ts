@@ -76,7 +76,7 @@ function invoke(options: {
   const dir = mkdtempSync(join(tmpdir(), "hackshop-grok-cli-"));
   const env = { ...process.env, ...testEnv, GROKBOT_WEBHOOK_STATE_DIR: dir,
     GROKBOT_CONFIG_PATH: join(dir, "no-real-config.json"), ...options.env };
-  const executed = spawnSync("python3", ["-c", harness], {
+  const executed = spawnSync(process.env.PYTHON || (process.platform === "win32" ? "python" : "python3"), ["-c", harness], {
     env, encoding: "utf8", timeout: 5000, maxBuffer: 3_000_000,
     input: JSON.stringify({ cli, ...options }),
   });

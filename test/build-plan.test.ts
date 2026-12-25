@@ -97,7 +97,7 @@ describe("buildPlan", () => {
     expect(plan.steps.flatMap((step) => step.commands)).toContain(
       "tools/muse/board.sh build sticks3",
     );
-    expect(plan.agent_brief_md.length).toBeLessThan(12 * 1024);
+    expect(plan.agent_brief_md.length).toBeLessThan(12.5 * 1024);
     expect(plan.agent_brief_md).toContain("mgst_YOUR_TOKEN");
     expect(plan.agent_brief_md).toContain("Shopping list (ask before buying)");
     expect(plan.agent_brief_md).toContain("## Assemble");
@@ -110,7 +110,7 @@ describe("buildPlan", () => {
     expect(plan.shopping_list.price_checked).toBe(PRICE_CHECKED);
     expect(plan.shopping_list.purchase_policy).toBe(PURCHASE_POLICY);
     expect(plan.shopping_list.purchase_policy).toContain(PURCHASE_CONFIRM_PHRASE);
-    expect(plan.shopping_list.notes[0]).toMatch(/^Prices are estimates checked on 2026-10-05/);
+    expect(plan.shopping_list.notes[0]).toMatch(/^Prices are estimates checked on 2026-12-24/);
     expect(plan.difficulty).toMatchObject({ level: "blue", label: "Intermediate" });
     expect(plan.agent_brief_md.split("\n")[1]).toMatch(/^Difficulty: Intermediate/);
     expect(plan.warnings.join("\n")).toMatch(/UiFlow2/);
@@ -161,6 +161,7 @@ describe("buildPlan", () => {
 
     expect(plan.steps.map((step) => step.id)).toEqual([
       "parts",
+      "sd-card",
       "assemble",
       "token",
       "install",

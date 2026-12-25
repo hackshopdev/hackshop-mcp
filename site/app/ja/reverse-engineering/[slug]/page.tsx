@@ -1,3 +1,5 @@
+import { DeviceUses, DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
+import { usesForLibraryPage } from "@/lib/device-uses";
 import { StartHere } from "@/components/StartHere";
 import { MakerGuide } from "@/components/maker-projects/MakerGuide";
 import { BuildShort } from "@/components/shorts/BuildShort";
@@ -14,6 +16,7 @@ import { ContentPage, ContentSection } from "@/components/japanese/ContentPage";
 import { TeardownPicture } from "@/components/reverse-engineering/TeardownPicture";
 import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import styles from "@/components/japanese/japanese.module.css";
+import teardownWarnings from "@/lib/japanese/teardown-warnings.json";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 import { recordTitle, recordDescription, evidence, categories } from "../ContentEvidence";
 
@@ -42,6 +45,8 @@ const linkedRecords = new Set([
   "wii-nunchuk-i2c-capture", "max3232e-rea-uart-capture", "siri-remote-a1962-linux-events",
 ]);
 const sourceKind = { repo: "リポジトリ", guide: "解説", social_post: "投稿", video: "動画", primary_docs: "一次資料", dataset: "データセット" };
+// Keyed by the exact English warning, so an edited warning shows in English until it is translated.
+const warningCopy: Record<string, string> = teardownWarnings;
 const risks = { low: "低", medium: "中", high: "高", extreme: "非常に高い" };
 export default async function Page({ params }: Props) {
   const p = getReverseEngineeringExample((await params).slug);
@@ -50,15 +55,25 @@ export default async function Page({ params }: Props) {
   const maker = makerProjects.find(item => item.slug === p.id);
   if (maker) return <>
     <MakerGuide project={maker} example={p} locale="ja" />
-    <MakeThis deviceIds={p.catalog_device_ids} locale="ja" surface="library_page" />
+    <div className={styles.contained}>
+      <MakeThis deviceIds={p.catalog_device_ids} locale="ja" surface="library_page" />
+      <DeviceUsesLinks deviceIds={p.catalog_device_ids} locale="ja" from={`/reverse-engineering/${p.id}`} />
+    </div>
     <RelatedGuides locale="ja" from="reverse-engineering" device={p.catalog_device_ids[0]} contained />
   </>;
   const related = getRelatedReverseEngineeringExamples(p, 3);
   return <ContentPage category={categories[p.category]} title={recordTitle(p)} intro={recordDescription(p)}
     picture={<TeardownPicture example={p} locale="ja" />}>
     <MakeThis deviceIds={p.catalog_device_ids} locale="ja" surface="library_page" />
+    <DeviceUsesLinks deviceIds={p.catalog_device_ids} locale="ja" from={`/reverse-engineering/${p.id}`} />
     <StartHere path={"/reverse-engineering/" + p.id} locale="ja" placement="top" />
     <BuildShort path={`/reverse-engineering/${p.id}`} locale="ja" />
+    <section className={styles.warningCard} data-risk={p.risk_level} aria-labelledby="warnings-title">
+      <h2 id="warnings-title">作業前の注意（バックアップ・復旧・互換性）</h2>
+      <ul>{p.warnings.length
+        ? p.warnings.map(warning => <li key={warning} lang={warningCopy[warning] ? undefined : "en"}>{warningCopy[warning] ?? warning}</li>)
+        : <li>機器を変更する前に、型番、基板のリビジョン、ファームウェアを照合し、検証できるバックアップを取ってください。</li>}</ul>
+    </section>
     {bench && <BenchProjectGuide project={japaneseBench(bench)} locale="ja" />}
     {p.id === ipadDashboardSlug && <IpadMiniDashboard locale="ja" />}
     <ContentSection title="資料が扱う機器"><p>{p.device_name}</p>
@@ -68,6 +83,7 @@ export default async function Page({ params }: Props) {
       <p>カタログのリスク評価：{risks[p.risk_level]}。機器の変更を検討する際は、所有する機種についてメーカーが案内するサポート範囲と復旧方法をご確認ください。</p>
       <p className={styles.meta}>公開日：{p.published_at ?? "記載なし"} ／ 資料の最終確認日：{p.last_verified}</p>
     </ContentSection>
+    <DeviceUses uses={usesForLibraryPage(p.id, "ja")} locale="ja" />
     <ContentSection title="出典と確認日"><ul>{p.sources.map(s => <li key={s.url}>
       {linkedRecords.has(p.id) ? <a href={s.url}>{s.label}</a> : s.label}（原文） · {sourceKind[s.kind]} · {s.checked_at}
     </li>)}</ul></ContentSection>

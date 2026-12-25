@@ -1176,6 +1176,33 @@ export function searchBoards(query: string, boards: readonly BoardEntry[] = BOAR
     .map((row) => row.entry);
 }
 
+/**
+ * The board a query names for certain, or null when the person should choose.
+ * "raspberry pi 2" must not answer for the Pi 5, nor "esp32" for one of the
+ * many ESP32 boards.
+ */
+export function sureMatch(query: string, boards: readonly BoardEntry[] = BOARDS): BoardEntry | null {
+  const [top, next] = searchBoards(query, boards);
+  if (!top) return null;
+  const score = matchScore(top, query);
+  if (score >= 95) return top;
+  // The words were only found scattered, or another board fits as well.
+  if (score < 55 || (next && matchScore(next, query) === score)) return null;
+  // A model number the board doesn't have means it is a different board.
+  const known = haystacks(top);
+  const words = new Set(known.flatMap((text) => text.split(" ")));
+  const joined = known.map((text) => text.replace(/[\s.]+/g, ""));
+  const strange = normalize(query).split(" ").some((token) =>
+    (/\d/.test(token) || token.length === 1) && !words.has(token) &&
+    !(token.length > 2 && joined.some((text) => text.includes(token.replace(/\./g, "")))));
+  if (strange) return null;
+  // "pi zero w" isn't the "Pi Zero 2 W": the name has a number the query lacks.
+  const asked = new Set(normalize(query).split(" "));
+  const extra = [...asked].some((token) => token.length === 1);
+  const lacksNumber = normalize(top.name).split(" ").some((token) => /^\d+$/.test(token) && !asked.has(token));
+  return extra && lacksNumber ? null : top;
+}
+
 export function boardById(id: string | null | undefined, boards: readonly BoardEntry[] = BOARDS): BoardEntry | null {
   if (!id) return null;
   return boards.find((entry) => entry.id === id) ?? null;

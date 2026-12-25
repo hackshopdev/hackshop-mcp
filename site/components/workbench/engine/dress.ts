@@ -48,11 +48,11 @@ function capsuleBand(w: number, d: number, tall: number, out: number) {
 /** Adds the electronics the CAD only blocks out. Every size here is the real part's; exact chip layout is drawn from photos. */
 export function dress(kit: Kit, finishes: Finishes, wires: WireMesh[]): Dressing {
   const out: Dressing = { details: [], hide: [], screens: [], bench: [] };
-  const black = { base: "#14181b", copper: "#1d2428" };
+  const black = { base: "#111b1e", copper: "#354b47" };
   if (kit.slug === "kippo-a03") {
     out.hide.push("E_xiao_usb", "E_xiao_can");
     out.details.push({ part: "E_xiao", object: xiaoFace("S3", onFace([0, 6, 16], [-1, 0, 0], UP), finishes) });
-    out.details.push({ part: "E_oled_pcb", object: boardFace(onFace([0, 89.5, 28.38], UP, [0, 0, -1]), 42.6, 37.2, { base: "#123c86", copper: "#1a4b9d", seed: 7 }, "1.54inch OLED", ["128x64  SSD1309", "SPI  3.3V"]) });
+    out.details.push({ part: "E_oled_pcb", object: boardFace(onFace([0, 89.5, 28.38], UP, [0, 0, -1]), 42.6, 37.2, { base: "#123c86", copper: "#2f65ad", seed: 7 }, "1.54inch OLED", ["128x64  SSD1309", "SPI  3.3V"]) });
     out.details.push({ part: "E_oled_pcb", object: pinRow(onFace([0, 74, 28.38], UP, [0, 0, -1]), 7, 2.54, ["RST", "DC", "CS", "CLK", "DIN", "GND", "VCC"], finishes) });
     out.screens.push({ part: "E_oled_glass", screen: new Screen("eyes", 35, onFace([0, 90.6, 31.76], UP, Z)) });
     out.bench.push(dcJack(finishes), splice([13, 8, -19], "#c7382e"), splice([-13, 8, -19], "#26292b"));

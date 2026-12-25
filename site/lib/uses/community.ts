@@ -150,8 +150,8 @@ const what: Record<number, Record<UsesLocale, string>> = {
     ja: "ボード上で動くミニマックスのエンジンと対戦する、CYDのタッチ画面チェス。",
   },
   111: {
-    en: "An ESPHome component that reads the Indicator's CO2 and tVOC sensors from its RP2040.",
-    ja: "IndicatorのRP2040からCO2とtVOCのセンサー値を読み取る、ESPHomeのコンポーネント。",
+    en: "An ESPHome component for the Indicator's CO2 and tVOC sensors. Its author now recommends flashing ESPHome onto the RP2040 instead and links the steps.",
+    ja: "IndicatorのCO2とtVOCセンサーを使うためのESPHomeコンポーネント。作者は現在、代わりにRP2040へESPHomeを直接書き込む方法を勧めており、手順へのリンクがあります。",
   },
   112: {
     en: "A JSON config that turns the SenseCAP Indicator into a Home Assistant panel with its sensors and switches.",
@@ -169,7 +169,7 @@ const jaFields: Record<number, { device?: string; ai?: string }> = {
   4: { ai: "Muse＋OpenAIの音声" },
   6: { device: "Seeed reTerminal E1002（7.3インチのカラー電子ペーパー）" },
   7: { device: "M5Stack Stopwatch（ESP32-S3、1.75インチの丸型AMOLED）" },
-  12: { device: "M5Stack Core2で動くスタックチャン" },
+  12: { device: "M5Stack Core2 v1.1で動くスタックチャン" },
   13: { device: "Zectrixの電子ペーパーディスプレイ" },
   15: { ai: "Claude Opus（ファームウェアを作成）" },
   16: { device: "冷蔵庫に貼ったNote4cの電子ペーパー", ai: "Gemini Live（ツール呼び出し）" },

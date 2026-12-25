@@ -17,7 +17,7 @@ import { templatePicture } from "@/lib/template-pictures";
 import styles from "./templates.module.css";
 
 export const metadata = pageMetadata(
-  "Project templates · hackshop-mcp",
+  "Project templates · Hackshop",
   "Verified project templates: idea + recommended hardware + viability assessment. Repurpose old phones, e-readers, Roombas, and DSLRs into useful new things.",
   "/templates",
 );

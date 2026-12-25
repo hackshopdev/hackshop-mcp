@@ -38,6 +38,8 @@ export interface DeviceEntry {
   name: string;
   buy_url?: string;
   firmware_links: string[];
+  /** 1 (safe) to 5 (likely to brick), from the catalog. */
+  brick_risk?: number;
   est_used_price_usd_min?: number;
   est_used_price_usd_max?: number;
   price_checked?: string;

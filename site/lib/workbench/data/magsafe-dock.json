@@ -7,7 +7,7 @@
   "Size": "92 x 114 x 137 mm"
  },
  "limits": [
-  "Apple does not publish the puck size. 55.9 x 5.6 mm is an estimate, so measure yours and set puck_d and puck_t.",
+  "Apple does not publish the puck size. 55.9 x 5.6 mm is an estimate, so measure yours before you rely on this pocket size.",
   "Magnet pull on the arm and heat under charge have not been tested.",
   "Sized for iPhone 17. Larger phones raise the centre of mass."
  ],
@@ -125,14 +125,14 @@
  ],
  "bom": [
   {
-   "sku": "Apple MX6X3AM/A",
+   "sku": "Apple MGD74LL/A",
    "name": "Apple MagSafe Charger (1 m)",
    "use": "Charging puck and cable",
    "need": 1,
    "pack": 1,
    "price": 39,
-   "url": "https://www.apple.com/shop/product/MX6X3AM/A",
-   "checked": "2026-12-22",
+   "url": "https://www.apple.com/shop/product/mgd74ll/a/magsafe-charger-1-m",
+   "checked": "2026-12-24",
    "codes": [
     "PUCK"
    ]
@@ -166,12 +166,12 @@
   {
    "sku": "Adafruit 550",
    "name": "Small rubber bumper feet",
-   "use": "Non-slip feet",
+   "use": "Non-slip feet. Out of stock on December 24, 2026; other 8 mm stick-on feet work",
    "need": 4,
    "pack": 4,
    "price": 0.95,
    "url": "https://www.adafruit.com/product/550",
-   "checked": "2026-12-22",
+   "checked": "2026-12-24",
    "codes": [
     "FEET"
    ]

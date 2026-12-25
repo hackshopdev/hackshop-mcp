@@ -44,7 +44,7 @@ export function StopwatchRunning({ locale }: { locale: "en" | "ja" }) {
     <section className={styles.running} aria-labelledby="see-it-running">
       <h2 id="see-it-running">{ja ? "実機で動いている様子" : "See it running"}</h2>
       <p className={styles.runningIntro}>
-        {ja ? "StopWatchでMuseを動かしているメーカーの投稿です。写真や動画は各投稿でご覧ください。" : "Makers running Muse on the StopWatch. Their photos and videos are on the original posts."}
+        {ja ? "StopWatchでMuseを動かしているメイカーの投稿です。写真や動画は各投稿でご覧ください。" : "Makers running Muse on the StopWatch. Their photos and videos are on the original posts."}
       </p>
       <ul className={styles.runningGrid}>
         {STOPWATCH_RUNNING.map((post) => (

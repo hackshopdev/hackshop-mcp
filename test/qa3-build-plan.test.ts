@@ -237,10 +237,10 @@ describe("HS-DATA-004: robot-grade assembly", () => {
 
 describe("HS-DATA-002: parts and prices", () => {
   it("labels prices with the check date", () => {
-    expect(PRICE_CHECKED).toBe("2026-10-05");
+    expect(PRICE_CHECKED).toBe("2026-12-24");
     const plan = planFor("seeed-sensecap-watcher");
-    expect(plan.shopping_list.price_checked).toBe("2026-10-05");
-    expect(plan.shopping_list.notes[0]).toMatch(/estimates checked on 2026-10-05/);
+    expect(plan.shopping_list.price_checked).toBe("2026-12-24");
+    expect(plan.shopping_list.notes[0]).toMatch(/estimates checked on 2026-12-24/);
   });
 
   it("refreshes board prices from the fact sheet (whole dollars, or exact cents where the seller page was rechecked)", () => {
@@ -451,9 +451,9 @@ describe("item 18: difficulty", () => {
 describe("board price dates and stock", () => {
   it("dates the board price and warns when the seller has none", () => {
     const notes = planFor("m5stack-sticks3").shopping_list.notes.join(" ");
-    expect(notes).toContain("The board price was checked on 2026-12-22.");
-    expect(notes).toContain("The seller showed this board out of stock on 2026-12-22.");
-    expect(planFor("m5stack-stickc-plus2").shopping_list.notes.join(" ")).toContain("end of life and out of stock on 2026-12-22");
+    expect(notes).toContain("The board price was checked on 2026-12-24.");
+    expect(notes).toContain("The seller showed this board out of stock on 2026-12-24.");
+    expect(planFor("m5stack-stickc-plus2").shopping_list.notes.join(" ")).toContain("end of life and out of stock on 2026-12-24");
   });
 
   it("says nothing about stock when the seller has the board", () => {
