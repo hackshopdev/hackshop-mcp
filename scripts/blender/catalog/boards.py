@@ -300,53 +300,26 @@ def freenove():
     with transform_parts(Matrix.Rotation(pi,4,"X")):
         freenove_back()
 
-def m5core(s3, din_base=True, face=False):
-    shell=mat("CoreS3 graphite","#46494B") if s3 else mat("Core2 porcelain","#E1E2DE")
-    main_h=1.62 if s3 else 1.37
+def m5core2():
+    shell=mat("Core2 porcelain","#E1E2DE")
+    main_h=1.37
     tile("Housing",0,0,main_h/2,5.4,5.4,main_h,shell,.22)
     tile("Glass cap",0,0,main_h+.025,5.20,5.19,.094,glass,.15)
     z=main_h+.093
-    tile("IPS active area",0,.13,z,4.32,3.23,.030,paper if s3 else mask,.035)
-    if s3:
-        if face:
-            # Stack-chan's face: two round eyes and a mouth on a light screen.
-            for x in (-1.05,1.05):round_top("Avatar eye",x,.45,z+.030,.27,.02,ink)
-            tile("Avatar mouth",0,-.45,z+.030,.95,.12,.02,ink,.05)
-        else:
-            tile("S3 boot tile",0,-.23,z+.022,1.84,1.04,.018,blue,.078)
-            legend("CORE",0,.62,z+.022,.53,mask)
-            legend("S3",0,-.23,z+.037,.87,white)
-        round_top("Camera barrel",0,-2.035,z+.016,.167,.035,mask)
-        round_top("Camera lens",0,-2.035,z+.041,.098,.019,steel)
-        round_top("Lens pupil",0,-2.035,z+.056,.063,.015,glass)
-        for x in (-.39,.36,.56,.75):round_top("Optical aperture",x,-2.035,z+.024,.041,.012,ink)
-        if din_base:
-            tile("Battery base",0,.02,-.37,5.26,5.29,.78,mask,.17)
-            for x in (-1.54,1.54):
-                tile("Mounting lug",x,-2.75,-.66,.76,.93,.26,black,.18)
-                hole(x,-2.94,-.513,.155)
-            # The DIN base has a separate DC inlet and slide switch below the SD card.
-            tile("DIN DC input",-.84,-2.637,-.26,.89,.040,.48,ink,.026)
-            tile("DIN slide switch",.88,-2.638,-.27,.50,.046,.23,red,.023)
-        for x in (1.30,1.55,1.80): round_top("Front status light",x,-2.31,z+.008,.034,.012,green)
-    else:
-        legend("CORE",-.28,.12,z+.022,.68,white)
-        legend("2",1.09,.28,z+.022,.57,red)
-        for x in (-1.38,0,1.38):
-            round_top("Touch target",x,-2.08,z+.012,.135,.014,red)
-            round_top("Target center",x,-2.08,z+.021,.104,.014,glass)
+    tile("IPS active area",0,.13,z,4.32,3.23,.030,mask,.035)
+    legend("CORE",-.28,.12,z+.022,.68,white)
+    legend("2",1.09,.28,z+.022,.57,red)
+    for x in (-1.38,0,1.38):
+        round_top("Touch target",x,-2.08,z+.012,.135,.014,red)
+        round_top("Target center",x,-2.08,z+.021,.104,.014,glass)
     with transform_parts(Matrix.Rotation(-pi/2,4,"Z")):
         grove(1.44,-2.47,.73,red)
         tile("USB-C face",0,-2.70,.73,.86,.046,.32,steel,.051)
         tile("USB-C recess",0,-2.728,.73,.69,.024,.21,ink,.05)
-        tile("Power key",-1.39,-2.713,.75,.54,.071,.38,black if s3 else shell,.075)
+        tile("Power key",-1.39,-2.713,.75,.54,.071,.38,shell,.075)
     tile("microSD slot",-.77,-2.70,.79,1.27,.041,.151,ink,.037)
-    tile("Reset button",1.42,-2.72,.8,.48,.071,.31,black if s3 else shell,.073)
+    tile("Reset button",1.42,-2.72,.8,.48,.071,.31,shell,.073)
     tile("Status light",.49,-2.716,.72,.086,.034,.085,green,.019)
-    if s3:
-        for i in range(11):
-            for j in range(3):
-                tile("Side speaker grill",2.703,-1.32+i*.223,.84+j*.16,.028,.086,.063,ink,.022)
 
 
 def paper_clock(x,y,z,w,h):
@@ -550,26 +523,6 @@ def sunton():
         for j in range(6):smd(1.81,-.99+j*.30)
         legend("ESP32-2432S028R",.14,-1.13,.096,.202,mask)
 
-def stackchan():
-    # A CoreS3 head on a pan/tilt servo body with a ring of RGB LEDs. Illustrative only.
-    body=mat("Stack-chan body","#E4E3DE"); servo=mat("Servo case","#2A2D31")
-    led=mat("Base LED glow","#7FD6E8",0.05,0.3)
-    tile("Body shell",0,0,1.55,5.30,4.90,3.10,body,.55)
-    tile("Body top plate",0,0,3.13,4.70,4.30,.10,body,.2)
-    tile("Front LED window",0,-2.46,.62,4.40,.03,.34,glass,.05)
-    for i in range(12):
-        round_top("RGB LED",-1.98+i*.36,-2.48,.62,.075,.02,led).rotation_euler=(pi/2,0,0)
-    tile("USB-C opening",2.66,0,.60,.03,.80,.30,ink,.03)
-    round_top("Pan servo horn",0,0,3.30,1.05,.26,servo)
-    tile("Pan servo",0,0,3.62,2.2,1.2,.46,servo,.08)
-    for x in (-2.48,2.48):
-        tile("Tilt bracket",x,.30,4.62,.16,1.30,2.40,body,.07)
-        round_top("Tilt servo hub",x+(.11 if x>0 else -.11),.30,5.30,.34,.06,servo).rotation_euler=(0,pi/2,0)
-    placement=Matrix.Translation(Vector((0,.55,6.05))) @ Matrix.Rotation(pi/2,4,"X")
-    with transform_parts(placement):
-        m5core(True, din_base=False, face=True)
-
-
 def bk7258_toy():
     # Beken's AI Toy dev board: two round eye LCDs above three keys, camera, two USB-C ports.
     tile("AI Toy carrier",0,0,0,7.20,4.60,.16,mask,.18)
@@ -626,7 +579,7 @@ CAMERAS={
 DISPLAY_BUILDERS = {
     "m5stack-cardputer-adv":cardputer,
     "freenove-fnk0104b":freenove,
-    "m5stack-core2-v1-0":lambda:m5core(False),
+    "m5stack-core2-v1-0":m5core2,
     "lilygo-t-display-s3":display_s3,
     "lilygo-ttgo-t5-epaper":small_t5,
     "lilygo-t5-epaper-s3":long_t5,
@@ -635,7 +588,6 @@ DISPLAY_BUILDERS = {
     "espressif-esp32-s3-box-3":box3,
     "guition-jc3248w535":guition,
     "sunton-esp32-2432s028r":sunton,
-    "m5stack-stackchan":stackchan,
     "beken-bk7258-ai-toy-dev-board":bk7258_toy,
     "seeed-xiao-nrf54l15-sense":xiao_nrf54l15,
 }

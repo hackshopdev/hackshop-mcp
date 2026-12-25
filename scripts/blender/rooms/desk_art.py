@@ -202,10 +202,10 @@ def editor(dest):
     img.save(dest / "editor.png")
 
 
-def cores3_labels(dest):
-    """The printed labels on the CoreS3's upper edge, set from the wording legible in M5Stack's photo."""
+def cores3_approval(paper="#c9cacc", approval="219-239073", fcc="2AN3WCORES3"):
+    """The approval label on the CoreS3's upper edge, set from the wording legible in M5Stack's photo."""
     s = 80  # px per mm
-    img = Image.new("RGB", (int(15.8 * s), int(12.1 * s)), "#c9cacc")
+    img = Image.new("RGB", (int(15.8 * s), int(12.1 * s)), paper)
     d = ImageDraw.Draw(img)
     ink = "#17181a"
     lw = int(0.62 * s)
@@ -223,9 +223,15 @@ def cores3_labels(dest):
     t = t.rotate(90, expand=True)
     img.paste(ink, (int(12.9 * s), 0), t)
     d.text((0.5 * s, 9.5 * s), "FC", font=font(int(2.7 * s), "bold"), fill=ink, anchor="ls")
-    d.text((4.4 * s, 9.6 * s), "219-239073", font=font(int(2.05 * s)), fill=ink, anchor="ls")
-    d.text((7.9 * s, 11.5 * s), "FCC ID: 2AN3WCORES3", font=font(int(1.34 * s)), fill=ink, anchor="ms")
-    img.save(dest / "cores3-ce.png")
+    d.text((4.4 * s, 9.6 * s), approval, font=font(int(2.05 * s)), fill=ink, anchor="ls")
+    d.text((7.9 * s, 11.5 * s), f"FCC ID: {fcc}", font=font(int(1.34 * s)), fill=ink, anchor="ms")
+    return img
+
+
+def cores3_labels(dest):
+    """All the printed labels on the CoreS3's upper edge."""
+    s, ink = 80, "#17181a"
+    cores3_approval().save(dest / "cores3-ce.png")
     for name, bg, title, pins in (("c", "#2f93d0", "PORT. C", "RTVG"), ("b", "#101012", "PORT. B", "IOVG")):
         img = Image.new("RGB", (int(10.0 * s), int(3.9 * s)), bg)
         d = ImageDraw.Draw(img)

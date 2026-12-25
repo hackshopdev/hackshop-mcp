@@ -1303,37 +1303,6 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
             o.matrix_world = Matrix.Scale(0.001, 4) @ o.matrix_world
         bpy.context.view_layer.update()
 
-    def cores3_parts(shell_hex, screen_png):
-        """CoreS3 front module in the STL's own frame (mm): screen towards +Y, top +Z, centre x = 248.39."""
-        # Main housing (exploded copy in the STL, 54 x 15.5 x 54 mm frame; front at y = -6.7 mm).
-        parts = stl_parts(CACHE / "cad/m5stack-cores3/CoreS3.stl", index=[2])
-        shell = parts[0][0]
-        finish_shell(shell, plastic("cores3-shell", shell_hex, 0.5, coat=0.0))
-        cx, fy = 248.39, -6.7
-        objs = [shell]
-        # back plate (the stacking base side) and the full-face black glass over the 51.25 mm opening
-        back = rrect_slab("cores3-back", 52.0, 52.0, 1.2, 4.0, plastic("cores3-back", shell_hex, 0.5))
-        back.rotation_euler = (math.radians(90), 0, 0)
-        back.location = (cx, -21.0, 0)
-        glass = rrect_slab("cores3-glass", 51.1, 51.1, 1.1, 3.2, glass_black("cores3-glass", 0.07), bevel=0.25)
-        glass.rotation_euler = (math.radians(-90), 0, 0)
-        glass.location = (cx, fy - 1.25, 0)
-        objs += [back, glass]
-        # 2.0" 320x240 IPS active area 40.8 x 30.6 mm, upper part of the glass; camera + sensor below
-        scr = quad("cores3-screen", 40.8, 30.6, screen_mat("cores3-screen", PAINT / screen_png, 4.5))
-        for lp in scr.data.uv_layers[0].data:  # the -90 deg X turn puts image-up at -Z; turn it 180
-            lp.uv = (1 - lp.uv[0], 1 - lp.uv[1])
-        scr.rotation_euler = (math.radians(-90), 0, 0)
-        scr.location = (cx, fy - 0.12, 4.6)
-        cam_ring = cyl("cores3-camera", 1.6, 0.2, (cx, fy - 0.06, -19.2), glass_black("cores3-lens", 0.0),
-                       rot=(math.radians(90), 0, 0))
-        lens = cyl("cores3-lens", 0.9, 0.25, (cx, fy - 0.08, -19.2), metal("cores3-lens-in", "#1a2030", 0.08),
-                   rot=(math.radians(90), 0, 0))
-        prox = cyl("cores3-prox", 0.7, 0.2, (cx + 4.2, fy - 0.06, -19.2), plastic("cores3-prox", "#0c0b10", 0.2),
-                   rot=(math.radians(90), 0, 0))
-        objs += [scr, cam_ring, lens, prox]
-        return objs
-
     def room_model(name):
         """A device from rooms/models/: metres, screen facing -Y, top +Z. Those files use films/film_lib.py."""
         for d in ("films", "rooms"):
@@ -1642,9 +1611,11 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         _, c = orient(objs, (0, 0, 1), (0, 1, 0))
         return objs, None
 
-    def device_echo():
-        """Echo Show 5 (2nd gen, charcoal). Amazon publish no CAD: see rooms/models/amazon_echo_show_5_2nd_gen.py."""
-        objs = loose(room_model("amazon_echo_show_5_2nd_gen").build(PAINT / "screen-old-echo-muse-speaker.png", glow=3.4))
+    def device_echo(first=None):
+        """Echo Show 5 (2nd gen), or with first=5 or 8 that Show's 1st gen; charcoal. Amazon publish no CAD: see rooms/models/."""
+        art = PAINT / "screen-old-echo-muse-speaker.png"
+        objs = loose(room_model("amazon_echo_show_1st_gen").build(art, first, glow=3.4) if first else
+                     room_model("amazon_echo_show_5_2nd_gen").build(art, glow=3.4))
         for o in objs:  # the kitchen's window lifts the charcoal; under the studio lamps it needs its lighter shade
             for m in o.data.materials:
                 if m.name == "echo-fabric":
@@ -1733,30 +1704,7 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         return m
 
     def device_stackchan():
-        """M5Stack StackChan (K151): M5Stack's own body, servo and base STLs with the CoreS3 head.
-        The STLs are exploded; the offsets seat each part on its mating face (servo disc on the base
-        turntable, the servo column centred in the head shell, CoreS3 on the shell's open front), which
-        gives M5Stack's drawing: 54 wide, 61.5 deep, 70.5 mm tall."""
-        d = CACHE / "cad/m5stack-stackchan"
-        light = plastic("sc-light", "#d3d4d6", 0.45)
-        dark = plastic("sc-dark", "#45484d", 0.55)
-        base = stl_whole(d / "StackChan-Base.stl", dark)
-        servo = stl_whole(d / "StackChan-ServoBody.stl", light)
-        servo.location = (-123.0, -0.24, 0.8)
-        body = stl_whole(d / "StackChan-MainBody.stl", light)
-        body.location = (-369.03, 11.71, 1.6)
-        head = cores3_parts("#d3d4d6", "screen-desk-buddy.png")
-        bpy.context.view_layer.update()
-        M = Matrix.Translation((355.09, -362.49, 10.9)) @ Matrix.Rotation(math.pi, 4, "Z")
-        for o in head:
-            o.matrix_world = M @ o.matrix_world
-        objs = [base, servo, body] + head
-        bpy.context.view_layer.update()
-        for o in objs:
-            o.matrix_world = Matrix.Translation((-106.73, 324.56, 32.6)) @ o.matrix_world
-        mm(objs)
-        orient(objs, (0, -1, 0), (0, 0, 1))
-        return objs, None
+        return loose(room_model("m5stack_stackchan").build(CACHE, PAINT / "screen-desk-buddy.png", PAINT)), None
 
     def device_voicepe():
         """Home Assistant Voice PE from Nabu Casa's enclosure STL (all parts, exploded). Lid, dial,
@@ -2002,9 +1950,20 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
                 m.ratio = max(0.08, 60000 / total)
                 o.modifiers.move(len(o.modifiers) - 1, 0)
                 added.append((o, m))
+        # glTF has no procedural colours and falls back to white: use the material's viewport colour instead.
+        flat = []
+        for mat in {s.material for o in objs for s in o.material_slots if s.material and s.material.use_nodes}:
+            for n in mat.node_tree.nodes:
+                sock = n.inputs.get("Base Color") if n.type == "BSDF_PRINCIPLED" else None
+                if sock and sock.is_linked and not any(x.type == "TEX_IMAGE" for x in mat.node_tree.nodes):
+                    flat.append((mat.node_tree, sock.links[0].from_socket, sock))
+                    mat.node_tree.links.remove(sock.links[0])
+                    sock.default_value = mat.diffuse_color
         bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", use_selection=True, export_apply=True,
                                   export_yup=True, export_animations=False, export_extras=False,
                                   export_image_format="WEBP")
+        for tree, out, sock in flat:
+            tree.links.new(out, sock)
         for o, m in added:
             o.modifiers.remove(m)
 
@@ -2040,6 +1999,8 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         "seeed-reterminal-e1001": (device_reterminal, "up", -16, -28, 15, 1.2),
         "seeed-reterminal-e1002": (lambda: device_reterminal("screen-week.png", ink=True), "up", -16, -28, 15, 1.2),
         "amazon-echo-show-5-2nd-gen-techo5": (device_echo, "up", 14, -20, 10, 1.34),
+        "amazon-echo-show-5-1st-gen-techo5": (lambda: device_echo(5), "up", 14, -20, 10, 1.34),
+        "amazon-echo-show-8-1st-gen-techo5": (lambda: device_echo(8), "up", 14, -20, 10, 1.26),
     }
     DEV = {"fridge-calendar": device_reterminal, "desk-buddy": device_cores3, "ai-charm": device_waveshare,
            "muse-stopwatch": device_stopwatch, "claude-lamp": lambda: device_stick("plus2"),
@@ -2520,7 +2481,7 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
             if m.name.endswith("-screen") and m.name not in ("echo-screen", "ret-screen"):
                 m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = \
                     2.6 if m.name.startswith("plus2") else 5.6
-        if slug == "hero-amazon-echo-show-5-2nd-gen-techo5":  # leaning glass mirrors the fill lamp as a grey slab
+        if slug.startswith("hero-amazon-echo-show-"):  # leaning glass mirrors the fill lamp as a grey slab
             bpy.data.objects["fill"].visible_glossy = False
         cam = product_camera(az, el, frac=frac, fstop=26.0, lens=95.0)
         # a dim card in the mirror direction of the glass: its soft edge draws a sheen across half the screen
@@ -2668,6 +2629,7 @@ if __name__ == "__main__":
             import hero_screens  # the printed labels on the StickS3, CoreS3 and reTerminal cases
 
             hero_screens.sticks3_labels(dest)
+            hero_screens.stackchan_labels(dest)
             hero_screens.desk_art.cores3_labels(dest)
             hero_screens.reterminal_back("E1001", "100073581").save(dest / "ret-back.png")
         elif cmd == "render":

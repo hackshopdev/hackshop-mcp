@@ -65,7 +65,7 @@ export function buildPromotion(value: unknown, examples: unknown, catalog: unkno
 type Options = { githubToken: string; workerToken: string; fetch?: typeof fetch; now?: Date };
 type Pull = { number: number; html_url: string; state: string; merged?: boolean; merge_commit_sha?: string | null; head: { ref: string; sha: string; repo: { full_name: string } }; base: { ref: string; repo: { full_name: string } } };
 type Snapshot = { examples: ReverseEngineeringExample[]; catalog: unknown; content: string };
-type Result = { id: string; status: "pr_open" | "site_live" | "deployment_pending" | "blocked"; pr_url?: string; error?: string };
+type Result = { id: string; status: "pr_open" | "site_live" | "deployment_pending" | "superseded" | "blocked"; pr_url?: string; error?: string };
 
 class HttpError extends Error {
   constructor(public status: number, code: string) { super(code); }
@@ -218,7 +218,13 @@ function client(options: Options) {
       return !!record && hashDiscoveryRecord(record) === candidate.approved_hash;
     };
     if (!matchesHash(merged.examples)) throw new Error("merged_record_mismatch");
-    if (!matchesHash(current.examples)) throw new Error("main_record_superseded");
+    if (!matchesHash(current.examples)) {
+      // Once a record has been proven live, later reviewed edits to it on main are
+      // normal library upkeep. Before that proof, or if the record is gone, fail closed.
+      if (!current.examples.some((row) => row.id === candidate.draft!.id)) throw new Error("main_record_missing");
+      if (candidate.publication_status === "site_live") return { id: candidate.id, status: "superseded", pr_url: pull.html_url };
+      throw new Error("main_record_superseded");
+    }
     const site = await call(PROOF_URLS[0]!, "public");
     const publicRecords = ReverseEngineeringExampleCatalog.parse(site?.examples);
     if (!matchesHash(publicRecords)) return { id: candidate.id, status: "deployment_pending", pr_url: pull.html_url, error: "site_record_pending" };
