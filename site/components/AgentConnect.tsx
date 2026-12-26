@@ -71,7 +71,7 @@ const TABS: readonly TabConfig[] = [
     code: MCP_URL,
     steps: [
       "Claude: Settings → Connectors → Add custom connector, paste the URL.",
-      "ChatGPT: open chatgpt.com/plugins, press +, choose Add custom MCP server and paste the URL. Your plan or workspace admin may need to allow it.",
+      "ChatGPT: open chatgpt.com/plugins, choose Add, then Add custom MCP server. Name it Hackshop, paste the URL and set Authentication to No authentication, then tick the box and choose Create as a plugin. Your plan or workspace admin may need to allow it.",
     ],
     check: {
       before: "After adding the connector, start a new chat and make sure the Hackshop connector is turned on for that chat.",
