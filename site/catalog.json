@@ -1835,7 +1835,7 @@
       "https://github.com/Seeed-Projects/OSHW-reTerminal-Series-E-D"
     ],
     "community_size_bucket": "small",
-    "notes": "7.5\" 800x480 black-and-white e-paper, ESP32-S3, 2000mAh battery, temp/humidity sensor, ships with a stand. Muse shows status text and black-and-white images; the E1002 is the color sibling.",
+    "notes": "7.5\" 800x480 black-and-white e-paper, ESP32-S3, 2000mAh battery, temp/humidity sensor, ships with a stand. It also has a buzzer and a microphone, which the Muse firmware doesn't use. Muse shows status text and black-and-white images; the E1002 is the color sibling.",
     "est_used_price_usd_min": 79,
     "est_used_price_usd_max": 79,
     "image_url": "https://media-cdn.seeedstudio.com/media/catalog/product/cache/48035b5512857d0ab907b31a092da78f/1/-/1-104991002-reterminal-e1001-epaper-display.jpg",
@@ -1890,7 +1890,7 @@
       "https://github.com/Seeed-Projects/OSHW-reTerminal-Series-E-D"
     ],
     "community_size_bucket": "small",
-    "notes": "7.3\" E Ink Spectra 6 full-color ePaper with ESP32-S3 and up to 3-month battery life. Muse shows status text and six-color images. Official SDK build command is reterminal-e1002.",
+    "notes": "7.3\" E Ink Spectra 6 full-color ePaper with ESP32-S3 and up to 3-month battery life. Muse shows status text and six-color images. It also has a buzzer and a microphone, which the Muse firmware doesn't use. Official SDK build command is reterminal-e1002.",
     "est_used_price_usd_min": 89.1,
     "est_used_price_usd_max": 99,
     "image_url": "https://media-cdn.seeedstudio.com/media/catalog/product/cache/48035b5512857d0ab907b31a092da78f/1/-/1-104991003-reterminal-e1002-epaper-display.jpg",

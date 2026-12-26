@@ -99,6 +99,8 @@ const WARNING_SUMMARIES_JA: Array<[string, string]> = [
 export function warningSummaryJa(warning: string) {
   const known = WARNING_SUMMARIES_JA.find(([prefix]) => warning.startsWith(prefix));
   if (known) return known[1];
+  if (warning.includes("the idea says no microphone")) return "最上位の候補の基板にはマイクが付いています。マイクなしを希望する場合は、購入前に仕様を確認してください。";
+  if (warning.includes("the idea says no camera")) return "最上位の候補にはカメラが付いています。カメラなしを希望する場合は、別の候補を選んでください。";
   if (warning.includes("may be hard to buy")) return "最上位の候補は、確認時点で在庫切れまたは販売終了でした。購入前に販売ページを確認してください。";
   const speaker = warning.match(/as an (.+) speaker\./);
   if (speaker) return `この候補は Muse 用です。${speaker[1]} のスピーカーとしては使えません。`;
