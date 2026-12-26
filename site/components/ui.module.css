@@ -145,7 +145,13 @@
 }
 
 /* Forms */
+/* The Japanese pages use this form outside .page, so it sets its own colours. */
 .form {
+  --panel: var(--hs-panel);
+  --line: var(--hs-line);
+  --text: var(--hs-text);
+  --muted: var(--hs-muted);
+  --accent: var(--hs-accent);
   display: grid;
   gap: 16px;
   max-width: 640px;

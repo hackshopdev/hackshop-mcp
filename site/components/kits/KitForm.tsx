@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { SignInButton, useUser } from "@/components/auth/ClientAuth";
 import ui from "@/components/ui.module.css";
 import { track } from "@/lib/analytics";
@@ -40,13 +40,20 @@ export function KitForm() {
   const [serverIssues, setServerIssues] = useState<KitIssue[] | null>(null);
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
+  const thanks = useRef<HTMLHeadingElement>(null);
+  // The long form is gone after sharing, so bring the thank-you into view.
+  useEffect(() => {
+    if (status !== "done") return;
+    thanks.current?.focus({ preventScroll: true });
+    thanks.current?.scrollIntoView({ block: "center" });
+  }, [status]);
   const deferred = useDeferredValue(text);
   const result = useMemo(() => (deferred.trim() ? parseKit(deferred) : null), [deferred]);
 
   if (status === "done") {
     return (
       <div className={styles.success} role="status" data-kit-submitted="">
-        <h2>Thanks, your kit is in</h2>
+        <h2 ref={thanks} tabIndex={-1}>Thanks, your kit is in</h2>
         <p>We&apos;ll review it and publish it soon. It shows up on the kits page once it&apos;s approved.</p>
         <div className={ui.actions}>
           <Link className={ui.btnPrimary} href="/kits">
