@@ -406,11 +406,53 @@ const SIZE_KEYWORDS_JA: Record<FitSize, string[]> = {
   hidden: ["隠", "画面なし"],
 };
 
-// Negated phrases ("no screen", "no budget limit") must not count as asking for the thing.
-const NEGATED_PHRASES = /\b(?:no|without(?:\s+an?)?|zero)\s+(?:screen|display)s?\b|\bscreenless\b|\bno\s+(?:budget(?:\s+limit)?|limit|price\s+limit)\b|\bunlimited\s+budget\b/gi;
+// Negated phrases ("no screen", "no mic or camera", "no budget limit") must not
+// count as asking for the thing.
+const REFUSABLE = "(?:touch[- ]?screens?|e-?ink|e-?paper|screens?|displays?|mic(?:rophone)?s?|cameras?|speakers?|voice|touch|batter(?:y|ies))";
+const REFUSED = `(?:(?:an?|any|the|built-in)\\s+)*${REFUSABLE}`;
+// "no mic, camera or speaker" refuses all three; "no screen and a camera" still asks for the camera.
+const REFUSED_LIST = `${REFUSED}(?:(?:\\s*,\\s*${REFUSABLE})*\\s*,?\\s+(?:or|nor)\\s+${REFUSED}|\\s*/\\s*${REFUSABLE}|\\s+(?:and|&)\\s+${REFUSABLE})?`;
+const NEGATED_PHRASES = new RegExp(
+  [
+    `\\b(?:no|without|zero|(?:don['’]?t|do\\s+not)\\s+(?:want|need))\\s+${REFUSED_LIST}\\b`,
+    `\\b${REFUSABLE}-free\\b`,
+    "\\bscreenless\\b",
+    "\\bno\\s+(?:budget(?:\\s+limit)?|limit|price\\s+limit)\\b",
+    "\\bunlimited\\s+budget\\b",
+    "(?:(?:カメラ|マイク|画面|タッチ|電池)(?:や|と|も|、|・)?)+(?:は|が)?(?:なし|無し|不要|いらない|要らない)",
+  ].join("|"),
+  "gi",
+);
 
 function scrubNegations(idea: string): string {
   return idea.replace(NEGATED_PHRASES, " ");
+}
+
+/** The microphone or camera an idea rules out ("no mic or camera"). */
+function refusedSensors(idea: string): Array<"microphone" | "camera"> {
+  const refused = (idea.match(NEGATED_PHRASES) ?? []).join(" ");
+  const kept = scrubNegations(idea);
+  return [
+    ...(/\bmic(?:rophone)?s?\b|マイク/i.test(refused) && !/\bmic(?:rophone)?s?\b|マイク/i.test(kept) ? ["microphone" as const] : []),
+    ...(/\bcameras?\b|カメラ/i.test(refused) && !/\bcameras?\b|カメラ/i.test(kept) ? ["camera" as const] : []),
+  ];
+}
+
+/** Says so when the first pick carries a microphone or camera the idea ruled out. */
+function refusedSensorWarnings(idea: string, top: ScoredBoard | undefined): string[] {
+  if (!top) return [];
+  const { features } = top.board;
+  return refusedSensors(idea).flatMap((sensor) => {
+    if (sensor === "camera") {
+      return features.camera === true ? [`${top.device.name} has a camera, and the idea says no camera.`] : [];
+    }
+    if (typeof features.audio === "string" && features.audio.includes("mic")) {
+      return [`${top.device.name} has a microphone, and the idea says no microphone.`];
+    }
+    return features.unused_mic === true
+      ? [`${top.device.name} has a microphone on its board, and the idea says no microphone. Muse's firmware doesn't use it, but the part is there.`]
+      : [];
+  });
 }
 
 const CHEAP_KEYWORDS = ["cheap", "cheapest", "inexpensive", "budget", "low-cost", "affordable"];
@@ -862,6 +904,7 @@ export function planGadget(
     top: selected[0],
     size: inferredSize,
   }));
+  warnings.push(...refusedSensorWarnings(idea, selected[0]));
   if (input.budget_usd === undefined && input.answers?.budget === undefined && FOREIGN_BUDGET.test(idea)) {
     notes.push(FOREIGN_BUDGET_NOTE);
   }
