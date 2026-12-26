@@ -650,11 +650,11 @@ export const USE_CASES: UseCase[] = [
       ja: "Echo Show 5（第2世代）のAlexaをMuseに置き換えます。上級者向け：アンロックで起動しなくなるおそれがあります。",
     },
     metaTitle: {
-      en: "Replace Alexa with Muse on an Echo Show 5 (2nd gen) · Hackshop",
+      en: "Muse on an Echo Show 5 (2nd gen): Replace Alexa · Hackshop",
       ja: "古いEcho Show 5（第2世代）をMuseのスピーカーに · Hackshop",
     },
     description: {
-      en: "Reuse an Echo Show 5 (2nd gen) as a Muse speaker with a local wake word. Exact model check, brick risk, privacy notes and the community build it's based on.",
+      en: "Run Hey Muse on an old Amazon Echo Show 5 (2nd gen, C76N8S) in place of Alexa. Check the exact model, brick risk and privacy notes before you unlock it.",
       ja: "Echo Show 5（第2世代）を、ローカルのウェイクワードで動くMuseのスピーカーに。型番の確認、文鎮化のリスク、プライバシー、元になったコミュニティの作例を紹介します。",
     },
     whatYouGet: {

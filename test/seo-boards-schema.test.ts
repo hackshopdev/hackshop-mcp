@@ -40,7 +40,7 @@ describe("Item 6: /muse/[slug] board review SEO & Rich Snippets", () => {
     for (const slug of allBoardSlugs()) {
       const deviceId = deviceIdForSlug(slug)!;
       const row = rowById.get(deviceId)!;
-      const title = museBoardTitle(row.device.name);
+      const title = museBoardTitle(row.device.name, deviceId);
       expect(title.length, `${slug}: ${title}`).toBeLessThanOrEqual(60);
       expect(title, slug).toMatch(/ · Hackshop$/);
       expect(title.toLowerCase(), slug).toContain("specs");
@@ -52,7 +52,7 @@ describe("Item 6: /muse/[slug] board review SEO & Rich Snippets", () => {
       const deviceId = deviceIdForSlug(slug)!;
       const row = rowById.get(deviceId)!;
       const plan = buildPlanForDevice(deviceId)!;
-      const boardTitle = museBoardTitle(row.device.name);
+      const boardTitle = museBoardTitle(row.device.name, deviceId);
       const buildTitle = buildGuideTitle(plan);
       const boardDesc = museBoardDescription(row, difficultyFor(deviceId));
       const buildDesc = buildGuideDescription(plan);
