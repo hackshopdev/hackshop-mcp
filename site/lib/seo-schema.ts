@@ -30,10 +30,24 @@ export function shortBoardName(name: string): string {
 }
 
 /**
+ * Hand-written search titles and descriptions for boards people look up by
+ * name rather than for Muse. Other boards use the generated copy below.
+ */
+const BOARD_SEARCH_COPY: Record<string, { title: string; description: string }> = {
+  "guition-jc3248w535": {
+    title: 'Guition JC3248W535 3.5" Display: Specs & Setup',
+    description:
+      'ESP32-S3 board with a 3.5" 320x480 touch screen, 16 MB flash and a speaker amp, but no mic. Also sold as JC3248W535C_I_Y. Specs, limits and Muse setup.',
+  },
+};
+
+/**
  * Board review & specs page title for `/muse/[slug]`, strictly <= 60 chars
  * with unified `· Hackshop` separator.
  */
-export function museBoardTitle(name: string): string {
+export function museBoardTitle(name: string, deviceId?: string): string {
+  const searchCopy = deviceId ? BOARD_SEARCH_COPY[deviceId] : undefined;
+  if (searchCopy) return `${searchCopy.title} ${TITLE_SUFFIX}`;
   const short = shortBoardName(name);
   const candidates = [
     `${short} for Muse: Specs & Price ${TITLE_SUFFIX}`,
@@ -58,6 +72,8 @@ export function museBoardDescription(
   row: MuseBoardRow,
   difficulty?: Difficulty,
 ): string {
+  const searchCopy = BOARD_SEARCH_COPY[row.device.id];
+  if (searchCopy) return searchCopy.description;
   const short = shortBoardName(row.device.name);
   const price = row.priceLabel !== "Price unknown" ? ` (${row.priceLabel})` : "";
   const isLinux = row.board.features.compute !== undefined;

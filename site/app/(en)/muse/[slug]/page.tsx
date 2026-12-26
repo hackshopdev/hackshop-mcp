@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: Props) {
   const { row } = found;
   const difficulty = difficultyFor(row.device.id);
   return pageMetadata(
-    museBoardTitle(row.device.name),
+    museBoardTitle(row.device.name, row.device.id),
     museBoardDescription(row, difficulty),
     `/muse/${slug}`,
   );
