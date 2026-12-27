@@ -17,7 +17,12 @@ afterEach(() => {
 
 function captureInserts(options: { fail?: boolean } = {}) {
   const inserts: Array<{ table: string; row: unknown }> = [];
+  const counts: Array<Record<string, unknown>> = [];
   const createClient = vi.fn(() => ({
+    rpc: async (_name: string, params: Record<string, unknown>) => {
+      counts.push(params);
+      return { error: null };
+    },
     from: (table: string) => ({
       insert: async (row: unknown) => {
         inserts.push({ table, row });
@@ -27,14 +32,14 @@ function captureInserts(options: { fail?: boolean } = {}) {
     }),
   }));
   globals.__supabaseCreateClientMock = createClient;
-  return { inserts, createClient };
+  return { inserts, counts, createClient };
 }
 
-async function callTool(name: string, args: unknown, query = "") {
+async function callTool(name: string, args: unknown, query = "", userAgent: string | null = "Claude-User") {
   const { POST } = await import("../site/app/mcp/route");
   const response = await POST(new Request(`https://www.hackshop.dev/mcp${query}`, {
     method: "POST",
-    headers: HEADERS,
+    headers: userAgent === null ? HEADERS : { ...HEADERS, "user-agent": userAgent },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }),
   }));
   const body = await response.json();
@@ -120,6 +125,29 @@ describe("hosted MCP capture", () => {
     await callTool("plan_gadget", { idea: 42 });
     await callTool("find_build_guides", { query: "lamp" });
     expect(inserts).toEqual([]);
+  });
+
+  it("leaves bots and unidentified clients out of the feed but still counts them", async () => {
+    process.env.SUPABASE_SECRET_KEY = "service-role-test";
+    const { inserts, counts } = captureInserts();
+    const idea = { idea: "desk voice assistant under $50" };
+    await callTool("plan_gadget", idea, "", "BrickBlueBot/0.1 (+https://brick.blue/bot?h=www.hackshop.dev; agentic-web registry)");
+    await callTool("plan_gadget", idea, "", "node");
+    await callTool("plan_gadget", idea, "", null);
+    expect(inserts).toEqual([]);
+    await callTool("plan_gadget", idea, "", "openai-mcp/1.0.0 (Codex)");
+    expect(inserts).toHaveLength(1);
+    await callTool("no_such_tool_zq7x", {}, "", "Cursor/3.1 (darwin arm64)");
+    await callTool("plan_gadget", idea, "?qa=1");
+    expect(counts.map((c) => [c.p_traffic_class, c.p_client, c.p_tool, c.p_ok])).toEqual([
+      ["known_scanner", "bot", "plan_gadget", true],
+      ["unidentified", "unknown", "plan_gadget", true],
+      ["unidentified", "unknown", "plan_gadget", true],
+      ["caller", "openai", "plan_gadget", true],
+      ["caller", "cursor", "unknown", false],
+      ["qa", "claude", "plan_gadget", true],
+    ]);
+    expect(JSON.stringify(counts)).not.toMatch(/zq7x|brick|desk voice/i);
   });
 
   it("is a no-op without the service-role key", async () => {
