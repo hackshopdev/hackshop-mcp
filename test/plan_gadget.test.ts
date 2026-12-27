@@ -142,9 +142,11 @@ describe("plan_gadget", () => {
     const specific = run({ idea: "a desk gadget I can talk to" });
 
     expect(vague.ok).toBe(true);
-    expect(vague.questions.length).toBe(4);
-    expect(vague.intake).toMatchObject({ complete: false, missing: ["size", "interaction", "sensing", "budget"] });
-    expect(vague.intake.remaining_questions).toHaveLength(4);
+    // Nothing in the idea says what the gadget is for, so that is asked first.
+    expect(vague.questions.map((question) => question.id)).toEqual(["use_case", "size", "interaction", "sensing", "budget"]);
+    expect(vague.intake).toMatchObject({ complete: false, missing: ["use_case", "size", "interaction", "sensing", "budget"] });
+    expect(vague.agent_hints.join(" ")).toMatch(/ask what the human wants their AI to do.*say they are a guess/);
+    expect(run({ idea: "a gift for my dad", use_case: "something-else" }).intake.missing).not.toContain("use_case");
     expect(vague.questions.find((question) => question.id === "size")?.options)
       .toContainEqual(expect.objectContaining({ value: "hidden", size: "hidden" }));
     expect(specific.intake.complete).toBe(false);

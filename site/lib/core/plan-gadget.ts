@@ -682,7 +682,7 @@ export const DEVICE_REUSE_HINT =
 export const DEVICE_REUSE_NOTHING_HINT =
   "find_firmware_playbooks and find_reverse_engineering_examples have nothing for this device yet, so don't promise a reflash path; offer see_also.build_guides if it lists anything.";
 export const UNKNOWN_IDEA_HINT =
-  "Ask the intake questions in `questions` and call plan_gadget again with `answers`.";
+  "Before offering any pick, ask what the human wants their AI to do and where they'd use it, then the other `questions`, and call plan_gadget again with `use_case` and `answers`. If you do mention these picks, say they are a guess.";
 export const OUT_OF_SCOPE_HINT =
   "Part of this idea is out of scope for these boards (see out_of_scope). Offer see_also.build_guides (Hackshop guides and community builds) and see_also.tools before any board pick.";
 
@@ -989,6 +989,12 @@ export function planGadget(
     if (platform) pickedPlatforms.set(platform.id, platform);
   }
   const intakeBase = intakeStatus(input);
+  // An idea the planner can't read doesn't say what the gadget is for, so ask that
+  // first. A person who already picked a use case or "something else" isn't asked again.
+  if (unrecognised && !input.use_case && !suggestedUseCase && !intakeBase.missing.includes("use_case")) {
+    intakeBase.missing.unshift("use_case");
+    intakeBase.complete = false;
+  }
   const remainingQuestions = INTAKE_FLOW
     .filter((question) => intakeBase.missing.includes(question.id))
     .map(cloneQuestion);
