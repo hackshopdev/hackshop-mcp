@@ -1,10 +1,10 @@
 import { expect, it, vi } from "vitest";
 import { OPTIONS, POST } from "../site/app/mcp/route";
 
-async function call(method: string, params: Record<string, unknown> = {}, name?: string) {
+async function call(method: string, params: Record<string, unknown> = {}, name?: string, clientName = "hackshop-sdk-qa") {
   const body = { jsonrpc: "2.0", id: 1, method, params: { ...params, _meta: {
     "io.modelcontextprotocol/protocolVersion": "2026-07-28",
-    "io.modelcontextprotocol/clientInfo": { name: "hackshop-sdk-qa", version: "1" },
+    "io.modelcontextprotocol/clientInfo": { name: clientName, version: "1" },
     "io.modelcontextprotocol/clientCapabilities": {},
   } } };
   const response = await POST(new Request("https://www.hackshop.dev/mcp?qa=1", {
@@ -62,5 +62,22 @@ it("returns the full Markdown Signal brief and marks its hosted read as QA", asy
     expect(content.text).toContain("## Acceptance check");
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({ event: "mcp_bench_brief_read", properties: { bench_project: "signal", qa_traffic: true } });
+  } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
+});
+
+it("labels a tool call by the client name sent with the request, never storing the name", async () => {
+  const events: { event: string; properties: Record<string, unknown> }[] = [];
+  vi.stubEnv("POSTHOG_PROJECT_TOKEN", "phc_test");
+  vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+    events.push(JSON.parse(String(init.body)));
+    return Response.json({});
+  });
+  try {
+    await call("tools/call", { name: "get_build_plan", arguments: { device_id: "m5stack-sticks3" } }, "get_build_plan", "cursor-vscode");
+    await call("tools/call", { name: "get_build_plan", arguments: { device_id: "m5stack-sticks3" } }, "get_build_plan", "registry-prober-zq7x");
+    expect(events.map((event) => [event.properties.mcp_client, event.properties.is_known_scanner])).toEqual([
+      ["cursor", false], ["bot", true],
+    ]);
+    expect(JSON.stringify(events)).not.toMatch(/zq7x|cursor-vscode/);
   } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
 });

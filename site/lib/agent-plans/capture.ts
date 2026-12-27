@@ -14,7 +14,8 @@ import {
   type PlanBudget,
 } from "./present";
 
-// Records one anonymous row per successful hosted-MCP plan, for the public
+// Records one anonymous row per successful hosted-MCP plan made by a recognized
+// agent (see ../mcp/client-class), for the public
 // "Recently planned with agents" feed on /kits. Only fixed categories and
 // catalog ids are kept, each checked against its enum (or the catalog) here
 // and again by the table's check constraints. The idea text, any free-text
@@ -24,7 +25,12 @@ import {
 
 const WRITE_TIMEOUT_MS = 3_000;
 
-export type McpTrafficClass = "caller" | "qa" | "known_scanner";
+/**
+ * caller: an agent people use (Claude, ChatGPT, Codex, Cursor and so on).
+ * unidentified: the request names only an HTTP library, or nothing. Counted
+ * apart, because in practice these have been automated tests.
+ */
+export type McpTrafficClass = "caller" | "unidentified" | "qa" | "known_scanner";
 
 function record(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
@@ -117,8 +123,8 @@ export async function writeAgentPlan(row: AgentPlanRecord): Promise<boolean> {
 }
 
 /**
- * Called from the hosted MCP after a tool runs. Skips QA and scanner traffic
- * and failed calls; schedules the write after the response. Never throws.
+ * Called from the hosted MCP after a tool runs. Skips QA, bots, unidentified
+ * clients and failed calls; schedules the write after the response. Never throws.
  */
 export function captureAgentPlan(input: {
   toolName: string;

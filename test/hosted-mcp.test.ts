@@ -144,7 +144,7 @@ it("marks canonical hosted QA calls before URL stripping, keeps raw PostHog and 
     return new Response("{}",{status:200});
   });
   try {
-    const call = (url:string) => POST(new Request(url,{method:"POST",headers:HEADERS,body:JSON.stringify({jsonrpc:"2.0",id:99,method:"tools/call",params:{name:"find_reverse_engineering_examples",arguments:{}}})}));
+    const call = (url:string) => POST(new Request(url,{method:"POST",headers:{...HEADERS,"user-agent":"Claude-User"},body:JSON.stringify({jsonrpc:"2.0",id:99,method:"tools/call",params:{name:"find_reverse_engineering_examples",arguments:{}}})}));
     expect((await call("https://www.hackshop.dev/mcp?pb_traffic_type=qa&pb_qa_run=qa-exclusion-check-20261027&token=private")).status).toBe(200);
     const qa = requests.find(r=>r.url.includes("posthog.com"))?.body as {properties:Record<string,unknown>};
     expect(qa.properties).toMatchObject({qa_traffic:true,is_internal:true,mcp_qa_attribution_version:"2026-10-27",pb_qa_run:"qa-exclusion-check-20261027",transport:"http"});

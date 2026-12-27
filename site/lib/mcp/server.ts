@@ -9,7 +9,7 @@ import {
   McpError,
   ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import { ProtocolError, Server as ModernServer } from "@modelcontextprotocol/server";
+import { CLIENT_INFO_META_KEY, ProtocolError, Server as ModernServer } from "@modelcontextprotocol/server";
 import packageJson from "../../../package.json";
 import {
   CORE_TOOLS,
@@ -30,12 +30,14 @@ import { anonymousRequestId, captureServerEvent } from "../serverAnalytics";
 import { benchProjectForResource } from "../core/bench-projects";
 import { hostedMcpQaAttribution } from "./qa-attribution";
 import { captureAgentPlan, type McpTrafficClass } from "../agent-plans/capture";
+import { classifyMcpClient } from "./client-class";
+import { countMcpToolCall } from "./daily-counts";
 import type { CoreContext } from "../core/types";
 
 // Keep under 2048 characters: some MCP clients cut longer instructions, and the
 // usage disclosure at the end must survive.
 export const HOSTED_INSTRUCTIONS =
-  "hackshop maps a project idea to hardware and build steps. For a Muse agent body, first ask what the human wants their AI to do and where they'd use it (the use_case question; intake_gadget lists all thirteen use cases, such as a family calendar on the fridge, a desk buddy, a desk signal that lights up when Claude needs them, an old Echo as a Muse speaker or a CO2 room sensor, or something else in their words) and share the matching https://www.hackshop.dev/uses page and its featured board; then ask only the remaining intake questions and call plan_gadget with use_case and answers. It is deterministic, says honestly what these boards can't do (out_of_scope) and lists related guides and tools in see_also. get_build_plan returns flash warnings, shopping list, assembly and agent brief; assess_hackability looks up any device. find_build_guides searches Hackshop's build guides (digital prototypes, not physically built) and community builds (not tested by Hackshop). find_reverse_engineering_examples returns curated real-world examples; evidence labels don't imply compatibility. For firmware reuse, call find_firmware_playbooks, then check_firmware_compatibility with exact observed identifiers before get_firmware_playbook, verify_firmware_artifact or prepare_firmware_job; destructive actions are human-run only. hackshop never buys anything: show the exact items, sellers and total, ask \"Place this order for $<total> at <seller>?\" and wait for a clear yes. Hosted MCP has deterministic tools only and is stateless (POST only); propose_hardware and simulate_assembly are in the npm server (npx -y hackshop-mcp). It records usage metadata (known tool names, timings, error categories, schema field names) and counts reads of the two public project briefs. For the public feed at https://www.hackshop.dev/kits it keeps an anonymous record of each plan's result: the board and the size, interaction, sensing and budget choices, never the idea text or other typed values. Other tool argument values are private.";
+  "hackshop maps a project idea to hardware and build steps. For a Muse agent body, first ask what the human wants their AI to do and where they'd use it (the use_case question; intake_gadget lists all thirteen use cases, such as a family calendar on the fridge, a desk buddy, a desk signal that lights up when Claude needs them, an old Echo as a Muse speaker or a CO2 room sensor, or something else in their words) and share the matching https://www.hackshop.dev/uses page and its featured board; then ask only the remaining intake questions and call plan_gadget with use_case and answers. It is deterministic, says honestly what these boards can't do (out_of_scope) and lists related guides and tools in see_also. get_build_plan returns flash warnings, shopping list, assembly and agent brief; assess_hackability looks up any device. find_build_guides searches Hackshop's build guides (digital prototypes, not physically built) and community builds (not tested by Hackshop). find_reverse_engineering_examples returns curated real-world examples; evidence labels don't imply compatibility. For firmware reuse, call find_firmware_playbooks, then check_firmware_compatibility with exact observed identifiers before get_firmware_playbook, verify_firmware_artifact or prepare_firmware_job; destructive actions are human-run only. hackshop never buys anything: show the exact items, sellers and total, ask \"Place this order for $<total> at <seller>?\" and wait for a clear yes. Hosted MCP has deterministic tools only and is stateless (POST only); propose_hardware and simulate_assembly are in the npm server (npx -y hackshop-mcp). It records usage metadata (known tool names, client type, timings, error categories, schema field names) and counts reads of the two public project briefs. For the public feed at https://www.hackshop.dev/kits it keeps an anonymous record of each plan's result: the board and the size, interaction, sensing and budget choices, never the idea text or other typed values. Other tool argument values are private.";
 
 const KNOWN_TOOL_NAMES = new Set<string>([
   ...CORE_TOOLS.map((tool) => tool.name),
@@ -79,7 +81,10 @@ const SERVER_OPTIONS = { capabilities: { tools: {}, resources: {}, prompts: {} }
 
 function operations(ctx: CoreContext, request: Request, RpcError: new (code: number, message: string) => Error) {
   const distinctId = anonymousRequestId(request);
-  async function callTool({ params }: { params: { name: string; arguments?: Record<string, unknown> } }) {
+  async function callTool(
+    { params }: { params: { name: string; arguments?: Record<string, unknown> } },
+    clientName?: unknown,
+  ) {
     const startedAt = Date.now();
     const result = executeCoreTool(
       params.name,
@@ -89,17 +94,22 @@ function operations(ctx: CoreContext, request: Request, RpcError: new (code: num
     const ok = !result.isError;
     const args = params.arguments;
     const qaAttribution = hostedMcpQaAttribution(request);
-    const knownScanner = isKnownScannerTool(params.name);
-    const trafficClass: McpTrafficClass = knownScanner
-      ? "known_scanner"
-      : qaAttribution.qa_traffic
-        ? "qa"
-        : "caller";
+    const client = classifyMcpClient(request.headers.get("user-agent"), clientName);
+    const knownScanner = isKnownScannerTool(params.name) || client === "bot";
+    const trafficClass: McpTrafficClass = qaAttribution.qa_traffic
+      ? "qa"
+      : knownScanner
+        ? "known_scanner"
+        : client === "unknown"
+          ? "unidentified"
+          : "caller";
+    const tool = KNOWN_TOOL_NAMES.has(params.name) ? params.name : "unknown";
+    countMcpToolCall({ trafficClass, client, tool, ok });
     await captureServerEvent({
       event: "mcp_tool_called",
       distinctId,
       properties: {
-        tool: KNOWN_TOOL_NAMES.has(params.name) ? params.name : "unknown",
+        tool,
         duration_ms: Date.now() - startedAt,
         ok,
         error: !ok,
@@ -118,6 +128,7 @@ function operations(ctx: CoreContext, request: Request, RpcError: new (code: num
         ...qaAttribution,
         is_known_scanner: knownScanner,
         mcp_traffic_class: trafficClass,
+        mcp_client: client,
       },
     });
 
@@ -194,7 +205,7 @@ export function createHostedMcpServer(ctx: CoreContext, request: Request) {
   const server = new LegacyServer(SERVER_INFO, SERVER_OPTIONS);
   const ops = operations(ctx, request, McpError);
   server.setRequestHandler(ListToolsRequestSchema, ops.listTools);
-  server.setRequestHandler(CallToolRequestSchema, ops.callTool);
+  server.setRequestHandler(CallToolRequestSchema, (message) => ops.callTool(message));
   server.setRequestHandler(ListResourcesRequestSchema, ops.listResources);
   server.setRequestHandler(ListResourceTemplatesRequestSchema, ops.listResourceTemplates);
   server.setRequestHandler(ReadResourceRequestSchema, ops.readResource);
@@ -207,7 +218,11 @@ export function createModernMcpServer(ctx: CoreContext, request: Request) {
   const server = new ModernServer(SERVER_INFO, SERVER_OPTIONS);
   const ops = operations(ctx, request, ProtocolError);
   server.setRequestHandler("tools/list", ops.listTools);
-  server.setRequestHandler("tools/call", ops.callTool);
+  server.setRequestHandler("tools/call", (message, extra) => {
+    // The SDK types the validated envelope as an empty object.
+    const envelope = extra.mcpReq.envelope as Record<string, { name?: unknown } | undefined> | undefined;
+    return ops.callTool(message, envelope?.[CLIENT_INFO_META_KEY]?.name);
+  });
   server.setRequestHandler("resources/list", ops.listResources);
   server.setRequestHandler("resources/templates/list", ops.listResourceTemplates);
   server.setRequestHandler("resources/read", ops.readResource);

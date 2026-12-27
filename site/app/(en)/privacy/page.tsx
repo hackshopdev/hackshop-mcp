@@ -53,7 +53,8 @@ const sections: LegalSection[] = [
           a coarse client type (for example &quot;browser&quot; or &quot;script&quot;). The id
           is a hash that changes every day. The raw IP address is not stored in analytics.
           Hosted MCP tool events include the known tool name, duration, success and whether
-          arguments were empty. When validation fails we count error categories, schema field
+          arguments were empty. We keep daily totals of tool calls by tool and by recognized
+          client (for example &quot;Claude&quot;, &quot;Cursor&quot; or &quot;bot&quot;). When validation fails we count error categories, schema field
           names and recognized field aliases. We also count lookup outcomes and rejected requests
           by HTTP status, recognized protocol method, client family and a fixed reason.
           For the public Counter and Signal build briefs, we count successful MCP reads by
