@@ -104,7 +104,7 @@ describe("plan_gadget honest fit", () => {
     expect(out.fit).toBe("unknown");
     expect(out.inferred_needs).toEqual([]);
     expect(out.warnings.join(" ")).toMatch(/general-purpose boards, not a match/);
-    expect(out.questions.length).toBe(4);
+    expect(out.questions.length).toBe(5);
   });
 
   // "none" when the top pick meets none of the idea's needs; "partial" when it meets some.
