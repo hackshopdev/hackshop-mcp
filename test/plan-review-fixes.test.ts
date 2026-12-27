@@ -201,7 +201,7 @@ describe("plan_gadget review fixes", () => {
         expect(warning, idea).not.toMatch(/see_also|find_[a-z_]+|plan_gadget|`answers`|\bcall\b/);
       }
     }
-    expect((await plan("asdf qwerty")).agent_hints.join(" ")).toMatch(/plan_gadget again with `answers`/);
+    expect((await plan("asdf qwerty")).agent_hints.join(" ")).toMatch(/plan_gadget again with `use_case` and `answers`/);
     expect((await plan("reuse my old Kindle as a dashboard")).agent_hints.join(" ")).toMatch(/find_firmware_playbooks/);
   });
 
