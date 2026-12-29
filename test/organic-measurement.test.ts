@@ -119,12 +119,30 @@ it("scrubs SDK page data and nested initial URL, referrer, text and exception pr
   expect(privacy.filterBrowserCapture({ event: "$autocapture", uuid: "qa", properties: { $el_text: "private" } })).toBeNull();
 });
 
-it("allows a safe public analytics page without exposing private routes, queries or fragments to automatic tracking", () => {
-  expect(privacy).toHaveProperty("googlePage");
-  expect(privacy.googlePage(new URL("https://www.hackshop.dev/ja/resources/muse-battery-shouhi?utm_source=x&utm_campaign=uses_ai-charm"))).toBe(true);
-  for (const path of ["/projects/abc", "/ja/projects/abc", "/inventory", "/?idea=hello", "/ja/search?q=test", "/kits/new", "/?utm_source=email@example.com", "/?utm_campaign=secret", "/contact", "/#token=value"]) {
-    expect(privacy.googlePage(new URL("https://www.hackshop.dev" + path)), path).toBe(false);
+const address = (path: string) => privacy.googleAddress(new URL("https://www.hackshop.dev" + path));
+
+it("keeps Google's tag off private pages", () => {
+  for (const path of ["/inventory", "/ideas/abc", "/ja/search?q=test", "/kits/new", "/contact", "/sign-in", "/something-else/secret"]) {
+    expect(address(path), path).toBeNull();
   }
+});
+
+it("counts saved builds without their id", () => {
+  for (const path of ["/projects", "/projects/abc", "/projects/abc?token=1#step-2"]) {
+    expect(address(path), path).toBe("https://www.hackshop.dev/projects");
+  }
+  expect(address("/ja/projects/abc")).toBe("https://www.hackshop.dev/ja/projects");
+});
+
+it.each([
+  ["/ja/resources/muse-battery-shouhi?utm_source=x&utm_campaign=uses_ai-charm", "/ja/resources/muse-battery-shouhi?utm_source=x&utm_campaign=uses_ai-charm"],
+  ["/muse/stopwatch?utm_source=facebook&utm_medium=social&fbclid=abc", "/muse/stopwatch?utm_source=facebook&utm_medium=social"],
+  ["/muse/stopwatch?gclid=abc&srsltid=def&hl=ja-JP", "/muse/stopwatch"],
+  ["/builds/muse-desk-orb", "/builds/muse-desk-orb"],
+  ["/muse/stopwatch#quickstart", "/muse/stopwatch#quickstart"],
+  ["/?idea=hello&utm_source=email@example.com&utm_campaign=secret&constructor=x#token=value", "/"],
+])("counts %s as %s", (path, expected) => {
+  expect(address(path)).toBe("https://www.hackshop.dev" + expected);
 });
 
 it("keeps QA classification in this tab when internal navigation strips the marker", () => {
@@ -166,11 +184,11 @@ it("guards private History API changes before navigation on browsers without Nav
   };
   const original = history.pushState;
   const remove = privacy.guardHistory(history, (route) => {
-    if (!privacy.googlePage(new URL(route, url))) observed.push("suppressed");
+    if (!privacy.googleAddress(new URL(route, url))) observed.push("suppressed");
   });
   history.pushState({}, "", "/muse/stopwatch");
-  history.replaceState(null, "", "/ja/projects/secret");
-  expect(observed).toEqual(["/muse/stopwatch", "suppressed", "/ja/projects/secret"]);
+  history.replaceState(null, "", "/ja/ideas/secret");
+  expect(observed).toEqual(["/muse/stopwatch", "suppressed", "/ja/ideas/secret"]);
   remove();
   expect(history.pushState).toBe(original);
 });

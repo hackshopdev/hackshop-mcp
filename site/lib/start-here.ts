@@ -20,6 +20,8 @@ export interface StartHereCopy {
   options: StartOption[];
   /** A page or an in-page heading, for readers who are not ready to start. English form of the path. */
   link?: { href: string; label: Text };
+  /** Shown only after the article, for readers who came with another question. */
+  endOnly?: boolean;
 }
 
 const ZERO_2W: StartOption = {
@@ -111,12 +113,20 @@ export const START_HERE: Readonly<Record<string, StartHereCopy>> = {
   },
   // Japanese only. People arrive worried about batteries, so it is offered after the answer, not before it.
   "/resources/muse-battery-shouhi": {
+    endOnly: true,
     heading: { en: "Muse without a battery to worry about", ja: "電池を気にせずMuseを使うなら" },
     intro: {
       en: "These run from a wall charger. Starting opens a parts list and a checklist.",
       ja: "USBで給電したまま使える端末を自作できます。始めると、部品リストと手順のチェックリストが開きます。無料、登録は不要です。",
     },
     options: [CORES3, ZERO_2W],
+  },
+  // Japanese only.
+  "/resources/muse-gadgets-hajimekata": {
+    heading: { en: "Pick your first board", ja: "最初のボードを選んで始める" },
+    intro: INTRO,
+    options: [WAVESHARE, STICKS3, ZERO_2W],
+    link: { href: "/tools/does-my-board-run-muse", label: { en: "Check a board you already have", ja: "手持ちのボードで使えるか調べる" } },
   },
   // The Echo and the NSPanel need an expert unlock or mains wiring, so their
   // own playbook stays the main step. These are the ways out for everyone else.

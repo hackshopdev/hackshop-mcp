@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildPlanForDevice } from "../site/lib/build-plan-data";
 import { editorialPosts } from "../site/lib/editorial";
@@ -23,6 +24,14 @@ describe("start here", () => {
         expect(buildPlanForDevice(deviceId)?.platform_id, `${path} ${deviceId}`).toBeTruthy();
         expect(note.ja, deviceId).toMatch(/[ぁ-んァ-ン]/);
       }
+    }
+  });
+
+  it("names every step of an offered build in Japanese", () => {
+    const page = readFileSync(new URL("../site/app/ja/projects/UtilitiesProjects.tsx", import.meta.url), "utf8");
+    const names = page.match(/^const steps.*$/m)![0];
+    for (const { deviceId } of Object.values(START_HERE).flatMap((copy) => copy.options)) {
+      for (const { id } of buildPlanForDevice(deviceId)!.steps) expect(names, `${deviceId} ${id}`).toMatch(new RegExp(`(^|[ "])${id}"?:`));
     }
   });
 

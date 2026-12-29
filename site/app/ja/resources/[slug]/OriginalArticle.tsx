@@ -37,7 +37,8 @@ export function OriginalArticle({ article }: { article: JapaneseOriginal }) {
       "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a },
     })) }] : []),
   ];
-  return <ContentPage category={clusters[article.cluster]} title={article.title} intro={article.summary}>
+  return <ContentPage category={clusters[article.cluster]} title={article.title} intro={article.summary}
+    action={<StartHere path={"/resources/" + article.slug} locale="ja" placement="top" />}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c") }} />
     <p className={styles.dateline}>
       公開 <time dateTime={article.publishedAt}>{article.publishedAt}</time>

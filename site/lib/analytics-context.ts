@@ -49,6 +49,7 @@ export function canMeasure(): boolean {
 
 const SOURCES = new Set([
   "google", "bing", "yahoo", "duckduckgo", "x", "line", "github", "reddit", "youtube",
+  "facebook", "instagram", "tiktok",
   "chatgpt", "perplexity", "claude", "gemini", "hackshop_share", "other", "direct",
 ]);
 const CAMPAIGNS = new Set([
@@ -118,7 +119,7 @@ export function analyticsPath(pathname: string) {
   if (!section) return "/other";
   const base = (prefix || "") + "/" + section;
   if (/^(projects|inventory|search|ideas|sign-in|sign-up|account|auth|contact)$/.test(section)) return base;
-  if (!/^(resources|devices|tools|build|guides|muse|uses|models|firmware|displays|reverse-engineering|kits|gallery|workbench|body|store|learn|templates|community|studio|privacy|about|terms)$/.test(section)) return "/other";
+  if (!/^(resources|devices|tools|build|builds|guides|muse|uses|models|firmware|displays|reverse-engineering|kits|gallery|workbench|body|store|learn|templates|community|studio|privacy|about|terms)$/.test(section)) return "/other";
   if (section === "kits" && slug !== "new") return base;
   return slug && /^[a-z0-9][a-z0-9-]{0,85}$/.test(slug) ? base + "/" + slug : base;
 }
@@ -132,20 +133,32 @@ export function safeReferrer(value: string) {
   } catch { return ""; }
 }
 
-/** Enhanced measurement can read the address independently. Keep its tag off private pages. */
-export function googlePage(url: URL) {
-  if (analyticsPath(url.pathname) !== url.pathname) return false;
-  if (/^\/(?:ja\/)?(?:projects|inventory|ideas|search|account|contact|auth|sign-in|sign-up|kits\/new)(?:\/|$)/.test(url.pathname)) return false;
-  if (url.hash && !/^#(?:view=)?[a-z0-9-]{1,90}$/i.test(url.hash)) return false;
+const PUBLIC_QUERY: Record<string, (value: string) => boolean> = {
+  utm_source: value => SOURCES.has(campaignSource(value) ?? ""),
+  utm_campaign: value => CAMPAIGNS.has(value),
+  utm_medium: value => /^(referral|social|organic|email|cpc)$/.test(value),
+  os: value => /^(windows|mac|linux)$/.test(value),
+  board: value => /^[a-z0-9-]{1,65}$/.test(value),
+};
+
+/**
+ * The address Google Analytics may record, or null to keep its tag off the page.
+ * Saved builds count under one shared address, without their id. Links from
+ * Facebook or Google arrive with click ids (fbclid, gclid, srsltid): count the
+ * visit and drop every parameter or anchor we don't recognize.
+ */
+export function googleAddress(url: URL): string | null {
+  const path = analyticsPath(url.pathname);
+  if (/^\/(?:ja\/)?projects$/.test(path)) return url.origin + path;
+  if (path !== url.pathname) return null;
+  if (/^\/(?:ja\/)?(?:inventory|ideas|search|account|contact|auth|sign-in|sign-up|kits\/new)(?:\/|$)/.test(path)) return null;
+  const query = new URLSearchParams();
   for (const [key, value] of url.searchParams) {
-    if (key === "utm_source" && SOURCES.has(campaignSource(value) ?? "")) continue;
-    if (key === "utm_campaign" && CAMPAIGNS.has(value)) continue;
-    if (key === "utm_medium" && /^(referral|social|organic|email|cpc)$/.test(value)) continue;
-    if (key === "os" && /^(windows|mac|linux)$/.test(value)) continue;
-    if (key === "board" && /^[a-z0-9-]{1,65}$/.test(value)) continue;
-    return false;
+    if (Object.hasOwn(PUBLIC_QUERY, key) && PUBLIC_QUERY[key](value)) query.append(key, value);
   }
-  return true;
+  const search = query.toString();
+  const hash = /^#(?:view=)?[a-z0-9-]{1,90}$/i.test(url.hash) ? url.hash : "";
+  return url.origin + path + (search && "?" + search) + hash;
 }
 
 export function filterBrowserCapture(event: import("posthog-js").CaptureResult | null) {

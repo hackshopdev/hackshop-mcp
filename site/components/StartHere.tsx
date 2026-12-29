@@ -10,7 +10,7 @@ import styles from "./start-here.module.css";
  */
 export function StartHere({ path, locale, placement }: { path: string; locale: UsesLocale; placement: "top" | "end" }) {
   const copy = START_HERE[path];
-  if (!copy) return null;
+  if (!copy || (copy.endOnly && placement === "top")) return null;
   const ja = locale === "ja";
   const headingId = `start-here-${placement}`;
   const href = copy.link && (ja && copy.link.href.startsWith("/") ? "/ja" + copy.link.href : copy.link.href);
