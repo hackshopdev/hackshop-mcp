@@ -14,10 +14,15 @@ hackshop knows Meta's Muse Gadgets SDK: ESP32 boards, Linux machines and the exp
 
 ## Status
 
-v0.0.10 is published on npm and hosted at `https://www.hackshop.dev/mcp`. The npm server additionally includes `propose_hardware` and `simulate_assembly`. The simulation layer is live at [hackshop.dev](https://hackshop.dev). Source: [github.com/hackshopdev/hackshop-mcp](https://github.com/hackshopdev/hackshop-mcp).
+v0.0.11 is published on npm and hosted at `https://www.hackshop.dev/mcp`. The npm server additionally includes `propose_hardware` and `simulate_assembly`. The simulation layer is live at [hackshop.dev](https://hackshop.dev). Source: [github.com/hackshopdev/hackshop-mcp](https://github.com/hackshopdev/hackshop-mcp).
 
 ### Changelog
 
+- **0.0.11**
+  - `plan_gadget` keeps to a board you name: it returns `requested_board` with its build pages, and says so when the first pick is a different board.
+  - `plan_gadget` asks how to resolve cost, currency, placement or stock before it suggests setup steps, and asks what the AI should do when it can't read an idea.
+  - `plan_gadget` reads "no microphone or camera" as refusing both, keeps wanted features beside Japanese negations, and keeps a named Raspberry Pi model within budget.
+  - `find_firmware_playbooks` accepts full-width Latin characters and numbers, and points to the public indexes when nothing matches.
 - **0.0.10**
   - `plan_gadget` answers `fit: "none"` with a warning for the four projects that run their own firmware instead of Muse (Claude desk signal, LED status board, plane radar and touchscreen chess), and at most `partial` for ideas that resemble them.
   - `plan_gadget` reads budgets in other currencies as unset and says so, recognizes Japanese voice requests, and leads family calendar ideas with that use case's featured board.
