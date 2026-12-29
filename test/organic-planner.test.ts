@@ -91,3 +91,63 @@ it.each([["電池なしで話しかけたい", "battery"], ["カメラは不要�
   const result = planGadget(planGadgetInput.parse({ idea, ...japanesePlanFields(idea, {}) }), context);
   expect(result.inferred_needs).not.toContain(rejected);
 });
+
+describe("board names in Japanese and English search queries", () => {
+  it.each([
+    ["スタックチャンでMuseを使う", "m5stack-stackchan"],
+    ["M5Stack Stack-Chan with Muse", "m5stack-stackchan"],
+    ["M5Stack K151", "m5stack-stackchan"],
+    ["Ｍ５Ｓｔａｃｋ　Ｋ１５１", "m5stack-stackchan"],
+    ["スタックチャンで話しかけたい", "m5stack-stackchan"],
+    ["JC3248W535でMuseを使いたい", "guition-jc3248w535"],
+    ["Waveshare ESP32-S3-Touch-AMOLED-1.75C", "waveshare-esp32-s3-touch-amoled-1-75c"],
+    ["Waveshare ESP32-S3-Touch-AMOLED-1.75", "waveshare-esp32-s3-touch-amoled-1-75"],
+    ["Waveshare 1.75C", "waveshare-esp32-s3-touch-amoled-1-75c"],
+    ["My StickS3 for my desk", "m5stack-sticks3"],
+  ])("acknowledges %s without substituting another product", (idea, id) => {
+    const plan = planGadget(planGadgetInput.parse({ idea }), context);
+    expect(plan.picks[0]?.device_id).toBe(id);
+    expect(plan).toMatchObject({ requested_board: { device_id: id, build_page_url_ja: "https://www.hackshop.dev/ja/build/" + id, selected: true } });
+    if (plan.next_call) expect(plan.next_call.arguments.device_id).toBe(id);
+  });
+  it("keeps a stock or price conflict visible instead of handing off a substitute", () => {
+    for (const [idea, id] of [["M5Stack StickS3", "m5stack-sticks3"],["Raspberry Pi 5 with Muse", "raspberry-pi-5"]]) {
+      const out = planGadget(planGadgetInput.parse({ idea, budget_usd: 35 }), context);
+      expect(out).toMatchObject({ requested_board: { device_id: id, selected: false } });
+      expect(out.picks[0].device_id).not.toBe(id);
+      expect(out.next_call).toBeUndefined();
+      expect(out.next_steps[0]).toMatch(/confirm/i);
+      expect(out.next_steps.join(" ")).not.toContain("Start a build at");
+    }
+  });
+  it("never treats a comparison or an exclusion as one confirmed choice", () => {
+    for (const idea of ["Raspberry Pi 5 vs Raspberry Pi 4 with Muse", "Avoid the Raspberry Pi 5 for Linux", "CoreS3 or M5Stack Stack-Chan to talk to", "スタックチャン以外で話しかけたい"]) {
+      const plan = planGadget(planGadgetInput.parse({ idea }), context);
+      expect(plan, idea).not.toHaveProperty("requested_board");
+      expect(plan.next_call, idea).toBeUndefined();
+    }
+  });
+  it("keeps preferences weaker than requirements and avoids launching a substitute", () => {
+    const plan = planGadget(planGadgetInput.parse({ idea: "Guition JC3248W535", needs: ["linux"] }), context);
+    expect(plan.picks[0].needs_met).toContain("linux");
+    expect(plan.next_call).toBeUndefined();
+  });
+  it("does not manufacture a board identity from an approximate SKU or a generic need", () => {
+    for (const idea of ["JC3248W5350", "portable ESP32 with touch", "desk buddy", "スタックチャン風の机の相棒"]) {
+      const plan = planGadget(planGadgetInput.parse({ idea }), context);
+      expect(plan).not.toHaveProperty("requested_board");
+    }
+  });
+  it("offers no automatic handoff if the currency was not applied", () => {
+    const plan = planGadget(planGadgetInput.parse({ idea: "ラズパイ 5 でMuseを使いたい。予算は3000円" }), context);
+    expect(plan.next_call).toBeUndefined();
+  });
+});
+
+it("shows an exact direct reference without treating a bare model name as a completed idea", () => {
+  const plan = planGadget(planGadgetInput.parse({ idea: "JC3248W535" }), context);
+  expect(plan.fit).toBe("unknown");
+  expect(plan.next_call).toBeUndefined();
+  expect(plan.next_steps[0]).toMatch(/ask/i);
+  expect(api.components.schemas.PlanResponse.properties).toHaveProperty("requested_board.properties.selected.type", "boolean");
+});

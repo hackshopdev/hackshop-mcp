@@ -52,3 +52,12 @@ describe("sharing a public starting point", () => {
     expect(JSON.stringify(vi.mocked(track).mock.calls)).not.toContain("raspberry");
   });
 });
+
+it("retains only the three public StopWatch project anchors on a tagged share", async () => {
+  for (const slug of ["counter", "trackpad", "globe"]) {
+    const url = publicShareTarget("/ja/muse/stopwatch#project-" + slug);
+    expect(url?.url).toBe("https://www.hackshop.dev/ja/muse/stopwatch?utm_source=hackshop_share&utm_medium=referral&utm_campaign=muse#project-" + slug);
+  }
+  expect(publicShareTarget("/ja/muse/stopwatch#project-private")).toBeNull();
+  expect(publicShareTarget("/ja/muse/other#project-globe")).toBeNull();
+});

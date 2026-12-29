@@ -396,6 +396,7 @@ function Results({
           <span className={ui.pill}>{ja ? "Muse が動くボード" : "Anything that runs Muse"}</span>
         )}
       </div>
+      {result.requested_board && <RequestedBoard board={result.requested_board} ja={ja} />}
       <PlanExplanation result={result} ja={ja} />
       {result.use_case ? <UseCaseLink useCase={result.use_case} ja={ja} source={source} /> : null}
       {result.warnings?.map((warning) => (
@@ -416,7 +417,7 @@ function Results({
             key={pick.device_id}
             pick={pick}
             ja={ja}
-            best={index === 0 && result.fit !== "none" && result.fit !== "unknown"}
+            best={index === 0 && result.fit !== "none" && result.fit !== "unknown" && result.requested_board?.selected !== false}
             idea={idea}
             source={source}
             mode={mode}
@@ -429,6 +430,21 @@ function Results({
       {askMore ? (
         <p className={styles.askMore}>{ja ? "上の質問で条件を追加すると、候補を絞り込めます。" : "Not quite right? Pick an answer above to narrow it down."}</p>
       ) : null}
+    </div>
+  );
+}
+
+export function RequestedBoard({ board, ja }: { board: NonNullable<PlanResponse["requested_board"]>; ja: boolean }) {
+  return (
+    <div className={board.selected ? styles.why : styles.warning}>
+      {ja ? "指定した機種：" : "Board you named: "}
+      <Link data-plan-preview="planner" className={styles.textLink} href={pathOf(ja ? board.build_page_url_ja : board.build_page_url)}>
+        {board.name}{ja ? " の部品と手順" : " parts and steps"}
+      </Link>{" "}
+      <StockPill stock={board.stock} ja={ja} />
+      {!board.selected && <p>{ja
+        ? "最初の候補は別の機種です。必要な機能、予算、在庫を比べてから選んでください。"
+        : "The first suggestion is a different board. Compare features, budget and stock before switching."}</p>}
     </div>
   );
 }

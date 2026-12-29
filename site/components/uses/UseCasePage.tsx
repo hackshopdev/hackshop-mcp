@@ -120,6 +120,18 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
         </ul>
       </section>
 
+      {ja && useCase.slug === "desk-buddy" && (
+        <section className={styles.section} aria-labelledby="desk-hardware">
+          <h2 id="desk-hardware">Museで使うなら、CoreS3とスタックチャンのどちら？</h2>
+          <p>画面に顔を表示して話しかけるなら、CoreS3単体で始められます。首を振ったりうなずいたりする動きもほしい場合は、CoreS3とサーボ付きの本体がセットになったM5Stack Stack-Chan（K151）を選びます。上の部品と価格はCoreS3用です。</p>
+          <ul className={styles.getList}>
+            <li><TrackedLink href="/ja/muse/stackchan" cta="alternative">スタックチャンの仕様と購入先を見る</TrackedLink></li>
+            <li><TrackedLink href="/ja/build/m5stack-stackchan" cta="build">K151用の部品表と製作手順を見る</TrackedLink></li>
+            <li><TrackedLink href="https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/m5stack-stackchan.md" cta="source">Muse Gadget SDKの機種別ガイド（英語）</TrackedLink></li>
+          </ul>
+        </section>
+      )}
+
       {ja && useCase.slug === "ai-charm" && (
         <section className={styles.section} aria-labelledby="charm-difference">
           <h2 id="charm-difference">Muse Charmとの違いは？</h2>
@@ -284,7 +296,7 @@ function BoardPrice({ useCase, locale }: { useCase: UseCase; locale: UsesLocale 
   const sellers = japaneseSellersFor(useCase.featured);
   const usd = hardware.priceUsd && hardware.buyUrl ? (
     <p className={styles.price}>
-      <TrackedLink href={hardware.buyUrl} cta="buy">
+      <TrackedLink href={hardware.buyUrl} cta="buy" deviceId={useCase.featured}>
         {ja ? `${hardware.seller}で見る ↗` : `View at ${hardware.seller} ↗`}
       </TrackedLink>
       <span>
@@ -309,7 +321,7 @@ function BoardPrice({ useCase, locale }: { useCase: UseCase; locale: UsesLocale 
       <>
         {sellers.map((seller) => (
           <p className={styles.price} key={seller.url}>
-            <TrackedLink href={seller.url} cta="buy">{`${seller.seller}で見る：${seller.product} ↗`}</TrackedLink>
+            <TrackedLink href={seller.url} cta="buy" deviceId={useCase.featured}>{`${seller.seller}で見る：${seller.product} ↗`}</TrackedLink>
             <span>{`${yen(seller.priceJpy)}（税込）・${seller.inStock ? "在庫あり" : "在庫切れ"}（${japaneseDate(seller.checked)}確認）。最新の価格と在庫は販売店でご確認ください。`}</span>
           </p>
         ))}
@@ -329,7 +341,7 @@ function BoardPrice({ useCase, locale }: { useCase: UseCase; locale: UsesLocale 
     return (
       <p className={styles.price}>
         {hardware.buyUrl ? (
-          <TrackedLink href={hardware.buyUrl} cta="buy">
+          <TrackedLink href={hardware.buyUrl} cta="buy" deviceId={useCase.featured}>
             {ja ? `${hardware.seller}で見る ↗` : `View at ${hardware.seller} ↗`}
           </TrackedLink>
         ) : null}

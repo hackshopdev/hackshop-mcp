@@ -14,19 +14,21 @@ export function TrackedLink({
   href,
   cta,
   target,
+  deviceId,
   className,
   children,
 }: {
   href: string;
   cta: UsesCta;
   target?: string;
+  deviceId?: string;
   className?: string;
   children: ReactNode;
 }) {
   const data = { "data-uses-cta": cta, ...(target ? { "data-uses-target": target } : {}) };
   if (isExternal(href)) {
     return (
-      <a href={href} className={className} rel="noopener" {...data}>
+      <a href={href} data-shop-device={cta === "buy" ? deviceId : undefined} className={className} rel="noopener" {...data}>
         {children}
       </a>
     );

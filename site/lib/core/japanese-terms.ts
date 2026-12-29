@@ -6,6 +6,7 @@ const TERMS: Array<[string, string]> = ([
   ["デジタルフォトフレーム", "photo frame"],
   ["フォトフレーム", "photo frame"],
   ["ストップウォッチ", "stopwatch"],
+  ["スタックチャン", "stack-chan"],
   ["スマートスピーカー", "speaker"],
   ["スマートフォン", "phone"],
   ["ラズベリーパイ", "raspberry pi"],

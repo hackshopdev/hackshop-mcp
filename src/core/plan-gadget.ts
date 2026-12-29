@@ -12,7 +12,7 @@ import {
   type BuildGuideResult,
 } from "./build-guides.js";
 import { REFUSED_JAPANESE_FEATURES } from "./japanese-terms.js";
-import { aiBoardsInIdea, aiBoardsIn, namedOwnedBoards } from "./device-names.js";
+import { aiBoardsInIdea, aiBoardsIn, mentionedBoards, namedOwnedBoards } from "./device-names.js";
 import { findFirmwarePlaybooks } from "./firmware-tools.js";
 import { findReverseEngineeringExamples } from "./reverse-engineering-tools.js";
 import {
@@ -243,6 +243,15 @@ export interface PlanGadgetOutput {
   warnings: string[];
   /** Instructions for the calling agent: which tools or fields to use next. */
   agent_hints: string[];
+  /** An explicitly named board. It may differ from the best feature or budget match. */
+  requested_board?: {
+    device_id: string;
+    name: string;
+    selected: boolean;
+    build_page_url: string;
+    build_page_url_ja: string;
+    stock: DeviceEntry["stock"] | null;
+  };
   /** Optional read-only preview for an exact match. Never authorizes a purchase or flash. */
   next_call?: { name: "get_build_plan"; arguments: { device_id: string } };
   /** Parts of the idea these boards can't do (movement, 3D scanning, pumps, mains switching...). */
@@ -802,9 +811,12 @@ export function planGadget(
     ...(namedAiBoards.length > 0 || ownedAiBoards.length > 0 ? [AI_BOARD_WARNING] : []),
   ];
   const plannable = ctx.platforms.flatMap((platform) => platform.boards.map((board) => board.device_id));
+  const plannerDevices = ctx.catalog.filter(device => plannable.includes(device.id));
+  const mentioned = mentionedBoards(idea, plannerDevices);
+  const requested = mentioned.uncertain ? undefined : catalogById.get(mentioned.ids[0] ?? namedPi(idea) ?? "");
   const owned = new Set([
     ...(input.owned_device_ids ?? []).filter((id) => catalogById.has(id)),
-    ...namedOwnedBoards(idea, ctx.catalog.filter((device) => plannable.includes(device.id))),
+    ...namedOwnedBoards(idea, plannerDevices),
   ]);
   // An idea that describes a use case leads with that project's board when the
   // board does everything the idea named, so the pick matches the linked page.
@@ -833,16 +845,15 @@ export function planGadget(
         needs,
         budgetUsd,
         owned: owned.has(device.id),
-        featured: chosenUseCase?.featured_device_id === device.id,
-        suggested: hintedUseCase?.leads_from_idea === true && hintedUseCase.featured_device_id === device.id,
+        featured: !requested && chosenUseCase?.featured_device_id === device.id,
+        suggested: !requested && hintedUseCase?.leads_from_idea === true && hintedUseCase.featured_device_id === device.id,
         cheapPreference: inferredPreferences.includes("cheap"),
         size: inferredSize,
       }));
     }
   }
 
-  const preferredPi = namedPi(idea);
-  const sort = candidateSort(budgetUsd, preferredPi);
+  const sort = candidateSort(budgetUsd, requested?.id);
   candidates.sort(sort);
 
   // "Workable" boards meet every hard need, or as many as any board can.
@@ -993,8 +1004,15 @@ export function planGadget(
   // A cheaper alternative can still be a full feature match. Let the person resolve
   // a model substitution or stock warning before proposing an exact tool call.
   const preview = picks[0];
+  const selectedModel = requested?.id === preview?.device_id;
+  const confirmModel = mentioned.uncertain || (!!requested && !selectedModel);
+  const resolveModel = "Confirm the exact board with the person before starting a build. Explain any differences in the available alternatives.";
+  if (confirmModel) agentHints.unshift(resolveModel);
+  if (selectedModel && requested && useCase && useCase.featured.device_id !== requested.id) {
+    agentHints.unshift("Use the requested board for the plan. The related use case has a different featured board, so keep its parts list separate.");
+  }
   const canPreview = fit === "all" && preview && !preview.stock && preview.fits_size !== false &&
-    (!preferredPi || preferredPi === preview.device_id);
+    !confirmModel && preview.support === "official" && !warnings.length && !notes.includes(FOREIGN_BUDGET_NOTE);
   const pickedPlatforms = new Map<string, Platform>();
   for (const pick of picks) {
     const platform = ctx.platforms.find((candidate) => candidate.id === pick.platform_id);
@@ -1022,6 +1040,11 @@ export function planGadget(
     notes,
     warnings,
     agent_hints: agentHints,
+    ...(requested ? { requested_board: {
+      device_id: requested.id, name: requested.name, selected: selectedModel, stock: requested.stock ?? null,
+      build_page_url: ctx.siteUrl.replace(/\/+$/, "") + "/build/" + requested.id,
+      build_page_url_ja: ctx.siteUrl.replace(/\/+$/, "") + "/ja/build/" + requested.id,
+    } } : {}),
     ...(canPreview ? { next_call: { name: "get_build_plan" as const, arguments: { device_id: preview.device_id } } } : {}),
     out_of_scope: outOfScope,
     see_also: related,
@@ -1041,7 +1064,10 @@ export function planGadget(
     })),
     next_steps: ownFirmware && useCase
       ? ownFirmwareSteps(useCase)
-      : noneMet ? outOfScopeSteps(related) : nextSteps(picks),
+      : noneMet ? outOfScopeSteps(related)
+      : confirmModel ? [resolveModel]
+      : unrecognised ? ["Ask the person what their gadget should do before choosing a build. Show any named board as a reference only."]
+      : nextSteps(picks),
   };
 }
 
@@ -1531,7 +1557,7 @@ function featureString(board: PlatformBoard, key: string): string | null {
  * support; then more of the other needs; then size fit and the cheaper
  * all-in total (price first when every option is over budget); then score.
  */
-function candidateSort(budgetUsd?: number, preferredPi?: string) {
+function candidateSort(budgetUsd?: number, preferredDevice?: string) {
   return (a: ScoredBoard, b: ScoredBoard): number => {
     if (b.hardMet !== a.hardMet) return b.hardMet - a.hardMet;
     if (a.owned !== b.owned) return a.owned ? -1 : 1;
@@ -1545,9 +1571,9 @@ function candidateSort(budgetUsd?: number, preferredPi?: string) {
     if (a.featured !== b.featured) return a.featured ? -1 : 1;
     if (a.board.support !== b.board.support) return a.board.support === "official" ? -1 : 1;
     if (b.satisfied.length !== a.satisfied.length) return b.satisfied.length - a.satisfied.length;
-    if (preferredPi && a.device.id !== b.device.id) {
-      if (a.device.id === preferredPi) return -1;
-      if (b.device.id === preferredPi) return 1;
+    if (preferredDevice && a.device.id !== b.device.id) {
+      if (a.device.id === preferredDevice) return -1;
+      if (b.device.id === preferredDevice) return 1;
     }
     const priceA = priceFor(a);
     const priceB = priceFor(b);

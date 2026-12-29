@@ -87,3 +87,27 @@ export function namedOwnedBoards(idea: string, boards: DeviceEntry[]): string[] 
     .filter((hit) => !hits.some((other) => other.id !== hit.id && other.name.length > hit.name.length && other.name.includes(hit.name)))
     .map((hit) => hit.id))];
 }
+
+/** A model named in a question is useful context even when it isn't owned.
+ * Only match whole identifiers from the platform catalog. Device ids and
+ * distinctive punctuation-free forms catch both search queries and MCP ids. */
+export function mentionedBoards(idea: string, boards: DeviceEntry[]): { ids: string[]; uncertain: boolean } {
+  if (!idea.trim()) return { ids: [], uncertain: false };
+  const normal = idea.normalize("NFKC");
+  const text = plain(normal.replace(/ラズパイ|ラズベリーパイ/g, " raspberry pi ")
+    .replace(/スタックチャン/g, " stackchan ").replace(/ストップウォッチ/g, " stopwatch "));
+  const hits = boards.flatMap(device => {
+    const names = [...specificNames(device), plain(device.id)];
+    if (device.id === "m5stack-stackchan") names.push(" stack chan ", " stackchan ", " k151 ");
+    if (device.id === "m5stack-stopwatch") names.push(" m5stack stop watch ", " m5stack c152 ");
+    return names.filter(name => text.includes(name)).map(name => ({ id: device.id, name }));
+  });
+  const ids = [...new Set(hits
+    .filter(hit => !hits.some(other => other.id !== hit.id && other.name.length > hit.name.length && other.name.includes(hit.name)))
+    .map(hit => hit.id))];
+  // A comparison, refusal or stylistic reference isn't a single board choice.
+  const uncertain = ids.length > 1 || (ids.length === 1 && (
+    /\b(?:not|without|except|avoid|versus|vs|instead of|alternative to|like|style|similar to)\b|以外|使わない|除く|不要|みたい|風の|のような/i.test(normal)
+  ));
+  return { ids, uncertain };
+}

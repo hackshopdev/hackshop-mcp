@@ -810,6 +810,19 @@
               "type": "object"
             }
           },
+          "requested_board": {
+            "type": "object",
+            "description": "A single named board, even when stock or requirements move an alternative to the top. Confirm a substitution with the person.",
+            "required": ["device_id", "name", "selected", "build_page_url", "build_page_url_ja", "stock"],
+            "properties": {
+              "device_id": { "type": "string" },
+              "name": { "type": "string" },
+              "selected": { "type": "boolean", "description": "True when this is the first pick." },
+              "build_page_url": { "type": "string", "format": "uri" },
+              "build_page_url_ja": { "type": "string", "format": "uri" },
+              "stock": { "type": ["object", "null"] }
+            }
+          },
           "next_call": {
             "type": "object",
             "description": "Optional read-only MCP tools/call params for a matching board. Check the remaining questions, stock and warnings with the person first.",

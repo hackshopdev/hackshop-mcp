@@ -2,6 +2,7 @@ import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { GalleryDeviceCover } from "@/components/gallery/GalleryDeviceCover";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SharePublic } from "@/components/SharePublic";
 import { StartBuildButton } from "@/components/StartBuildButton";
 import { HardwarePage, HardwareParts } from "@/components/japanese/HardwareUI";
 import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
@@ -33,6 +34,7 @@ export default async function Page({ params }: Props) {
   return <HardwarePage title={`${plan.name} の製作計画`} intro={intro}>
     <GalleryDeviceCover ja large deviceId={deviceId} name={plan.name} />
     <div className={styles.actions}><StartBuildButton locale="ja" deviceId={deviceId} source="ja_build" className={styles.primary} label="製作記録を作成する" busyLabel="作成中…" />
+      <SharePublic path={`/ja/build/${deviceId}`} label="製作ガイドを共有" />
       <Link href={`/ja/devices/${deviceId}#reviews`}>ユーザーの評価</Link>
       {board && <Link href={`/ja${board}`}>Muse 対応情報</Link>}
       {getBoardModel(deviceId) && <Link href={`/ja/models/${deviceId}`}>3D で見る</Link>}

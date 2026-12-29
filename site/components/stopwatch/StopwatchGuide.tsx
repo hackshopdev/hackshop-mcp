@@ -2,6 +2,7 @@ import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { BuildShort } from "@/components/shorts/BuildShort";
 import Link from "next/link";
 import { LanguageSwitchLink } from "@/components/lang/LanguageSwitchLink";
+import { SharePublic } from "@/components/SharePublic";
 import { StartBuildButton } from "@/components/StartBuildButton";
 import { TellMyAgent } from "@/components/TellMyAgent";
 import { buildWithAgentPrompt } from "@/lib/agent-prompts";
@@ -110,6 +111,7 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
           <Link href={ja ? "/ja/devices/m5stack-stopwatch#reviews" : "/devices/m5stack-stopwatch#reviews"}>{ja ? "ユーザーの評価" : "Owner reviews"}</Link>
           <Link href={ja ? "/ja/store" : "/store#stopwatch"}>{ja ? "部品を探す" : "Compare prices"}</Link>
           <StopwatchLink action="build_guide_opened" locale={locale} href={ja ? `/ja${build}` : build}>{ja ? "ビルド手順を確認する" : "Open the full build & flash guide"} →</StopwatchLink>
+          <SharePublic path={ja ? "/ja/muse/stopwatch" : "/muse/stopwatch"} label={ja ? "このガイドを共有" : "Share this guide"} />
           <TellMyAgent locale={locale} prompt={ja ? "M5Stack StopWatchをMuse用にセットアップしたいです。https://www.hackshop.dev/build/m5stack-stopwatch/build.md を読み、必要な部品と注意事項を日本語で説明してください。書き込む前に機種と接続先を一緒に確認してください。" : buildWithAgentPrompt({name:"M5Stack StopWatch",deviceId})} surface={ja ? "board_page_ja" : "board_page"} label={ja ? "AIに渡す指示をコピー" : "Copy instructions for my agent"} />
         </div>
         <p>
