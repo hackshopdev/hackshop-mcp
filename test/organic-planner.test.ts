@@ -151,3 +151,19 @@ it("shows an exact direct reference without treating a bare model name as a comp
   expect(plan.next_steps[0]).toMatch(/ask/i);
   expect(api.components.schemas.PlanResponse.properties).toHaveProperty("requested_board.properties.selected.type", "boolean");
 });
+
+describe("A blocked recommendation gives the agent a question, not setup instructions", () => {
+  it.each([
+    [{ idea: "話しかけたい", budget_usd: 1 }, /budget/i],
+    [{ idea: "voice assistant for my desk", budget_usd: 1 }, /budget/i],
+    [{ idea: "ラズパイ 5 でMuseを使いたい。予算は3000円" }, /US dollar|USD/],
+    [{ idea: "Raspberry Pi 5 with Muse", size: "pocket" }, /size|fit|dimensions/i],
+  ] as const)("resolves %j before suggesting setup", (input, reason) => {
+    const plan = planGadget(planGadgetInput.parse(input), context);
+    expect(plan.picks).not.toHaveLength(0);
+    expect(plan.next_call).toBeUndefined();
+    expect(plan.next_steps[0]).toMatch(reason);
+    expect(plan.next_steps.join(" ")).not.toMatch(/start a build at|install\.sh|SDK token|flash /i);
+    expect(plan.agent_hints).toContain(plan.next_steps[0]);
+  });
+});

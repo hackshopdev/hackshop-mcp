@@ -46,6 +46,7 @@ describe("boards that can't be bought", () => {
     expect(ids(out)[0]).toBe(STICK);
     expect(out.notes.join(" ")).not.toMatch(/would come first/);
     expect(out.warnings.join(" ")).not.toMatch(/hard to buy/);
+    expect(out.next_steps[0]).toMatch(/Start a build/);
   });
 
   it("warns when a sold-out board is the only one that does the job", () => {
@@ -55,6 +56,10 @@ describe("boards that can't be bought", () => {
     expect(out.picks[0]?.stock).toEqual({ status: "out_of_stock", checked: CHECKED });
     expect(out.picks[0]?.gaps).toContain(`out of stock when checked ${CHECKED}`);
     expect(out.warnings.join(" ")).toMatch(/StickS3 matches best but may be hard to buy/);
+    expect(out.next_call).toBeUndefined();
+    expect(out.next_steps[0]).toMatch(/stock|available/i);
+    expect(out.next_steps.join(" ")).not.toMatch(/Start a build at|SDK token/);
+    expect(out.agent_hints).toContain(out.next_steps[0]);
   });
 
   it("keeps a use case's sold-out featured board in the list, last, and says so", () => {

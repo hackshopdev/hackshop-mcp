@@ -1006,13 +1006,38 @@ export function planGadget(
   const preview = picks[0];
   const selectedModel = requested?.id === preview?.device_id;
   const confirmModel = mentioned.uncertain || (!!requested && !selectedModel);
-  const resolveModel = "Confirm the exact board with the person before starting a build. Explain any differences in the available alternatives.";
-  if (confirmModel) agentHints.unshift(resolveModel);
-  if (selectedModel && requested && useCase && useCase.featured.device_id !== requested.id) {
-    agentHints.unshift("Use the requested board for the plan. The related use case has a different featured board, so keep its parts list separate.");
+  // Keep the written instructions in step with the structured handoff. An
+  // affordable substitute can still be the wrong model, and a feature match
+  // may be too large, unavailable or priced in a currency we did not apply.
+  const clarify: string[] = [];
+  if (confirmModel) {
+    clarify.push("Confirm the exact board with the person before starting a build. Explain any differences in the available alternatives.");
   }
+  if (!noneMet && !unrecognised) {
+    if (!preview) {
+      clarify.push("Ask which requirements can change. No supported board was found for this request.");
+    } else {
+      if (notes.includes(FOREIGN_BUDGET_NOTE)) {
+        clarify.push("Ask for the budget in US dollars and rerun the planner. The original amount was not applied.");
+      } else if (budgeted && preview.within_budget !== true) {
+        clarify.push(preview.within_budget === false
+          ? "Explain the estimated cost including parts. Ask whether to keep the budget and change the requirements or revise the budget, then rerun the planner."
+          : "Confirm the total price including parts against the budget with the person first. The cost estimate is incomplete.");
+      }
+      if (preview.fits_size === false) {
+        clarify.push("Check the dimensions and placement with the person. The first pick may not fit the requested size.");
+      }
+      if (preview.stock && !owned.has(preview.device_id)) {
+        clarify.push("Check the dated stock warning with the person. Ask whether they already have the board or want an available alternative.");
+      }
+    }
+  }
+  if (selectedModel && requested && useCase && useCase.featured.device_id !== requested.id) {
+    agentHints.unshift("The related use case has a different featured board. Keep its parts list separate from the requested board.");
+  }
+  agentHints.unshift(...clarify);
   const canPreview = fit === "all" && preview && !preview.stock && preview.fits_size !== false &&
-    !confirmModel && preview.support === "official" && !warnings.length && !notes.includes(FOREIGN_BUDGET_NOTE);
+    !clarify.length && preview.support === "official" && !warnings.length;
   const pickedPlatforms = new Map<string, Platform>();
   for (const pick of picks) {
     const platform = ctx.platforms.find((candidate) => candidate.id === pick.platform_id);
@@ -1065,7 +1090,7 @@ export function planGadget(
     next_steps: ownFirmware && useCase
       ? ownFirmwareSteps(useCase)
       : noneMet ? outOfScopeSteps(related)
-      : confirmModel ? [resolveModel]
+      : clarify.length ? clarify
       : unrecognised ? ["Ask the person what their gadget should do before choosing a build. Show any named board as a reference only."]
       : nextSteps(picks),
   };

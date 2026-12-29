@@ -333,9 +333,13 @@ describe("plan_gadget", () => {
     });
 
     expect(out.picks[0]?.device_id).toBe("m5stack-sticks3");
+    // The board alone is within $25, but the required cable puts it over.
+    expect(out.picks[0]?.within_budget).toBe(false);
+    expect(out.next_steps[0]).toMatch(/budget/i);
+    expect(out.next_steps.join(" ")).not.toMatch(/Start a build|Print the desk stand/);
   });
 
-  it("tailors next steps to the first pick and always ends with the Muse terms", () => {
+  it("tailors setup for a viable first pick and ends with the Muse terms", () => {
     const linux = run({ idea: "let muse manage my home assistant server", limit: 1 });
     expect(linux.next_steps.join("\n")).toMatch(/install\.sh/);
     expect(linux.next_steps.join("\n")).not.toMatch(/Print/);
@@ -343,9 +347,10 @@ describe("plan_gadget", () => {
 
     const stick = run({
       idea: "a keychain I can talk to Muse with",
-      budget_usd: 25,
+      budget_usd: 35,
       limit: 1,
     });
+    expect(stick.picks[0]?.within_budget).toBe(true);
     expect(stick.picks[0]?.device_id).toBe("m5stack-sticks3");
     expect(stick.next_steps.join("\n")).toMatch(/Print the desk stand/);
     expect(stick.next_steps.at(-1)).toMatch(/50 devices/);
