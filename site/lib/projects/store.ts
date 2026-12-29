@@ -17,15 +17,14 @@ export interface SaveResult {
 
 export async function listProjects(): Promise<Project[]> {
   const local = listLocalProjects();
-  if (!syncEnabled || local.error === "invalid") return local;
+  if (!syncEnabled) return local;
 
   try {
     const response = await fetch("/api/projects");
     if (!response.ok) return local;
     const data = (await response.json()) as { projects?: Project[] };
     const remote = (data.projects ?? []).map((project) => ({ ...project, synced: true }));
-    saveLocalProjects(remote);
-    return listLocalProjects();
+    return saveLocalProjects(remote);
   } catch {
     return local;
   }
@@ -57,6 +56,16 @@ export function saveInBrowser(project: Project): SaveResult {
   return { project: written, synced: false, persisted };
 }
 
+// API timestamps and the order of JSON object keys can change on a round trip.
+// All editable fields must still agree before a save counts as synced.
+function sameEdits(a: Project, b: Project) {
+  const fields = (value: Project) => JSON.stringify([
+    value.id, value.title, value.idea, value.status, value.device_ids, value.platform_id,
+    Object.entries(value.checklist).sort(), Object.entries(value.parts).sort(), value.notes, value.source,
+  ]);
+  return fields(a) === fields(b);
+}
+
 export async function saveProject(project: Project): Promise<SaveResult> {
   const local = saveInBrowser(project);
   const localProject = local.project;
@@ -71,10 +80,11 @@ export async function saveProject(project: Project): Promise<SaveResult> {
     if (!response.ok) return { ...local, error: "sync_failed" };
     const data = (await response.json()) as { projects?: Project[] };
     const parsed = ProjectSchema.safeParse(data.projects?.[0]);
-    if (!parsed.success || parsed.data.id !== project.id) return { ...local, error: "unconfirmed" };
+    if (!parsed.success || !sameEdits(parsed.data, localProject)) return { ...local, error: "unconfirmed" };
     const saved = { ...parsed.data, synced: true };
     // A response for an earlier edit must not replace a newer local revision.
-    if (getLocalProject(project.id)?.updated_at === localProject.updated_at) saveLocalProject(saved);
+    const current = getLocalProject(project.id);
+    if (current?.updated_at === localProject.updated_at && sameEdits(current, localProject)) saveLocalProject(saved);
     return { project: saved, synced: true, persisted: true };
   } catch {
     return { ...local, error: "sync_failed" };

@@ -69,3 +69,43 @@ it("keeps the previous readable build when an edit is temporarily invalid", asyn
   expect(edit.persisted).toBe(false);
   expect(getLocalProject(draft.id)).toEqual(first.project);
 });
+
+describe("slower responses from the account", () => {
+  const syncedStore = async () => {
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "test");
+    const api = await import("../site/lib/projects/store");
+    vi.unstubAllEnvs();
+    const storage = new Map<string, string>();
+    vi.stubGlobal("window", { localStorage: { getItem: (k: string) => storage.get(k), setItem: (k: string, v: string) => storage.set(k, v) } });
+    return api;
+  };
+
+  it("keeps a pending edit when an older copy arrives with the list", async () => {
+    const api = await syncedStore();
+    const latest = { ...draft, status: "done" as const };
+    api.saveInBrowser(latest);
+    vi.stubGlobal("fetch", async () => Response.json({ projects: [{ ...draft, updated_at: "2025-01-01T00:00:00Z" }] }));
+    expect((await api.listProjects())[0]).toMatchObject({ status: "done", synced: false });
+  });
+
+  it("does not accept an earlier edit with the same ID as a successful sync", async () => {
+    const api = await syncedStore();
+    vi.stubGlobal("fetch", async () => Response.json({ projects: [draft] }));
+    expect(await api.saveProject({ ...draft, status: "done" })).toMatchObject({ synced: false, persisted: true, error: "unconfirmed" });
+    expect(getLocalProject(draft.id)?.status).toBe("done");
+  });
+
+  it("can still list cloud projects when local storage is unavailable", async () => {
+    const api = await syncedStore();
+    vi.stubGlobal("window", {});
+    vi.stubGlobal("fetch", async () => Response.json({ projects: [draft] }));
+    expect(await api.listProjects()).toEqual([{ ...draft, synced: true }]);
+  });
+
+  it("accepts the same checklist when the database returns keys in another order", async () => {
+    const api = await syncedStore();
+    vi.stubGlobal("fetch", async () => Response.json({ projects: [{ ...draft, checklist: { pair: false, board: false } }] }));
+    expect(await api.saveProject(draft)).toMatchObject({ persisted: true, synced: true });
+  });
+});
