@@ -13,6 +13,7 @@ import type { Project, PartStatus, ProjectStatus } from "@/lib/projects/types";
 import { CopyButton } from "@/components/CopyButton";
 import { appendProjectNotesToBrief, attachPlanToProject, projectMilestones, shoppingListText } from "@/lib/projects/build";
 import { PROJECTS_CHANGED_EVENT } from "@/lib/projects/local";
+import { saveInBrowser } from "@/lib/projects/store";
 import { listProjectsFor, removeProjectFor, getProjectFor, saveProjectFor, useSyncAuth } from "@/lib/ui/project-sync";
 import { buildPlanForDevice, buildPlanForProject, platformBuildDeviceIds, deviceNameFor } from "@/lib/build-plan-data";
 import { track } from "@/lib/analytics";
@@ -22,7 +23,7 @@ import own from "./project.module.css";
 
 const statuses: Record<ProjectStatus, string> = { draft: "下書き", ordering: "部品を手配中", building: "製作中", done: "完成" };
 const partStates: Record<PartStatus, string> = { need: "未入手", ordered: "注文済み", have: "手元にあり" };
-const steps: Record<string, string> = { board: "ボードを確認", parts: "部品を用意", research: "資料を確認", assemble: "組み立て", token: "SDK トークンを準備", flash: "書き込み手順を確認", install: "インストール", pair: "ペアリング", try: "動作を確認", print: "ケースを造形" };
+const steps: Record<string, string> = { board: "ボードを確認", parts: "部品を用意", research: "資料を確認", assemble: "組み立て", "sd-card": "SDカードに書き込み", token: "SDK トークンを準備", flash: "書き込み手順を確認", install: "インストール", pair: "ペアリング", try: "動作を確認", print: "ケースを造形" };
 
 export function UtilitiesProjects() {
   const auth = useSyncAuth();
@@ -53,12 +54,16 @@ export function UtilitiesProjects() {
   </section>;
 }
 
+const SAVED_LOCAL = "このブラウザーに保存済み（自動保存）";
+const SAVED_ACCOUNT = "アカウントに保存済み（自動保存）";
+const NOT_SAVED = "保存できませんでした。ブラウザーの空き容量と設定を確認してください。";
+
 export function UtilitiesProject({ id }: { id: string }) {
   const auth = useSyncAuth();
   const [project, setProject] = useState<Project | null>();
   const lastSaved = useRef<Project | null>(null);
   const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
+  const unsynced = useRef<Project | null>(null);
   useEffect(() => {
     if (!auth.ready) return;
     let active = true;
@@ -67,37 +72,68 @@ export function UtilitiesProject({ id }: { id: string }) {
       if (p?.device_ids.length && lastSaved.current?.id !== p.id) track("saved_build_opened", { locale: "ja", synced: p.synced });
       lastSaved.current = p;
       setProject(p);
+      if (p) setMessage(p.synced ? SAVED_ACCOUNT : SAVED_LOCAL);
     }).catch(() => {
       if (active) setMessage("読み込めませんでした。接続を確認してください。");
     });
     return () => { active = false; };
   }, [id, auth.ready, auth.signedIn]);
+
+  // Saves like the English page (ProjectDetailClient): the browser copy at
+  // once, the account copy when typing pauses.
+  useEffect(() => {
+    if (!project || JSON.stringify(project) === JSON.stringify(lastSaved.current)) return;
+    const settle = (saved: Project, synced: boolean) => {
+      if (lastSaved.current) {
+        for (const event of projectMilestones(lastSaved.current, saved)) track(event, { locale: "ja", synced });
+      }
+    };
+    const local = saveInBrowser(project);
+    if (!local.persisted) {
+      unsynced.current = null;
+      if (local.error !== "invalid") track("project_save_failed", { cta_surface: "project_edit_ja" });
+      setMessage(local.error !== "invalid" ? NOT_SAVED : project.title.length ? "保存できない内容があります。入力を確認してください。" : "保存するには工作名を入力してください。");
+      return;
+    }
+    if (!auth.signedIn) {
+      settle(local.project, false);
+      lastSaved.current = project;
+      setMessage(SAVED_LOCAL);
+      return;
+    }
+    setMessage("保存中…");
+    unsynced.current = project;
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      unsynced.current = null;
+      const result = await saveProjectFor(project, true);
+      if (!active) return;
+      if (!result.persisted) {
+        track("project_save_failed", { cta_surface: "project_edit_ja" });
+        setMessage(NOT_SAVED);
+        return;
+      }
+      settle(result.project, result.synced);
+      lastSaved.current = result.project;
+      setProject(result.project);
+      setMessage(result.synced ? SAVED_ACCOUNT : "同期できなかったため、このブラウザーにのみ保存しました。");
+    }, 600);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [project, auth.signedIn]);
+
+  // Leaving during that pause still syncs the last change.
+  useEffect(() => () => {
+    if (unsynced.current) void saveProjectFor(unsynced.current, true);
+  }, []);
+
   if (!project) return <p role="status">{message || (project === null ? "この工作が見つかりません。保存したブラウザーまたはアカウントで開いてください。" : "読み込み中…")}</p>;
   const device = project.device_ids[0];
   const bench = benchProjects.find(item => item.slug === project.source && item.device === device);
   const jaBench = bench ? japaneseBench(bench) : null;
   const plan = device ? buildPlanForProject(device, project.source) : null;
-  const change = (patch: Partial<Project>) => { setProject({ ...project, ...patch }); setMessage("未保存の変更があります。"); };
+  const change = (patch: Partial<Project>) => setProject(current => current && { ...current, ...patch });
   const boardShop = device ? japaneseSellersFor(device)[0]?.url : undefined;
-  return <form onSubmit={async e => {
-    e.preventDefault();
-    setBusy(true);
-    try {
-      const saved = await saveProjectFor({ ...project, updated_at: new Date().toISOString() }, auth.signedIn);
-      if (!saved.persisted) throw new Error("storage_unavailable");
-      if (lastSaved.current) {
-        for (const event of projectMilestones(lastSaved.current, saved.project)) track(event, { locale: "ja", synced: saved.synced });
-      }
-      lastSaved.current = saved.project;
-      setProject(saved.project);
-      setMessage(saved.synced ? "アカウントに保存しました。" : saved.error ? "同期できなかったため、このブラウザーにのみ保存しました。" : "このブラウザーに保存しました。");
-    } catch {
-      track("project_save_failed", { cta_surface: "project_edit_ja" });
-      setMessage("保存できませんでした。ブラウザーの空き容量と設定を確認してください。");
-    }
-    finally { setBusy(false); }
-  }}>
-    <fieldset disabled={busy} className={own.form} aria-label="製作の部品と手順">
+  return <div className={own.form} role="group" aria-label="製作の部品と手順">
     {plan ? <>
       <section className={own.panel}><h2>{jaBench?.title ?? plan.name}</h2>
         <p className={own.links}>
@@ -132,7 +168,6 @@ export function UtilitiesProject({ id }: { id: string }) {
       <label className={own.field}><span>作業メモ</span><textarea value={project.notes} maxLength={5000} onChange={e => change({ notes: e.target.value })} /></label>
       {plan && <div className={own.copy}><CopyButton text={appendProjectNotesToBrief(bench ? { ...plan, agent_brief_md: japaneseBenchBrief(bench) } : plan, project)} label="作業メモを含む引き継ぎ資料をコピー" copiedLabel="コピーしました" /></div>}
     </section>
-    <div className={own.save}><button className={styles.primary} type="submit">{busy ? "保存中…" : "変更を保存"}</button><p role="status">{message}</p></div>
-    </fieldset>
-  </form>;
+    <div className={own.save}><p role="status">{message}</p></div>
+  </div>;
 }
