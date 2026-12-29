@@ -123,3 +123,22 @@ export function projectMilestones(previous: Project, next: Project) {
   if (next.status === "done" && previous.status !== "done") milestones.push("build_marked_done");
   return milestones;
 }
+
+export type StartBuildFailure = "missing_plan" | "storage_unavailable" | "load_error";
+
+export function startBuildRecovery(reason: StartBuildFailure, deviceId: string, ja: boolean) {
+  if (reason === "missing_plan") {
+    return {
+      message: ja ? "このボードの手順が見つかりません。" : "This board’s build plan is unavailable. ",
+      href: ja ? "/ja/muse" : "/muse#compare",
+      label: ja ? "ボードを比較する" : "Compare other boards",
+    };
+  }
+  return {
+    message: reason === "load_error"
+      ? ja ? "手順を読み込めませんでした。" : "Couldn’t load this build. "
+      : ja ? "保存できませんでした。" : "Couldn’t save this build. ",
+    href: (ja ? "/ja" : "") + "/build/" + deviceId,
+    label: ja ? "保存せずに手順を見る" : "View the steps without saving",
+  };
+}

@@ -60,3 +60,12 @@ describe("account save confirmation", () => {
     expect(await saveProject(draft)).toMatchObject({ synced: true, persisted: true });
   });
 });
+
+it("keeps the previous readable build when an edit is temporarily invalid", async () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal("window", { localStorage: { getItem: (k: string) => storage.get(k), setItem: (k: string, v: string) => storage.set(k, v) } });
+  const first = await saveProjectFor(draft, false);
+  const edit = await saveProjectFor({ ...draft, title: "" }, false);
+  expect(edit.persisted).toBe(false);
+  expect(getLocalProject(draft.id)).toEqual(first.project);
+});

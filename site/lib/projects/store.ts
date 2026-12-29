@@ -17,7 +17,7 @@ export interface SaveResult {
 
 export async function listProjects(): Promise<Project[]> {
   const local = listLocalProjects();
-  if (!syncEnabled) return local;
+  if (!syncEnabled || local.error === "invalid") return local;
 
   try {
     const response = await fetch("/api/projects");
@@ -50,16 +50,17 @@ export async function getProject(id: string): Promise<Project | null> {
 
 /** The storage layer tolerates private browsing and full disks. Verify the actual saved revision. */
 export function saveInBrowser(project: Project): SaveResult {
-  const written = saveLocalProject({ ...project, updated_at: new Date().toISOString(), synced: false });
-  const expected = ProjectSchema.safeParse(written);
-  const persisted = expected.success && JSON.stringify(getLocalProject(project.id)) === JSON.stringify(expected.data);
+  const parsed = ProjectSchema.safeParse({ ...project, updated_at: new Date().toISOString(), synced: false });
+  if (!parsed.success) return { project, synced: false, persisted: false, error: "invalid" };
+  const written = saveLocalProject(parsed.data);
+  const persisted = JSON.stringify(getLocalProject(project.id)) === JSON.stringify(written);
   return { project: written, synced: false, persisted };
 }
 
 export async function saveProject(project: Project): Promise<SaveResult> {
   const local = saveInBrowser(project);
   const localProject = local.project;
-  if (!syncEnabled) return local;
+  if (!syncEnabled || local.error === "invalid") return local;
 
   try {
     const response = await fetch("/api/projects", {

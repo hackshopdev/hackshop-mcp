@@ -86,3 +86,8 @@ describe("From a named model to a usable plan", () => {
     expect(api.components.schemas.PlanResponse.properties).toHaveProperty("next_call.properties.name.const", "get_build_plan");
   });
 });
+
+it.each([["電池なしで話しかけたい", "battery"], ["カメラは不要で声で操作", "camera"], ["マイクいらない。画面で確認", "voice"]])("respects %s", (idea, rejected) => {
+  const result = planGadget(planGadgetInput.parse({ idea, ...japanesePlanFields(idea, {}) }), context);
+  expect(result.inferred_needs).not.toContain(rejected);
+});

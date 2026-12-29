@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { getGoogleAnalyticsMeasurementId } from "../lib/googleAnalytics";
-import { canMeasure, googlePage, safeReferrer, suspendGoogleForPage } from "../lib/analytics-context";
+import { canMeasure, googlePage, guardHistory, safeReferrer, suspendGoogleForPage } from "../lib/analytics-context";
 
 type TagWindow = Window & {
   gtag?: (...args: unknown[]) => void;
@@ -19,7 +19,7 @@ export function GoogleAnalytics() {
     const w: TagWindow = window;
     const id = getGoogleAnalyticsMeasurementId(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID);
     const guard = (href: string) => {
-      const url = new URL(href);
+      const url = new URL(href, location.href);
       if (url.origin !== location.origin) return;
       if (w.gtag && (!canMeasure() || !googlePage(url))) suspendGoogleForPage(id);
     };
@@ -45,9 +45,11 @@ export function GoogleAnalytics() {
     // a transition to a personal address, even if the app stays mounted.
     const navigate = (e: Event) => guard((e as Event & {destination: {url: string}}).destination.url);
     const check = () => guard(location.href);
+    const restore = w.navigation ? undefined : guardHistory(window.history, guard);
     w.navigation?.addEventListener("navigate", navigate);
     window.addEventListener("popstate", check, true);
     return () => {
+      restore?.();
       w.navigation?.removeEventListener("navigate", navigate);
       window.removeEventListener("popstate", check, true);
     };

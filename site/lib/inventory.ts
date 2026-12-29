@@ -58,3 +58,29 @@ export function removeFromInventory(id: string): void {
 export function clearInventory(): void {
   saveInventory([]);
 }
+
+/** Apply the intent shown in the UI to the latest tab's list, without replacing unrelated edits. */
+export function setInventoryItem(id: string, include: boolean): "saved" | "full" | "blocked" {
+  const now = loadInventory();
+  if (now.includes(id) === include) return "saved";
+  if (include && now.length >= 100) return "full";
+  const next = include ? [...now, id] : now.filter(item => item !== id);
+  saveInventory(next);
+  return loadInventory().includes(id) === include ? "saved" : "blocked";
+}
+
+export function watchInventory(update: (ids: string[]) => void) {
+  const refresh = () => update(loadInventory());
+  refresh();
+  window.addEventListener("storage", refresh);
+  window.addEventListener(CHANGED_EVENT, refresh);
+  return () => {
+    window.removeEventListener("storage", refresh);
+    window.removeEventListener(CHANGED_EVENT, refresh);
+  };
+}
+
+export function inventoryOutsideCatalog(ids: Set<string>, devices: Array<{ id: string }>) {
+  const known = new Set(devices.map(device => device.id));
+  return [...ids].filter(id => !known.has(id));
+}

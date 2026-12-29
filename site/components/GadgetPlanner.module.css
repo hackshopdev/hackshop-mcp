@@ -450,3 +450,17 @@
 .relatedNote {
   color: var(--hs-muted);
 }
+
+.ranking {
+  color: var(--hs-soft);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.ranking summary {
+  cursor: pointer;
+  padding-block: 8px;
+}
+.ranking p {
+  margin: 0 0 6px;
+  max-width: 72ch;
+}

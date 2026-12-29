@@ -1,7 +1,8 @@
+import * as planner from "@/lib/plan-api";
+import * as privacy from "@/lib/analytics-context";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { track } from "@/lib/analytics";
 import * as nav from "@/lib/ui/nav-analytics";
-import { requestPlan } from "@/lib/plan-api";
 import { POST } from "../site/app/api/plan/route";
 
 afterEach(() => {
@@ -71,7 +72,7 @@ describe("Planner acquisition", () => {
     browser("/?pb_traffic_type=qa&idea=secret");
     const fetchSpy = vi.fn().mockResolvedValue(Response.json({ picks: [] }));
     vi.stubGlobal("fetch", fetchSpy);
-    await requestPlan({ idea: "desk clock" });
+    await planner.requestPlan({ idea: "desk clock" });
     expect(fetchSpy.mock.calls[0][1].headers).toHaveProperty("X-Hackshop-QA", "1");
     expect(JSON.stringify(fetchSpy.mock.calls[0][1].headers)).not.toContain("secret");
   });
@@ -97,8 +98,6 @@ describe("Planner acquisition", () => {
   });
 });
 
-import * as privacy from "@/lib/analytics-context";
-import * as planner from "@/lib/plan-api";
 
 it("scrubs SDK page data and nested initial URL, referrer, text and exception properties before capture", () => {
   browser("/ja/projects/private?idea=private");
@@ -145,4 +144,39 @@ it("reports structured planner failures without posting server errors or prompts
     const err = await planner.requestPlan({idea:"desk voice"}).catch((error: unknown) => error);
     expect(err).toMatchObject({ reason: code });
   }
+});
+
+it("keeps the actual campaign after internal navigation, even with an external document referrer", () => {
+  const win = browser("/ja/uses/ai-charm?utm_source=hackshop_share&utm_campaign=uses", { referrer: "https://t.co/external" });
+  const storage = new Map<string, string>();
+  Object.assign(win, { localStorage: { getItem: (key: string) => storage.get(key), setItem: (key: string, v: string) => storage.set(key,v) } });
+  track("use_case_viewed");
+  win.location.href = "https://www.hackshop.dev/ja/build/raspberry-pi-4b";
+  track("project_saved");
+  expect(win.gtag.mock.calls[1][2]).toMatchObject({ first_source: "hackshop_share", latest_source: "hackshop_share", latest_campaign: "uses" });
+});
+
+it("guards private History API changes before navigation on browsers without Navigation API", () => {
+  expect(privacy).toHaveProperty("guardHistory");
+  const observed: string[] = [];
+  const url = "https://www.hackshop.dev/";
+  const history = {
+    pushState: (_state: unknown, _unused: string, route?: string | URL | null) => observed.push(String(route)),
+    replaceState: (_state: unknown, _unused: string, route?: string | URL | null) => observed.push(String(route)),
+  };
+  const original = history.pushState;
+  const remove = privacy.guardHistory(history, (route) => {
+    if (!privacy.googlePage(new URL(route, url))) observed.push("suppressed");
+  });
+  history.pushState({}, "", "/muse/stopwatch");
+  history.replaceState(null, "", "/ja/projects/secret");
+  expect(observed).toEqual(["/muse/stopwatch", "suppressed", "/ja/projects/secret"]);
+  remove();
+  expect(history.pushState).toBe(original);
+});
+
+it("recognizes a ChatGPT referral with the standard tagged source and no Referer header", () => {
+  const { gtag } = browser("/?utm_source=chatgpt.com");
+  track("plan_submitted");
+  expect(gtag.mock.calls[0][2]).toMatchObject({ first_source:"chatgpt",latest_source:"chatgpt" });
 });

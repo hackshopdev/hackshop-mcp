@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { track } from "@/lib/analytics";
-import { navClick, sellerClick, sendNavClick } from "@/lib/ui/nav-analytics";
+import { navClick, previewClick, sellerClick, sendNavClick } from "@/lib/ui/nav-analytics";
 
 /**
  * One document-level listener for nav_link_clicked: header, menu and footer
@@ -15,6 +15,8 @@ export function NavTracking() {
       if (event.type === "auxclick" && event.button !== 1) return;
       const link = event.target instanceof Element && event.target.closest("a[href]");
       if (link) {
+        const preview = previewClick(link.getAttribute("href")!, link.getAttribute("data-plan-preview"));
+        if (preview) track("plan_preview_clicked", preview);
         const seller = sellerClick(link.getAttribute("href")!, window.location.pathname, link.getAttribute("data-shop-device"));
         if (seller) track("seller_link_clicked", seller);
       }

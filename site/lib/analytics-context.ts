@@ -1,3 +1,4 @@
+import useSlugs from "./uses/slugs.json";
 import { getGoogleAnalyticsMeasurementId } from "./googleAnalytics";
 
 const SITE = "www.hackshop.dev";
@@ -52,10 +53,18 @@ const SOURCES = new Set([
 ]);
 const CAMPAIGNS = new Set([
   "build", "muse", "uses", "tools", "gallery", "resources", "reverse-engineering", "uses_index", "none",
-  "uses_ai-charm", "uses_old-echo-muse-speaker", "uses_desk-buddy", "uses_muse-stopwatch",
-  "uses_fridge-calendar", "uses_push-to-talk-remote", "uses_claude-lamp", "uses_pocket-muse-phone",
-  "uses_morning-printer", "uses_agent-status-board", "uses_plane-radar", "uses_touchscreen-chess", "uses_room-air-sensor",
+  ...useSlugs.map(slug => "uses_" + slug),
 ]);
+
+function campaignSource(source: string | null) {
+  const name = source?.toLowerCase();
+  if (name === "twitter" || name === "x.com" || name === "t.co") return "x";
+  if (name === "chatgpt.com" || name === "chat.openai.com") return "chatgpt";
+  if (name === "perplexity.ai") return "perplexity";
+  if (name === "claude.ai") return "claude";
+  if (name === "youtube.com") return "youtube";
+  return name;
+}
 
 function sourceOf(referrer: string) {
   if (!referrer) return "direct";
@@ -63,7 +72,7 @@ function sourceOf(referrer: string) {
     const host = new URL(referrer).hostname.replace(/^www\./, "");
     if (host === "hackshop.dev") return "direct";
     if (/^google\.(?:[a-z]{2,3}|co\.[a-z]{2}|com\.[a-z]{2})$/.test(host)) return "google";
-    if (/(^|\.)yahoo\.(com|co.jp)$/.test(host)) return "yahoo";
+    if (/(^|\.)yahoo\.(com|co\.jp)$/.test(host)) return "yahoo";
     if (/^(t.co|x.com|twitter.com)$/.test(host)) return "x";
     if (host === "youtu.be") return "youtube";
     if (host === "gemini.google.com") return "gemini";
@@ -74,20 +83,21 @@ function sourceOf(referrer: string) {
 }
 
 type Touch = { source: string; campaign: string };
+const visits = new WeakMap<Window, { first: Touch; latest: Touch }>();
 const valid = (touch?: Touch) => !!touch && SOURCES.has(touch.source) && CAMPAIGNS.has(touch.campaign);
 
 /** Store only fixed categories. A direct return or internal navigation preserves the last attributed visit. */
 export function acquisition() {
   const params = new URLSearchParams(window.location.search);
   const campaign = params.get("utm_campaign") ?? "";
-  const raw = params.get("utm_source")?.toLowerCase();
-  const source = raw === "twitter" ? "x" : raw;
+  const source = campaignSource(params.get("utm_source"));
+  const seen = visits.get(window);
   const current = {
-    source: source ? (SOURCES.has(source) ? source : "other") : sourceOf(document.referrer),
+    source: source ? (SOURCES.has(source) ? source : "other") : seen ? "direct" : sourceOf(document.referrer),
     campaign: CAMPAIGNS.has(campaign) ? campaign : "none",
   };
-  let first = current;
-  let latest = current;
+  let first = seen?.first ?? current;
+  let latest = seen && current.source === "direct" ? seen.latest : current;
   try {
     const storage = window.localStorage;
     const previous = JSON.parse(storage.getItem(ENTRY_KEY) || "null");
@@ -97,6 +107,7 @@ export function acquisition() {
       storage.setItem(ENTRY_KEY, JSON.stringify({ first, latest }));
     }
   } catch { /* Storage can be blocked. The current visit still has a source. */ }
+  visits.set(window, { first, latest });
   return { first_source: first.source, first_campaign: first.campaign, latest_source: latest.source, latest_campaign: latest.campaign };
 }
 
@@ -127,7 +138,7 @@ export function googlePage(url: URL) {
   if (/^\/(?:ja\/)?(?:projects|inventory|ideas|search|account|contact|auth|sign-in|sign-up|kits\/new)(?:\/|$)/.test(url.pathname)) return false;
   if (url.hash && !/^#(?:view=)?[a-z0-9-]{1,90}$/i.test(url.hash)) return false;
   for (const [key, value] of url.searchParams) {
-    if (key === "utm_source" && SOURCES.has(value)) continue;
+    if (key === "utm_source" && SOURCES.has(campaignSource(value) ?? "")) continue;
     if (key === "utm_campaign" && CAMPAIGNS.has(value)) continue;
     if (key === "utm_medium" && /^(referral|social|organic|email|cpc)$/.test(value)) continue;
     if (key === "os" && /^(windows|mac|linux)$/.test(value)) continue;
@@ -150,4 +161,22 @@ export function filterBrowserCapture(event: import("posthog-js").CaptureResult |
   delete event.$set;
   delete event.$set_once;
   return event;
+}
+
+
+/** Fallback for browsers without the Navigation API. The Google tag may
+ * also patch history, so only restore a wrapper we still own. */
+export function guardHistory(history: Pick<History, "pushState" | "replaceState">, guard: (route: string) => void) {
+  const restore = (["pushState", "replaceState"] as const).map(key => {
+    const original = history[key];
+    const wrapper: History["pushState"] = function (this: History, state, unused, url) {
+      if (url != null) {
+        try { guard(String(url)); } catch { /* Never obstruct routing. */ }
+      }
+      return original.call(this, state, unused, url);
+    };
+    history[key] = wrapper;
+    return () => { if (history[key] === wrapper) history[key] = original; };
+  });
+  return () => { for (const undo of restore) undo(); };
 }

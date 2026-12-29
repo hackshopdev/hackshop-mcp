@@ -18,7 +18,8 @@ import {
   shoppingListText,
   stillNeededPartIds,
 } from "@/lib/projects/build";
-import { getLocalProject, saveLocalProject } from "@/lib/projects/local";
+import { getLocalProject } from "@/lib/projects/local";
+import { saveInBrowser } from "@/lib/projects/store";
 import { track } from "@/lib/analytics";
 import { difficultyMap } from "@/lib/ui/difficulty";
 import { projectStatusLabel } from "@/lib/ui/labels";
@@ -88,12 +89,33 @@ export function ProjectDetailClient({ id }: { id: string }) {
   useEffect(() => {
     if (!project) return;
     const snapshot = JSON.stringify(project);
-    if (snapshot === JSON.stringify(lastSaved.current)) return;
+    if (snapshot === JSON.stringify(lastSaved.current)) {
+      setSaveLabel(previous => previous === "Enter a project title to save." ? (project.synced ? "Saved · just now" : LOCAL_LABEL) : previous);
+      return;
+    }
     setSaveLabel("Saving...");
     // The browser copy is written at once, so a reload or a click away never
     // loses a tick or a note. Only the synced copy waits for typing to pause.
-    saveLocalProject({ ...project, updated_at: new Date().toISOString() });
-    unsaved.current = { project, signedIn: auth.signedIn };
+    const local = saveInBrowser(project);
+    if (local.error === "invalid") {
+      unsaved.current = null;
+      setSaveLabel(project.title.length ? "Check your edits before saving." : "Enter a project title to save.");
+      return;
+    }
+    if (!auth.signedIn) {
+      unsaved.current = null;
+      if (local.persisted) {
+        if (lastSaved.current) {
+          for (const event of projectMilestones(lastSaved.current, local.project)) track(event, { locale: "en", synced: false });
+        }
+        lastSaved.current = project;
+        setSaveLabel(LOCAL_LABEL);
+      } else {
+        setSaveLabel("Not saved. Check browser storage before leaving.");
+      }
+      return;
+    }
+    unsaved.current = { project, signedIn: true };
     let active = true;
     const timer = window.setTimeout(async () => {
       unsaved.current = null;

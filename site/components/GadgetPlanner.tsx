@@ -396,6 +396,7 @@ function Results({
           <span className={ui.pill}>{ja ? "Muse が動くボード" : "Anything that runs Muse"}</span>
         )}
       </div>
+      <PlanExplanation result={result} ja={ja} />
       {result.use_case ? <UseCaseLink useCase={result.use_case} ja={ja} source={source} /> : null}
       {result.warnings?.map((warning) => (
         <div className={styles.warning} key={warning}>
@@ -429,6 +430,24 @@ function Results({
         <p className={styles.askMore}>{ja ? "上の質問で条件を追加すると、候補を絞り込めます。" : "Not quite right? Pick an answer above to narrow it down."}</p>
       ) : null}
     </div>
+  );
+}
+
+/** Feature coverage alone never promises that a board can do the whole job. */
+export function PlanExplanation({ result, ja }: { result: PlanResponse; ja: boolean }) {
+  const first = result.picks[0];
+  const total = result.inferred_needs.length;
+  if (!first?.needs_met || !total || result.fit === "unknown" || result.fit === "none") return null;
+  const met = result.inferred_needs.filter(need => first.needs_met?.includes(need)).length;
+  return (
+    <details className={styles.ranking} onToggle={event => {
+      if (event.currentTarget.open) track("plan_ranking_opened", { locale: ja ? "ja" : "en", fit: result.fit });
+    }}>
+      <summary>{ja ? `最初の候補は${total}つの条件のうち${met}つに対応。選定の基準は？` : `The first board covers ${met} of ${total} requested ${total === 1 ? "feature" : "features"}. Why this order?`}</summary>
+      <p>{ja
+        ? "まず必須の機能を優先します。対応できる数が同じなら、手持ちのボード、部品込みの予算、前回確認した在庫を順に考慮します。公式サポートや設置場所との相性も比べます。見積もりは米ドルです。購入前に販売店で価格と在庫をご確認ください。"
+        : "Required features come first. When boards tie on those, we favor hardware you own, then options that fit your budget including parts, then boards without a stock warning. We also weigh support and size. Estimates are in US dollars. Check current prices and stock with the seller."}</p>
+    </details>
   );
 }
 
@@ -549,7 +568,7 @@ function PickCard({
         </div>
         <h3>{pick.name}</h3>
         {price ? <p className={styles.price}>{ja ? price.replace("Board ", "ボード本体 ").replace(/about /i, "部品込みで約 ").replace(" with cable/parts", "") : price}</p> : null}
-        {ja && pick.needs_met?.includes("voice") && pick.platform_id.startsWith("muse-") ? <p className={styles.why}>Muse の返答はテキストです。読み上げには別途、音声合成が必要です。</p> : null}
+        {ja && pick.needs_met?.includes("voice") && pick.platform_id.startsWith("muse-") ? <p className={styles.why}>標準の音声メモには文字で返答します。音声で会話したい場合は、ライブ音声通話への対応をご確認ください。</p> : null}
         {why ? (ja ? <details className={styles.why}><summary>選定理由とボードの補足（英語）</summary><p lang="en">{why}</p></details> : <p className={styles.why}>{why}</p>) : null}
         {pick.needs_met && pick.needs_met.length > 0 ? (
           <div className={ui.pillRow}>
@@ -589,7 +608,7 @@ function PickCard({
             prompt={ja ? boardPromptJa(pick.name, pick.device_id, idea) : boardAgentPrompt({ name: pick.name, deviceId: pick.device_id, idea })}
             surface={`planner_${source}`}
           />
-          <Link className={styles.textLink} href={`${ja ? "/ja" : ""}${pathOf(pick.build_page_url)}`}>
+          <Link data-plan-preview="planner" className={styles.textLink} href={`${ja ? "/ja" : ""}${pathOf(pick.build_page_url)}`}>
               {ja ? "組み立て手順" : "See the steps"}
           </Link>
           {details ? (

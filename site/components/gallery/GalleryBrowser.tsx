@@ -12,7 +12,7 @@ const Viewer = dynamic(() => import("../bench/BenchViewer"), {
   ssr: false, loading: () => <progress aria-label="Loading 3D / 3Dを読み込み中" />,
 });
 
-export function ShareGallery({ locale, title, id }: { locale: GalleryLocale; title: string; id?: string }) {
+export function ShareGallery({ locale, id }: { locale: GalleryLocale; title: string; id?: string }) {
   const ja = locale === "ja";
   const label = id ? (ja ? "この機種を共有" : "Share device") : (ja ? "ギャラリーを共有" : "Share gallery");
   const path = (ja ? "/ja/gallery" : "/gallery") + (id ? "#view=" + id : "");
