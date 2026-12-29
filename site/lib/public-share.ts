@@ -9,7 +9,9 @@ export type ShareOutcome = "native" | "cancelled" | "copied" | "manual" | "inval
 
 /** Only receives checked catalog routes. Never use location, user text, notes or a saved project ID. */
 export function publicShareTarget(path: string) {
-  const route = /^(?:\/ja)?\/(?:(build|tools|resources|muse|reverse-engineering)\/[a-z0-9][a-z0-9-]*|(uses)(?:\/[a-z0-9-]+)?|(gallery)(?:#view=[a-z0-9-]+)?)$/.exec(path);
+  const board = /^\/ja\/muse\/stopwatch#project-(counter|trackpad|globe)$/.test(path)
+    ? "/ja/muse/stopwatch" : path;
+  const route = /^(?:\/ja)?\/(?:(build|tools|resources|muse|reverse-engineering)\/[a-z0-9][a-z0-9-]*|(uses)(?:\/[a-z0-9-]+)?|(gallery)(?:#view=[a-z0-9-]+)?)$/.exec(board);
   if (!route) return null;
   const surface = route[1] ?? route[2] ?? route[3];
   const url = new URL(path, "https://www.hackshop.dev");

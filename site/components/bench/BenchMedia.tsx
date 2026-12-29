@@ -36,7 +36,7 @@ export function BenchMedia({ folder, title, device, slug, locale = "en" }: { fol
 }
 
 export function BenchPartLink({ href, device, slug, label, kind }: { href: string; device: string; slug: string; label: string; kind?: "board" | "part" }) {
-  return <a href={href} target="_blank" rel="noreferrer" onClick={() => track("part_link_clicked", { device_id: device, cta_surface: slug, kind: kind ?? (label === "Check seller" ? "board" : "part") })}>{label} ↗</a>;
+  return <a href={href} data-shop-device={device} target="_blank" rel="noreferrer" onClick={() => track("part_link_clicked", { device_id: device, cta_surface: slug, kind: kind ?? (label === "Check seller" ? "board" : "part") })}>{label} ↗</a>;
 }
 
 export function BenchDownload({ href, label, device, project, locale, className }: {

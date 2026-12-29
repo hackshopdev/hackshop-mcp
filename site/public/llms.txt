@@ -6,7 +6,7 @@ Browse studio illustrations, device profiles and project references in the [hard
 
 ## From idea to parts
 
-Use `plan_gadget` with the person's idea, budget in USD and known hardware. If `next_call` is present, it is ready to use as the `params` of an MCP `tools/call` request. It reads a plan only. Check `fit`, remaining questions, stock, gaps and warnings with the person. For a different selection pass the exact `picks[].device_id` to `get_build_plan`. Never treat a plan as permission to buy, flash or publish.
+Use `plan_gadget` with the person's idea, budget in USD and known hardware. When `requested_board.selected` is false, compare the original board with the first pick and confirm any switch with the person. If `next_call` is present, it is ready to use as the `params` of an MCP `tools/call` request. It reads a plan only. Check `fit`, remaining questions, stock, gaps and warnings with the person. For a different selection pass the exact `picks[].device_id` to `get_build_plan`. Never treat a plan as permission to buy, flash or publish.
 
 For a Japanese reader, link to `picks[].build_page_url_ja` or the relevant guide. Share only public links. Keep project notes and tokens private.
 

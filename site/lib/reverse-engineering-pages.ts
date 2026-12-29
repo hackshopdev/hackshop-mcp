@@ -174,7 +174,7 @@ const DANGLING_WORDS = new Set([
 // (so "<title> · Hackshop" stays <= 60 chars without losing key device/protocol nouns).
 const SHORT_SEO_TITLES: Partial<Record<string, string>> = {
   "aimor-pf1007l-photo-frame": "Allwinner PF1007L Android & Linux dashboard",
-  "echo-dot-and-echo-2-local-assist": "Turn Amazon Echo speakers into Assist satellites",
+  "echo-dot-and-echo-2-local-assist": "Echo Dot Assist model guide for Home Assistant",
   "lenovo-smart-clock-2-helios": "Lenovo Smart Clock 2 temporary root & Helios",
   "roborock-s8-local-server": "Roborock S8 local cloud server (no root)",
   "lg-thinq-rethink-local-cloud": "LG ThinQ local cloud emulator (MQTT)",

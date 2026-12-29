@@ -180,3 +180,35 @@ it("recognizes a ChatGPT referral with the standard tagged source and no Referer
   track("plan_submitted");
   expect(gtag.mock.calls[0][2]).toMatchObject({ first_source:"chatgpt",latest_source:"chatgpt" });
 });
+
+it("recognizes each catalog purchase URL without counting vendor docs", async () => {
+  const catalog = (await import("../catalog.json")).default;
+  for (const row of catalog) {
+    if (!("buy_url" in row) || !row.buy_url) continue;
+    expect(nav.sellerClick(row.buy_url, "/build/" + row.id, row.id), row.id).toMatchObject({ device_id: row.id });
+  }
+  for (const href of ["https://www.home-assistant.io/blog/news", "https://www.home-assistant.io/integrations/x", "https://aipi.com/faq"]) {
+    expect(nav.sellerClick(href, "/muse")).toBeNull();
+  }
+});
+
+it("counts each visible action once per page and product without disclosing the link", () => {
+  const report = vi.fn();
+  const exposure = nav.visibleActions(report, "/ja/projects/private-id");
+  const item = { "data-shop-device": "m5stack-sticks3", href: "https://akizukidenshi.com/catalog/g/123?token=private" };
+  const tag = (attributes: Record<string, string>) => ({ getAttribute: (k: string) => attributes[k] ?? null });
+  exposure(tag(item), 0.01);
+  expect(report).not.toHaveBeenCalled();
+  exposure(tag(item), 0.75);
+  exposure(tag(item), 1);
+  exposure(tag({ ...item, "data-shop-device": "m5stack-stopwatch" }), 1);
+  exposure(tag({ "data-public-share": "build" }), 1);
+  exposure(tag({ "data-public-share": "build" }), 1);
+  exposure(tag({ "data-public-share": "private" }), 1);
+  expect(report.mock.calls).toEqual([
+    ["seller_link_viewed", { seller: "akizuki", locale: "ja", section: "projects", device_id: "m5stack-sticks3" }],
+    ["seller_link_viewed", { seller: "akizuki", locale: "ja", section: "projects", device_id: "m5stack-stopwatch" }],
+    ["share_control_viewed", { surface: "build", locale: "ja" }],
+  ]);
+  expect(JSON.stringify(report.mock.calls)).not.toMatch(/private|token|akizukidenshi/);
+});

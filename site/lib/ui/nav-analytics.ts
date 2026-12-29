@@ -103,6 +103,7 @@ const RETAILERS = new Map(Object.entries({
   "switch-science.com": "switch_science", "akizukidenshi.com": "akizuki", "sengoku.co.jp": "sengoku",
   "seeedstudio.com": "seeed", "store.freenove.com": "freenove", "adafruit.com": "adafruit",
   "raspberrypi.com": "raspberry_pi", "digikey.com": "digikey", "sparkfun.com": "sparkfun",
+  "aipi.com": "aipi", "home-assistant.io": "home_assistant",
   "lilygo.cc": "lilygo", "pishop.us": "pishop", "walmart.com": "walmart", "itead.cc": "itead",
   "shop.geekmagic.cc": "geekmagic", "ulanzi.com": "ulanzi", "clockworkpi.com": "clockworkpi",
 }));
@@ -113,7 +114,8 @@ export function sellerClick(href: string, pathname: string, device?: string | nu
     if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
     const seller = RETAILERS.get(url.hostname.replace(/^www\./, ""));
     if (!seller || /^\/(wiki|blog|learn|docs|documentation|help|support|community|tutorials?|downloads?)(\/|$)/i.test(url.pathname)) return null;
-    if (seller === "raspberry_pi" && !url.pathname.startsWith("/products/")) return null;
+    if ((seller === "raspberry_pi" || seller === "aipi") && !url.pathname.startsWith("/products/")) return null;
+    if (seller === "home_assistant" && !/^\/voice-pe\/?$/.test(url.pathname)) return null;
     const ja = /^\/ja(?:\/|$)/.test(pathname);
     const section = pathname.split("/")[ja ? 2 : 1];
     return {
@@ -130,4 +132,29 @@ export function previewClick(href: string, placement: string | null) {
   const match = /^(\/ja)?\/build\/([a-z0-9-]{1,85})$/.exec(href);
   if (!match) return null;
   return { device_id: match[2], cta_surface: placement, locale: match[1] ? "ja" : "en" };
+}
+
+/** Denominators for share and seller engagement. Deduplicate within a page,
+ * including identical offers in both the summary and the full parts list. */
+export function visibleActions(send: NavSend, pathname: string) {
+  const seen = new Set<string>();
+  return (element: AttributeReader, ratio: number) => {
+    if (ratio < 0.5) return;
+    const surface = element.getAttribute("data-public-share");
+    if (surface && /^(build|tools|resources|muse|reverse-engineering|uses|gallery)$/.test(surface)) {
+      const key = "share:" + surface;
+      if (seen.has(key)) return;
+      seen.add(key);
+      send("share_control_viewed", { surface, locale: /^\/ja(?:\/|$)/.test(pathname) ? "ja" : "en" });
+      return;
+    }
+    const device = element.getAttribute("data-shop-device");
+    if (!device) return;
+    const props = sellerClick(element.getAttribute("href") ?? "", pathname, device);
+    if (!props?.device_id) return;
+    const key = props.seller + ":" + props.device_id;
+    if (seen.has(key)) return;
+    seen.add(key);
+    send("seller_link_viewed", { ...props, device_id: props.device_id });
+  };
 }

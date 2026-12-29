@@ -19,6 +19,7 @@ import { NextStepBar, type NextStepItem } from "./NextStepBar";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 import { TellMyAgent } from "./TellMyAgent";
+import { SharePublic } from "@/components/SharePublic";
 import { StartBuildButton } from "./StartBuildButton";
 import styles from "./build.module.css";
 
@@ -91,6 +92,7 @@ export function BuildExperience({
                 surface="build_page"
                 label={ASK_AGENT_TITLE}
               />
+              <SharePublic path={`/build/${plan.device_id}`} label="Share build guide" />
               <Link href={`/devices/${plan.device_id}#reviews`}>Owner reviews</Link>
               <a className={styles.secondaryButton} href={plan.urls.build_md}>
                 Download build.md
@@ -418,6 +420,7 @@ function PartLink({
       href={url}
       target="_blank"
       rel="noreferrer"
+      data-shop-device={plan.device_id}
       onClick={() => track("part_link_clicked", { device_id: plan.device_id, kind: part.kind })}
     >
       {label}

@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { StartBuildButton } from "@/components/StartBuildButton";
-import { SITE_URL } from "@/lib/agent-prompts";
+import { publicShareTarget, sharePublicPage } from "@/lib/public-share";
 import { track } from "@/lib/analytics";
-import { copyPromptToClipboard } from "@/lib/community/learn";
 import styles from "./stopwatch.module.css";
 
 type Project = {
@@ -64,10 +63,13 @@ function record(action: string, project: string) {
 function ProjectCard({ project, canShare }: { project: Project; canShare: boolean }) {
   const [copyState, setCopyState] = useState<"initial" | "copied" | "manual">("initial");
   const anchor = `project-${project.id}`;
-  const url = `${SITE_URL}/ja/muse/stopwatch#${anchor}`;
+  const path = `/ja/muse/stopwatch#${anchor}`;
+  const target = publicShareTarget(path);
+  if (!target) throw new Error("Unknown StopWatch project");
+  const url = target.url;
 
   async function copyProjectLink() {
-    const result = await copyPromptToClipboard(url, navigator.clipboard);
+    const result = await sharePublicPage(path, { clipboard: navigator.clipboard });
     if (result === "copied") {
       setCopyState("copied");
       record("project_link_copied", project.id);
@@ -77,13 +79,13 @@ function ProjectCard({ project, canShare }: { project: Project; canShare: boolea
   }
 
   async function shareProject() {
-    try {
-      await navigator.share({ title: `M5Stack StopWatch · ${project.title}`, url });
-      record("project_link_shared", project.id);
-    } catch (error) {
-      if (error instanceof Error && error.name === "AbortError") return;
-      setCopyState("manual");
+    const result = await sharePublicPage(path, navigator);
+    if (result === "native") record("project_link_shared", project.id);
+    if (result === "copied") {
+      record("project_link_copied", project.id);
+      setCopyState("copied");
     }
+    if (result === "manual") setCopyState("manual");
   }
 
   return (

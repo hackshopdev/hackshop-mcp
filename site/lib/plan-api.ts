@@ -73,6 +73,14 @@ export interface PlanUseCase {
 }
 
 export interface PlanResponse {
+  requested_board?: {
+    device_id: string;
+    name: string;
+    selected: boolean;
+    build_page_url: string;
+    build_page_url_ja: string;
+    stock: PlanPick["stock"];
+  };
   use_case?: PlanUseCase | null;
   inferred_needs: string[];
   intake?: { complete: boolean };

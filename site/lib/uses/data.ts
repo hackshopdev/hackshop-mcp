@@ -239,11 +239,11 @@ export const USE_CASES: UseCase[] = [
     },
     metaTitle: {
       en: "AI desk buddy on an M5Stack CoreS3 (Stack-chan style) · Hackshop",
-      ja: "机の上にAIの相棒を｜M5Stack CoreS3でスタックチャン風に · Hackshop",
+      ja: "スタックチャンでMuseを使うには？CoreS3単体との違いと作り方 · Hackshop",
     },
     description: {
       en: "Give Muse a body on your desk: an M5Stack CoreS3 with a touch screen, speaker and mics. Board price, build steps, and official and community Stack-chan builds.",
-      ja: "M5Stack CoreS3で、Museに机の上の体を。タッチ画面、スピーカー、マイク付き。ボードの価格、作り方、公式のスタックチャン対応、スタックチャンの作例を紹介します。",
+      ja: "机の上でMuseに話しかけるならCoreS3、首を動かすならM5Stack Stack-Chan（K151）。必要な部品と対応手順、コミュニティの作例を比較します。",
     },
     whatYouGet: {
       en: [

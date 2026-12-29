@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { canMeasure } from "@/lib/analytics-context";
 import { track } from "@/lib/analytics";
-import { navClick, previewClick, sellerClick, sendNavClick } from "@/lib/ui/nav-analytics";
+import { navClick, previewClick, sellerClick, sendNavClick, visibleActions } from "@/lib/ui/nav-analytics";
 
 /**
  * One document-level listener for nav_link_clicked: header, menu and footer
@@ -10,6 +12,37 @@ import { navClick, previewClick, sellerClick, sendNavClick } from "@/lib/ui/nav-
  * footer can stay server rendered.
  */
 export function NavTracking() {
+  const pathname = usePathname();
+  useEffect(() => {
+    if (!pathname || !canMeasure() || typeof IntersectionObserver === "undefined") return;
+    const report = visibleActions(track, pathname);
+    const selector = "a[data-shop-device], button[data-public-share]";
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+          report(entry.target, entry.intersectionRatio);
+          observer.unobserve(entry.target);
+        }
+      }
+    }, { threshold: 0.5 });
+    // Saved projects and planner results can mount after the initial render.
+    const update = (node: Node, add: boolean) => {
+      if (!(node instanceof Element)) return;
+      const visit = (element: Element) => add ? observer.observe(element) : observer.unobserve(element);
+      if (node.matches(selector)) visit(node);
+      if (node.childElementCount) node.querySelectorAll(selector).forEach(visit);
+    };
+    const changes = new MutationObserver(records => {
+      for (const record of records) {
+        record.removedNodes.forEach(node => update(node, false));
+        record.addedNodes.forEach(node => update(node, true));
+      }
+    });
+    update(document.body, true);
+    changes.observe(document.body, { childList: true, subtree: true });
+    return () => { changes.disconnect(); observer.disconnect(); };
+  }, [pathname]);
+
   useEffect(() => {
     const click = (event: MouseEvent) => {
       if (event.type === "auxclick" && event.button !== 1) return;
