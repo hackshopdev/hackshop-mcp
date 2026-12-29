@@ -838,6 +838,7 @@
           },
           "next_steps": {
             "type": "array",
+            "description": "Resolve questions about the exact board, cost, availability or size before setup. A listed pick can be a reference even when no board fits.",
             "items": {
               "type": "string"
             }
