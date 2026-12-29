@@ -101,3 +101,14 @@
   color: var(--hs-accent-text);
   font-size: 15px;
 }
+
+.preview {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--hs-muted);
+  text-underline-offset: .2em;
+}
+
+.preview:is(:hover, :focus-visible) {
+  color: var(--hs-accent-text);
+}

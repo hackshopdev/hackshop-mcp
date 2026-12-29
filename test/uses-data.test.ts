@@ -17,6 +17,7 @@ import {
   shareLinks,
   useCampaign,
   usePath,
+  useCaseJsonLd,
 } from "../site/lib/uses";
 import { createUsesTracker, usesClick } from "../site/lib/uses/analytics";
 
@@ -210,4 +211,14 @@ describe("/uses sharing and tracking", () => {
       ["use_case_link_clicked", { use_case: "desk-buddy", locale: "ja", cta_surface: "use_page", cta: "related", target_use_case: "ai-charm" }],
     ]);
   });
+});
+
+it("describes build articles and their hardware without advertising a product for sale", () => {
+  for (const project of USE_CASES) {
+    for (const locale of ["en", "ja"] as const) {
+      const graph = useCaseJsonLd(project, locale)["@graph"];
+      expect(graph.map(node => node["@type"])).toEqual(["Article", "BreadcrumbList"]);
+      expect(graph[0].about).toEqual({ "@type": "Thing", name: hardwareFor(project.featured, locale).name });
+    }
+  }
 });

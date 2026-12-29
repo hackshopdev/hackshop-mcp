@@ -9,6 +9,7 @@ const TERMS: Array<[string, string]> = ([
   ["スマートスピーカー", "speaker"],
   ["スマートフォン", "phone"],
   ["ラズベリーパイ", "raspberry pi"],
+  ["ラズパイ", "raspberry pi"],
   ["電子ペーパー", "e-paper"],
   ["電子インク", "e-ink"],
   ["ディスプレイ", "display"],
@@ -51,3 +52,8 @@ export function englishQuery(query: string): string | null {
   }
   return found ? text.replace(JAPANESE, " ").replace(/\s+/g, " ").trim() : null;
 }
+
+// Remove only the refused hardware, keeping the next request in the same clause.
+// Shared between the planner and the site's Japanese chip preprocessor.
+export const REFUSED_JAPANESE_FEATURES =
+  /(?:(?:カメラ|マイク|音声入力|音声|タッチ画面|画面|タッチ|電池|バッテリー|ラズパイ|ラズベリーパイ)(?:や|と|も|、|・)?)+(?:は|が|を)?(?:なし|無し|不要|いらない|要らない|使わない|なくても|なくて)/g;

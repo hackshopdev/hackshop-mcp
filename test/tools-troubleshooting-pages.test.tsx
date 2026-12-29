@@ -208,3 +208,15 @@ describe("ESP32 troubleshooting tool pages", () => {
     expect(new Set(Object.values(toolCopy).map(([, description]) => description)).size).toBe(Object.keys(toolCopy).length);
   });
 });
+
+it("gives phone readers direct jumps to a comparison, missing port checks and driver help", () => {
+  for (const [page, prefix] of [[englishPorts, ""], [japanesePorts, "/ja"]] as const) {
+    const html = renderToStaticMarkup(page.default());
+    const beforeForm = html.split('id="port-board"')[0];
+    for (const section of ["compare-ports", "not-showing"]) {
+      expect(beforeForm.includes('href="#' + section + '"')).toBe(true);
+      expect(html.includes('id="' + section + '"')).toBe(true);
+    }
+    expect(beforeForm.includes('href="' + prefix + '/tools/esp32-usb-driver-finder"')).toBe(true);
+  }
+});

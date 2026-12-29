@@ -12,6 +12,7 @@ import {
   needLabel,
   pathOf,
   requestPlan,
+  PlanRequestError,
   type PlanBuildGuide,
   type PlanDevice,
   type PlanPick,
@@ -88,7 +89,11 @@ export function GadgetPlanner({
   const latestRequest = useRef(0);
   const resultsRef = useRef<HTMLDivElement | null>(null);
 
-  const run = async (nextIdea: string = idea, nextAnswers: IntakeAnswers = answers) => {
+  const run = async (
+    nextIdea: string = idea,
+    nextAnswers: IntakeAnswers = answers,
+    trigger: "manual" | "automatic" | "prefill" | "refine" | "example" = "manual",
+  ) => {
     const text = nextIdea.trim();
     const clean = cleanAnswers(nextAnswers);
     const chips = Object.keys(clean).length;
@@ -102,30 +107,41 @@ export function GadgetPlanner({
     setError(null);
     const fromAnswers = planInputFromAnswers(clean);
     const fields = ja ? japanesePlanFields(text, fromAnswers) : fromAnswers;
+    const context = { trigger, locale: ja ? "ja" : "en", cta_surface: source, run_number: Math.min(requestId, 99) };
+    const started = performance.now();
+    const outcome = () => ({ ...context, elapsed_ms: Math.round(performance.now() - started) });
     track("plan_submitted", {
+      ...context,
       has_budget: fields.budget_usd !== undefined,
       has_text: text.length >= 3,
       answers: chips,
-      cta_surface: source,
     });
     try {
       const data = await requestPlan({
         idea: text.length >= 3 ? text : ideaFromAnswers(clean),
         ...fields,
       });
-      if (requestId !== latestRequest.current) return;
+      if (requestId !== latestRequest.current) {
+        track("plan_superseded", outcome());
+        return;
+      }
       setResult(data);
       setStatus("done");
       track("plan_results_shown", {
         fit: data.fit ?? null,
         picks: data.picks.length,
-        cta_surface: source,
+        intake_complete: data.intake?.complete ?? false,
+        ...outcome(),
       });
       window.requestAnimationFrame(() => {
         resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
     } catch (err) {
-      if (requestId !== latestRequest.current) return;
+      if (requestId !== latestRequest.current) {
+        track("plan_superseded", outcome());
+        return;
+      }
+      track("plan_failed", { ...outcome(), reason: err instanceof PlanRequestError ? err.reason : "network" });
       setError((err as Error).message);
       setStatus("error");
     }
@@ -135,7 +151,7 @@ export function GadgetPlanner({
     if (!autoRun || ranQuery.current) return;
     if (initialIdea.trim().length < 3) return;
     ranQuery.current = true;
-    void run(initialIdea, {});
+    void run(initialIdea, {}, "automatic");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoRun]);
 
@@ -150,7 +166,7 @@ export function GadgetPlanner({
       if (hasAnswers(prefill.answers)) setAnswers(prefill.answers);
       if (prefill.idea.trim().length >= 3 || hasAnswers(prefill.answers)) {
         track("plan_prefilled", { answers: Object.keys(prefill.answers).length, cta_surface: source });
-        void run(prefill.idea, prefill.answers);
+        void run(prefill.idea, prefill.answers, "prefill");
       }
     } catch {
       // ignore malformed URLs
@@ -173,9 +189,11 @@ export function GadgetPlanner({
       ]);
       const project = createIdeaProject({ idea: text, source: `idea_${source}` });
       const saved = await saveProjectFor(project, isSignedInNow());
+      if (!saved.persisted) throw new Error("storage_unavailable");
       track("idea_saved", {});
       router.push(`${ja ? "/ja" : ""}/projects/${saved.project.id}`);
     } catch {
+      track("idea_save_failed", { cta_surface: source });
       setSaving(false);
       setSaveFailed(true);
     }
@@ -192,7 +210,7 @@ export function GadgetPlanner({
       cta_surface: source,
     });
     // Results on screen: refine them right away.
-    if (status !== "idle") void run(idea, next);
+    if (status !== "idle") void run(idea, next, "refine");
   };
 
   const chipCount = Object.keys(cleanAnswers(answers)).length;
@@ -209,7 +227,7 @@ export function GadgetPlanner({
         className={styles.form}
         onSubmit={(event) => {
           event.preventDefault();
-          void run();
+          if (canSubmit) void run();
         }}
       >
         <fieldset className={styles.intake}>
@@ -260,7 +278,7 @@ export function GadgetPlanner({
           placeholder={ja ? "例：冷蔵庫に家族の予定を表示したい" : "e.g. A little screen on the fridge that shows the family calendar"}
           onChange={(event) => setIdea(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+            if (canSubmit && !event.nativeEvent.isComposing && event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
               event.preventDefault();
               void run();
             }
@@ -285,7 +303,7 @@ export function GadgetPlanner({
           {chipCount > 0 ? (
             <button type="button" className={styles.clear} onClick={() => {
               setAnswers({});
-              if (status !== "idle") void run(idea, {});
+              if (status !== "idle") void run(idea, {}, "refine");
             }}>
               {ja ? "選択をリセット" : "Clear answers"}
             </button>
@@ -304,7 +322,7 @@ export function GadgetPlanner({
               className={styles.exampleChip}
               onClick={() => {
                 setIdea(example);
-                void run(example, answers);
+                void run(example, answers, "example");
               }}
             >
               {example}

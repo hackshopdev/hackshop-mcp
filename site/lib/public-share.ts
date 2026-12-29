@@ -1,0 +1,50 @@
+import { track } from "./analytics";
+
+type ShareClient = {
+  share?: (data: ShareData) => Promise<void>;
+  clipboard?: Pick<Clipboard, "writeText">;
+};
+
+export type ShareOutcome = "native" | "cancelled" | "copied" | "manual" | "invalid";
+
+/** Only receives checked catalog routes. Never use location, user text, notes or a saved project ID. */
+export function publicShareTarget(path: string) {
+  const route = /^(?:\/ja)?\/(?:(build|tools|resources|muse|reverse-engineering)\/[a-z0-9][a-z0-9-]*|(uses)(?:\/[a-z0-9-]+)?|(gallery)(?:#view=[a-z0-9-]+)?)$/.exec(path);
+  if (!route) return null;
+  const surface = route[1] ?? route[2] ?? route[3];
+  const url = new URL(path, "https://www.hackshop.dev");
+  // A shared link can be recognized on arrival without tying a recipient to the sender.
+  url.search = new URLSearchParams({ utm_source: "hackshop_share", utm_medium: "referral", utm_campaign: surface }).toString();
+  return { url: url.href, surface, locale: path.startsWith("/ja/") ? "ja" : "en" };
+}
+
+export async function sharePublicPage(path: string, client: ShareClient): Promise<ShareOutcome> {
+  const target = publicShareTarget(path);
+  if (!target) return "invalid";
+  const { url, ...context } = target;
+  const native = typeof client.share === "function";
+  track("share_started", { ...context, method: native ? "native" : "clipboard" });
+  if (native) {
+    try {
+      await client.share!({ url });
+      track("share_native_completed", { ...context, method: "native" });
+      return "native";
+    } catch (error) {
+      if ((error as { name?: string } | null)?.name === "AbortError") {
+        track("share_cancelled", { ...context, method: "native" });
+        return "cancelled";
+      }
+    }
+  }
+  try {
+    if (client.clipboard?.writeText) {
+      await client.clipboard.writeText(url);
+      track("share_link_copied", { ...context, method: "clipboard" });
+      return "copied";
+    }
+  } catch {
+    // Denied clipboard access still leaves a selectable link.
+  }
+  track("share_manual", { ...context, method: "manual" });
+  return "manual";
+}

@@ -1,39 +1,56 @@
-import Script from "next/script";
+"use client";
+
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { getGoogleAnalyticsMeasurementId } from "../lib/googleAnalytics";
+import { canMeasure, googlePage, safeReferrer, suspendGoogleForPage } from "../lib/analytics-context";
+
+type TagWindow = Window & {
+  gtag?: (...args: unknown[]) => void;
+  dataLayer?: unknown[];
+  navigation?: EventTarget;
+};
 
 export function GoogleAnalytics() {
-  const measurementId = getGoogleAnalyticsMeasurementId(
-    process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,
-  );
-
-  return (
-    <>
-      <Script
-        id="google-analytics"
-        strategy="afterInteractive"
-        dangerouslySetInnerHTML={{
-          __html: [
-            "(function(){",
-            "var dnt = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.doNotTrack === 'yes';",
-            "if (dnt) return;",
-            // Local copies and previews are not visits.
-            "if (!/(^|\\.)hackshop\\.dev$/.test(location.hostname)) return;",
-            "window.dataLayer = window.dataLayer || [];",
-            "window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};",
-            "window.gtag('js', new Date());",
-            "window.gtag('config', '" + measurementId + "', {",
-            "anonymize_ip: true,",
-            "allow_google_signals: false,",
-            "allow_ad_personalization_signals: false",
-            "});",
-            "var script = document.createElement('script');",
-            "script.async = true;",
-            "script.src = 'https://www.googletagmanager.com/gtag/js?id=" + measurementId + "';",
-            "document.head.appendChild(script);",
-            "})();",
-          ].join("\n"),
-        }}
-      />
-    </>
-  );
+  const pathname = usePathname();
+  useEffect(() => {
+    const dnt = navigator.doNotTrack === "1" || navigator.doNotTrack === "yes";
+    if (dnt) return;
+    const w: TagWindow = window;
+    const id = getGoogleAnalyticsMeasurementId(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID);
+    const guard = (href: string) => {
+      const url = new URL(href);
+      if (url.origin !== location.origin) return;
+      if (w.gtag && (!canMeasure() || !googlePage(url))) suspendGoogleForPage(id);
+    };
+    guard(location.href);
+    if (!canMeasure() || !googlePage(new URL(location.href))) return;
+    if (!w.gtag) {
+      const layer = w.dataLayer ??= [];
+      w.gtag = function () { layer.push(arguments); };
+      w.gtag("js", new Date());
+      w.gtag("config", id, {
+        anonymize_ip: true,
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+        page_referrer: safeReferrer(document.referrer),
+      });
+      const script = document.createElement("script");
+      script.async = true;
+      script.referrerPolicy = "origin";
+      script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+      document.head.appendChild(script);
+    }
+    // The Google stream also observes History API changes. Suspend it before
+    // a transition to a personal address, even if the app stays mounted.
+    const navigate = (e: Event) => guard((e as Event & {destination: {url: string}}).destination.url);
+    const check = () => guard(location.href);
+    w.navigation?.addEventListener("navigate", navigate);
+    window.addEventListener("popstate", check, true);
+    return () => {
+      w.navigation?.removeEventListener("navigate", navigate);
+      window.removeEventListener("popstate", check, true);
+    };
+  }, [pathname]);
+  return null;
 }

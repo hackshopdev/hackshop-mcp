@@ -1,3 +1,4 @@
+import { SharePublic } from "@/components/SharePublic";
 import { StartHere } from "@/components/StartHere";
 import Link from "next/link";
 import { ContentPage, ContentSection } from "@/components/japanese/ContentPage";
@@ -41,6 +42,7 @@ export function OriginalArticle({ article }: { article: JapaneseOriginal }) {
     <p className={styles.dateline}>
       公開 <time dateTime={article.publishedAt}>{article.publishedAt}</time>
       {article.updatedAt !== article.publishedAt && <> · 更新 <time dateTime={article.updatedAt}>{article.updatedAt}</time></>}
+      {" "}<SharePublic path={"/ja/resources/" + article.slug} label="ガイドを共有" />
     </p>
     {/* Only checked-in editorial HTML from lib/japanese/originals.json. */}
     <div className={styles.body} dangerouslySetInnerHTML={{ __html: article.bodyHtml }} />

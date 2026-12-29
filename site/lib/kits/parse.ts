@@ -442,3 +442,28 @@ export function slugifyTitle(title: string): string {
 }
 
 export const KIT_SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$/;
+
+type KitFileResult =
+  | { ok: true; text: string }
+  | { ok: false; error: "format" | "empty" | "too_large" | "read" };
+
+/** A local alternative to paste. Decode only a bounded UTF-8 Markdown document. */
+export async function readKitFile(file: File): Promise<KitFileResult> {
+  if (!/\.(?:md|markdown)$/i.test(file.name)) return { ok: false, error: "format" };
+  if (file.size > L.kitChars * 4) return { ok: false, error: "too_large" };
+  let bytes: ArrayBuffer;
+  try {
+    bytes = await file.arrayBuffer();
+  } catch {
+    return { ok: false, error: "read" };
+  }
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    if (text.includes("\u0000")) return { ok: false, error: "format" };
+    if (!text.trim()) return { ok: false, error: "empty" };
+    if (text.length > L.kitChars) return { ok: false, error: "too_large" };
+    return { ok: true, text };
+  } catch {
+    return { ok: false, error: "format" };
+  }
+}

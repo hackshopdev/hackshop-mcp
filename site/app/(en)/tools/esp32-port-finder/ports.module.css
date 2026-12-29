@@ -1,3 +1,22 @@
+.jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  font-size: .95rem;
+}
+
+.jumps a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+.finder h2 {
+  scroll-margin-top: 6rem;
+}
+
 .finder {
   display: grid;
   gap: 18px;

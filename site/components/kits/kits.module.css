@@ -445,6 +445,26 @@
   background: var(--panel);
 }
 
+.importRow {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: 20px;
+}
+.importRow label { font-weight: 600; }
+.importRow input { min-width: 0; width: 100%; font: inherit; }
+.importRow input::file-selector-button {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--accentSoft);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.importRow input:disabled { opacity: .65; }
+.importRow p { font-size: 14px; color: var(--muted); margin: 0; }
+
 .formCard textarea {
   min-height: 320px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

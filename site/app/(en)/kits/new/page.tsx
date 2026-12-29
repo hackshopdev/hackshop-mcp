@@ -10,7 +10,7 @@ import { pageMetadata } from "@/lib/page-metadata";
 
 export const metadata = pageMetadata(
   "Share your kit · Hackshop",
-  "Paste a kit.md to share your project so anyone can build their own. It's checked as you paste and reviewed before it goes live.",
+  "Open or paste a kit.md to share your project so anyone can build their own. It's checked on your device and reviewed before it goes live.",
   "/kits/new",
 );
 
@@ -25,8 +25,7 @@ export default function NewKitPage() {
         <section className={styles.hero} style={{ paddingTop: 20 }}>
           <h1>Share your kit</h1>
           <p>
-            Paste the kit.md your agent wrote. We check the format and look for secrets and personal details as you
-            paste, then review every kit before it goes live. No kit.md yet? Copy the prompt below into your agent.
+            Open or paste your kit.md. Check the preview on your device before sharing it for review. No kit.md yet? Copy the prompt below into your agent.
           </p>
         </section>
         <KitForm />

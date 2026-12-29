@@ -1,3 +1,5 @@
+import { isQaSession, privacyOptOut } from "./analytics-context";
+
 // Client-side view of POST /api/plan (the plan_gadget planner). Only the
 // fields the UI uses are typed here; the endpoint returns more.
 
@@ -73,6 +75,7 @@ export interface PlanUseCase {
 export interface PlanResponse {
   use_case?: PlanUseCase | null;
   inferred_needs: string[];
+  intake?: { complete: boolean };
   fit?: "all" | "partial" | "none" | "unknown";
   notes?: string[];
   /** Plain language for the person. Agent instructions are in agent_hints. */
@@ -81,6 +84,14 @@ export interface PlanResponse {
   see_also?: { build_guides: PlanBuildGuide[]; devices?: PlanDevice[] };
   questions?: PlanQuestion[];
   picks: PlanPick[];
+}
+
+export class PlanRequestError extends Error {
+  readonly reason: "input" | "rate_limit" | "server";
+  constructor(status: number, message: string) {
+    super(message);
+    this.reason = status === 429 ? "rate_limit" : status >= 500 ? "server" : "input";
+  }
 }
 
 export async function requestPlan(input: {
@@ -93,7 +104,11 @@ export async function requestPlan(input: {
 }): Promise<PlanResponse> {
   const response = await fetch("/api/plan", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...(isQaSession() ? { "X-Hackshop-QA": "1" } : {}),
+      ...(privacyOptOut() ? { "X-Hackshop-Opt-Out": "1" } : {}),
+    },
     body: JSON.stringify(input),
   });
   if (!response.ok) {
@@ -104,7 +119,7 @@ export async function requestPlan(input: {
     } catch {
       // keep the status message
     }
-    throw new Error(message);
+    throw new PlanRequestError(response.status, message);
   }
   return (await response.json()) as PlanResponse;
 }

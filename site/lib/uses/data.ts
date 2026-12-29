@@ -319,19 +319,19 @@ export const USE_CASES: UseCase[] = [
   {
     slug: "ai-charm",
     word: { en: "on your keychain", ja: "キーホルダーに" },
-    title: { en: "Put your AI on your keychain.", ja: "AIを、キーホルダーに。" },
-    projectTitle: { en: "Hang your AI on your keys", ja: "AIをキーホルダーにする" },
+    title: { en: "Put your AI on your keychain.", ja: "Muse対応の丸型AIチャームを自作する" },
+    projectTitle: { en: "Hang your AI on your keys", ja: "丸型AIチャームを自作する" },
     tagline: {
       en: "A round, glowing charm with an animated face. Press, talk, and it answers.",
-      ja: "丸く光るお守りに、動く顔。押して話せば答えてくれます。",
+      ja: "Waveshare 1.75Cに話しかけて、Museの返事を丸い画面で読みます。",
     },
     metaTitle: {
       en: "AI charm on a round AMOLED (Waveshare 1.75C) · Hackshop",
-      ja: "AIをキーホルダーに｜丸型AMOLED Waveshare 1.75C · Hackshop",
+      ja: "Muse Charmと自作ガジェットの違い｜丸型AIチャームの作り方 · Hackshop",
     },
     description: {
       en: "A round 1.75-inch AMOLED in an aluminum case running Muse with an animated face and push-to-talk. Board price, build steps and similar builds by other makers.",
-      ja: "アルミケース入りの1.75インチ丸型AMOLEDに、動く顔のMuseを。押して話せば答えてくれます。ボードの価格、作り方、ほかのメイカーの作例を紹介します。",
+      ja: "MetaのMuse Charmと自作ガジェットはどう違う？ Waveshare 1.75CとMuse Gadget SDKで丸型のAIチャームを作る手順、必要な部品、電池と取り付け方法の注意点を紹介します。",
     },
     whatYouGet: {
       en: [

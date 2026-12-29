@@ -1,5 +1,6 @@
 "use client";
 
+import { SharePublic } from "@/components/SharePublic";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -12,27 +13,10 @@ const Viewer = dynamic(() => import("../bench/BenchViewer"), {
 });
 
 export function ShareGallery({ locale, title, id }: { locale: GalleryLocale; title: string; id?: string }) {
-  const [copied, setCopied] = useState(false);
-  const [manualUrl, setManualUrl] = useState("");
   const ja = locale === "ja";
   const label = id ? (ja ? "この機種を共有" : "Share device") : (ja ? "ギャラリーを共有" : "Share gallery");
-  async function share() {
-    const url = new URL(location.pathname, location.origin);
-    if (id) url.hash = "view=" + id;
-    if (navigator.share) {
-      try { await navigator.share({ title, url: url.href }); return; }
-      catch (e) { if (e instanceof Error && e.name === "AbortError") return; }
-    }
-    try { await navigator.clipboard.writeText(url.href); setCopied(true); }
-    catch { setManualUrl(url.href); }
-  }
-  return <div className={styles.share}>
-    <button className={styles.shareBtn} type="button" onClick={share}>
-      <span aria-hidden="true">↗</span> {copied ? (ja ? "リンクをコピーしました" : "Link copied") : label}
-    </button>
-    <span className={styles.srOnly} role="status">{copied && (ja ? "リンクをコピーしました" : "Link copied")}</span>
-    {manualUrl && <input aria-label={ja ? "共有用リンク" : "Share link"} readOnly autoFocus value={manualUrl} onFocus={e => e.currentTarget.select()} />}
-  </div>;
+  const path = (ja ? "/ja/gallery" : "/gallery") + (id ? "#view=" + id : "");
+  return <SharePublic path={path} label={label} className={styles.shareBtn} />;
 }
 
 function Inspector({ item, locale, close }: { item: GalleryItem; locale: GalleryLocale; close: () => void }) {

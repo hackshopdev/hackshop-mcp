@@ -1,3 +1,4 @@
+import { acquisition, analyticsPath, canMeasure, safeReferrer } from "./analytics-context";
 import posthog from "posthog-js";
 
 // Browser product events, sent to PostHog (instrumentation-client.ts) and GA4
@@ -34,6 +35,18 @@ export function sanitizeGtagProperties(
 
 export function track(event: string, properties: AnalyticsProperties = {}): void {
   if (typeof window === "undefined") return;
+  if (window.location) {
+    if (!canMeasure()) return;
+    const safe: AnalyticsProperties = {};
+    for (const [key, value] of Object.entries(properties)) {
+      if (/^(idea|filename|email|name|notes?|project_id|idea_id|constraints?|inventory|query|token|text|url|message|title|prompt|file|body|content)$/i.test(key)) continue;
+      if (typeof value !== "string") safe[key] = value;
+      else if (key === "referrer") safe[key] = safeReferrer(value);
+      else if (key === "path" || key === "href") safe[key] = value.startsWith("/") ? analyticsPath(value) : safeReferrer(value);
+      else if (!/https?:|@|[?#]|[\r\n]/.test(value)) safe[key] = value.slice(0,100);
+    }
+    properties = { ...safe, ...acquisition() };
+  }
   try {
     if (posthog.__loaded) posthog.capture(event, properties);
   } catch {

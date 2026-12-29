@@ -6,7 +6,7 @@ import { SignInButton, useUser } from "@/components/auth/ClientAuth";
 import ui from "@/components/ui.module.css";
 import { track } from "@/lib/analytics";
 import { clerkEnabled } from "@/lib/auth-config";
-import { parseKit, partsTotal } from "@/lib/kits/parse";
+import { parseKit, partsTotal, readKitFile } from "@/lib/kits/parse";
 import { costLabel, formatUsd, madeByLabel } from "@/lib/kits/present";
 import { CATEGORY_LABELS, DIFFICULTY_LABELS, KIT_LIMITS, STATUS_LABELS, type KitIssue } from "@/lib/kits/types";
 import styles from "./kits.module.css";
@@ -17,6 +17,9 @@ const ERROR_TEXT: Record<string, string> = {
   sign_in_required: "Your session ended. Sign in again, then share.",
   kits_unavailable: "Kit sharing isn't switched on yet. Your kit.md is fine; try again later.",
   too_large: `Keep kit.md under ${KIT_LIMITS.kitChars.toLocaleString("en-US")} characters.`,
+  format: "Choose a plain UTF-8 Markdown file ending in .md or .markdown.",
+  empty: "This file is empty. Choose a kit with some text.",
+  read: "Couldn’t read that file. You can paste the text instead.",
   invalid_json: "Something went wrong sending the form. Try again.",
 };
 
@@ -37,6 +40,9 @@ function IssueList({ issues }: { issues: ReadonlyArray<KitIssue> }) {
 
 export function KitForm() {
   const [text, setText] = useState("");
+  const [reading, setReading] = useState(false);
+  const [method, setMethod] = useState<"editor" | "file">("editor");
+  const validated = useRef(false);
   const [serverIssues, setServerIssues] = useState<KitIssue[] | null>(null);
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -49,6 +55,31 @@ export function KitForm() {
   }, [status]);
   const deferred = useDeferredValue(text);
   const result = useMemo(() => (deferred.trim() ? parseKit(deferred) : null), [deferred]);
+
+  const current = text === deferred && !reading;
+  useEffect(() => {
+    if (!current || !result?.ok || validated.current) return;
+    validated.current = true;
+    track("kit_validated", { method });
+  }, [current, result, method]);
+
+  async function openFile(file: File) {
+    if (text || reading || status !== "idle") return;
+    setReading(true);
+    setError(null);
+    track("kit_file_selected");
+    const selection = await readKitFile(file);
+    setReading(false);
+    if (!selection.ok) {
+      track("kit_file_rejected", { reason: selection.error });
+      setError(ERROR_TEXT[selection.error]);
+      return;
+    }
+    setMethod("file");
+    setText(selection.text);
+    setServerIssues(null);
+    track("kit_file_loaded");
+  }
 
   if (status === "done") {
     return (
@@ -64,6 +95,8 @@ export function KitForm() {
             className={ui.btnSecondary}
             onClick={() => {
               setText("");
+              setMethod("editor");
+              validated.current = false;
               setStatus("idle");
             }}
           >
@@ -75,8 +108,9 @@ export function KitForm() {
   }
 
   const submit = async () => {
-    if (!result?.ok || status === "sending") return;
+    if (!current || !result?.ok || status !== "idle") return;
     setStatus("sending");
+    track("kit_submit_started", { method });
     setError(null);
     setServerIssues(null);
     try {
@@ -92,34 +126,61 @@ export function KitForm() {
         errors?: KitIssue[];
       };
       if (response.ok && data.status === "pending") {
-        track("kit_submitted", { parts: result.kit.header.parts.length, category: result.kit.header.category });
+        track("kit_submitted", { method, parts: result.kit.header.parts.length, category: result.kit.header.category });
         setStatus("done");
         return;
       }
+      track("kit_submit_failed", { method, reason: response.status === 429 ? "limit" : response.status === 401 ? "auth" : response.status >= 500 ? "server" : "invalid" });
       if (data.error === "invalid_kit" && Array.isArray(data.errors)) setServerIssues(data.errors);
       else setError(data.message ?? ERROR_TEXT[data.error ?? ""] ?? "Could not share your kit. Try again.");
       setStatus("idle");
     } catch {
+      track("kit_submit_failed", { method, reason: "network" });
       setError("Could not reach hackshop. Check your connection and try again.");
       setStatus("idle");
     }
   };
 
   const issues = serverIssues ?? (result && !result.ok ? result.errors : null);
-  const kit = result?.ok ? result.kit : null;
+  const kit = current && result?.ok ? result.kit : null;
   const total = kit ? partsTotal(kit) : null;
 
   return (
-    <div className={styles.formCard}>
+    <div className={`${styles.formCard} ph-no-capture ph-mask`}>
+      <div className={styles.importRow}>
+        <label htmlFor="kit-file">Open a Markdown file</label>
+        <input
+          id="kit-file"
+          type="file"
+          accept=".md,.markdown"
+          aria-describedby="kit-import-note"
+          disabled={reading || Boolean(text) || status === "sending"}
+          onChange={event => {
+            const file = event.currentTarget.files?.[0];
+            event.currentTarget.value = "";
+            if (file) void openFile(file);
+          }}
+        />
+        <p id="kit-import-note" role="status">
+          {reading ? "Reading on this device…" : text
+            ? "Clear the editor before opening another file."
+            : "The file stays on this device. Only the text is sent when you choose Share this kit."}
+        </p>
+      </div>
       <label className={ui.field} htmlFor="kit-md">
         Paste your kit.md
         <textarea
           id="kit-md"
           className={ui.textarea}
+          readOnly={reading || status === "sending"}
           value={text}
           spellCheck={false}
           placeholder={"---\nformat: hackshop-kit/1\ntitle: …\n---\n\n## What it does\n…"}
           onChange={(event) => {
+            if (!event.target.value) {
+              setMethod("editor");
+              validated.current = false;
+            }
             setText(event.target.value);
             setServerIssues(null);
             setError(null);
@@ -137,7 +198,7 @@ export function KitForm() {
       {kit && total ? (
         <>
           <p className={styles.okLine} role="status">
-            Looks good: the format checks pass and no secrets or personal details were found.
+            Format checks passed. Review the preview and remove any personal details or secrets before sharing.
           </p>
           <div className={styles.preview} aria-label="Preview">
             <div className={ui.pillRow}>

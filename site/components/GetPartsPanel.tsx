@@ -87,7 +87,7 @@ export function GetPartsPanel({
                 {url ? (
                   <a
                     className={styles.link}
-                    href={url}
+                    href={url} data-shop-device={plan.device_id}
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => track("part_link_clicked", { device_id: plan.device_id, kind: part.kind })}

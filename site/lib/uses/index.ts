@@ -421,6 +421,8 @@ export function usesIndexJsonLd(locale: UsesLocale) {
   };
 }
 
+const CHARM_JA_UPDATED = "2026-12-29";
+
 export function useCaseJsonLd(useCase: UseCase, locale: UsesLocale) {
   const url = SEO_SITE_URL + usePath(useCase.slug, locale);
   const hardware = hardwareFor(useCase.featured, locale);
@@ -435,11 +437,12 @@ export function useCaseJsonLd(useCase: UseCase, locale: UsesLocale) {
         url,
         inLanguage: locale,
         datePublished: USES_PUBLISHED,
-        dateModified: USES_PUBLISHED,
+        dateModified: locale === "ja" && useCase.slug === "ai-charm" ? CHARM_JA_UPDATED : USES_PUBLISHED,
         image: SEO_SITE_URL + useCase.image.src,
         author: { "@type": "Organization", name: "Hackshop", url: SEO_SITE_URL },
         publisher: { "@type": "Organization", name: "Hackshop", url: SEO_SITE_URL },
-        about: { "@type": "Product", name: hardware.name },
+        // This article names the hardware, but makes no product offer or review.
+        about: { "@type": "Thing", name: hardware.name },
         mentions: creditsFor(useCase).map((c) => ({ "@type": "CreativeWork", url: c.url, author: { "@type": "Person", name: c.author } })),
       },
       {
@@ -467,7 +470,8 @@ export function usesSitemapEntries(): MetadataRoute.Sitemap {
   return pairs.flatMap(({ en, ja, priority }) => {
     const alternates = { languages: { en: SEO_SITE_URL + en, ja: SEO_SITE_URL + ja, "x-default": SEO_SITE_URL + en } };
     const base = { lastModified, changeFrequency: "monthly" as const, priority, alternates };
-    return [{ url: SEO_SITE_URL + en, ...base }, { url: SEO_SITE_URL + ja, ...base }];
+    const jaUpdated = ja === "/ja/uses/ai-charm" ? new Date(CHARM_JA_UPDATED) : lastModified;
+    return [{ url: SEO_SITE_URL + en, ...base }, { url: SEO_SITE_URL + ja, ...base, lastModified: jaUpdated }];
   });
 }
 

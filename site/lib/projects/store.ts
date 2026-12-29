@@ -1,5 +1,5 @@
 import { syncEnabled } from "../auth-config";
-import type { Project } from "./types";
+import { ProjectSchema, type Project } from "./types";
 import {
   getLocalProject,
   listLocalProjects,
@@ -11,6 +11,7 @@ import {
 export interface SaveResult {
   project: Project;
   synced: boolean;
+  persisted: boolean;
   error?: string;
 }
 
@@ -47,9 +48,18 @@ export async function getProject(id: string): Promise<Project | null> {
   }
 }
 
+/** The storage layer tolerates private browsing and full disks. Verify the actual saved revision. */
+export function saveInBrowser(project: Project): SaveResult {
+  const written = saveLocalProject({ ...project, updated_at: new Date().toISOString(), synced: false });
+  const expected = ProjectSchema.safeParse(written);
+  const persisted = expected.success && JSON.stringify(getLocalProject(project.id)) === JSON.stringify(expected.data);
+  return { project: written, synced: false, persisted };
+}
+
 export async function saveProject(project: Project): Promise<SaveResult> {
-  const localProject = saveLocalProject({ ...project, updated_at: new Date().toISOString() });
-  if (!syncEnabled) return { project: localProject, synced: false };
+  const local = saveInBrowser(project);
+  const localProject = local.project;
+  if (!syncEnabled) return local;
 
   try {
     const response = await fetch("/api/projects", {
@@ -57,15 +67,16 @@ export async function saveProject(project: Project): Promise<SaveResult> {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(localProject),
     });
-    if (!response.ok) {
-      return { project: localProject, synced: false, error: await response.text() };
-    }
+    if (!response.ok) return { ...local, error: "sync_failed" };
     const data = (await response.json()) as { projects?: Project[] };
-    const saved = data.projects?.[0] ? { ...data.projects[0], synced: true } : localProject;
-    saveLocalProject(saved);
-    return { project: saved, synced: true };
-  } catch (error) {
-    return { project: localProject, synced: false, error: (error as Error).message };
+    const parsed = ProjectSchema.safeParse(data.projects?.[0]);
+    if (!parsed.success || parsed.data.id !== project.id) return { ...local, error: "unconfirmed" };
+    const saved = { ...parsed.data, synced: true };
+    // A response for an earlier edit must not replace a newer local revision.
+    if (getLocalProject(project.id)?.updated_at === localProject.updated_at) saveLocalProject(saved);
+    return { project: saved, synced: true, persisted: true };
+  } catch {
+    return { ...local, error: "sync_failed" };
   }
 }
 

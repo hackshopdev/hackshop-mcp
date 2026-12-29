@@ -1,3 +1,4 @@
+import { SharePublic } from "@/components/SharePublic";
 import { StartHere } from "@/components/StartHere";
 import { BuildShort } from "@/components/shorts/BuildShort";
 import { LanguageSwitchLink } from "@/components/lang/LanguageSwitchLink";
@@ -23,6 +24,10 @@ type Props = { params: Promise<{ slug: string }> };
 type Translation = { bodyHtml: string; faq: { q: string; a: string }[] };
 const translations: Record<string, Translation> = bodies;
 const japanesePublicationDate = "2026-12-11";
+function japaneseUpdate(slug: string) {
+  return slug === "muse-on-a-raspberry-pi" ? "2026-12-29" : japanesePublicationDate;
+}
+
 export const dynamicParams = false;
 // Translated articles pair with an English page. Japanese originals (lib/japanese/originals.json) have none.
 export const generateStaticParams = () => [
@@ -42,7 +47,7 @@ export async function generateMetadata({ params }: Props) {
   const { title, summary } = editorialCopy(post);
   const path = "/resources/" + post.slug;
   const meta = japaneseMetadata(path, title, summary);
-  return { ...meta, openGraph: { ...meta.openGraph, type: "article", publishedTime: japanesePublicationDate, modifiedTime: japanesePublicationDate } } as const;
+  return { ...meta, openGraph: { ...meta.openGraph, type: "article", publishedTime: japanesePublicationDate, modifiedTime: japaneseUpdate(slug) } } as const;
 }
 
 export default async function Page({ params }: Props) {
@@ -62,7 +67,7 @@ export default async function Page({ params }: Props) {
   const graph = [
     { "@type": "Article", headline: title, description: summary, inLanguage: "ja", mainEntityOfPage: url,
       ...(pictures.length > 0 ? { image: pictures } : {}),
-      datePublished: japanesePublicationDate, dateModified: japanesePublicationDate,
+      datePublished: japanesePublicationDate, dateModified: japaneseUpdate(slug),
       author: { "@type": "Organization", name: "Hackshop" },
       translationOfWork: { "@type": "Article", url: "https://www.hackshop.dev" + path, inLanguage: "en", datePublished: post.publishedAt, dateModified: post.updatedAt } },
     ...(translation.faq.length > 0 ? [{ "@type": "FAQPage", inLanguage: "ja", mainEntity: translation.faq.map(item => ({
@@ -72,7 +77,18 @@ export default async function Page({ params }: Props) {
   return <ContentPage category={clusters[post.cluster ?? "field-guides"]} title={title} intro={summary} picture={lead && <LeadPicture lead={lead} locale="ja" />}
     action={<StartHere path={path} locale="ja" placement="top" />}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c") }} />
-    <p className={styles.dateline}>原文更新 <time dateTime={post.updatedAt}>{post.updatedAt}</time> · <LanguageSwitchLink href={path} to="en">English</LanguageSwitchLink></p>
+    <p className={styles.dateline}>原文更新 <time dateTime={post.updatedAt}>{post.updatedAt}</time> · <LanguageSwitchLink href={path} to="en">English</LanguageSwitchLink>{" "}
+      <SharePublic path={"/ja" + path} label="ガイドを共有" />
+    </p>
+    {post.slug === "muse-on-a-raspberry-pi" && (
+      <div className={styles.body}>
+        <aside>
+          <strong>ラズパイとESP32、どちらを選ぶ？</strong>
+          <p>ファイル操作やコマンドの実行には、このページのLinux SDKを使います。ボタンを押して話し、画面で返事を読みたいなら、<Link href="/ja/uses/ai-charm">ESP32で作るAIチャーム</Link>が向いています。</p>
+          <Link href="/ja/tools/does-my-board-run-muse">手元のボードで使える機能を調べる</Link>
+        </aside>
+      </div>
+    )}
     {ARTICLE_PROJECTS[post.slug] && <MakeThis projects={ARTICLE_PROJECTS[post.slug]} locale="ja" surface="article" boardName={null} />}
     {/* Only checked-in editorial HTML. The translation process escapes text and retains the source document markup. */}
     <BuildShort path={`/resources/${post.slug}`} locale="ja" />

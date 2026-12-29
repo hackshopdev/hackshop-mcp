@@ -1,3 +1,4 @@
+import { SharePublic } from "@/components/SharePublic";
 import { StartHere } from "@/components/StartHere";
 import { BuildShort } from "@/components/shorts/BuildShort";
 import { withStock } from "@/lib/ui/stock";
@@ -154,6 +155,7 @@ export default async function ResourceArticle({ params }: Props) {
           <div className={styles.articleMeta}>
             <span>{post.readingMinutes} minute read</span>
             <span>Reviewed {reviewed}</span>
+            <SharePublic path={`/resources/${post.slug}`} label="Share guide" />
           </div>
           <div className={styles.tags}>
             {post.tags.map((tag) => (

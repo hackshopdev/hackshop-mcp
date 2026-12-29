@@ -329,3 +329,39 @@ describe("Japanese originals: content rules", () => {
     }
   });
 });
+
+describe("Search journeys in the Japanese edition", () => {
+  it("answers the community-device question before pairing and sends people to a board or project", async () => {
+    const intro = (await render("muse-gadgets-hajimekata")).split('<aside class="editorial-answer">')[0];
+    expect(visibleText(intro)).toContain("コミュニティデバイスとは");
+    expect(hrefs(intro)).toEqual(expect.arrayContaining([
+      "/ja/tools/does-my-board-run-muse", "/ja/uses/ai-charm", "/ja/resources/muse-on-a-raspberry-pi",
+    ]));
+  });
+
+  it("sends DIY searches directly from the battery answer to the build", async () => {
+    const intro = (await render("muse-battery-shouhi")).split('<aside class="editorial-answer">')[0];
+    expect(hrefs(intro)).toContain("/ja/uses/ai-charm");
+  });
+
+  it("helps Pi owners choose the Linux SDK or a display project with the vocabulary they use", async () => {
+    const meta = await articlePage.generateMetadata(props(translatedExample));
+    expect(meta.title).toMatch(/ラズパイ/);
+    const markup = await render(translatedExample);
+    expect(hrefs(markup)).toContain("/ja/tools/does-my-board-run-muse");
+    expect(hrefs(markup)).toContain("/ja/uses/ai-charm");
+    expect(jsonLd(markup)["@graph"][0].dateModified).toBe(meta.openGraph.modifiedTime);
+  });
+});
+
+it("allows a Pi reader to preview the public bill of materials or share without saving first", async () => {
+  const piPage = await render(translatedExample);
+  expect(hrefs(piPage)).toContain("/ja/build/raspberry-pi-4b");
+  expect(visibleText(piPage)).toContain("ガイドを共有");
+});
+
+it("reflects the current optional live calling mode in both the guide and FAQ", () => {
+  const guide = getJapaneseOriginal("muse-gadgets-hajimekata")!;
+  expect(guide.bodyHtml.includes("MUSE_CALLS=1")).toBe(true);
+  expect(guide.faq.find(entry => entry.q.includes("声で聞け"))?.a).toMatch(/ライブ音声/);
+});

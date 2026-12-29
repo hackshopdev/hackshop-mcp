@@ -95,3 +95,31 @@ export function notFoundProperties(
 export function sendNotFound(send: NavSend, pathname: string, referrer: string): void {
   send("page_not_found", notFoundProperties(pathname, referrer));
 }
+
+// Exactly matched storefronts only. Seller clicks are shopping intent, never orders.
+const RETAILERS = new Map(Object.entries({
+  "amazon.com": "amazon", "amazon.co.jp": "amazon_jp", "amazon.co.uk": "amazon_uk", "amzn.to": "amazon",
+  "ebay.com": "ebay", "waveshare.com": "waveshare", "shop.m5stack.com": "m5stack",
+  "switch-science.com": "switch_science", "akizukidenshi.com": "akizuki", "sengoku.co.jp": "sengoku",
+  "seeedstudio.com": "seeed", "store.freenove.com": "freenove", "adafruit.com": "adafruit",
+  "raspberrypi.com": "raspberry_pi", "digikey.com": "digikey", "sparkfun.com": "sparkfun",
+  "lilygo.cc": "lilygo", "pishop.us": "pishop", "walmart.com": "walmart", "itead.cc": "itead",
+  "shop.geekmagic.cc": "geekmagic", "ulanzi.com": "ulanzi", "clockworkpi.com": "clockworkpi",
+}));
+
+export function sellerClick(href: string, pathname: string, device?: string | null) {
+  try {
+    const url = new URL(href);
+    if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
+    const seller = RETAILERS.get(url.hostname.replace(/^www\./, ""));
+    if (!seller || /^\/(wiki|blog|learn|docs|documentation|help|support|community|tutorials?|downloads?)(\/|$)/i.test(url.pathname)) return null;
+    if (seller === "raspberry_pi" && !url.pathname.startsWith("/products/")) return null;
+    const ja = /^\/ja(?:\/|$)/.test(pathname);
+    const section = pathname.split("/")[ja ? 2 : 1];
+    return {
+      seller, locale: ja ? "ja" : "en",
+      section: /^(build|devices|gallery|guides|kits|models|muse|projects|resources|store|tools|uses|workbench)$/.test(section) ? section : "other",
+      ...(device && /^[a-z0-9-]{1,85}$/.test(device) ? { device_id: device } : {}),
+    };
+  } catch { return null; }
+}

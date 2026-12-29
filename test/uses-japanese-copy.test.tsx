@@ -33,3 +33,12 @@ describe("Japanese copy on /ja/uses", () => {
     }
   });
 });
+
+it("distinguishes a DIY SDK build from Meta's Charm and connects the setup and battery guides", () => {
+  const useCase = USE_CASES.find((item) => item.slug === "ai-charm")!;
+  expect(useCase.metaTitle.ja).toMatch(/Muse Charm.*自作/);
+  const page = renderToStaticMarkup(createElement(UseCasePage, { useCase, locale: "ja" }));
+  expect(page.includes("Metaの純正品「Muse Charm」")).toBe(true);
+  expect(page.includes('href="/ja/resources/muse-gadgets-hajimekata"')).toBe(true);
+  expect(page.includes('href="/ja/resources/muse-battery-shouhi"')).toBe(true);
+});

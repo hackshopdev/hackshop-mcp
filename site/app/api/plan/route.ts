@@ -1,3 +1,4 @@
+import { qaVisit } from "../../../lib/analytics-context";
 import { NextResponse } from "next/server";
 import { formatInputError } from "../../../lib/core/errors";
 import { planGadget, planGadgetInput } from "../../../lib/core/plan-gadget";
@@ -65,10 +66,15 @@ async function handlePlan(request: Request, body: unknown) {
   }
 
   const output = planGadget(parsed.data, loadCoreContext());
+  const headers = request.headers;
+  if (["dnt", "sec-gpc", "x-hackshop-opt-out"].some(name => headers.get(name) === "1")) return json(output, 200);
+  const qa = headers.get("x-hackshop-qa") === "1" || qaVisit(new URL(request.url).searchParams, headers.get("user-agent") ?? "");
   await captureServerEvent({
     event: "plan_requested",
     distinctId: anonymousRequestId(request),
     properties: {
+      qa_traffic: qa,
+      ...(qa ? { is_internal: true, pb_traffic_type: "qa" } : {}),
       need_count: output.inferred_needs.length,
       fit: output.fit,
       pick_count: output.picks.length,
