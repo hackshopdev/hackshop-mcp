@@ -59,3 +59,14 @@ it("keeps a completed lookup distinct from a found or verified result", async ()
   expect(events.map(x => x.properties.tool_outcome)).toEqual(["not_found", "not_found", "unknown"]);
   expect(events.every(x => x.properties.ok === true)).toBe(true);
 });
+
+it("does not count risk-filtered results as a missing catalog entry or log the search", async () => {
+  const events = capture();
+  const search = (args: object) => post(JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "find_firmware_playbooks", arguments: args } }));
+  await search({ query: "zzqqlocalprivate" });
+  await search({ query: "tasmota", device_id: "shelly-1", risk_tolerance: "moderate" });
+  await search({ query: "ＳｏｕｎｄＴｏｕｃｈ　１０" });
+  expect(events.map(x => x.properties.tool_outcome)).toEqual(["not_found", "filtered", "found"]);
+  expect(events.every(x => x.properties.ok)).toBe(true);
+  expect(JSON.stringify(events)).not.toMatch(/zzqqlocalprivate|shelly-1|tasmota|Ｓｏｕｎｄ/);
+});

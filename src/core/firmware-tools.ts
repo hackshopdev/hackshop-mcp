@@ -71,10 +71,13 @@ const INTERVENTION_ORDER: Record<FirmwareIntervention, number> = {
 
 export function findFirmwarePlaybooks(
   input: z.infer<typeof findFirmwarePlaybooksInput>,
-  ctx: FirmwareContext,
+  ctx: FirmwareContext & Partial<Pick<CoreContext, "siteUrl">>,
 ) {
   // The playbooks are in English, so add a Japanese query's device words in English.
-  const queryTokens = tokens(`${input.query} ${englishQuery(input.query) ?? ""}`);
+  // Normalize full-width input for text search only. Keep exact device IDs and
+  // hardware compatibility checks on their existing, separate paths.
+  const query = input.query.normalize("NFKC");
+  const queryTokens = tokens(`${query} ${englishQuery(query) ?? ""}`);
   const tolerance = input.risk_tolerance ?? "moderate";
   const limit = input.limit ?? 5;
   const devices = new Map(ctx.catalog.map((device) => [device.id, device]));
@@ -123,8 +126,16 @@ export function findFirmwarePlaybooks(
   // Say when the risk filter hid matching playbooks, so "no matches" isn't read as "no playbook".
   const hidden = scored.filter((match) => !match.withinRisk).length;
 
+  const base = (ctx.siteUrl ?? "https://www.hackshop.dev").replace(/\/+$/, "");
   return {
     matches,
+    ...(!matches.length && !hidden ? {
+      browse: {
+        url: base + "/firmware",
+        url_ja: base + "/ja/firmware",
+        hint: "Check the exact model and generation against the catalog. If it is missing, report that coverage is unknown. Never substitute a similar device.",
+      },
+    } : {}),
     ...(hidden > 0
       ? {
         hidden_by_risk_tolerance: hidden,

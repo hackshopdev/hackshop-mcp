@@ -72,7 +72,11 @@ function toolOutcome(output: unknown): string | undefined {
     return output.status;
   if ("ready_to_prepare" in output && typeof output.ready_to_prepare === "boolean")
     return output.ready_to_prepare ? "ready" : "blocked";
-  if ("matches" in output && Array.isArray(output.matches)) return output.matches.length ? "found" : "not_found";
+  if ("matches" in output && Array.isArray(output.matches)) {
+    if (output.matches.length) return "found";
+    if ("hidden_by_risk_tolerance" in output && typeof output.hidden_by_risk_tolerance === "number" && output.hidden_by_risk_tolerance > 0) return "filtered";
+    return "not_found";
+  }
 }
 
 const INVALID_PARAMS_CODE = -32602;
