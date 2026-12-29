@@ -37,9 +37,21 @@ const projectNotes: Record<string, string> = {
   "valetudo-dreame-l10-pro": "Valetudo の対応には製造時の版と純正ファームウェアの版が関わります。この記録では後者を特定していないため、RLS5L の表記だけでは対応を判断できません。",
 };
 export function firmwareNote(p: FirmwarePlaybook) { return projectNotes[p.id]; }
+// Echo generations share a product name. Keep the generation and any year
+// from the reviewed catalog in both the article heading and the search result.
+function echoLabel(p: FirmwarePlaybook) {
+  return p.targets[0].marketing_name.replace(
+    / \((\d+)(?:st|nd|rd|th) Generation(?:, (\d{4}))?\)/,
+    (_, generation, year) => `（第${generation}世代${year ? "、" + year + "年" : ""}）`,
+  );
+}
 export function firmwareTitle(p: FirmwarePlaybook) {
+  if (p.id.startsWith("techo5-echo-")) return echoLabel(p) + "とTECHO5の対応条件";
   return p.targets[0].marketing_name + " の対応条件";
 }
 export function firmwareDescription(p: FirmwarePlaybook) {
+  if (p.id.startsWith("techo5-echo-")) {
+    return `${echoLabel(p)}はTECHO5の対象？ 機種の見分け方と照合に必要な情報、注意点、出典の確認日をまとめました。互換性の資料区分は「${compatibility[p.compatibility]}」です。`;
+  }
   return p.targets[0].marketing_name + " を対象とする「" + interventions[p.intervention] + "」の記録です。互換性の資料区分は「" + compatibility[p.compatibility] + "」。対象の識別情報と出典の確認日を掲載します。";
 }
