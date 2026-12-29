@@ -12,6 +12,7 @@ import {
   needLabel,
   pathOf,
   requestPlan,
+  PlanRequestError,
   type PlanBuildGuide,
   type PlanDevice,
   type PlanPick,
@@ -88,7 +89,11 @@ export function GadgetPlanner({
   const latestRequest = useRef(0);
   const resultsRef = useRef<HTMLDivElement | null>(null);
 
-  const run = async (nextIdea: string = idea, nextAnswers: IntakeAnswers = answers) => {
+  const run = async (
+    nextIdea: string = idea,
+    nextAnswers: IntakeAnswers = answers,
+    trigger: "manual" | "automatic" | "prefill" | "refine" | "example" = "manual",
+  ) => {
     const text = nextIdea.trim();
     const clean = cleanAnswers(nextAnswers);
     const chips = Object.keys(clean).length;
@@ -102,30 +107,41 @@ export function GadgetPlanner({
     setError(null);
     const fromAnswers = planInputFromAnswers(clean);
     const fields = ja ? japanesePlanFields(text, fromAnswers) : fromAnswers;
+    const context = { trigger, locale: ja ? "ja" : "en", cta_surface: source, run_number: Math.min(requestId, 99) };
+    const started = performance.now();
+    const outcome = () => ({ ...context, elapsed_ms: Math.round(performance.now() - started) });
     track("plan_submitted", {
+      ...context,
       has_budget: fields.budget_usd !== undefined,
       has_text: text.length >= 3,
       answers: chips,
-      cta_surface: source,
     });
     try {
       const data = await requestPlan({
         idea: text.length >= 3 ? text : ideaFromAnswers(clean),
         ...fields,
       });
-      if (requestId !== latestRequest.current) return;
+      if (requestId !== latestRequest.current) {
+        track("plan_superseded", outcome());
+        return;
+      }
       setResult(data);
       setStatus("done");
       track("plan_results_shown", {
         fit: data.fit ?? null,
         picks: data.picks.length,
-        cta_surface: source,
+        intake_complete: data.intake?.complete ?? false,
+        ...outcome(),
       });
       window.requestAnimationFrame(() => {
         resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
     } catch (err) {
-      if (requestId !== latestRequest.current) return;
+      if (requestId !== latestRequest.current) {
+        track("plan_superseded", outcome());
+        return;
+      }
+      track("plan_failed", { ...outcome(), reason: err instanceof PlanRequestError ? err.reason : "network" });
       setError((err as Error).message);
       setStatus("error");
     }
@@ -135,7 +151,7 @@ export function GadgetPlanner({
     if (!autoRun || ranQuery.current) return;
     if (initialIdea.trim().length < 3) return;
     ranQuery.current = true;
-    void run(initialIdea, {});
+    void run(initialIdea, {}, "automatic");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoRun]);
 
@@ -150,7 +166,7 @@ export function GadgetPlanner({
       if (hasAnswers(prefill.answers)) setAnswers(prefill.answers);
       if (prefill.idea.trim().length >= 3 || hasAnswers(prefill.answers)) {
         track("plan_prefilled", { answers: Object.keys(prefill.answers).length, cta_surface: source });
-        void run(prefill.idea, prefill.answers);
+        void run(prefill.idea, prefill.answers, "prefill");
       }
     } catch {
       // ignore malformed URLs
@@ -173,9 +189,11 @@ export function GadgetPlanner({
       ]);
       const project = createIdeaProject({ idea: text, source: `idea_${source}` });
       const saved = await saveProjectFor(project, isSignedInNow());
+      if (!saved.persisted) throw new Error("storage_unavailable");
       track("idea_saved", {});
       router.push(`${ja ? "/ja" : ""}/projects/${saved.project.id}`);
     } catch {
+      track("idea_save_failed", { cta_surface: source });
       setSaving(false);
       setSaveFailed(true);
     }
@@ -192,7 +210,7 @@ export function GadgetPlanner({
       cta_surface: source,
     });
     // Results on screen: refine them right away.
-    if (status !== "idle") void run(idea, next);
+    if (status !== "idle") void run(idea, next, "refine");
   };
 
   const chipCount = Object.keys(cleanAnswers(answers)).length;
@@ -209,7 +227,7 @@ export function GadgetPlanner({
         className={styles.form}
         onSubmit={(event) => {
           event.preventDefault();
-          void run();
+          if (canSubmit) void run();
         }}
       >
         <fieldset className={styles.intake}>
@@ -260,7 +278,7 @@ export function GadgetPlanner({
           placeholder={ja ? "例：冷蔵庫に家族の予定を表示したい" : "e.g. A little screen on the fridge that shows the family calendar"}
           onChange={(event) => setIdea(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+            if (canSubmit && !event.nativeEvent.isComposing && event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
               event.preventDefault();
               void run();
             }
@@ -285,7 +303,7 @@ export function GadgetPlanner({
           {chipCount > 0 ? (
             <button type="button" className={styles.clear} onClick={() => {
               setAnswers({});
-              if (status !== "idle") void run(idea, {});
+              if (status !== "idle") void run(idea, {}, "refine");
             }}>
               {ja ? "選択をリセット" : "Clear answers"}
             </button>
@@ -304,7 +322,7 @@ export function GadgetPlanner({
               className={styles.exampleChip}
               onClick={() => {
                 setIdea(example);
-                void run(example, answers);
+                void run(example, answers, "example");
               }}
             >
               {example}
@@ -378,6 +396,7 @@ function Results({
           <span className={ui.pill}>{ja ? "Muse が動くボード" : "Anything that runs Muse"}</span>
         )}
       </div>
+      <PlanExplanation result={result} ja={ja} />
       {result.use_case ? <UseCaseLink useCase={result.use_case} ja={ja} source={source} /> : null}
       {result.warnings?.map((warning) => (
         <div className={styles.warning} key={warning}>
@@ -411,6 +430,24 @@ function Results({
         <p className={styles.askMore}>{ja ? "上の質問で条件を追加すると、候補を絞り込めます。" : "Not quite right? Pick an answer above to narrow it down."}</p>
       ) : null}
     </div>
+  );
+}
+
+/** Feature coverage alone never promises that a board can do the whole job. */
+export function PlanExplanation({ result, ja }: { result: PlanResponse; ja: boolean }) {
+  const first = result.picks[0];
+  const total = result.inferred_needs.length;
+  if (!first?.needs_met || !total || result.fit === "unknown" || result.fit === "none") return null;
+  const met = result.inferred_needs.filter(need => first.needs_met?.includes(need)).length;
+  return (
+    <details className={styles.ranking} onToggle={event => {
+      if (event.currentTarget.open) track("plan_ranking_opened", { locale: ja ? "ja" : "en", fit: result.fit });
+    }}>
+      <summary>{ja ? `最初の候補は${total}つの条件のうち${met}つに対応。選定の基準は？` : `The first board covers ${met} of ${total} requested ${total === 1 ? "feature" : "features"}. Why this order?`}</summary>
+      <p>{ja
+        ? "まず必須の機能を優先します。対応できる数が同じなら、手持ちのボード、部品込みの予算、前回確認した在庫を順に考慮します。公式サポートや設置場所との相性も比べます。見積もりは米ドルです。購入前に販売店で価格と在庫をご確認ください。"
+        : "Required features come first. When boards tie on those, we favor hardware you own, then options that fit your budget including parts, then boards without a stock warning. We also weigh support and size. Estimates are in US dollars. Check current prices and stock with the seller."}</p>
+    </details>
   );
 }
 
@@ -531,7 +568,7 @@ function PickCard({
         </div>
         <h3>{pick.name}</h3>
         {price ? <p className={styles.price}>{ja ? price.replace("Board ", "ボード本体 ").replace(/about /i, "部品込みで約 ").replace(" with cable/parts", "") : price}</p> : null}
-        {ja && pick.needs_met?.includes("voice") && pick.platform_id.startsWith("muse-") ? <p className={styles.why}>Muse の返答はテキストです。読み上げには別途、音声合成が必要です。</p> : null}
+        {ja && pick.needs_met?.includes("voice") && pick.platform_id.startsWith("muse-") ? <p className={styles.why}>標準の音声メモには文字で返答します。音声で会話したい場合は、ライブ音声通話への対応をご確認ください。</p> : null}
         {why ? (ja ? <details className={styles.why}><summary>選定理由とボードの補足（英語）</summary><p lang="en">{why}</p></details> : <p className={styles.why}>{why}</p>) : null}
         {pick.needs_met && pick.needs_met.length > 0 ? (
           <div className={ui.pillRow}>
@@ -571,7 +608,7 @@ function PickCard({
             prompt={ja ? boardPromptJa(pick.name, pick.device_id, idea) : boardAgentPrompt({ name: pick.name, deviceId: pick.device_id, idea })}
             surface={`planner_${source}`}
           />
-          <Link className={styles.textLink} href={`${ja ? "/ja" : ""}${pathOf(pick.build_page_url)}`}>
+          <Link data-plan-preview="planner" className={styles.textLink} href={`${ja ? "/ja" : ""}${pathOf(pick.build_page_url)}`}>
               {ja ? "組み立て手順" : "See the steps"}
           </Link>
           {details ? (

@@ -120,6 +120,17 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
         </ul>
       </section>
 
+      {ja && useCase.slug === "ai-charm" && (
+        <section className={styles.section} aria-labelledby="charm-difference">
+          <h2 id="charm-difference">Muse Charmとの違いは？</h2>
+          <p>Metaの純正品「Muse Charm」は専用端末です。ここで作るのは、Waveshare 1.75CにMuse Gadget SDKを入れて使うコミュニティデバイスです。画面で返事を読むところから始められます。持ち歩くなら、電池と取り付け方法も先に決めておきましょう。</p>
+          <ul className={styles.getList}>
+            <li><Link href="/ja/resources/muse-gadgets-hajimekata">アプリの設定とペアリング手順を読む</Link></li>
+            <li><Link href="/ja/resources/muse-battery-shouhi">Muse Charmと自作ボードの電池の違いを確認する</Link></li>
+          </ul>
+        </section>
+      )}
+
       <BuildShort path={`/uses/${useCase.slug}`} locale={locale} />
 
       <section className={styles.section} aria-labelledby="how">

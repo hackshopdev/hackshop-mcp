@@ -45,6 +45,8 @@ export function saveLocalProject(project: Project): Project {
 export function saveLocalProjects(projects: Project[]): Project[] {
   const byId = new Map<string, Project>();
   for (const project of [...listLocalProjects(), ...projects]) {
+    const previous = byId.get(project.id);
+    if (previous && !previous.synced && Date.parse(previous.updated_at) > Date.parse(project.updated_at)) continue;
     byId.set(project.id, project);
   }
   const next = [...byId.values()].sort(compareUpdatedDesc).slice(0, MAX_PROJECTS);

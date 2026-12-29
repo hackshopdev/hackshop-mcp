@@ -2,7 +2,7 @@
 .clear { min-height: 40px; padding: 6px 14px; border: 1px solid var(--hs-line); border-radius: 10px; background: transparent; color: var(--hs-soft); font: inherit; font-size: 14px; cursor: pointer; }
 .clear:hover { border-color: var(--hs-line-strong); }
 .owned { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-.owned button { min-height: 36px; padding: 4px 14px; border: 1px solid var(--hs-accent); border-radius: 999px; background: var(--hs-accent-soft); color: var(--hs-accent-text); font: inherit; font-size: 14px; cursor: pointer; }
+.owned button { min-height: 44px; max-width: 100%; overflow-wrap: anywhere; padding: 4px 14px; border: 1px solid var(--hs-accent); border-radius: 999px; background: var(--hs-accent-soft); color: var(--hs-accent-text); font: inherit; font-size: 14px; cursor: pointer; }
 .filter { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; padding: 10px 0; background: var(--hs-bg); }
 .filter input { flex: 1 1 260px; min-height: 48px; padding: 10px 14px; border: 1px solid var(--hs-line); border-radius: 10px; background: var(--hs-panel); color: var(--hs-text); font: inherit; }
 .filter span { color: var(--hs-muted); font-size: 14px; }

@@ -570,6 +570,11 @@
             "type": "string",
             "format": "uri"
           },
+          "build_page_url_ja": {
+            "type": "string",
+            "format": "uri",
+            "description": "Public Japanese instructions for this board."
+          },
           "agent_brief_url": {
             "type": "string",
             "format": "uri"
@@ -803,6 +808,19 @@
             "type": "array",
             "items": {
               "type": "object"
+            }
+          },
+          "next_call": {
+            "type": "object",
+            "description": "Optional read-only MCP tools/call params for a matching board. Check the remaining questions, stock and warnings with the person first.",
+            "required": ["name", "arguments"],
+            "properties": {
+              "name": { "type": "string", "const": "get_build_plan" },
+              "arguments": {
+                "type": "object",
+                "required": ["device_id"],
+                "properties": { "device_id": { "type": "string" } }
+              }
             }
           },
           "next_steps": {

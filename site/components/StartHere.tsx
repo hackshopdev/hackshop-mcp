@@ -22,7 +22,9 @@ export function StartHere({ path, locale, placement }: { path: string; locale: U
         {copy.options.map(({ deviceId, name, note, owned }) => (
           <li key={deviceId} className={styles.option}>
             <div className={styles.text}>
-              <strong>{name}</strong>
+              <Link data-plan-preview={placement} className={styles.preview} href={`${ja ? "/ja" : ""}/build/${deviceId}`} prefetch={false}>
+                <strong>{name}</strong>
+              </Link>
               {owned ? null : <span className={styles.price}>{boardPriceLabel(deviceId, locale)}</span>}
               <span className={styles.note}>{note[locale]}</span>
             </div>

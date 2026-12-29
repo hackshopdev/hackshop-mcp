@@ -1,3 +1,4 @@
+import { REFUSED_JAPANESE_FEATURES } from "../core/japanese-terms";
 import { japaneseSellersSentence } from "../japanese-sellers";
 import type { IntakeQuestionId, PlanRequestFromAnswers } from "../ui/intake";
 
@@ -26,6 +27,7 @@ export const needsJa: Record<string, string> = {
 // Translate common positive requests into the existing structured API fields.
 // The user's own description remains intact in both the request and saved build.
 const cues: [string, RegExp][] = [
+  ["linux", /ラズパイ|ラズベリーパイ/],
   ["voice", /話しかけ|音声入力|会話したい/], ["touch", /タッチ式|タッチ操作|タッチ画面/],
   ["screen", /表示したい|画面を使|タッチ式|タッチ画面/], ["air-sensors", /空気質を測|空気の汚れ|換気の目安/],
   ["camera", /カメラで|撮影したい/], ["battery", /ポケットに入|電池で|バッテリーで/],
@@ -33,7 +35,7 @@ const cues: [string, RegExp][] = [
 ];
 
 export function japanesePlanFields(text: string, selected: PlanRequestFromAnswers): PlanRequestFromAnswers {
-  const phrases = text.normalize("NFKC").split(/[。、！？,;\n]|けれど|けど/);
+  const phrases = text.normalize("NFKC").replace(REFUSED_JAPANESE_FEATURES, " ").split(/[。、！？,;\n]|けれど|けど/);
   const positive = phrases.filter((phrase) => !/不要|いらない|要らない|使わない|なし|なくて|なくても/.test(phrase)).join("、");
   const inferred = cues.filter(([, pattern]) => pattern.test(positive)).map(([need]) => need);
   const needs = [...new Set([...(selected.needs ?? []), ...inferred])];

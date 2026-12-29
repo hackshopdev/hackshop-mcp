@@ -1,5 +1,6 @@
 "use client";
 
+import { SharePublic } from "@/components/SharePublic";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { track } from "@/lib/analytics";
@@ -50,7 +51,7 @@ const comparisonExamples: Record<OsId, { before: string; added: string }> = {
   linux: { before: "/dev/ttyUSB0", added: "/dev/ttyACM0" },
 };
 
-function ComparePorts({ os, ja }: { os: OsId; ja: boolean }) {
+function ComparePorts({ os, ja, boardId }: { os: OsId; ja: boolean; boardId?: string }) {
   const [before, setBefore] = useState("");
   const [after, setAfter] = useState("");
   const [result, setResult] = useState<string[] | null>(null);
@@ -87,6 +88,13 @@ function ComparePorts({ os, ja }: { os: OsId; ja: boolean }) {
           : <p><strong>{result.join(", ")}</strong> · {result.length === 1
             ? (ja ? "USB を抜いてこのポートが消えることを確認し、接続し直して Arduino IDE の「ツール」→「ポート」で選びます。" : "Unplug once to confirm this port disappears, then reconnect and select it under Tools → Port in Arduino IDE.")
             : (ja ? "複数のポートが追加されました。機種の資料で書き込みに使うポートを確認してください。" : "Several ports appeared. Check your board guide for the programming interface before selecting one.")}</p>)}
+        {result && result.length > 0 && (
+          <p>
+            <Link href={`${ja ? "/ja" : ""}/tools/does-my-board-run-muse${boardId ? "?board=" + boardId : ""}#check`}>
+              {ja ? "このボードで使えるMuseの機能と注意点を確認" : "Check Muse compatibility and precautions for your board"}
+            </Link>
+          </p>
+        )}
       </div>
     </section>
   );
@@ -178,6 +186,11 @@ export function PortFinder({ locale = "en" }: { locale?: "en" | "ja" }) {
 
   return (
     <div className={styles.finder} data-testid="port-finder">
+      <nav className={styles.jumps} aria-label={ja ? "ポートの確認方法" : "Port troubleshooting"}>
+        <a href="#compare-ports">{ja ? "接続前後を比較" : "Compare port lists"}</a>
+        <a href="#not-showing">{ja ? "ポートが出ない" : "Port missing in Arduino IDE?"}</a>
+        <Link href={`${ja ? "/ja" : ""}/tools/esp32-usb-driver-finder`}>{ja ? "USBドライバーを探す" : "Find a USB driver"}</Link>
+      </nav>
       <div className={`${shared.panel} ${styles.controls}`}>
         <fieldset className={shared.segmented}>
           <legend>{ja ? "パソコンの OS" : "Your computer"}</legend>
@@ -269,7 +282,9 @@ export function PortFinder({ locale = "en" }: { locale?: "en" | "ja" }) {
         ) : null}
       </div>
 
-      <ComparePorts key={os} os={os} ja={ja} />
+      <ComparePorts key={os} os={os} ja={ja} boardId={entry?.id} />
+
+      <SharePublic path={`${ja ? "/ja" : ""}/tools/esp32-port-finder`} label={ja ? "ツールのリンクだけを共有" : "Share tool without port data"} />
 
       <section className={`${shared.panel} ${styles.detector}`} aria-labelledby="usb-detect-title">
         <div className={styles.detectorHead}>

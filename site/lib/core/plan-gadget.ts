@@ -11,6 +11,7 @@ import {
   findBuildGuides,
   type BuildGuideResult,
 } from "./build-guides.js";
+import { REFUSED_JAPANESE_FEATURES } from "./japanese-terms.js";
 import { aiBoardsInIdea, aiBoardsIn, namedOwnedBoards } from "./device-names.js";
 import { findFirmwarePlaybooks } from "./firmware-tools.js";
 import { findReverseEngineeringExamples } from "./reverse-engineering-tools.js";
@@ -242,6 +243,8 @@ export interface PlanGadgetOutput {
   warnings: string[];
   /** Instructions for the calling agent: which tools or fields to use next. */
   agent_hints: string[];
+  /** Optional read-only preview for an exact match. Never authorizes a purchase or flash. */
+  next_call?: { name: "get_build_plan"; arguments: { device_id: string } };
   /** Parts of the idea these boards can't do (movement, 3D scanning, pumps, mains switching...). */
   out_of_scope: ScopeLimitId[];
   /** Related build guides and other hackshop tools worth calling for this idea. */
@@ -274,6 +277,7 @@ export interface PlanGadgetOutput {
     stock: { status: "out_of_stock" | "end_of_life"; checked: string } | null;
     difficulty: PlanGadgetPickDifficulty | null;
     build_page_url: string;
+    build_page_url_ja: string;
     agent_brief_url: string;
     links: string[];
     build_command: string;
@@ -389,6 +393,7 @@ const NEED_KEYWORDS: Record<Need, string[]> = {
 // Japanese words for the same needs and sizes, matched as substrings. Only
 // words whose meaning is unambiguous in a gadget idea.
 const NEED_KEYWORDS_JA: Partial<Record<Need, string[]>> = {
+  linux: ["ラズパイ", "ラズベリーパイ"],
   voice: ["声", "話す", "話せ", "話し", "会話", "音声", "しゃべ", "喋"],
   screen: ["画面", "ディスプレイ", "表示"],
   touch: ["タッチ"],
@@ -419,7 +424,7 @@ const NEGATED_PHRASES = new RegExp(
     "\\bscreenless\\b",
     "\\bno\\s+(?:budget(?:\\s+limit)?|limit|price\\s+limit)\\b",
     "\\bunlimited\\s+budget\\b",
-    "(?:(?:カメラ|マイク|画面|タッチ|電池)(?:や|と|も|、|・)?)+(?:は|が)?(?:なし|無し|不要|いらない|要らない)",
+    REFUSED_JAPANESE_FEATURES.source,
   ].join("|"),
   "gi",
 );
@@ -836,7 +841,8 @@ export function planGadget(
     }
   }
 
-  const sort = candidateSort(budgetUsd);
+  const preferredPi = namedPi(idea);
+  const sort = candidateSort(budgetUsd, preferredPi);
   candidates.sort(sort);
 
   // "Workable" boards meet every hard need, or as many as any board can.
@@ -877,6 +883,7 @@ export function planGadget(
       stock: candidate.device.stock ? { ...candidate.device.stock } : null,
       difficulty,
       build_page_url: plan.urls.build_page,
+      build_page_url_ja: ctx.siteUrl.replace(/\/+$/, "") + "/ja/build/" + candidate.device.id,
       agent_brief_url: plan.urls.build_md,
       links: candidate.device.firmware_links,
       build_command: candidate.board.build,
@@ -983,6 +990,11 @@ export function planGadget(
     ...(reuse ? [reusePointers ? DEVICE_REUSE_HINT : DEVICE_REUSE_NOTHING_HINT] : []),
     ...(unrecognised ? [UNKNOWN_IDEA_HINT] : []),
   ];
+  // A cheaper alternative can still be a full feature match. Let the person resolve
+  // a model substitution or stock warning before proposing an exact tool call.
+  const preview = picks[0];
+  const canPreview = fit === "all" && preview && !preview.stock && preview.fits_size !== false &&
+    (!preferredPi || preferredPi === preview.device_id);
   const pickedPlatforms = new Map<string, Platform>();
   for (const pick of picks) {
     const platform = ctx.platforms.find((candidate) => candidate.id === pick.platform_id);
@@ -1010,6 +1022,7 @@ export function planGadget(
     notes,
     warnings,
     agent_hints: agentHints,
+    ...(canPreview ? { next_call: { name: "get_build_plan" as const, arguments: { device_id: preview.device_id } } } : {}),
     out_of_scope: outOfScope,
     see_also: related,
     ...(movement ? { difficulty_note: MOVEMENT_DIFFICULTY_NOTE } : {}),
@@ -1263,6 +1276,16 @@ function detectReuse(idea: string): string | null {
   return object && !NOT_DEVICE_OBJECTS.has(object) ? object : null;
 }
 
+/** A single named model is a preference, not evidence of ownership. */
+function namedPi(idea: string): string | undefined {
+  const source = idea.normalize("NFKC");
+  const matches = [...source.matchAll(/(?:ラズパイ|ラズベリーパイ|\braspberry[ -]*pi|\brpi)\s*(zero[ -]*2[ -]*w|4(?:[ -]*(?:model[ -]*)?b)?|5)(?![a-z0-9])/gi)];
+  if (matches.length !== 1 || /(?:\b(?:not|without|except|avoid)\b|以外|使わない|除く|不要)/i.test(source)) return undefined;
+  const model = matches[0]?.[1]?.toLowerCase();
+  if (!model) return undefined;
+  return model.startsWith("4") ? "raspberry-pi-4b" : model === "5" ? "raspberry-pi-5" : "raspberry-pi-zero-2w";
+}
+
 export function inferNeeds(idea: string): Need[] {
   const found = new Set<Need>();
   for (const need of NEED_ORDER) {
@@ -1271,6 +1294,7 @@ export function inferNeeds(idea: string): Need[] {
       found.add(need);
     }
   }
+  if (namedPi(idea)) found.add("linux");
   return [...found];
 }
 
@@ -1507,7 +1531,7 @@ function featureString(board: PlatformBoard, key: string): string | null {
  * support; then more of the other needs; then size fit and the cheaper
  * all-in total (price first when every option is over budget); then score.
  */
-function candidateSort(budgetUsd?: number) {
+function candidateSort(budgetUsd?: number, preferredPi?: string) {
   return (a: ScoredBoard, b: ScoredBoard): number => {
     if (b.hardMet !== a.hardMet) return b.hardMet - a.hardMet;
     if (a.owned !== b.owned) return a.owned ? -1 : 1;
@@ -1521,6 +1545,10 @@ function candidateSort(budgetUsd?: number) {
     if (a.featured !== b.featured) return a.featured ? -1 : 1;
     if (a.board.support !== b.board.support) return a.board.support === "official" ? -1 : 1;
     if (b.satisfied.length !== a.satisfied.length) return b.satisfied.length - a.satisfied.length;
+    if (preferredPi && a.device.id !== b.device.id) {
+      if (a.device.id === preferredPi) return -1;
+      if (b.device.id === preferredPi) return 1;
+    }
     const priceA = priceFor(a);
     const priceB = priceFor(b);
     const fitA = sizeFitRank(a.sizeFit);

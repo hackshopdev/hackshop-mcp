@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { clearInventory, loadInventory, saveInventory } from "@/lib/inventory";
+import { clearInventory, inventoryOutsideCatalog, loadInventory, setInventoryItem, watchInventory } from "@/lib/inventory";
 import { ProductTile } from "./ProductTile";
 import styles from "./inventory.module.css";
 
@@ -18,6 +18,9 @@ const COPY = {
     count: (n: number) => `${n} item${n === 1 ? "" : "s"} in your inventory`,
     loading: "Loading…",
     clear: "Clear all",
+    missing: "No longer listed",
+    full: "Your inventory holds 100 devices. Remove an item before adding another.",
+    blocked: "Couldn’t save that change. Check browser storage and try again.",
     owned: "Devices you own",
     remove: "Click to remove from inventory",
     filter: "Filter devices",
@@ -34,6 +37,9 @@ const COPY = {
     count: (n: number) => `登録済みの機器：${n} 件`,
     loading: "登録内容を読み込み中…",
     clear: "登録をすべて解除",
+    missing: "掲載終了",
+    full: "登録できるのは100件までです。別の機器を追加するには、先に1件解除してください。",
+    blocked: "変更を保存できませんでした。ブラウザーのストレージ設定を確認してください。",
     owned: "登録済みの機器",
     remove: "クリックで登録を解除",
     filter: "機器を絞り込む",
@@ -55,23 +61,21 @@ export function InventoryEditor({ devices, locale = "en" }: { devices: DeviceLit
   const [filter, setFilter] = useState("");
   const [hydrated, setHydrated] = useState(false);
 
-  // Load from localStorage after mount (server render is empty)
-  useEffect(() => {
-    setOwned(new Set(loadInventory()));
+  const [error, setError] = useState<"blocked" | "full" | null>(null);
+  useEffect(() => watchInventory(ids => {
+    setOwned(new Set(ids));
     setHydrated(true);
-  }, []);
+  }), []);
 
   function toggle(id: string) {
-    const next = new Set(owned);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    setOwned(next);
-    saveInventory(Array.from(next));
+    const result = setInventoryItem(id, !owned.has(id));
+    setError(result === "saved" ? null : result);
+    setOwned(new Set(loadInventory()));
   }
 
   function reset() {
-    setOwned(new Set());
     clearInventory();
+    setError(loadInventory().length > 0 ? "blocked" : null);
   }
 
   const visible = useMemo(() => {
@@ -81,6 +85,7 @@ export function InventoryEditor({ devices, locale = "en" }: { devices: DeviceLit
   }, [devices, filter]);
 
   const ownedDevices = devices.filter((d) => owned.has(d.id));
+  const unlisted = inventoryOutsideCatalog(owned, devices);
 
   return (
     <>
@@ -102,8 +107,15 @@ export function InventoryEditor({ devices, locale = "en" }: { devices: DeviceLit
         )}
       </div>
 
-      {hydrated && ownedDevices.length > 0 && (
+      {error && <p role="alert">{t[error]}</p>}
+      {hydrated && owned.size > 0 && (
         <div className={styles.owned} role="group" aria-label={t.owned}>
+          {unlisted.map(id => (
+            <button key={id} type="button" onClick={() => toggle(id)} title={t.remove}
+              data-agent-danger="true" data-agent-confirm={t.remove} className="ph-no-capture ph-mask">
+              {t.missing} · {id} ✕
+            </button>
+          ))}
           {ownedDevices.map((d) => (
             <button
               key={d.id}
@@ -140,7 +152,8 @@ export function InventoryEditor({ devices, locale = "en" }: { devices: DeviceLit
           const has = owned.has(d.id);
           return (
             <div key={d.id} className={styles.card} data-owned={has || undefined}>
-              <button type="button" aria-pressed={has} onClick={() => toggle(d.id)}>
+              <button type="button" aria-pressed={has} onClick={() => toggle(d.id)}
+                data-agent-danger={has ? "true" : undefined} data-agent-confirm={has ? t.remove : undefined}>
                 <ProductTile deviceId={d.id} name="" className={styles.picture} sizes="(max-width: 640px) 46vw, 210px" />
                 <span className={styles.name}>{d.name}</span>
                 <span className={styles.category}>{d.categoryName}</span>

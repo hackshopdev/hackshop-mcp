@@ -1,3 +1,4 @@
+import { SharePublic } from "@/components/SharePublic";
 import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { BuildShort } from "@/components/shorts/BuildShort";
 import { StockPill } from "@/components/StockPill";
@@ -142,13 +143,14 @@ export default async function BoardPage({ params }: Props) {
               />
             </div>
             <div className={styles.secondaryLinks}>
+              <SharePublic path={`/muse/${slug}`} label="Share board" />
               <a href={`/gallery#view=${row.device.id}`}>Inspect the hardware render</a>
               <Link href={`/devices/${row.device.id}#reviews`}>Owner reviews</Link>
               <Link className={ui.linkArrow} href={`/build/${row.device.id}`}>
                 {isLinux ? "Open the build & setup guide" : "Open the build & flash guide"}
               </Link>
               {buyUrl ? (
-                <a className={ui.linkArrow} href={buyUrl} target="_blank" rel="noreferrer">
+                <a className={ui.linkArrow} href={buyUrl} data-shop-device={row.device.id} target="_blank" rel="noreferrer">
                   Buy from {hostOf(buyUrl)}
                 </a>
               ) : null}
@@ -209,7 +211,7 @@ export default async function BoardPage({ params }: Props) {
                           {part.required ? "" : <em> (optional)</em>}
                         </span>
                         {url ? (
-                          <a href={url} target="_blank" rel="noreferrer">
+                          <a href={url} target="_blank" data-shop-device={row.device.id} rel="noreferrer">
                             {part.buy_url ? "Buy" : "Find"}
                           </a>
                         ) : null}

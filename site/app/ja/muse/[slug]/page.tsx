@@ -1,3 +1,4 @@
+import { SharePublic } from "@/components/SharePublic";
 import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { BuildShort } from "@/components/shorts/BuildShort";
 import { withStock } from "@/lib/ui/stock";
@@ -59,6 +60,7 @@ export default async function Page({ params }: Props) {
     <EagerImage src={render.hero.src} width={render.hero.width} height={render.hero.height} alt={`${device.name} の外観を示す3Dレンダリング`} fetchPriority="high" />
     <figcaption><a href={`/ja/gallery#view=${device.id}`}>ギャラリーで外観を見る ↗</a>{credit && <> · <a href={credit.href} rel="license noopener">{credit.text.ja}</a></>}</figcaption>
   </figure>}<div className={styles.actions}>
+    <SharePublic path={`/ja/muse/${slug}`} label="ボードを共有" />
     <Link href={`/ja/devices/${device.id}#reviews`}>ユーザーの評価</Link>
     <HardwareLink href={`/ja/build/${device.id}`}>部品表と製作計画を見る</HardwareLink>
     {getBoardModel(device.id) && <Link href={`/ja/models/${device.id}`}>3D モデルを見る</Link>}

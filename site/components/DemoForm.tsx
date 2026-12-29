@@ -9,7 +9,7 @@ import type { ProposeResponse } from "@/lib/types";
 import type { AssemblyResponse } from "@/lib/assembly";
 import { AssemblyPanel } from "./AssemblyPanel";
 import { StartBuildButton } from "./StartBuildButton";
-import { loadInventory } from "@/lib/inventory";
+import { loadInventory, watchInventory } from "@/lib/inventory";
 import { track } from "@/lib/analytics";
 import {
   assemblyInputForCandidate,
@@ -84,17 +84,7 @@ function DemoFormInner() {
       return next;
     });
 
-  // Track inventory size; refresh when other tabs/pages change it.
-  useEffect(() => {
-    const refresh = () => setInventoryCount(loadInventory().length);
-    refresh();
-    window.addEventListener("hackshop:inventory-changed", refresh);
-    window.addEventListener("storage", refresh);
-    return () => {
-      window.removeEventListener("hackshop:inventory-changed", refresh);
-      window.removeEventListener("storage", refresh);
-    };
-  }, []);
+  useEffect(() => watchInventory(ids => setInventoryCount(ids.length)), []);
 
   // Prefill from ?scout=... when arriving from /templates. (?idea= now
   // belongs to the Muse gadget planner at the top of the homepage.)

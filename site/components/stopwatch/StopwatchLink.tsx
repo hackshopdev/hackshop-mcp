@@ -13,7 +13,7 @@ export function StopwatchLink({ action, locale, href, className, children }: {
   children: ReactNode;
 }) {
   return (
-    <a href={href} className={className} onClick={() => track(action, {
+    <a href={href} data-shop-device={action === "part_link_clicked" ? "m5stack-stopwatch" : undefined} className={className} onClick={() => track(action, {
       device_id: "m5stack-stopwatch",
       cta_surface: locale === "ja" ? "board_page_ja" : "board_page",
       locale,

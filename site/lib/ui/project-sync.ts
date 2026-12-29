@@ -4,7 +4,6 @@ import {
   getLocalProject,
   listLocalProjects,
   removeLocalProject,
-  saveLocalProject,
 } from "../projects/local";
 import * as remote from "../projects/store";
 import type { Project } from "../projects/types";
@@ -41,8 +40,7 @@ export async function getProjectFor(id: string, signedIn: boolean): Promise<Proj
 
 export async function saveProjectFor(project: Project, signedIn: boolean): Promise<remote.SaveResult> {
   if (signedIn) return remote.saveProject(project);
-  const saved = saveLocalProject({ ...project, updated_at: new Date().toISOString() });
-  return { project: saved, synced: false };
+  return remote.saveInBrowser(project);
 }
 
 export async function removeProjectFor(id: string, signedIn: boolean): Promise<void> {

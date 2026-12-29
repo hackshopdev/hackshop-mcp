@@ -40,11 +40,15 @@ const sections: LegalSection[] = [
           running the planner, starting a build or copying an agent prompt. These events carry
           metadata like counts, timings, which button was used and which page you were on.
           They never include the text of your idea, your constraints or your inventory.
-          PostHog also records page views and basic error reports so we can fix bugs.
+          PostHog also counts page views and browser errors. We keep broad first and latest
+          traffic sources in this browser, such as search or a shared guide. We count seller
+          clicks, saves, checklist progress, shares and kit file checks. These counts exclude
+          filenames, file contents, notes and saved build links.
         </p>
         <p>
           Google Analytics runs with IP anonymization and with ad personalization and Google
-          signals turned off. It is skipped entirely when your browser sends Do Not Track.
+          signals turned off. We skip browser analytics when your browser sends Do Not Track
+          or Global Privacy Control.
         </p>
         <h3>Agent and API traffic</h3>
         <p>

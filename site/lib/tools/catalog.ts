@@ -37,7 +37,7 @@ export const TOOLS: readonly ToolInfo[] = [
     blurb: "ESP32 not showing up in Arduino IDE or Device Manager? Compare port lists and find which port is your board.",
     description:
       "No ESP32 port in Arduino IDE? Compare COM, /dev/cu.* and ttyUSB* lists before and after plugging in, check Device Manager and find the port to select.",
-    updated: "2026-12-14",
+    updated: "2026-12-29",
   },
   {
     slug: "esp32-usb-driver-finder",

@@ -1,5 +1,6 @@
 "use client";
 
+import { SharePublic } from "@/components/SharePublic";
 import Link from "next/link";
 import { SignInButton, useUser } from "@/components/auth/ClientAuth";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -13,10 +14,12 @@ import { ideaAgentPrompt, projectAgentPrompt } from "@/lib/agent-prompts";
 import {
   appendProjectNotesToBrief,
   attachPlanToProject,
+  projectMilestones,
   shoppingListText,
   stillNeededPartIds,
 } from "@/lib/projects/build";
-import { getLocalProject, saveLocalProject } from "@/lib/projects/local";
+import { getLocalProject } from "@/lib/projects/local";
+import { saveInBrowser } from "@/lib/projects/store";
 import { track } from "@/lib/analytics";
 import { difficultyMap } from "@/lib/ui/difficulty";
 import { projectStatusLabel } from "@/lib/ui/labels";
@@ -37,7 +40,7 @@ export function ProjectDetailClient({ id }: { id: string }) {
   const auth = useSyncAuth();
   const [project, setProject] = useState<Project | null | undefined>(undefined);
   const [saveLabel, setSaveLabel] = useState(LOCAL_LABEL);
-  const lastSavedJson = useRef<string | null>(null);
+  const lastSaved = useRef<Project | null>(null);
   const unsaved = useRef<{ project: Project; signedIn: boolean } | null>(null);
   const loadedId = useRef<string | null>(null);
 
@@ -50,7 +53,8 @@ export function ProjectDetailClient({ id }: { id: string }) {
       if (!active || loadedId.current === id) return;
       if (loaded) loadedId.current = id;
       setProject(loaded);
-      lastSavedJson.current = loaded ? JSON.stringify(loaded) : null;
+      lastSaved.current = loaded;
+      if (loaded?.device_ids.length) track("saved_build_opened", { locale: "en", synced: loaded.synced });
       setSaveLabel(loaded?.synced ? "Saved · just now" : LOCAL_LABEL);
     };
     const local = getLocalProject(id);
@@ -85,21 +89,52 @@ export function ProjectDetailClient({ id }: { id: string }) {
   useEffect(() => {
     if (!project) return;
     const snapshot = JSON.stringify(project);
-    if (snapshot === lastSavedJson.current) return;
+    if (snapshot === JSON.stringify(lastSaved.current)) {
+      setSaveLabel(previous => previous === "Enter a project title to save." ? (project.synced ? "Saved · just now" : LOCAL_LABEL) : previous);
+      return;
+    }
     setSaveLabel("Saving...");
     // The browser copy is written at once, so a reload or a click away never
     // loses a tick or a note. Only the synced copy waits for typing to pause.
-    saveLocalProject({ ...project, updated_at: new Date().toISOString() });
-    unsaved.current = { project, signedIn: auth.signedIn };
+    const local = saveInBrowser(project);
+    if (local.error === "invalid") {
+      unsaved.current = null;
+      setSaveLabel(project.title.length ? "Check your edits before saving." : "Enter a project title to save.");
+      return;
+    }
+    if (!auth.signedIn) {
+      unsaved.current = null;
+      if (local.persisted) {
+        if (lastSaved.current) {
+          for (const event of projectMilestones(lastSaved.current, local.project)) track(event, { locale: "en", synced: false });
+        }
+        lastSaved.current = project;
+        setSaveLabel(LOCAL_LABEL);
+      } else {
+        setSaveLabel("Not saved. Check browser storage before leaving.");
+      }
+      return;
+    }
+    unsaved.current = { project, signedIn: true };
+    let active = true;
     const timer = window.setTimeout(async () => {
       unsaved.current = null;
       const result = await saveProjectFor(project, auth.signedIn);
       const saved = result.project;
-      lastSavedJson.current = JSON.stringify(saved);
+      if (!active) return;
+      if (!result.persisted) {
+        track("project_save_failed", { cta_surface: "project_edit" });
+        setSaveLabel("Not saved. Check browser storage before leaving.");
+        return;
+      }
+      if (lastSaved.current) {
+        for (const event of projectMilestones(lastSaved.current, saved)) track(event, { locale: "en", synced: result.synced });
+      }
+      lastSaved.current = saved;
       setProject(saved);
       setSaveLabel(result.synced ? "Saved · just now" : result.error ? "Sync failed, saved in this browser" : LOCAL_LABEL);
     }, 600);
-    return () => window.clearTimeout(timer);
+    return () => { active = false; window.clearTimeout(timer); };
   }, [project, auth.signedIn]);
 
   // Leaving the page inside that pause still syncs the last change.
@@ -186,6 +221,7 @@ export function ProjectDetailClient({ id }: { id: string }) {
           <Link className={styles.secondaryButton} href={plan.urls.build_page}>
             Build page
           </Link>
+          <SharePublic path={bench ? `/reverse-engineering/${bench.slug}` : `/build/${plan.device_id}`} label="Share public guide only" />
         </div>
       </header>
 

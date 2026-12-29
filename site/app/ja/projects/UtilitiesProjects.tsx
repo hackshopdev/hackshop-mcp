@@ -1,5 +1,6 @@
 "use client";
 
+import { SharePublic } from "@/components/SharePublic";
 import { formatUsd } from "@/lib/tools/sources";
 import { benchProjects } from "@/lib/bench-projects";
 import { japaneseBench, japaneseBenchBrief } from "@/lib/japanese/BenchJapanese";
@@ -7,10 +8,10 @@ import { japaneseBench, japaneseBenchBrief } from "@/lib/japanese/BenchJapanese"
 import { partNameJa } from "@/app/(en)/tools/_components/UtilitiesParts";
 import Link from "next/link";
 import { JAPANESE_SETUP_GUIDES } from "@/lib/start-here";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Project, PartStatus, ProjectStatus } from "@/lib/projects/types";
 import { CopyButton } from "@/components/CopyButton";
-import { appendProjectNotesToBrief, attachPlanToProject, shoppingListText } from "@/lib/projects/build";
+import { appendProjectNotesToBrief, attachPlanToProject, projectMilestones, shoppingListText } from "@/lib/projects/build";
 import { PROJECTS_CHANGED_EVENT } from "@/lib/projects/local";
 import { listProjectsFor, removeProjectFor, getProjectFor, saveProjectFor, useSyncAuth } from "@/lib/ui/project-sync";
 import { buildPlanForDevice, buildPlanForProject, platformBuildDeviceIds, deviceNameFor } from "@/lib/build-plan-data";
@@ -55,12 +56,18 @@ export function UtilitiesProjects() {
 export function UtilitiesProject({ id }: { id: string }) {
   const auth = useSyncAuth();
   const [project, setProject] = useState<Project | null>();
+  const lastSaved = useRef<Project | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (!auth.ready) return;
     let active = true;
-    getProjectFor(id, auth.signedIn).then(p => { if (active) setProject(p); }).catch(() => {
+    getProjectFor(id, auth.signedIn).then(p => {
+      if (!active) return;
+      if (p?.device_ids.length && lastSaved.current?.id !== p.id) track("saved_build_opened", { locale: "ja", synced: p.synced });
+      lastSaved.current = p;
+      setProject(p);
+    }).catch(() => {
       if (active) setMessage("読み込めませんでした。接続を確認してください。");
     });
     return () => { active = false; };
@@ -77,9 +84,17 @@ export function UtilitiesProject({ id }: { id: string }) {
     setBusy(true);
     try {
       const saved = await saveProjectFor({ ...project, updated_at: new Date().toISOString() }, auth.signedIn);
+      if (!saved.persisted) throw new Error("storage_unavailable");
+      if (lastSaved.current) {
+        for (const event of projectMilestones(lastSaved.current, saved.project)) track(event, { locale: "ja", synced: saved.synced });
+      }
+      lastSaved.current = saved.project;
       setProject(saved.project);
-      setMessage(saved.synced ? "アカウントに保存しました。" : "このブラウザーに保存しました。");
-    } catch { setMessage("保存できませんでした。もう一度お試しください。"); }
+      setMessage(saved.synced ? "アカウントに保存しました。" : saved.error ? "同期できなかったため、このブラウザーにのみ保存しました。" : "このブラウザーに保存しました。");
+    } catch {
+      track("project_save_failed", { cta_surface: "project_edit_ja" });
+      setMessage("保存できませんでした。ブラウザーの空き容量と設定を確認してください。");
+    }
     finally { setBusy(false); }
   }}>
     <fieldset disabled={busy} className={own.form} aria-label="製作の部品と手順">
@@ -88,6 +103,7 @@ export function UtilitiesProject({ id }: { id: string }) {
         <p className={own.links}>
           {!jaBench && device && JAPANESE_SETUP_GUIDES[device] && <Link href={JAPANESE_SETUP_GUIDES[device]}>日本語のセットアップ手順を読む →</Link>}
           <Link href={jaBench ? `/ja/reverse-engineering/${jaBench.slug}` : `/ja/build/${device}`}>組み立て手順と注意事項を見る →</Link>
+          <SharePublic path={jaBench ? `/ja/reverse-engineering/${jaBench.slug}` : `/ja/build/${plan.device_id}`} label="公開ガイドだけを共有" />
         </p>
       </section>
       <section className={own.panel}><h2>部品をそろえる</h2>
@@ -95,7 +111,7 @@ export function UtilitiesProject({ id }: { id: string }) {
           const href = p.kind === "board" ? boardShop ?? p.buy_url : p.buy_url;
           return <li key={p.id}>
             <span className={own.part}>{p.qty} × {partNameJa(p.name)}
-              {href && <a href={href} target="_blank" rel="noreferrer" onClick={() => track("part_link_clicked", { device_id: plan.device_id, kind: p.kind, cta_surface: "project_page_ja" })}>販売店を見る ↗</a>}</span>
+              {href && <a href={href} target="_blank" data-shop-device={plan.device_id} rel="noreferrer" onClick={() => track("part_link_clicked", { device_id: plan.device_id, kind: p.kind, cta_surface: "project_page_ja" })}>販売店を見る ↗</a>}</span>
             <select aria-label={`${partNameJa(p.name)}の状態`} value={project.parts[p.id] ?? "need"} onChange={e => change({ parts: { ...project.parts, [p.id]: e.target.value as PartStatus } })}>{Object.entries(partStates).map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select>
           </li>;
         })}</ul>

@@ -4,6 +4,16 @@ You are helping your human build a physical body for you (an AI agent). Muse is 
 
 Browse studio illustrations, device profiles and project references in the [hardware gallery](https://www.hackshop.dev/gallery) or its [Japanese edition](https://www.hackshop.dev/ja/gallery).
 
+## From idea to parts
+
+Use `plan_gadget` with the person's idea, budget in USD and known hardware. If `next_call` is present, it is ready to use as the `params` of an MCP `tools/call` request. It reads a plan only. Check `fit`, remaining questions, stock, gaps and warnings with the person. For a different selection pass the exact `picks[].device_id` to `get_build_plan`. Never treat a plan as permission to buy, flash or publish.
+
+For a Japanese reader, link to `picks[].build_page_url_ja` or the relevant guide. Share only public links. Keep project notes and tokens private.
+
+- [ラズパイでMuseを使う](https://www.hackshop.dev/ja/resources/muse-on-a-raspberry-pi) covers Linux hosts. For a round display, compare the [DIY AI charm](https://www.hackshop.dev/ja/uses/ai-charm) and [StopWatch](https://www.hackshop.dev/ja/muse/stopwatch).
+- Check [board support](https://www.hackshop.dev/tools/does-my-board-run-muse) and [find the USB port](https://www.hackshop.dev/tools/esp32-port-finder) before recommending a firmware change.
+- A human can [check a Markdown kit locally](https://www.hackshop.dev/kits/new) by selecting a file or pasting text. Selecting a file does not submit it.
+
 ## Interactive build guides
 
 [Guide library](https://www.hackshop.dev/guides) · [日本語](https://www.hackshop.dev/ja/guides)

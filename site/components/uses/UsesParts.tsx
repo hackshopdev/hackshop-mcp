@@ -1,3 +1,4 @@
+import { SharePublic } from "@/components/SharePublic";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
@@ -44,6 +45,7 @@ export function ShareRow({ path, text, campaign, locale }: { path: string; text:
     <section className={styles.share} aria-labelledby="share-heading">
       <h2 id="share-heading">{ja ? "シェアする" : "Share this"}</h2>
       <div className={styles.shareLinks}>
+        <SharePublic path={path} label={ja ? "リンクを共有" : "Share link"} />
         <TrackedLink href={links.line} cta="share_line" className={styles.shareLine}>
           {ja ? "LINEで送る" : "Send on LINE"}
         </TrackedLink>
