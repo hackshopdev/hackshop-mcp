@@ -169,3 +169,23 @@ describe("HS-MCP-005 / HS-MCP-006: input errors", () => {
     }
   });
 });
+
+it("helps people following connector links on a phone without changing the MCP transport", async () => {
+  const page = await GET(new Request("https://www.hackshop.dev/mcp", { headers: { accept: "text/html,application/xhtml+xml" } }));
+  expect(page.status).toBe(200);
+  expect(page.headers.get("content-type")).toContain("text/html");
+  expect(page.headers.get("vary")).toMatch(/accept/i);
+  const html = await page.text();
+  expect(html).toContain('name="viewport"');
+  expect(html).toContain('href="/ja#use-with-your-agent"');
+  expect(html).toContain('href="/openapi.json"');
+  expect(html).toContain('href="/agents.md"');
+  expect(html).toContain('href="/build/raspberry-pi-4b"');
+  const example = JSON.parse(html.match(/<pre><code>([^<]+)<\/code><\/pre>/)![1]);
+  expect(example).toMatchObject({ method: "tools/call", params: { name: "get_build_plan", arguments: { device_id: "raspberry-pi-4b" } } });
+  const { body } = await rpc(example.method, example.params);
+  expect(body.result.isError).not.toBe(true);
+  expect(JSON.stringify(body.result)).toContain("raspberry-pi-4b");
+  const stream = await GET(new Request("https://www.hackshop.dev/mcp", { headers: { accept: "text/event-stream, text/html;q=0" } }));
+  expect(stream.status).toBe(405);
+});

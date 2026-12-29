@@ -1281,7 +1281,8 @@ function namedPi(idea: string): string | undefined {
   const source = idea.normalize("NFKC");
   const matches = [...source.matchAll(/(?:ラズパイ|ラズベリーパイ|\braspberry[ -]*pi|\brpi)\s*(zero[ -]*2[ -]*w|4(?:[ -]*(?:model[ -]*)?b)?|5)(?![a-z0-9])/gi)];
   if (matches.length !== 1 || /(?:\b(?:not|without|except|avoid)\b|以外|使わない|除く|不要)/i.test(source)) return undefined;
-  const model = matches[0][1].toLowerCase();
+  const model = matches[0]?.[1]?.toLowerCase();
+  if (!model) return undefined;
   return model.startsWith("4") ? "raspberry-pi-4b" : model === "5" ? "raspberry-pi-5" : "raspberry-pi-zero-2w";
 }
 

@@ -1,3 +1,4 @@
+import { mcpBrowserPage } from "../../lib/mcp/browser";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { createMcpHandler, isLegacyRequest } from "@modelcontextprotocol/server";
 import { loadCoreContext } from "../../lib/mcp/context";
@@ -67,18 +68,20 @@ export async function DELETE() {
 
 export async function GET(request: Request) {
   const accept = request.headers.get("accept") ?? "";
-  if (accept.includes("text/html")) {
-    return new Response(
-      "<!doctype html><html><head><title>hackshop MCP</title></head><body><main><h1>hackshop MCP</h1><p>Add this connector at <code>https://www.hackshop.dev/mcp</code>. It is stateless: send JSON-RPC with POST. Start with <code>intake_gadget</code>, then <code>plan_gadget</code> for Muse agent bodies and <code>get_build_plan</code> for shopping, assembly, flashing and pairing. hackshop never buys anything; your agent asks before every order.</p><p><a href=\"/#use-with-your-agent\">Use with your agent</a></p></main></body></html>",
-      {
-        status: 200,
-        headers: {
-          ...CORS_HEADERS,
-          "Content-Type": "text/html; charset=utf-8",
-          "Cache-Control": "no-store",
-        },
+  const html = accept.toLowerCase().split(",").some((entry) => {
+    const [type, ...params] = entry.split(";").map((part) => part.trim());
+    return type === "text/html" && !params.some((param) => /^q=0(?:\.0*)?$/.test(param));
+  });
+  if (html) {
+    return new Response(mcpBrowserPage, {
+      status: 200,
+      headers: {
+        ...CORS_HEADERS,
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        Vary: "Accept",
       },
-    );
+    });
   }
 
   return methodNotAllowed(
@@ -100,6 +103,7 @@ function methodNotAllowed(message: string): Response {
         "Content-Type": "application/json",
         "Cache-Control": "no-store",
         Allow: ALLOW,
+        Vary: "Accept",
       },
     },
   );
