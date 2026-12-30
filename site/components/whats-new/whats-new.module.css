@@ -1,0 +1,57 @@
+/* A card without a picture uses the full width. */
+.plain.plain {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The card styles read these; the /ja home page doesn't use ui.page. */
+.tokens {
+  --panel: var(--hs-panel);
+  --line: var(--hs-line);
+  --text: var(--hs-text);
+  --muted: var(--hs-muted);
+  --accent: var(--hs-accent);
+  --accentSoft: var(--hs-accent-soft);
+  --tile: var(--hs-panel);
+}
+
+.band {
+  padding: clamp(40px, 6vw, 72px) 0 0;
+}
+
+.bandHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 32px;
+  margin-bottom: 20px;
+}
+
+.bandHead h2 {
+  margin: 0 0 8px;
+  color: var(--hs-text);
+  font-size: clamp(24px, 3.2vw, 32px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.bandHead p {
+  margin: 0;
+  color: var(--hs-muted);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--hs-accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.all:hover {
+  text-decoration: underline;
+}

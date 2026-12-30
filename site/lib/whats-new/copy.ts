@@ -1,0 +1,36 @@
+export const FEED_PATH = { en: "/new/feed.xml", ja: "/ja/new/feed.xml" } as const;
+
+export const COPY = {
+  en: {
+    metaTitle: "New hackable devices and tools this week · Hackshop",
+    feedTitle: "New on Hackshop",
+    description: "Devices, teardowns, build guides and tools as they join the Hackshop library, newest first.",
+    eyebrow: "New arrivals",
+    title: "New this week",
+    intro: "Devices, teardowns, build guides and tools, dated by the day they joined the library.",
+    subscribe: "Follow by RSS",
+    suggest: "Suggest a device",
+    lastSevenDays: "Last 7 days",
+    quiet: "Nothing was added in the last 7 days. The most recent additions are below.",
+    added: (date: string) => `Added ${date}`,
+    bandTitle: "New in the library",
+    bandIntro: "The latest devices, teardowns and guides we added.",
+    all: "See everything new",
+  },
+  ja: {
+    metaTitle: "今週の新着：改造できる機器とツール",
+    feedTitle: "Hackshop の新着",
+    description: "Hackshop に新しく加わった機器、分解・解析事例、製作ガイド、ツールを新しい順に紹介します。",
+    eyebrow: "新着情報",
+    title: "今週の新着",
+    intro: "新しく掲載した機器、分解・解析事例、製作ガイド、ツールを、掲載日の新しい順に並べています。",
+    subscribe: "RSSで受け取る",
+    suggest: "機器を提案する",
+    lastSevenDays: "この7日間",
+    quiet: "この7日間に追加したものはありません。最近の追加は下からご覧ください。",
+    added: (date: string) => `${date}に追加`,
+    bandTitle: "新しく加わったもの",
+    bandIntro: "最近掲載した機器、解析事例、ガイドです。",
+    all: "新着をすべて見る",
+  },
+} as const;
