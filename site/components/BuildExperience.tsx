@@ -226,7 +226,7 @@ function EffortLine({
   return (
     <div className={styles.effort} data-effort-line>
       <p className={styles.effortText}>
-        {[time, needs, "some Terminal, or let your agent do it"].filter(Boolean).join(" · ")}
+        {capitalize([time, needs, "some Terminal, or let your agent do it"].filter(Boolean).join(" · "))}
       </p>
       <div className={styles.effortActions}>
         <StartBuildButton
