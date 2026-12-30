@@ -56,17 +56,17 @@ describe("hardware kits", () => {
     ]);
   });
 
-  it("tags only Amazon and eBay links, and discloses it in both languages", () => {
+  it("tags only Amazon and eBay links on English pages, and discloses it", () => {
     vi.stubEnv("AMAZON_ASSOCIATE_TAG", "test-20");
     vi.stubEnv("EBAY_CAMPAIGN_ID", "123");
-    for (const [locale, disclosure] of [["en", "may be affiliate links"], ["ja", "アフィリエイトリンク"]] as const) {
-      const html = strip(locale);
-      expect(html).toContain(disclosure);
-      for (const [, href] of html.matchAll(/href="(https:[^"]+)"/g)) {
-        const tagged = /[?&;](tag=test-20|campid=123)/.test(href!);
-        expect(tagged, href).toBe(/amazon\.com\/s|ebay\.com\/sch/.test(href!));
-      }
+    const html = strip("en");
+    expect(html).toContain("may be affiliate links");
+    for (const [, href] of html.matchAll(/href="(https:[^"]+)"/g)) {
+      const tagged = /[?&;](tag=test-20|campid=123)/.test(href!);
+      expect(tagged, href).toBe(/amazon\.com\/s|ebay\.com\/sch/.test(href!));
     }
+    // Amazon.co.jp needs its own tag, so Japanese links carry none and claim none.
+    expect(strip("ja")).not.toMatch(/tag=test-20|campid=|アフィリエイト|amazon\.com\/s|ebay\.com/);
   });
 
   it("doesn't link the port finder to itself", () => {

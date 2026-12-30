@@ -4,7 +4,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import styles from "@/components/japanese/japanese.module.css";
 import type { BuildPlan } from "@/lib/build-plan/types";
-import { partNameJa } from "@/app/(en)/tools/_components/UtilitiesParts";
+import { japaneseShoppingList } from "@/lib/japanese/shopping-list";
+import { JapaneseListTotal, JapanesePartOffers } from "./JapanesePartOffers";
+import offers from "./part-offers.module.css";
 
 export function HardwarePage({ title, intro, children, cover }: { title: string; intro: string; cover?: "models"; children: ReactNode }) {
   const hero = <header className={styles.hero}><h1>{title}</h1><p>{intro}</p></header>;
@@ -19,12 +21,18 @@ export function HardwareLink({ href, children }: { href: string; children: React
 }
 
 export function HardwareParts({ plan }: { plan: BuildPlan }) {
-  const list = plan.shopping_list;
-  return <section className={styles.section}>
-    <h2>部品と費用</h2>
-    <p>{list.est_total_usd == null ? "合計の見積もりはありません。" : `掲載部品の概算合計は US${formatUsd(list.est_total_usd)} です。`} 価格の確認日 <time>{list.price_checked}</time>。注文前に販売店で型番、数量、送料を確認してください。</p>
-    <table className={styles.table}><thead><tr><th>部品</th><th>数量</th><th>区分</th><th>入手先</th></tr></thead>
-      <tbody>{list.items.map(item => <tr key={item.part_id}><th scope="row">{partNameJa(item.name)}</th><td>{item.qty}</td><td>{item.required ? "必須" : "任意"}</td><td>{item.url ? <a href={item.url} data-shop-device={item.url_kind === "print" ? undefined : plan.device_id}>{item.url_kind === "print" ? "造形データ" : item.url_kind === "search" ? "販売先を検索" : "販売ページ"}</a> : "未登録"}</td></tr>)}</tbody>
-    </table>
+  const list = japaneseShoppingList(plan);
+  const usd = plan.shopping_list.est_total_usd;
+  return <section className={styles.section} id="parts">
+    <h2>部品と国内の購入先</h2>
+    <JapaneseListTotal list={list} />
+    <ul className={offers.list}>{list.items.map(item => <li key={item.id}>
+      <div className={offers.name}><strong>{item.name}</strong><span>{item.qty}個・{item.required ? "必須" : "任意"}</span></div>
+      <JapanesePartOffers item={item} deviceId={plan.device_id} surface="build_page_ja" />
+    </li>)}</ul>
+    <p className={styles.meta}>
+      {usd == null ? "" : `海外ショップでそろえる場合の概算は US${formatUsd(usd)} です（${plan.shopping_list.price_checked}確認）。`}
+      価格と在庫は確認日時点のものです。注文前に販売店で型番、在庫、送料を確認してください。
+    </p>
   </section>;
 }

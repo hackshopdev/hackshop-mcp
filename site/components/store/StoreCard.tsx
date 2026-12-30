@@ -13,6 +13,9 @@ import { ASK_AGENT_TITLE, buildWithAgentPrompt } from "@/lib/agent-prompts";
 import type { EbayListing } from "@/lib/ebay";
 import { boardPromptJa } from "@/lib/japanese/PlannerCopy";
 import { storeLabelJa } from "@/lib/japanese/store-labels";
+import { amazonJapanFrom, amazonJapanSearch, japanesePartSellersFor, japaneseSellersFor, yen } from "@/lib/japanese-sellers";
+import { japaneseShoppingList, offerDetail } from "@/lib/japanese/shopping-list";
+import { buildPlanForDevice } from "@/lib/build-plan-data";
 import type { StoreBoard } from "@/lib/store";
 import { formatUsd } from "@/lib/tools/sources";
 import { difficultyFor } from "@/lib/ui/difficulty";
@@ -80,9 +83,18 @@ export function StoreCard({
   const name = ja ? storeLabelJa(board.name) : board.name;
   // Used mini PCs aren't sold new anymore, so lead with eBay for them.
   const usedFirst = board.group === "linux-community" && board.buy[0]?.kind === "search";
-  const [primary, ...others] = usedFirst
-    ? [{ label: "eBay", url: board.ebay.newest_url, kind: "search" as const, note: undefined }, ...board.buy]
+  const shops = ja ? japaneseSellersFor(board.device_id) : [];
+  const domestic = shops.map((shop) => ({ label: shop.seller, url: shop.url, kind: "seller" as const, note: shop.product, detail: `${shop.product} ${offerDetail(shop)}` }));
+  // Japanese readers get Amazon.co.jp in place of the Amazon.com search.
+  const stores = ja
+    ? board.buy.map((link) => (link.kind === "search" ? { ...link, label: "Amazon.co.jp", url: amazonJapanSearch(board.ebay.query) } : link))
     : board.buy;
+  const links: Array<{ label: string; url: string; kind: string; note?: string; detail?: string }> = shops[0]?.inStock
+    ? [...domestic, ...stores]
+    : [...stores.slice(0, 1), ...domestic, ...stores.slice(1)];
+  const [primary, ...others] = usedFirst
+    ? [{ label: "eBay", url: board.ebay.newest_url, kind: "search", note: undefined }, ...links]
+    : links;
   const parts = [
     ...board.parts.filter((part) => part.required && part.qty > 0),
     ...board.parts.filter((part) => !part.required && part.qty > 0),
@@ -107,10 +119,10 @@ export function StoreCard({
           {price}
           {total ? <span className={catalogue.priceNote}>{total}</span> : null}
         </p>
-        {board.support === "possible" || board.stock ? (
+        {board.support === "possible" || (board.stock && !shops[0]?.inStock) ? (
           <p className={catalogue.pills}>
             {board.support === "possible" ? <span className={ui.pillWarn}>{t.community}</span> : null}
-            <StockPill stock={board.stock} ja={locale === "ja"} />
+            <StockPill stock={shops[0]?.inStock ? null : board.stock} ja={locale === "ja"} />
           </p>
         ) : null}
       </div>
@@ -165,7 +177,7 @@ export function StoreCard({
                   title={link.note}
                   event={{ kind: "board", seller: link.label, device_id: board.device_id }}
                 >
-                  {ja ? `${storeLabelJa(link.label)} で見る` : link.label}
+                  {ja ? `${storeLabelJa(link.label)} で見る${link.detail ? `：${link.detail}` : ""}` : link.label}
                 </StoreLinkOut>
               ))}
             </div>
@@ -178,22 +190,27 @@ export function StoreCard({
           <div>
             <h4>{t.need}</h4>
             <ul className={styles.parts}>
-              {parts.map((part) => (
-                <li key={part.name}>
+              {parts.map((part) => {
+                const shop = ja ? japanesePartSellersFor(part.name)[0] : undefined;
+                const url = shop?.url ?? (ja && part.url_kind === "search" ? amazonJapanFrom(part.url!) : part.url);
+                const seller = shop?.seller ?? (part.url_kind === "buy" ? part.seller : ja ? "Amazon.co.jp" : "Amazon");
+                return <li key={part.name}>
                   <span>
                     {part.qty} × {ja ? partNameJa(part.name) : part.name}
                     {part.required ? "" : <span className={ui.muted}> ({t.optional})</span>}
-                    {part.est_price_usd !== null ? (
+                    {shop ? (
+                      <span className={ui.muted}> · {yen(shop.priceJpy)}</span>
+                    ) : part.est_price_usd !== null ? (
                       <span className={ui.muted}> · ~{formatUsd(part.est_price_usd)}</span>
                     ) : null}
                   </span>
                   <span className={catalogue.links}>
-                    {part.url ? (
+                    {url ? (
                       <StoreLinkOut
-                        href={part.url}
-                        event={{ kind: "part", seller: part.seller ?? "seller", device_id: board.device_id }}
+                        href={url}
+                        event={{ kind: "part", seller: shop?.seller ?? part.seller ?? "seller", device_id: board.device_id }}
                       >
-                        {partSeller(part.url_kind === "buy" ? part.seller : "Amazon", locale)}
+                        {partSeller(seller, locale)}
                       </StoreLinkOut>
                     ) : null}
                     {part.ebay_url ? (
@@ -202,8 +219,8 @@ export function StoreCard({
                       </StoreLinkOut>
                     ) : null}
                   </span>
-                </li>
-              ))}
+                </li>;
+              })}
             </ul>
           </div>
         ) : null}
@@ -299,6 +316,12 @@ function buyLabel(link: { label: string; kind: string }, usedFirst: boolean, loc
 /** The board price, and the estimate with cable and parts on its own line. */
 function priceLines(board: StoreBoard, locale: Locale): [string, string | null] {
   if (locale === "ja") {
+    const shop = japaneseSellersFor(board.device_id)[0];
+    if (shop?.inStock) {
+      const plan = buildPlanForDevice(board.device_id);
+      const total = plan && japaneseShoppingList(plan).totalJpy;
+      return [`本体 ${yen(shop.priceJpy)}（税込）`, total ? `必要部品を含む概算 ${yen(total)}（税込、送料別）` : null];
+    }
     return [
       `本体 ${board.est_board_usd === null ? "価格未確認" : `約 ${formatUsd(board.est_board_usd)}`}`,
       board.est_total_usd === null ? null : `必要部品を含む概算 ${formatUsd(board.est_total_usd)}`,

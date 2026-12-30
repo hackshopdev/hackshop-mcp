@@ -19,6 +19,7 @@ import LibraryPage from "../site/app/(en)/reverse-engineering/page";
 import LibraryPageJa from "../site/app/ja/reverse-engineering/page";
 import { CardList, FIRST_CARDS } from "../site/components/catalogue/Catalogue";
 import { boardsForDisplay, getMusePageData } from "../site/lib/muse-page";
+import { amazonJapanFrom, japanesePartSellersFor, japaneseSellersFor } from "../site/lib/japanese-sellers";
 import { storeLabelJa } from "../site/lib/japanese/store-labels";
 import { allReverseEngineeringExamples } from "../site/lib/reverse-engineering-pages";
 import { storeBoards } from "../site/lib/store";
@@ -89,10 +90,24 @@ describe("/store", () => {
         expect(visible).toContain(escaped(locale === "ja" ? storeLabelJa(board.name) : board.name));
         expect(visible.match(/target="_blank"/g) ?? [], board.name).toHaveLength(1);
         expect(visible.match(/<button/g), board.name).toHaveLength(1);
-        for (const link of board.buy) expect(markup, board.name).toContain(escaped(link.url));
+        for (const link of board.buy) {
+          if (locale === "ja" && link.kind === "search") expect(markup, board.name).toContain("https://www.amazon.co.jp/s?k=");
+          else expect(markup, board.name).toContain(escaped(link.url));
+        }
+        if (locale === "ja") {
+          expect(markup).not.toContain("https://www.amazon.com/s?");
+          for (const shop of japaneseSellersFor(board.device_id)) expect(markup, board.name).toContain(escaped(shop.url));
+          // The one visible button goes to a Japanese shop whenever one has stock.
+          const [shop] = japaneseSellersFor(board.device_id);
+          if (shop?.inStock) expect(visible, board.name).toContain(`href="${escaped(shop.url)}"`);
+        }
         expect(markup).toContain(escaped(board.ebay.newest_url));
         expect(markup).toContain(`/devices/${board.device_id}#reviews`);
-        for (const part of board.parts.filter((item) => item.qty > 0 && item.url)) expect(markup).toContain(escaped(part.url!));
+        for (const part of board.parts.filter((item) => item.qty > 0 && item.url)) {
+          const shop = locale === "ja" ? japanesePartSellersFor(part.name)[0] : undefined;
+          const search = locale === "ja" && part.url_kind === "search";
+          expect(markup).toContain(escaped(shop?.url ?? (search ? amazonJapanFrom(part.url!) : part.url!)));
+        }
         for (const link of markup.match(/<a [^>]*target="_blank"[^>]*>/g) ?? []) expect(link).toContain('rel="noopener nofollow"');
       }
       expect(html).toContain('id="parts"');

@@ -8,6 +8,7 @@ import { StoreCard } from "@/components/store/StoreCard";
 import ui from "@/components/ui.module.css";
 import { fetchEbayListingsMany, isEbayConfigured } from "@/lib/ebay";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
+import { amazonJapanFrom, japanesePartSellersFor, yen } from "@/lib/japanese-sellers";
 import { storeLabelJa } from "@/lib/japanese/store-labels";
 import { commonParts, storeBoards, storeBoardsByGroup, type StoreGroup } from "@/lib/store";
 import { formatUsd } from "@/lib/tools/sources";
@@ -38,7 +39,7 @@ export default async function Page() {
           <p className={ui.eyebrow}>部品と販売店</p>
           <h1>Muse ボードと部品を探す</h1>
           <p className={catalogue.lede}>
-            ボード本体と追加部品をまとめて確認できます。価格は米ドルの目安です。送料、在庫、付属品は購入先でご確認ください。
+            ボード本体と追加部品をまとめて確認できます。国内ショップで在庫を確認できたものは円（税込）、それ以外は米ドルの目安です。送料、在庫、付属品は購入先でご確認ください。
           </p>
           <div className={catalogue.heroActions}>
             <a className={ui.btnPrimary} href="#featured">
@@ -88,21 +89,27 @@ export default async function Page() {
             <h2 id="parts-h">複数の工作で使う部品</h2>
           </div>
           <ul className={styles.parts}>
-            {commonParts().map((part) => (
-              <li key={part.name}>
+            {commonParts().map((part) => {
+              const shops = japanesePartSellersFor(part.name);
+              return <li key={part.name}>
                 <div>
                   <strong>{partNameJa(part.name)}</strong>
-                  {part.est_price_usd !== null ? <span className={ui.muted}>約 {formatUsd(part.est_price_usd)}</span> : null}
+                  {shops[0] ? <span className={ui.muted}>{yen(shops[0].priceJpy)}から（税込）</span> : part.est_price_usd !== null ? <span className={ui.muted}>約 {formatUsd(part.est_price_usd)}</span> : null}
                 </div>
                 <div className={catalogue.links}>
-                  {part.links.map((link) => (
-                    <StoreLinkOut key={link.url} href={link.url} event={{ kind: "part", seller: link.label }}>
-                      {storeLabelJa(link.label)}
+                  {shops.map((shop) => (
+                    <StoreLinkOut key={shop.url} href={shop.url} title={shop.product} event={{ kind: "part", seller: shop.seller }}>
+                      {`${shop.seller}：${shop.product}`}
+                    </StoreLinkOut>
+                  ))}
+                  {part.links.filter((link, i, all) => link.kind !== "search" || (shops.length === 0 && all.findIndex((other) => other.kind === "search") === i)).map((link) => (
+                    <StoreLinkOut key={link.url} href={link.kind === "search" ? amazonJapanFrom(link.url) : link.url} event={{ kind: "part", seller: link.label }}>
+                      {link.kind === "search" ? "Amazon.co.jpで検索" : storeLabelJa(link.label)}
                     </StoreLinkOut>
                   ))}
                 </div>
-              </li>
-            ))}
+              </li>;
+            })}
           </ul>
         </section>
       </div>

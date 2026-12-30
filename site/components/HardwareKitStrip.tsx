@@ -19,7 +19,8 @@ export function HardwareKitStrip({
 }) {
   const ja = locale === "ja";
   const tags = affiliateTagsFromEnv();
-  const tagged = Boolean(tags.amazonTag || tags.ebayCampaignId);
+  // Japanese links carry no affiliate tag: Amazon.co.jp needs its own.
+  const tagged = !ja && Boolean(tags.amazonTag || tags.ebayCampaignId);
   return (
     <section className={styles.kitSection} aria-labelledby="hardware-kit-heading">
       <div className={styles.kitHeader}>
@@ -41,11 +42,17 @@ export function HardwareKitStrip({
                 </KitStoreLink>
               ) : null}
               <KitStoreLink href={card.amazonUrl} item={card.id} retailer="amazon" surface={surface} className={card.seller ? styles.kitBuySecondary : styles.kitBuyPrimary}>
-                {ja ? "Amazon で探す ↗" : "Search Amazon ↗"}
+                {ja ? "Amazon.co.jp で探す ↗" : "Search Amazon ↗"}
               </KitStoreLink>
-              <KitStoreLink href={card.ebayUrl} item={card.id} retailer="ebay" surface={surface} className={styles.kitBuySecondary}>
-                {ja ? "eBay で探す ↗" : "Search eBay ↗"}
-              </KitStoreLink>
+              {ja ? card.overseas ? (
+                <KitStoreLink href={card.overseas.url} item={card.id} retailer="seller" surface={surface} className={styles.kitBuySecondary}>
+                  {`${card.overseas.label}（海外） ↗`}
+                </KitStoreLink>
+              ) : null : (
+                <KitStoreLink href={card.ebayUrl} item={card.id} retailer="ebay" surface={surface} className={styles.kitBuySecondary}>
+                  Search eBay ↗
+                </KitStoreLink>
+              )}
               {card.page && surface !== card.page.href.slice(1).replace("tools/", "tool:") ? (
                 <Link href={(ja ? "/ja" : "") + card.page.href} className={styles.kitBuildLink}>
                   {card.page.kind === "tool" ? (ja ? "ポートを調べる" : "Port finder") : ja ? "ボードの詳細" : "Board details"} →
@@ -57,12 +64,10 @@ export function HardwareKitStrip({
       </div>
       <p className={styles.kitDisclosure}>
         {ja
-          ? "価格はボードの参考価格（米ドル）です。Amazon と eBay のリンクは検索結果を開くため、型番と販売者を確認してから購入してください。"
+          ? "円の価格は国内ショップで確認した税込価格、米ドルの価格はボードの参考価格です。Amazon.co.jp のリンクは検索結果を開くため、型番と販売者を確認してから購入してください。"
           : "Prices are catalog estimates for the board. Amazon and eBay links open search results, so check the exact model and seller before you buy."}
         {tagged
-          ? ja
-            ? " Amazon と eBay のリンクはアフィリエイトリンクの場合があります。購入すると Hackshop に紹介料が入る場合がありますが、追加の負担はありません。"
-            : " The Amazon and eBay links may be affiliate links. If you buy, Hackshop may earn a small commission at no cost to you."
+          ? " The Amazon and eBay links may be affiliate links. If you buy, Hackshop may earn a small commission at no cost to you."
           : null}
       </p>
     </section>

@@ -1,0 +1,14 @@
+/* Parts and their Japanese shops: name beside the shops, stacked on a phone. */
+.list { margin: 16px 0; padding: 0; list-style: none; }
+.list > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 6px 28px; padding: 16px 0; border-top: 1px solid var(--hs-line); }
+.name { display: grid; align-content: start; gap: 2px; }
+.name span, .offers span { color: var(--hs-muted); font-size: .84rem; }
+.offers { display: grid; gap: 8px; min-width: 0; }
+.offers p { display: grid; margin: 0; }
+.offers a { width: fit-content; max-width: 100%; padding: 4px 0; color: var(--hs-accent-text); }
+.offers .overseas a { color: var(--hs-soft); font-size: .9rem; }
+.offers .soldOut { color: var(--hs-text); font-weight: 650; }
+@media (max-width: 699px) {
+  .list > li { grid-template-columns: minmax(0, 1fr); }
+  .offers a { min-height: 44px; display: inline-flex; align-items: center; }
+}

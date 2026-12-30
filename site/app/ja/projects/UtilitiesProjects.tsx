@@ -10,19 +10,19 @@ import { formatUsd } from "@/lib/tools/sources";
 import { benchProjects } from "@/lib/bench-projects";
 import { japaneseBench, japaneseBenchBrief } from "@/lib/japanese/BenchJapanese";
 
-import { partNameJa } from "@/app/(en)/tools/_components/UtilitiesParts";
 import Link from "next/link";
 import { JAPANESE_SETUP_GUIDES } from "@/lib/start-here";
 import { useEffect, useRef, useState } from "react";
 import type { Project, PartStatus, ProjectStatus } from "@/lib/projects/types";
 import { CopyButton } from "@/components/CopyButton";
-import { appendProjectNotesToBrief, attachPlanToProject, projectMilestones, shoppingListText } from "@/lib/projects/build";
+import { appendProjectNotesToBrief, attachPlanToProject, projectMilestones } from "@/lib/projects/build";
 import { watchLocalProjects } from "@/lib/projects/local";
 import { saveInBrowser } from "@/lib/projects/store";
 import { listProjectsFor, removeProjectFor, getProjectFor, saveProjectFor, useSyncAuth } from "@/lib/ui/project-sync";
 import { buildPlanForDevice, buildPlanForProject, platformBuildDeviceIds, deviceNameFor } from "@/lib/build-plan-data";
 import { track } from "@/lib/analytics";
-import { japaneseSellersFor } from "@/lib/japanese-sellers";
+import { JapaneseListTotal, JapanesePartOffers } from "@/components/japanese/JapanesePartOffers";
+import { japaneseListText, japaneseShoppingList } from "@/lib/japanese/shopping-list";
 import styles from "@/components/japanese/japanese.module.css";
 import own from "./project.module.css";
 
@@ -162,9 +162,9 @@ export function UtilitiesProject({ id }: { id: string }) {
   const device = project.device_ids[0];
   const { plan, bench, jaBench, tasks } = projectSteps(project);
   const change = (patch: Partial<Project>) => setProject(current => current && { ...current, ...patch });
-  const boardShop = device ? japaneseSellersFor(device)[0]?.url : undefined;
+  const list = plan && japaneseShoppingList(plan);
   return <div className={own.form} role="group" aria-label="製作の部品と手順">
-    {plan ? <>
+    {plan && list ? <>
       <section className={own.panel}><h2>{jaBench?.title ?? plan.name}</h2>
         <BuildProgress project={project} steps={tasks} locale="ja"
           onPartsReady={parts => change({ checklist: { ...project.checklist, parts } })} />
@@ -176,16 +176,15 @@ export function UtilitiesProject({ id }: { id: string }) {
         </p>
       </section>
       <section className={own.panel} id="parts"><h2>部品をそろえる</h2>
-        <ul className={own.rows}>{plan.parts.map(p => {
-          const href = p.kind === "board" ? boardShop ?? p.buy_url : p.buy_url;
-          return <li key={p.id}>
-            <span className={own.part}>{p.qty} × {partNameJa(p.name)}
-              {href && <a href={href} target="_blank" data-shop-device={plan.device_id} rel="noreferrer" onClick={() => track("part_link_clicked", { device_id: plan.device_id, kind: p.kind, cta_surface: "project_page_ja" })}>販売店を見る ↗</a>}</span>
-            <select aria-label={`${partNameJa(p.name)}の状態`} value={project.parts[p.id] ?? "need"} onChange={e => change({ parts: { ...project.parts, [p.id]: e.target.value as PartStatus } })}>{Object.entries(partStates).map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select>
-          </li>;
-        })}</ul>
+        <JapaneseListTotal list={list} />
+        <ul className={own.rows}>{list.items.map(item =>
+          <li key={item.id}>
+            <div className={own.part}><strong>{item.qty} × {item.name}{item.required ? "" : "（任意）"}</strong>
+              <JapanesePartOffers item={item} deviceId={plan.device_id} surface="project_page_ja" /></div>
+            <select aria-label={`${item.name}の状態`} value={project.parts[item.id] ?? "need"} onChange={e => change({ parts: { ...project.parts, [item.id]: e.target.value as PartStatus } })}>{Object.entries(partStates).map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select>
+          </li>)}</ul>
         {tasks[0]?.id === "parts" && <p className={own.links}><a href="#step-1">部品の確認に戻る ↑</a></p>}
-        <div className={own.copy}><CopyButton text={jaBench ? jaBench.parts.map(p => `1 × ${p.name}${p.unitPrice === undefined ? "" : ` · US${formatUsd(p.unitPrice)}`}\n${p.source}`).join("\n\n") : shoppingListText(plan)} label="買い物リストをコピー" copiedLabel="コピーしました" onCopied={() => track("parts_list_copied", { locale: "ja" })} /></div>
+        <div className={own.copy}><CopyButton text={jaBench ? jaBench.parts.map(p => `1 × ${p.name}${p.unitPrice === undefined ? "" : ` · US${formatUsd(p.unitPrice)}`}\n${p.source}`).join("\n\n") : japaneseListText(plan)} label="買い物リストをコピー" copiedLabel="コピーしました" onCopied={() => track("parts_list_copied", { locale: "ja" })} /></div>
       </section>
       <section className={own.panel}><h2>工程のチェックリスト</h2>
         {tasks[0]?.id === "parts" && <a href="#step-1">1. 部品の確認{project.checklist.parts ? " ✓" : ""} ↑</a>}

@@ -22,8 +22,8 @@ describe("Japanese sellers on /ja/uses", () => {
 
   it("every featured board with a Japanese seller shows the shop, yen price, stock and check date", () => {
     const withSeller = USE_CASES.filter((u) => japaneseSellersFor(u.featured).length > 0);
-    // The StopWatch, CoreS3, StickS3, Pi Zero 2 W and SenseCAP Indicator D1S have checked Japanese shops.
-    expect(withSeller.map((u) => u.slug).sort()).toEqual(["desk-buddy", "morning-printer", "muse-stopwatch", "push-to-talk-remote", "room-air-sensor"]);
+    // The StopWatch, CoreS3, StickS3, Pi Zero 2 W and SenseCAP Indicator D1S and reTerminal E1001 have checked Japanese shops.
+    expect(withSeller.map((u) => u.slug).sort()).toEqual(["desk-buddy", "fridge-calendar", "morning-printer", "muse-stopwatch", "push-to-talk-remote", "room-air-sensor"]);
     for (const useCase of USE_CASES) {
       const html = unescape(renderToStaticMarkup(createElement(UseCasePage, { useCase, locale: "ja" })));
       const sellers = japaneseSellersFor(useCase.featured);
@@ -44,7 +44,7 @@ describe("Japanese sellers on /ja/uses", () => {
   it("is honest that the StopWatch was out of stock when checked", () => {
     const stopwatch = USE_CASES.find((u) => u.slug === "muse-stopwatch")!;
     const html = renderToStaticMarkup(createElement(UseCasePage, { useCase: stopwatch, locale: "ja" }));
-    expect(html).toContain("在庫切れ（2026年12月15日確認）");
+    expect(html).toContain("在庫切れ（2026年12月30日確認）");
     expect(html).not.toContain("2026年12月11日確認）。在庫は");
   });
 
