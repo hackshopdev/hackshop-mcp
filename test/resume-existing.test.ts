@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import { buildPlanForDevice } from "@/lib/build-plan-data";
 import { createProjectFromPlan } from "@/lib/projects/build";
 import * as resume from "@/lib/ui/project-summary";
@@ -12,6 +13,14 @@ const saved = {
 const candidate = input;
 
 describe("An explicit choice before starting a duplicate", () => {
+  it("returns focus to the initiating button on either form of cancellation", () => {
+    const source = readFileSync("site/components/StartBuildButton.tsx", "utf8");
+    expect(source).toContain("ref={startButton}");
+    expect(source).toContain("startButton.current?.focus({ preventScroll: true })");
+    expect(source).toContain("onCancel={dismiss}");
+    expect(source).toContain("onClick={dismiss}");
+    expect(source).toMatch(/dialog\.current\?\.close\?\.\(\);\s*cancel\(\);/);
+  });
   it("offers the latest matching local draft, without a private title, notes or automatic edits", () => {
     const before = JSON.stringify(saved);
     const latest = { ...saved, id: "another", updated_at: "2025-02-01T00:00:00.000Z" };

@@ -1,5 +1,6 @@
 import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { WaveshareModelCheck } from "@/components/WaveshareModelCheck";
+import { shortBoardName } from "@/lib/seo-schema";
 import { GalleryDeviceCover } from "@/components/gallery/GalleryDeviceCover";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -23,20 +24,25 @@ const intro = "部品と予算を確認し、自分の製作記録を始めま�
 export async function generateMetadata({ params }: Props) {
   const { deviceId } = await params;
   const plan = buildPlanForDevice(deviceId) ?? notFound();
+  const name = plan.name.endsWith(" (round)") ? shortBoardName(plan.name) : plan.name;
   return japaneseMetadata(
-    `/build/${deviceId}`, `${plan.name} の製作計画`,
-    `${plan.name} の部品表と作業手順。${plan.parts.length} 種類の部品を確認し、手持ちの機材や製作の進み具合を記録できます。`,
+    `/build/${deviceId}`, `${name} の製作計画`,
+    `${name} の部品表と作業手順。${plan.parts.length} 種類の部品を確認し、手持ちの機材や製作の進み具合を記録できます。`,
   );
 }
 export default async function Page({ params }: Props) {
   const { deviceId } = await params;
   const plan = buildPlanForDevice(deviceId) ?? notFound();
   const board = boardPath(deviceId);
-  return <HardwarePage title={`${plan.name} の製作計画`} intro={intro}>
+  const name = plan.name.endsWith(" (round)") ? shortBoardName(plan.name) : plan.name;
+  return <HardwarePage title={`${name} の製作計画`} intro={intro}>
     <WaveshareModelCheck deviceId={deviceId} locale="ja" surface="build" />
-    <GalleryDeviceCover ja large deviceId={deviceId} name={plan.name} />
-    <div className={styles.actions}><StartBuildButton locale="ja" deviceId={deviceId} source="ja_build" className={styles.primary} label="製作記録を作成する" busyLabel="作成中…" />
+    <div className={styles.actions}>
+      <StartBuildButton locale="ja" deviceId={deviceId} projectName={name} source="ja_build" className={styles.primary} label="製作記録を作成する" busyLabel="作成中…" />
       <SharePublic path={`/ja/build/${deviceId}`} label="製作ガイドを共有" />
+    </div>
+    <GalleryDeviceCover ja large deviceId={deviceId} name={name} />
+    <div className={styles.actions}>
       <Link href={`/ja/devices/${deviceId}#reviews`}>ユーザーの評価</Link>
       {board && <Link href={`/ja${board}`}>Muse 対応情報</Link>}
       {getBoardModel(deviceId) && <Link href={`/ja/models/${deviceId}`}>3D で見る</Link>}

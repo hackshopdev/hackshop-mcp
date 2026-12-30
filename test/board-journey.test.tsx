@@ -21,6 +21,23 @@ vi.mock("../site/node_modules/next/navigation.js", async (original) => ({
 const id = "raspberry-pi-5";
 
 describe("search landing pages", () => {
+  it.each(["ja", "en"])("lets the reader check the suffix and save the right plan before a full-size render (%s)", async locale => {
+    for (const deviceId of ["waveshare-esp32-s3-touch-amoled-1-75c", "waveshare-esp32-s3-touch-amoled-1-75", "raspberry-pi-zero-2w"]) {
+      const html = renderToStaticMarkup(locale === "ja"
+        ? await JapaneseBuild({ params: Promise.resolve({ deviceId }) })
+        : createElement(BuildExperience, { plan: buildPlanForDevice(deviceId)! }));
+      const action = locale === "ja" ? "製作記録を作成する" : "Start this build";
+      const pos = html.indexOf(action);
+      expect(pos).toBeGreaterThan(0);
+      expect(html.lastIndexOf(action)).toBe(pos);
+      expect(pos).toBeLessThan(html.indexOf("/gallery#view=" + deviceId));
+      if (deviceId.startsWith("waveshare-")) {
+        expect(html.indexOf('data-model-check=')).toBeGreaterThan(0);
+        expect(html.indexOf('data-model-check=')).toBeLessThan(pos);
+        if (locale === "ja") expect(html.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1]).not.toContain("(round)");
+      }
+    }
+  });
   it.each(["ja", "en"])("lets readers preview and share the public build and attributes each store link (%s)", async locale => {
     const html = renderToStaticMarkup(locale === "ja" ? await JapaneseBuild({ params: Promise.resolve({ deviceId: id }) }) :
       createElement(BuildExperience, { plan: buildPlanForDevice(id)! }));
