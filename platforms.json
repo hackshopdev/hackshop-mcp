@@ -26,7 +26,7 @@
       "Build with the board's command below, then flash with the board's flash command (tools/muse/board.sh flash <board> PORT or tools/board.sh <board> flash PORT). If flashing can't connect: hold BOOT, tap RESET, release BOOT.",
       "In the Muse app, turn on Allow community devices under Settings > Devices > Developer mode, then add the device (Settings > Devices > Add Device, the + icon). Pick MuseGadget-XXXXXX and, when the device asks, briefly press its pairing button (on display boards, follow the on-screen prompt). Green = connected."
     ],
-    "agent_quickstart": "curl -fsSL https://dev.meta.ai/install.sh | sh && git clone https://github.com/meta/muse-gadget-sdk && cd muse-gadget-sdk/esp32 && muse --disable-sandbox   # then: \"Build this firmware for my <board> and flash it.\" Any coding agent that reads AGENTS.md can do the same.",
+    "agent_quickstart": "Help me choose a Muse ESP32 project. Ask for the exact model and revision on my board, then read its Hackshop build plan and the Muse SDK device notes. Summarize the backup and recovery steps. Keep my SDK token private. Do not place orders. Wait for my explicit approval before running commands, using USB or writing firmware.",
     "tiers": [
       {
         "id": "full-ui",
