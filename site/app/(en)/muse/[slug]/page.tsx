@@ -1,4 +1,5 @@
 import { SharePublic } from "@/components/SharePublic";
+import { WaveshareModelCheck } from "@/components/WaveshareModelCheck";
 import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { BuildShort } from "@/components/shorts/BuildShort";
 import { StockPill } from "@/components/StockPill";
@@ -134,6 +135,7 @@ export default async function BoardPage({ params }: Props) {
               </div>
             ) : null}
             <p className={styles.summary}>{summary || boardNote}</p>
+            <WaveshareModelCheck deviceId={row.device.id} locale="en" surface="board" />
             <div className={ui.actions}>
               <StartBuildButton className={ui.btnPrimary} deviceId={row.device.id} source="board_page" />
               <TellMyAgent

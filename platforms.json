@@ -494,6 +494,7 @@
           "why": "A USB-C data cable and one flash command."
         },
         "flash": {
+          "warning": "Check the model suffix before flashing. The Waveshare ESP32-S3-Touch-AMOLED-1.75C has 32 MB of flash and uses the standard profile s3. Stop if the model on your box or order differs.",
           "port": "Native USB: it shows up as /dev/cu.usbmodem* on macOS or /dev/ttyACM* on Linux. On Linux, add yourself to the dialout (or uucp) group.",
           "list_ports": "ls /dev/cu.usbmodem* 2>/dev/null || ls /dev/ttyACM* 2>/dev/null",
           "recovery": "If flashing cannot connect, close every serial monitor, hold BOOT, disconnect and reconnect USB power while still holding BOOT, then release BOOT and check the port again.",
@@ -1232,6 +1233,7 @@
           "why": "A USB-C data cable and one flash command. No backup or workaround."
         },
         "flash": {
+          "warning": "Check the model suffix before flashing. The Waveshare ESP32-S3-Touch-AMOLED-1.75 has 16 MB of flash and uses the standard profile s3n. Stop if the model on your box or order differs.",
           "port": "Native USB: it shows up as /dev/cu.usbmodem* on macOS or /dev/ttyACM* on Linux. On Linux, add yourself to the dialout (or uucp) group.",
           "list_ports": "ls /dev/cu.usbmodem* 2>/dev/null || ls /dev/ttyACM* 2>/dev/null",
           "source": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md"

@@ -685,6 +685,7 @@ function flashOverlayMarkdown(overlay: FlashOverlay): string {
   const { lead, rest } = flashOverlayLines(overlay);
   const snippet = snippetLines(overlay);
   return [
+    ...(overlay.warning ? [`**${overlay.warning}**`, ""] : []),
     ...lead.map((line) => `- ${line}`),
     ...(snippet.length > 0 ? ["", ...snippet, ""] : []),
     ...rest.map((line) => `- ${line}`),
