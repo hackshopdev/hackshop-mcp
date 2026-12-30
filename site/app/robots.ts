@@ -15,6 +15,7 @@ const PRIVATE_API_PATHS = [
   "/api/howto",
   "/api/ideas",
   "/api/kits",
+  "/api/reminders",
 ];
 
 export default function robots(): MetadataRoute.Robots {

@@ -25,6 +25,7 @@ export async function sendEmail(input: {
   html: string;
   text: string;
   idempotencyKey?: string;
+  headers?: Record<string, string>;
   tags?: Array<{ name: string; value: string }>;
 }): Promise<SendResult> {
   const key = process.env.RESEND_API_KEY?.trim();
@@ -44,6 +45,7 @@ export async function sendEmail(input: {
         html: input.html,
         text: input.text,
         tags: input.tags,
+        headers: input.headers,
       }),
       signal: AbortSignal.timeout(8_000),
     });

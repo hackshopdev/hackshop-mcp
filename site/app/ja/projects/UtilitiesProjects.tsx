@@ -1,5 +1,7 @@
 "use client";
 
+import { BuildElsewhere } from "@/components/BuildElsewhere";
+import { BuildReminder } from "@/components/BuildReminder";
 import { BuildProgress, stepName } from "@/components/BuildProgress";
 import { Checkpoint } from "@/components/Checkpoint";
 import { hardwareSteps } from "@/lib/japanese/HardwareSteps";
@@ -19,6 +21,7 @@ import { CopyButton } from "@/components/CopyButton";
 import { appendProjectNotesToBrief, attachPlanToProject, projectMilestones, shoppingListText } from "@/lib/projects/build";
 import { watchLocalProjects } from "@/lib/projects/local";
 import { saveInBrowser } from "@/lib/projects/store";
+import { openedFromReminder } from "@/lib/reminders/client";
 import { listProjectsFor, removeProjectFor, getProjectFor, saveProjectFor, useSyncAuth } from "@/lib/ui/project-sync";
 import { buildPlanForDevice, buildPlanForProject, platformBuildDeviceIds, deviceNameFor } from "@/lib/build-plan-data";
 import { track } from "@/lib/analytics";
@@ -100,6 +103,7 @@ export function UtilitiesProject({ id }: { id: string }) {
     getProjectFor(id, auth.signedIn).then(p => {
       if (!active) return;
       if (p?.device_ids.length && lastSaved.current?.id !== p.id) track("saved_build_opened", buildOpenProperties(p, "ja"));
+      if (p && lastSaved.current?.id !== p.id && openedFromReminder()) track("build_reminder_opened", { locale: "ja", found: true });
       lastSaved.current = lastMeasured.current = p;
       setProject(p);
       if (p) setMessage(p.synced ? SAVED_ACCOUNT : SAVED_LOCAL);
@@ -158,7 +162,10 @@ export function UtilitiesProject({ id }: { id: string }) {
     if (unsynced.current) void saveProjectFor(unsynced.current, true);
   }, []);
 
-  if (!project) return <p role="status">{message || (project === null ? "この工作が見つかりません。保存したブラウザーまたはアカウントで開いてください。" : "読み込み中…")}</p>;
+  if (!project) return <>
+    <p role="status">{message || (project === null ? "この工作が見つかりません。保存したブラウザーまたはアカウントで開いてください。" : "読み込み中…")}</p>
+    {project === null && <BuildElsewhere locale="ja" buttonClass={styles.primary} />}
+  </>;
   const device = project.device_ids[0];
   const { plan, bench, jaBench, tasks } = projectSteps(project);
   const change = (patch: Partial<Project>) => setProject(current => current && { ...current, ...patch });
@@ -175,6 +182,7 @@ export function UtilitiesProject({ id }: { id: string }) {
           <SharePublic path={jaBench ? `/ja/reverse-engineering/${jaBench.slug}` : `/ja/build/${plan.device_id}`} label="公開ガイドだけを共有" />
         </p>
       </section>
+      <BuildReminder project={project} stepIds={tasks.map(step => step.id)} locale="ja" />
       <section className={own.panel} id="parts"><h2>部品をそろえる</h2>
         <ul className={own.rows}>{plan.parts.map(p => {
           const href = p.kind === "board" ? boardShop ?? p.buy_url : p.buy_url;
