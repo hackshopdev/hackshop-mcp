@@ -1,25 +1,27 @@
 import { More } from "@/components/catalogue/Catalogue";
 import catalogue from "@/components/catalogue/catalogue.module.css";
 import { HashOpen } from "@/components/catalogue/HashOpen";
-import { BUILD_GROUPS, COMMUNITY_BUILDS, groupOf, type CommunityBuild } from "@/lib/community/builds";
+import Link from "next/link";
+import { BUILD_GROUPS, buildHref, buildLevel, COMMUNITY_BUILDS, groupOf, SETUP_BUILDS, type CommunityBuild } from "@/lib/community/builds";
 import { formatUsdRange } from "@/lib/tools/sources";
+import { SETUPS_JA } from "@/lib/community/setups-ja";
 import type { Locale } from "@/lib/ui/nav";
 import styles from "./builds.module.css";
 
 const COPY = {
   en: {
-    levels: ["", "Easy", "Some experience", "Intermediate", "Advanced", "Expert"],
     demo: "Shown by its author, few written steps",
     more: "Parts, licence and safety", parts: "Main parts", safety: "Before you start", cost: "Cost",
     licence: (name: string, date: string) => `Licence: ${name}. We last checked the project on ${date}.`,
-    unlicensed: "none stated", docs: "{t.docs}",
+    unlicensed: "none stated", docs: "Read the instructions ↗",
+    setups: "Full setups", setupsText: "Which software runs on which hardware, each step, and videos and photos from people who built it.", open: "See the full setup",
   },
   ja: {
-    levels: ["", "入門", "やや経験が必要", "中級", "上級", "熟練者向け"],
     demo: "作者による実演（手順の記載は少なめ）",
     more: "部品・ライセンス・安全", parts: "主な部品", safety: "始める前に", cost: "費用",
     licence: (name: string, date: string) => `ライセンス：${name}。最終確認日：${date}`,
     unlicensed: "記載なし", docs: "手順を読む（英語）↗",
+    setups: "セットアップの詳細あり", setupsText: "どのソフトがどの機器で動くか、手順、実際に作った人の動画や写真をまとめています。", open: "セットアップを見る",
   },
 };
 
@@ -33,12 +35,21 @@ function BuildCard({ build, locale }: { build: CommunityBuild; locale: Locale })
   // Titles, summaries and notes are the projects' own, in English.
   const lang = locale === "ja" ? "en" : undefined;
   const cost = money(build);
+  const setupJa = locale === "ja" ? SETUPS_JA[build.id] : undefined;
+  if (build.setup) return (
+    <article className={styles.card} id={build.id}>
+      <h3><Link href={buildHref(build, locale)}>{setupJa?.title ?? build.title}</Link></h3>
+      <p className={styles.meta}><span>{buildLevel(build, locale)}</span>{cost && <span>{cost}</span>}</p>
+      <p>{setupJa?.summary ?? build.summary}</p>
+      <p><Link href={buildHref(build, locale)} aria-label={`${t.open}: ${setupJa?.title ?? build.title}`}>{t.open} →</Link></p>
+    </article>
+  );
   return (
     <article className={styles.card} id={build.id}>
       {locale === "ja" && <p className={styles.nameJa}>{build.keywords_ja.slice(0, 2).join("・")}</p>}
       <h3 lang={lang}><a href={build.project_url} rel="noopener">{build.title} <span aria-hidden="true">↗</span></a></h3>
       <p className={styles.meta}>
-        <span>{t.levels[build.difficulty]}</span>
+        <span>{buildLevel(build, locale)}</span>
         {cost && <span>{cost}</span>}
         {build.evidence === "author_demo" && <span>{t.demo}</span>}
       </p>
@@ -56,10 +67,16 @@ function BuildCard({ build, locale }: { build: CommunityBuild; locale: Locale })
 }
 
 /** Links to the groups, for the page's hero. */
+/** Builds with a full setup sit in their own section, so a group can be empty here. */
+function groupBuilds(id: string): CommunityBuild[] {
+  return COMMUNITY_BUILDS.filter((build) => !build.setup && groupOf(build) === id);
+}
+
 export function BuildGroupLinks({ locale }: { locale: Locale }) {
   return (
     <nav className={styles.jump} aria-label={locale === "ja" ? "分野" : "Groups"}>
-      {BUILD_GROUPS.map((group) => <a href={`#${group.id}`} key={group.id}>{group.title[locale]}</a>)}
+      <a href="#setups">{COPY[locale].setups}</a>
+      {BUILD_GROUPS.filter((group) => groupBuilds(group.id).length > 0).map((group) => <a href={`#${group.id}`} key={group.id}>{group.title[locale]}</a>)}
     </nav>
   );
 }
@@ -68,8 +85,16 @@ export function CommunityBuildList({ locale }: { locale: Locale }) {
   return (
     <>
       <HashOpen />
+      <section className={catalogue.section} id="setups" aria-labelledby="setups-title">
+        <div className={catalogue.head}>
+          <h2 id="setups-title">{COPY[locale].setups} <span>{SETUP_BUILDS.length}</span></h2>
+          <p>{COPY[locale].setupsText}</p>
+        </div>
+        <div className={styles.grid}>{SETUP_BUILDS.map((build) => <BuildCard build={build} locale={locale} key={build.id} />)}</div>
+      </section>
       {BUILD_GROUPS.map((group) => {
-        const builds = COMMUNITY_BUILDS.filter((build) => groupOf(build) === group.id);
+        const builds = groupBuilds(group.id);
+        if (builds.length === 0) return null;
         return (
           <section className={catalogue.section} id={group.id} aria-labelledby={`${group.id}-title`} key={group.id}>
             <div className={catalogue.head}>

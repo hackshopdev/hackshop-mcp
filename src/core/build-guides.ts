@@ -50,6 +50,38 @@ export const HackshopGuideEntry = BaseEntry.extend({
   evidence: z.string().min(1).max(200).optional(),
 });
 
+const HttpsUrl = z.string().url().max(500).refine((value) => value.startsWith("https://"), "Must be an https link");
+
+/**
+ * A full setup: which software runs on which hardware, the install steps and
+ * real examples. Every step, pairing and problem names the page it came from.
+ * Japanese text is in site/lib/community/setups-ja.ts.
+ */
+export const BuildSetup = z.object({
+  result: z.string().min(1).max(400),
+  software: z.array(z.object({ name: z.string().min(1).max(120), role: z.string().min(1).max(160), url: HttpsUrl })).min(1),
+  pairings: z.array(z.object({
+    hardware: z.string().min(1).max(240),
+    software: z.string().min(1).max(200),
+    result: z.string().min(1).max(300),
+    /** project: the project's own docs say it. owner: someone else shows it working. */
+    shown_by: z.enum(["project", "owner"]),
+    source_url: HttpsUrl,
+  })).min(1),
+  steps: z.array(z.object({ text: z.string().min(1).max(500), source_url: HttpsUrl })).min(3),
+  problems: z.array(z.object({ text: z.string().min(1).max(400), source_url: HttpsUrl })),
+  examples: z.array(z.object({
+    title: z.string().min(1).max(160),
+    by: z.string().min(1).max(80),
+    url: HttpsUrl,
+    kind: z.enum(["video", "photos", "write-up", "code"]),
+    /** True when the project's own maker or seller published it. */
+    by_maker: z.boolean(),
+    shows: z.string().min(1).max(300),
+  })),
+});
+export type BuildSetup = z.infer<typeof BuildSetup>;
+
 export const CommunityBuildEntry = BaseEntry.extend({
   kind: z.literal("community_build"),
   project_url: z.string().url(),
@@ -73,6 +105,7 @@ export const CommunityBuildEntry = BaseEntry.extend({
   community: z.string().min(1).max(40).optional(),
   /** Date Hackshop last checked the project page (YYYY-MM-DD). */
   checked_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  setup: BuildSetup.optional(),
 });
 
 export const BuildGuideEntry = z.discriminatedUnion("kind", [HackshopGuideEntry, CommunityBuildEntry]);
@@ -121,6 +154,10 @@ export interface BuildGuideResult {
   last_activity?: string | null;
   community?: string;
   checked_at?: string;
+  /** Hackshop's page with the full setup, when there is one. */
+  setup_url?: string;
+  /** Only on the top find_build_guides matches; everything else gives setup_url, to stay short. */
+  setup?: BuildSetup;
   /** Keywords that matched the idea or query; empty when listing everything. */
   matched: string[];
 }
@@ -158,6 +195,9 @@ function keywordWeight(keyword: string): number {
   return /[^\x00-\x7f]/.test(keyword) ? 1 + Math.min(2, Math.floor(keyword.length / 4)) : keyword.trim().split(/\s+/).length;
 }
 
+/** Hackshop's page for a community build with a full setup. */
+export const communitySetupPath = (id: string): string => `/community/builds/${id}`;
+
 interface Scored {
   entry: BuildGuideEntry;
   index: number;
@@ -192,7 +232,11 @@ export function matchBuildGuides(
     .filter((scored) => scored.score > 0)
     .sort(rank)
     .slice(0, options.limit ?? 3)
-    .map((scored) => buildGuideResult(scored.entry, options.siteUrl, scored.matched));
+    .map((scored) => {
+      const result = buildGuideResult(scored.entry, options.siteUrl, scored.matched);
+      delete result.setup;
+      return result;
+    });
 }
 
 export function buildGuideResult(entry: BuildGuideEntry, siteUrl: string, matched: string[] = []): BuildGuideResult {
@@ -234,6 +278,7 @@ export function buildGuideResult(entry: BuildGuideEntry, siteUrl: string, matche
     ...(entry.last_activity !== undefined && { last_activity: entry.last_activity }),
     ...(entry.community !== undefined && { community: entry.community }),
     ...(entry.checked_at !== undefined && { checked_at: entry.checked_at }),
+    ...(entry.setup !== undefined && { setup_url: `${base}${communitySetupPath(entry.id)}`, setup: entry.setup }),
   };
 }
 
@@ -251,6 +296,9 @@ export interface FindBuildGuidesOutput {
   matches: BuildGuideResult[];
   note: string;
 }
+
+/** How many results of a find_build_guides query include their full setup. */
+const FULL_SETUPS = 2;
 
 const STOPWORDS = new Set([
   "a", "an", "and", "the", "for", "with", "that", "this", "my", "to", "of", "on", "in", "i", "it",
@@ -305,7 +353,12 @@ export function findBuildGuides(
     scored = scored.filter((item) => item.score * 2 >= top);
   }
   scored.sort(rank);
-  const matches = scored.slice(0, limit).map((item) => buildGuideResult(item.entry, ctx.siteUrl, item.matched));
+  // The steps and examples are long, so only the best answers to a query carry them.
+  const matches = scored.slice(0, limit).map((item, index) => {
+    const result = buildGuideResult(item.entry, ctx.siteUrl, item.matched);
+    if (!query || index >= FULL_SETUPS) delete result.setup;
+    return result;
+  });
   return {
     total: scored.length,
     returned: matches.length,

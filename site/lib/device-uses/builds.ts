@@ -30,6 +30,22 @@ export const RECORD_DEVICES: Readonly<Record<number, readonly string[]>> = {
 
 /** Projects in community-builds.json, by catalog device. English uses the entry's own title and summary. */
 export const PROJECT_DEVICES: Readonly<Record<string, { devices: readonly string[]; ja: string }>> = {
+  "esp-claw-chat-programmed-board": {
+    devices: ["espressif-esp32-s3-devkitc-1", "m5stack-cores3", "m5stack-sticks3", "lilygo-t-display-s3"],
+    ja: "Espressifのオープンソースのエージェント用ファームウェアです。ブラウザから書き込み、AIのAPIキーを入れると、Web画面やTelegramで頼むだけでLED、センサー、簡単なゲームを動かせます。",
+  },
+  "xiaozhi-esp32-voice-assistant": {
+    devices: ["espressif-esp32-s3-devkitc-1", "m5stack-stackchan"],
+    ja: "マイクとスピーカーを付けたESP32を音声アシスタントに変えるファームウェアです。公式のサービスを使うことも、自分のパソコンにつないでClaude Codeと話すこともできます。",
+  },
+  "agent-buddy-coding-agent-display": {
+    devices: ["waveshare-esp32-s3-touch-amoled-1-75", "waveshare-esp32-s3-touch-amoled-1-75c"],
+    ja: "Waveshareの小さな丸型タッチ画面に、Claude Code、Codex、GitHub Copilotなどの状態に合わせて、作業中、確認待ち、完了を表すキャラクターが出ます。設定はパソコンのアプリで行います。",
+  },
+  "openai-live-esp32-voice": {
+    devices: ["waveshare-esp32-s3-touch-amoled-1-75", "m5stack-stackchan"],
+    ja: "OpenAIが公開した、ESP32ボードからLive音声モデルと会話するためのサンプルです。画面に字幕が出ます。実験的なもので、自分でビルドする必要があります。",
+  },
   "circuitsetup-6ch-esp32-energy-meter": {
     devices: ["esp32-devkit-c"],
     ja: "クランプ式の電流センサーで回路ごとの消費電力を測り、Home Assistantのエネルギー画面に送ります。",

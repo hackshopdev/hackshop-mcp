@@ -1,11 +1,12 @@
-import communityBuilds from "@/community-builds.json";
 import { firmwareTitle } from "@/app/ja/firmware/ContentFirmware";
 import { editorialCopy } from "@/app/ja/resources/ContentEditorial";
 import { recordTitle } from "@/app/ja/reverse-engineering/ContentEvidence";
 import { toolCopy } from "@/app/ja/tools/UtilitiesDirectory";
 import { boardPath } from "@/lib/board-slugs";
 import { loadCatalog } from "@/lib/catalog";
+import { buildHref, COMMUNITY_BUILDS } from "@/lib/community/builds";
 import { communityEditorialEntries } from "@/lib/community/editorial";
+import { SETUPS_JA } from "@/lib/community/setups-ja";
 import { DEVICE_NICKNAMES } from "@/lib/core/device-names";
 import { categoryName } from "@/lib/device-categories";
 import { editorialPosts } from "@/lib/editorial";
@@ -81,12 +82,12 @@ export function searchEntries(locale: Locale): SearchEntry[] {
       words: [example.title, example.device_name, ...example.exact_models, ...example.tags, ...example.catalog_device_ids.flatMap((id) => DEVICE_NICKNAMES[id] ?? [])].join(" "),
       ...(example.catalog_device_ids.length === 1 ? { picture: example.catalog_device_ids[0] } : {}),
     })),
-    ...communityBuilds.map((build) => ({
-      title: build.title,
-      href: `${prefix}/community/builds#${build.id}`,
+    ...COMMUNITY_BUILDS.map((build) => ({
+      title: (ja && SETUPS_JA[build.id]?.title) || build.title,
+      href: buildHref(build, locale),
       kind: "community" as const,
-      text: short(build.summary),
-      words: [...build.tags, ...build.keywords, ...build.keywords_ja, ...build.hardware.map((part) => part.name)].join(" "),
+      text: short((ja && SETUPS_JA[build.id]?.summary) || build.summary),
+      words: [build.title, ...build.tags, ...build.keywords, ...build.keywords_ja, ...build.hardware.map((part) => part.name)].join(" "),
     })),
     ...(ja ? japaneseOriginals : []).map((article) => ({
       title: article.title, href: `/ja/resources/${article.slug}`, kind: "article" as const, text: short(article.summary), words: article.tags.join(" "),

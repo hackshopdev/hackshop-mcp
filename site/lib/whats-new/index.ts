@@ -4,7 +4,8 @@ import { categories, recordTitle } from "@/app/ja/reverse-engineering/ContentEvi
 import { toolCopy } from "@/app/ja/tools/UtilitiesDirectory";
 import { boardPath } from "@/lib/board-slugs";
 import { loadCatalog } from "@/lib/catalog";
-import { COMMUNITY_BUILDS } from "@/lib/community/builds";
+import { buildHref, COMMUNITY_BUILDS } from "@/lib/community/builds";
+import { SETUPS_JA } from "@/lib/community/setups-ja";
 import { categoryName } from "@/lib/device-categories";
 import { allFirmwarePlaybooks } from "@/lib/firmware-pages";
 import { allReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
@@ -136,10 +137,11 @@ function firmware(locale: Locale): Undated[] {
 function community(locale: Locale): Undated[] {
   const ja = locale === "ja";
   return COMMUNITY_BUILDS.map((build) => ({
-    kind: "community", id: build.id, added: dateOf("community", build.id), title: build.title,
-    href: `${ja ? "/ja" : ""}/community/builds#${build.id}`,
+    kind: "community", id: build.id, added: dateOf("community", build.id),
+    title: (ja && SETUPS_JA[build.id]?.title) || build.title,
+    href: buildHref(build, locale),
     text: ja ? build.keywords_ja.slice(0, 2).join("・") : lead(build.summary),
-    ...(ja ? { titleLang: "en" as const } : {}),
+    ...(ja && !SETUPS_JA[build.id] ? { titleLang: "en" as const } : {}),
   }));
 }
 
