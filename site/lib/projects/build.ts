@@ -113,11 +113,17 @@ export function attachPlanToProject(project: Project, plan: BuildPlan): Project 
 }
 
 /** Compare confirmed revisions. Completing the checklist and declaring success are distinct. */
-export function projectMilestones(previous: Project, next: Project) {
+export function projectMilestones(previous: Project, next: Project, steps?: ReadonlyArray<{ id: string }>) {
   if (previous.id !== next.id || !next.device_ids.length) return [];
-  const before = Object.values(previous.checklist);
-  const after = Object.values(next.checklist);
-  const milestones: Array<"build_checklist_started" | "build_checklist_completed" | "build_marked_done"> = [];
+  // A guide can gain or retire steps after someone saves a copy.
+  const ids = steps?.map(step => step.id) ?? Object.keys(next.checklist);
+  const before = ids.map(id => previous.checklist[id] === true);
+  const after = ids.map(id => next.checklist[id] === true);
+  const milestones: Array<"build_parts_updated" | "build_checklist_started" | "build_checklist_completed" | "build_marked_done"> = [];
+  if (previous.device_ids[0] === next.device_ids[0] &&
+      Object.entries(next.parts).some(([id, status]) => (previous.parts[id] ?? "need") !== status)) {
+    milestones.push("build_parts_updated");
+  }
   if (after.some(Boolean) && !before.some(Boolean)) milestones.push("build_checklist_started");
   if (after.length && after.every(Boolean) && (!before.length || !before.every(Boolean))) milestones.push("build_checklist_completed");
   if (next.status === "done" && previous.status !== "done") milestones.push("build_marked_done");

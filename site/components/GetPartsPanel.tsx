@@ -117,6 +117,8 @@ export function GetPartsPanel({
         })}
       </div>
 
+      {plan.steps[0]?.id === "parts" && <a href="#step-1" className={styles.link}>Back to the parts check ↑</a>}
+
       {allHave ? null : (
         <TellMyAgent
           variant="hero"

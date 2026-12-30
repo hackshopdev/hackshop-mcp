@@ -9,8 +9,9 @@
 }
 
 .stepCheck {
-  width: 34px;
-  height: 34px;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid var(--border);
   background: var(--code-bg);
@@ -21,8 +22,8 @@
 }
 
 .stepCheck input {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   margin: 0;
   accent-color: var(--hs-accent);
   cursor: pointer;
@@ -255,6 +256,8 @@
   min-width: 0;
   scroll-margin-top: 84px;
 }
+
+.select { scroll-margin-top: 92px; }
 
 .stepAnchor {
   display: block;

@@ -1,6 +1,7 @@
 // Short descriptions for the stages emitted by the shared build-plan engine.
 export const hardwareSteps: Record<string, readonly [string, string]> = {
   parts: ["部品をそろえる", "部品表で型番と数量を照合し、手元にある部品と追加で必要な部品を分けます。"],
+  "sd-card": ["microSDカードにOSを書き込む", "書き込むとカード内のデータはすべて消去されます。必要なデータをバックアップし、Raspberry Pi Imager で機種と書き込み先を確認してから進めてください。"],
   token: ["Muse の利用準備", "アカウントと SDK の利用条件を確認します。個人用トークンは自分で管理し、公開するファイルや製作記録に含めないでください。"],
   flash: ["機種に合ったソフトウェアを確認する", "作業前にボードのリビジョン、対象プロファイル、メーカーの復旧方法を確認します。機種固有の注意事項がある場合は先に読んでください。"],
   pair: ["端末を登録する", "機種別ガイドに沿って対応アプリで端末を登録し、デバイス一覧で手元の機種を確認します。"],
