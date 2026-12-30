@@ -10,6 +10,9 @@
 .body table { display: block; overflow-x: auto; border-collapse: collapse; max-width: 100%; margin: 1rem 0 1.5rem; }
 .body :is(td,th) { min-width: 8rem; padding: .65rem .85rem; text-align: left; vertical-align: top; border: 1px solid var(--hs-line); }
 .body th { background: var(--hs-panel-raised); }
+.body pre { margin: 1rem 0 1.4rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; background: var(--hs-panel); border: 1px solid var(--hs-line); border-radius: 8px; line-height: 1.7; }
+.body pre code { white-space: pre; overflow-wrap: normal; font-size: .88rem; }
+.body :not(pre) > code { overflow-wrap: anywhere; }
 .body a { text-decoration: underline; text-underline-offset: .2em; }
 .body figure { margin: 1.25rem 0; }
 .body img { display: block; width: auto; height: auto; max-width: 100%; border-radius: 8px; }

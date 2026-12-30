@@ -21,6 +21,7 @@ export default function JapaneseStopwatchPage() {
           <p>StopWatchの型番はC152です。外部端子の仕様が異なるハードウェア版があるため、電源や拡張端子を使う場合は、製品のバージョンとメーカーの注意事項を確認してください。USB接続でのセットアップにはデータ通信対応ケーブルを使います。</p>
           <p>Muse SDKのトークンは自分のパソコンで設定し、チャットに貼り付けないでください。ペアリングは信頼できるネットワークで行います。自宅のネットワークに接続する機能を使うと、Museからローカル機器にアクセスできます。</p>
           <ul>
+            <li><Link href="/ja/resources/stopwatch-muse">日本語表示、バックアップ、元に戻す手順 →</Link></li>
             <li><a href="https://docs.m5stack.com/ja/core/StopWatch">M5Stack公式の仕様・ハードウェア版の違い ↗</a></li>
             <li><Link href="/ja/tools/esp32-port-finder">USBポートが見つからないとき →</Link></li>
             <li><a href="https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md">Muse Gadgets SDKの対応機種と手順（英語） ↗</a></li>
