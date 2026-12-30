@@ -230,3 +230,21 @@ it("counts each visible action once per page and product without disclosing the 
   ]);
   expect(JSON.stringify(report.mock.calls)).not.toMatch(/private|token|akizukidenshi/);
 });
+
+it("counts only recognized Japanese guide choices and their real exposure", () => {
+  const path = "/ja/resources/muse-battery-shouhi";
+  expect(nav.guideChoice(path, "/ja/uses/ai-charm")).toEqual({ locale: "ja", guide: "battery", choice: "charm_build" });
+  expect(nav.guideChoice(path, "#phone")).toMatchObject({ choice: "phone" });
+  expect(nav.guideChoice("/ja/projects/private", "#phone")).toBeNull();
+  expect(nav.guideChoice(path, "/ja/uses/ai-charm?notes=secret")).toBeNull();
+  expect(nav.guideChoice(path, "#private-id")).toBeNull();
+  const send = vi.fn();
+  const report = nav.visibleActions(send, path);
+  const element = { getAttribute: (attr: string) => attr === "data-guide-nav" ? "battery" : null };
+  report(element, 0.49);
+  expect(send).not.toHaveBeenCalled();
+  report(element, 1);
+  report(element, 0.72);
+  expect(send).toHaveBeenCalledOnce();
+  expect(send).toHaveBeenCalledWith("guide_shortcuts_viewed", { guide: "battery", locale: "ja" });
+});

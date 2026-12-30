@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { canMeasure } from "@/lib/analytics-context";
 import { track } from "@/lib/analytics";
-import { navClick, previewClick, sellerClick, sendNavClick, visibleActions } from "@/lib/ui/nav-analytics";
+import { guideChoice, navClick, previewClick, sellerClick, sendNavClick, visibleActions } from "@/lib/ui/nav-analytics";
 
 /**
  * One document-level listener for nav_link_clicked: header, menu and footer
@@ -16,7 +16,7 @@ export function NavTracking() {
   useEffect(() => {
     if (!pathname || !canMeasure() || typeof IntersectionObserver === "undefined") return;
     const report = visibleActions(track, pathname);
-    const selector = "a[data-shop-device], button[data-public-share]";
+    const selector = "a[data-shop-device], button[data-public-share], nav[data-guide-nav]";
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
@@ -48,6 +48,10 @@ export function NavTracking() {
       if (event.type === "auxclick" && event.button !== 1) return;
       const link = event.target instanceof Element && event.target.closest("a[href]");
       if (link) {
+        if (link.closest("nav[data-guide-nav]")) {
+          const choice = guideChoice(window.location.pathname, link.getAttribute("href")!);
+          if (choice) track("guide_shortcut_clicked", choice);
+        }
         const preview = previewClick(link.getAttribute("href")!, link.getAttribute("data-plan-preview"));
         if (preview) track("plan_preview_clicked", preview);
         const seller = sellerClick(link.getAttribute("href")!, window.location.pathname, link.getAttribute("data-shop-device"));

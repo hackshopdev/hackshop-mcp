@@ -262,7 +262,8 @@ describe("Japanese originals: content rules", () => {
       // Links go to a Japanese Hackshop page or an https page, never to another scheme.
       for (const href of hrefs(article.bodyHtml)) expect(href.trim(), article.slug).toMatch(/^(?:https:\/\/|\/ja(?:[/?#]|$))/);
       for (const [tag] of article.bodyHtml.matchAll(/<[a-zA-Z][^>]*>/g)) {
-        expect(tag, article.slug + ": only href and class attributes").toMatch(/^<[a-zA-Z0-9]+(?:\s+(?:href|class)="[^"<>]*")*\s*>$/);
+        if (/^<h2 id="(?:settings|pairing|charm|diy|phone|support|backup|restore)">$/.test(tag)) continue;
+        expect(tag, article.slug + ": only approved heading ids, href and class attributes").toMatch(/^<[a-zA-Z0-9]+(?:\s+(?:href|class)="[^"<>]*")*\s*>$/);
       }
       expect(article.bodyHtml.replace(/<[^>]+>/g, ""), article.slug + ": stray angle bracket").not.toMatch(/[<>]/);
     }
@@ -364,4 +365,24 @@ it("reflects the current optional live calling mode in both the guide and FAQ", 
   const guide = getJapaneseOriginal("muse-gadgets-hajimekata")!;
   expect(guide.bodyHtml.includes("MUSE_CALLS=1")).toBe(true);
   expect(guide.faq.find(entry => entry.q.includes("声で聞け"))?.a).toMatch(/ライブ音声/);
+});
+
+describe("Japanese guide shortcuts", () => {
+  it.each([
+    ["muse-battery-shouhi", ["#charm", "#diy", "#phone", "#start-here-end", "/ja/uses/ai-charm"]],
+    ["muse-gadgets-hajimekata", ["#settings", "#pairing", "/ja/tools/does-my-board-run-muse", "/ja/uses/ai-charm"]],
+    ["cardputer-adv-muse", ["#support", "#backup", "#restore", "/ja/build/m5stack-cardputer-adv"]],
+  ] as const)("gives %s a short, usable route before the long article", async (slug, targets) => {
+    const html = await render(slug);
+    const links = html.split('<aside class="editorial-answer">')[0].match(/<nav [^>]*data-guide-nav[^>]*>.*?<\/nav>/s)?.[0] ?? "";
+    expect(hrefs(links)).toEqual(expect.arrayContaining([...targets]));
+    for (const target of targets) {
+      if (target.startsWith("#")) expect(html.split('id="' + target.slice(1) + '"'), target).toHaveLength(2);
+    }
+    if (slug === "muse-battery-shouhi") expect(html).not.toContain('data-start-here="top"');
+    if (slug === "cardputer-adv-muse") {
+      expect(html.indexOf('id="backup"')).toBeLessThan(html.indexOf('data-start-here="end"'));
+      expect(visibleText(html)).toContain("復旧");
+    }
+  });
 });

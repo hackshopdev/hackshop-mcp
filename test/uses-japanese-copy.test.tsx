@@ -42,3 +42,16 @@ it("distinguishes a DIY SDK build from Meta's Charm and connects the setup and b
   expect(page.includes('href="/ja/resources/muse-gadgets-hajimekata"')).toBe(true);
   expect(page.includes('href="/ja/resources/muse-battery-shouhi"')).toBe(true);
 });
+
+it("clarifies the DIY scope before offering to save and distinguishes both round Waveshare models", () => {
+  const useCase = USE_CASES.find(row => row.slug === "ai-charm")!;
+  const page = renderToStaticMarkup(createElement(UseCasePage, { useCase, locale: "ja" }));
+  const intro = page.split("<h1>")[1].split("<button")[0];
+  expect(intro).toContain("Muse Charm");
+  expect(intro).toContain("1.75C");
+  expect(intro).toContain("自作");
+  expect(page).toContain('href="/ja/build/waveshare-esp32-s3-touch-amoled-1-75"');
+  expect(page).toContain('href="/ja/build/waveshare-esp32-s3-touch-amoled-1-75c"');
+  expect(page).toContain('href="https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md"');
+  expect(page).not.toContain("Museの全機能");
+});

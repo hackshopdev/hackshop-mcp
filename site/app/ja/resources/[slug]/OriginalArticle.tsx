@@ -5,6 +5,7 @@ import { ContentPage, ContentSection } from "@/components/japanese/ContentPage";
 import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import { getEditorialPost } from "@/lib/editorial";
 import bodies from "@/lib/japanese/editorial-bodies.json";
+import { guideShortcuts } from "@/lib/japanese/guide-shortcuts";
 import { getJapaneseOriginal, type JapaneseOriginal } from "@/lib/japanese/originals";
 import { clusters, editorialCopy } from "../ContentEditorial";
 import styles from "./article.module.css";
@@ -26,6 +27,7 @@ export function OriginalArticle({ article }: { article: JapaneseOriginal }) {
     const title = relatedTitle(slug);
     return title ? [{ slug, title }] : [];
   });
+  const shortcuts = guideShortcuts.get("/ja/resources/" + article.slug);
   const graph = [
     { "@type": "Article", headline: article.title, description: article.summary, inLanguage: "ja", mainEntityOfPage: url,
       datePublished: article.publishedAt, dateModified: article.updatedAt,
@@ -38,7 +40,16 @@ export function OriginalArticle({ article }: { article: JapaneseOriginal }) {
     })) }] : []),
   ];
   return <ContentPage category={clusters[article.cluster]} title={article.title} intro={article.summary}
-    action={<StartHere path={"/resources/" + article.slug} locale="ja" placement="top" />}>
+    action={<>
+      {shortcuts && <nav data-guide-nav={shortcuts.guide} className={styles.shortcuts} aria-label={shortcuts.title}>
+        <strong>{shortcuts.title}</strong>
+        {shortcuts.links.map(({ choice, href, text }) => href.startsWith("#")
+          ? <a key={choice} href={href}>{text}</a>
+          : <Link key={choice} href={href} prefetch={false}
+              data-plan-preview={choice === "plan" ? "top" : undefined}>{text}</Link>)}
+      </nav>}
+      <StartHere path={"/resources/" + article.slug} locale="ja" placement="top" />
+    </>}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c") }} />
     <p className={styles.dateline}>
       公開 <time dateTime={article.publishedAt}>{article.publishedAt}</time>

@@ -14,3 +14,11 @@
 .body figure { margin: 1.25rem 0; }
 .body img { display: block; width: auto; height: auto; max-width: 100%; border-radius: 8px; }
 .body figcaption { margin-top: .35rem; color: var(--hs-muted); font-size: .87rem; }
+
+.shortcuts { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 0 0 24px; max-width: 48rem; }
+.shortcuts strong { flex-basis: 100%; margin-bottom: 4px; font-size: 1rem; }
+.shortcuts a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border: 1px solid var(--hs-line); border-radius: 9px; color: var(--hs-text); background: var(--hs-panel); font-size: .94rem; line-height: 1.45; text-decoration: none; }
+.shortcuts a[href^="/"] { color: var(--hs-accent-text); font-weight: 650; }
+.shortcuts a:is(:hover,:focus-visible) { border-color: var(--hs-accent); text-decoration: underline; text-underline-offset: .2em; }
+.body h2[id] { scroll-margin-top: 90px; }
+.body h2:target { text-decoration: underline var(--hs-accent); text-underline-offset: .2em; }
