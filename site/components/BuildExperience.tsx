@@ -74,9 +74,9 @@ export function BuildExperience({
                 ? `How to build & set up ${plan.name}`
                 : `How to build & flash ${plan.name}`}
             </h1>
+            <WaveshareModelCheck deviceId={plan.device_id} locale="en" surface="build" />
             <EffortLine plan={plan} isEsp32={isEsp32} difficulty={difficulty} />
             <p className={styles.summary}>{plan.summary}</p>
-            <WaveshareModelCheck deviceId={plan.device_id} locale="en" surface="build" />
             <GalleryDeviceCover deviceId={plan.device_id} name={plan.name} large />
             <div className={styles.pillRow}>
               {tier ? <span className={styles.pill}>{tier}</span> : null}
@@ -84,11 +84,6 @@ export function BuildExperience({
               {!isEsp32 && plan.est_time_label ? <span className={styles.pill}>{plan.est_time_label}</span> : null}
             </div>
             <div className={styles.actions} style={{ marginTop: 18 }}>
-              <StartBuildButton
-                className={styles.secondaryButton}
-                deviceId={plan.device_id}
-                source="build_page"
-              />
               <TellMyAgent
                 prompt={buildWithAgentPrompt({ name: plan.name, deviceId: plan.device_id })}
                 surface="build_page"
@@ -234,6 +229,11 @@ function EffortLine({
         {[time, needs, "some Terminal, or let your agent do it"].filter(Boolean).join(" · ")}
       </p>
       <div className={styles.effortActions}>
+        <StartBuildButton
+          className={styles.secondaryButton}
+          deviceId={plan.device_id}
+          source="build_page"
+        />
         <a className={styles.recommended} href="#agent-handoff">
           Let your agent do it
           <span className={styles.recommendedTag}>Recommended</span>
