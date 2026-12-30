@@ -110,7 +110,11 @@ export function restoreBuildAnchor() {
         // History can be restricted in embedded browsers. Still show the task.
       }
     }
+    // Respect anyone who already started editing while the plan loaded.
+    if (document.activeElement && document.activeElement !== document.body) return;
     target.scrollIntoView({ block: "start", behavior: "instant" });
+    const control = id === "build-status" ? target : target.querySelector<HTMLInputElement>("input[data-build-task]");
+    control?.focus({ preventScroll: true });
   }, 0);
   return () => clearTimeout(task);
 }

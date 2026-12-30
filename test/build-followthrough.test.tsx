@@ -106,24 +106,37 @@ describe("Restoring a saved task after the project loads", () => {
 it("restores a task after render without depending on animation frames or rewriting a private URL", () => {
   vi.useFakeTimers();
   const scrollIntoView = vi.fn();
+  const focus = vi.fn();
+  const task = { focus };
+  const querySelector = vi.fn().mockReturnValue(task);
   const replaceState = vi.fn();
   const location = { hash: "#step-2#step-2" };
   vi.stubGlobal("window", { location, history: { state: {}, replaceState } });
   vi.stubGlobal("document", {
-    visibilityState: "hidden", getElementById: (id: string) => id === "step-2" ? { scrollIntoView } : null,
+    visibilityState: "hidden", body: {}, activeElement: null,
+    getElementById: (id: string) => id === "step-2" ? { scrollIntoView, querySelector } : null,
   });
   try {
     const cancel = summary.restoreBuildAnchor();
     cancel();
     vi.runAllTimers();
     expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(focus).not.toHaveBeenCalled();
     summary.restoreBuildAnchor();
     vi.runAllTimers();
     expect(replaceState).toHaveBeenCalledWith({}, "", "#step-2");
     expect(scrollIntoView).toHaveBeenCalledWith({ block: "start", behavior: "instant" });
+    expect(querySelector).toHaveBeenCalledWith("input[data-build-task]");
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
     location.hash = "#step-2#unrelated";
     summary.restoreBuildAnchor();
     vi.runAllTimers();
+    expect(scrollIntoView).toHaveBeenCalledOnce();
+    location.hash = "#step-2";
+    Object.assign(document, { activeElement: { tagName: "TEXTAREA" } });
+    summary.restoreBuildAnchor();
+    vi.runAllTimers();
+    expect(focus).toHaveBeenCalledOnce();
     expect(scrollIntoView).toHaveBeenCalledOnce();
   } finally {
     vi.unstubAllGlobals();

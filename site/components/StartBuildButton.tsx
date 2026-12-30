@@ -33,6 +33,7 @@ export function StartBuildButton({
   busyLabel?: string;
 }) {
   const router = useRouter();
+  const startButton = useRef<HTMLButtonElement>(null);
   const onJapanesePage = /^\/ja(?:\/|$)/.test(usePathname() ?? "");
   const japanese = locale === "ja" || onJapanesePage;
   const [busy, setBusy] = useState(false);
@@ -88,6 +89,7 @@ export function StartBuildButton({
   return (
     <>
       <button
+        ref={startButton}
         type="button"
         className={className}
         style={style}
@@ -99,7 +101,10 @@ export function StartBuildButton({
       </button>
       {existing && createPortal(
         <ResumeChoice ja={japanese} step={existing.step}
-          cancel={() => setExisting(null)}
+          cancel={() => {
+            setExisting(null);
+            startButton.current?.focus({ preventScroll: true });
+          }}
           resume={() => {
             track("build_resume_selected", { locale: language });
             setExisting(null);
@@ -130,6 +135,11 @@ function ResumeChoice({ ja, step, resume, separate, cancel }: {
   cancel: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  function dismiss() {
+    // Close the modal before moving focus back outside its inert subtree.
+    dialog.current?.close?.();
+    cancel();
+  }
   useEffect(() => {
     const element = dialog.current!;
     if (typeof element.showModal === "function") element.showModal();
@@ -138,7 +148,7 @@ function ResumeChoice({ ja, step, resume, separate, cancel }: {
   }, []);
   const heading = ja ? "保存した工作の続きを始めますか？" : "Continue your saved build?";
   return (
-    <dialog className={styles.dialog} ref={dialog} aria-label={heading} onCancel={cancel}>
+    <dialog className={styles.dialog} ref={dialog} aria-label={heading} onCancel={dismiss}>
       <h2>{heading}</h2>
       <p>{ja ? "このブラウザーに同じ工作の記録があります。続きから始めるか、別の記録を作成できます。" : "This browser has a checklist for this project. You can pick up where you left off or keep a separate checklist."}</p>
       <div className={styles.choices}>
@@ -147,7 +157,7 @@ function ResumeChoice({ ja, step, resume, separate, cancel }: {
             : ja ? `工程${step}から続ける` : `Continue at step ${step}`}
         </button>
         <button type="button" onClick={separate}>{ja ? "新しい記録を作る" : "Start a separate build"}</button>
-        <button type="button" onClick={cancel}>{ja ? "キャンセル" : "Cancel"}</button>
+        <button type="button" onClick={dismiss}>{ja ? "キャンセル" : "Cancel"}</button>
       </div>
     </dialog>
   );
