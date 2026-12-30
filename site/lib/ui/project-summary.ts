@@ -66,3 +66,11 @@ function shortDate(iso: string): string {
     new Date(time),
   );
 }
+
+/** A client navigation can repeat the same fragment after revisiting a project.
+ * Only collapse identical, supported anchors. Leave other links alone. */
+export function buildAnchor(hash: string): string | null {
+  if (!hash.startsWith("#")) return null;
+  const [id, ...rest] = hash.slice(1).split("#");
+  return /^(?:step-[a-z0-9-]+|parts|build-status)$/.test(id) && rest.every(value => value === id) ? id : null;
+}

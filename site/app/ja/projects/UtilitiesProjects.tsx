@@ -48,7 +48,7 @@ export function ResumeProjectJa({ project }: { project: Project }) {
   const { stepsDone, stepsTotal, nextStep, continueHref } = summarizeProject(project, tasks);
   return <div className={own.resume}>
     <span>{stepsTotal}工程のうち{stepsDone}件完了</span>
-    {nextStep && <Link href={`/ja${continueHref}`} prefetch={false}
+    {nextStep && <Link href={`/ja${continueHref}`} prefetch={false} scroll={false}
       onClick={() => track("build_next_step_clicked", { locale: "ja", cta_surface: "projects_list", destination: "step" })}>
       続きから始める · {nextStep.number}. {stepName(tasks[nextStep.number - 1], "ja")} →
     </Link>}

@@ -165,7 +165,7 @@ function ProjectCard({
         ) : null}
 
         <div className={cards.actions}>
-          <Link className={styles.primaryButton} href={summary.continueHref}
+          <Link className={styles.primaryButton} href={summary.continueHref} scroll={!summary.nextStep}
             onClick={() => { if (summary.nextStep) track("build_next_step_clicked", { locale: "en", cta_surface: "projects_list", destination: "step" }); }}>
             {summary.done ? "Open" : "Continue"}
           </Link>
