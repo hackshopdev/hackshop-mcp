@@ -1,6 +1,7 @@
 "use client";
 
 import { BuildProgress, stepName } from "@/components/BuildProgress";
+import { Checkpoint } from "@/components/Checkpoint";
 import { hardwareSteps } from "@/lib/japanese/HardwareSteps";
 import { hardwareWarnings } from "@/lib/japanese/HardwareWarnings";
 import { summarizeProject } from "@/lib/ui/project-summary";
@@ -170,6 +171,7 @@ export function UtilitiesProject({ id }: { id: string }) {
       <section className={own.panel}><h2>{jaBench?.title ?? plan.name}</h2>
         <BuildProgress project={project} steps={tasks} locale="ja"
           onPartsReady={parts => change({ checklist: { ...project.checklist, parts } })} />
+        <Checkpoint plan={plan} steps={tasks} project={project} locale="ja" />
         <p className={own.links}>
           {!jaBench && device && JAPANESE_SETUP_GUIDES[device] && <Link href={JAPANESE_SETUP_GUIDES[device]}>日本語のセットアップ手順を読む →</Link>}
           <Link href={jaBench ? `/ja/reverse-engineering/${jaBench.slug}` : `/ja/build/${device}`}>組み立て手順と注意事項を見る →</Link>
