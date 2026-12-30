@@ -384,7 +384,7 @@ describe("site copy guards", () => {
   it("keeps the legal pages dated and free of personal names", () => {
     for (const file of ["app/(en)/terms/page.tsx", "app/(en)/privacy/page.tsx", "app/(en)/about/page.tsx"]) {
       const source = site(file);
-      const updated = file === "app/(en)/privacy/page.tsx" ? "December 15, 2026" : "October 5, 2026";
+      const updated = file === "app/(en)/about/page.tsx" ? "October 5, 2026" : "December 30, 2026";
       expect(source, file).toContain(`updated="${updated}"`);
       expect(source, file).not.toMatch(/—/);
       expect(source, file).not.toMatch(/msanchez|gmail\.com/i);
