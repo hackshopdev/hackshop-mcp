@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { track } from "@/lib/analytics";
 import { buildPlanForProject, deviceNameFor } from "@/lib/build-plan-data";
 import type { Project } from "@/lib/projects/types";
-import { PROJECTS_CHANGED_EVENT } from "@/lib/projects/local";
+import { watchLocalProjects } from "@/lib/projects/local";
 import { difficultyFor } from "@/lib/ui/difficulty";
 import { hasImage } from "@/lib/image-sources";
 import { listProjectsFor, removeProjectFor, useSyncAuth } from "@/lib/ui/project-sync";
@@ -30,12 +30,10 @@ export function ProjectsIndexClient() {
       if (active) setProjects(next);
     };
     void refresh();
-    window.addEventListener(PROJECTS_CHANGED_EVENT, refresh);
-    window.addEventListener("storage", refresh);
+    const unsubscribe = watchLocalProjects(setProjects);
     return () => {
       active = false;
-      window.removeEventListener(PROJECTS_CHANGED_EVENT, refresh);
-      window.removeEventListener("storage", refresh);
+      unsubscribe();
     };
   }, [auth.ready, auth.signedIn]);
 
@@ -165,9 +163,13 @@ function ProjectCard({
         ) : null}
 
         <div className={cards.actions}>
-          <Link className={styles.primaryButton} href={summary.continueHref} scroll={!summary.nextStep}
-            onClick={() => { if (summary.nextStep) track("build_next_step_clicked", { locale: "en", cta_surface: "projects_list", destination: "step" }); }}>
-            {summary.done ? "Open" : "Continue"}
+          <Link className={styles.primaryButton} href={summary.continueHref} scroll={!summary.nextStep && !summary.reviewStatus}
+            onClick={() => {
+              if (summary.nextStep || summary.reviewStatus) track("build_next_step_clicked", {
+                locale: "en", cta_surface: "projects_list", destination: summary.reviewStatus ? "status" : "step",
+              });
+            }}>
+            {summary.done ? "Open" : summary.reviewStatus ? "Review build status" : "Continue"}
           </Link>
           {confirming ? (
             <span className={cards.confirm}>

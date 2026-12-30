@@ -49,6 +49,38 @@ describe("From a public Japanese plan to a saved build", () => {
 });
 
 describe("The work immediately after save", () => {
+  it("offers a status review from both lists only when all current tasks are checked", () => {
+    const full = { ...draft, checklist: Object.fromEntries(pi.steps.map(step => [step.id, true])) };
+    const result = summary.summarizeProject(full, pi.steps);
+    expect(result.done).toBe(false);
+    expect(result.continueHref).toBe(`/projects/${full.id}#build-status`);
+    const html = renderToStaticMarkup(createElement(ResumeProjectJa, { project: full }));
+    expect(html).toContain(`href="/ja/projects/${full.id}#build-status"`);
+    expect(html).toContain("進行状況を確認する");
+    expect(summary.summarizeProject(full, []).continueHref).toBe(`/projects/${full.id}`);
+    expect(summary.summarizeProject({ ...full, status: "done" }, pi.steps).continueHref).toBe(`/projects/${full.id}`);
+  });
+
+  it("detects a further checked step between the first and last, ignoring reversals and obsolete tasks", () => {
+    const begun = { ...draft, checklist: { parts: true } };
+    const oneMore = { ...draft, checklist: { parts: true, "sd-card": true } };
+    expect(projectMilestones(begun, oneMore, pi.steps)).toEqual(["build_checklist_advanced"]);
+    expect(projectMilestones(oneMore, begun, pi.steps)).toEqual([]);
+    expect(projectMilestones(begun, { ...begun, checklist: { parts: true, old: true } }, pi.steps)).toEqual([]);
+    expect(projectMilestones(begun, { ...oneMore, device_ids: ["different-board"] }, pi.steps)).toEqual([]);
+    expect(projectMilestones(begun, { ...begun, notes: "changed" }, pi.steps)).toEqual([]);
+  });
+
+  it("buckets time since a draft was edited without sending its dates, details or identifiers", () => {
+    const now = Date.parse("2026-12-30T00:00:00Z");
+    for (const [hours, band] of [[-1, "unknown"], [0, "under_30m"], [0.5, "30m_to_1d"], [24, "1d_to_7d"], [168, "7d_to_28d"], [672, "28d_plus"]] as const) {
+      const project = { ...draft, updated_at: new Date(now - hours * 3600000).toISOString() };
+      expect(summary.buildOpenProperties(project, "ja", now)).toEqual({ locale: "ja", synced: false, edit_age_band: band });
+    }
+    expect(summary.buildOpenProperties({ synced: true, updated_at: "invalid" }, "en", now))
+      .toEqual({ locale: "en", synced: true, edit_age_band: "unknown" });
+  });
+
   it.each(["en", "ja"] as const)("shows a manual first task with a link to the parts, in %s", locale => {
     const html = progress(locale);
     expect(html).toContain('id="step-1"');

@@ -26,6 +26,7 @@ import { saveInBrowser } from "@/lib/projects/store";
 import { track } from "@/lib/analytics";
 import { difficultyMap } from "@/lib/ui/difficulty";
 import { projectStatusLabel } from "@/lib/ui/labels";
+import { buildOpenProperties } from "@/lib/ui/project-summary";
 import { getProjectFor, saveProjectFor, useSyncAuth } from "@/lib/ui/project-sync";
 import { AgentHandoff } from "./AgentHandoff";
 import { CopyButton } from "./CopyButton";
@@ -58,7 +59,7 @@ export function ProjectDetailClient({ id }: { id: string }) {
       if (loaded) loadedId.current = id;
       setProject(loaded);
       lastSaved.current = lastMeasured.current = loaded;
-      if (loaded?.device_ids.length) track("saved_build_opened", { locale: "en", synced: loaded.synced });
+      if (loaded?.device_ids.length) track("saved_build_opened", buildOpenProperties(loaded, "en"));
       setSaveLabel(loaded?.synced ? "Saved · just now" : LOCAL_LABEL);
     };
     const local = getLocalProject(id);

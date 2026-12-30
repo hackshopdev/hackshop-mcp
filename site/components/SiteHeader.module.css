@@ -469,7 +469,9 @@ main:has(> .header) {
 }
 
 .menuUtilities {
-  padding-top: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--hs-line);
 }
 
 .projectPanel {
@@ -487,6 +489,11 @@ main:has(> .header) {
 
 .menuNav .menuUtilities a:hover {
   color: var(--hs-text);
+}
+
+.menuNav .menuUtilities a[data-has-builds] {
+  color: var(--hs-accent-text);
+  font-weight: 700;
 }
 
 .panelSignIn {

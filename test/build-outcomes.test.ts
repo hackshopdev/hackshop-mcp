@@ -81,6 +81,49 @@ describe("slower responses from the account", () => {
     return api;
   };
 
+  it.each([[], [draft]])("does not notify the builds list repeatedly for unchanged account data (%#)", async (...items) => {
+    const api = await syncedStore();
+    const notify = vi.fn();
+    window.dispatchEvent = notify;
+    vi.stubGlobal("fetch", async () => Response.json({ projects: items }));
+    await api.listProjects();
+    await api.listProjects();
+    await api.listProjects();
+    expect(notify).toHaveBeenCalledTimes(items.length ? 1 : 0);
+  });
+
+  it("does not signal a local change when browser storage is unavailable", async () => {
+    const api = await syncedStore();
+    const notify = vi.fn();
+    window.dispatchEvent = notify;
+    window.localStorage.setItem = () => { throw new Error("full"); };
+    vi.stubGlobal("fetch", async () => Response.json({ projects: [draft] }));
+    expect(await api.listProjects()).toHaveLength(1);
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it("reads the changed browser copy without another account request and ignores unrelated storage events", async () => {
+    const api = await syncedStore();
+    const { watchLocalProjects } = await import("../site/lib/projects/local");
+    const events = new EventTarget();
+    vi.stubGlobal("window", Object.assign(events, { localStorage: window.localStorage }));
+    const fetch = vi.fn(async () => Response.json({ projects: [draft] }));
+    vi.stubGlobal("fetch", fetch);
+    const update = vi.fn();
+    const stop = watchLocalProjects(update);
+    await api.listProjects();
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(update).toHaveBeenCalledWith([{ ...draft, synced: true }]);
+    events.dispatchEvent(Object.assign(new Event("storage"), { key: "unrelated" }));
+    expect(update).toHaveBeenCalledTimes(1);
+    events.dispatchEvent(Object.assign(new Event("storage"), { key: "hackshop.projects.v1" }));
+    expect(update).toHaveBeenCalledTimes(2);
+    stop();
+    events.dispatchEvent(Object.assign(new Event("storage"), { key: null }));
+    expect(update).toHaveBeenCalledTimes(2);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps a pending edit when an older copy arrives with the list", async () => {
     const api = await syncedStore();
     const latest = { ...draft, status: "done" as const };

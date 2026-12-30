@@ -125,14 +125,15 @@ describe("header", () => {
     }
   });
 
-  it("renders the same links in the phone menu as in the header, both tagged for tracking", () => {
+  it("puts saved builds first in the phone menu and preserves every tracked header link", () => {
     for (const locale of LOCALES) {
       const html = header(locale, "/about");
       const links = (location: string) => linkTags(html, location)
         .map((tag) => [hrefsOf(tag)[0], /data-nav-label="([^"]+)"/.exec(tag)![1].replaceAll("&amp;", "&"), /data-nav-locale="([^"]+)"/.exec(tag)![1]]);
       const expected = [...NAV_GROUPS.flatMap((group) => group.links), COMMUNITY_LINK].map((link) => [navHref(link, locale), link.label.en, locale]);
       const builds = [locale === "ja" ? "/ja/projects" : "/projects", "My builds", locale];
-      expect(links("menu")).toEqual([...expected, builds]);
+      expect(links("menu")).toEqual([builds, ...expected]);
+      if (locale === "ja") expect(html).toContain(">保存した工作<");
       expect(links("header")).toEqual([...expected, builds, [navHref(HEADER_CTA, locale), "Start a build", locale]]);
       for (const [href, label] of expected) expect(navLabelFor(href)).toBe(label);
     }
