@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { stepName } from "../site/components/BuildProgress";
+import { hardwareSteps } from "../site/lib/japanese/HardwareSteps";
 import { describe, expect, it } from "vitest";
 import { buildPlanForDevice } from "../site/lib/build-plan-data";
 import { editorialPosts } from "../site/lib/editorial";
@@ -28,10 +29,13 @@ describe("start here", () => {
   });
 
   it("names every step of an offered build in Japanese", () => {
-    const page = readFileSync(new URL("../site/app/ja/projects/UtilitiesProjects.tsx", import.meta.url), "utf8");
-    const names = page.match(/^const steps.*$/m)![0];
     for (const { deviceId } of Object.values(START_HERE).flatMap((copy) => copy.options)) {
-      for (const { id } of buildPlanForDevice(deviceId)!.steps) expect(names, `${deviceId} ${id}`).toMatch(new RegExp(`(^|[ "])${id}"?:`));
+      for (const step of buildPlanForDevice(deviceId)!.steps) {
+        const name = stepName(step, "ja");
+        expect(name, `${deviceId} ${step.id}`).toMatch(/[ぁ-んァ-ン一-龯]/);
+        expect(name).toBe(hardwareSteps[step.id]?.[0]);
+        expect(hardwareSteps[step.id]?.[1]).toMatch(/[ぁ-んァ-ン一-龯]/);
+      }
     }
   });
 
