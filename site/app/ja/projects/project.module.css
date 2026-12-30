@@ -20,3 +20,9 @@
 .copy button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--hs-line); border-radius: 10px; background: var(--hs-panel-raised); color: var(--hs-text); font: inherit; font-weight: 650; cursor: pointer; }
 .save { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 0; background: var(--hs-bg); }
 .save p { margin: 0; color: var(--hs-soft); font-size: 14px; }
+
+.form :is([id^="step-"], [id="parts"], [id="build-status"]) { scroll-margin-top: 92px; }
+.detail { width: 100%; margin: 0 0 6px; padding-inline-start: 34px; line-height: 1.7; font-size: 0.94rem; color: var(--hs-soft); }
+.resume { display: grid; gap: 4px; margin: 12px 0 20px; }
+.resume span { color: var(--hs-soft); font-size: 14px; }
+.resume a { display: flex; align-items: center; min-height: 44px; color: var(--hs-accent-text); font-weight: 650; }

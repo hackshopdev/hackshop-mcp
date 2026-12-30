@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { track } from "@/lib/analytics";
 import { buildPlanForProject, deviceNameFor } from "@/lib/build-plan-data";
 import type { Project } from "@/lib/projects/types";
 import { PROJECTS_CHANGED_EVENT } from "@/lib/projects/local";
@@ -164,7 +165,8 @@ function ProjectCard({
         ) : null}
 
         <div className={cards.actions}>
-          <Link className={styles.primaryButton} href={summary.continueHref}>
+          <Link className={styles.primaryButton} href={summary.continueHref}
+            onClick={() => { if (summary.nextStep) track("build_next_step_clicked", { locale: "en", cta_surface: "projects_list", destination: "step" }); }}>
             {summary.done ? "Open" : "Continue"}
           </Link>
           {confirming ? (

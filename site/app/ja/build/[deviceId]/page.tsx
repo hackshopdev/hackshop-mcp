@@ -50,7 +50,10 @@ export default async function Page({ params }: Props) {
     <section className={styles.section}><h2>製作の流れ</h2>
       <ol className={styles.list}>{plan.steps.map(step => {
         const copy = hardwareSteps[step.id];
-        return copy ? <li key={step.id}><strong>{copy[0]}</strong><p>{copy[1]}</p></li> : null;
+        return <li key={step.id} id={`step-${step.id}`}>
+          {copy ? <><strong>{copy[0]}</strong><p>{copy[1]}</p></> : <span lang="en">{step.title}</span>}
+          {step.id === "sd-card" && step.links[0] && <a href={step.links[0].url} target="_blank" rel="noreferrer">Raspberry Pi 公式の手順（英語） ↗</a>}
+        </li>;
       })}</ol>
       {plan.platform_id && <>
       <p>機種別ガイドで順番と確認項目を読み、各段階で実際に観察できた結果を製作記録に残してください。</p>

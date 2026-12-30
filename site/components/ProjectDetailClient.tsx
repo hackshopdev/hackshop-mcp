@@ -1,5 +1,6 @@
 "use client";
 
+import { BuildProgress } from "./BuildProgress";
 import { SharePublic } from "@/components/SharePublic";
 import Link from "next/link";
 import { SignInButton, useUser } from "@/components/auth/ClientAuth";
@@ -41,6 +42,7 @@ export function ProjectDetailClient({ id }: { id: string }) {
   const [project, setProject] = useState<Project | null | undefined>(undefined);
   const [saveLabel, setSaveLabel] = useState(LOCAL_LABEL);
   const lastSaved = useRef<Project | null>(null);
+  const lastMeasured = useRef<Project | null>(null);
   const unsaved = useRef<{ project: Project; signedIn: boolean } | null>(null);
   const loadedId = useRef<string | null>(null);
 
@@ -53,7 +55,7 @@ export function ProjectDetailClient({ id }: { id: string }) {
       if (!active || loadedId.current === id) return;
       if (loaded) loadedId.current = id;
       setProject(loaded);
-      lastSaved.current = loaded;
+      lastSaved.current = lastMeasured.current = loaded;
       if (loaded?.device_ids.length) track("saved_build_opened", { locale: "en", synced: loaded.synced });
       setSaveLabel(loaded?.synced ? "Saved · just now" : LOCAL_LABEL);
     };
@@ -73,19 +75,6 @@ export function ProjectDetailClient({ id }: { id: string }) {
     [project?.device_ids, project?.source],
   );
 
-  // The page renders after the build loads, so the browser's own jump to
-  // #step-3 (from "Continue" on My builds) happens too early. Redo it once.
-  const jumped = useRef(false);
-  useEffect(() => {
-    if (jumped.current || !project || !plan) return;
-    jumped.current = true;
-    const hash = window.location.hash.slice(1);
-    if (!hash) return;
-    window.requestAnimationFrame(() => {
-      document.getElementById(decodeURIComponent(hash))?.scrollIntoView({ block: "start" });
-    });
-  }, [project, plan]);
-
   useEffect(() => {
     if (!project) return;
     const snapshot = JSON.stringify(project);
@@ -102,15 +91,20 @@ export function ProjectDetailClient({ id }: { id: string }) {
       setSaveLabel(project.title.length ? "Check your edits before saving." : "Enter a project title to save.");
       return;
     }
+    const settle = (saved: Project, synced: boolean) => {
+      if (lastMeasured.current) {
+        for (const event of projectMilestones(lastMeasured.current, saved, plan?.steps)) track(event, { locale: "en", synced });
+      }
+      lastMeasured.current = saved;
+    };
+    if (local.persisted) settle(local.project, false);
     if (!auth.signedIn) {
       unsaved.current = null;
       if (local.persisted) {
-        if (lastSaved.current) {
-          for (const event of projectMilestones(lastSaved.current, local.project)) track(event, { locale: "en", synced: false });
-        }
         lastSaved.current = project;
         setSaveLabel(LOCAL_LABEL);
       } else {
+        track("project_save_failed", { cta_surface: "project_edit" });
         setSaveLabel("Not saved. Check browser storage before leaving.");
       }
       return;
@@ -127,15 +121,13 @@ export function ProjectDetailClient({ id }: { id: string }) {
         setSaveLabel("Not saved. Check browser storage before leaving.");
         return;
       }
-      if (lastSaved.current) {
-        for (const event of projectMilestones(lastSaved.current, saved)) track(event, { locale: "en", synced: result.synced });
-      }
+      settle(saved, result.synced);
       lastSaved.current = saved;
       setProject(saved);
       setSaveLabel(result.synced ? "Saved · just now" : result.error ? "Sync failed, saved in this browser" : LOCAL_LABEL);
     }, 600);
     return () => { active = false; window.clearTimeout(timer); };
-  }, [project, auth.signedIn]);
+  }, [project, auth.signedIn, plan]);
 
   // Leaving the page inside that pause still syncs the last change.
   useEffect(() => () => {
@@ -193,7 +185,7 @@ export function ProjectDetailClient({ id }: { id: string }) {
   return (
     <ProjectShell>
       <header className={styles.projectsHero}>
-        <p className={styles.eyebrow}>Project draft</p>
+        <h1 className={styles.eyebrow}>My build · {projectStatusLabel(project.status)}</h1>
         <input
           className={styles.input}
           aria-label="Project title"
@@ -205,6 +197,8 @@ export function ProjectDetailClient({ id }: { id: string }) {
         <p className={styles.muted} style={{ marginTop: 10 }}>
           {plan.name} · {saveLabel}
         </p>
+        <BuildProgress project={project} steps={plan.steps} locale="en"
+          onPartsReady={parts => update({ checklist: { ...project.checklist, parts } })} />
         <div className={styles.actions} style={{ marginTop: 14 }}>
           <TellMyAgent
             prompt={benchPrompt ?? projectAgentPrompt({
@@ -245,6 +239,7 @@ export function ProjectDetailClient({ id }: { id: string }) {
               <label>
                 <span className={styles.muted}>Status</span>
                 <select
+                  id="build-status"
                   className={styles.select}
                   value={project.status}
                   onChange={(event) =>
@@ -274,12 +269,13 @@ export function ProjectDetailClient({ id }: { id: string }) {
             listText={shoppingListText(plan, stillNeeded.size > 0 ? stillNeeded : undefined)}
           />
 
-          {plan.steps.map((step, index) => (
+          {plan.steps.map((step, index) => index === 0 && step.id === "parts" ? null : (
             <section className={styles.stepCard} id={`step-${index + 1}`} key={step.id}>
               <span id={`step-${step.id}`} className={styles.stepAnchor} aria-hidden="true" />
               <div className={styles.stepHeader}>
                 <label className={styles.stepCheck}>
                   <input
+                    data-build-task=""
                     aria-label={`Mark ${step.title} complete`}
                     type="checkbox"
                     checked={project.checklist[step.id] === true}
@@ -300,15 +296,9 @@ export function ProjectDetailClient({ id }: { id: string }) {
                   <p className={styles.muted}>{step.why}</p>
                 </div>
               </div>
-              {step.id === "parts" ? (
-                <p className={styles.muted}>
-                  Track each part in <a href="#parts">Get the parts</a> above, then tick this step.
-                </p>
-              ) : (
-                <div className={styles.markdown}>
-                  <ReactMarkdown>{step.body_md}</ReactMarkdown>
-                </div>
-              )}
+              <div className={styles.markdown}>
+                <ReactMarkdown>{step.body_md}</ReactMarkdown>
+              </div>
               {step.commands.length > 0 ? (
                 <div className={styles.codeBlock}>
                   <pre>
