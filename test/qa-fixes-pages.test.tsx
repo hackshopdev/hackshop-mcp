@@ -55,14 +55,14 @@ describe("Japanese board pages: where to buy", () => {
     expect(markup).toContain("秋月電子通商");
     expect(markup).toContain("¥4,900");
     expect(markup).toContain("在庫あり");
-    expect(markup).toContain("2026年12月15日確認");
+    expect(markup).toContain("2026年12月30日確認");
     expect(markup).toContain("US$21.50（米ドル）");
   });
 
   it("records only verified Japanese sellers for real catalog boards", () => {
     for (const shop of JAPANESE_SELLERS) {
       expect(byId(shop.deviceId), shop.deviceId).toBeTruthy();
-      expect(shop.url).toMatch(/^https:\/\/(akizukidenshi\.com|www\.switch-science\.com|www\.sengoku\.co\.jp)\//);
+      expect(shop.url).toMatch(/^https:\/\/(akizukidenshi\.com|www\.switch-science\.com|www\.digikey\.jp)\//);
       expect(shop.priceJpy).toBeGreaterThan(0);
       expect(shop.checked).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }

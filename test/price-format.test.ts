@@ -43,7 +43,7 @@ describe("price formatting", () => {
   });
 
   it("prints Japanese build totals with cents", () => {
-    const plan = { shopping_list: { est_total_usd: 69.9, price_checked: "2026-12-01", items: [] } } as unknown as BuildPlan;
+    const plan = { device_id: "x", parts: [], shopping_list: { est_total_usd: 69.9, price_checked: "2026-12-01", items: [] } } as unknown as BuildPlan;
     const html = renderToStaticMarkup(createElement(HardwareParts, { plan }));
     expect(html).toContain("US$69.90");
     expect(html).not.toMatch(ONE_DECIMAL);

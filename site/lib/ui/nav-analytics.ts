@@ -104,7 +104,7 @@ const RETAILERS = new Map(Object.entries({
   "ebay.com": "ebay", "waveshare.com": "waveshare", "shop.m5stack.com": "m5stack",
   "switch-science.com": "switch_science", "akizukidenshi.com": "akizuki", "sengoku.co.jp": "sengoku",
   "seeedstudio.com": "seeed", "store.freenove.com": "freenove", "adafruit.com": "adafruit",
-  "raspberrypi.com": "raspberry_pi", "digikey.com": "digikey", "sparkfun.com": "sparkfun",
+  "raspberrypi.com": "raspberry_pi", "digikey.com": "digikey", "digikey.jp": "digikey_jp", "sparkfun.com": "sparkfun",
   "aipi.com": "aipi", "home-assistant.io": "home_assistant",
   "lilygo.cc": "lilygo", "pishop.us": "pishop", "walmart.com": "walmart", "itead.cc": "itead",
   "shop.geekmagic.cc": "geekmagic", "ulanzi.com": "ulanzi", "clockworkpi.com": "clockworkpi",

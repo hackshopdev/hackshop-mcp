@@ -3,6 +3,7 @@ import { boardPath } from "./board-slugs";
 import { amazonSearchUrl, ebayNewestUrl, ebayQueryFor, retailerLabel, type AffiliateTags } from "./build-plan/buy-links";
 import { loadCatalog } from "./catalog";
 import { boardConversionNote, formatCatalogPrice, selectMuseBoardIdsForPost, shortBoardName } from "./editorial-conversion";
+import { amazonJapanSearch, japanesePartSellersFor, japaneseSellersFor, yen } from "./japanese-sellers";
 import type { EditorialCluster } from "./editorial";
 
 type Localized = { en: string; ja: string };
@@ -18,6 +19,8 @@ type KitAccessory = {
   sellerUrl?: string;
   search: string;
   toolHref?: string;
+  /** The part's name in platforms.json, for its Japanese shops. */
+  part?: string;
 };
 
 export type HardwareKit = ReadonlyArray<KitBoard | KitAccessory>;
@@ -30,11 +33,14 @@ export interface KitCard {
   seller: { label: string; url: string } | null;
   amazonUrl: string;
   ebayUrl: string;
+  /** Japanese cards: the overseas store, shown after a Japanese shop. */
+  overseas?: { label: string; url: string } | null;
   page: { href: string; kind: "board" | "tool" } | null;
 }
 
 const USB_DATA_CABLE: KitAccessory = {
   id: "usb-c-data-cable",
+  part: "USB-C data cable",
   name: { en: "USB-C data cable", ja: "USB-C データケーブル" },
   why: {
     en: "Flashing needs a cable that carries data. A charge-only cable lights the board up, but no port appears.",
@@ -124,7 +130,7 @@ export function affiliateTagsFromEnv(): AffiliateTags {
 
 export function kitCards(kit: HardwareKit, locale: "en" | "ja", tags: AffiliateTags): KitCard[] {
   const { devices } = loadCatalog();
-  return kit.map((item) => {
+  const cards = kit.map((item): KitCard => {
     if ("id" in item) {
       return {
         id: item.id,
@@ -154,4 +160,17 @@ export function kitCards(kit: HardwareKit, locale: "en" | "ja", tags: AffiliateT
       page: { href: boardPath(device.id) ?? `/build/${device.id}`, kind: "board" },
     };
   });
+  return locale === "ja" ? cards.map((card, i) => japaneseCard(card, kit[i])) : cards;
+}
+
+/** Japanese readers get a checked Japanese shop first and Amazon.co.jp for the search. */
+function japaneseCard(card: KitCard, item: KitBoard | KitAccessory): KitCard {
+  const shops = "id" in item ? (item.part ? japanesePartSellersFor(item.part) : []) : japaneseSellersFor(item.deviceId);
+  const shop = shops.find((entry) => entry.inStock);
+  const query = "id" in item ? item.search : ebayQueryFor(item.deviceId, card.name);
+  return {
+    ...card,
+    amazonUrl: amazonJapanSearch(query),
+    ...(shop ? { priceLabel: `${yen(shop.priceJpy)}（税込）`, seller: { label: shop.seller, url: shop.url }, overseas: card.seller } : {}),
+  };
 }
