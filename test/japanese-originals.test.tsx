@@ -9,6 +9,7 @@ import ResourcesIndex from "../site/app/ja/resources/page";
 import { editorialPosts } from "@/lib/editorial";
 import translatedBodies from "@/lib/japanese/editorial-bodies.json";
 import { japaneseOriginalMetadata } from "@/lib/japanese/metadata";
+import { JAPANESE_SETUP_GUIDES } from "@/lib/start-here";
 import slugList from "@/lib/japanese/original-slugs.json";
 import { getJapaneseOriginal, japaneseOriginals, originalsInCluster } from "@/lib/japanese/originals";
 import { languageAlternates, languagePaths } from "@/lib/japanese/paths";
@@ -262,7 +263,7 @@ describe("Japanese originals: content rules", () => {
       // Links go to a Japanese Hackshop page or an https page, never to another scheme.
       for (const href of hrefs(article.bodyHtml)) expect(href.trim(), article.slug).toMatch(/^(?:https:\/\/|\/ja(?:[/?#]|$))/);
       for (const [tag] of article.bodyHtml.matchAll(/<[a-zA-Z][^>]*>/g)) {
-        if (/^<h2 id="(?:settings|pairing|charm|diy|phone|support|backup|restore)">$/.test(tag)) continue;
+        if (/^<h2 id="(?:settings|pairing|charm|diy|phone|support|backup|restore|flash|japanese|port|buttons)">$/.test(tag)) continue;
         expect(tag, article.slug + ": only approved heading ids, href and class attributes").toMatch(/^<[a-zA-Z0-9]+(?:\s+(?:href|class)="[^"<>]*")*\s*>$/);
       }
       expect(article.bodyHtml.replace(/<[^>]+>/g, ""), article.slug + ": stray angle bracket").not.toMatch(/[<>]/);
@@ -372,6 +373,10 @@ describe("Japanese guide shortcuts", () => {
     ["muse-battery-shouhi", ["#charm", "#diy", "#phone", "#start-here-end", "/ja/uses/ai-charm"]],
     ["muse-gadgets-hajimekata", ["#settings", "#pairing", "/ja/tools/does-my-board-run-muse", "/ja/uses/ai-charm"]],
     ["cardputer-adv-muse", ["#support", "#backup", "#restore", "/ja/build/m5stack-cardputer-adv"]],
+    ["sticks3-muse", ["#port", "#backup", "#japanese", "#restore", "/ja/build/m5stack-sticks3"]],
+    ["stackchan-muse", ["#backup", "#japanese", "#support", "#restore", "/ja/build/m5stack-stackchan"]],
+    ["muse-charm-jisaku", ["#flash", "#japanese", "#pairing", "/ja/build/waveshare-esp32-s3-touch-amoled-1-75c"]],
+    ["stopwatch-muse", ["#buttons", "#backup", "#japanese", "#restore", "/ja/build/m5stack-stopwatch"]],
   ] as const)("gives %s a short, usable route before the long article", async (slug, targets) => {
     const html = await render(slug);
     const links = html.split('<aside class="editorial-answer">')[0].match(/<nav [^>]*data-guide-nav[^>]*>.*?<\/nav>/s)?.[0] ?? "";
@@ -383,6 +388,42 @@ describe("Japanese guide shortcuts", () => {
     if (slug === "cardputer-adv-muse") {
       expect(html.indexOf('id="backup"')).toBeLessThan(html.indexOf('data-start-here="end"'));
       expect(visibleText(html)).toContain("復旧");
+    }
+  });
+});
+
+describe("Japanese device guides", () => {
+  const guides = [
+    ["m5stack-sticks3", "sticks3-muse", "sticks3", "0x800000"],
+    ["m5stack-stackchan", "stackchan-muse", "stackchan", "0x1000000"],
+    ["waveshare-esp32-s3-touch-amoled-1-75c", "muse-charm-jisaku", "s3", "0x2000000"],
+    ["m5stack-stopwatch", "stopwatch-muse", "stopwatch", "0x1000000"],
+  ] as const;
+
+  it.each(guides)("backs up all of the %s before writing its own firmware, and says how to go back", (_device, slug, board, size) => {
+    const body = unescape(getJapaneseOriginal(slug)!.bodyHtml);
+    const backup = body.indexOf("tools/flash_backup.py");
+    const flash = body.indexOf(`tools/muse/board.sh flash ${board} PORT`);
+    expect(backup).toBeGreaterThan(0);
+    expect(body.slice(backup, backup + 140)).toContain(` 0 ${size}`);
+    expect(flash).toBeGreaterThan(backup);
+    expect(body.indexOf("write-flash 0")).toBeGreaterThan(flash);
+    // Captions need the font in both commands: a plain flash writes the build without it.
+    expect(body).toContain(`MUSE_CJK=1 tools/muse/board.sh build ${board}`);
+    expect(body).toContain(`MUSE_CJK=1 tools/muse/board.sh flash ${board} PORT`);
+    for (const [, name] of body.matchAll(/board\.sh (?:build|flash) ([a-z0-9-]+)/g)) expect(name, slug).toBe(board);
+  });
+
+  it.each(guides)("opens the %s guide from a saved Japanese build, at a heading that exists", (device, slug) => {
+    const [path, id] = JAPANESE_SETUP_GUIDES[device].split("#");
+    expect(path).toBe("/ja/resources/" + slug);
+    expect(getJapaneseOriginal(slug)!.bodyHtml).toContain(`<h2 id="${id}">`);
+  });
+
+  it("never tells people to keep the SDK token in a build directory", () => {
+    for (const { slug, bodyHtml } of japaneseOriginals) {
+      expect(bodyHtml, slug).not.toMatch(/<code>build-[^<]*sdkconfig<\/code>に/);
+      if (/board\.sh build/.test(bodyHtml)) expect(bodyHtml, slug).toContain("~/.config/muse-gadgets/sdkconfig.sdk_token");
     }
   });
 });
