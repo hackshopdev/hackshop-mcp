@@ -35,7 +35,7 @@ export const PROJECT_DEVICES: Readonly<Record<string, { devices: readonly string
     ja: "Espressifのオープンソースのエージェント用ファームウェアです。ブラウザから書き込み、AIのAPIキーを入れると、Web画面やTelegramで頼むだけでLED、センサー、簡単なゲームを動かせます。",
   },
   "xiaozhi-esp32-voice-assistant": {
-    devices: ["espressif-esp32-s3-devkitc-1", "m5stack-stackchan"],
+    devices: ["espressif-esp32-s3-devkitc-1", "m5stack-stackchan", "waveshare-esp32-c5-touch-lcd-3-5"],
     ja: "マイクとスピーカーを付けたESP32を音声アシスタントに変えるファームウェアです。公式のサービスを使うことも、自分のパソコンにつないでClaude Codeと話すこともできます。",
   },
   "agent-buddy-coding-agent-display": {

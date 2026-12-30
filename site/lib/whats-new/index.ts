@@ -13,7 +13,7 @@ import { copyFor, guides } from "@/lib/robot-guides";
 import { SEO_SITE_URL } from "@/lib/seo-schema";
 import * as sticky from "@/lib/sticky-calendar";
 import { teardownPicture } from "@/lib/teardown-picture";
-import { originalTile } from "@/lib/tile-media";
+import { originalTile, setupTile } from "@/lib/tile-media";
 import { TOOLS } from "@/lib/tools/catalog";
 import { formatUsdRange } from "@/lib/tools/sources";
 import type { Locale } from "@/lib/ui/nav";
@@ -141,6 +141,7 @@ function community(locale: Locale): Undated[] {
     title: (ja && SETUPS_JA[build.id]?.title) || build.title,
     href: buildHref(build, locale),
     text: ja ? build.keywords_ja.slice(0, 2).join("・") : lead(build.summary),
+    picture: setupTile(build.id),
     ...(ja && !SETUPS_JA[build.id] ? { titleLang: "en" as const } : {}),
   }));
 }

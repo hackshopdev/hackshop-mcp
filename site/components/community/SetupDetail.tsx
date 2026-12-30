@@ -5,6 +5,8 @@ import { buildLevel, type SetupBuild } from "@/lib/community/builds";
 import { SETUPS_JA } from "@/lib/community/setups-ja";
 import { formatUsdRange } from "@/lib/tools/sources";
 import type { Locale } from "@/lib/ui/nav";
+import { LeadSplit } from "@/components/editorial/LeadPicture";
+import { SetupPicture } from "./SetupPicture";
 import { SetupVideo } from "./SetupVideo";
 import styles from "./setup.module.css";
 
@@ -41,7 +43,8 @@ export function SetupDetail({ build, locale }: { build: SetupBuild; locale: Loca
   const source = (url: string) => <a href={url} rel="noopener">{t.source} <span aria-hidden="true">↗</span></a>;
   return (
     <div className={`${ui.shell} ${catalogue.shell}`}>
-      <header className={catalogue.hero}>
+      <header className={`${catalogue.hero} ${styles.hero}`}>
+        <LeadSplit picture={<SetupPicture build={build} locale={locale} />}>
         <p className={ui.eyebrow}>{t.eyebrow}</p>
         <h1>{ja?.title ?? build.title}</h1>
         <p className={catalogue.lede}>{ja?.summary ?? build.summary}</p>
@@ -51,6 +54,7 @@ export function SetupDetail({ build, locale }: { build: SetupBuild; locale: Loca
           <li>{build.license ?? t.unlicensed}</li>
         </ul>
         <p className={catalogue.note}>{t.untested}</p>
+        </LeadSplit>
       </header>
 
       <section className={styles.section}><h2>{t.get}</h2><p>{ja?.result ?? setup.result}</p></section>

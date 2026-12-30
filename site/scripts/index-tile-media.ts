@@ -22,7 +22,7 @@ async function main() {
     }
     return found;
   }
-  const json = JSON.stringify({ renders: await pictures("renders"), teardowns: await pictures("teardowns"), photos: Object.keys(IMAGE_SOURCES).sort() });
+  const json = JSON.stringify({ renders: await pictures("renders"), teardowns: await pictures("teardowns"), setups: await pictures("setups"), photos: Object.keys(IMAGE_SOURCES).sort() });
   writeFileSync(join(site, "lib", "tile-media.json"), json + "\n");
 }
 void main();

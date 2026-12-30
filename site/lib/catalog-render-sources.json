@@ -499,6 +499,11 @@
     "detailJa": "800×480のモノクロV2パネル。露出したフレキケーブルと別体のSPIドライバーHATを背面側に配置しました。時計画面はオリジナルです。",
     "source": "https://www.waveshare.com/wiki/7.5inch_e-Paper_HAT_Manual"
   },
+  "waveshare-esp32-c5-touch-lcd-3-5": {
+    "detail": "Portrait 3.5-inch touch panel on an ESP32-C5 board, with USB-C, side keys, speaker and the small camera of the -C versions. Drawn from Waveshare's published sizes and photos. The screen content is illustrative.",
+    "detailJa": "ESP32-C5基板に縦向きの3.5インチタッチ画面。USB-C、側面のキー、スピーカー、-C付きの型番にある小型カメラを付けた姿です。Waveshareが公開している寸法と写真をもとに作りました。画面の表示は説明用です。",
+    "source": "https://docs.waveshare.com/ESP32-C5-Touch-LCD-3.5"
+  },
   "waveshare-esp32-c6-lcd-1-47": {
     "detail": "The LCD-only C6 has a metal-edged rectangular display stacked above the exposed carrier and GPIO lands. The signal plot is original sample content.",
     "detailJa": "液晶のみを搭載したC6モデル。金属枠の長方形ディスプレイの下に基板が重なり、縁にGPIOの端子が並びます。信号グラフは作例用に描き起こしました。",

@@ -6,6 +6,7 @@ import { BUILD_GROUPS, buildHref, buildLevel, COMMUNITY_BUILDS, groupOf, SETUP_B
 import { formatUsdRange } from "@/lib/tools/sources";
 import { SETUPS_JA } from "@/lib/community/setups-ja";
 import type { Locale } from "@/lib/ui/nav";
+import { SetupThumb } from "./SetupPicture";
 import styles from "./builds.module.css";
 
 const COPY = {
@@ -38,6 +39,7 @@ function BuildCard({ build, locale }: { build: CommunityBuild; locale: Locale })
   const setupJa = locale === "ja" ? SETUPS_JA[build.id] : undefined;
   if (build.setup) return (
     <article className={styles.card} id={build.id}>
+      <Link className={styles.picture} href={buildHref(build, locale)} tabIndex={-1} aria-hidden="true"><SetupThumb id={build.id} className={styles.thumb} /></Link>
       <h3><Link href={buildHref(build, locale)}>{setupJa?.title ?? build.title}</Link></h3>
       <p className={styles.meta}><span>{buildLevel(build, locale)}</span>{cost && <span>{cost}</span>}</p>
       <p>{setupJa?.summary ?? build.summary}</p>
@@ -90,7 +92,7 @@ export function CommunityBuildList({ locale }: { locale: Locale }) {
           <h2 id="setups-title">{COPY[locale].setups} <span>{SETUP_BUILDS.length}</span></h2>
           <p>{COPY[locale].setupsText}</p>
         </div>
-        <div className={styles.grid}>{SETUP_BUILDS.map((build) => <BuildCard build={build} locale={locale} key={build.id} />)}</div>
+        <div className={`${styles.grid} ${styles.even}`}>{SETUP_BUILDS.map((build) => <BuildCard build={build} locale={locale} key={build.id} />)}</div>
       </section>
       {BUILD_GROUPS.map((group) => {
         const builds = groupBuilds(group.id);

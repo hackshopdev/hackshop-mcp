@@ -69,6 +69,11 @@
     "detail": "Portrait 3.5-inch touch panel on an ESP32-P4 carrier with the ESP32-C6 radio, USB-C, side keys and an optional OV5647 camera on the back. The screen content is illustrative.",
     "detailJa": "ESP32-P4基板に縦向きの3.5インチタッチ画面。ESP32-C6の無線、USB-C、側面のキー、背面に別売りのOV5647カメラを付けた姿です。画面の表示は説明用です。"
   },
+  "waveshare-esp32-c5-touch-lcd-3-5": {
+    "source": "https://docs.waveshare.com/ESP32-C5-Touch-LCD-3.5",
+    "detail": "Portrait 3.5-inch touch panel on an ESP32-C5 board, with USB-C, side keys, speaker and the small camera of the -C versions. Drawn from Waveshare's published sizes and photos. The screen content is illustrative.",
+    "detailJa": "ESP32-C5基板に縦向きの3.5インチタッチ画面。USB-C、側面のキー、スピーカー、-C付きの型番にある小型カメラを付けた姿です。Waveshareが公開している寸法と写真をもとに作りました。画面の表示は説明用です。"
+  },
   "seeed-reterminal-e1003": {
     "source": "https://wiki.seeedstudio.com/getting_started_with_reterminal_e1003/",
     "detail": "10.3-inch 4:3 e-paper frame with a green key on the top edge, side keys, USB-C and a rear stand. The calendar on screen is illustrative.",

@@ -475,6 +475,10 @@
     "en": "This is the officially supported P4 board, and the one to choose if you want Muse to take photos: add an OV5647 camera module and the SDK's camera overlay. Without the camera it's a 3.5-inch touch Muse with push-to-talk.",
     "ja": "公式対応のP4ボードで、Museに写真を撮らせたいならこれです。OV5647カメラモジュールを付け、SDKのカメラ用設定を加えてビルドします。カメラなしでも、押して話せる3.5インチのタッチ式Muse端末になります。"
   },
+  "waveshare-esp32-c5-touch-lcd-3-5": {
+    "en": "Pick this one if your Wi-Fi is 5 GHz or you want to talk to Zigbee or Thread sensors: few small touch boards have those radios. It has a microphone, a speaker and a 3.5-inch touchscreen, and XiaoZhi already has a build option for it. Check the ending of the model name before you order, because only some versions come with the battery or the camera.",
+    "ja": "5 GHzのWi-Fiで使いたい人や、ZigbeeやThreadのセンサーとつなぎたい人に向くボードです。この無線を積んだ小型のタッチ画面ボードは多くありません。マイク、スピーカー、3.5インチのタッチ画面があり、XiaoZhiにはこのボード用のビルド設定があります。電池やカメラは付く型番と付かない型番があるので、注文前に型番の末尾を確認してください。"
+  },
   "beken-bk7258-ai-toy-dev-board": {
     "en": "Only for experimenters: the Muse port is experimental, builds on a Linux x86_64 PC, and flashes with Beken's closed tool. The first boot wipes its SD storage. In return you get two eye screens, a camera and spoken replies over Bluetooth.",
     "ja": "試してみたい人向けです。Museへの対応は試験段階で、ビルドにはLinux（x86_64）のPC、書き込みにはBekenの非公開ツールが必要です。初回起動でSDストレージが消去されます。そのかわり、目になる画面2つとカメラがあり、Bluetooth経由で声で返事をします。"
