@@ -2,7 +2,7 @@ import { createElement } from "../site/node_modules/react";
 import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
 import { BuildProgress } from "@/components/BuildProgress";
 import { ResumeProjectJa } from "../site/app/ja/projects/UtilitiesProjects";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { allBuildDeviceIds, buildPlanForDevice } from "@/lib/build-plan-data";
 import { hardwareSteps } from "@/lib/japanese/HardwareSteps";
 import { createProjectFromPlan, projectMilestones } from "@/lib/projects/build";
@@ -101,4 +101,32 @@ describe("Restoring a saved task after the project loads", () => {
   ])("resolves a known or repeated fragment %s without guessing unrelated anchors", (hash, id) => {
     expect(summary.buildAnchor(hash)).toBe(id);
   });
+});
+
+it("restores a task after render without depending on animation frames or rewriting a private URL", () => {
+  vi.useFakeTimers();
+  const scrollIntoView = vi.fn();
+  const replaceState = vi.fn();
+  const location = { hash: "#step-2#step-2" };
+  vi.stubGlobal("window", { location, history: { state: {}, replaceState } });
+  vi.stubGlobal("document", {
+    visibilityState: "hidden", getElementById: (id: string) => id === "step-2" ? { scrollIntoView } : null,
+  });
+  try {
+    const cancel = summary.restoreBuildAnchor();
+    cancel();
+    vi.runAllTimers();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    summary.restoreBuildAnchor();
+    vi.runAllTimers();
+    expect(replaceState).toHaveBeenCalledWith({}, "", "#step-2");
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: "start", behavior: "instant" });
+    location.hash = "#step-2#unrelated";
+    summary.restoreBuildAnchor();
+    vi.runAllTimers();
+    expect(scrollIntoView).toHaveBeenCalledOnce();
+  } finally {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  }
 });

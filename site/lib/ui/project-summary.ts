@@ -95,3 +95,22 @@ export function matchingBuild(
   const { continueHref, nextStep } = summarizeProject(project, plan.steps);
   return { href: nextStep ? continueHref : continueHref + "#build-status", step: nextStep?.number ?? null };
 }
+
+/** Let the router commit the URL and replace the short loading view first.
+ * A background WebKit document can suspend animation frames indefinitely. */
+export function restoreBuildAnchor() {
+  const task = setTimeout(() => {
+    const id = buildAnchor(window.location.hash);
+    const target = id && document.getElementById(id);
+    if (!target) return;
+    if (window.location.hash !== "#" + id) {
+      try {
+        window.history.replaceState(window.history.state, "", "#" + id);
+      } catch {
+        // History can be restricted in embedded browsers. Still show the task.
+      }
+    }
+    target.scrollIntoView({ block: "start", behavior: "instant" });
+  }, 0);
+  return () => clearTimeout(task);
+}
