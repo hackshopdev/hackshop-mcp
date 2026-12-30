@@ -5,6 +5,7 @@ import { HomeProjects } from "@/components/home/HomeProjects";
 import { TellMyAgent } from "@/components/TellMyAgent";
 import { RotatingHero } from "@/components/hero/RotatingHero";
 import { heroCopy, heroItems } from "@/components/hero/hero-items";
+import { NewArrivals } from "@/components/whats-new/WhatsNew";
 import styles from "@/components/japanese/japanese.module.css";
 import { boardPath } from "@/lib/board-slugs";
 import { generalPromptJa, testPromptJa } from "@/lib/japanese/PlannerCopy";
@@ -41,6 +42,7 @@ export default function JapaneseHome() {
         <p className={styles.meta}>無料・オープンソース。アカウントなしで始められます。</p>
       </RotatingHero>
       <HomeProjects locale="ja" />
+      <NewArrivals locale="ja" />
       <section className={styles.section}>
         <TellMyAgent locale="ja" variant="hero" surface="home_hero_ja" badge="AI と一緒に作る"
           title="使い慣れた AI に製作を相談する" blurb="依頼文を渡すと、AI がまず「AIに何をしてほしいか、どこで使いたいか」を聞き、合う使い方とボード、必要な部品を日本語で提案します。"

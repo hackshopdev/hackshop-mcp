@@ -93,6 +93,11 @@ export const NAV_GROUPS: NavGroup[] = [
         label: { en: "Displays", ja: "ディスプレイ" },
         description: { en: "E-paper, tablets and screens", ja: "電子ペーパー、タブレット、小型画面" },
       },
+      {
+        href: "/new",
+        label: { en: "New this week", ja: "今週の新着" },
+        description: { en: "Devices and tools just added", ja: "新しく加わった機器とツール" },
+      },
     ],
   },
   {

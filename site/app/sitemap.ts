@@ -18,6 +18,7 @@ import { usesSitemapEntries } from "@/lib/uses";
 import catalogJson from "../catalog.json";
 import { duplicatesBuildPage } from "@/lib/devices/canonical";
 import { KITS, kitPath, WORKBENCH_UPDATED } from "@/lib/workbench";
+import { newestAdded } from "@/lib/whats-new";
 import { NOINDEX_JA_TWINS, NOINDEX_SECTIONS } from "@/lib/noindex";
 
 const site = "https://www.hackshop.dev";
@@ -97,6 +98,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: site + "/gallery", lastModified: LIBRARY_UPDATED, changeFrequency: "weekly", priority: 0.8 },
     { url: site + "/devices", lastModified: latest(devices.values()), changeFrequency: "weekly", priority: 0.8 },
+    { url: site + "/new", lastModified: new Date(newestAdded()), changeFrequency: "weekly", priority: 0.6 },
     ...deviceIds.map(id => ({
       url: site + "/devices/" + id, lastModified: devices.get(id), changeFrequency: "weekly" as const, priority: 0.65,
     })),
