@@ -131,6 +131,7 @@
   "devices/waveshare-10-3-epaper": "Waveshare 10.3\" e-Paper (HD, parallel/SPI)",
   "devices/waveshare-7-5-epaper-hat": "Waveshare 7.5\" e-Paper HAT (V2)",
   "devices/waveshare-esp32-c6-lcd-1-47": "Waveshare ESP32-C6-LCD-1.47",
+  "waveshare-esp32-c5-touch-lcd-3-5": "Waveshare ESP32-C5-Touch-LCD-3.5",
   "waveshare-esp32-c6-touch-amoled-1-8": "Waveshare ESP32-C6-Touch-AMOLED-1.8",
   "waveshare-esp32-p4-wifi6-touch-lcd-3-5": "Waveshare ESP32-P4-WIFI6-Touch-LCD-3.5",
   "waveshare-esp32-p4-wifi6-touch-lcd-4-3": "Waveshare ESP32-P4-WIFI6-Touch-LCD-4.3",
@@ -255,5 +256,16 @@
   "reverse-engineering/ulanzi-tc001-awtrix-ng-designs": null,
   "reverse-engineering/sonoff-nspanel-original-local-dashboard": null,
   "reverse-engineering/m5stack-coreink-designs": null,
-  "reverse-engineering/onn-7-2024-stock-kiosk": null
+  "reverse-engineering/onn-7-2024-stock-kiosk": null,
+  "community/builds/esp-claw-chat-programmed-board": null,
+  "community/builds/xiaozhi-esp32-voice-assistant": null,
+  "community/builds/omi-open-source-ai-pendant": null,
+  "community/builds/agent-buddy-coding-agent-display": null,
+  "community/builds/tiny-engineer-desk-robot": null,
+  "community/builds/openai-live-esp32-voice": null,
+  "community/builds/crowpanel-esphome-home-assistant-panel": null,
+  "community/builds/t-deck-max-inkdeck-meck": null,
+  "community/builds/kicad-happy-pcb-review": null,
+  "community/builds/kicad-mcp-server": null,
+  "community/builds/so-arm102-lerobot-arms": null
 }

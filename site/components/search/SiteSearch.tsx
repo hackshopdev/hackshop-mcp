@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import { prepare, search, type PreparedEntry, type SearchEntry, type SearchKind } from "@/lib/search/match";
-import { originalTile } from "@/lib/tile-media";
+import { originalTile, setupTile } from "@/lib/tile-media";
 import styles from "./search.module.css";
 
 const SHOWN = 40;
@@ -112,7 +112,7 @@ export function SiteSearch({ locale }: { locale: "en" | "ja" }) {
       {shown.length > 0 && (
         <ul className={styles.results}>
           {shown.map((entry) => {
-            const picture = entry.picture ? originalTile(entry.picture) : undefined;
+            const picture = entry.picture ? originalTile(entry.picture) ?? setupTile(entry.picture) : undefined;
             return (
               <li key={entry.href}>
                 <Link href={entry.href} prefetch={false}

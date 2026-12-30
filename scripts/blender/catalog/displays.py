@@ -2,6 +2,7 @@
 from math import cos, pi, sin, sqrt
 
 import bpy
+from mathutils import Matrix
 from studio import box, cyl, mat, sphere, text
 
 FRONT = (pi / 2, 0, 0)
@@ -17,7 +18,11 @@ PALETTE = {
     "gold": ("#d3aa56", .72, .29), "socket": ("#232831", 0, .56),
     "epaper": ("#d6d6cc", 0, .62), "graphite": ("#2b2d2f", 0, .45),
     "leaf": ("#3e9b5c", 0, .4),
+    "shell": ("#26282b", 0, .46), "coverglass": ("#07090c", 0, .16), "night": ("#132a3a", 0, .30),
+    "orange": ("#d98a2f", 0, .42), "red": ("#c8372f", 0, .42), "violet": ("#77529b", 0, .42), "indigo": ("#5068ad", 0, .42),
 }
+# The key and card-slot edge is on the left, and USB-C is on top.
+CAMERAS = {"waveshare-esp32-c5-touch-lcd-3-5": (-.86,-1.48,.66)}
 
 
 def m(key):
@@ -242,6 +247,123 @@ def waveshare_p4_35():
     for z in (.72,.32):
         block("Edge key",(1.17,.14,z),(.08,.12,.22),"abs",.02)
     label("Rear silkscreen","ESP32-P4  /  LCD 3.5",-.30,.167,-1.38,.10,"ivory",REAR)
+
+
+def rounded_loft(name, cx, cz, sections, color):
+    """Closed shell lofted through rounded XZ rectangles (y, width, height, radius)."""
+    steps, points = 13, []
+    for y, w, h, r in sections:
+        for corner, (sx, sz) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+            for step in range(steps):
+                a = (corner + step/(steps-1)) * pi/2
+                points.append((cx+sx*(w/2-r)+r*cos(a), y, cz+sz*(h/2-r)+r*sin(a)))
+    n = steps*4
+    faces = [tuple(range(n)), tuple(reversed(range(n*(len(sections)-1), n*len(sections))))]
+    for k in range(len(sections)-1):
+        faces.extend((k*n+i, (k+1)*n+i, (k+1)*n+(i+1)%n, k*n+(i+1)%n) for i in range(n))
+    return poly(name, points, faces, color)
+
+
+def waveshare_c5_35():
+    # Every position is in millimetres from Waveshare's size drawing, scaled once.
+    # Portrait, as Waveshare shows it: USB-C on top, keys and card slot on the left.
+    k = .0362
+    # Rear label text reads with the unit on its side: +X runs down, up points left.
+    SIDEWAYS = Matrix(((0,-1,0),(0,0,1),(-1,0,0))).to_euler()
+    REAR = 13.5
+
+    def loft(name, x, z, sections, color):
+        return rounded_loft(name, x*k, z*k, [tuple(v*k for v in s) for s in sections], color)
+
+    def face(name, x, z, w, h, r, color, y=-.10, d=.06):
+        return panel(name, x*k, y*k, z*k, w*k, h*k, r*k, color, d*k)
+
+    def say(name, body, x, z, size, color="ivory", y=-.22):
+        return label(name, body, x*k, y*k, z*k, size*k, color)
+
+    def bar(name, x, y, z, w, d, h, color, bevel=.3):
+        return block(name, (x*k,y*k,z*k), (w*k,d*k,h*k), color, bevel*k)
+
+    def rear(u, v):
+        """Rear drawing coordinates (from the USB-C end, from the key edge) to x, z."""
+        return v-63.67/2, 95.11/2-u
+
+    loft("Front rim",0,0,[(.10,61.9,93.35,6.4),(.22,62.7,94.15,6.8),(.7,63.45,94.9,7.2),
+         (1.2,63.67,95.11,7.3),(4.5,63.67,95.11,7.3),(5.1,63.2,94.6,7.1),(5.4,62.3,93.7,6.6)],"shell")
+    loft("Rear body",0,0,[(5.3,59.5,83.2,4.0),(12.6,59.5,83.2,4.0),(13.2,59.0,82.7,3.8),(REAR,58.0,81.7,3.3)],"shell")
+    face("Capacitive glass",0,0,61.5,92.95,6.2,"coverglass",.03,.12)
+    face("320 by 480 active area",0,0,48.96,73.44,.3,"night",-.05,.05)
+
+    say("Clock","8:24",-17.6,32.2,4.0,"pale")
+    for i in range(3):
+        face("Signal bar",15.6+i*1.7,31.4+i*.55,1.0,1.6+i*1.1,.3,"pale")
+    say("Temperature","21\u00b0",-11.6,20.6,14.5)
+    say("Room","LIVING ROOM",-9.6,11.2,3.3,"pale")
+    disk("Dial ring",12.8*k,-.10*k,20.4*k,7.2*k,.10*k,"ink")
+    disk("Dial centre",12.8*k,-.17*k,20.4*k,5.3*k,.10*k,"night")
+    disk("Dial marker",12.8*k,-.17*k,26.7*k,1.15*k,.10*k,"amber")
+    for i,(name,state,color) in enumerate((("LIGHTS","ON","amber"),("FAN","OFF","ink"),("DOOR","LOCKED","mint"),("MUSIC","ON","blue"))):
+        x,z = (-11.3,11.3)[i%2], (-.8,-15.2)[i//2]
+        lit = color != "ink"
+        face("Tile",x,z,20.8,12.6,2.2,color)
+        say("Tile name",name,x,z+2.0,3.1,"night" if lit else "ivory")
+        say("Tile state",state,x,z-2.7,2.5,"night" if lit else "pale")
+    face("Voice bar",0,-29.0,43.4,9.0,4.5,"ink")
+    for i,value in enumerate((1.6,3.2,5.2,2.6,6.2,4.2,2.2,3.8,1.6)):
+        face("Waveform bar",-15.6+i*1.75,-29.0,.95,value,.45,"mint",-.17)
+    say("Voice state","LISTENING",9.6,-29.0,3.1)
+
+    left = -59.5/2
+    for u in (22.7,31.5,40.0):
+        z = 95.11/2-u
+        bar("Key recess",left,8.6,z,.16,4.2,6.5,"hole",.07)
+        bar("Side key",left-.25,8.6,z,1.1,3.3,5.6,"rubber",.45)
+    bar("Speaker slot",left,11.2,95.11/2-58.4,.16,1.1,7.2,"hole",.07)
+    bar("Card slot rim",left,8.9,95.11/2-73.9,.16,2.7,15.4,"rubber",.07)
+    bar("Card slot",left-.04,8.9,95.11/2-73.9,.16,1.5,13.6,"hole",.07)
+
+    top = 83.2/2
+    def port(name, w, d, z, height, color):
+        obj = panel(name,0,0,0,w*k,d*k,d*k/2-.0001,color,height*k)
+        obj.rotation_euler = (pi/2,0,0)
+        obj.location = (0,9.4*k,z*k)
+    port("USB-C shell",9.2,3.5,top,.24,"silver")
+    port("USB-C opening",8.4,2.7,top+.05,.24,"hole")
+    bar("USB-C tongue",0,9.4,top+.16,6.4,.7,.10,"socket",.04)
+    for v in (49.8,42.3,22.0):
+        disk("Microphone or light hole",(v-63.67/2)*k,8.4*k,top*k,.55*k,.12*k,"hole",(0,0,0))
+
+    for u in (11.56,83.56):
+        for v in (7.59,56.09):
+            x,z = rear(u,v)
+            disk("Rubber foot base",x*k,(REAR+.05)*k,z*k,3.9*k,.25*k,"hole")
+            disk("Rubber foot",x*k,(REAR+.3)*k,z*k,3.5*k,.6*k,"rubber")
+
+    def tag(u, v, w, h, body, color, size=2.5, ink="ivory"):
+        x,z = rear(u+w/2, v+h/2)
+        panel("Rear label field",x*k,(REAR+.12)*k,z*k,h*k,w*k,.35*k,color,.05*k)
+        label("Rear label text",body,x*k,(REAR+.17)*k,z*k,size*k,ink,SIDEWAYS)
+    x,z = rear(17.8+61.1/2, 11.3+38.2/2)
+    panel("Rear label",x*k,(REAR+.05)*k,z*k,38.2*k,61.1*k,.8*k,"ivory",.1*k)
+    tag(18.5,12.0,8.4,4.6,"PWR","red"); tag(27.5,12.0,6.9,4.6,"RST","graphite"); tag(35.0,12.0,9.0,4.6,"BOOT","orange")
+    tag(44.6,12.0,14.8,4.6,"SPEAKER","blue"); tag(60.0,12.0,18.2,4.6,"MICRO SD","leaf")
+    tag(18.5,17.2,14.6,7.4,"AUDIO","violet"); tag(33.7,17.2,10.3,7.4,"CLOCK","graphite")
+    x,z = rear(61.4,20.9)
+    label("Rear model name","ESP32-C5 LCD 3.5",x*k,(REAR+.12)*k,z*k,3.7*k,"navy",SIDEWAYS)
+    tag(18.5,25.2,8.4,8.2,"USB-C","red",2.2); tag(27.5,25.2,10.4,8.2,"MOTION","blue",2.2); tag(38.5,25.2,11.0,8.2,"CLIMATE","leaf",2.2)
+    tag(50.1,25.2,28.1,8.2,"320 x 480 TOUCH","indigo",2.9)
+    tag(18.5,34.0,15.4,7.0,"POWER","red"); tag(34.5,34.0,13.6,7.0,"32 MB","leaf"); tag(48.7,34.0,12.0,7.0,"8 MB","leaf"); tag(61.3,34.0,16.9,7.0,"I/O","violet")
+    for row,names in enumerate((("5V","G","SWD","NC","NC","NC","NC","0","1","9","28","ADC","SCL","SDA","G","3V3"),
+                                ("BAT","G","E8","E9","E10","E11","E12","E13","E14","E15","RST","PWR","TX","RX","G","3V3"))):
+        for i,name in enumerate(names):
+            color = "red" if name in ("5V","BAT","3V3") else "graphite" if name == "G" else "leaf" if row == 0 else "orange"
+            tag(18.5+i*3.74,41.7+row*3.7,3.5,3.5,name,color,1.25)
+
+    x,z = rear(47.9,55.2)
+    panel("Header recess",x*k,(REAR+.02)*k,z*k,6.6*k,43.2*k,.4*k,"hole",.1*k)
+    panel("Female header",x*k,(REAR+.10)*k,z*k,5.1*k,41.4*k,.2*k,"socket",.2*k)
+    # Two rows of 16, matching the names on Waveshare's rear label, on a 2.54 mm pitch.
+    dots("Header socket",[((x+side*1.27)*k,(REAR+.215)*k,(z+(i-7.5)*2.54)*k,.46*k,.46*k) for i in range(16) for side in (-1,1)],"hole")
 
 
 def reterminal_e1003():
@@ -503,6 +625,7 @@ def build(device_id):
         "waveshare-esp32-s3-touch-lcd-7": waveshare_seven,
         "waveshare-esp32-p4-wifi6-touch-lcd-4-3": waveshare_p4_43,
         "waveshare-esp32-p4-wifi6-touch-lcd-3-5": waveshare_p4_35,
+        "waveshare-esp32-c5-touch-lcd-3-5": waveshare_c5_35,
         "seeed-reterminal-e1003": reterminal_e1003,
         "amazon-echo-dot-2nd-gen-echocli": echo_dot,
         "bose-soundtouch-10-api": bose,

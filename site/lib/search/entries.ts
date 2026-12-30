@@ -88,6 +88,7 @@ export function searchEntries(locale: Locale): SearchEntry[] {
       kind: "community" as const,
       text: short((ja && SETUPS_JA[build.id]?.summary) || build.summary),
       words: [build.title, ...build.tags, ...build.keywords, ...build.keywords_ja, ...build.hardware.map((part) => part.name)].join(" "),
+      ...(build.setup ? { picture: build.id } : {}),
     })),
     ...(ja ? japaneseOriginals : []).map((article) => ({
       title: article.title, href: `/ja/resources/${article.slug}`, kind: "article" as const, text: short(article.summary), words: article.tags.join(" "),

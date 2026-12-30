@@ -13,7 +13,7 @@ export interface SearchEntry {
   text: string;
   /** Other words people use for it: nicknames, model numbers, tags. */
   words: string;
-  /** Device id of the picture to show, when there is one. */
+  /** Device or setup id of the picture to show, when there is one. */
   picture?: string;
 }
 

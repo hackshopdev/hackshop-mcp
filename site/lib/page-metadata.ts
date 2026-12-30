@@ -19,7 +19,9 @@ const featuredProjects: Record<string, string> = {
 };
 
 function cardKey(path: string): string {
-  const [section = "", slug] = path.split("/").filter(Boolean);
+  const [section = "", slug, item] = path.split("/").filter(Boolean);
+  const setup = `${section}/${slug}/${item}`;
+  if (item && Object.hasOwn(cards, setup)) return setup;
   if (section === "reverse-engineering" && Object.hasOwn(featuredProjects, slug)) return featuredProjects[slug];
   if (slug) {
     if (["builds", "community"].includes(section) && Object.hasOwn(cards, slug)) return slug;

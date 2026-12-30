@@ -1,7 +1,8 @@
 import "server-only";
 import { evidence, recordDescription, recordTitle } from "../../app/ja/reverse-engineering/ContentEvidence";
 import { loadCatalog } from "../catalog";
-import { COMMUNITY_BUILDS } from "../community/builds";
+import { buildHref, COMMUNITY_BUILDS } from "../community/builds";
+import { SETUPS_JA } from "../community/setups-ja";
 import type { ReverseEngineeringExample } from "../core/reverse-engineering";
 import { proof as kitchenCalendar } from "../kitchen-calendar";
 import { makerProjects } from "../maker-projects";
@@ -9,6 +10,7 @@ import { allReverseEngineeringExamples, evidenceLabels } from "../reverse-engine
 import { copyFor, guidePath, guides } from "../robot-guides";
 import { guideHardware } from "../robot-guides/related";
 import { teardownPicture } from "../teardown-picture";
+import { setupTile } from "../tile-media";
 import { communityCredit, creditField, type UsesLocale } from "../uses/community";
 import { shortHardwareName } from "../uses";
 import { DEVICE_BUILDS, FRAME_PAGES, PROJECT_DEVICES, RECORD_DEVICES, type OwnerBuild } from "./builds";
@@ -94,7 +96,16 @@ export function usesForDevice(deviceId: string, locale: UsesLocale): DeviceUses 
     const credit = communityCredit(Number(id));
     return { id: `record-${id}`, by: credit.author, date: credit.date, what: credit.what[locale], url: credit.url, hardware: creditField(credit, "device", locale) };
   }).sort((a, b) => b.date.localeCompare(a.date));
-  const projects = COMMUNITY_BUILDS.filter((build) => PROJECT_DEVICES[build.id]?.devices.includes(deviceId)).map((build): PersonBuild => ({
+  const community = COMMUNITY_BUILDS.filter((build) => PROJECT_DEVICES[build.id]?.devices.includes(deviceId));
+  // Projects with a full setup have a page on Hackshop; the rest link to the maker.
+  const setups = community.filter((build) => build.setup).map((build): PageUse => ({
+    id: build.id, href: buildHref(build, locale),
+    title: (ja && SETUPS_JA[build.id]?.title) || build.title,
+    text: ja ? PROJECT_DEVICES[build.id].ja : build.summary,
+    label: ja ? "オープンソース作品（Hackshopでは未検証）" : "Open-source setup, not tested by Hackshop",
+    image: setupTile(build.id),
+  }));
+  const projects = community.filter((build) => !build.setup).map((build): PersonBuild => ({
     id: build.id, by: build.title, url: build.project_url,
     what: ja ? PROJECT_DEVICES[build.id].ja : build.summary,
     hardware: { text: ja ? "オープンソースのプロジェクト" : "Open-source project", lang: locale },
@@ -102,6 +113,7 @@ export function usesForDevice(deviceId: string, locale: UsesLocale): DeviceUses 
   const builds = [...records, ...(DEVICE_BUILDS[deviceId] ?? []).map((build) => ownerBuild(build, locale)), ...projects];
 
   const pages = [
+    ...setups,
     ...allReverseEngineeringExamples().filter((example) => example.catalog_device_ids.includes(deviceId)).map((example) => libraryPage(example, locale)),
     ...(DISPLAY_GUIDES[deviceId] ? [DISPLAY_GUIDES[deviceId](locale)] : []),
     ...guideHardware.filter((guide) => guide.devices.includes(deviceId)).flatMap(({ slug }): PageUse[] => {

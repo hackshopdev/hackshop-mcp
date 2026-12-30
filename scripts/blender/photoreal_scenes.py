@@ -2494,6 +2494,9 @@ def blender_main(argv: list[str]) -> None:  # noqa: C901 - one file, one scene t
         w = 0.34 * k if pose != "group" else 0.01
         spot = mid + r * 0.5 * k + side * w * 0.52 + up * w * 0.35
         area("sheen", spot, mid, (w, w * 1.5), 1.1 * k * k, (0.96, 0.98, 1.0))
+        if slug == "hero-kicad-mcp-server":  # a laptop lid leans back and mirrors the overhead lamps
+            for name in ("sheen", "top", "key"):
+                bpy.data.objects[name].visible_glossy = False
 
     if slug in BODY or slug in ("muse-stopwatch", "ai-charm", "claude-lamp") or slug.startswith("tool-"):
         look = "AgX - Medium High Contrast"

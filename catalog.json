@@ -3086,6 +3086,30 @@
     "buy_url": "https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-3.5.htm"
   },
   {
+    "id": "waveshare-esp32-c5-touch-lcd-3-5",
+    "name": "Waveshare ESP32-C5-Touch-LCD-3.5",
+    "category": "display",
+    "idea_fit_tags": [
+      "display",
+      "voice",
+      "audio-out",
+      "input",
+      "sensor"
+    ],
+    "hack_difficulty": 2,
+    "brick_risk": 1,
+    "brick_provenance": "vendor-docs",
+    "last_verified": "2026-12-30",
+    "firmware_links": [
+      "https://docs.waveshare.com/ESP32-C5-Touch-LCD-3.5",
+      "https://github.com/waveshareteam/ESP32-C5-Touch-LCD-3.5",
+      "https://github.com/78/xiaozhi-esp32"
+    ],
+    "community_size_bucket": "small",
+    "notes": "ESP32-C5 with 8 MB PSRAM, 32 MB flash and a 3.5\" 320x480 IPS touch LCD. The C5 adds 5 GHz Wi-Fi to 2.4 GHz, plus BLE 5 and Zigbee or Thread. Mic, speaker, microSD slot, motion sensor, clock, and temperature and humidity sensor on board. Four versions, with or without a battery and a small 248x328 camera: EN has neither, C-EN adds the camera, C has both. XiaoZhi has a build option for it. Not listed as a Muse SDK board. Waveshare listed it at $29.99-33.99 on 2026-12-30.",
+    "buy_url": "https://www.waveshare.com/esp32-c5-touch-lcd-3.5.htm"
+  },
+  {
     "id": "beken-bk7258-ai-toy-dev-board",
     "name": "Beken BK7258 AI Toy dev board (AIDK AI Toy)",
     "category": "other",

@@ -188,6 +188,9 @@ export const IMAGE_SOURCES: Record<string, string> = {
   // Muse SDK boards added 2026-12-21, curl-verified (200 + image/jpeg) that day.
   "waveshare-esp32-p4-wifi6-touch-lcd-3-5":
     "https://www.waveshare.com/media/catalog/product/cache/1/image/560x560/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-p4-wifi6-touch-lcd-3.5-1.jpg",
+  // curl-verified as image/jpeg 2026-12-30
+  "waveshare-esp32-c5-touch-lcd-3-5":
+    "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-c5-touch-lcd-3.5-1.jpg",
   "waveshare-esp32-p4-wifi6-touch-lcd-4-3":
     "https://www.waveshare.com/media/catalog/product/cache/1/image/800x800/9df78eab33525d08d6e5fb8d27136e95/e/s/esp32-p4-wifi6-touch-lcd-4.3-1_2.jpg",
   "waveshare-esp32-s3-touch-lcd-7":

@@ -72,6 +72,9 @@ PROJECT_CARDS = {
     "waveshare-4-3b-desk-dashboard": ("waveshare-esp32-s3-touch-lcd-4-3b", "A desktop\nmedia panel", "卓上メディア\nパネルを作る"),
 }
 
+# Setup pictures whose subject is too wide for the usual crop.
+WIDE = {"community/builds/so-arm102-lerobot-arms", "community/builds/crowpanel-esphome-home-assistant-panel",
+        "community/builds/kicad-mcp-server"}
 
 ONLY = sys.argv[1:]
 
@@ -185,13 +188,20 @@ def draw_article(path, lang, title):
 
 
 def draw_teardown(path, lang, title, device, picture):
-    """The headline beside the picture of the device the teardown is about."""
+    """The headline beside the picture of the device the teardown, or full setup, is about."""
     if not wanted(path):
         return
     card = Image.new("RGB", (1200, 630), PAPER)
     draw = ImageDraw.Draw(card)
     with Image.open(PUBLIC / picture.lstrip("/")) as photo:
-        card.paste(ImageOps.fit(photo.convert("RGB"), (606, 630), method=Image.Resampling.LANCZOS), (594, 0))
+        photo = photo.convert("RGB")
+        if path in WIDE:
+            # Keep the wide subject whole: crop less at the sides and carry the plain backdrop on above it.
+            photo = ImageOps.fit(photo, (606, 530), method=Image.Resampling.LANCZOS)
+            card.paste(photo.crop((0, 0, 606, 8)).resize((6, 1)).resize((606, 102), Image.Resampling.BICUBIC), (594, 0))
+            card.paste(photo, (594, 100))
+        else:
+            card.paste(ImageOps.fit(photo, (606, 630), method=Image.Resampling.LANCZOS), (594, 0))
     draw.rounded_rectangle((46, 45, 67, 66), radius=5, fill=ACCENT)
     draw.text((80, 32), "hackshop", font=label(40, "en"), fill=INK)
     draw.line((47, 106, 548, 106), fill="#c6c8bf", width=2)
