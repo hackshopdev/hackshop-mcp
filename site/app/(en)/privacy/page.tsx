@@ -109,6 +109,14 @@ const sections: LegalSection[] = [
           kept only in that inbox. If you ask us to email you a shopping list, we send it
           through Resend to the verified email on your account, and only that address.
         </p>
+        <h3>Build reminders (optional)</h3>
+        <p>
+          If you ask for reminders on a saved build, we store your email address, language, the board, which
+          steps are checked and the build&apos;s random id in Supabase. First we send one email asking you to
+          confirm. After you confirm, we send at most three reminders through Resend. We don&apos;t store the
+          build&apos;s title, your idea or your notes with it, and we use the address for nothing else. Every
+          email has an unsubscribe link.
+        </p>
         <h3>Hardware scout</h3>
         <p>
           The hardware scout on the home page sends what you type to Anthropic&apos;s Claude
@@ -145,11 +153,11 @@ const sections: LegalSection[] = [
           <strong>Clerk</strong>: sign-in and accounts.
         </li>
         <li>
-          <strong>Supabase</strong>: saved builds, ideas, votes, kits, anonymous plan records, device reviews
-          and suggestions.
+          <strong>Supabase</strong>: saved builds, build reminders, ideas, votes, kits, anonymous plan
+          records, device reviews and suggestions.
         </li>
         <li>
-          <strong>Resend</strong>: contact form messages and shopping-list emails.
+          <strong>Resend</strong>: contact form messages, shopping lists and build reminders.
         </li>
         <li>
           <strong>Google Analytics</strong> and <strong>PostHog</strong>: analytics.
@@ -169,7 +177,7 @@ const sections: LegalSection[] = [
         <ul>
           <li>
             <strong>Local storage</strong> keeps your saved builds and your hardware inventory
-            in this browser.
+            in this browser, and which builds have reminders on.
           </li>
           <li>
             <strong>Analytics cookies and storage</strong> from Google Analytics and PostHog
@@ -189,6 +197,10 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li>Saved builds stay until you delete them or ask us to delete your account.</li>
+        <li>
+          Build reminder addresses are deleted 7 days after an unconfirmed request, or 30 days after the last
+          reminder, the build is done or you unsubscribe.
+        </li>
         <li>Ideas and votes stay until you ask us to remove them or we remove them.</li>
         <li>Kits stay until you ask us to remove them or we hide them.</li>
         <li>Anonymous plan records are shown for up to 90 days.</li>
@@ -254,7 +266,7 @@ export default function Page() {
     <LegalPage
       eyebrow="Trust and transparency"
       title="Privacy"
-      updated="December 15, 2026"
+      updated="December 30, 2026"
       intro={
         <p>
           This page explains what hackshop.dev collects, why, and who processes it. hackshop
