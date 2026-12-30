@@ -69,7 +69,7 @@ function devices(locale: Locale): Undated[] {
     const min = device.est_used_price_usd_min;
     const max = device.est_used_price_usd_max;
     const price = min != null && max != null ? formatUsdRange(min, max) : "";
-    const facts = [categoryName(device.category, locale), price].filter(Boolean).join(" · ");
+    const facts = [categoryName(device.category, locale), price].filter(Boolean).join("\u00a0· ");
     return {
       kind: "device", id: device.id, added: dateOf("device", device.id), title: device.name,
       href: (locale === "ja" ? "/ja" : "") + (boardPath(device.id) ?? `/devices/${device.id}`),
