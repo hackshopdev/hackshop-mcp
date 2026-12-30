@@ -4,7 +4,7 @@ import { BuildProgress, stepName } from "@/components/BuildProgress";
 import { Checkpoint } from "@/components/Checkpoint";
 import { hardwareSteps } from "@/lib/japanese/HardwareSteps";
 import { hardwareWarnings } from "@/lib/japanese/HardwareWarnings";
-import { summarizeProject } from "@/lib/ui/project-summary";
+import { buildOpenProperties, summarizeProject } from "@/lib/ui/project-summary";
 import { SharePublic } from "@/components/SharePublic";
 import { formatUsd } from "@/lib/tools/sources";
 import { benchProjects } from "@/lib/bench-projects";
@@ -17,7 +17,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Project, PartStatus, ProjectStatus } from "@/lib/projects/types";
 import { CopyButton } from "@/components/CopyButton";
 import { appendProjectNotesToBrief, attachPlanToProject, projectMilestones, shoppingListText } from "@/lib/projects/build";
-import { PROJECTS_CHANGED_EVENT } from "@/lib/projects/local";
+import { watchLocalProjects } from "@/lib/projects/local";
 import { saveInBrowser } from "@/lib/projects/store";
 import { listProjectsFor, removeProjectFor, getProjectFor, saveProjectFor, useSyncAuth } from "@/lib/ui/project-sync";
 import { buildPlanForDevice, buildPlanForProject, platformBuildDeviceIds, deviceNameFor } from "@/lib/build-plan-data";
@@ -45,12 +45,12 @@ function projectSteps(project: Project) {
 export function ResumeProjectJa({ project }: { project: Project }) {
   const { tasks } = projectSteps(project);
   if (!tasks.length) return null;
-  const { stepsDone, stepsTotal, nextStep, continueHref } = summarizeProject(project, tasks);
+  const { stepsDone, stepsTotal, nextStep, continueHref, reviewStatus } = summarizeProject(project, tasks);
   return <div className={own.resume}>
     <span>{`完了した工程 ${stepsDone} / ${stepsTotal}`}</span>
-    {nextStep && <Link href={`/ja${continueHref}`} prefetch={false} scroll={false}
-      onClick={() => track("build_next_step_clicked", { locale: "ja", cta_surface: "projects_list", destination: "step" })}>
-      続きから始める · {nextStep.number}. {stepName(tasks[nextStep.number - 1], "ja")} →
+    {(nextStep || reviewStatus) && <Link href={`/ja${continueHref}`} prefetch={false} scroll={false}
+      onClick={() => track("build_next_step_clicked", { locale: "ja", cta_surface: "projects_list", destination: reviewStatus ? "status" : "step" })}>
+      {nextStep ? `続きから始める · ${nextStep.number}. ${stepName(tasks[nextStep.number - 1], "ja")}` : "進行状況を確認する"} →
     </Link>}
   </div>;
 }
@@ -64,12 +64,10 @@ export function UtilitiesProjects() {
     let active = true;
     const refresh = () => listProjectsFor(auth.signedIn).then(list => { if (active) setProjects(list); }).catch(() => { if (active) setError(true); });
     void refresh();
-    window.addEventListener(PROJECTS_CHANGED_EVENT, refresh);
-    window.addEventListener("storage", refresh);
+    const unsubscribe = watchLocalProjects(setProjects);
     return () => {
       active = false;
-      window.removeEventListener(PROJECTS_CHANGED_EVENT, refresh);
-      window.removeEventListener("storage", refresh);
+      unsubscribe();
     };
   }, [auth.ready, auth.signedIn]);
   return <section className={styles.section}>
@@ -101,7 +99,7 @@ export function UtilitiesProject({ id }: { id: string }) {
     let active = true;
     getProjectFor(id, auth.signedIn).then(p => {
       if (!active) return;
-      if (p?.device_ids.length && lastSaved.current?.id !== p.id) track("saved_build_opened", { locale: "ja", synced: p.synced });
+      if (p?.device_ids.length && lastSaved.current?.id !== p.id) track("saved_build_opened", buildOpenProperties(p, "ja"));
       lastSaved.current = lastMeasured.current = p;
       setProject(p);
       if (p) setMessage(p.synced ? SAVED_ACCOUNT : SAVED_LOCAL);

@@ -27,6 +27,7 @@ export interface ProjectSummary {
   progress: number; // 0..1
   partsLine: string | null;
   nextStep: { number: number; title: string } | null;
+  reviewStatus: boolean;
   continueHref: string;
   finishedLabel: string | null;
 }
@@ -48,6 +49,8 @@ export function summarizeProject(
   const nextStep = !done && nextIndex >= 0
     ? { number: nextIndex + 1, title: steps[nextIndex]?.title ?? "" }
     : null;
+  const reviewStatus = !done && steps.length > 0 && !nextStep;
+  const anchor = nextStep ? `#step-${nextStep.number}` : reviewStatus ? "#build-status" : "";
   return {
     statusLabel: projectStatusLabel(project.status),
     done,
@@ -56,7 +59,8 @@ export function summarizeProject(
     progress: stepsTotal > 0 ? stepsDone / stepsTotal : 0,
     partsLine,
     nextStep,
-    continueHref: nextStep ? `/projects/${project.id}#step-${nextStep.number}` : `/projects/${project.id}`,
+    reviewStatus,
+    continueHref: `/projects/${project.id}${anchor}`,
     finishedLabel: done ? `Finished ${formatDate(project.updated_at)}` : null,
   };
 }
@@ -93,7 +97,24 @@ export function matchingBuild(
     .sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0];
   if (!project) return null;
   const { continueHref, nextStep } = summarizeProject(project, plan.steps);
-  return { href: nextStep ? continueHref : continueHref + "#build-status", step: nextStep?.number ?? null };
+  return { href: continueHref, step: nextStep?.number ?? null };
+}
+
+// A coarse edit age helps distinguish a newly saved draft from an older one.
+// It cannot tell us whether a new visit started. Never send a project key or time.
+export function buildOpenProperties(
+  project: Pick<Project, "updated_at" | "synced">,
+  locale: "en" | "ja",
+  now = Date.now(),
+) {
+  const hours = (now - Date.parse(project.updated_at)) / 3_600_000;
+  const edit_age_band = !Number.isFinite(hours) || hours < 0 ? "unknown"
+    : hours < 0.5 ? "under_30m"
+    : hours < 24 ? "30m_to_1d"
+    : hours < 24 * 7 ? "1d_to_7d"
+    : hours < 24 * 28 ? "7d_to_28d"
+    : "28d_plus";
+  return { locale, synced: project.synced, edit_age_band };
 }
 
 /** Let the router commit the URL and replace the short loading view first.

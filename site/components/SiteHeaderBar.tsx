@@ -51,6 +51,7 @@ export function SiteHeaderBar({ locale, showCta }: { locale: Locale; showCta: bo
   const [open, setOpen] = useState<OpenPanel>(null);
   const openId = open?.id ?? null;
   const headerRef = useRef<HTMLElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
   const innerRef = useRef<HTMLDivElement | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -91,6 +92,9 @@ export function SiteHeaderBar({ locale, showCta }: { locale: Locale; showCta: bo
 
   // Close on navigation, and when the row switches between menu and inline.
   useEffect(() => closeAll(), [pathname, mode, closeAll]);
+  useBrowserLayoutEffect(() => {
+    if (openId === MENU && menuRef.current) menuRef.current.scrollTop = 0;
+  }, [openId]);
   useEffect(() => () => clearTimeout(hoverTimer.current), []);
 
   useEffect(() => {
@@ -211,8 +215,12 @@ export function SiteHeaderBar({ locale, showCta }: { locale: Locale; showCta: bo
           <span>{copy.menu}</span>
         </button>
       </div>
-      <div id="site-menu" className={styles.menu} hidden={openId !== MENU} data-disclosure={MENU} data-header-menu>
+      <div id="site-menu" ref={menuRef} className={styles.menu} hidden={openId !== MENU} data-disclosure={MENU} data-header-menu>
         <nav aria-label={copy.menu} className={styles.menuNav}>
+          <div className={styles.menuUtilities}>
+            <ProjectNav locale={locale} variant="panel" onNavigate={closeAll} />
+            <LanguageLink to={locale === "ja" ? "en" : "ja"} />
+          </div>
           <div className={styles.menuGroups}>
             {NAV_GROUPS.map((group) => (
               <section key={group.id} aria-labelledby={`site-menu-${group.id}`}>
@@ -226,10 +234,6 @@ export function SiteHeaderBar({ locale, showCta }: { locale: Locale; showCta: bo
           <Link className={styles.menuCommunity} {...community} prefetch={false} {...navLinkAttrs("menu", COMMUNITY_LINK.label.en, locale)}>
             {COMMUNITY_LINK.label[locale]}
           </Link>
-          <div className={styles.menuUtilities}>
-            <LanguageLink to={locale === "ja" ? "en" : "ja"} />
-            <ProjectNav locale={locale} variant="panel" onNavigate={closeAll} />
-          </div>
         </nav>
       </div>
     </header>

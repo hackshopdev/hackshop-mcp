@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { clerkEnabled } from "@/lib/auth-config";
 import { track } from "@/lib/analytics";
 import { importLocalProjects } from "@/lib/projects/store";
-import { listLocalProjects, PROJECTS_CHANGED_EVENT } from "@/lib/projects/local";
+import { listLocalProjects, watchLocalProjects } from "@/lib/projects/local";
 import { MY_BUILDS_LABEL, SIGN_IN_LABEL } from "@/lib/ui/nav";
 import { navLinkAttrs } from "@/lib/ui/nav-analytics";
 import styles from "./SiteHeader.module.css";
@@ -32,11 +32,12 @@ export function ProjectNav({
     <div className={`${variant === "panel" ? styles.projectPanel : styles.projectInline} ${className ?? ""}`}>
       <Link
         href={locale === "ja" ? "/ja/projects" : "/projects"}
+        data-has-builds={count > 0 || undefined}
         onClick={onNavigate}
         prefetch={variant === "panel" ? false : undefined}
         {...navLinkAttrs(variant === "panel" ? "menu" : "header", MY_BUILDS_LABEL, locale)}
       >
-        {locale === "ja" ? "マイプロジェクト" : MY_BUILDS_LABEL}
+        {locale === "ja" ? "保存した工作" : MY_BUILDS_LABEL}
         {count > 0 ? (
           <span aria-label={locale === "ja" ? `保存済み ${count} 件` : `, ${count} saved build${count === 1 ? "" : "s"}`}>&nbsp;· {count}</span>
         ) : null}
@@ -49,14 +50,8 @@ export function ProjectNav({
 function useLocalProjectCount(): number {
   const [count, setCount] = useState(0);
   useEffect(() => {
-    const refresh = () => setCount(listLocalProjects().length);
-    refresh();
-    window.addEventListener(PROJECTS_CHANGED_EVENT, refresh);
-    window.addEventListener("storage", refresh);
-    return () => {
-      window.removeEventListener(PROJECTS_CHANGED_EVENT, refresh);
-      window.removeEventListener("storage", refresh);
-    };
+    setCount(listLocalProjects().length);
+    return watchLocalProjects(projects => setCount(projects.length));
   }, []);
   return count;
 }
@@ -91,10 +86,10 @@ function ImportPrompt({ locale }: { locale: "en" | "ja" }) {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const refresh = () => setUnsynced(listLocalProjects().filter((project) => !project.synced).length);
-    refresh();
-    window.addEventListener(PROJECTS_CHANGED_EVENT, refresh);
-    return () => window.removeEventListener(PROJECTS_CHANGED_EVENT, refresh);
+    const refresh = (projects: ReturnType<typeof listLocalProjects>) =>
+      setUnsynced(projects.filter((project) => !project.synced).length);
+    refresh(listLocalProjects());
+    return watchLocalProjects(refresh);
   }, []);
 
   if (unsynced === 0) return null;

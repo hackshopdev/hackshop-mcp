@@ -4,6 +4,21 @@ const KEY = "hackshop.projects.v1";
 const MAX_PROJECTS = 25;
 export const PROJECTS_CHANGED_EVENT = "hackshop:projects-changed";
 
+// The account fetch also updates this cache. Its listeners must read the
+// resulting browser copy instead of starting another account fetch.
+export function watchLocalProjects(onChange: (projects: Project[]) => void) {
+  const refresh = () => onChange(listLocalProjects());
+  const otherTab = (event: StorageEvent) => {
+    if (event.key === KEY || event.key === null) refresh();
+  };
+  window.addEventListener(PROJECTS_CHANGED_EVENT, refresh);
+  window.addEventListener("storage", otherTab);
+  return () => {
+    window.removeEventListener(PROJECTS_CHANGED_EVENT, refresh);
+    window.removeEventListener("storage", otherTab);
+  };
+}
+
 export function listLocalProjects(): Project[] {
   const storage = localStorageOrNull();
   if (!storage) return [];
@@ -73,9 +88,13 @@ function writeProjects(projects: Project[]): void {
   const storage = localStorageOrNull();
   if (!storage) return;
   try {
-    storage.setItem(KEY, JSON.stringify(projects.slice(0, MAX_PROJECTS)));
+    const value = JSON.stringify(projects.slice(0, MAX_PROJECTS));
+    if ((storage.getItem(KEY) ?? "[]") === value) return;
+    storage.setItem(KEY, value);
+    if (storage.getItem(KEY) !== value) return;
   } catch {
-    // Storage full or disabled: keep the UI state alive but skip persistence.
+    // Do not announce a revision that was never stored.
+    return;
   }
   notifyChanged();
 }

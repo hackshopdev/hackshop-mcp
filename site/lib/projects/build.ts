@@ -119,12 +119,16 @@ export function projectMilestones(previous: Project, next: Project, steps?: Read
   const ids = steps?.map(step => step.id) ?? Object.keys(next.checklist);
   const before = ids.map(id => previous.checklist[id] === true);
   const after = ids.map(id => next.checklist[id] === true);
-  const milestones: Array<"build_parts_updated" | "build_checklist_started" | "build_checklist_completed" | "build_marked_done"> = [];
+  const milestones: Array<"build_parts_updated" | "build_checklist_started" | "build_checklist_advanced" | "build_checklist_completed" | "build_marked_done"> = [];
   if (previous.device_ids[0] === next.device_ids[0] &&
       Object.entries(next.parts).some(([id, status]) => (previous.parts[id] ?? "need") !== status)) {
     milestones.push("build_parts_updated");
   }
   if (after.some(Boolean) && !before.some(Boolean)) milestones.push("build_checklist_started");
+  if (previous.device_ids[0] === next.device_ids[0] && before.some(Boolean) &&
+      !after.every(Boolean) && after.filter(Boolean).length > before.filter(Boolean).length) {
+    milestones.push("build_checklist_advanced");
+  }
   if (after.length && after.every(Boolean) && (!before.length || !before.every(Boolean))) milestones.push("build_checklist_completed");
   if (next.status === "done" && previous.status !== "done") milestones.push("build_marked_done");
   return milestones;
