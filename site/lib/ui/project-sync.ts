@@ -7,6 +7,7 @@ import {
 } from "../projects/local";
 import * as remote from "../projects/store";
 import type { Project } from "../projects/types";
+import { stopReminderFor } from "../reminders/client";
 
 // Saved builds sync to /api/projects only for signed-in people. Signed out
 // (or before Clerk has loaded) everything stays in this browser, so the page
@@ -44,6 +45,7 @@ export async function saveProjectFor(project: Project, signedIn: boolean): Promi
 }
 
 export async function removeProjectFor(id: string, signedIn: boolean): Promise<void> {
+  stopReminderFor(id);
   if (signedIn) return remote.removeProject(id);
   removeLocalProject(id);
 }

@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [{ "path": "/api/reminders/send", "schedule": "0 0 * * *" }],
   "redirects": [
     {
       "source": "/:path*",

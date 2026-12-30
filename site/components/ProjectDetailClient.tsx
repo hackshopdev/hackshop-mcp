@@ -1,6 +1,8 @@
 "use client";
 
+import { BuildElsewhere } from "./BuildElsewhere";
 import { BuildProgress } from "./BuildProgress";
+import { BuildReminder } from "./BuildReminder";
 import { Checkpoint } from "./Checkpoint";
 import { SharePublic } from "@/components/SharePublic";
 import Link from "next/link";
@@ -27,6 +29,7 @@ import { track } from "@/lib/analytics";
 import { difficultyMap } from "@/lib/ui/difficulty";
 import { projectStatusLabel } from "@/lib/ui/labels";
 import { buildOpenProperties } from "@/lib/ui/project-summary";
+import { openedFromReminder } from "@/lib/reminders/client";
 import { getProjectFor, saveProjectFor, useSyncAuth } from "@/lib/ui/project-sync";
 import { AgentHandoff } from "./AgentHandoff";
 import { CopyButton } from "./CopyButton";
@@ -60,6 +63,7 @@ export function ProjectDetailClient({ id }: { id: string }) {
       setProject(loaded);
       lastSaved.current = lastMeasured.current = loaded;
       if (loaded?.device_ids.length) track("saved_build_opened", buildOpenProperties(loaded, "en"));
+      if (loaded && openedFromReminder()) track("build_reminder_opened", { locale: "en", found: true });
       setSaveLabel(loaded?.synced ? "Saved · just now" : LOCAL_LABEL);
     };
     const local = getLocalProject(id);
@@ -166,6 +170,7 @@ export function ProjectDetailClient({ id }: { id: string }) {
         <div className={styles.panel}>
           <h1>Build not found</h1>
           <p className={styles.muted}>This draft is not in this browser.</p>
+          <BuildElsewhere locale="en" buttonClass={styles.secondaryButton} />
           <Link className={styles.primaryButton} href="/projects">
             Back to builds
           </Link>
@@ -219,6 +224,7 @@ export function ProjectDetailClient({ id }: { id: string }) {
         </div>
       </header>
 
+      <BuildReminder project={project} stepIds={plan.steps.map((step) => step.id)} locale="en" />
       <SignedOutBanner />
 
       <div className={styles.contentGrid}>
