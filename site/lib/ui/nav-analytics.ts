@@ -130,7 +130,7 @@ export function sellerClick(href: string, pathname: string, device?: string | nu
 
 /** The public plan preview can be useful even if a visitor never saves a project. */
 export function previewClick(href: string, placement: string | null) {
-  if (placement !== "top" && placement !== "end" && placement !== "planner") return null;
+  if (placement !== "top" && placement !== "end" && placement !== "planner" && placement !== "model") return null;
   const match = /^(\/ja)?\/build\/([a-z0-9-]{1,85})$/.exec(href);
   if (!match) return null;
   return { device_id: match[2], cta_surface: placement, locale: match[1] ? "ja" : "en" };

@@ -1,4 +1,5 @@
 import { SharePublic } from "@/components/SharePublic";
+import { WaveshareModelCheck, waveshareModel } from "@/components/WaveshareModelCheck";
 import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { BuildShort } from "@/components/shorts/BuildShort";
 import { withStock } from "@/lib/ui/stock";
@@ -35,6 +36,14 @@ const intro = "Muse SDK での対応状況と入出力を確認し、このボ�
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const { device, board: spec } = board(slug);
+  const variant = waveshareModel(device.id);
+  if (variant) {
+    const other = variant.suffix === "1.75C" ? "1.75" : "1.75C";
+    return japaneseMetadata(
+      `/muse/${slug}`, `${device.name}のMuse設定｜${other}との違い`,
+      `${device.name}（フラッシュ${variant.memory} MB）と${other}の見分け方。型番に合うMuse SDKの設定、必要な部品、組み立て手順と購入先を確認できます。`,
+    );
+  }
   const support = spec.support === "official" ? "公式対応ボード" : "対応候補のボード";
   return japaneseMetadata(
     `/muse/${slug}`, `${device.name} の Muse 対応情報`,
@@ -48,12 +57,15 @@ export default async function Page({ params }: Props) {
   const render = getBoardRender(device.id);
   const credit = renderCredit(device.id);
   const prompt = japaneseBuildPrompt(device.name, device.id);
-  return <HardwarePage title={device.name} intro={intro}>
-  <BoardBuyLinks deviceId={device.id} buyUrl={device.buy_url ?? null} priceLabel={row.priceLabel} />
+  const model = waveshareModel(device.id);
+  const sellers = <BoardBuyLinks deviceId={device.id} buyUrl={device.buy_url ?? null} priceLabel={row.priceLabel} />;
+  return <HardwarePage title={device.name} intro={model ? "丸型のAIチャームを作る前に、手元のボードに合うMuse SDKの設定を確認しましょう。" : intro}>
+  {model ? <WaveshareModelCheck deviceId={device.id} locale="ja" surface="board" /> : sellers}
   <div className={styles.actions}>
     <StartBuildButton className={styles.primary} deviceId={device.id} source="board_page_ja" locale="ja" label="このビルドを保存" busyLabel="保存中…" />
     <TellMyAgent prompt={prompt} surface="board_page_ja" locale="ja" label="AIに渡す指示をコピー" />
   </div>
+  {model && sellers}
   <MakeThis deviceIds={[device.id]} locale="ja" surface="board_page" />
   <DeviceUsesLinks deviceIds={[device.id]} locale="ja" />
   {render && <figure className={styles.boardFigure}>

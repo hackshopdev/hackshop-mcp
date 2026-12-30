@@ -1,0 +1,25 @@
+.check {
+  margin: 10px 0 20px;
+  padding: 12px 16px 4px;
+  max-width: 50rem;
+  background: var(--hs-panel);
+  border: 1px solid var(--hs-line);
+  border-radius: 12px;
+  line-height: 1.55;
+  color: var(--hs-text);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+.check h2 { font-size: 1.125rem; line-height: 1.45; margin: 0; }
+.check p { color: var(--hs-soft); margin: 5px 0 8px; }
+.links { display: flex; gap: 6px 14px; flex-wrap: wrap; }
+.links a, .links span, .source {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: 44px;
+}
+.links a { color: var(--hs-accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.links span { font-weight: 650; }
+.source { color: var(--hs-soft); font-size: 0.875rem; }
