@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import type { BuildPlan } from "@/lib/build-plan/types";
 import { track } from "@/lib/analytics";
 import { buildChatHandoffUrl } from "@/lib/projects/build";
+import { musePreflight } from "@/lib/projects/checkpoint";
 import { CopyButton } from "./CopyButton";
 import styles from "./build.module.css";
 
@@ -60,7 +61,7 @@ export function AgentHandoff({
               <CopyButton
                 className={styles.copyButton}
                 text={effectiveBrief}
-                label="Copy brief"
+                label={effectiveBrief !== plan.agent_brief_md ? "Copy brief with idea and notes" : "Copy brief"}
                 onCopied={() =>
                   track("agent_brief_copied", {
                     device_id: plan.device_id,
@@ -69,7 +70,7 @@ export function AgentHandoff({
                 }
               />
               <a className={styles.secondaryButton} href={plan.urls.build_md}>
-                Download build.md
+                Download public guide
               </a>
             </div>
           </div>
@@ -157,21 +158,21 @@ function McpPanel({ plan, resource }: { plan: BuildPlan; resource?: string }) {
 }
 
 function MuseCodePanel({ plan }: { plan: BuildPlan }) {
-  const code = [
-    "curl -fsSL https://dev.meta.ai/install.sh | sh",
-    "git clone https://github.com/meta/muse-gadget-sdk",
-    "cd muse-gadget-sdk/esp32",
-    "muse --disable-sandbox",
-  ].join("\n");
-  const prompt = `Build this firmware for my ${plan.name} and flash it.`;
+  const prompt = musePreflight(plan);
 
   return (
     <div className={styles.codeBlock}>
-      <pre>
-        <code>{code}</code>
-      </pre>
-      <CopyButton className={styles.copyButton} text={`${code}\n\n${prompt}`} label="Copy Muse Code steps" />
-      <p className={styles.muted}>{prompt}</p>
+      <p>
+        <a href="https://github.com/meta/muse-gadget-sdk/blob/main/esp32/README.md#get-going-with-muse-code"
+          target="_blank" rel="noreferrer">Read Meta’s Muse Code setup guide ↗</a>
+      </p>
+      <p className={styles.muted}>
+        The setup guide requests access to USB and tool downloads. Review those permissions first.
+        Paste this message into Muse Code when you’re ready to check your board.
+      </p>
+      <p>{prompt}</p>
+      <CopyButton className={styles.copyButton} text={prompt} label="Copy board check"
+        onCopied={() => track("agent_prompt_copied", { cta_surface: "muse_code", locale: "en" })} />
     </div>
   );
 }

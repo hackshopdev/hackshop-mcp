@@ -1,0 +1,44 @@
+.wrap {
+  min-width: 0;
+  margin: 8px 0;
+  color: var(--hs-text);
+}
+.wrap summary {
+  min-height: 44px;
+  padding: 10px 0;
+  line-height: 1.5;
+  color: var(--hs-accent-text);
+  font-size: 0.9375rem;
+  cursor: pointer;
+  font-weight: 650;
+}
+.wrap p {
+  margin: 4px 0 10px;
+  color: var(--hs-soft);
+  line-height: 1.5;
+  font-size: 0.875rem;
+}
+.wrap textarea {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid var(--hs-line);
+  border-radius: 10px;
+  background: var(--hs-panel-raised);
+  padding: 12px;
+  font: inherit;
+  font-size: 1rem;
+  color: inherit;
+  resize: vertical;
+}
+.wrap div { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.wrap button {
+  padding: 8px 12px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--hs-line);
+  background: var(--hs-panel-raised);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.wrap button:hover { border-color: var(--hs-accent); }

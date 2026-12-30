@@ -1,6 +1,7 @@
 "use client";
 
 import { BuildProgress } from "./BuildProgress";
+import { Checkpoint } from "./Checkpoint";
 import { SharePublic } from "@/components/SharePublic";
 import Link from "next/link";
 import { SignInButton, useUser } from "@/components/auth/ClientAuth";
@@ -11,7 +12,8 @@ import { buildPlanForDevice, buildPlanForProject } from "@/lib/build-plan-data";
 import { clerkEnabled } from "@/lib/auth-config";
 import type { BuildPlan } from "@/lib/build-plan/types";
 import type { Project, ProjectStatus } from "@/lib/projects/types";
-import { ideaAgentPrompt, projectAgentPrompt } from "@/lib/agent-prompts";
+import { ideaAgentPrompt } from "@/lib/agent-prompts";
+import { nextTaskPrompt } from "@/lib/projects/checkpoint";
 import {
   appendProjectNotesToBrief,
   attachPlanToProject,
@@ -199,14 +201,11 @@ export function ProjectDetailClient({ id }: { id: string }) {
         </p>
         <BuildProgress project={project} steps={plan.steps} locale="en"
           onPartsReady={parts => update({ checklist: { ...project.checklist, parts } })} />
+        <Checkpoint plan={plan} steps={plan.steps} project={project} locale="en" />
         <div className={styles.actions} style={{ marginTop: 14 }}>
           <TellMyAgent
-            prompt={benchPrompt ?? projectAgentPrompt({
-              name: plan.name,
-              deviceId: plan.device_id,
-              idea: project.idea,
-              notes: project.notes,
-            })}
+            prompt={nextTaskPrompt(plan, plan.steps, project, "en")}
+            label="Ask about this step"
             surface="project_page"
           />
           <a className={styles.secondaryButton} href="#parts">
@@ -261,7 +260,6 @@ export function ProjectDetailClient({ id }: { id: string }) {
             plan={plan}
             projectId={project.id}
             projectTitle={project.title}
-            idea={project.idea}
             parts={project.parts}
             onPartStatus={(partId, status) =>
               update({ parts: { ...project.parts, [partId]: status } })
