@@ -1,0 +1,30 @@
+.dialog {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: min(26rem, 100% - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: clamp(18px, 5vw, 26px);
+  border: 1px solid var(--hs-line);
+  border-radius: 16px;
+  color: var(--hs-text);
+  background: var(--hs-panel);
+}
+.dialog::backdrop { background: rgb(0 0 0 / 70%); }
+.dialog h2 { margin: 0; font-size: 1.45rem; line-height: 1.35; }
+.dialog p { margin: 12px 0 20px; color: var(--hs-soft); line-height: 1.55; }
+.choices { display: grid; gap: 10px; }
+.choices button {
+  min-height: 46px;
+  border: 1px solid var(--hs-line);
+  border-radius: 9px;
+  background: var(--hs-panel-raised);
+  color: var(--hs-text);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.choices button:first-child { background: var(--hs-accent); color: #111; }
+.choices button:last-child { border-color: transparent; color: var(--hs-soft); background: transparent; }
+.choices button:focus-visible { outline: 2px solid var(--hs-text); outline-offset: 2px; }

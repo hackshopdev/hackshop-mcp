@@ -22,3 +22,7 @@
 .shortcuts a:is(:hover,:focus-visible) { border-color: var(--hs-accent); text-decoration: underline; text-underline-offset: .2em; }
 .body h2[id] { scroll-margin-top: 90px; }
 .body h2:target { text-decoration: underline var(--hs-accent); text-underline-offset: .2em; }
+
+/* These jumps can cover a dozen screens. Keep them usable even when an
+   embedded browser has paused animations. */
+:global(html):has(.shortcuts) { scroll-behavior: auto; }
