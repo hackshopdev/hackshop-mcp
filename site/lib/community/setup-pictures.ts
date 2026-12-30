@@ -53,7 +53,7 @@ export const SETUP_PICTURES: Readonly<Record<string, SetupPicture>> = {
   },
   "t-deck-max-inkdeck-meck": {
     hardware: "LILYGO T-Deck Max",
-    alt: { en: "A handheld with an e-paper screen showing a page of a book, above a small keyboard", ja: "電子ペーパーの画面に本のページを表示した携帯端末。下に小さなキーボードがある" },
+    alt: { en: "A handheld with an e-paper screen showing a page being written, above a small keyboard", ja: "電子ペーパーの画面に書きかけの文章を表示した携帯端末。下に小さなキーボードがある" },
     shape: { by: "LILYGO", licence: "MIT", url: "https://github.com/Xinyuan-LilyGO/T-Deck-MAX" },
   },
   "kicad-happy-pcb-review": {
