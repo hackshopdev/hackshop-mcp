@@ -204,15 +204,22 @@ export default function MusePage() {
             </Fold>
 
             <Fold id="build" title="How to build one">
+              <p>
+                First, <Link href="/tools/does-my-board-run-muse">check your exact board model</Link>.
+                Open its guide and read the backup and recovery notes before you connect it.
+                If you’re still choosing, <Link href="/resources/best-muse-gadget-setups">compare starter projects</Link>.
+              </p>
               <ol className={styles.steps}>
                 {data.esp32.platform.setup_steps.map((step) => (
                   <li key={step}>{step}</li>
                 ))}
               </ol>
-              <h3>Or let a coding agent do it</h3>
-              <pre className={ui.codeBox}>
-                <code>{data.esp32.platform.agent_quickstart}</code>
-              </pre>
+              <h3>Ask an agent to check your board</h3>
+              <p>
+                <a href="https://github.com/meta/muse-gadget-sdk/blob/main/esp32/README.md#get-going-with-muse-code"
+                  rel="noreferrer" target="_blank">Muse Code setup guide ↗</a>
+              </p>
+              <blockquote>{data.esp32.platform.agent_quickstart}</blockquote>
               <p className={catalogue.callout}>
                 Your SDK token ships inside the firmware: never commit it or paste it into a public repo.
               </p>

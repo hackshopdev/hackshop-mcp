@@ -28,7 +28,6 @@ import own from "./project.module.css";
 
 const statuses: Record<ProjectStatus, string> = { draft: "下書き", ordering: "部品を手配中", building: "製作中", done: "完成" };
 const partStates: Record<PartStatus, string> = { need: "未入手", ordered: "注文済み", have: "手元にあり" };
-const steps: Record<string, string> = { board: "ボードを確認", parts: "部品を用意", research: "資料を確認", assemble: "組み立て", "sd-card": "SDカードに書き込み", token: "SDK トークンを準備", flash: "書き込み手順を確認", install: "インストール", pair: "ペアリング", try: "動作を確認", print: "ケースを造形" };
 
 function projectSteps(project: Project) {
   const device = project.device_ids[0];
@@ -37,7 +36,7 @@ function projectSteps(project: Project) {
   const jaBench = bench ? japaneseBench(bench) : null;
   const tasks = (plan?.steps ?? []).map((step, i) => ({
     id: step.id,
-    title: jaBench?.steps[i]?.title ?? steps[step.id] ?? step.title,
+    title: jaBench?.steps[i]?.title ?? stepName(step, "ja"),
     detail: jaBench?.steps[i]?.text ?? hardwareSteps[step.id]?.[1],
   }));
   return { plan, bench, jaBench, tasks };
@@ -48,7 +47,7 @@ export function ResumeProjectJa({ project }: { project: Project }) {
   if (!tasks.length) return null;
   const { stepsDone, stepsTotal, nextStep, continueHref } = summarizeProject(project, tasks);
   return <div className={own.resume}>
-    <span>{stepsTotal}工程のうち{stepsDone}件完了</span>
+    <span>{`完了した工程 ${stepsDone} / ${stepsTotal}`}</span>
     {nextStep && <Link href={`/ja${continueHref}`} prefetch={false} scroll={false}
       onClick={() => track("build_next_step_clicked", { locale: "ja", cta_surface: "projects_list", destination: "step" })}>
       続きから始める · {nextStep.number}. {stepName(tasks[nextStep.number - 1], "ja")} →

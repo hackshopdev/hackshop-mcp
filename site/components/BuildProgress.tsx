@@ -48,7 +48,7 @@ export function BuildProgress({ project, steps, locale, onPartsReady }: {
   return (
     <section className={styles.panel} aria-label={ja ? "製作の進み具合" : "Build progress"}>
       <div className={styles.count} aria-live="polite">
-        <span>{ja ? `${stepsTotal}工程のうち${stepsDone}件完了` : `${stepsDone} of ${stepsTotal} steps checked`}</span>
+        <span>{ja ? `完了した工程 ${stepsDone} / ${stepsTotal}` : `${stepsDone} of ${stepsTotal} steps checked`}</span>
         <progress aria-hidden="true" max={stepsTotal} value={stepsDone} />
       </div>
       {startsWithParts && (

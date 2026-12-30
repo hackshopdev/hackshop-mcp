@@ -31,6 +31,16 @@ const config: NextConfig = {
   async redirects() {
     return [
       { source: "/resources/muse", destination: "/muse", permanent: true },
+      // Exact old links only. Never guess a board from a partial model number.
+      { source: "/resources/muse-gadgets-getting-started", destination: "/muse#build", permanent: true },
+      { source: "/ja/resources/muse-gadgets-getting-started", destination: "/ja/resources/muse-gadgets-hajimekata", permanent: true },
+      ...[
+        ["/muse/waveshare-s3-175c", "/muse/waveshare-amoled-1-75c"],
+        ["/muse/waveshare-amoled-175c", "/muse/waveshare-amoled-1-75c"],
+        ["/uses/plan-radar", "/uses/plane-radar"],
+      ].flatMap(([source, destination]) => ["", "/ja"].map(prefix => ({
+        source: prefix + source, destination: prefix + destination, permanent: true,
+      }))),
       // A new build starts in the planner.
       { source: "/projects/new", destination: "/#start", permanent: false },
       { source: "/ja/projects/new", destination: "/ja#start", permanent: false },
