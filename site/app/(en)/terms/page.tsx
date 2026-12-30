@@ -158,6 +158,11 @@ const sections: LegalSection[] = [
           template.
         </p>
         <p>
+          <strong>Finished builds you send are public once we publish them.</strong> You keep
+          ownership of your photos and text, and give hackshop the same license. Only send photos you
+          took or have permission to share.
+        </p>
+        <p>
           Don&apos;t post personal or confidential information, other people&apos;s private
           details, or anything you don&apos;t have the right to share. We may edit or remove
           content that breaks these terms or that we think is harmful.
@@ -264,7 +269,7 @@ export default function Page() {
     <LegalPage
       eyebrow="Trust and transparency"
       title="Terms"
-      updated="October 5, 2026"
+      updated="December 30, 2026"
       intro={
         <p>
           The short version: hackshop is free and open source, comes with no warranty, never

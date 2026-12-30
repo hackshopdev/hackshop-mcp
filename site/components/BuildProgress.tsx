@@ -69,7 +69,12 @@ export function BuildProgress({ project, steps, locale, onPartsReady }: {
             ? (ja ? "部品表を確認する" : "Check my parts")
             : `${ja ? "次の工程" : "Next step"} ${nextStep.number} · ${stepName(steps[nextStep.number - 1], locale)}`} ↓
         </a>
-      ) : !done && (
+      ) : done ? project.device_ids[0] && (
+        <a href={`${ja ? "/ja" : ""}/devices/${project.device_ids[0]}#built-this`}
+          onClick={() => track("build_next_step_clicked", { locale, cta_surface: "project", destination: "show_build" })}>
+          {ja ? "完成した作品を写真で見せる" : "It works? Show your build with a photo"} →
+        </a>
+      ) : (
         <a href="#build-status" onClick={() => track("build_next_step_clicked", { locale, cta_surface: "project", destination: "status" })}>
           {ja ? "動作を確認できたら進行状況を「完成」に変更する" : "If the build works, update its status to Done"} ↓
         </a>

@@ -1,0 +1,202 @@
+"use client";
+
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { SignInButton, useUser } from "@/components/auth/ClientAuth";
+import { track } from "@/lib/analytics";
+import { clerkEnabled } from "@/lib/auth-config";
+import { MAX_PHOTOS, photoUrl, type MyBuild, type PublicBuild } from "@/lib/device-builds/validation";
+import panel from "../device-feedback/devices.module.css";
+import styles from "./device-builds.module.css";
+import { shrinkPhoto } from "./shrink";
+
+type Locale = "en" | "ja";
+type Picked = { key: string; blob: Blob; preview: string };
+
+const copy = {
+  en: {
+    heading: "Built by readers", note: "Sent in by the people who made them. We check each one before it appears, but Hackshop hasn't tested these builds.",
+    empty: "Nobody has shown a finished build here yet. Yours could be the first.",
+    failedLoad: "Reader builds could not be loaded.", retry: "Try again",
+    open: "I built this", signIn: "Sign in to show your build", noSignIn: "Sign-in is currently unavailable.",
+    intro: "Add one to three photos of the real thing. We look at every build before it goes on this page.",
+    photos: "Photos", photosHint: `JPEG, PNG or WebP, up to ${MAX_PHOTOS}. Location data is removed.`, remove: "Remove",
+    title: "What did you make?", titleHint: "A desk clock that shows my next meeting",
+    body: "How did it go? (optional)", bodyHint: "What you changed, what was hard, what you'd do differently",
+    maker: "Name to show (optional)", link: "Link to your post or code (optional)",
+    consent: "These are my photos, or I have permission to share them, and Hackshop can show them publicly.",
+    send: "Send for review", sending: "Sending…", preparing: "Preparing photos…",
+    sent: "Thank you! We'll check your build, and then it will appear on this page.",
+    needPhoto: "Add at least one photo.", tooMany: `You can add up to ${MAX_PHOTOS} photos.`,
+    badPhoto: "That photo could not be read. Try a JPEG or PNG, at least 200 pixels on each side.",
+    e400: "Check the fields. Keep links out of the text and use the link field for an https address.",
+    e401: "Please sign in again.", e413: "Those photos are too large. Try fewer or smaller ones.",
+    e429: "You've sent several builds today. Please try again tomorrow.", other: "Could not send your build. Please try again.", offline: "Check your connection and try again.",
+    mine: "Your builds", status: { pending: "Waiting for review", published: "On this page", declined: "Not published" },
+    confirm: "Remove this build and its photos?", removeFailed: "Could not remove your build.", removed: "Build removed.",
+    by: (name: string) => `By ${name}`, anonymous: "a Hackshop reader", see: "See the maker's page ↗",
+    alt: (title: string, n: number, total: number) => total > 1 ? `${title}, photo ${n} of ${total}` : title,
+  },
+  ja: {
+    heading: "読者の完成作品", note: "製作した方から届いた作品です。掲載前に編集部が内容を確認していますが、Hackshopでの動作確認はしていません。",
+    empty: "まだ作品の投稿はありません。最初の1台を見せてください。",
+    failedLoad: "読者の作品を読み込めませんでした。", retry: "再読み込み",
+    open: "完成した作品を投稿する", signIn: "ログインして作品を投稿する", noSignIn: "ログインは現在利用できません。",
+    intro: "実物の写真を1〜3枚添えてください。編集部が確認してから、このページに掲載します。",
+    photos: "写真", photosHint: `JPEG・PNG・WebP、${MAX_PHOTOS}枚まで。位置情報は削除されます。`, remove: "削除",
+    title: "何を作りましたか？", titleHint: "次の予定を表示する卓上時計",
+    body: "作ってみた感想（任意）", bodyHint: "変更した点、苦労した点、次に作るなら変えたい点など",
+    maker: "表示する名前（任意）", link: "作品の記事やコードのURL（任意）",
+    consent: "自分で撮影した写真、または共有の許可を得た写真であり、Hackshopが公開することに同意します。",
+    send: "確認に送る", sending: "送信中…", preparing: "写真を準備中…",
+    sent: "ありがとうございます。編集部で確認したあと、このページに掲載します。",
+    needPhoto: "写真を1枚以上追加してください。", tooMany: `写真は${MAX_PHOTOS}枚まで追加できます。`,
+    badPhoto: "写真を読み込めませんでした。縦横200ピクセル以上のJPEGまたはPNGをお試しください。",
+    e400: "入力内容を確認してください。本文にはリンクを入れず、URL欄に https のアドレスを入力してください。",
+    e401: "もう一度ログインしてください。", e413: "写真のサイズが大きすぎます。枚数を減らすか、小さい写真をお試しください。",
+    e429: "本日の投稿数の上限に達しました。明日もう一度お試しください。", other: "送信できませんでした。再度お試しください。", offline: "接続を確認して再度お試しください。",
+    mine: "自分の投稿", status: { pending: "確認待ち", published: "掲載中", declined: "掲載見送り" },
+    confirm: "この作品と写真を削除しますか？", removeFailed: "削除できませんでした。", removed: "作品を削除しました。",
+    by: (name: string) => `製作：${name}`, anonymous: "Hackshopの読者", see: "作者のページを見る ↗",
+    alt: (title: string, n: number, total: number) => total > 1 ? `${title}（写真 ${n}/${total}）` : title,
+  },
+} as const;
+
+function BuildCard({ build, locale }: { build: PublicBuild; locale: Locale }) {
+  const t = copy[locale];
+  const lang = build.locale === locale ? undefined : build.locale;
+  return <li className={styles.card}>
+    <div className={styles.photos} data-count={build.photos.length}>
+      {build.photos.map((photo, i) => <a key={i} href={photoUrl(build.id, i)} target="_blank" rel="noreferrer">
+        <img src={photoUrl(build.id, i)} width={photo.w} height={photo.h} alt={t.alt(build.title, i + 1, build.photos.length)} loading="lazy" decoding="async" />
+      </a>)}
+    </div>
+    <h3 lang={lang}>{build.title}</h3>
+    <p className={styles.by}>{t.by(build.maker_name || t.anonymous)} · <time dateTime={build.reviewed_at}>{new Date(build.reviewed_at).toLocaleDateString(locale)}</time></p>
+    {build.body && <p className={styles.body} lang={lang}>{build.body}</p>}
+    {build.link_url && <a href={build.link_url} target="_blank" rel="nofollow ugc noopener noreferrer">{t.see}</a>}
+  </li>;
+}
+
+export function DeviceBuilds({ id, locale }: { id: string; locale: Locale }) {
+  const t = copy[locale];
+  const { isSignedIn } = useUser();
+  const url = "/api/devices/" + encodeURIComponent(id) + "/builds";
+  const [builds, setBuilds] = useState<PublicBuild[] | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [revision, reload] = useState(0);
+  const [mine, setMine] = useState<MyBuild[]>([]);
+  const [mineRevision, reloadMine] = useState(0);
+  const [picked, setPicked] = useState<Picked[]>([]);
+  const [busy, setBusy] = useState<"" | "preparing" | "sending">("");
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoadFailed(false);
+    fetch(url, { signal: controller.signal }).then(res => {
+      if (!res.ok) throw new Error();
+      return res.json();
+    }).then(result => { if (!controller.signal.aborted) setBuilds(result.builds); })
+      .catch(() => { if (!controller.signal.aborted) setLoadFailed(true); });
+    return () => controller.abort();
+  }, [url, revision]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    if (!isSignedIn) { setMine([]); return; }
+    fetch(url + "?mine=1", { signal: controller.signal }).then(res => res.ok ? res.json() : { builds: [] })
+      .then(result => { if (!controller.signal.aborted) setMine(result.builds); }).catch(() => undefined);
+    return () => controller.abort();
+  }, [url, isSignedIn, mineRevision]);
+
+  async function pick(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const files = [...input.files ?? []];
+    input.value = "";
+    const room = MAX_PHOTOS - picked.length;
+    setMessage(files.length > room ? t.tooMany : "");
+    setBusy("preparing");
+    const added: Picked[] = [];
+    for (const file of files.slice(0, room)) {
+      try {
+        const blob = await shrinkPhoto(file);
+        added.push({ key: crypto.randomUUID(), blob, preview: URL.createObjectURL(blob) });
+      } catch { setMessage(t.badPhoto); }
+    }
+    setPicked(current => [...current, ...added]);
+    setBusy("");
+  }
+  function unpick(photo: Picked) {
+    URL.revokeObjectURL(photo.preview);
+    setPicked(current => current.filter(item => item !== photo));
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!picked.length) { setMessage(t.needPhoto); return; }
+    const data = new FormData(form);
+    data.set("locale", locale);
+    picked.forEach((photo, i) => data.append("photos", photo.blob, `photo-${i + 1}.jpg`));
+    setBusy("sending"); setMessage("");
+    try {
+      const res = await fetch(url, { method: "POST", body: data });
+      if (!res.ok) {
+        const { error } = await res.json().catch(() => ({ error: "" }));
+        setMessage(error === "invalid_photo" ? t.badPhoto : res.status === 400 ? t.e400 : res.status === 401 ? t.e401
+          : res.status === 413 ? t.e413 : res.status === 429 ? t.e429 : t.other);
+        return;
+      }
+      track("finished_build_sent", { device_id: id, locale, photo_count: picked.length });
+      picked.forEach(photo => URL.revokeObjectURL(photo.preview));
+      setPicked([]); form.reset(); setMessage(t.sent); reloadMine(v => v + 1);
+    } catch { setMessage(t.offline); }
+    finally { setBusy(""); }
+  }
+
+  async function remove(build: MyBuild) {
+    if (!window.confirm(t.confirm)) return;
+    try {
+      const res = await fetch(`${url}?build=${build.id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error();
+      setBuilds(current => current?.filter(item => item.id !== build.id) ?? null);
+      setMessage(t.removed); reloadMine(v => v + 1);
+    } catch { setMessage(t.removeFailed); }
+  }
+
+  return <section id="built-this" className={panel.panel}>
+    <h2>{t.heading}</h2>
+    <div aria-live="polite">
+      {loadFailed ? <div className={panel.actions}><p>{t.failedLoad}</p><button type="button" onClick={() => reload(v => v + 1)}>{t.retry}</button></div>
+        : builds?.length ? <><p className={panel.intro}>{t.note}</p>
+          <ul className={styles.grid}>{builds.map(build => <BuildCard key={build.id} build={build} locale={locale} />)}</ul></>
+        : builds && <p>{t.empty}</p>}
+    </div>
+    {mine.length > 0 && <div className={styles.mine}><h3>{t.mine}</h3><ul>{mine.map(build => <li key={build.id}>
+        <span>{build.title}</span><small>{t.status[build.status]}</small>
+        <button type="button" data-agent-danger="true" onClick={() => remove(build)}>{t.remove}</button></li>)}</ul></div>}
+    {isSignedIn ? <details className={styles.send}>
+      <summary className={panel.button}>{t.open}</summary>
+      <p>{t.intro}</p>
+      <form className={panel.form} onSubmit={submit}>
+        <fieldset disabled={busy !== ""}>
+          <label>{t.photos}<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={pick} disabled={picked.length >= MAX_PHOTOS}
+            aria-describedby="built-this-photos" /></label>
+          <small id="built-this-photos">{t.photosHint}</small>
+          {picked.length > 0 && <ul className={styles.picked}>{picked.map((photo, i) => <li key={photo.key}>
+            <img src={photo.preview} alt={`${t.photos} ${i + 1}`} />
+            <button type="button" onClick={() => unpick(photo)} aria-label={`${t.remove}: ${t.photos} ${i + 1}`}>{t.remove}</button></li>)}</ul>}
+          <label>{t.title}<input name="title" required minLength={3} maxLength={100} placeholder={t.titleHint} /></label>
+          <label>{t.body}<textarea name="body" rows={4} maxLength={1200} placeholder={t.bodyHint} /></label>
+          <label>{t.maker}<input name="maker_name" maxLength={60} autoComplete="nickname" /></label>
+          <label>{t.link}<input name="link" type="url" maxLength={600} placeholder="https://" pattern="https://.*" /></label>
+          <div className={styles.consent}><input id="built-this-consent" type="checkbox" name="consent" value="yes" required />
+            <label htmlFor="built-this-consent">{t.consent}</label></div>
+          <button className={panel.button}>{busy === "sending" ? t.sending : busy === "preparing" ? t.preparing : t.send}</button>
+        </fieldset>
+      </form>
+    </details>
+      : clerkEnabled ? <SignInButton><button className={panel.button}>{t.signIn}</button></SignInButton> : <p>{t.noSignIn}</p>}
+    <p role="status">{message}</p>
+  </section>;
+}

@@ -88,6 +88,14 @@ const sections: LegalSection[] = [
           Visitors see the score, review and date. We keep your account ID private.
           Suggested models, source links and submission notes go to the editors.
           You can request removal through our <Link href="/contact">contact page</Link>.</p>
+        <h3>Finished builds</h3>
+        <p>
+          Signed-in people can send photos of a build they finished. We store the photos, the title, your
+          notes, the name and link you choose to add, and your account ID. We remove location and camera
+          details from the photos. A build stays private until we review it. Once published, everything except
+          your account ID is public. You can remove your build and its photos from the same device page at any
+          time.
+        </p>
         <h3>Ideas and votes</h3>
         <p>
           On the <Link href="/ideas">Ideas</Link> page, signed-in people can post ideas and
@@ -154,7 +162,7 @@ const sections: LegalSection[] = [
         </li>
         <li>
           <strong>Supabase</strong>: saved builds, build reminders, ideas, votes, kits, anonymous plan
-          records, device reviews and suggestions.
+          records, device reviews and suggestions, finished builds and their photos.
         </li>
         <li>
           <strong>Resend</strong>: contact form messages, shopping lists and build reminders.

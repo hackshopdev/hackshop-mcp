@@ -1,4 +1,5 @@
 import { makerProjects, makerProjectPath } from "@/lib/maker-projects";
+import { DeviceBuilds } from "../device-builds/DeviceBuilds";
 import { DeviceUses } from "../device-uses/DeviceUses";
 import { countUses, usesForDevice } from "@/lib/device-uses";
 import { DeviceEditorial } from "../editorial/DeviceEditorial";
@@ -76,6 +77,7 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
           {id === "seeed-reterminal-sticky" && <Link href={base + "/displays/sticky-calendar"}>{ja ? "家族カレンダーを作る" : "Make a family calendar"}</Link>}
           {id === "apple-ipad-mini-4" && <Link href={base + "/reverse-engineering/ipad-mini-4-browser-dashboard"}>{ja ? "卓上ダッシュボードを作る" : "Make a desk dashboard"}</Link>}
           {uses && <a href="#uses">{ja ? `使用例（${countUses(uses)}件）` : `How it's been used (${countUses(uses)})`}</a>}
+          <a href="#built-this">{ja ? "読者の完成作品" : "Built by readers"}</a>
           <a href="#specs">{ja ? "仕様" : "Specifications"}</a>
           <a href="#reviews">{ja ? "ユーザーの評価" : "Owner reviews"}</a>
         </div>
@@ -89,6 +91,7 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
     </header>
     <MakeThis deviceIds={[id]} locale={locale} surface="device_page" />
     <DeviceUses uses={uses} locale={locale} />
+    <DeviceBuilds id={id} locale={locale} />
     <DeviceEditorial deviceId={id} locale={locale} />
     <DeviceSpecs reference={reference} locale={locale} />
     <DeviceRelated reference={reference} locale={locale} />
