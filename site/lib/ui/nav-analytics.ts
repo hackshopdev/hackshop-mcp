@@ -1,3 +1,5 @@
+import { guideShortcuts } from "../japanese/guide-shortcuts";
+
 // Events for site navigation and missing pages. Pure logic: the caller passes
 // `track` from lib/analytics as `send` (see lib/uses/analytics.ts for the same
 // pattern). Properties come from attributes the site itself writes on its nav
@@ -134,12 +136,25 @@ export function previewClick(href: string, placement: string | null) {
   return { device_id: match[2], cta_surface: placement, locale: match[1] ? "ja" : "en" };
 }
 
+export function guideChoice(pathname: string, href: string) {
+  const group = guideShortcuts.get(pathname);
+  const link = group?.links.find(item => item.href === href);
+  return group && link ? { locale: "ja", guide: group.guide, choice: link.choice } : null;
+}
+
 /** Denominators for share and seller engagement. Deduplicate within a page,
  * including identical offers in both the summary and the full parts list. */
 export function visibleActions(send: NavSend, pathname: string) {
   const seen = new Set<string>();
   return (element: AttributeReader, ratio: number) => {
     if (ratio < 0.5) return;
+    const guide = element.getAttribute("data-guide-nav");
+    if (guide && guideShortcuts.get(pathname)?.guide === guide) {
+      if (seen.has("guide")) return;
+      seen.add("guide");
+      send("guide_shortcuts_viewed", { guide, locale: "ja" });
+      return;
+    }
     const surface = element.getAttribute("data-public-share");
     if (surface && /^(build|tools|resources|muse|reverse-engineering|uses|gallery)$/.test(surface)) {
       const key = "share:" + surface;

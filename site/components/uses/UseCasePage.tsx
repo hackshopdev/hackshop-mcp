@@ -59,7 +59,7 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
         </p>
       </div>
 
-      <section className={styles.hero}>
+      <section className={styles.hero} data-startable={startable || undefined}>
         <figure className={styles.figure}>
           <img
             src={useCase.image.src}
@@ -136,7 +136,12 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
         <section className={styles.section} aria-labelledby="charm-difference">
           <h2 id="charm-difference">Muse Charmとの違いは？</h2>
           <p>Metaの純正品「Muse Charm」は専用端末です。ここで作るのは、Waveshare 1.75CにMuse Gadget SDKを入れて使うコミュニティデバイスです。画面で返事を読むところから始められます。持ち歩くなら、電池と取り付け方法も先に決めておきましょう。</p>
+          <h3>型番の末尾に「C」はありますか？</h3>
+          <p>箱や注文履歴の型番を確認してください。Muse Gadget SDKの対応表では、1.75Cと1.75は別の機種です。</p>
           <ul className={styles.getList}>
+            <li><TrackedLink href="/ja/build/waveshare-esp32-s3-touch-amoled-1-75c" cta="build">1.75Cの部品と手順を見る</TrackedLink></li>
+            <li><TrackedLink href="/ja/build/waveshare-esp32-s3-touch-amoled-1-75" cta="alternative">末尾にCがない1.75の手順を見る</TrackedLink></li>
+            <li><TrackedLink href="https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md" cta="source">Muse Gadget SDKの機種一覧（英語）</TrackedLink></li>
             <li><Link href="/ja/resources/muse-gadgets-hajimekata">アプリの設定とペアリング手順を読む</Link></li>
             <li><Link href="/ja/resources/muse-battery-shouhi">Muse Charmと自作ボードの電池の違いを確認する</Link></li>
           </ul>

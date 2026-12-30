@@ -9,6 +9,7 @@
 }
 
 .block .heading {
+  scroll-margin-top: 90px;
   margin: 0 0 4px;
   color: var(--hs-text);
   font-size: clamp(1.15rem, 2vw, 1.4rem);

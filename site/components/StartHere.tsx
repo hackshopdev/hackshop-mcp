@@ -42,7 +42,7 @@ export function StartHere({ path, locale, placement }: { path: string; locale: U
       </ul>
       {copy.link && href ? (
         <p className={styles.more}>
-          {href.startsWith("#") ? <a href={href}>{copy.link.label[locale]} ↓</a> : <Link href={href}>{copy.link.label[locale]} →</Link>}
+          {href.startsWith("#") ? <a href={href}>{copy.link.label[locale]} {placement === "end" ? "↑" : "↓"}</a> : <Link href={href}>{copy.link.label[locale]} →</Link>}
         </p>
       ) : null}
     </section>

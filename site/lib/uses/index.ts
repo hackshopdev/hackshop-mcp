@@ -421,7 +421,7 @@ export function usesIndexJsonLd(locale: UsesLocale) {
   };
 }
 
-const CHARM_JA_UPDATED = "2026-12-29";
+const CHARM_JA_UPDATED = "2026-12-30";
 
 export function useCaseJsonLd(useCase: UseCase, locale: UsesLocale) {
   const url = SEO_SITE_URL + usePath(useCase.slug, locale);

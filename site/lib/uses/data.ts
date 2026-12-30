@@ -319,11 +319,11 @@ export const USE_CASES: UseCase[] = [
   {
     slug: "ai-charm",
     word: { en: "on your keychain", ja: "キーホルダーに" },
-    title: { en: "Put your AI on your keychain.", ja: "Muse対応の丸型AIチャームを自作する" },
+    title: { en: "Put your AI on your keychain.", ja: "Muse Charmのような丸型AIチャームを自作する" },
     projectTitle: { en: "Hang your AI on your keys", ja: "丸型AIチャームを自作する" },
     tagline: {
       en: "A round, glowing charm with an animated face. Press, talk, and it answers.",
-      ja: "Waveshare 1.75Cに話しかけて、Museの返事を丸い画面で読みます。",
+      ja: "Waveshare 1.75Cを使った自作例です。まずは机の上で話しかけて、丸い画面にMuseの返事が出るか確かめます。",
     },
     metaTitle: {
       en: "AI charm on a round AMOLED (Waveshare 1.75C) · Hackshop",
@@ -342,7 +342,7 @@ export const USE_CASES: UseCase[] = [
       ],
       ja: [
         "直径55mmのCNCアルミケースに、1.75インチ丸型AMOLEDタッチ画面（466×466）。",
-        "Museの全機能：動くアバター、プッシュトゥトーク、設定、画像表示。",
+        "動くアバター、プッシュトゥトーク、設定画面、画像表示が使えます。",
         "マイク2つ、スピーカー、モーションセンサーを内蔵。",
         "内蔵バッテリーは別売りで追加できます。",
       ],

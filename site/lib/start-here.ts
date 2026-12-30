@@ -128,6 +128,20 @@ export const START_HERE: Readonly<Record<string, StartHereCopy>> = {
     options: [WAVESHARE, STICKS3, ZERO_2W],
     link: { href: "/tools/does-my-board-run-muse", label: { en: "Check a board you already have", ja: "手持ちのボードで使えるか調べる" } },
   },
+  // Keep the Cardputer's experimental support, backup and recovery instructions first.
+  "/resources/cardputer-adv-muse": {
+    endOnly: true,
+    heading: { en: "Keep the Cardputer ADV checklist", ja: "Cardputer ADVの手順を保存する" },
+    intro: {
+      en: "Review the experimental support and recovery instructions before writing firmware.",
+      ja: "実験的な対応です。書き込む前に元のファームウェアを保存し、復旧手順を確認してください。",
+    },
+    options: [{
+      deviceId: "m5stack-cardputer-adv", name: "M5Stack Cardputer ADV", owned: true,
+      note: { en: "Save a parts list and checklist in this browser.", ja: "部品表とチェックリストをこのブラウザーに保存します。" },
+    }],
+    link: { href: "#backup", label: { en: "Review the backup steps", ja: "バックアップ手順を確認する" } },
+  },
   // The Echo and the NSPanel need an expert unlock or mains wiring, so their
   // own playbook stays the main step. These are the ways out for everyone else.
   "/uses/old-echo-muse-speaker": {
@@ -166,6 +180,7 @@ export const STARTABLE_USES: ReadonlySet<string> = new Set([
 
 /** The full Japanese setup guide for a board, linked from a saved Japanese build. */
 export const JAPANESE_SETUP_GUIDES: Readonly<Record<string, string>> = {
+  "m5stack-cardputer-adv": "/ja/resources/cardputer-adv-muse#backup",
   "raspberry-pi-zero-2w": "/ja/resources/muse-on-a-raspberry-pi#setup",
   "raspberry-pi-4b": "/ja/resources/muse-on-a-raspberry-pi#setup",
   "raspberry-pi-5": "/ja/resources/muse-on-a-raspberry-pi#setup",
