@@ -18,7 +18,7 @@ export default function Page() {
           <h1>{title}</h1>
           <p className={catalogue.lede}>{intro}</p>
           <p className={catalogue.note}>
-            全 {COMMUNITY_BUILDS.length} 件。各プロジェクトのページとライセンスは確認しましたが、Hackshop では製作・動作確認をしていません。作品名と説明は英語です。
+            全 {COMMUNITY_BUILDS.length} 件。各プロジェクトのページとライセンスは確認しましたが、Hackshop では製作・動作確認をしていません。「セットアップの詳細あり」以外の作品名と説明は英語です。
           </p>
           <BuildGroupLinks locale="ja" />
         </header>

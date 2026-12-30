@@ -19,6 +19,7 @@ import catalogJson from "../catalog.json";
 import { duplicatesBuildPage } from "@/lib/devices/canonical";
 import { KITS, kitPath, WORKBENCH_UPDATED } from "@/lib/workbench";
 import { newestAdded } from "@/lib/whats-new";
+import { buildHref, SETUP_BUILDS } from "@/lib/community/builds";
 import { NOINDEX_JA_TWINS, NOINDEX_SECTIONS } from "@/lib/noindex";
 
 const site = "https://www.hackshop.dev";
@@ -134,7 +135,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Kit pages themselves are in /kits-sitemap.xml (lib/kits/sitemap.ts).
     { url: `${site}/kits`, lastModified: KITS_UPDATED, changeFrequency: "daily", priority: 0.75 },
     { url: `${site}/community`, lastModified: COMMUNITY_UPDATED, changeFrequency: "weekly", priority: 0.75 },
-    { url: `${site}/community/builds`, lastModified: new Date("2026-12-22"), changeFrequency: "monthly", priority: 0.7 },
+    { url: `${site}/community/builds`, lastModified: new Date("2026-12-30"), changeFrequency: "monthly", priority: 0.7 },
+    ...SETUP_BUILDS.map((build) => ({ url: site + buildHref(build, "en"), lastModified: new Date(build.checked_at), changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${site}/learn`, lastModified: HOME_UPDATED, changeFrequency: "monthly", priority: 0.8 },
     ...communityEditorialEntries().map((entry) => ({
       url: `${site}/community/${entry.slug}`,

@@ -18,6 +18,7 @@ export function languagePaths(pathname: string | null) {
     && !/^\/(?:devices|projects|community|ideas|models|resources|firmware|reverse-engineering|muse|tools|uses)(?:\/[a-zA-Z0-9_-]+)?$/.test(en)
     && !/^\/guides(?:\/(?:twin-arm-table|camera-rover|voice-assistant|tracking-camera|3d-scanner|plant-caretaker))?$/.test(en)
     && !/^\/build\/[a-zA-Z0-9_-]+$/.test(en)
+    && !/^\/community\/builds\/[a-z0-9-]+$/.test(en)
     && !/^\/builds\/[a-zA-Z0-9_-]+(?:\/film)?$/.test(en)) return null;
   return { en, ja: en === "/" ? "/ja" : `/ja${en}` };
 }

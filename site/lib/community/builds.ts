@@ -1,11 +1,38 @@
 import entries from "@/community-builds.json";
+import type { BuildSetup } from "@/lib/core/build-guides";
+import type { Locale } from "@/lib/ui/nav";
 
-export type CommunityBuild = (typeof entries)[number];
+type Entry = (typeof entries)[number];
+export type CommunityBuild = Omit<Entry, "setup"> & { setup?: BuildSetup };
+export type SetupBuild = CommunityBuild & { setup: BuildSetup };
 
 /** Open-source projects by other people that the planner and the MCP server suggest. */
-export const COMMUNITY_BUILDS: CommunityBuild[] = entries;
+export const COMMUNITY_BUILDS = entries as unknown as CommunityBuild[];
+
+/** Builds with a page of their own: software plus hardware, steps, examples and problems. */
+export const SETUP_BUILDS = COMMUNITY_BUILDS.filter((build): build is SetupBuild => build.setup !== undefined);
+
+export function setupBuild(id: string): SetupBuild | undefined {
+  return SETUP_BUILDS.find((build) => build.id === id);
+}
+
+/** The build's own page when it has a full setup, otherwise its card in the list. */
+export function buildHref(build: { id: string; setup?: unknown }, locale: Locale): string {
+  return `${locale === "ja" ? "/ja" : ""}/community/builds${build.setup ? "/" : "#"}${build.id}`;
+}
+
+const LEVELS: Record<Locale, readonly string[]> = {
+  en: ["", "Easy", "Some experience", "Intermediate", "Advanced", "Expert"],
+  ja: ["", "入門", "やや経験が必要", "中級", "上級", "熟練者向け"],
+};
+export const buildLevel = (build: CommunityBuild, locale: Locale): string => LEVELS[locale][build.difficulty];
 
 export const BUILD_GROUPS = [
+  {
+    id: "agents",
+    title: { en: "AI agents and assistants", ja: "AIエージェントとアシスタント" },
+    text: { en: "Boards you talk to, and gadgets that show what your agent is doing.", ja: "話しかけて使うボードと、エージェントの様子を見せる機器。" },
+  },
   {
     id: "home",
     title: { en: "Home and sensors", ja: "家とセンサー" },
@@ -35,6 +62,7 @@ export const BUILD_GROUPS = [
 export type BuildGroup = (typeof BUILD_GROUPS)[number]["id"];
 
 const GROUP_OF_TAG: Record<string, BuildGroup> = {
+  agent: "agents",
   "air-quality": "home", temperature: "home", mains: "home", "motion-sensor": "home", relay: "home", "soil-moisture": "home", camera: "home",
   screen: "screens", lights: "screens", "e-paper": "screens", wearable: "screens",
   voice: "sound", "audio-playback": "sound",

@@ -2988,5 +2988,1913 @@
     "last_activity": "2026-12-21",
     "community": "small",
     "checked_at": "2026-12-21"
+  },
+  {
+    "id": "esp-claw-chat-programmed-board",
+    "kind": "community_build",
+    "title": "ESP-Claw: an ESP32 board you program by chatting",
+    "summary": "Espressif’s open-source agent firmware. Flash it from the browser, add an AI key, then ask the board in a web page or Telegram to blink a light, read a sensor or make a small game.",
+    "needs": [],
+    "tags": [
+      "agent",
+      "esp32",
+      "software",
+      "screen",
+      "voice"
+    ],
+    "keywords": [
+      "esp-claw",
+      "esp claw",
+      "ai agent on esp32",
+      "chat programmed board",
+      "telegram esp32 agent",
+      "program esp32 by chat",
+      "espressif agent"
+    ],
+    "keywords_ja": [
+      "チャットで動かすESP32",
+      "ESP-Claw",
+      "AIエージェント ESP32"
+    ],
+    "project_url": "https://github.com/espressif/esp-claw",
+    "docs_url": "https://esp-claw.com/en/get-started/flash-and-setup/",
+    "license": "Apache-2.0",
+    "evidence": "documented",
+    "safety_notes": [
+      "The board’s web page has no password. Keep it on your home network, never open its port to the internet, and set a password on its own hotspot or turn the hotspot off after setup.",
+      "The AI key and chat tokens are stored on the board. Do not share exported settings."
+    ],
+    "hardware": [
+      {
+        "name": "ESP32-S3, P4, C5 or S31 board with at least 8 MB flash and 8 MB PSRAM",
+        "role": "controller"
+      },
+      {
+        "name": "USB data cable",
+        "role": "power"
+      }
+    ],
+    "difficulty": 2,
+    "skills": [
+      "browser-flashing",
+      "api-keys"
+    ],
+    "est_cost_usd": [
+      20,
+      60
+    ],
+    "cost_note": "Hackshop’s December 24 price check: ESP32-S3-DevKitC-1 $20, M5StickS3 $21.50, CoreS3 $59.90. The AI provider bills separately for what you use.",
+    "last_activity": "2026-12-28",
+    "community": "large",
+    "checked_at": "2026-12-30",
+    "setup": {
+      "result": "A board you talk to from a browser or Telegram. It writes and runs its own small scripts on the board, so you can ask for “blink the light on GPIO 48” without opening an editor.",
+      "software": [
+        {
+          "name": "ESP-Claw",
+          "role": "The agent firmware that runs on the board",
+          "url": "https://github.com/espressif/esp-claw"
+        },
+        {
+          "name": "ESP-Claw web flasher",
+          "role": "Writes the firmware and the first settings from Chrome or Edge",
+          "url": "https://esp-claw.com/en/flash/"
+        },
+        {
+          "name": "An AI provider",
+          "role": "OpenAI, Anthropic, DeepSeek, Alibaba Cloud Bailian or your own endpoint, with your API key",
+          "url": "https://esp-claw.com/en/get-started/flash-and-setup/"
+        }
+      ],
+      "pairings": [
+        {
+          "hardware": "ESP32-S3-DevKitC-1 (N8R8) on a breadboard",
+          "software": "ESP-Claw web flasher build",
+          "result": "The project’s recommended low-cost start. A 2-inch ST7789 screen, a USB camera, a light ring and a servo are optional extras.",
+          "shown_by": "project",
+          "source_url": "https://esp-claw.com/en/get-started/breadboard-diy/"
+        },
+        {
+          "hardware": "M5Stack CoreS3, StickS3 or Tab5",
+          "software": "ESP-Claw web flasher build for that board",
+          "result": "Screen and case are already there, so you go straight to flashing.",
+          "shown_by": "project",
+          "source_url": "https://esp-claw.com/en/get-started/hardware/"
+        },
+        {
+          "hardware": "DFRobot UNIHIKER K10",
+          "software": "ESP-Claw with OpenAI, Telegram and Tavily search",
+          "result": "Controls the light, shows the weather, plays a Flappy Bird game made from a prompt and takes a photo when something moves.",
+          "shown_by": "owner",
+          "source_url": "https://www.youtube.com/watch?v=dBiIr9uqk-c"
+        },
+        {
+          "hardware": "LILYGO T-Display S3",
+          "software": "ESP-Claw with local models through Ollama or llama.cpp",
+          "result": "Uses AI models on a computer at home instead of a paid cloud key.",
+          "shown_by": "owner",
+          "source_url": "https://www.youtube.com/watch?v=_d_GIRID3e0"
+        }
+      ],
+      "steps": [
+        {
+          "text": "Plug the board into a computer with a USB data cable. If the board has two USB ports, as the DevKitC-1 does, use the one marked UART.",
+          "source_url": "https://esp-claw.com/en/get-started/flash-and-setup/"
+        },
+        {
+          "text": "Open esp-claw.com/en/flash in Chrome or Edge, press Connect, choose the serial port, then choose the maker and model of your board.",
+          "source_url": "https://esp-claw.com/en/get-started/flash-and-setup/"
+        },
+        {
+          "text": "Enter your Wi-Fi name and password. It must be a 2.4 GHz network, except on ESP32-C5 boards.",
+          "source_url": "https://esp-claw.com/en/get-started/flash-and-setup/"
+        },
+        {
+          "text": "Choose the AI provider and paste your API key. Telegram and web search (Tavily, Bocha or Brave) are optional and can be added later.",
+          "source_url": "https://esp-claw.com/en/get-started/flash-and-setup/"
+        },
+        {
+          "text": "Press Flash and wait. The board restarts and joins your Wi-Fi.",
+          "source_url": "https://esp-claw.com/en/get-started/flash-and-setup/"
+        },
+        {
+          "text": "On the same network, open http://esp-claw.local/ and send a first request, such as “blink the light on GPIO 48”. If the name does not open, use the board’s IP address.",
+          "source_url": "https://esp-claw.com/en/guides/web-console/"
+        }
+      ],
+      "problems": [
+        {
+          "text": "No reply usually means the board cannot reach the AI provider, or the key, address or model name is wrong.",
+          "source_url": "https://esp-claw.com/en/tutorial/faq/"
+        },
+        {
+          "text": "If it goes round in circles, send /session new to clear the conversation, or pick a stronger model.",
+          "source_url": "https://esp-claw.com/en/tutorial/faq/"
+        },
+        {
+          "text": "One DevKitC-1 owner reported endless restarts after a clean flash. A maintainer put it down to damaged on-board storage.",
+          "source_url": "https://github.com/espressif/esp-claw/issues/84"
+        }
+      ],
+      "examples": [
+        {
+          "title": "Running AI Agent on ESP32 S3 Board",
+          "by": "techiesms",
+          "url": "https://www.youtube.com/watch?v=S0czt7Ld5fw",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "The whole setup on an ESP32-S3 dev board: flashing, Wi-Fi, AI key, Telegram bot and a first command."
+        },
+        {
+          "title": "Running AI Agent on Unihiker K10 Board",
+          "by": "techiesms",
+          "url": "https://www.youtube.com/watch?v=dBiIr9uqk-c",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "The same setup on a board with a built-in screen and camera, with a game and a motion-triggered photo."
+        },
+        {
+          "title": "From Zero to AI Agent: M5StickS3 Chat Control Setup",
+          "by": "The Anubis Project",
+          "url": "https://www.youtube.com/watch?v=ABk2si6yVg8",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "Setup on the small M5Stack StickS3."
+        },
+        {
+          "title": "Running an AI agent on an MCU: SCINTIX P4 meets ESP-Claw",
+          "by": "reloc on Hackster",
+          "url": "https://www.hackster.io/reloc/running-an-ai-agent-on-an-mcu-scintix-p4-meets-esp-claw-bb30bd",
+          "kind": "write-up",
+          "by_maker": false,
+          "shows": "Moves ESP-Claw to an ESP32-P4 board and drives it from Claude over MCP."
+        }
+      ]
+    }
+  },
+  {
+    "id": "xiaozhi-esp32-voice-assistant",
+    "kind": "community_build",
+    "title": "XiaoZhi: a talking AI assistant on an ESP32",
+    "summary": "Firmware that turns an ESP32 board with a microphone and speaker into a voice assistant. Use its hosted service, or point it at your own computer and talk to Claude Code.",
+    "needs": [],
+    "tags": [
+      "agent",
+      "voice",
+      "esp32",
+      "microphone",
+      "screen"
+    ],
+    "keywords": [
+      "xiaozhi",
+      "xiao zhi",
+      "esp32 ai chatbot",
+      "talk to claude code by voice",
+      "ai desk buddy with a face",
+      "xiaozhi hub server"
+    ],
+    "keywords_ja": [
+      "XiaoZhi",
+      "シャオジー",
+      "ESP32 音声アシスタント",
+      "話せるAI"
+    ],
+    "project_url": "https://github.com/78/xiaozhi-esp32",
+    "docs_url": "https://docs.xiaozhi.me/en/getting-started/wifi-and-binding.html",
+    "license": "MIT",
+    "evidence": "documented",
+    "safety_notes": [
+      "With the hosted service, what you say is sent to XiaoZhi’s servers. Use your own server if you do not want that.",
+      "The hub server’s voice port has no login. Use it only on a home network you trust, and never open its ports to the internet.",
+      "If you let Claude Code write files or run commands from the hub, anyone who can speak to the device can do the same."
+    ],
+    "hardware": [
+      {
+        "name": "ESP32-S3-DevKitC-1 N16R8, or a ready-made board such as CoreS3 or StackChan",
+        "role": "controller"
+      },
+      {
+        "name": "INMP441 microphone module",
+        "role": "microphone"
+      },
+      {
+        "name": "MAX98357A amplifier with an 8 ohm, 3 W speaker",
+        "role": "speaker"
+      },
+      {
+        "name": "SSD1306 OLED, 128x32 or 128x64",
+        "role": "display"
+      }
+    ],
+    "difficulty": 2,
+    "skills": [
+      "breadboard-wiring",
+      "browser-flashing"
+    ],
+    "est_cost_usd": null,
+    "cost_note": "We have not checked a total for the breadboard parts. Hackshop’s December 24 price check has the DevKitC-1 at $20 and the ready-made StackChan at $99.",
+    "last_activity": "2026-12-30",
+    "community": "large",
+    "checked_at": "2026-12-30",
+    "setup": {
+      "result": "A small device you talk to and that talks back, with a face or text on its screen. With the hub server on your computer, saying a name chooses who answers: Claude Code, Claude, OpenAI, Gemini or DeepSeek.",
+      "software": [
+        {
+          "name": "XiaoZhi firmware",
+          "role": "Runs on the board: listens, plays the reply and draws the screen",
+          "url": "https://github.com/78/xiaozhi-esp32"
+        },
+        {
+          "name": "XiaoZhi Console",
+          "role": "Hosted service: builds the firmware for your board and sets the voice and model",
+          "url": "https://xiaozhi.me"
+        },
+        {
+          "name": "xiaozhi-hub-server",
+          "role": "Optional community server for your own computer, with Claude Code support",
+          "url": "https://github.com/justhalfbit/xiaozhi-hub-server"
+        }
+      ],
+      "pairings": [
+        {
+          "hardware": "ESP32-S3-DevKitC-1 N16R8, INMP441, MAX98357A and an SSD1306 OLED",
+          "software": "XiaoZhi firmware, board type bread-compact-wifi",
+          "result": "The documented breadboard build. A 128x64 screen needs the bread-compact-wifi-128x64 version.",
+          "shown_by": "project",
+          "source_url": "https://docs.xiaozhi.me/en/hardware/breadboard-esp32-s3.html"
+        },
+        {
+          "hardware": "ESP32-S3 with an I2S microphone, amplifier and OLED",
+          "software": "XiaoZhi firmware with a custom face",
+          "result": "A desk buddy with an animated face, built and shown from start to finish.",
+          "shown_by": "owner",
+          "source_url": "https://www.youtube.com/watch?v=aDaSp6zaqWM"
+        },
+        {
+          "hardware": "M5Stack StackChan (CoreS3)",
+          "software": "xiaozhi-esp32-server running in Docker on a Mac",
+          "result": "A StackChan robot that talks to the owner’s own agent instead of the hosted service.",
+          "shown_by": "owner",
+          "source_url": "https://x.com/alexcovo_eth/status/2113706059856748944"
+        },
+        {
+          "hardware": "StackChan or another XiaoZhi board",
+          "software": "xiaozhi-hub-server with Claude Code",
+          "result": "Say “嗨 Claude” to hand a task to Claude Code on your computer. It reads progress and the result aloud.",
+          "shown_by": "project",
+          "source_url": "https://github.com/justhalfbit/xiaozhi-hub-server/blob/main/README.en.md"
+        }
+      ],
+      "steps": [
+        {
+          "text": "With no power connected, wire the microphone, amplifier, speaker and OLED to the pins in the guide. A ready-made board skips this step.",
+          "source_url": "https://docs.xiaozhi.me/en/hardware/breadboard-esp32-s3.html"
+        },
+        {
+          "text": "In desktop Chrome or Edge, sign in to the Console, use the online builder to choose your exact board and screen, then flash over a USB data cable.",
+          "source_url": "https://docs.xiaozhi.me/en/firmware/flashing.html"
+        },
+        {
+          "text": "Restart the board. On your phone, join the hotspot whose name starts with Xiaozhi and choose your 2.4 GHz Wi-Fi. If no page opens, go to http://192.168.4.1.",
+          "source_url": "https://docs.xiaozhi.me/en/getting-started/wifi-and-binding.html"
+        },
+        {
+          "text": "Enter the device code it shows or speaks in your Console account.",
+          "source_url": "https://docs.xiaozhi.me/en/getting-started/wifi-and-binding.html"
+        },
+        {
+          "text": "Press BOOT to start a first conversation, then try the wake word.",
+          "source_url": "https://docs.xiaozhi.me/en/hardware/breadboard-esp32-s3.html"
+        },
+        {
+          "text": "Optional, to use Claude Code: run the hub server’s install script on your computer, open http://127.0.0.1:16688/admin and set a password straight away.",
+          "source_url": "https://github.com/justhalfbit/xiaozhi-hub-server/blob/main/README.en.md"
+        },
+        {
+          "text": "Then set up the device’s Wi-Fi again. Under Advanced options, enter http://<your computer’s address>:16688/xiaozhi/ota/ as the OTA address.",
+          "source_url": "https://github.com/justhalfbit/xiaozhi-hub-server/blob/main/README.en.md"
+        }
+      ],
+      "problems": [
+        {
+          "text": "A dark or half-drawn OLED usually means the firmware was built for the other screen size. An SH1106 screen will not work in its place.",
+          "source_url": "https://docs.xiaozhi.me/en/hardware/breadboard-esp32-s3.html"
+        },
+        {
+          "text": "If it restarts while talking, check the USB power and cable first, and turn the volume down.",
+          "source_url": "https://docs.xiaozhi.me/en/hardware/breadboard-esp32-s3.html"
+        },
+        {
+          "text": "Phone numbers outside China are sent to Google sign-in. Flashing again does not unlink a device from an old account.",
+          "source_url": "https://docs.xiaozhi.me/en/faq/account-and-binding.html"
+        }
+      ],
+      "examples": [
+        {
+          "title": "I Built an AI Desk Buddy with ESP32",
+          "by": "Tech Talkies",
+          "url": "https://www.youtube.com/watch?v=aDaSp6zaqWM",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "A full build with an ESP32-S3, microphone, amplifier and OLED, with an animated face."
+        },
+        {
+          "title": "ESP32 AI Assistant using XiaoZhi",
+          "by": "OceanLabz",
+          "url": "https://www.youtube.com/watch?v=AC7ggLHQ4hQ",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "The same idea on an older ESP32 DevKit V1, without writing code."
+        },
+        {
+          "title": "StackChan as a personal agent",
+          "by": "alexcovo_eth on X",
+          "url": "https://x.com/alexcovo_eth/status/2113706059856748944",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "A StackChan connected to the owner’s own voice server and agent. The video plays on X."
+        },
+        {
+          "title": "A 4.2-inch e-paper XiaoZhi",
+          "by": "aehyok on X",
+          "url": "https://x.com/aehyok/status/2135729161851580584",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "An ESP32-S3 e-paper screen that reads out Chinese dictation for a child. The post is in Chinese."
+        }
+      ]
+    }
+  },
+  {
+    "id": "omi-open-source-ai-pendant",
+    "kind": "community_build",
+    "title": "Omi: an open-source AI pendant that writes up your conversations",
+    "summary": "A wearable microphone with a phone app. It writes down conversations, then makes summaries, tasks and memories that Claude or another agent can read. Apps, firmware and hardware files are open.",
+    "needs": [],
+    "tags": [
+      "agent",
+      "wearable",
+      "microphone",
+      "bluetooth-le",
+      "software"
+    ],
+    "keywords": [
+      "omi",
+      "omi pendant",
+      "ai pendant",
+      "ai necklace",
+      "wearable that transcribes conversations",
+      "open source limitless alternative"
+    ],
+    "keywords_ja": [
+      "AIペンダント",
+      "Omi",
+      "会話を記録するウェアラブル"
+    ],
+    "project_url": "https://github.com/BasedHardware/omi",
+    "docs_url": "https://docs.omi.me/doc/get_started/introduction",
+    "license": "MIT",
+    "evidence": "documented",
+    "safety_notes": [
+      "It records the people around you. In many places you need everyone’s consent, so ask first.",
+      "Omi is not fully local. Even with your own keys or transcription, summaries and memories are made on Omi’s servers."
+    ],
+    "hardware": [
+      {
+        "name": "Omi pendant (consumer version), or a phone or Mac on its own",
+        "role": "microphone"
+      },
+      {
+        "name": "iPhone or Android phone",
+        "role": "controller"
+      }
+    ],
+    "difficulty": 1,
+    "skills": [
+      "phone-app"
+    ],
+    "est_cost_usd": [
+      0,
+      109
+    ],
+    "cost_note": "The app works without the pendant. Omi’s shop listed the pendant at $109 on 2026-12-30, marked as a sale ending December 31. Heavier use needs a paid plan.",
+    "last_activity": "2026-12-30",
+    "community": "large",
+    "checked_at": "2026-12-30",
+    "setup": {
+      "result": "A searchable record of your conversations, with a summary and a to-do list for each. Claude, Codex or Cursor can look things up in it.",
+      "software": [
+        {
+          "name": "Omi phone app",
+          "role": "Pairs with the pendant, or records from the phone by itself",
+          "url": "https://github.com/BasedHardware/omi"
+        },
+        {
+          "name": "Omi MCP server",
+          "role": "Lets Claude, Codex, Cursor or ChatGPT read your memories and conversations",
+          "url": "https://docs.omi.me/doc/developer/mcp/setup.md"
+        },
+        {
+          "name": "Your own transcription (optional)",
+          "role": "Turns live speech into text on your phone, your server or your own provider account",
+          "url": "https://docs.omi.me/doc/get_started/byok_and_custom_transcription.md"
+        }
+      ],
+      "pairings": [
+        {
+          "hardware": "Omi pendant and a phone",
+          "software": "Omi app",
+          "result": "Hands-free recording, with transcripts and summaries in the app.",
+          "shown_by": "project",
+          "source_url": "https://help.omi.me/en/articles/13135248-choose-my-starting-path"
+        },
+        {
+          "hardware": "A phone or Mac only",
+          "software": "Omi app",
+          "result": "The same transcripts and summaries with no hardware. A good way to try it first.",
+          "shown_by": "project",
+          "source_url": "https://help.omi.me/en/articles/13135248-choose-my-starting-path"
+        },
+        {
+          "hardware": "Limitless, Friend, Plaud or Bee pendants",
+          "software": "Omi app",
+          "result": "Omi lists these other makers’ recorders as supported starting points.",
+          "shown_by": "project",
+          "source_url": "https://help.omi.me/en/articles/13135248-choose-my-starting-path"
+        },
+        {
+          "hardware": "Any Omi setup",
+          "software": "Omi MCP server with Claude Code, Codex or Cursor",
+          "result": "Ask your agent what you agreed to last week. Reading is on by default and writing is not.",
+          "shown_by": "project",
+          "source_url": "https://docs.omi.me/doc/developer/mcp/setup.md"
+        }
+      ],
+      "steps": [
+        {
+          "text": "Install the Omi app on your phone, create an account and allow the permissions it asks for.",
+          "source_url": "https://help.omi.me/en/articles/13135362-first-steps"
+        },
+        {
+          "text": "Charge the pendant and press its button until it vibrates. A red light means it is ready to pair. Scan for it inside the app; the light turns blue when connected.",
+          "source_url": "https://help.omi.me/en/articles/12847359-my-omi-won-t-pair-or-keeps-disconnecting"
+        },
+        {
+          "text": "Update it under Settings, Device Settings, Product Update. It needs at least 30% battery, and recordings must be synced first.",
+          "source_url": "https://help.omi.me/en/articles/9995941-update-my-omi-s-firmware"
+        },
+        {
+          "text": "Talk for 30 to 60 seconds, stop, and check that a conversation with a summary appears.",
+          "source_url": "https://help.omi.me/en/articles/13135362-first-steps"
+        },
+        {
+          "text": "To connect an agent, open Settings, Connect an Agent, and paste the prompt marked “MCP with sign-in” into Claude Code, Codex or Cursor. Approve the sign-in in your browser.",
+          "source_url": "https://docs.omi.me/doc/developer/mcp/setup.md"
+        },
+        {
+          "text": "To keep raw audio off Omi’s servers, open Settings, Developer Settings, Transcription, choose a provider and turn off “Send raw audio to Omi”. Transcripts are still sent.",
+          "source_url": "https://docs.omi.me/doc/get_started/byok_and_custom_transcription.md"
+        }
+      ],
+      "problems": [
+        {
+          "text": "Some pendants shipped with firmware 3.0.21 cannot be updated from the app. Omi asks owners to contact support instead of retrying.",
+          "source_url": "https://help.omi.me/en/articles/9995941-update-my-omi-s-firmware"
+        },
+        {
+          "text": "Recordings saved on the pendant while your phone is away are always transcribed by Omi, even if you set up your own transcription.",
+          "source_url": "https://docs.omi.me/doc/get_started/byok_and_custom_transcription.md"
+        },
+        {
+          "text": "The server code is public, but Omi does not support or document running your own copy for daily use.",
+          "source_url": "https://docs.omi.me/doc/get_started/open-source-and-omi-cloud.md"
+        }
+      ],
+      "examples": [
+        {
+          "title": "OMI AI Wearable Review: AI Assistant or Just a Microphone?",
+          "by": "Greg Toope",
+          "url": "https://www.youtube.com/watch?v=SytLK3qguDs",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "Unboxing, pairing and a critical look at what the pendant itself does."
+        },
+        {
+          "title": "What Wearing OmiGPT Is Actually Like",
+          "by": "michael tobin",
+          "url": "https://www.youtube.com/watch?v=8qdllO_C2YY",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "A few weeks of daily use. Omi paid for this video, and it says so."
+        }
+      ]
+    }
+  },
+  {
+    "id": "agent-buddy-coding-agent-display",
+    "kind": "community_build",
+    "title": "Agent Buddy: a desk character that shows what your coding agents are doing",
+    "summary": "A small round Waveshare touchscreen with a character that works, waits for you or celebrates along with Claude Code, Codex, GitHub Copilot and others. A desktop app does the setup.",
+    "needs": [],
+    "tags": [
+      "agent",
+      "screen",
+      "esp32",
+      "software"
+    ],
+    "keywords": [
+      "agent buddy",
+      "claude code status display",
+      "coding agent status screen",
+      "codex status light",
+      "show when claude needs approval",
+      "copilot desk companion"
+    ],
+    "keywords_ja": [
+      "Agent Buddy",
+      "Claude Code 状態表示",
+      "エージェントの状態を表示"
+    ],
+    "project_url": "https://github.com/DanWahlin/agent-buddy",
+    "docs_url": "https://getagentbuddy.com",
+    "license": "MIT",
+    "evidence": "documented",
+    "safety_notes": [
+      "Flashing replaces the software that came on the board. Back it up first if you want to keep it.",
+      "Setup adds hooks to your coding agents’ settings. Read each change before you approve it."
+    ],
+    "hardware": [
+      {
+        "name": "Waveshare ESP32-S3-Touch-AMOLED-1.75-B or 1.75-C (also the Touch-AMOLED-2.06 and Touch-LCD-1.54)",
+        "role": "display"
+      },
+      {
+        "name": "USB data cable",
+        "role": "power"
+      }
+    ],
+    "difficulty": 1,
+    "skills": [
+      "desktop-app-install"
+    ],
+    "est_cost_usd": [
+      30,
+      42
+    ],
+    "cost_note": "Hackshop’s December 24 price check had the 1.75-inch Waveshare boards at $30 to $42. The app is free and also runs without a device.",
+    "last_activity": "2026-12-30",
+    "community": "small",
+    "checked_at": "2026-12-30",
+    "setup": {
+      "result": "A glance tells you whether an agent is working, needs your approval or has finished, and which agent it is. It runs on your own computer with no account.",
+      "software": [
+        {
+          "name": "Agent Buddy desktop app",
+          "role": "Installs the firmware, connects your agents and runs in the background",
+          "url": "https://github.com/DanWahlin/agent-buddy/releases/latest"
+        },
+        {
+          "name": "Agent Buddy firmware",
+          "role": "Draws the character on the Waveshare board",
+          "url": "https://github.com/DanWahlin/agent-buddy"
+        }
+      ],
+      "pairings": [
+        {
+          "hardware": "Waveshare ESP32-S3-Touch-AMOLED-1.75-B or 1.75-C",
+          "software": "Agent Buddy firmware and app",
+          "result": "The main supported board, a round 1.75-inch touchscreen.",
+          "shown_by": "project",
+          "source_url": "https://github.com/DanWahlin/agent-buddy#what-you-need"
+        },
+        {
+          "hardware": "Waveshare ESP32-S3-Touch-AMOLED-2.06 or ESP32-S3-Touch-LCD-1.54",
+          "software": "Agent Buddy firmware for that board",
+          "result": "Also supported. The 1.54 must be the Touch model.",
+          "shown_by": "project",
+          "source_url": "https://github.com/DanWahlin/agent-buddy#what-you-need"
+        },
+        {
+          "hardware": "Mac, Windows or Linux computer, no board",
+          "software": "Desktop Agent Buddy",
+          "result": "The same character in a small window on your screen.",
+          "shown_by": "project",
+          "source_url": "https://github.com/DanWahlin/agent-buddy#desktop-agent-buddy"
+        },
+        {
+          "hardware": "Waveshare ESP32-S3 Touch AMOLED 1.8",
+          "software": "A fork of Agent Buddy",
+          "result": "Works over Wi-Fi on a board the project does not officially support.",
+          "shown_by": "owner",
+          "source_url": "https://x.com/elbruno/status/2110080153804009520"
+        }
+      ],
+      "steps": [
+        {
+          "text": "Download the desktop app for your system from the latest release, open it and select Get Started.",
+          "source_url": "https://github.com/DanWahlin/agent-buddy#quick-start"
+        },
+        {
+          "text": "Select the agents you use and approve the hook changes each one needs.",
+          "source_url": "https://github.com/DanWahlin/agent-buddy#quick-start"
+        },
+        {
+          "text": "Pick a character, then choose Desktop only, Device only or Both.",
+          "source_url": "https://github.com/DanWahlin/agent-buddy#quick-start"
+        },
+        {
+          "text": "For a new board, plug it in with a USB data cable, select Detect Device and confirm the exact Waveshare model. The app installs the firmware.",
+          "source_url": "https://github.com/DanWahlin/agent-buddy#quick-start"
+        },
+        {
+          "text": "Select Finish. Restart any agent sessions that were already open, then start one and watch the character.",
+          "source_url": "https://github.com/DanWahlin/agent-buddy#quick-start"
+        },
+        {
+          "text": "To unplug it from the computer, add your 2.4 GHz Wi-Fi in the Device tab and power it from any USB charger.",
+          "source_url": "https://github.com/DanWahlin/agent-buddy#wi-fi"
+        }
+      ],
+      "problems": [
+        {
+          "text": "“No device is connected” is usually a charge-only cable, or another program using the port.",
+          "source_url": "https://github.com/DanWahlin/agent-buddy#troubleshooting"
+        },
+        {
+          "text": "If the character ignores an agent, check that the Agents tab says the hook is installed and enabled, and reinstall it if it is outdated.",
+          "source_url": "https://github.com/DanWahlin/agent-buddy#troubleshooting"
+        },
+        {
+          "text": "Codex and Claude Code each ask you to trust the new hooks once before they run.",
+          "source_url": "https://github.com/DanWahlin/agent-buddy#step-3-finish-setting-up-your-agents"
+        }
+      ],
+      "examples": [
+        {
+          "title": "Agent Buddy watching Hermes and Copilot",
+          "by": "fabianwilliams on X",
+          "url": "https://x.com/fabianwilliams/status/2113690163499160026",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "Two clips of it following local Hermes agents and GitHub Copilot. The videos play on X."
+        },
+        {
+          "title": "A fork with session names and tap to focus",
+          "by": "thnk2wn on X",
+          "url": "https://x.com/thnk2wn/status/2113315859175461201",
+          "kind": "photos",
+          "by_maker": false,
+          "shows": "A photo of a modified version that names each session and opens the right terminal when tapped."
+        },
+        {
+          "title": "Agent Buddy over Wi-Fi",
+          "by": "elbruno on X",
+          "url": "https://x.com/elbruno/status/2110080153804009520",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "A short clip of it running over Wi-Fi on a 1.8-inch board."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tiny-engineer-desk-robot",
+    "kind": "community_build",
+    "title": "Tiny Engineer: a 3D-printed desk robot that acts out your coding agent",
+    "summary": "A small robot at its own tiny desk. It types when Claude Code, Codex or Cursor writes, looks up when the agent waits for you and rings a bell when the job is done.",
+    "needs": [],
+    "tags": [
+      "agent",
+      "movement",
+      "esp32",
+      "3d-printing",
+      "screen"
+    ],
+    "keywords": [
+      "tiny engineer",
+      "robot that types when claude code works",
+      "coding agent robot",
+      "3d printed desk robot for ai agents",
+      "robot for claude code"
+    ],
+    "keywords_ja": [
+      "Tiny Engineer",
+      "Claude Code ロボット",
+      "卓上ロボット 3Dプリント"
+    ],
+    "project_url": "https://github.com/jamro/tiny-engineer",
+    "docs_url": "https://tinyengineer.dev/build/",
+    "license": "MIT (software and docs); CERN-OHL-S-2.0 (circuit board)",
+    "evidence": "documented",
+    "safety_notes": [
+      "Use a 5 V supply rated for at least 2 A. A weak phone charger makes the robot reset when the motors work hard.",
+      "Connect the speaker only to the two speaker pins, and check the servo plugs and the ESP32’s direction before you apply power."
+    ],
+    "hardware": [
+      {
+        "name": "Tiny Engineer main board, assembled by Elecrow",
+        "role": "controller"
+      },
+      {
+        "name": "Waveshare ESP32-C3-Zero (the C3-Zero-M has its pins already soldered)",
+        "role": "controller"
+      },
+      {
+        "name": "5 Tower Pro SG90 servos, all the same model",
+        "role": "actuator"
+      },
+      {
+        "name": "Waveshare 0.91-inch OLED, 128x32",
+        "role": "display"
+      },
+      {
+        "name": "Adafruit mini oval speaker, 8 ohm 1 W",
+        "role": "speaker"
+      },
+      {
+        "name": "3D-printed body, M2 screws, a 5 V 2 A supply and a USB-C data cable",
+        "role": "structure"
+      }
+    ],
+    "difficulty": 3,
+    "skills": [
+      "3d-printing",
+      "assembly",
+      "browser-flashing"
+    ],
+    "est_cost_usd": [
+      100,
+      100
+    ],
+    "cost_note": "The project’s own estimate is about $100 for parts. Elecrow makes the main board in batches, so it can be out of stock.",
+    "last_activity": "2026-12-30",
+    "community": "medium",
+    "checked_at": "2026-12-30",
+    "setup": {
+      "result": "A robot about 13 x 15 x 12 cm that shows what your agent is doing without you checking the screen.",
+      "software": [
+        {
+          "name": "Tiny Engineer firmware",
+          "role": "Moves the robot and serves its setup page",
+          "url": "https://github.com/jamro/tiny-engineer"
+        },
+        {
+          "name": "tiny-engineer command",
+          "role": "Connects Claude Code, Cursor, Codex or Antigravity to the robot",
+          "url": "https://www.npmjs.com/package/tiny-engineer"
+        }
+      ],
+      "pairings": [
+        {
+          "hardware": "Main board, ESP32-C3-Zero and 5 SG90 servos",
+          "software": "Tiny Engineer firmware",
+          "result": "The standard build, with a face screen and a speaker.",
+          "shown_by": "project",
+          "source_url": "https://tinyengineer.dev/build/shop/"
+        },
+        {
+          "hardware": "The same parts with 5 FS0307 or ES9051 servos",
+          "software": "Tiny Engineer firmware",
+          "result": "A smaller robot. It needs the printed parts made for those servos.",
+          "shown_by": "project",
+          "source_url": "https://tinyengineer.dev/build/shop/"
+        },
+        {
+          "hardware": "A finished robot on 2.4 GHz Wi-Fi or USB",
+          "software": "Claude Code, Cursor, Codex or Antigravity hooks",
+          "result": "The robot reacts to your agent. Other tools can send it poses through a simple web address.",
+          "shown_by": "project",
+          "source_url": "https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md"
+        }
+      ],
+      "steps": [
+        {
+          "text": "Buy the assembled board and the plug-in parts from the shopping page, and print the parts that match your servos.",
+          "source_url": "https://tinyengineer.dev/build/shop/"
+        },
+        {
+          "text": "Push the ESP32 module into the main board, matching the USB mark. Plug the cable into the main board’s USB-C port, not the module’s.",
+          "source_url": "https://tinyengineer.dev/build/flash/"
+        },
+        {
+          "text": "Open the flash page in Chrome or Edge and press Connect & install.",
+          "source_url": "https://tinyengineer.dev/build/flash/"
+        },
+        {
+          "text": "Before closing the body, join the TinyEngineer-XXXX Wi-Fi, open http://192.168.4.1/config, choose Assembly support and move all servos to 90 degrees.",
+          "source_url": "https://github.com/jamro/tiny-engineer/blob/main/docs/flash.md"
+        },
+        {
+          "text": "Assemble the robot, then go through the same page again on your phone: servos, screen, light colors, speaker and your 2.4 GHz Wi-Fi.",
+          "source_url": "https://tinyengineer.dev/build/setup/"
+        },
+        {
+          "text": "Unplug it, plug it back in, and open http://tiny-engineer.local/ to try a pose.",
+          "source_url": "https://tinyengineer.dev/build/setup/"
+        },
+        {
+          "text": "In your coding project’s folder, run npx -y tiny-engineer setup. In Codex, mark the new hooks as trusted.",
+          "source_url": "https://tinyengineer.dev/build/setup/"
+        }
+      ],
+      "problems": [
+        {
+          "text": "The ESP32 module can be flashed on its own, but it then stops and blinks red until it is plugged into the main board.",
+          "source_url": "https://github.com/jamro/tiny-engineer/blob/main/docs/flash.md"
+        },
+        {
+          "text": "The plain ESP32-C3-Zero needs two rows of pins soldered on. Buy the C3-Zero-M if you do not want to solder.",
+          "source_url": "https://github.com/jamro/tiny-engineer/blob/main/docs/shopping.md"
+        },
+        {
+          "text": "If the robot does not react, run npx -y tiny-engineer doctor. The first run can be slow, so hooks need at least 30 seconds.",
+          "source_url": "https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md"
+        }
+      ],
+      "examples": [
+        {
+          "title": "This Tiny Robot Works On My Desk",
+          "by": "Jdaie Lin",
+          "url": "https://www.youtube.com/watch?v=YCMCdBwuZq8",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "A finished robot reacting to a coding agent: typing, waiting and ringing the bell."
+        },
+        {
+          "title": "Tiny Engineer in the office",
+          "by": "chiptronCZ on X",
+          "url": "https://x.com/chiptronCZ/status/2129822967739658376",
+          "kind": "photos",
+          "by_maker": false,
+          "shows": "A photo of one built for Claude Code. The post is in Czech."
+        },
+        {
+          "title": "I Gave My AI Coding Agent a Body",
+          "by": "jmrlab",
+          "url": "https://www.youtube.com/watch?v=RX_QRxdXMjg",
+          "kind": "video",
+          "by_maker": true,
+          "shows": "The maker explains how it works and shows each pose."
+        }
+      ]
+    }
+  },
+  {
+    "id": "openai-live-esp32-voice",
+    "kind": "community_build",
+    "title": "OpenAI Live on ESP32: real-time voice on a small touchscreen",
+    "summary": "OpenAI’s example code for talking to its Live voice model from an ESP32 board, with captions on the screen. It is an experiment, and you have to build it yourself.",
+    "needs": [],
+    "tags": [
+      "agent",
+      "voice",
+      "esp32",
+      "screen",
+      "camera"
+    ],
+    "keywords": [
+      "openai live esp32",
+      "openai live api esp32",
+      "gpt live on esp32",
+      "openai voice on a microcontroller",
+      "real-time voice esp32"
+    ],
+    "keywords_ja": [
+      "OpenAI Live ESP32",
+      "ESP32 リアルタイム音声"
+    ],
+    "project_url": "https://github.com/openai/openai-live-esp32",
+    "docs_url": "https://github.com/openai/openai-live-esp32/blob/main/examples/waveshare/README.md",
+    "license": "Apache-2.0 (bundled vendor apps, fonts and media keep their own terms)",
+    "evidence": "documented",
+    "safety_notes": [
+      "Your OpenAI key and Wi-Fi password are built into the firmware. Never share the build folder, the firmware file or a backup of the board.",
+      "Installing it replaces the board’s factory software. Back up all 16 MB first.",
+      "Usage is billed to your OpenAI account while a session is open. Set a spending limit."
+    ],
+    "hardware": [
+      {
+        "name": "Waveshare ESP32-S3-Touch-AMOLED-1.8 V2, or another listed board",
+        "role": "display"
+      },
+      {
+        "name": "USB data cable",
+        "role": "power"
+      }
+    ],
+    "difficulty": 4,
+    "skills": [
+      "esp-idf",
+      "command-line",
+      "api-keys"
+    ],
+    "est_cost_usd": null,
+    "cost_note": "Hackshop’s December 24 price check had the round Waveshare 1.75 at $30 to $40 and the StackChan at $99. We have not checked the 1.8 V2. One reviewer worked out about 5 cents a minute for voice.",
+    "last_activity": "2026-12-30",
+    "community": "medium",
+    "checked_at": "2026-12-30",
+    "setup": {
+      "result": "Tap Start and talk. The voice answers straight away, both sides appear as captions, and it can search the web. On boards with a camera, you can ask about what it sees.",
+      "software": [
+        {
+          "name": "openai-live-esp32",
+          "role": "The example apps and the library behind them",
+          "url": "https://github.com/openai/openai-live-esp32"
+        },
+        {
+          "name": "ESP-IDF 5.5.6",
+          "role": "Espressif’s build tools, needed to compile and flash it",
+          "url": "https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/get-started/index.html"
+        },
+        {
+          "name": "OpenAI API key",
+          "role": "Pays for the voice model",
+          "url": "https://developers.openai.com/api/docs/guides/live"
+        }
+      ],
+      "pairings": [
+        {
+          "hardware": "Waveshare ESP32-S3-Touch-AMOLED-1.8 V2",
+          "software": "Live Voice inside Waveshare’s launcher",
+          "result": "Voice with captions, next to the board’s other apps. Only the V2 board works with this version.",
+          "shown_by": "project",
+          "source_url": "https://github.com/openai/openai-live-esp32/blob/main/examples/waveshare/README.md"
+        },
+        {
+          "hardware": "Waveshare ESP32-S3-Touch-AMOLED-1.75 (round)",
+          "software": "The waveshare_round example",
+          "result": "The same on a round screen. The bare board needs a small speaker on its speaker socket.",
+          "shown_by": "project",
+          "source_url": "https://github.com/openai/openai-live-esp32/blob/main/examples/waveshare_round/README.md"
+        },
+        {
+          "hardware": "M5Stack CoreS3 Lite",
+          "software": "The m5stack example",
+          "result": "Voice and camera, with speaker and microphone built in.",
+          "shown_by": "project",
+          "source_url": "https://github.com/openai/openai-live-esp32/blob/main/examples/m5stack/README.md"
+        },
+        {
+          "hardware": "M5Stack StackChan (K151)",
+          "software": "The stackchan example",
+          "result": "Wakes when you speak, answers questions about what the camera sees and moves its head.",
+          "shown_by": "project",
+          "source_url": "https://github.com/openai/openai-live-esp32/blob/main/examples/stackchan/README.md"
+        },
+        {
+          "hardware": "LILYGO T-Keyboard, voice version",
+          "software": "LILYGO’s adaptation",
+          "result": "LILYGO shows its own keyboard board running the example.",
+          "shown_by": "owner",
+          "source_url": "https://x.com/lilygo9/status/2138196372838818188"
+        }
+      ],
+      "steps": [
+        {
+          "text": "Check that your board is the V2 with the CO5300 screen. On a Mac or Linux computer, install ESP-IDF 5.5.6 with ESP32-S3 support.",
+          "source_url": "https://github.com/openai/openai-live-esp32/blob/main/examples/waveshare/README.md"
+        },
+        {
+          "text": "Save your API key and Wi-Fi details in ~/.config/openai-live-esp32, outside the project folder, as api-key and wifi.json.",
+          "source_url": "https://github.com/openai/openai-live-esp32/blob/main/examples/waveshare/README.md"
+        },
+        {
+          "text": "From the project folder, run python tools/prepare_voice.py with --key-file and --wifi-file pointing to those two files.",
+          "source_url": "https://github.com/openai/openai-live-esp32/blob/main/examples/waveshare/README.md"
+        },
+        {
+          "text": "Set LIVE_VOICE_PRIVATE_DIR as the guide shows, then build with idf.py.",
+          "source_url": "https://github.com/openai/openai-live-esp32/blob/main/examples/waveshare/README.md"
+        },
+        {
+          "text": "Back up the board: python -m esptool --chip esp32s3 --port \"$ESPPORT\" read_flash 0 0x1000000 device-backup.bin. Keep that file private.",
+          "source_url": "https://github.com/openai/openai-live-esp32/blob/main/examples/waveshare/README.md"
+        },
+        {
+          "text": "Flash with the guide’s full idf.py flash command. Live Voice opens when the board starts. Tap Start.",
+          "source_url": "https://github.com/openai/openai-live-esp32/blob/main/examples/waveshare/README.md"
+        }
+      ],
+      "problems": [
+        {
+          "text": "The original 1.8 board has a different screen. Do not flash this version to it.",
+          "source_url": "https://github.com/openai/openai-live-esp32/blob/main/examples/waveshare/README.md"
+        },
+        {
+          "text": "There is no ready-made firmware to download, because each build contains your key.",
+          "source_url": "https://github.com/openai/openai-live-esp32"
+        },
+        {
+          "text": "It is not officially supported by OpenAI and can change without notice.",
+          "source_url": "https://github.com/openai/openai-live-esp32"
+        }
+      ],
+      "examples": [
+        {
+          "title": "ESP32 AI Voice Assistant From OpenAI: What Silence Costs",
+          "by": "DIY Smart Code",
+          "url": "https://www.youtube.com/watch?v=hcgfmCefQo0",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "Looks at which parts run on the board and what a session costs, including silence."
+        },
+        {
+          "title": "OpenAI Live on a round screen",
+          "by": "ma_fuzhen on X",
+          "url": "https://x.com/ma_fuzhen/status/2136626956695445554",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "A short clip of a round-screen board running it. The post does not name the board."
+        },
+        {
+          "title": "T-Keyboard voice version",
+          "by": "LILYGO on X",
+          "url": "https://x.com/lilygo9/status/2138196372838818188",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "A board maker’s adaptation, not OpenAI’s own."
+        }
+      ]
+    }
+  },
+  {
+    "id": "crowpanel-esphome-home-assistant-panel",
+    "kind": "community_build",
+    "title": "CrowPanel wall panel for Home Assistant, with voice",
+    "summary": "A 9 or 10-inch Elecrow touchscreen that runs ESPHome. It controls lights, heating and music in Home Assistant and can answer a wake word, with no tablet and no cloud.",
+    "needs": [],
+    "tags": [
+      "screen",
+      "home-assistant",
+      "esphome",
+      "esp32",
+      "voice"
+    ],
+    "keywords": [
+      "crowpanel",
+      "home assistant wall panel",
+      "esphome touchscreen panel",
+      "esp32-p4 wall panel",
+      "home assistant tablet alternative"
+    ],
+    "keywords_ja": [
+      "CrowPanel",
+      "Home Assistant 壁掛けパネル",
+      "ESPHome タッチパネル"
+    ],
+    "project_url": "https://github.com/vespassassina/crowpanel-ha",
+    "docs_url": "https://github.com/vespassassina/crowpanel-ha#build-and-flash",
+    "license": "MIT",
+    "evidence": "documented",
+    "safety_notes": [
+      "Turn off ESPHome’s web server on the panel. One owner found it showed live home activity to anyone on the network.",
+      "The panel has a microphone. Think about where you hang it, and keep it on a separate network if you can."
+    ],
+    "hardware": [
+      {
+        "name": "Elecrow CrowPanel Advanced 9-inch or 10.1-inch (ESP32-P4)",
+        "role": "display"
+      },
+      {
+        "name": "A computer or server running Home Assistant",
+        "role": "controller"
+      },
+      {
+        "name": "USB-C data cable",
+        "role": "power"
+      }
+    ],
+    "difficulty": 3,
+    "skills": [
+      "esphome",
+      "home-assistant",
+      "yaml"
+    ],
+    "est_cost_usd": [
+      51,
+      86
+    ],
+    "cost_note": "Elecrow listed the 9-inch from $50.90 on 2026-12-30. The owner of a 10.1-inch panel paid $86. Home Assistant needs its own computer.",
+    "last_activity": "2026-12-29",
+    "community": "medium",
+    "checked_at": "2026-12-30",
+    "setup": {
+      "result": "A panel on the wall with your lights, weather, thermostat and music. The 9-inch project also listens for “Okay Nabu”, answers aloud and runs timers.",
+      "software": [
+        {
+          "name": "crowpanel-ha",
+          "role": "Ready-made ESPHome setup for the 9-inch panel, with voice",
+          "url": "https://github.com/vespassassina/crowpanel-ha"
+        },
+        {
+          "name": "ESPHome",
+          "role": "Builds the firmware from a settings file",
+          "url": "https://esphome.io"
+        },
+        {
+          "name": "Home Assistant",
+          "role": "Holds your devices. The panel does nothing without it",
+          "url": "https://www.home-assistant.io"
+        }
+      ],
+      "pairings": [
+        {
+          "hardware": "CrowPanel Advanced 9-inch, board V1.1 or V1.2",
+          "software": "crowpanel-ha on ESPHome 2026.10",
+          "result": "Screen, touch, speaker, microphone, wake word and timers all work.",
+          "shown_by": "project",
+          "source_url": "https://github.com/vespassassina/crowpanel-ha#what-works"
+        },
+        {
+          "hardware": "CrowPanel Advanced 10.1-inch (DHE04310D), board V1.3",
+          "software": "ESPHome 2026.11.2 with the owner’s own setup",
+          "result": "Nine light tiles, a garage door and an animated cat. The post explains every setting.",
+          "shown_by": "owner",
+          "source_url": "https://forums.lawrencesystems.com/t/crowpanel-advanced-10-1-esp32-p4-as-an-esphome-home-assistant-wall-panel/27358"
+        },
+        {
+          "hardware": "CrowPanel 10.1-inch with sensors",
+          "software": "A Home Assistant dashboard, very little YAML",
+          "result": "Wakes when someone walks up, dims in the dark and changes page with a wave.",
+          "shown_by": "owner",
+          "source_url": "https://www.youtube.com/watch?v=YZcEtacHwsw"
+        }
+      ],
+      "steps": [
+        {
+          "text": "Read the version printed on the back. These steps are for V1.1 and V1.2. V1.0 needs four pins swapped, and V2.0 has a newer chip.",
+          "source_url": "https://github.com/vespassassina/crowpanel-ha#hardware-versions"
+        },
+        {
+          "text": "Plug in the panel’s native USB port and run esptool --chip esp32p4 chip-id. Note whether the revision is below v3.0.",
+          "source_url": "https://github.com/vespassassina/crowpanel-ha#chip-revision"
+        },
+        {
+          "text": "Download crowpanel-ha, install its requirements with Python 3.11 or later, and copy secrets.example.yaml to secrets.yaml with your own values.",
+          "source_url": "https://github.com/vespassassina/crowpanel-ha#build-and-flash"
+        },
+        {
+          "text": "In crowpanel-ha.yaml, set engineering_sample to \"true\" for a chip below v3.0, and replace the example lights, thermostat and speaker with yours.",
+          "source_url": "https://github.com/vespassassina/crowpanel-ha#settings"
+        },
+        {
+          "text": "Run esphome compile crowpanel-ha.yaml. The first time takes 10 to 20 minutes.",
+          "source_url": "https://github.com/vespassassina/crowpanel-ha#build"
+        },
+        {
+          "text": "Upload it over USB, press RESET, then add the panel in Home Assistant through the ESPHome integration.",
+          "source_url": "https://github.com/vespassassina/crowpanel-ha#first-flash"
+        }
+      ],
+      "problems": [
+        {
+          "text": "Elecrow’s own ESPHome example still uses the V1.0 pin order, and a V1.1 board restarts endlessly with it.",
+          "source_url": "https://github.com/vespassassina/crowpanel-ha#hardware-versions"
+        },
+        {
+          "text": "If touches feel slow, set power_save_mode to none. One owner measured 5 ms instead of 116 ms.",
+          "source_url": "https://forums.lawrencesystems.com/t/crowpanel-advanced-10-1-esp32-p4-as-an-esphome-home-assistant-wall-panel/27358"
+        },
+        {
+          "text": "A setup made for older chips will not start on a V2.0 board, even when flashing seems to succeed.",
+          "source_url": "https://forums.lawrencesystems.com/t/crowpanel-advanced-10-1-esp32-p4-as-an-esphome-home-assistant-wall-panel/27358"
+        }
+      ],
+      "examples": [
+        {
+          "title": "My Home Assistant Panel Has a Cat",
+          "by": "Lawrence Systems",
+          "url": "https://www.youtube.com/watch?v=Il_YIzSqAjM",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "The 10.1-inch panel in use, bought by the reviewer. The full write-up is on their forum."
+        },
+        {
+          "title": "Better Than a Tablet: My 10-Inch DIY Home Assistant Panel",
+          "by": "This Smart House",
+          "url": "https://www.youtube.com/watch?v=YZcEtacHwsw",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "A hallway panel with motion, light and gesture sensors. Elecrow supplied the screen."
+        },
+        {
+          "title": "Family Dashboard with Home Assistant",
+          "by": "Grovety Inc.",
+          "url": "https://www.youtube.com/watch?v=HXNjShcirQQ",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "A family screen with a shared calendar, reminders, who is home and voice messages."
+        },
+        {
+          "title": "CrowPanel Advanced 10.1 as a wall panel",
+          "by": "Lawrence Systems forum",
+          "url": "https://forums.lawrencesystems.com/t/crowpanel-advanced-10-1-esp32-p4-as-an-esphome-home-assistant-wall-panel/27358",
+          "kind": "write-up",
+          "by_maker": false,
+          "shows": "Settings, pin tables, tests and problems for the 10.1-inch panel."
+        }
+      ]
+    }
+  },
+  {
+    "id": "t-deck-max-inkdeck-meck",
+    "kind": "community_build",
+    "title": "T-Deck Max as an e-ink writer or an off-grid messenger",
+    "summary": "Two free firmwares for LILYGO’s pocket e-ink keyboard. Inkdeck makes it a quiet writing and reading device. Meck makes it a MeshCore radio messenger with calls, texts and an e-book reader.",
+    "needs": [],
+    "tags": [
+      "e-paper",
+      "esp32",
+      "buttons",
+      "software"
+    ],
+    "keywords": [
+      "t-deck max",
+      "t-deck max firmware",
+      "inkdeck",
+      "meck firmware",
+      "e-ink writerdeck",
+      "meshcore messenger with keyboard",
+      "distraction free writing device"
+    ],
+    "keywords_ja": [
+      "T-Deck Max",
+      "電子ペーパー 執筆端末",
+      "MeshCore 端末"
+    ],
+    "project_url": "https://github.com/hasmeni/inkdeck",
+    "docs_url": "https://github.com/pelgraine/Meck",
+    "license": "MIT (both)",
+    "evidence": "documented",
+    "safety_notes": [
+      "Buy the radio version for your region, attach the antenna before sending and follow your local radio rules.",
+      "Inkdeck offers to format a card it cannot read. That erases everything on the card."
+    ],
+    "hardware": [
+      {
+        "name": "LILYGO T-Deck Max (ESP32-S3, 3.1-inch e-ink screen, keyboard, LoRa radio and 4G modem)",
+        "role": "display"
+      },
+      {
+        "name": "microSD card, 32 GB, formatted as FAT32",
+        "role": "storage"
+      },
+      {
+        "name": "SIM card, only for calls, texts and mobile data",
+        "role": "radio"
+      }
+    ],
+    "difficulty": 2,
+    "skills": [
+      "browser-flashing"
+    ],
+    "est_cost_usd": [
+      110,
+      110
+    ],
+    "cost_note": "LILYGO listed the T-Deck Max at $109.87 on 2026-12-30. The microSD card and SIM are extra.",
+    "last_activity": "2026-12-26",
+    "community": "small",
+    "checked_at": "2026-12-30",
+    "setup": {
+      "result": "With Inkdeck: a pocket typewriter that also reads e-books, shows your calendar and shares files over Wi-Fi. With Meck: messages over a local radio mesh with no phone network, plus calls and texts with a SIM.",
+      "software": [
+        {
+          "name": "Inkdeck",
+          "role": "Markdown writing, EPUB reading, agenda, voice memos and file sharing",
+          "url": "https://github.com/hasmeni/inkdeck"
+        },
+        {
+          "name": "Meck",
+          "role": "MeshCore messaging, calls and texts, reader, audiobooks and games",
+          "url": "https://github.com/pelgraine/Meck"
+        }
+      ],
+      "pairings": [
+        {
+          "hardware": "T-Deck Max and a FAT32 microSD card",
+          "software": "Inkdeck",
+          "result": "Writes to the card, and you can edit the same files from a phone or computer on your Wi-Fi.",
+          "shown_by": "project",
+          "source_url": "https://github.com/hasmeni/inkdeck#what-you-need"
+        },
+        {
+          "hardware": "T-Deck Max",
+          "software": "Meck, standalone version",
+          "result": "Works by itself as a messenger, with no phone app.",
+          "shown_by": "project",
+          "source_url": "https://github.com/pelgraine/Meck#t-deck-max-build-variants"
+        },
+        {
+          "hardware": "T-Deck Max and a phone",
+          "software": "Meck, BLE or Wi-Fi version",
+          "result": "Also connects to the MeshCore phone app.",
+          "shown_by": "project",
+          "source_url": "https://github.com/pelgraine/Meck#t-deck-max-build-variants"
+        }
+      ],
+      "steps": [
+        {
+          "text": "Format a microSD card as FAT32 with an MBR partition table, not exFAT, and put it in the device.",
+          "source_url": "https://github.com/hasmeni/inkdeck#what-you-need"
+        },
+        {
+          "text": "For Inkdeck: plug the T-Deck Max into a computer, open max.mcore.one/inkdeck.html in Chrome or Edge, choose Inkdeck and press Install.",
+          "source_url": "https://github.com/hasmeni/inkdeck#build-and-flash"
+        },
+        {
+          "text": "Open the Wi-Fi tile and visit http://inkdeck.local on your phone or computer to add books and calendar files.",
+          "source_url": "https://github.com/hasmeni/inkdeck#features"
+        },
+        {
+          "text": "For Meck instead: download a file starting with meck_max and ending in -merged.bin from its Releases page.",
+          "source_url": "https://github.com/pelgraine/Meck#flashing-firmware"
+        },
+        {
+          "text": "Open flasher.meshcore.io, select Custom Firmware, choose that file and press Flash. Do not rename the file.",
+          "source_url": "https://github.com/pelgraine/Meck#first-time-flash-merged-firmware"
+        }
+      ],
+      "problems": [
+        {
+          "text": "If the file name does not end in -merged.bin, the flasher writes it to the wrong place and a new device will not start.",
+          "source_url": "https://github.com/pelgraine/Meck#first-time-flash-merged-firmware"
+        },
+        {
+          "text": "Without a microSD card, Meck still sends messages, but books, notes and most extras do not work.",
+          "source_url": "https://github.com/pelgraine/Meck#sd-card-requirements"
+        },
+        {
+          "text": "A card formatted as exFAT is the usual reason the Write tile shows an error.",
+          "source_url": "https://github.com/hasmeni/inkdeck"
+        }
+      ],
+      "examples": [
+        {
+          "title": "Introducing LILYGO T-Deck MAX & T-Deck Pro",
+          "by": "LILYGO",
+          "url": "https://www.youtube.com/watch?v=QYoC8_AWoQM",
+          "kind": "video",
+          "by_maker": true,
+          "shows": "The seller’s tour of the hardware. It does not show these two firmwares."
+        },
+        {
+          "title": "Inkdeck screens and web page",
+          "by": "hasmeni on GitHub",
+          "url": "https://github.com/hasmeni/inkdeck#screenshots",
+          "kind": "photos",
+          "by_maker": true,
+          "shows": "Pictures of writing, books and the file page on the device."
+        }
+      ]
+    }
+  },
+  {
+    "id": "kicad-happy-pcb-review",
+    "kind": "community_build",
+    "title": "kicad-happy: have your coding agent review a circuit board before you order it",
+    "summary": "Skills for Claude Code, Codex and others that read your KiCad files, check power, parts and layout, and list what is wrong. KiCad does not need to be installed.",
+    "needs": [],
+    "tags": [
+      "software",
+      "pcb-design",
+      "python",
+      "agent"
+    ],
+    "keywords": [
+      "kicad-happy",
+      "kicad review",
+      "review my pcb",
+      "pcb design review with ai",
+      "check kicad schematic with claude code",
+      "emc check kicad"
+    ],
+    "keywords_ja": [
+      "KiCad レビュー",
+      "基板設計 AI",
+      "kicad-happy"
+    ],
+    "project_url": "https://github.com/aklofas/kicad-happy",
+    "docs_url": "https://github.com/aklofas/kicad-happy#-install",
+    "license": "MIT",
+    "evidence": "documented",
+    "safety_notes": [
+      "It can miss mistakes and raise false ones. Check every finding against the datasheet, and run KiCad’s own checks before ordering.",
+      "Do not rely on it for mains voltage, battery or medical boards."
+    ],
+    "hardware": [
+      {
+        "name": "Any computer with Python 3.10 or later",
+        "role": "controller"
+      },
+      {
+        "name": "A KiCad project",
+        "role": "design files"
+      }
+    ],
+    "difficulty": 1,
+    "skills": [
+      "coding-agent"
+    ],
+    "est_cost_usd": [
+      0,
+      0
+    ],
+    "cost_note": "Free. You pay only for the coding agent you already use.",
+    "last_activity": "2026-12-30",
+    "community": "medium",
+    "checked_at": "2026-12-30",
+    "setup": {
+      "result": "A written review of your board: real supply voltages worked out from the parts, filters checked by simulation, crystal and layout problems, and a list of what to test.",
+      "software": [
+        {
+          "name": "kicad-happy",
+          "role": "The skills your agent uses to read and check KiCad files",
+          "url": "https://github.com/aklofas/kicad-happy"
+        },
+        {
+          "name": "Claude Code, Codex, Copilot CLI, Antigravity or opencode",
+          "role": "The agent that runs the review",
+          "url": "https://github.com/aklofas/kicad-happy#-install"
+        },
+        {
+          "name": "ngspice (optional)",
+          "role": "Simulates the filters and amplifiers it finds",
+          "url": "https://ngspice.sourceforge.io"
+        }
+      ],
+      "pairings": [
+        {
+          "hardware": "Mac, Windows or Linux computer",
+          "software": "Claude Code with the kicad-happy plugin",
+          "result": "Ask in plain words, such as “Review my board before I order it”.",
+          "shown_by": "project",
+          "source_url": "https://github.com/aklofas/kicad-happy#-install"
+        },
+        {
+          "hardware": "GitHub, no computer needed",
+          "software": "kicad-happy GitHub Action",
+          "result": "Every change to the KiCad files gets a review comment.",
+          "shown_by": "project",
+          "source_url": "https://github.com/aklofas/kicad-happy/blob/main/github-action.md"
+        }
+      ],
+      "steps": [
+        {
+          "text": "In Claude Code, run /plugin marketplace add aklofas/kicad-happy.",
+          "source_url": "https://github.com/aklofas/kicad-happy#-install"
+        },
+        {
+          "text": "Then run /plugin install kicad-happy@kicad-happy. In Codex, ask its skill installer to add the same GitHub address.",
+          "source_url": "https://github.com/aklofas/kicad-happy#-install"
+        },
+        {
+          "text": "Open the folder with your KiCad project and ask “Review my board before I order it”.",
+          "source_url": "https://github.com/aklofas/kicad-happy"
+        },
+        {
+          "text": "For circuit simulation, install ngspice. It is found automatically.",
+          "source_url": "https://github.com/aklofas/kicad-happy#-install"
+        }
+      ],
+      "problems": [
+        {
+          "text": "It needs Python 3.10 or later. The Python 3.9 that comes with Apple’s developer tools is too old.",
+          "source_url": "https://github.com/aklofas/kicad-happy#-install"
+        },
+        {
+          "text": "Claude Code’s /plugin update can miss a new version. The project’s install guide shows how to refresh it.",
+          "source_url": "https://github.com/aklofas/kicad-happy/blob/main/install-guidance.md"
+        }
+      ],
+      "examples": [
+        {
+          "title": "kicad-happy: AI Agent Skills for KiCad Electronics Design",
+          "by": "Alex To Go Eng",
+          "url": "https://www.youtube.com/watch?v=d5H_Me5Ev5c",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "A walk through the checks with Codex and Claude Code."
+        },
+        {
+          "title": "KiCad Happy: il tuo assistente da abbinare a KiCad",
+          "by": "Gabriele Marocco",
+          "url": "https://www.youtube.com/watch?v=DOWLL3pnwYA",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "An Italian walkthrough of schematic review and first EMC checks."
+        },
+        {
+          "title": "Example report: robot controller",
+          "by": "kicad-happy",
+          "url": "https://github.com/aklofas/kicad-happy/blob/main/example-report-1.md",
+          "kind": "write-up",
+          "by_maker": true,
+          "shows": "A full review of a 184-part robot controller board."
+        }
+      ]
+    }
+  },
+  {
+    "id": "kicad-mcp-server",
+    "kind": "community_build",
+    "title": "KiCAD MCP Server: let an AI agent draw and route a circuit board",
+    "summary": "Connects Claude, Cline or another agent to KiCad, so it can draw a schematic, place parts, route tracks and export files for a board maker.",
+    "needs": [],
+    "tags": [
+      "software",
+      "pcb-design",
+      "python",
+      "agent"
+    ],
+    "keywords": [
+      "kicad mcp",
+      "kicad mcp server",
+      "ai pcb design",
+      "claude design a pcb",
+      "design a circuit board with ai",
+      "route a pcb with ai"
+    ],
+    "keywords_ja": [
+      "KiCad MCP",
+      "AIで基板設計",
+      "基板の自動配線"
+    ],
+    "project_url": "https://github.com/mixelpixx/KiCAD-MCP-Server",
+    "docs_url": "https://github.com/mixelpixx/KiCAD-MCP-Server#installation",
+    "license": "MIT",
+    "evidence": "documented",
+    "safety_notes": [
+      "The agent changes your KiCad files directly. Keep the project in git or make a copy first.",
+      "A finished-looking board can still be wrong. Run KiCad’s ERC and DRC and have someone review it before you pay for boards."
+    ],
+    "hardware": [
+      {
+        "name": "Computer with KiCad 9 or later and Node.js 18 or later",
+        "role": "controller"
+      }
+    ],
+    "difficulty": 3,
+    "skills": [
+      "command-line",
+      "kicad"
+    ],
+    "est_cost_usd": [
+      0,
+      0
+    ],
+    "cost_note": "Free. The agent’s own usage costs extra; one full board took 97 KiCad calls in a video below.",
+    "last_activity": "2026-12-30",
+    "community": "large",
+    "checked_at": "2026-12-30",
+    "setup": {
+      "result": "An agent that works inside a real KiCad project: you describe the board, it draws and routes it, and you open the result in KiCad.",
+      "software": [
+        {
+          "name": "KiCAD MCP Server",
+          "role": "Gives the agent about 260 KiCad tools",
+          "url": "https://github.com/mixelpixx/KiCAD-MCP-Server"
+        },
+        {
+          "name": "KiCad 9 or 10",
+          "role": "The board design program itself",
+          "url": "https://www.kicad.org/download/"
+        },
+        {
+          "name": "Claude Desktop, Claude Code, Cline or opencode",
+          "role": "The agent that does the work",
+          "url": "https://github.com/mixelpixx/KiCAD-MCP-Server#prerequisites"
+        }
+      ],
+      "pairings": [
+        {
+          "hardware": "Linux computer",
+          "software": "KiCad 9 or later, stable branch",
+          "result": "The main tested system.",
+          "shown_by": "project",
+          "source_url": "https://github.com/mixelpixx/KiCAD-MCP-Server#installation"
+        },
+        {
+          "hardware": "Windows 10 or 11 computer",
+          "software": "setup-windows.ps1",
+          "result": "One script finds KiCad, builds the server and writes the settings.",
+          "shown_by": "project",
+          "source_url": "https://github.com/mixelpixx/KiCAD-MCP-Server#installation"
+        },
+        {
+          "hardware": "Mac",
+          "software": "KiCad’s bundled Python",
+          "result": "Works, but the project calls Mac support experimental.",
+          "shown_by": "project",
+          "source_url": "https://github.com/mixelpixx/KiCAD-MCP-Server#macos"
+        },
+        {
+          "hardware": "A computer with Claude Code",
+          "software": "KiCAD MCP Server and Freerouting",
+          "result": "One paragraph became a two-layer USB-C thermometer board in about 38 minutes.",
+          "shown_by": "owner",
+          "source_url": "https://www.youtube.com/watch?v=6VzOcVbKKB4"
+        }
+      ],
+      "steps": [
+        {
+          "text": "Install KiCad 9 or later and Node.js 18 or later.",
+          "source_url": "https://github.com/mixelpixx/KiCAD-MCP-Server#prerequisites"
+        },
+        {
+          "text": "Download the stable version: git clone --branch stable https://github.com/mixelpixx/KiCAD-MCP-Server.git",
+          "source_url": "https://github.com/mixelpixx/KiCAD-MCP-Server#installation"
+        },
+        {
+          "text": "On Windows, run .\\setup-windows.ps1 in that folder and skip the next two steps.",
+          "source_url": "https://github.com/mixelpixx/KiCAD-MCP-Server#installation"
+        },
+        {
+          "text": "On Mac or Linux, run npm install, install requirements.txt with KiCad’s own Python, then run npm run build.",
+          "source_url": "https://github.com/mixelpixx/KiCAD-MCP-Server#installation"
+        },
+        {
+          "text": "Run setup-macos.sh or setup-linux.sh with --verify, then with --apply. This connects it to Claude Desktop. Restart Claude Desktop.",
+          "source_url": "https://github.com/mixelpixx/KiCAD-MCP-Server#installation"
+        },
+        {
+          "text": "Ask for something small first, such as a board with one LED and a resistor, and open the result in KiCad.",
+          "source_url": "https://github.com/mixelpixx/KiCAD-MCP-Server#toolboxes"
+        }
+      ],
+      "problems": [
+        {
+          "text": "On a Mac, a plain pip3 install goes to the wrong Python and the server never starts.",
+          "source_url": "https://github.com/mixelpixx/KiCAD-MCP-Server#macos"
+        },
+        {
+          "text": "The full tool list is long and uses up the agent’s attention. Set KICAD_MCP_TOOLBOXES=core to start with 37 tools.",
+          "source_url": "https://github.com/mixelpixx/KiCAD-MCP-Server#toolboxes"
+        },
+        {
+          "text": "The same author now also offers Konnect, a separate closed-source plugin. This entry is about the open-source server.",
+          "source_url": "https://github.com/mixelpixx/KiCAD-MCP-Server"
+        }
+      ],
+      "examples": [
+        {
+          "title": "Claude + KiCad MCP: designed and routed a real PCB from one prompt",
+          "by": "WitWireAI",
+          "url": "https://www.youtube.com/watch?v=6VzOcVbKKB4",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "A two-layer thermometer board from one paragraph to manufacturing files."
+        },
+        {
+          "title": "KiCad MCP: We Tested 3 Servers With Claude. One Built a Board",
+          "by": "TechDraw AI",
+          "url": "https://www.youtube.com/watch?v=2TGaWlwHdU8",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "A talk about testing three KiCad servers on four tasks."
+        },
+        {
+          "title": "Design a PCB with KiCAD-MCP-Server",
+          "by": "Kletternaut",
+          "url": "https://www.youtube.com/watch?v=C9n7eC16u-Y",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "A screen recording from prompt to 3D view."
+        },
+        {
+          "title": "A four-layer board routed by an agent",
+          "by": "Tw_Mhage on X",
+          "url": "https://x.com/Tw_Mhage/status/2137360015380058581",
+          "kind": "photos",
+          "by_maker": false,
+          "shows": "A Japanese maker says days of KiCad work took hours with an agent and Freerouting. The post does not name the server used."
+        }
+      ]
+    }
+  },
+  {
+    "id": "so-arm102-lerobot-arms",
+    "kind": "community_build",
+    "title": "SO-ARM102: a pair of robot arms you teach by hand",
+    "summary": "Move the small arm and the larger one copies you. Record the motion with Hugging Face’s LeRobot to train a robot to do it alone. A stiffer, open-source follow-up to the SO-101.",
+    "needs": [],
+    "tags": [
+      "arms",
+      "movement",
+      "python",
+      "3d-printing",
+      "camera"
+    ],
+    "keywords": [
+      "so-arm102",
+      "so-arm 102",
+      "so-101 alternative",
+      "lerobot arm",
+      "leader follower robot arm",
+      "imitation learning arm",
+      "robonine"
+    ],
+    "keywords_ja": [
+      "SO-ARM102",
+      "LeRobot アーム",
+      "模倣学習 ロボットアーム"
+    ],
+    "project_url": "https://github.com/roboninecom/SO-ARM102",
+    "docs_url": "https://github.com/roboninecom/SO-ARM-102-Lerobot",
+    "license": "CERN-OHL-P-2.0 (hardware), Apache-2.0 (software), CC-BY-4.0 (docs)",
+    "evidence": "documented",
+    "safety_notes": [
+      "The small arm runs on 5 V and the large one on 12 V. Swapping the two power supplies can destroy the motors.",
+      "Clamp both arms to the table, start with small movements and keep hands and faces clear of the large arm."
+    ],
+    "hardware": [
+      {
+        "name": "Large arm: 2 STS3235, 2 STS3250 and 2 STS3215 servos, 12 V supply",
+        "role": "actuator"
+      },
+      {
+        "name": "Small arm: 6 STS3215 servos, 5 V supply",
+        "role": "actuator"
+      },
+      {
+        "name": "2 Waveshare Bus Servo Adapters",
+        "role": "controller"
+      },
+      {
+        "name": "USB wrist camera",
+        "role": "camera"
+      },
+      {
+        "name": "3D-printed parts in PET-CF, PETG-CF and PLA+",
+        "role": "structure"
+      }
+    ],
+    "difficulty": 4,
+    "skills": [
+      "3d-printing",
+      "mechanical-assembly",
+      "python"
+    ],
+    "est_cost_usd": [
+      342,
+      430
+    ],
+    "cost_note": "The project counts $342 for parts, $388 with printing material, and about $430 if you buy full packs. Robonine sold an unassembled kit for $389 on 2026-12-30.",
+    "last_activity": "2026-12-30",
+    "community": "medium",
+    "checked_at": "2026-12-30",
+    "setup": {
+      "result": "Two desk arms: one you hold and one that copies you, with a gripper that opens to 85 mm. Your recordings can train a robot policy in LeRobot.",
+      "software": [
+        {
+          "name": "LeRobot",
+          "role": "Controls the arms, records motions and trains on them",
+          "url": "https://github.com/huggingface/lerobot"
+        },
+        {
+          "name": "SO-ARM 102 plugin for LeRobot",
+          "role": "Adds this arm’s motors to LeRobot",
+          "url": "https://github.com/roboninecom/SO-ARM-102-Lerobot"
+        },
+        {
+          "name": "Robonine Lab",
+          "role": "Sets motor numbers and calibrates from the browser",
+          "url": "https://lab.robonine.com"
+        }
+      ],
+      "pairings": [
+        {
+          "hardware": "SO-ARM102 small and large arm",
+          "software": "LeRobot 0.7 with the SO-ARM 102 plugin",
+          "result": "Copying, recording and training, on Python 3.12.",
+          "shown_by": "project",
+          "source_url": "https://github.com/roboninecom/SO-ARM-102-Lerobot"
+        },
+        {
+          "hardware": "An SO-101 small arm you already own, and an SO-ARM102 large arm",
+          "software": "The same plugin",
+          "result": "You only need to build the large arm.",
+          "shown_by": "project",
+          "source_url": "https://github.com/roboninecom/SO-ARM-102-Lerobot"
+        },
+        {
+          "hardware": "Two pairs side by side",
+          "software": "The same plugin, two-arm mode",
+          "result": "Two-handed tasks, such as passing an object across.",
+          "shown_by": "project",
+          "source_url": "https://github.com/roboninecom/SO-ARM-102-Lerobot"
+        }
+      ],
+      "steps": [
+        {
+          "text": "Print the test plate first to choose the gripper size, then print the rest from the supplied 3MF files, or buy the kit.",
+          "source_url": "https://github.com/roboninecom/SO-ARM102#-build-it-in-four-steps"
+        },
+        {
+          "text": "Set each motor’s number at lab.robonine.com before it goes into the arm.",
+          "source_url": "https://github.com/roboninecom/SO-ARM102/blob/main/docs/assembly-guide.md"
+        },
+        {
+          "text": "Assemble both arms with booklet v0.11. Read two steps ahead before tightening screws.",
+          "source_url": "https://github.com/roboninecom/SO-ARM102#-build-it-in-four-steps"
+        },
+        {
+          "text": "In a Python 3.12 environment, install lerobot[feetech,core_scripts] 0.7 and then lerobot_robot_so_arm102[feetech]==0.1.0a4.",
+          "source_url": "https://github.com/roboninecom/SO-ARM-102-Lerobot#installation"
+        },
+        {
+          "text": "Connect both powered arms and run lerobot-find-port for each one to learn its port.",
+          "source_url": "https://github.com/roboninecom/SO-ARM-102-Lerobot#connect-and-set-up"
+        },
+        {
+          "text": "Run lerobot-calibrate for each arm, using the type names so_arm102_follower and so101_leader.",
+          "source_url": "https://github.com/roboninecom/SO-ARM-102-Lerobot#calibrate"
+        },
+        {
+          "text": "Run lerobot-teleoperate and move the small arm slowly. Check that both grippers open together.",
+          "source_url": "https://github.com/roboninecom/SO-ARM-102-Lerobot#teleoperate"
+        }
+      ],
+      "problems": [
+        {
+          "text": "Earlier assembly booklets show an older controller. Use v0.11.",
+          "source_url": "https://github.com/roboninecom/SO-ARM102#%EF%B8%8F-known-issues"
+        },
+        {
+          "text": "Check that each servo cable reaches before closing a joint, above all from the base to the shoulder.",
+          "source_url": "https://github.com/roboninecom/SO-ARM102#%EF%B8%8F-known-issues"
+        },
+        {
+          "text": "With standard motor settings the arm sagged about 50 mm at full stretch. Tuned settings brought that to about 5 mm.",
+          "source_url": "https://github.com/roboninecom/SO-ARM102/blob/main/docs/specifications.md"
+        }
+      ],
+      "examples": [
+        {
+          "title": "A customer’s finished SO-ARM102",
+          "by": "Chris, shared by robo_nine on X",
+          "url": "https://x.com/robo_nine/status/2138342542563270940",
+          "kind": "photos",
+          "by_maker": true,
+          "shows": "Photos and a video from someone who built the kit. They call it strong and say assembly took time. The seller shared it."
+        },
+        {
+          "title": "SO-ARM102 leader arm assembly guide",
+          "by": "FUTUREWORKS",
+          "url": "https://www.youtube.com/watch?v=2bkj-stx6w0",
+          "kind": "video",
+          "by_maker": false,
+          "shows": "Step-by-step assembly of the small arm, in Korean with on-screen notes."
+        },
+        {
+          "title": "SO-ARM 102 is available on GitHub",
+          "by": "Robonine",
+          "url": "https://www.youtube.com/watch?v=0L-BLQ0befc",
+          "kind": "video",
+          "by_maker": true,
+          "shows": "A 21-second look at both arms moving."
+        }
+      ]
+    }
   }
 ]

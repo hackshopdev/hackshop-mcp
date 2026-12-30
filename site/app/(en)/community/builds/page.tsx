@@ -4,7 +4,7 @@ import { BuildGroupLinks, CommunityBuildList } from "@/components/community/Comm
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import ui from "@/components/ui.module.css";
-import { COMMUNITY_BUILDS } from "@/lib/community/builds";
+import { buildHref, COMMUNITY_BUILDS } from "@/lib/community/builds";
 import { pageMetadata } from "@/lib/page-metadata";
 import { collectionPageJsonLd, jsonForScript } from "@/lib/seo-schema";
 
@@ -21,7 +21,7 @@ export default function CommunityBuildsPage() {
     description: DESCRIPTION,
     breadcrumbName: "Open-source builds",
     listName: "Open-source hardware builds",
-    items: COMMUNITY_BUILDS.map((build) => ({ name: build.title, url: `/community/builds#${build.id}`, description: build.summary })),
+    items: COMMUNITY_BUILDS.map((build) => ({ name: build.title, url: buildHref(build, "en"), description: build.summary })),
   });
   return (
     <main className={`${ui.page} ${catalogue.page}`}>
