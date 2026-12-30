@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { track } from "@/lib/analytics";
 import { hardwareSteps } from "@/lib/japanese/HardwareSteps";
 import type { Project } from "@/lib/projects/types";
-import { summarizeProject, type SummaryStep } from "@/lib/ui/project-summary";
+import { buildAnchor, summarizeProject, type SummaryStep } from "@/lib/ui/project-summary";
 import styles from "./BuildProgress.module.css";
 
 type Locale = "en" | "ja";
@@ -28,11 +28,18 @@ export function BuildProgress({ project, steps, locale, onPartsReady }: {
   useEffect(() => {
     // Project data arrives after navigation. Let saved links land on the
     // correct task once, without moving focus after subsequent edits.
-    const hash = window.location.hash;
-    let frame: number | undefined;
-    if (/^#(?:step-[a-z0-9-]+|parts|build-status)$/.test(hash)) {
-      frame = requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" }));
-    }
+    // Read the URL after the router commits. WebKit may restore its scroll
+    // position while the short loading view is being replaced by the plan.
+    const restore = () => {
+      const id = buildAnchor(window.location.hash);
+      const target = id && document.getElementById(id);
+      if (!target) return;
+      if (window.location.hash !== "#" + id) {
+        window.history.replaceState(window.history.state, "", "#" + id);
+      }
+      target.scrollIntoView({ block: "start", behavior: "instant" });
+    };
+    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(restore); });
     let observer: IntersectionObserver | undefined;
     if (typeof IntersectionObserver !== "undefined") {
       observer = new IntersectionObserver(entries => {
@@ -43,7 +50,7 @@ export function BuildProgress({ project, steps, locale, onPartsReady }: {
       document.querySelectorAll("[data-build-task]").forEach(input => observer?.observe(input));
     }
     return () => {
-      if (frame !== undefined) cancelAnimationFrame(frame);
+      cancelAnimationFrame(frame);
       observer?.disconnect();
     };
   }, [project.id, locale]);

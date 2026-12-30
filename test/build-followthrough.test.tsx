@@ -92,3 +92,13 @@ function progress(locale: "en" | "ja", project = draft, steps: summary.SummarySt
     project, steps, locale, onPartsReady: () => { throw new Error("must not auto-complete"); },
   }));
 }
+
+describe("Restoring a saved task after the project loads", () => {
+  it.each([
+    ["#step-2", "step-2"], ["#step-2#step-2", "step-2"], ["#step-2#step-2#step-2", "step-2"],
+    ["#step-sd-card", "step-sd-card"], ["#step-bench-1", "step-bench-1"], ["#build-status", "build-status"],
+    ["#parts", "parts"], ["", null], ["#step-2#step-3", null], ["#step-%%", null], ["#another-id", null],
+  ])("resolves a known or repeated fragment %s without guessing unrelated anchors", (hash, id) => {
+    expect(summary.buildAnchor(hash)).toBe(id);
+  });
+});
