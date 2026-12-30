@@ -60,6 +60,16 @@ const STICKS3: StartOption = {
   name: "M5Stack StickS3",
   note: { en: "Hold a button and talk. Pocket size.", ja: "ボタンを押して話す、ポケットサイズ。" },
 };
+const STACKCHAN: StartOption = {
+  deviceId: "m5stack-stackchan",
+  name: "M5Stack StackChan",
+  note: { en: "A desk robot that moves its head as you talk.", ja: "話すと首が動く、机に置くロボット。" },
+};
+const STOPWATCH: StartOption = {
+  deviceId: "m5stack-stopwatch",
+  name: "M5Stack StopWatch",
+  note: { en: "Round touch screen with three buttons.", ja: "丸いタッチ画面と3つのボタン付き。" },
+};
 const CORES3: StartOption = {
   deviceId: "m5stack-cores3",
   name: "M5Stack CoreS3",
@@ -142,6 +152,47 @@ export const START_HERE: Readonly<Record<string, StartHereCopy>> = {
     }],
     link: { href: "#backup", label: { en: "Review the backup steps", ja: "バックアップ手順を確認する" } },
   },
+  // Japanese only. The warnings and backup come first, then the saved checklist.
+  "/resources/sticks3-muse": {
+    endOnly: true,
+    heading: { en: "Keep the StickS3 checklist", ja: "StickS3の製作を始める" },
+    intro: INTRO,
+    options: [{
+      ...STICKS3,
+      note: { en: "Save the parts list and checklist in this browser.", ja: "部品表とチェックリストをこのブラウザーに保存します。" },
+    }],
+    link: { href: "#backup", label: { en: "Review the backup steps", ja: "バックアップ手順を確認する" } },
+  },
+  "/resources/stackchan-muse": {
+    endOnly: true,
+    heading: { en: "Keep the Stack-chan checklist", ja: "スタックチャンの製作を始める" },
+    intro: INTRO,
+    options: [{
+      ...STACKCHAN,
+      note: { en: "Save the parts list and checklist in this browser.", ja: "部品表とチェックリストをこのブラウザーに保存します。" },
+    }],
+    link: { href: "#backup", label: { en: "Review the backup steps", ja: "バックアップ手順を確認する" } },
+  },
+  "/resources/muse-charm-jisaku": {
+    endOnly: true,
+    heading: { en: "Keep the round charm checklist", ja: "丸型チャームの製作を始める" },
+    intro: INTRO,
+    options: [{
+      ...WAVESHARE,
+      note: { en: "Save the parts list and checklist in this browser.", ja: "部品表とチェックリストをこのブラウザーに保存します。" },
+    }],
+    link: { href: "#flash", label: { en: "Review the flashing steps", ja: "書き込み手順を確認する" } },
+  },
+  "/resources/stopwatch-muse": {
+    endOnly: true,
+    heading: { en: "Keep the StopWatch checklist", ja: "StopWatchの製作を始める" },
+    intro: INTRO,
+    options: [{
+      ...STOPWATCH,
+      note: { en: "Save the parts list and checklist in this browser.", ja: "部品表とチェックリストをこのブラウザーに保存します。" },
+    }],
+    link: { href: "#backup", label: { en: "Review the backup steps", ja: "バックアップ手順を確認する" } },
+  },
   // The Echo and the NSPanel need an expert unlock or mains wiring, so their
   // own playbook stays the main step. These are the ways out for everyone else.
   "/uses/old-echo-muse-speaker": {
@@ -184,5 +235,8 @@ export const JAPANESE_SETUP_GUIDES: Readonly<Record<string, string>> = {
   "raspberry-pi-zero-2w": "/ja/resources/muse-on-a-raspberry-pi#setup",
   "raspberry-pi-4b": "/ja/resources/muse-on-a-raspberry-pi#setup",
   "raspberry-pi-5": "/ja/resources/muse-on-a-raspberry-pi#setup",
-  "m5stack-stopwatch": "/ja/muse/stopwatch#quickstart",
+  "m5stack-stopwatch": "/ja/resources/stopwatch-muse#backup",
+  "m5stack-sticks3": "/ja/resources/sticks3-muse#port",
+  "m5stack-stackchan": "/ja/resources/stackchan-muse#backup",
+  "waveshare-esp32-s3-touch-amoled-1-75c": "/ja/resources/muse-charm-jisaku#flash",
 };

@@ -8,6 +8,7 @@ import { SharePublic } from "@/components/SharePublic";
 import { StartBuildButton } from "@/components/StartBuildButton";
 import { HardwarePage, HardwareParts } from "@/components/japanese/HardwareUI";
 import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
+import { JAPANESE_SETUP_GUIDES } from "@/lib/start-here";
 import { MakeThis } from "@/components/uses/MakeThis";
 import styles from "@/components/japanese/japanese.module.css";
 import { allBuildDeviceIds, buildPlanForDevice } from "@/lib/build-plan-data";
@@ -53,6 +54,7 @@ export default async function Page({ params }: Props) {
       <p>本体の型番とリビジョンを部品表と照合し、手持ちの部品に印を付けてください。最初に確認したい動作を一つ決めておくと、作業結果を記録しやすくなります。</p>
       {plan.difficulty && <p>製作難易度 <strong>{{green:"初級",blue:"中級",black:"上級"}[plan.difficulty.level]}</strong></p>}
       {plan.flash && <p>書き込みの前に、対象機種の注意点、バックアップの要否、復旧方法を確認してください。 <a href={plan.flash.source}>機種別資料（英語）</a></p>}
+      {JAPANESE_SETUP_GUIDES[deviceId] && <p><Link href={JAPANESE_SETUP_GUIDES[deviceId]}>書き込みとセットアップの手順を日本語で読む →</Link></p>}
       {plan.warnings.map(w => <p key={w}>{hardwareWarnings[w] ?? <>機種固有の注意（英語） <span lang="en">{w}</span></>}</p>)}
     </section><HardwareParts plan={plan} />
     <section className={styles.section}><h2>製作の流れ</h2>

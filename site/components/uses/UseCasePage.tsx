@@ -125,6 +125,7 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
           <h2 id="desk-hardware">Museで使うなら、CoreS3とスタックチャンのどちら？</h2>
           <p>画面に顔を表示して話しかけるなら、CoreS3単体で始められます。首を振ったりうなずいたりする動きもほしい場合は、CoreS3とサーボ付きの本体がセットになったM5Stack Stack-Chan（K151）を選びます。上の部品と価格はCoreS3用です。</p>
           <ul className={styles.getList}>
+            <li><Link href="/ja/resources/stackchan-muse">スタックチャンにMuseを入れる手順を読む</Link></li>
             <li><TrackedLink href="/ja/muse/stackchan" cta="alternative">スタックチャンの仕様と購入先を見る</TrackedLink></li>
             <li><TrackedLink href="/ja/build/m5stack-stackchan" cta="build">K151用の部品表と製作手順を見る</TrackedLink></li>
             <li><TrackedLink href="https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/m5stack-stackchan.md" cta="source">Muse Gadget SDKの機種別ガイド（英語）</TrackedLink></li>
@@ -139,6 +140,7 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
           <h3>型番の末尾に「C」はありますか？</h3>
           <p>箱や注文履歴の型番を確認してください。Muse Gadget SDKの対応表では、1.75Cと1.75は別の機種です。</p>
           <ul className={styles.getList}>
+            <li><Link href="/ja/resources/muse-charm-jisaku">書き込みから日本語表示までの手順を読む</Link></li>
             <li><TrackedLink href="/ja/build/waveshare-esp32-s3-touch-amoled-1-75c" cta="build">1.75Cの部品と手順を見る</TrackedLink></li>
             <li><TrackedLink href="/ja/build/waveshare-esp32-s3-touch-amoled-1-75" cta="alternative">末尾にCがない1.75の手順を見る</TrackedLink></li>
             <li><TrackedLink href="https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md" cta="source">Muse Gadget SDKの機種一覧（英語）</TrackedLink></li>

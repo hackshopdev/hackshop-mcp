@@ -68,6 +68,7 @@ export default async function Page({ params }: Props) {
     <DeviceUsesLinks deviceIds={p.catalog_device_ids} locale="ja" from={`/reverse-engineering/${p.id}`} />
     <StartHere path={"/reverse-engineering/" + p.id} locale="ja" placement="top" />
     <BuildShort path={`/reverse-engineering/${p.id}`} locale="ja" />
+    {p.id === "m5stack-stackchan-muse-body" && <p><Link href="/ja/resources/stackchan-muse">スタックチャンにMuseを入れる手順を日本語で読む →</Link></p>}
     <section className={styles.warningCard} data-risk={p.risk_level} aria-labelledby="warnings-title">
       <h2 id="warnings-title">作業前の注意（バックアップ・復旧・互換性）</h2>
       <ul>{p.warnings.length
