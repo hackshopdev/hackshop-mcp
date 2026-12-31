@@ -35,6 +35,7 @@ bool parseConfig(const char* text, Config* c, char* error, size_t errorSize) {
   error[0] = 0;
   char line[640];
   int lineNo = 0;
+  bool customTitle = false;
   while (*text) {
     size_t n = strcspn(text, "\r\n");
     lineNo++;
@@ -85,8 +86,15 @@ bool parseConfig(const char* text, Config* c, char* error, size_t errorSize) {
       c->calendars += ok;
     } else if (!strcmp(key, "timezone")) {
       ok = copyValue(c->timezone, sizeof(c->timezone), val, key, error, errorSize);
+    } else if (!strcmp(key, "language")) {
+      if (strcmp(val, "ja") && strcmp(val, "en")) {
+        snprintf(error, errorSize, "language must be en or ja.");
+        return false;
+      }
+      c->japanese = !strcmp(val, "ja");
     } else if (!strcmp(key, "title")) {
       ok = copyValue(c->title, sizeof(c->title), val, key, error, errorSize);
+      customTitle = true;
     } else if (!strcmp(key, "days")) {
       c->days = atoi(val);
       if (c->days < 1 || c->days > 7) {
@@ -114,6 +122,7 @@ bool parseConfig(const char* text, Config* c, char* error, size_t errorSize) {
     if (!ok) return false;
   }
 
+  if (c->japanese && !customTitle) strcpy(c->title, "家族の予定");
   if (!c->wifiSsid[0]) {
     snprintf(error, errorSize, "config.txt needs wifi_ssid, the name of your 2.4 GHz Wi-Fi network.");
     return false;

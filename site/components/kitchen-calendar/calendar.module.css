@@ -82,7 +82,7 @@
 .guide details p { margin:14px 0 5px; }
 .guide code { white-space:normal; overflow-wrap:anywhere; font-size:.9em; }
 .guide pre { background:var(--hs-panel-raised); border:1px solid var(--line); color:#d6efba; margin:24px 0; padding:18px 20px; font-size:clamp(.76rem,1.2vw,1rem); border-radius:10px; line-height:1.8; }
-.guide pre code { white-space:pre; font-size:inherit; }
+.guide pre code { white-space:pre-wrap; overflow-wrap:anywhere; font-size:inherit; }
 .guide .warning { color:#f5cfb3; border-left:2px solid var(--orange); padding-left:18px; font-size:.98rem; }
 .plans > div:first-child { justify-content:space-between; margin-bottom:28px; }
 .sheets { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
@@ -122,7 +122,7 @@
 }
 @media print {
   .guide { width:100%; color:#000; --text:#222; --cream:#111; --orange:#444; --dim:#444; }
-  .guide :is(.nav,.player,.chapters,.viewer,.action,.sample) { display:none; }
+  .guide :is(.nav,.player,.chapters,.viewer,.action,.sample,.copy) { display:none; }
   .step,.start,.pair,.brief { display:block; padding:16px 0; }
   .step h2 { margin-bottom:16px; }
   .guide pre { color:#222; background:white; white-space:pre-wrap; }

@@ -115,7 +115,7 @@ static char* readFile(const char* path, size_t* len) {
 
 int main(int argc, char** argv) {
   if (argc < 3) {
-    fprintf(stderr, "usage: %s demo.ics out-dir\n", argv[0]);
+    fprintf(stderr, "usage: %s demo.ics out-dir [tokyo]\n", argv[0]);
     return 2;
   }
   initCrc();
@@ -127,10 +127,13 @@ int main(int argc, char** argv) {
   }
 
   // A fixed moment so the picture never changes: Monday 11 January 2027,
-  // 7:30 am in Los Angeles.
+  // 7:30 am in the selected zone.
+  const bool tokyo = argc > 3 && !strcmp(argv[3], "tokyo");
   View v;
-  v.title = "Family calendar";
-  resolveTimeZone("America/Los_Angeles", &v.zone);
+  v.title = tokyo ? "家族の予定" : "Family calendar";
+  v.clock24 = tokyo;
+  v.japanese = tokyo;
+  resolveTimeZone(tokyo ? "Asia/Tokyo" : "America/Los_Angeles", &v.zone);
   v.today = daysFromCivil(2027, 1, 11);
   v.now = localToUtc(v.zone, v.today * 86400 + 7 * 3600 + 30 * 60);
   v.days = 4;
@@ -145,15 +148,19 @@ int main(int argc, char** argv) {
   parser.finish();
   v.events = events;
   v.count = parser.count();
-  printf("demo.ics: %d VEVENTs, %d occurrences in the window\n", parser.stats().vevents, parser.count());
+  printf("%s: %d VEVENTs, %d occurrences in the window\n", argv[1], parser.stats().vevents, parser.count());
 
   static Canvas canvas;
   char path[512];
   renderCalendar(canvas, v);
-  snprintf(path, sizeof(path), "%s/host-render.png", argv[2]);
+  snprintf(path, sizeof(path), "%s/host-render%s.png", argv[2], tokyo ? "-ja" : "");
   if (!writePng(path, canvas)) return 1;
   printf("wrote %s\n", path);
 
+  if (tokyo) {
+    free(ics);
+    return 0;
+  }
   View e = v;
   e.updated = 0;
   e.battery = 82;

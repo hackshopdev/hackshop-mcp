@@ -1,0 +1,32 @@
+# Sticky Calendar 設定例（UTF-8で保存）
+# microSDカードの sticky-calendar/config.txt に置きます。
+# 先頭が # の行は説明です。上下の例を自分の値に書き換えてください。
+# 予定を読める非公開URLとWi-Fiのパスワードはカードだけに保存し、
+# チャット、写真、共有フォルダ、Gitには入れないでください。
+# 設定と取得した予定はカード上で暗号化されません。
+
+# 2.4 GHzのWi-Fi。ネットワーク名とパスワードをそれぞれ置き換えます。
+wifi_ssid = Home Wi-Fi
+wifi_password = replace with your Wi-Fi password
+
+# Google カレンダーの例
+# 設定 → 対象のカレンダー → カレンダーの統合 → iCal 形式の非公開 URL
+# 下の例をそのURLに置き換えます。カレンダーの一般公開は不要です。
+ics_url = https://calendar.example.com/replace-with-your-secret-address/basic.ics
+# 追加する場合は # を外し、最大3件まで指定できます。
+# ics_url_2 = https://...
+# ics_url_3 = https://...
+
+language = ja
+timezone = Asia/Tokyo
+clock = 24h
+title = 家族の予定
+
+# 今日を含めて表示する日数（1〜7日）
+# days = 4
+# 自動更新の間隔（10〜1440分）
+# refresh_minutes = 30
+# 表示を上下逆にする場合
+# rotate = 180
+# パネルの種類（auto、ssd1677、ssd2677）
+# panel = auto

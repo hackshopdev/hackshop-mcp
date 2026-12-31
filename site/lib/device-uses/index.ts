@@ -73,7 +73,7 @@ const DISPLAY_GUIDES: Record<string, (locale: UsesLocale) => PageUse> = {
     id: "sticky-calendar",
     href: `${locale === "ja" ? "/ja" : ""}/displays/sticky-calendar`,
     title: locale === "ja" ? "冷蔵庫に貼る家族カレンダー" : "A family calendar for the fridge door",
-    text: locale === "ja" ? "公開カレンダーを読み込み、家族の予定を電子ペーパーに表示するファームウェアと手順です。" : "Firmware and steps that show the family's calendar on the e-paper screen.",
+    text: locale === "ja" ? "非公開のiCalから家族の予定を取得し、電子ペーパーに日本語で表示する試作ファームウェアと手順です。" : "Firmware and steps that show the family's calendar on the e-paper screen.",
     label: locale === "ja" ? "Hackshopのガイド" : "Hackshop guide",
   }),
   "apple-ipad-mini-4": (locale) => ({

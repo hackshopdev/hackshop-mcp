@@ -4,6 +4,7 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 // --- Small helpers ----------------------------------------------------------
 
@@ -36,6 +37,12 @@ static void copyString(char* dst, size_t cap, const char* src) {
   dst[n] = 0;
 }
 
+template <size_t N>
+static void maskTitle(char (&title)[N]) {
+  memset(title, 0, N);
+  copyString(title, N, "Busy");
+}
+
 static int digits(const char* s, int n) {
   int v = 0;
   for (int i = 0; i < n; i++) {
@@ -54,17 +61,23 @@ struct DateTime {
 };
 
 static bool parseDateTime(const char* s, DateTime* dt) {
+  // EXDATE values can be followed by a comma or our internal record separator.
+  // Validate the token before fixed-position reads or normalising to a day.
+  const size_t len = strcspn(s, ",\x1e");
+  if (len != 8 && len != 15 && len != 16) return false;
   const int y = digits(s, 4), m = digits(s + 4, 2), d = digits(s + 6, 2);
-  if (y < 0 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+  if (y < 0 || m < 1 || m > 12 || d < 1 || d > daysInMonth(y, m)) return false;
   dt->day = daysFromCivil(y, m, d);
-  dt->isDate = s[8] != 'T';
+  dt->isDate = len == 8;
   dt->utc = false;
   dt->seconds = 0;
   if (!dt->isDate) {
+    if (s[8] != 'T' && s[8] != 't') return false;
+    if (len == 16 && s[15] != 'Z' && s[15] != 'z') return false;
     const int hh = digits(s + 9, 2), mm = digits(s + 11, 2), ss = digits(s + 13, 2);
-    if (hh < 0 || mm < 0 || ss < 0) return false;
+    if (hh < 0 || hh > 23 || mm < 0 || mm > 59 || ss < 0 || ss > 60) return false;
     dt->seconds = hh * 3600 + mm * 60 + ss;
-    dt->utc = s[15] == 'Z';
+    dt->utc = len == 16;
   }
   return true;
 }
@@ -122,7 +135,7 @@ struct IcsParser::Pending {
   char duration[24];
   char rrule[256];
   char exdates[640];  // "tzid\x1fvalue,value\x1e" per EXDATE line
-  bool cancelled;
+  bool cancelled, hasUid, privateTitle;
   void reset() { *this = Pending(); }
 };
 
@@ -136,6 +149,9 @@ static bool parseWeekday(const char* s, int* wday) {
 static void parseRule(const char* text, Rule* r) {
   char buf[256];
   copyString(buf, sizeof(buf), text);
+  // RRULE keywords and weekday tokens are case-insensitive. Fold the local
+  // copy only: the rest of the feed can contain case-sensitive IDs and UTF-8.
+  for (char* p = buf; *p; p++) *p = (char)toupper((unsigned char)*p);
   for (char* part = strtok(buf, ";"); part; part = strtok(nullptr, ";")) {
     char* eq = strchr(part, '=');
     if (!eq) continue;
@@ -232,11 +248,44 @@ void IcsParser::endOfPhysicalLine() {
   _physLen = 0;
 }
 
+bool IcsParser::privateMaster(uint32_t uid) const {
+  if (_maskAllOverrides) return true;
+  for (int i = 0; i < _privateCount; i++)
+    if (_privateMasters[i] == uid) return true;
+  return false;
+}
+
 void IcsParser::endCalendar() {
   if (_physLen) endOfPhysicalLine();
   if (_havePending) handleLine(_line);
   _havePending = false;
   _lineLen = 0;
+
+  // Apply exceptions after the whole feed: a cancellation can come before
+  // its master. Independent feeds can share UIDs and the same start time.
+  if (!_overrideCount && !_privateCount) return;
+  int w = 0;
+  for (int i = 0; i < _count; i++) {
+    Event& ev = _out[i];
+    if (ev.calendar == _calendar && ev.isOverride && privateMaster(ev.uid)) maskTitle(ev.title);
+    bool replaced = false;
+    if (ev.calendar == _calendar && ev.fromRule) {
+      for (int j = 0; j < _overrideCount; j++) {
+        if (_overrides[j].uid == ev.uid && _overrides[j].key == ev.recurrenceKey) {
+          replaced = true;
+          break;
+        }
+      }
+    }
+    if (!replaced) {
+      if (w != i) _out[w] = ev;
+      w++;
+    }
+  }
+  _count = w;
+  _overrideCount = 0;  // reuse the fixed buffer for the next feed
+  _privateCount = 0;
+  _maskAllOverrides = false;
 }
 
 bool IcsParser::zoneFor(const char* tzid, TimeZone* out) {
@@ -265,7 +314,7 @@ static void paramValue(const char* params, const char* key, char* out, size_t ca
   if (!params) return;
   const size_t keyLen = strlen(key);
   for (const char* p = params; *p;) {
-    if (!strncmp(p, key, keyLen) && p[keyLen] == '=') {
+    if (!strncasecmp(p, key, keyLen) && p[keyLen] == '=') {
       p += keyLen + 1;
       const bool quoted = *p == '"';
       if (quoted) p++;
@@ -311,11 +360,20 @@ void IcsParser::handleLine(char* line) {
   if (_nested > 0) return;  // properties of a VALARM
 
   Pending& e = *_ev;
-  if (!strcmp(name, "SUMMARY")) {
+  if (!strcmp(name, "CLASS")) {
+    value += strspn(value, " \t");
+    size_t n = strlen(value);
+    while (n && (value[n - 1] == ' ' || value[n - 1] == '\t')) value[--n] = 0;
+    if (!strcasecmp(value, "PRIVATE") || !strcasecmp(value, "CONFIDENTIAL")) {
+      e.privateTitle = true;
+      maskTitle(e.summary);
+    }
+  } else if (!strcmp(name, "SUMMARY") && !e.privateTitle) {
     copyString(e.summary, sizeof(e.summary), value);
     unescapeText(e.summary);
   } else if (!strcmp(name, "UID")) {
     e.uid = hashString(value);
+    e.hasUid = value[0] != 0;
   } else if (!strcmp(name, "DTSTART")) {
     readStamp(&e.start, params, value);
   } else if (!strcmp(name, "DTEND")) {
@@ -327,7 +385,7 @@ void IcsParser::handleLine(char* line) {
   } else if (!strcmp(name, "RECURRENCE-ID")) {
     readStamp(&e.recurrenceId, params, value);
   } else if (!strcmp(name, "STATUS")) {
-    e.cancelled = !strcmp(value, "CANCELLED");
+    e.cancelled = !strcasecmp(value, "CANCELLED");
   } else if (!strcmp(name, "EXDATE")) {
     char tz[48];
     paramValue(params, "TZID", tz, sizeof(tz));
@@ -357,7 +415,7 @@ static Instant stampInstant(const DateTime& dt, const TimeZone& zone) {
 void IcsParser::emit(const Pending& p, Instant start, Instant end, int64_t startDay, int64_t endDay, Instant key,
                      bool fromRule, bool allDay) {
   _stats.kept++;
-  Event ev;
+  Event ev{};
   ev.start = start;
   ev.end = end;
   ev.startDay = startDay;
@@ -365,6 +423,7 @@ void IcsParser::emit(const Pending& p, Instant start, Instant end, int64_t start
   ev.allDay = allDay;
   ev.fromRule = fromRule;
   ev.calendar = _calendar;
+  ev.isOverride = p.recurrenceId.present;
   ev.uid = p.uid;
   ev.recurrenceKey = key;
   copyString(ev.title, sizeof(ev.title), p.summary[0] ? p.summary : "(No title)");
@@ -385,14 +444,24 @@ void IcsParser::emit(const Pending& p, Instant start, Instant end, int64_t start
 void IcsParser::handleEventEnd() {
   Pending& p = *_ev;
   _stats.vevents++;
-  if (!p.start.present) return;
+  if (p.privateTitle && p.hasUid && !p.recurrenceId.present && !privateMaster(p.uid)) {
+    // A private exception alone must not mask its public siblings. If we
+    // run out of master slots, conceal every exception in this feed.
+    if (_privateCount < MAX_OVERRIDES) _privateMasters[_privateCount++] = p.uid;
+    else _maskAllOverrides = true;
+  }
+  // A cancelled instance can identify the original with RECURRENCE-ID
+  // alone. A replacement still needs its own DTSTART.
+  if (!p.start.present && !p.cancelled) return;
   if (p.recurrenceId.present) {
     // This VEVENT replaces one instance of a repeating event.
-    DateTime rid;
+    DateTime stamp;
+    if (!p.cancelled && !parseDateTime(p.start.value, &stamp)) return;
     TimeZone z;
-    if (parseDateTime(p.recurrenceId.value, &rid) && _overrideCount < 64) {
+    if (p.hasUid && parseDateTime(p.recurrenceId.value, &stamp)) {
       zoneFor(p.recurrenceId.tzid, &z);
-      _overrides[_overrideCount++] = {p.uid, stampInstant(rid, z)};
+      if (_overrideCount < MAX_OVERRIDES) _overrides[_overrideCount++] = {p.uid, stampInstant(stamp, z)};
+      else _stats.dropped++;
     }
     p.rrule[0] = 0;  // an override never repeats on its own
   }
@@ -507,15 +576,15 @@ void IcsParser::expand(const Pending& p) {
     emit(p, s, e, sd, ed, key, fromRule, false);
   };
 
-  Rule r;
-  if (p.rrule[0]) parseRule(p.rrule, &r);
-  if (!r.freq) {
+  if (!p.rrule[0]) {
     occurrence(start.day, false);
     return;
   }
-  if (r.unsupported || (r.freq == 4 && !r.nByMonth && r.nByDay)) {
+  Rule r;
+  parseRule(p.rrule, &r);
+  if (!r.freq || r.unsupported || (r.freq == 4 && !r.nByMonth && r.nByDay)) {
     _stats.unsupportedRules++;
-    occurrence(start.day, false);
+    occurrence(start.day, true);
     return;
   }
 
@@ -573,7 +642,8 @@ void IcsParser::expand(const Pending& p) {
       if (r.freq == 1 && r.nByMonthDay) {
         int y, m, d;
         civilFromDays(day, &y, &m, &d);
-        if (!inList(r.byMonthDay, r.nByMonthDay, d)) continue;
+        const int fromEnd = d - daysInMonth(y, m) - 1;  // -1 is the last day
+        if (!inList(r.byMonthDay, r.nByMonthDay, d) && !inList(r.byMonthDay, r.nByMonthDay, fromEnd)) continue;
       }
       if (r.hasUntil) {
         if (r.until.isDate || start.isDate) {
@@ -594,15 +664,6 @@ done:
 
 void IcsParser::finish() {
   endCalendar();
-  // Drop rule-made instances that a RECURRENCE-ID event replaced.
-  int w = 0;
-  for (int i = 0; i < _count; i++) {
-    bool replaced = false;
-    for (int j = 0; j < _overrideCount && _out[i].fromRule; j++)
-      if (_overrides[j].uid == _out[i].uid && _overrides[j].key == _out[i].recurrenceKey) replaced = true;
-    if (!replaced) _out[w++] = _out[i];
-  }
-  _count = w;
   // Sort: by first day, all-day first, then start time, then title.
   for (int i = 1; i < _count; i++) {
     Event key = _out[i];

@@ -14,7 +14,7 @@ import { allReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
 import { ECHO_HUB_CHECKED, ECHO_HUB_PATHS } from "@/lib/firmware-echo-hub";
 import { allFirmwareSlugs } from "@/lib/firmware-pages";
 import { film, guide, metadataCopy, published, updated as kitchenUpdated } from "@/lib/kitchen-calendar";
-import { guide as stickyGuide, published as stickyPublished, render as stickyRender } from "@/lib/sticky-calendar";
+import { guide as stickyGuide, updated as stickyUpdated, render as stickyRender } from "@/lib/sticky-calendar";
 import { usesSitemapEntries } from "@/lib/uses";
 import catalogJson from "../catalog.json";
 import { duplicatesBuildPage } from "@/lib/devices/canonical";
@@ -173,7 +173,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: site + guide, lastModified: DISPLAYS_UPDATED, changeFrequency: "monthly", priority: 0.8,
       images: [site + film.poster_href], videos: [calendarVideo("en")] },
-    { url: site + stickyGuide, lastModified: new Date(stickyPublished), changeFrequency: "monthly", priority: 0.78,
+    { url: site + stickyGuide, lastModified: new Date(stickyUpdated), changeFrequency: "monthly", priority: 0.78,
       images: [site + stickyRender.href] },
     { url: `${site}/displays`, lastModified: DISPLAYS_UPDATED, changeFrequency: "weekly", priority: 0.8 },
     ...editorialPosts.map((post) => ({
@@ -211,6 +211,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       { ...entry, url: site + paths.ja, alternates,
         lastModified: paths.ja === "/ja/resources/muse-on-a-raspberry-pi" ? entry.lastModified
           : paths.en === stickyGuide || project ? entry.lastModified : onGuideLaunch ? HOME_UPDATED : displayPage ? DISPLAYS_UPDATED : japaneseLastModified(entry.lastModified),
+        ...(paths.en === stickyGuide ? { images: [site + stickyRender.ja] } : {}),
         ...(paths.en === guide ? { videos: [calendarVideo("ja")] } : {}),
         ...(project ? { videos: [guideVideo(project, "ja")] } : {}),
       },

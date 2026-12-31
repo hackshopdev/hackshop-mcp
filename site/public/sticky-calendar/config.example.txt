@@ -21,6 +21,8 @@ ics_url = https://calendar.example.com/replace-with-your-secret-address/basic.ic
 timezone = America/Chicago
 
 # Optional. Remove the # to use a line.
+# Language of the agenda (en or ja). Errors and diagnostics use English.
+# language = en
 # Heading at the top of the screen:
 # title = Family calendar
 # Days shown, today included (1 to 7):

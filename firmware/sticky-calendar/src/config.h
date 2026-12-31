@@ -19,6 +19,7 @@ struct Config {
   int days = 4;             // today plus 3
   int refreshMinutes = 30;
   bool clock24 = false;
+  bool japanese = false;  // language = ja
   bool rotate180 = false;
   enum Panel { AUTO, SSD1677, SSD2677 } panel = AUTO;
 };
