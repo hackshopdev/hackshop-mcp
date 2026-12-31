@@ -129,7 +129,7 @@ export function sellerClick(href: string, pathname: string, device?: string | nu
 }
 
 const PLAN_PREVIEWS = new Set([
-  "top", "end", "planner", "model", "gallery", "gallery_inspector", "gadget_wall", "device", "new", "template",
+  "top", "end", "planner", "model", "gallery", "gallery_inspector", "gadget_wall", "device", "new", "template", "board_checker",
 ]);
 
 /** The public plan preview can be useful even if a visitor never saves a project. */

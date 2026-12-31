@@ -1,5 +1,5 @@
 // Shared by the rendered links and analytics. Only the fixed keys are reported.
-type Destination = { choice: string; href: string; text: string };
+type Destination = { choice: string; href: string; text: string; context?: string };
 type Shortcuts = { guide: string; title: string; links: Destination[] };
 
 const charm = { choice: "charm_build", href: "/ja/uses/ai-charm", text: "丸型チャームの部品と製作プラン →" };
@@ -19,11 +19,11 @@ export const guideShortcuts = new Map<string, Shortcuts>([
   ["/ja/resources/muse-gadgets-hajimekata", {
     guide: "starter", title: "どこから始めますか？",
     links: [
-      { choice: "compatibility", href: "/ja/tools/does-my-board-run-muse", text: "手持ちの型番で調べる →" },
-      { choice: "by_task", href: "/ja/use-cases/muse-assistant", text: "用途別に対応機種を比べる →" },
+      { choice: "compatibility", href: "/ja/tools/does-my-board-run-muse", context: "手持ちのボード", text: "型番で調べる" },
+      { choice: "by_task", href: "/ja/use-cases/muse-assistant#compare", context: "これから選ぶ", text: "用途で比べる" },
       { choice: "settings", href: "#settings", text: "アプリの設定" },
       { choice: "pairing", href: "#pairing", text: "ペアリング" },
-      charm,
+      { ...charm, text: "丸型チャームの作例" },
     ],
   }],
   ["/ja/resources/cardputer-adv-muse", {

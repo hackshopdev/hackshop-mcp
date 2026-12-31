@@ -335,7 +335,8 @@ describe("Japanese originals: content rules", () => {
 describe("Search journeys in the Japanese edition", () => {
   it("answers the community-device question before pairing and sends people to a board or project", async () => {
     const intro = (await render("muse-gadgets-hajimekata")).split('<aside class="editorial-answer">')[0];
-    expect(visibleText(intro)).toContain("コミュニティデバイスとは");
+    expect(visibleText(intro).split("コミュニティデバイスとは")).toHaveLength(2);
+    expect(visibleText(intro)).toContain("最初の一台");
     expect(hrefs(intro)).toEqual(expect.arrayContaining([
       "/ja/tools/does-my-board-run-muse", "/ja/uses/ai-charm", "/ja/resources/muse-on-a-raspberry-pi",
     ]));
@@ -378,6 +379,31 @@ it("reflects the current optional live calling mode in both the guide and FAQ", 
 });
 
 describe("Japanese guide shortcuts", () => {
+  it("leads with two tasks and keeps the starter's three board plans optional", async () => {
+    const html = await render("muse-gadgets-hajimekata");
+    const beforeArticle = html.split('<aside class="editorial-answer">')[0];
+    const start = beforeArticle.match(/<nav [^>]*data-guide-nav="starter"[^>]*>.*?<\/nav>/s)?.[0] ?? "";
+    expect(visibleText(beforeArticle.split(start)[0])).toContain("コミュニティデバイスとは");
+    expect(hrefs(start).slice(0, 2)).toEqual([
+      "/ja/tools/does-my-board-run-muse", "/ja/use-cases/muse-assistant#compare",
+    ]);
+    expect(visibleText(start)).toContain("手持ちのボード");
+    expect(visibleText(start)).toContain("これから選ぶ");
+    const picker = beforeArticle.match(/<details[^>]*>.*?<\/details>/s)?.[0] ?? "";
+    expect(picker).toMatch(/^<details(?![^>]*\bopen\b)[^>]*><summary>[^<]*製作プラン/);
+    expect(beforeArticle.indexOf(start)).toBeLessThan(beforeArticle.indexOf(picker));
+    expect(beforeArticle.replace(picker, "")).not.toContain('data-start-here="top"');
+    expect(picker).toContain('data-start-here="top"');
+    const devices = ["waveshare-esp32-s3-touch-amoled-1-75c", "m5stack-sticks3", "raspberry-pi-zero-2w"];
+    for (const device of devices) {
+      expect(hrefs(picker)).toContain("/ja/build/" + device);
+      expect(hrefs(html.split('data-start-here="end"')[1] ?? "")).toContain("/ja/build/" + device);
+    }
+    expect(html.indexOf('id="pairing"')).toBeLessThan(html.indexOf('data-start-here="end"'));
+    const pi = await render(translatedExample);
+    expect(pi.replace(/<details[^>]*>.*?<\/details>/gs, "")).toContain('data-start-here="top"');
+  });
+
   it.each([
     ["muse-battery-shouhi", ["#charm", "#diy", "#phone", "#start-here-end", "/ja/uses/ai-charm"]],
     ["muse-gadgets-hajimekata", ["#settings", "#pairing", "/ja/tools/does-my-board-run-muse", "/ja/uses/ai-charm"]],
