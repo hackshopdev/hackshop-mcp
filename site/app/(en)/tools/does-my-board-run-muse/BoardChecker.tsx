@@ -6,10 +6,12 @@ import { track } from "@/lib/analytics";
 import {
   BOARDS,
   SDK_DEVICES_README_URL,
+  SDK_LINUX_README_URL,
   SDK_REPO_URL,
   STATUS_LABEL,
   UNKNOWN_BOARD_CHECKS,
   boardById,
+  normalize,
   searchBoards,
   sureMatch,
   whatWorks,
@@ -40,6 +42,7 @@ const GROUPS: Array<{ title: string; test: (entry: BoardEntry) => boolean }> = [
 ];
 
 const NO_BOARDS: BoardEntry[] = [];
+const statusNames = { supported: "対応", experimental: "試験対応", "not-listed": "SDK 一覧に記載なし" };
 
 const STATUS_CLASS: Record<SupportStatus, string> = {
   supported: styles.statusSupported ?? "",
@@ -59,7 +62,6 @@ export function BoardChecker({
 }) {
   const ja = locale === "ja";
   const boards = useMemo(() => [...BOARDS, ...sdkBoards], [sdkBoards]);
-  const statusNames = { supported: "対応", experimental: "試験対応", "not-listed": "SDK 一覧に記載なし" };
   const [query, setQuery] = useState("");
   const [selection, setSelection] = useState<Selection>(null);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
@@ -158,9 +160,13 @@ export function BoardChecker({
               type="search"
               autoComplete="off"
               spellCheck={false}
-              placeholder={ja ? "例：SenseCAP Watcher、StickS3、Raspberry Pi 4" : "e.g. SenseCAP Watcher, StickS3, Raspberry Pi 4"}
+              placeholder={ja ? "例：ラズパイ５、スタックチャン" : "e.g. SenseCAP Watcher, StickS3, Raspberry Pi 4"}
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                // Never leave a different model's install command visible while editing.
+                if (selection) { setSelection(null); syncUrl({}); }
+                setQuery(event.target.value);
+              }}
               aria-controls={listId}
               aria-describedby={`${inputId}-hint`}
             />
@@ -169,7 +175,7 @@ export function BoardChecker({
             </button>
           </div>
           <p className={shared.hint} id={`${inputId}-hint`}>
-            {ja ? "機種名やチップ名を入力し、Enter キーを押すか候補を選んでください。" : "Type a name, model or chip. Press Enter or pick from the list."}
+            {ja ? "機種名や型番を入力して候補を選びます。Zero W と Zero 2 W、3B と 3B+ などの違いにご注意ください。" : "Type a name, model or chip. Press Enter or pick the exact revision, including any + or W suffix."}
           </p>
         </form>
 
@@ -218,19 +224,7 @@ export function BoardChecker({
 
       <div aria-live="polite">
         {selection?.kind === "board" ? (
-          ja ? <article className={styles.result} data-testid="checker-result">
-            <h2 ref={headingRef} tabIndex={-1}>{selection.entry.name}</h2>
-            <p>{statusNames[selection.entry.status]}</p>
-            <p>{[selection.entry.chip, selection.entry.display, selection.entry.memory].filter(Boolean).join(" · ")}</p>
-            <dl className={styles.works}>{japaneseFeatures(selection.entry).map(([label, value]) =>
-              <div key={label} className={styles.workRow}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-            {selection.entry.backup && <section><h3>事前バックアップ（SDK 資料より）</h3><CopyCommand locale="ja" command={selection.entry.backup} /></section>}
-            {selection.entry.build && <section><h3>{selection.entry.family === "linux" ? "インストールコマンド" : "ビルドコマンド"}</h3><CopyCommand locale="ja" command={selection.entry.build} /></section>}
-            {selection.entry.flashNotes.length > 0 && <details><summary>機種固有の注意事項（SDK 資料の英語原文）</summary><ul lang="en">{selection.entry.flashNotes.map(note => <li key={note}>{note}</li>)}</ul></details>}
-            {selection.entry.port && <p><Link href={`/ja/tools/esp32-port-finder?board=${selection.entry.id}`}>この機種の USB ポートを探す</Link></p>}
-            {links[selection.entry.id]?.map(link => <p key={link.deviceId}><Link href={"/ja" + (link.buildPage ?? link.boardPage ?? "/muse")}>{link.name} の製作情報</Link></p>)}
-            <a href={selection.entry.sdkUrl}>機種別の SDK 資料で対応機能と注意事項を確認</a>
-          </article> : <BoardResult entry={selection.entry} links={links[selection.entry.id] ?? []} headingRef={headingRef} />
+          <BoardResult entry={selection.entry} links={links[selection.entry.id] ?? []} headingRef={headingRef} locale={locale} />
         ) : null}
         {selection?.kind === "choose" && selection.query === query.trim() ? (
           <article className={styles.result} data-testid="checker-choose">
@@ -248,21 +242,77 @@ export function BoardChecker({
             </ul>
           </article>
         ) : null}
-        {selection?.kind === "unknown" ? ja ? <p role="status">「{selection.query}」は一覧にありません。メーカー名、チップ名、基板に印刷された型番でも検索できます。</p> : <UnknownResult query={selection.query} headingRef={headingRef} /> : null}
+        {selection?.kind === "unknown" && <UnknownResult query={selection.query} headingRef={headingRef} ja={ja} />}
       </div>
     </div>
   );
 }
 
-function BoardResult({
+function LinuxSetup({ entry, locale }: { entry: BoardEntry; locale: "en" | "ja" }) {
+  const ja = locale === "ja";
+  const pi = entry.id.startsWith("raspberry-pi-");
+  const setup = (ja ? "/ja" : "") + "/resources/muse-on-a-raspberry-pi#setup";
+  return <section className={styles.section}>
+    <h3>{ja ? "インストール前の確認" : "Before installing"}</h3>
+    {pi && <Link className={styles.primaryLink} href={setup}>
+      {ja ? "ラズパイのセットアップ手順を読む" : "Follow the Raspberry Pi setup guide"}
+    </Link>}
+    <p>{ja
+      ? <>まず <a href={SDK_LINUX_README_URL + "#install"}>Linux SDK の手順（英語）</a>に従い、対象の端末に <code>install.sh</code> をダウンロードして内容を確認します。</>
+      : <>Follow the <a href={SDK_LINUX_README_URL + "#install"}>Linux SDK instructions</a> to download and review <code>install.sh</code> on the target machine.</>}</p>
+    <p>{ja
+      ? <><strong>USER</strong> を、sudo 権限のない既存の専用ユーザー名に置き換えてください。Muse はそのユーザーの権限で、毎回の確認なしにコマンドを実行したり、ファイルを読み書き・削除したりできます。</>
+      : <>Replace <strong>USER</strong> with an existing dedicated account without sudo access. Muse can use that account’s permissions to run commands and read, change or delete files without asking each time.</>}</p>
+    <p>{ja
+      ? <>対話式の端末で実行し、入力が非表示の欄でのみ <a href="https://gadgets.muse.ai/settings/sdk-tokens">SDK トークン</a>を入力します。コマンドには含めないでください。</>
+      : <>Use an interactive terminal. Enter your <a href="https://gadgets.muse.ai/settings/sdk-tokens">SDK token</a> only at the hidden prompt to keep it out of command history.</>}</p>
+    {entry.build && <>
+      <h3>{ja ? "インストールコマンド" : "Install command"}</h3>
+      <CopyCommand command={entry.build} locale={locale} label="Linux install command" />
+    </>}
+    <p>{ja
+      ? "ペアリングが始まったら、10 分以内に Muse アプリでコミュニティデバイスを許可し、端末に表示された名前を選びます。接続後、まずは稼働時間を聞いてみましょう。"
+      : "When pairing opens, allow community devices in the Muse app and choose the displayed name within 10 minutes. Ask Muse for the machine’s uptime to check the connection."}</p>
+  </section>;
+}
+
+export function BoardResult({
   entry,
   links,
   headingRef,
+  locale,
 }: {
   entry: BoardEntry;
   links: ResolvedLink[];
   headingRef: RefObject<HTMLHeadingElement | null>;
+  locale: "en" | "ja";
 }) {
+  if (locale === "ja") return <article className={styles.result} data-testid="checker-result">
+    <div className={styles.resultHead}>
+      <span className={`${styles.status} ${styles.statusLarge} ${STATUS_CLASS[entry.status]}`}>{statusNames[entry.status]}</span>
+      <h2 ref={headingRef} tabIndex={-1}>{entry.name}</h2>
+      {(entry.chip || entry.display || entry.memory) && (
+        <p className={styles.specs}>{[entry.chip, entry.display, entry.memory].filter(Boolean).join(" · ")}</p>
+      )}
+    </div>
+    <dl className={styles.works}>{japaneseFeatures(entry).map(([label, value]) =>
+      <div key={label} className={styles.workRow}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    {entry.backup && <section><h3>事前バックアップ（SDK 資料より）</h3><CopyCommand locale="ja" command={entry.backup} /></section>}
+    {entry.family === "linux" ? <LinuxSetup entry={entry} locale={locale} />
+      : entry.build && <section><h3>ビルドコマンド</h3><CopyCommand locale="ja" command={entry.build} /></section>}
+    {entry.flashNotes.length > 0 && <details><summary>機種固有の注意事項（SDK 資料の英語原文）</summary><ul lang="en">{entry.flashNotes.map(note => <li key={note}>{note}</li>)}</ul></details>}
+    {entry.port && <p><Link href={`/ja/tools/esp32-port-finder?board=${entry.id}`}>この機種の USB ポートを探す</Link></p>}
+    <div className={styles.actions}>
+      {links.map(link => {
+        const href = link.buildPage ?? link.boardPage;
+        return href && <Link key={link.deviceId} href={"/ja" + href}
+          className={links.length === 1 ? styles.primaryLink : styles.secondaryLink}>
+          {link.name} の{link.buildPage ? "製作手順と部品表を見る" : "機種別情報を見る"}
+        </Link>;
+      })}
+      <a className={styles.secondaryLink} href={entry.sdkUrl}>SDK の対応機能と注意事項を確認（英語）</a>
+    </div>
+  </article>;
   const rows = whatWorks(entry);
   const price = entry.deviceIds.map((id) => BOARD_PRICES[id]).find(Boolean) ?? null;
   // One hackshop page: show it as buttons. Several (the generic Linux entry): list them.
@@ -299,9 +349,9 @@ function BoardResult({
         ))}
       </dl>
 
-      {entry.build || entry.buildNote ? (
+      {entry.family === "linux" ? <LinuxSetup entry={entry} locale={locale} /> : entry.build || entry.buildNote ? (
         <div className={styles.section}>
-          <h3>{entry.family === "linux" ? "Install command" : "Build command"}</h3>
+          <h3>Build command</h3>
           {entry.build ? <CopyCommand command={entry.build} label="build command" /> : null}
           {entry.buildNote ? <p className={shared.hint}>{entry.buildNote}</p> : null}
           {entry.family === "esp32" ? (
@@ -361,7 +411,7 @@ function BoardResult({
           Muse SDK docs
         </a>
       </div>
-      {links.length === 0 && entry.status !== "not-listed" ? (
+      {links.length === 0 && entry.status !== "not-listed" && entry.family !== "linux" ? (
         <p className={shared.hint}>hackshop doesn&apos;t have a build page for this board yet. The SDK docs cover it.</p>
       ) : null}
       {links.length > 1 ? (
@@ -383,10 +433,22 @@ function BoardResult({
 function UnknownResult({
   query,
   headingRef,
+  ja,
 }: {
   query: string;
   headingRef: RefObject<HTMLHeadingElement | null>;
+  ja: boolean;
 }) {
+  const pi = normalize(query).startsWith("raspberry pi");
+  if (pi || ja) return <article className={styles.result} data-testid="checker-result">
+    <div className={styles.resultHead}>
+      <h2 ref={headingRef} tabIndex={-1}>{ja ? `「${query}」は一覧にありません` : `No exact listing for “${query}”`}</h2>
+      <p>{ja
+        ? "基板に印刷された機種名と型番を末尾まで確認し、もう一度検索してください。別の機種の手順は使わないでください。"
+        : "Check the full model and suffix printed on your board. Only use instructions that match your model."}</p>
+    </div>
+    {pi && <a href={SDK_LINUX_README_URL}>{ja ? "Linux SDK の対応機種を見る（英語）" : "Check the Linux SDK’s list of models"}</a>}
+  </article>;
   return (
     <article className={styles.result} data-testid="checker-result">
       <div className={styles.resultHead}>

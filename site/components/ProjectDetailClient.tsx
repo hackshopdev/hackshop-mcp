@@ -2,6 +2,7 @@
 
 import { BuildElsewhere } from "./BuildElsewhere";
 import { modelReferenceLabel } from "@/lib/build-guide";
+import { ProjectTitle } from "./ProjectTitle";
 import { BuildProgress } from "./BuildProgress";
 import { BuildReminder } from "./BuildReminder";
 import { Checkpoint } from "./Checkpoint";
@@ -198,14 +199,7 @@ function ProjectEditor({ id, auth, openedId }: {
     <ProjectShell>
       <header className={styles.projectsHero}>
         <h1 className={styles.eyebrow}>My build · {projectStatusLabel(project.status)}</h1>
-        <input
-          className={styles.input}
-          aria-label="Project title"
-          value={project.title}
-          maxLength={120}
-          onChange={(event) => update({ title: event.target.value })}
-          style={{ fontSize: 28, fontWeight: 800 }}
-        />
+        <ProjectTitle locale="en" value={project.title} onChange={title => update({ title })} />
         <p className={styles.muted} style={{ marginTop: 10 }}>
           {plan.name} · {saveLabel}
         </p>
@@ -385,14 +379,7 @@ function IdeaProjectView({
     <ProjectShell>
       <header className={styles.projectsHero}>
         <p className={styles.eyebrow}>Saved idea · no board yet</p>
-        <input
-          className={styles.input}
-          aria-label="Project title"
-          value={project.title}
-          maxLength={120}
-          onChange={(event) => onChange({ title: event.target.value })}
-          style={{ fontSize: 28, fontWeight: 800 }}
-        />
+        <ProjectTitle locale="en" value={project.title} onChange={title => onChange({ title })} />
         <p className={styles.muted} style={{ marginTop: 10 }}>
           {saveLabel}
         </p>

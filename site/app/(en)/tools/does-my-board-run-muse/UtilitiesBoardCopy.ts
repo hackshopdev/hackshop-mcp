@@ -4,8 +4,12 @@ export function japaneseFeatures(entry: BoardEntry) {
   if (entry.status === "not-listed") return [["対応状況", "SDK の対応一覧にないため、機能は未確認です。"]];
   if (entry.indexOnly) return [["対応状況", "SDK の対応一覧に掲載されています。機能の詳細は SDK の機種別資料で確認してください。"]];
   if (entry.family === "linux") return [
-    ["必要な環境", "Bluetooth LE、sudo を利用できるアカウント、Raspberry Pi OS Bullseye 以降、Debian 11 以降、または Ubuntu 22.04 以降"],
-    ["機能", "端末の状態確認やファイル操作。画面・音声・カメラの機能は Linux SDK に含まれません。"],
+    ["OS", entry.id === "raspberry-pi-zero-w"
+      ? "初代 Zero W（ARMv6）には 32ビット版 Raspberry Pi OS（Bullseye 以降）を使います。64ビット版や Debian の armhf 版では動作しません。"
+      : "機種に合う Raspberry Pi OS（Bullseye 以降）、Debian 11 以降、Ubuntu 22.04 以降など、SDK 対応の OS を使います。"],
+    ["事前準備", "Bluetooth LE、信頼できるネットワーク、Python 3.9 以降、インストール用の管理者権限、ペアリング用の Muse アプリが必要です。"],
+    ["標準機能", "コマンドの実行、ファイル操作、端末の状態確認ができます。"],
+    ["音声通話（任意）", "ペアリング後に voice-call を使うには、割り当てられた VM の ID が必要です。マイクとスピーカーを使うリアルタイム通話には musegadget[voice] と PortAudio も必要です。"],
   ];
   return [
     ...(entry.family === "ble" ? [["接続", "Muse アプリと Bluetooth LE で接続（試験対応）"]] : []),

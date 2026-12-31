@@ -101,7 +101,7 @@ describe("The work immediately after save", () => {
     expect(html).toContain('checked=""');
     const card = renderToStaticMarkup(createElement(ResumeProjectJa, { project: { ...draft, checklist: { parts: true } } }));
     expect(card).toContain(`href="/ja/projects/${draft.id}#step-2"`);
-    expect(card).toContain("microSDカードにOSを書き込む");
+    expect(card).toContain("OSの確認と必要に応じたmicroSDカードの準備");
     expect(card).toContain("完了した工程 1 / 7");
     expect(card).not.toContain("private description");
   });

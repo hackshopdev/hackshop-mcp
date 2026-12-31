@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { PiStartup } from "./PiStartup";
 import { track } from "@/lib/analytics";
 import { hardwareSteps } from "@/lib/japanese/HardwareSteps";
 import type { PartStatus, Project } from "@/lib/projects/types";
@@ -33,6 +34,7 @@ export function BuildProgress({ project, steps, locale, localizedTitles = false,
   const researchStep = steps.findIndex(step => step.id === "research") + 1;
   const research = researchStep > 0;
   const checkModel = reviewingParts && research;
+  const bootStep = steps.findIndex(step => step.id === "sd-card") + 1;
   const inventory = reviewParts(reviewingParts && parts ? parts : [], project.parts);
   const { board, required, have, ordered } = inventory;
   const status = board ? project.parts[board.id] ?? "need" : undefined;
@@ -96,6 +98,8 @@ export function BuildProgress({ project, steps, locale, localizedTitles = false,
             : (ja ? "部品表と型番・数量を照らし合わせてからチェックしてください。" : "Check the model and quantity against the list before ticking this box.")}</p>}
         </div>
       )}
+      {bootStep > 0 && nextStep && !project.checklist["sd-card"] &&
+        <PiStartup locale={locale} surface="project" step={bootStep} />}
       {nextStep ? (
         <a href={checkModel ? `#step-${researchStep}` : reviewingParts ? "#parts" : `#step-${nextStep.number}`}
           onClick={() => track("build_next_step_clicked", { locale, cta_surface: "project", destination: reviewingParts && !research ? "parts" : "step" })}>

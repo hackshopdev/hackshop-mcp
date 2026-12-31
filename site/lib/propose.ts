@@ -34,7 +34,7 @@ FORMATTING — software_guide_md (NEW, operational architecture):
   ## Interface
   How does the user actually interact with this? (web UI on port 8080? REST API? Native mobile app? SSH terminal? Bluetooth pairing via a phone app? ROS topic publish? Voice command via Home Assistant?). Name the specific port / endpoint / app where applicable. 2-4 lines.
   ## Deploy
-  Where does the software run, how is it powered, what does it depend on? (e.g. "Pi Zero W boots from microSD running Raspberry Pi OS Lite, draws ~1.5W from a 5V/2A USB power supply, requires only Wi-Fi for outbound HTTPS to Google Calendar; LAN-only otherwise"). Mention firmware / OS specifically. 2-4 lines.
+  Where does the software run, how is it powered, what does it depend on? (e.g. "Pi Zero 2 W boots from microSD running Raspberry Pi OS Lite, draws ~1.5W from a 5V/2A USB power supply, requires only Wi-Fi for outbound HTTPS to Google Calendar; LAN-only otherwise"). Mention firmware / OS specifically. 2-4 lines.
   ## Maintain
   What breaks, how often, what to expect. Cover firmware update cadence, common failure modes, what's recoverable. (e.g. "Firmware updates rare; main breakage is the Wi-Fi credential expiry — re-flash the SD card in 5 min if it fails"). 2-4 lines.
   ## Always-on?
@@ -50,7 +50,7 @@ GENERAL:
 - Only pick from the candidate list. Do not invent devices.
 - "why_this_fits" must mention the user's idea explicitly.
 - Respect constraints: "e-paper preferred" -> prioritize e-ink tag; "low power" -> prioritize low-power tag.
-- Display HATs (Waveshare, Pimoroni Inky) need a host SBC; pair with raspberry-pi-zero-2w.
+- Display HATs (Waveshare, Pimoroni Inky) need a compatible host. Verify the exact HAT and driver before suggesting a Raspberry Pi Zero 2 W (raspberry-pi-zero-2w). Never substitute it for a requested original Zero W.
 - If candidates are weak, say so in rationale_md rather than padding.`;
 
 interface SamplerPick {

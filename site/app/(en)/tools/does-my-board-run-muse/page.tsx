@@ -43,7 +43,11 @@ const SDK_STATUS_LABEL: Record<string, string> = { official: STATUS_LABEL.suppor
 const FAQ: FaqItem[] = [
   {
     question: "Which boards does Meta's Muse support?",
-    answer: `The ESP32 Device SDK lists ${SDK_COUNTS.esp32} boards, ${SDK_COUNTS.experimental} of them experimental. They range from the ESP32-C5 DevKitC-1 with a status light to full-UI boards like the SenseCAP Watcher, M5Stack StickS3 and Stack-Chan, e-paper boards like the reTerminal E1003, and ESP32-P4 touch screens from Waveshare. Meta's Beken and Zephyr SDKs add two experimental Bluetooth gadgets: Beken's BK7258 AI Toy dev board and the Seeed XIAO nRF54L15 Sense. The Linux SDK runs on a Raspberry Pi 3B+, 4, 5 or Zero 2 W and on other Linux computers with Bluetooth LE.`,
+    answer: `The ESP32 Device SDK lists ${SDK_COUNTS.esp32} boards, ${SDK_COUNTS.experimental} of them experimental. They range from the ESP32-C5 DevKitC-1 with a status light to full-UI boards like the SenseCAP Watcher, M5Stack StickS3 and Stack-Chan, e-paper boards like the reTerminal E1003, and ESP32-P4 touch screens from Waveshare. Meta's Beken and Zephyr SDKs cover two experimental Bluetooth gadgets, the BK7258 AI Toy dev board and the Seeed XIAO nRF54L15 Sense. The Linux SDK lists Raspberry Pi 3B+, 4, 5, Zero 2 W and Zero W. Other computers need Bluetooth LE and a supported Linux distribution.`,
+  },
+  {
+    question: "Can the original Raspberry Pi Zero W run Muse?",
+    answer: "Yes. Its ARMv6 processor requires 32-bit Raspberry Pi OS. The 64-bit image and Debian armhf are incompatible. Check the marking on the board and choose Zero W or Zero 2 W in the checker for the right setup.",
   },
   {
     question: "Does Muse work on an ESP32-C3 or an ESP8266?",
@@ -71,7 +75,7 @@ const FAQ: FaqItem[] = [
       "Exactly ESP-IDF 6.0.3. The SDK says other versions aren't supported, so don't install the latest by default. The experimental ESP-Mosaico is the exception: its ESP32-S31 needs an ESP-IDF master build.",
   },
   {
-    question: "Does Muse answer out loud?",
+    question: "Does Muse answer out loud on an ESP32?",
     answer: REPLIES_TEXT,
   },
   {
@@ -104,13 +108,13 @@ export default function DoesMyBoardRunMusePage() {
       intro={
         <>
           <p>
-            If it&apos;s one of the <strong>{SDK_COUNTS.esp32} boards</strong> in Meta&apos;s Muse Gadgets ESP32
-            SDK, yes: from the ESP32-C5 DevKitC-1 to the SenseCAP Watcher, M5Stack StickS3 and Stack-Chan, and many
-            of them install from your browser. A{" "}
-            <strong>Raspberry Pi 3B+, 4, 5 or Zero 2 W</strong>, or any Linux computer with Bluetooth LE, runs the
-            Linux SDK, and Meta&apos;s Beken and Zephyr SDKs add two experimental Bluetooth gadgets.
+            Search the model printed on your board to check support, setup steps and backup requirements.
+            Meta&apos;s Muse SDKs list <strong>{SDK_COUNTS.esp32} ESP32 boards</strong> and two experimental Bluetooth gadgets.
           </p>
-          <p>Search your board to see what works on it, how to build it and what to watch for when you flash.</p>
+          <p>
+            The Linux SDK supports <strong>Raspberry Pi 3B+, 4, 5, Zero 2 W and Zero W</strong>.
+            The original Zero W needs 32-bit Raspberry Pi OS.
+          </p>
         </>
       }
       toolLabel="Muse board checker"

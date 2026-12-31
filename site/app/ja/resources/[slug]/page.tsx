@@ -25,7 +25,7 @@ type Translation = { bodyHtml: string; faq: { q: string; a: string }[] };
 const translations: Record<string, Translation> = bodies;
 const japanesePublicationDate = "2026-12-11";
 function japaneseUpdate(slug: string) {
-  return slug === "muse-on-a-raspberry-pi" ? "2026-12-29" : japanesePublicationDate;
+  return slug === "muse-on-a-raspberry-pi" ? "2026-12-31" : japanesePublicationDate;
 }
 
 export const dynamicParams = false;

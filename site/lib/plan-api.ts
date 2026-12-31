@@ -73,6 +73,7 @@ export interface PlanUseCase {
 }
 
 export interface PlanResponse {
+  raspberry_pi?: import("./core/device-names").PiNotice;
   requested_board?: {
     device_id: string;
     name: string;

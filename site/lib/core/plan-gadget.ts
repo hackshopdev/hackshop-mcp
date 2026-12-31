@@ -12,7 +12,7 @@ import {
   type BuildGuideResult,
 } from "./build-guides.js";
 import { REFUSED_JAPANESE_FEATURES } from "./japanese-terms.js";
-import { aiBoardsInIdea, aiBoardsIn, mentionedBoards, namedOwnedBoards } from "./device-names.js";
+import { aiBoardsInIdea, aiBoardsIn, mentionedBoards, namedOwnedBoards, piGuidance, piNotice, raspberryPiModel, type PiNotice } from "./device-names.js";
 import { findFirmwarePlaybooks } from "./firmware-tools.js";
 import { findReverseEngineeringExamples } from "./reverse-engineering-tools.js";
 import {
@@ -243,6 +243,8 @@ export interface PlanGadgetOutput {
   warnings: string[];
   /** Instructions for the calling agent: which tools or fields to use next. */
   agent_hints: string[];
+  /** An ambiguous or uncatalogued Pi cannot use a nearby model's build plan. */
+  raspberry_pi?: PiNotice;
   /** An explicitly named board. It may differ from the best feature or budget match. */
   requested_board?: {
     device_id: string;
@@ -812,8 +814,11 @@ export function planGadget(
   ];
   const plannable = ctx.platforms.flatMap((platform) => platform.boards.map((board) => board.device_id));
   const plannerDevices = ctx.catalog.filter(device => plannable.includes(device.id));
-  const mentioned = mentionedBoards(idea, plannerDevices);
-  const requested = mentioned.uncertain ? undefined : catalogById.get(mentioned.ids[0] ?? namedPi(idea) ?? "");
+  const pi = raspberryPiModel(idea);
+  const mentioned = mentionedBoards(idea, plannerDevices, pi);
+  const issue = pi && pi.status !== "supported" && !mentioned.ids.some(id => !id.startsWith("raspberry-pi-"))
+    ? piNotice(pi, ctx.siteUrl) : undefined;
+  const requested = mentioned.uncertain || issue ? undefined : catalogById.get(mentioned.ids[0] ?? "");
   const owned = new Set([
     ...(input.owned_device_ids ?? []).filter((id) => catalogById.has(id)),
     ...namedOwnedBoards(idea, plannerDevices),
@@ -862,7 +867,7 @@ export function planGadget(
   const budgeted = budgetUsd !== undefined;
   const anyWorkableWithinBudget = !budgeted ||
     workable.some((candidate) => candidate.withinBudget === true);
-  const selected = keepFeatured(ensureNeedCoverage(candidates, input.limit, needs, sort), workable);
+  const selected = issue ? [] : keepFeatured(ensureNeedCoverage(candidates, input.limit, needs, sort), workable);
 
   const picks = selected.map((candidate) => {
     const printables = ctx.printablesFor(candidate.device, ctx.siteUrl);
@@ -945,7 +950,8 @@ export function planGadget(
   }
   // A size or budget says where and how much, not what the gadget does: an
   // idea with no recognised need is never a match, whatever else is given.
-  const unrecognised = idea.trim().length > 0 && needs.length === 0 && outOfScope.length === 0;
+  const unrecognised = !issue && idea.trim().length > 0 && needs.length === 0 && outOfScope.length === 0;
+  if (issue) warnings.unshift(issue.warning);
   if (unrecognised) warnings.push(UNKNOWN_IDEA_WARNING);
   // The project runs its own firmware: every pick here would install Muse instead.
   const ownFirmware = chosenUseCase?.own_firmware === true;
@@ -955,7 +961,7 @@ export function planGadget(
   if (ownFirmware || resemblesOwnFirmware) warnings.push(OWN_FIRMWARE_WARNING);
   if (chosenUseCase?.extras_note) warnings.push(chosenUseCase.extras_note);
   // Out of scope and the top pick meets none of the needs: nothing here does the job.
-  const noneMet = ownFirmware || namedAiBoards.length > 0 || (outOfScope.length > 0 &&
+  const noneMet = Boolean(issue) || ownFirmware || namedAiBoards.length > 0 || (outOfScope.length > 0 &&
     !needs.some((need) => selected[0]?.satisfied.includes(need)));
   const fit: PlanFit = unrecognised
     ? "unknown"
@@ -981,7 +987,7 @@ export function planGadget(
     ctx,
   });
   const reusePointers = related.tools.some((tool) => tool.tool !== "find_build_guides");
-  const useCase = chosenUseCase
+  const useCase = issue ? null : chosenUseCase
     ? useCaseSummary(chosenUseCase.slug, request.useCaseFrom ?? "input", ctx)
     : suggestedUseCase
       ? useCaseSummary(suggestedUseCase, "idea", ctx)
@@ -1010,6 +1016,7 @@ export function planGadget(
   // affordable substitute can still be the wrong model, and a feature match
   // may be too large, unavailable or priced in a currency we did not apply.
   const clarify: string[] = [];
+  if (issue) clarify.push(piGuidance(issue));
   if (confirmModel) {
     clarify.push("Confirm the exact board with the person before starting a build. Explain any differences in the available alternatives.");
   }
@@ -1065,6 +1072,7 @@ export function planGadget(
     notes,
     warnings,
     agent_hints: agentHints,
+    ...(issue && { raspberry_pi: issue }),
     ...(requested ? { requested_board: {
       device_id: requested.id, name: requested.name, selected: selectedModel, stock: requested.stock ?? null,
       build_page_url: ctx.siteUrl.replace(/\/+$/, "") + "/build/" + requested.id,
@@ -1087,7 +1095,8 @@ export function planGadget(
       max_devices_per_token: platform.terms.max_devices_per_token,
       selling_allowed: platform.terms.selling_allowed,
     })),
-    next_steps: ownFirmware && useCase
+    next_steps: issue ? clarify
+      : ownFirmware && useCase
       ? ownFirmwareSteps(useCase)
       : noneMet ? outOfScopeSteps(related)
       : clarify.length ? clarify
@@ -1329,12 +1338,9 @@ function detectReuse(idea: string): string | null {
 
 /** A single named model is a preference, not evidence of ownership. */
 function namedPi(idea: string): string | undefined {
-  const source = idea.normalize("NFKC");
-  const matches = [...source.matchAll(/(?:ラズパイ|ラズベリーパイ|\braspberry[ -]*pi|\brpi)\s*(zero[ -]*2[ -]*w|4(?:[ -]*(?:model[ -]*)?b)?|5)(?![a-z0-9])/gi)];
-  if (matches.length !== 1 || /(?:\b(?:not|without|except|avoid)\b|以外|使わない|除く|不要)/i.test(source)) return undefined;
-  const model = matches[0]?.[1]?.toLowerCase();
-  if (!model) return undefined;
-  return model.startsWith("4") ? "raspberry-pi-4b" : model === "5" ? "raspberry-pi-5" : "raspberry-pi-zero-2w";
+  const pi = raspberryPiModel(idea);
+  if (pi?.status !== "supported" || /(?:\b(?:not|without|except|avoid)\b|以外|使わない|除く|不要)/i.test(idea)) return undefined;
+  return pi.deviceId;
 }
 
 export function inferNeeds(idea: string): Need[] {
@@ -1960,7 +1966,7 @@ function nextSteps(picks: PlanGadgetOutput["picks"]): string[] {
   for (const warning of first?.warnings ?? []) steps.push(`Before flashing: ${warning}`);
   if (first?.platform_id === "muse-linux") {
     steps.push(
-      "On the machine: download install.sh, read it, then run `bash install.sh --sdk-token mgst_...` (use --run-as with a dedicated low-privilege user).",
+      "Download and review install.sh on the Linux machine. Run `bash install.sh --run-as USER`, replacing USER with the name of an existing dedicated unprivileged account. Enter the token only at the masked local prompt.",
       "Pair from the Muse app within 10 minutes.",
     );
   } else if (first) {

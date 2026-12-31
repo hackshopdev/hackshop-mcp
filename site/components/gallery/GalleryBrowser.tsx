@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { GalleryItem, GalleryLocale } from "@/lib/gallery";
 import { filterDevices } from "@/lib/devices/search";
+import { piGuideFor } from "@/lib/search/match";
 import { track } from "@/lib/analytics";
 import styles from "./gallery.module.css";
 
@@ -106,6 +107,7 @@ export function GalleryBrowser({ items, locale }: { items: GalleryItem[]; locale
   const categories = Array.from(new Map(items.map(item => [item.category, item.categoryLabel])).entries())
     .sort((a, b) => a[1].localeCompare(b[1], locale));
   const results = filterDevices(items, query).filter(item => !category || item.category === category);
+  const help = !results.length && piGuideFor(query, locale);
   if (sort === "name") results.sort((a, b) => a.name.localeCompare(b.name, locale, { numeric: true }));
   return <section className={styles.collection} aria-labelledby="gallery-heading">
     <h2 id="gallery-heading">{ja ? "すべての機器" : "All hardware"}</h2>
@@ -127,7 +129,9 @@ export function GalleryBrowser({ items, locale }: { items: GalleryItem[]; locale
       </label>
     </div>
     <p className={styles.count} role="status">{ja ? `${items.length}件中 ${results.length}件` : `${results.length} of ${items.length} devices`}</p>
-    {!results.length && <div className={styles.empty}><p>{ja ? "条件に合う機器がありません。" : "No devices match your search."}</p>
+    {!results.length && <div className={styles.empty}>
+      {help ? <p>{help.message} <Link href={help.href} prefetch={false}>{help.label}</Link></p>
+        : <p>{ja ? "条件に合う機器がありません。" : "No devices match your search."}</p>}
       <button type="button" onClick={() => { setQuery(""); setCategory(""); }}>{ja ? "検索条件をクリア" : "Clear search and filters"}</button>
     </div>}
     <ul className={styles.grid}>{results.map(item =>

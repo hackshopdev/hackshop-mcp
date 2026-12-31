@@ -450,7 +450,11 @@ function buildSteps(args: {
 
   if (args.platform.sdk_path === "linux") {
     return [
-      partsStep(args.parts),
+      {
+        ...partsStep(args.parts),
+        title: "Check what you already have",
+        why: "Start with your existing machine, its power supply and boot storage. Check Bluetooth LE and network access before ordering anything.",
+      },
       ...(partIdsMatching(args.parts, SD_CARD).length > 0 ? [sdCardStep()] : []),
       assembleStep(args.platform, args.board, args.printables),
       tokenStep(args.platform, "linux"),
@@ -510,7 +514,7 @@ function tokenStep(
     ? ` If you install from the web flasher instead, it asks for the token and sends it to the board over USB.`
     : "";
   const body = mode === "linux"
-    ? `${create} The Linux installer takes it as \`--sdk-token mgst_YOUR_TOKEN\`. ${never}`
+    ? `${create} Keep it private. Enter it only at the local installer's hidden prompt, outside the command line, chat and build notes. ${never}`
     : mode === "beken"
       ? `${create} The BK7258 keeps it on the board, not in the image: after flashing, send \`ap_cmd sdktoken mgst_YOUR_TOKEN\` on the USB TO UART console at 115200 baud. ${never}`
       : mode === "zephyr"
@@ -521,6 +525,7 @@ function tokenStep(
     id: "token",
     title: "Get your Muse SDK token",
     why: "Muse gadgets pair with your account by using a private SDK token.",
+    ...(mode === "linux" ? { body_ja: "SDKトークンは、端末でインストーラーが入力を求めたときだけ、非表示の欄に入力します。コマンド、チャット、製作記録には書かないでください。" } : {}),
     body_md: body,
     commands: [],
     links: [
@@ -865,10 +870,12 @@ function assembleStep(
   if (platform?.sdk_path === "linux") {
     return {
       id: "assemble",
-      title: "Put it together",
+      title: "Check power and connectivity",
+      title_ja: "電源と接続を確認する",
       why: "The Linux gadget needs storage, power and Bluetooth ready before pairing.",
       body_md:
-        "Put the board in its case, insert the flashed SD card if it uses one, connect the power supply and attach a USB Bluetooth LE adapter if the machine does not have Bluetooth built in.",
+        "Keep a working machine as it is. For a new setup, connect prepared storage with the power off, then start the machine. Confirm you can log in and use your network. Check Bluetooth LE is available before pairing.",
+      body_ja: "起動済みの機器はそのまま使います。新規の場合は電源を切った状態で準備した記憶媒体を取り付け、起動します。ログインとネットワーク接続を確かめ、ペアリングの前にBluetooth LEが使えることを確認します。",
       commands: [],
       links: [],
     };
@@ -969,10 +976,13 @@ const SD_CARD = /microsd|sd card/i;
 function sdCardStep(): BuildPlanStep {
   return {
     id: "sd-card",
-    title: "Write the SD card",
-    why: "The board starts from this card, and you need its login and network before you can install anything.",
+    title: "Check the OS or prepare a spare card",
+    title_ja: "OSの確認と必要に応じたmicroSDカードの準備",
+    why: "A Pi with a compatible system can keep its current boot media.",
     body_md:
-      "In Raspberry Pi Imager, choose your board and Raspberry Pi OS Lite (64-bit). In the settings, enter a hostname, a username and password and your Wi-Fi, and turn on SSH. Then write the card, which erases it. After the board starts, connect from your computer with `ssh USER@HOSTNAME.local`.",
+      "**Already boots?** If your Pi runs Raspberry Pi OS Bullseye or later with Python 3.9 or later, do not rewrite its card. Confirm network access, Bluetooth LE and a working login. For another OS, check the Linux SDK requirements first.\n\n" +
+      "**New setup?** Writing an image erases the selected drive. Back up anything you need and confirm the target model and drive. With a spare card, use Raspberry Pi Imager to select your exact model and a compatible Raspberry Pi OS. Set the login and network, enabling SSH only for remote access. Keep the original card safe.",
+    body_ja: "すでに起動していて、Raspberry Pi OS Bullseye以降とPython 3.9以降を使っていれば、カードを書き直す必要はありません。ネットワーク、Bluetooth LE、ログインを確認します。ほかのOSはLinux SDKの対応条件を確認してください。新しく書き込むと対象のデータが消去されます。先にバックアップを取り、元のカードは保管します。予備のカードを使い、Raspberry Pi Imagerで機種・OS・書き込み先を確認します。",
     commands: [],
     links: [{ label: "Raspberry Pi: getting started", url: "https://www.raspberrypi.com/documentation/computers/getting-started.html" }],
   };
@@ -982,13 +992,14 @@ function linuxInstallStep(platform: Platform): BuildPlanStep {
   return {
     id: "install",
     title: "Install the Linux SDK",
-    why: "The installer creates the Muse gadget service and gives Muse a bounded command surface on the machine.",
+    why: "Muse can run commands and change files with the selected account’s permissions.",
     body_md:
-      "Download `install.sh`, read it, then run it with `mgst_YOUR_TOKEN`. Use `--run-as USER` with a dedicated low-privilege user unless you intentionally want Muse to have the install account's permissions.",
+      "Download and review `install.sh` before running it. Replace `USER` with an existing dedicated low-privilege account. If you haven’t set one up, stop here. Confirm which permissions you’re granting. In an interactive terminal, enter the SDK token at the hidden prompt.",
+    body_ja: "インストーラーを実行する前に内容を読みます。Museは指定したユーザーの権限でコマンドを実行し、ファイルを変更できます。USERは権限を絞った既存の専用アカウント名に置き換えてください。未準備なら先に進まず、権限を確認します。トークンは端末で入力を求められたときに非表示で入力します。",
     commands: [
       "curl -fsSL https://raw.githubusercontent.com/meta/muse-gadget-sdk/main/linux/install.sh -o install.sh",
       "less install.sh",
-      "bash install.sh --sdk-token mgst_YOUR_TOKEN",
+      "bash install.sh --run-as USER",
     ],
     links: [
       { label: "Linux SDK docs", url: platform.docs_url },
@@ -1413,7 +1424,7 @@ function linuxAssembly(parts: BuildPlanPart[], trySaying: string[]): AssemblySte
     steps.push(assemblyStep({
       action: "insert",
       part_ids: storage,
-      instruction: "Insert the microSD card you flashed with Raspberry Pi Imager.",
+      instruction: "If the Pi already boots, leave its storage in place. For a new setup, insert the prepared microSD card with the Pi powered off.",
       check: "Storage is fully seated.",
       connector: "microSD",
       pose: "Contacts facing the board, label facing out.",
@@ -1583,7 +1594,7 @@ function buildAgentBrief(args: Omit<BuildPlan, "agent_brief_md"> & {
       ? ["- Hackshop has no Muse install for this device. Match its exact model and read the firmware references before changing anything; destructive steps are for the human."]
       : args.platform.sdk_path === "linux"
       ? [
-        "- Use `mgst_YOUR_TOKEN` as the placeholder. Never commit a real token.",
+        "- Keep the token out of commands and chat. Leave the hidden installer prompt to the human.",
         "- Confirm the existing Linux environment and follow the Linux setup steps for this model.",
       ]
       : [

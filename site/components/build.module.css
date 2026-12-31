@@ -540,3 +540,16 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.projectName {
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  resize: none;
+  line-height: 1.25;
+}
+.projectsHero .projectName {
+  font-size: clamp(1.25rem, 5vw, 1.75rem);
+  font-weight: 800;
+}

@@ -1,5 +1,7 @@
+import { boardPath } from "../board-slugs";
 import { englishQuery } from "../core/japanese-terms";
-import { normalize } from "../search/match";
+import { raspberryPiModel } from "../core/device-names";
+import { decimalModel, normalize } from "../search/match";
 
 export type SearchDevice = {
   id: string;
@@ -12,13 +14,14 @@ export type SearchDevice = {
 export function filterDevices<T extends SearchDevice>(devices: T[], query: string): T[] {
   const search = normalize(query);
   if (!search) return devices.slice();
+  const pi = raspberryPiModel(query);
+  if (pi && pi.status !== "supported") return [];
   const english = englishQuery(query);
   const queries = [search, ...(english ? [normalize(english)] : [])].map(text => text.split(" "));
   return devices.filter(d => {
-    const words = normalize([d.name, d.id, d.category, d.categoryLabel, d.modelNumbers].join(" "));
-    // The Waveshare 1.75 and 1.75C need different firmware. A decimal
-    // model suffix must match the whole token, even during a partial search.
-    return queries.some(terms => terms.every(term => /^\d+\.\d+[a-z]?$/.test(term)
+    if (pi && pi.deviceId !== d.id) return false;
+    const words = normalize([d.name, d.id, d.category, d.categoryLabel, d.modelNumbers, boardPath(d.id) ? "muse" : ""].join(" "));
+    return queries.some(terms => terms.every(term => decimalModel(term)
       ? ` ${words} `.includes(` ${term} `) : words.includes(term)));
   });
 }

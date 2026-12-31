@@ -6,7 +6,7 @@ import {
   deviceIdForSlug,
 } from "../build-plan/buy-links.js";
 import { buildUrls } from "../build-plan/index.js";
-import { DEVICE_NICKNAMES } from "./device-names.js";
+import { aiBoardsInIdea, DEVICE_NICKNAMES, piGuidance, piNotice, raspberryPiModel, type UnresolvedPi } from "./device-names.js";
 import { buildLinks } from "./links.js";
 import { applyBrickRiskSafety } from "./safety.js";
 import type {
@@ -52,10 +52,12 @@ export type DeviceResolution =
   | {
     status: "ambiguous";
     candidates: DeviceSuggestion[];
+    pi?: UnresolvedPi;
   }
   | {
     status: "not_found";
     candidates: DeviceSuggestion[];
+    pi?: UnresolvedPi;
   };
 
 export interface AssessOutput {
@@ -174,7 +176,7 @@ export function resolveDevice(
   query: string,
   catalog: DeviceEntry[],
 ): DeviceResolution {
-  const trimmed = query.trim();
+  const trimmed = query.normalize("NFKC").trim().replace(/^(?:ラズベリーパイ|ラズパイ)/, "raspberry pi ");
   const lower = trimmed.toLowerCase();
   const target = norm(trimmed);
   if (trimmed.length === 0 || target.length === 0) {
@@ -184,6 +186,19 @@ export function resolveDevice(
   // 1. Exact canonical device_id (case-insensitive).
   const exactId = catalog.find((device) => device.id.toLowerCase() === lower);
   if (exactId) return { status: "matched", device: exactId, matched_by: "id" };
+
+  const pi = raspberryPiModel(trimmed);
+  if (pi && pi.status !== "supported") {
+    return { status: pi.status === "ambiguous" ? "ambiguous" : "not_found", candidates: [], pi };
+  }
+  if (pi) {
+    const device = catalog.find(entry => entry.id === pi.deviceId);
+    const accessories = aiBoardsInIdea(trimmed, catalog);
+    if (device && accessories.length) {
+      return { status: "ambiguous", candidates: [device, ...accessories].map(toSuggestion) };
+    }
+    return device ? { status: "matched", device, matched_by: "name" } : { status: "not_found", candidates: [] };
+  }
 
   // 2. Exact board slug (e.g. sensecap-watcher, waveshare-amoled-1-75c, sticks3)
   //    or normalized slug match (e.g. "SenseCAP Watcher", "waveshare amoled 1.75c").
@@ -330,6 +345,10 @@ export function assessHackability(
   ctx: CoreContext,
 ): AssessOutput {
   const resolution = resolveDevice(input.device_name, ctx.catalog);
+
+  if (resolution.status !== "matched" && resolution.pi) {
+    return { found: false, message: piGuidance(piNotice(resolution.pi, ctx.siteUrl)) };
+  }
 
   if (resolution.status === "ambiguous") {
     const list = resolution.candidates

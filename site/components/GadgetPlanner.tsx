@@ -399,7 +399,7 @@ function Results({
       {result.requested_board && <RequestedBoard board={result.requested_board} ja={ja} />}
       <PlanExplanation result={result} ja={ja} />
       {result.use_case ? <UseCaseLink useCase={result.use_case} ja={ja} source={source} /> : null}
-      {result.warnings?.map((warning) => (
+      {result.warnings?.filter(warning => warning !== result.raspberry_pi?.warning).map((warning) => (
         <div className={styles.warning} key={warning}>
           {ja ? <details><summary>{warningSummaryJa(warning)}（原文）</summary><span lang="en">{warning}</span></details> : warning}
         </div>
@@ -451,6 +451,23 @@ export function RequestedBoard({ board, ja }: { board: NonNullable<PlanResponse[
 
 /** Feature coverage alone never promises that a board can do the whole job. */
 export function PlanExplanation({ result, ja }: { result: PlanResponse; ja: boolean }) {
+  const pi = result.raspberry_pi;
+  if (pi) {
+    const guide = ja ? pi.page_url_ja : pi.page_url;
+    const text = pi.status === "ambiguous"
+      ? "Raspberry Piの型番を1つ指定してください。基板に印字された数字と、末尾のWや+も確認しましょう。"
+      : pi.model + "専用の製作プランはありません。" + (guide
+        ? "Muse Linux SDKの対応機種です。"
+        : "基板に印字された型番を確認してください。");
+    return (
+      <div className={styles.warning}>
+        {ja ? text : pi.warning}{" "}
+        {guide && <Link className={styles.textLink} href={pathOf(guide) + "#setup"}>
+          {ja ? "Linux版の設定手順を見る" : "Read the Linux setup guide"}
+        </Link>}
+      </div>
+    );
+  }
   const first = result.picks[0];
   const total = result.inferred_needs.length;
   if (!first?.needs_met || !total || result.fit === "unknown" || result.fit === "none") return null;

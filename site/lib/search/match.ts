@@ -1,5 +1,6 @@
 // Site search: a small ranking over a list of pages. It runs in the browser,
 // so what people type never leaves it.
+import { raspberryPiModel } from "../core/device-names";
 
 export const SEARCH_KINDS = [
   "page", "project", "guide", "board", "device", "teardown", "firmware", "community", "article", "tool",
@@ -13,6 +14,8 @@ export interface SearchEntry {
   text: string;
   /** Other words people use for it: nicknames, model numbers, tags. */
   words: string;
+  /** Alternate names for the page itself, ranked like the visible title. */
+  aliases?: string;
   /** Device or setup id of the picture to show, when there is one. */
   picture?: string;
 }
@@ -21,7 +24,14 @@ const SAME: Array<[RegExp, string]> = [
   [/\be ?ink\b|\be ?paper\b|\bepd\b/g, "epaper"],
   [/\bwi fi\b/g, "wifi"],
   [/\b3 ?d print(?:s|ed|er|ers|ing)?\b/g, "3dprint"],
-  [/\brpi\b/g, "raspberry pi"],
+  // Japanese particles commonly join a board name to Muse (ラズパイ5でMuse).
+  [/museを(?=ラズ|raspberry)/g, "muse "],
+  [/[にで](?=muse\b)/g, " "],
+  [/ラズ(?:ベリー)?パイ[にで]?|\b(?:rpi|raspberrypi)(?=\b|\d|zero)/g, " raspberry pi "],
+  [/\bpi(?=\d|zero)/g, "pi "],
+  [/ゼロ/g, "zero"],
+  [/\bzero ?2 ?w(h?)\b/g, "zero 2 w$1"],
+  [/\bstack chan\b/g, "stackchan"],
   [/\bcellphone\b|\bsmartphone\b/g, "phone"],
 ];
 const SMALL_WORDS = new Set("a an the for and or of to in on with my i is it can how do what".split(" "));
@@ -30,8 +40,27 @@ const SMALL_WORDS = new Set("a an the for and or of to in on with my i is it can
 export function normalize(text: string): string {
   let out = text.normalize("NFKC").toLowerCase().replace(/['’]/g, "").replace(/[^\p{L}\p{N}.+]+/gu, " ");
   for (const [pattern, word] of SAME) out = out.replace(pattern, word);
-  return out.trim();
+  return out.trim().replace(/ +/g, " ");
 }
+
+const PI_GUIDE_PATH = "/resources/muse-on-a-raspberry-pi";
+
+/** Shared by the gallery, directory and site search. Never put typed words in the link. */
+export function piGuideFor(query: string, locale: "en" | "ja") {
+  const pi = raspberryPiModel(query);
+  if (!pi || pi.status === "supported") return null;
+  const ja = locale === "ja";
+  return {
+    href: (ja ? "/ja" : "") + PI_GUIDE_PATH,
+    label: ja ? "Raspberry Piの機種とMuseの設定方法を確認" : "Compare Raspberry Pi models and see how to set up Muse",
+    message: pi.status === "unlisted"
+      ? ja ? "この型番は機器一覧に未掲載です。" : "We have no listing for this Raspberry Pi model."
+      : ja ? "基板に印字された型番を確認して、1機種ずつ検索してください。" : "Check the model printed on your board and search one model at a time.",
+  };
+}
+
+// The 1.75 and 1.75C Waveshare boards use different firmware.
+export const decimalModel = (term: string) => /^\d+\.\d+[a-z]?$/.test(term);
 
 const squash = (text: string) => text.replace(/ /g, "");
 
@@ -45,7 +74,7 @@ export interface PreparedEntry {
 
 export function prepare(entries: readonly SearchEntry[]): PreparedEntry[] {
   return entries.map((entry) => {
-    const title = normalize(entry.title);
+    const title = normalize(entry.aliases ? entry.title + " " + entry.aliases : entry.title);
     const words = normalize(entry.words);
     return { entry, title, words, text: normalize(entry.text), squashed: `${squash(title)} ${squash(words)}` };
   });
@@ -83,7 +112,18 @@ export function search(pages: readonly PreparedEntry[], query: string): SearchRe
   const whole = words.join(" ");
   const joined = squash(whole);
 
-  const scored = pages.map((page, index) => {
+  const pi = raspberryPiModel(query);
+  if (pi && pi.status !== "supported") {
+    // Partial word matches cannot distinguish a Zero W from a Zero 2 W.
+    // Offer the guide comparing models, never another revision's build or firmware.
+    return { entries: pages.filter(p => p.entry.href.endsWith(PI_GUIDE_PATH)).map(p => p.entry), exact: false };
+  }
+  const decimals = words.filter(decimalModel);
+  const candidates = pages.filter(({ entry, title, words, text }) => {
+    if (pi && (entry.kind === "board" || entry.kind === "device" || entry.kind === "project") && entry.picture !== pi.deviceId) return false;
+    return decimals.every(model => ` ${title} ${words} ${text} `.includes(` ${model} `));
+  });
+  const scored = candidates.map((page, index) => {
     const scores = words.map((word) => wordScore(page, word));
     const asOne = joined.length >= 3 && page.squashed.includes(joined);
     const phrase = ` ${page.title} `.includes(` ${whole} `) ? 14 : ` ${page.words} `.includes(` ${whole} `) ? 10 : asOne ? 8 : 0;

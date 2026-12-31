@@ -69,7 +69,7 @@ Rules:
 - Respect explicit constraints in the idea: if the user says "e-paper preferred", prioritize devices with the "e-ink" tag. If the user says "low power", prioritize "low-power" tagged devices.
 - If the idea mentions Muse, Meta's agent, or giving an AI agent a physical body, prefer devices marked \`agent:\` and say which tier (full UI vs status) and that Muse SDK tokens are personal/non-commercial.
 - If candidates are weak for the idea, say so in the rationale rather than padding with bad picks.
-- Display HATs (Waveshare, Pimoroni Inky) require a host SBC; if you propose one, also propose a Pi Zero W (raspberry-pi-zero-2w) as the driver.`;
+- Display HATs (Waveshare, Pimoroni Inky) need a compatible host. Verify the exact HAT and driver before suggesting a Raspberry Pi Zero 2 W (raspberry-pi-zero-2w). Never substitute it for a requested original Zero W.`;
 
 // Token-aliasing: user-text terms → catalog tag terms.
 // Lets "e-paper" match "e-ink", "tablet" match "display", etc.

@@ -26,6 +26,7 @@ import {
   type PlanGadgetQuestion,
 } from "./plan-gadget.js";
 import { DIFFICULTY_LEVELS } from "./difficulty.js";
+import { piGuidance, piNotice } from "./device-names.js";
 import { USE_CASE_SLUGS, USE_CASE_VALUES, useCaseSummary, type UseCaseSummary } from "./use-cases.js";
 import {
   findBuildGuides,
@@ -708,6 +709,13 @@ export function getBuildPlan(
   ctx: CoreContext,
 ): BuildPlan | CoreToolError {
   const resolution = resolveDevice(input.device_id, ctx.catalog);
+  if (resolution.status !== "matched" && resolution.pi) {
+    return {
+      isError: true,
+      error_kind: resolution.status === "ambiguous" ? "ambiguous_device" : "unknown_device",
+      text: piGuidance(piNotice(resolution.pi, ctx.siteUrl)),
+    };
+  }
   if (resolution.status === "ambiguous") {
     const list = resolution.candidates
       .map((candidate) =>

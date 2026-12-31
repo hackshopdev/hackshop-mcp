@@ -1,5 +1,68 @@
 import type { DeviceEntry } from "./types.js";
 
+type RaspberryPiModel =
+  | { status: "supported"; deviceId: string }
+  | { status: "unlisted"; model: string }
+  | { status: "ambiguous" };
+
+/** A model number is part of the product identity. Fuzzy search must never
+ * turn a Pi 2 into a Zero 2 W or a 3B+ into a 4B. Leave generic Pi and HAT
+ * searches to the usual catalog search. */
+export function raspberryPiModel(text: string): RaspberryPiModel | undefined {
+  const normal = text.normalize("NFKC").toLowerCase()
+    .replace(/ラズベリーパイ|ラズパイ/g, " raspberry pi ")
+    .replace(/ゼロ/g, "zero").replace(/モデル/g, "model").replace(/プラス/g, "+")
+    .replace(/[\s‐‑–—-]+/g, " ").trim()
+    .replace(/(3 ?(?:model ?)?b) ?(?:plus|\+)(?![a-z0-9])/g, "$1+")
+    .replace(/^zero ?(?:2 ?)?wh?(?![a-z0-9])|^zero(?: ?2)?$/, "pi $&");
+  const pattern = /\b(?:raspberry ?pi|r?pi) ?(zero(?: ?(?:2(?: ?wh?)?|wh?|(?:v|rev)? ?1(?:\.\d+)?))?|pico(?: ?2)?(?: ?w)?|\d{1,4}(?:[ab]| b| ?model ?[ab])?\+?)(?![a-z0-9]|\.\d| ?(?:inch(?:es)?\b|インチ|["″]))/g;
+  const matches = [...normal.matchAll(pattern)];
+  const first = matches[0];
+  if (!first) return undefined;
+  const models = matches.map(match => match[1]!.replace(/ |model/g, ""));
+  const model = models[0]!;
+  // A second model may omit the family name, e.g. "Pi 5 vs 4".
+  const suffix = normal.slice(first.index + first[0].length).trimStart();
+  if (new Set(models).size > 1 || /^(?:(?:vs\.?|versus|or|and) |[と、/] ?|または ?)(?:zero2?w?h?|[1-5][abw]?)(?![a-z0-9])/.test(suffix)) {
+    return { status: "ambiguous" };
+  }
+  if (model === "5") return { status: "supported", deviceId: "raspberry-pi-5" };
+  if (model === "4" || model === "4b") return { status: "supported", deviceId: "raspberry-pi-4b" };
+  if (model === "zero2w") return { status: "supported", deviceId: "raspberry-pi-zero-2w" };
+  // Ask for the same W suffix and word order as the compatibility checker.
+  if (model === "zero2" || (model === "zerow" && suffix === "2")) return { status: "ambiguous" };
+  if (model === "zero" && !/\boriginal\b|初代/.test(normal)) return { status: "ambiguous" };
+  const label = model.toUpperCase().replace(/^ZERO/, "Zero ").replace(/^PICO/, "Pico ").trim();
+  return { status: "unlisted", model: "Raspberry Pi " + label };
+}
+
+export type UnresolvedPi = Exclude<RaspberryPiModel, { status: "supported" }>;
+export type PiNotice = UnresolvedPi & { warning: string; page_url?: string; page_url_ja?: string };
+
+/** The Linux SDK documents these boards even though the catalog has no
+ * individual plan for either. Do not extend that claim to nearby variants. */
+export function piNotice(pi: UnresolvedPi, siteUrl: string): PiNotice {
+  if (pi.status === "ambiguous") {
+    return { ...pi, warning: "Confirm one exact Raspberry Pi model, including the revision and any W or + suffix." };
+  }
+  const warning = "Hackshop has no build plan for " + pi.model + ".";
+  if (pi.model !== "Raspberry Pi Zero W" && pi.model !== "Raspberry Pi 3B+") {
+    return { ...pi, warning: warning + " Check the model printed on the board before choosing a setup." };
+  }
+  const site = siteUrl.replace(/\/+$/, "");
+  const path = "/resources/muse-on-a-raspberry-pi#setup";
+  return {
+    ...pi, warning: warning + " The Muse Linux SDK lists this model.",
+    page_url: site + path, page_url_ja: site + "/ja" + path,
+  };
+}
+
+export function piGuidance(notice: PiNotice): string {
+  return notice.page_url
+    ? notice.warning + " See the Linux setup guide in English (" + notice.page_url + ") or Japanese (" + notice.page_url_ja + ")."
+    : notice.warning;
+}
+
 // How people actually refer to devices: nicknames the catalog names don't
 // contain, "the Pi 4 I have in a drawer", and the local-AI boards that sit
 // outside the planner's platforms.
@@ -91,12 +154,15 @@ export function namedOwnedBoards(idea: string, boards: DeviceEntry[]): string[] 
 /** A model named in a question is useful context even when it isn't owned.
  * Only match whole identifiers from the platform catalog. Device ids and
  * distinctive punctuation-free forms catch both search queries and MCP ids. */
-export function mentionedBoards(idea: string, boards: DeviceEntry[]): { ids: string[]; uncertain: boolean } {
+export function mentionedBoards(idea: string, boards: DeviceEntry[], pi = raspberryPiModel(idea)): { ids: string[]; uncertain: boolean } {
   if (!idea.trim()) return { ids: [], uncertain: false };
   const normal = idea.normalize("NFKC");
   const text = plain(normal.replace(/ラズパイ|ラズベリーパイ/g, " raspberry pi ")
     .replace(/スタックチャン/g, " stackchan ").replace(/ストップウォッチ/g, " stopwatch "));
   const hits = boards.flatMap(device => {
+    if (device.id.startsWith("raspberry-pi-")) {
+      return pi?.status === "supported" && pi.deviceId === device.id ? [{ id: device.id, name: device.id }] : [];
+    }
     const names = [...specificNames(device), plain(device.id)];
     if (device.id === "m5stack-stackchan") names.push(" stack chan ", " stackchan ", " k151 ");
     if (device.id === "m5stack-stopwatch") names.push(" m5stack stop watch ", " m5stack c152 ");
