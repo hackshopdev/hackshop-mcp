@@ -21,6 +21,35 @@ const hrefs = (html: string) => [...html.matchAll(/<a\s[^>]*?href="([^"]+)"/g)].
 const text = (html: string) => html.replace(/<[^>]+>/g, "");
 
 describe("Japanese device plan references", () => {
+  it("keeps the interactive installer, the permission check and optional re-pairing with all Japanese Linux plans", async () => {
+    const hosts = allBuildDeviceIds().filter(id => buildPlanForDevice(id)!.platform_id === "muse-linux");
+    expect(hosts).toHaveLength(7);
+    for (const id of hosts) {
+      const plan = buildPlanForDevice(id)!;
+      const html = await render(id);
+      const install = step(html, "install");
+      expect(install, id).toMatch(/専用.*非表示.*curl -fsSL.*less install\.sh.*bash install\.sh --run-as USER/s);
+      expect(step(html, "pair")).toMatch(/Allow community devices.*10分.*sudo musegadget pair/s);
+      expect(step(html, "try")).toContain("device.health");
+      expect(install).not.toMatch(/--sdk-token|--yes|mgst_|<button/);
+      for (const task of plan.steps.filter(s => s.commands.length > 0)) {
+        const saved = renderToStaticMarkup(createElement(BuildStepLinks, { plan, step: task, saved: true }));
+        for (const command of task.commands) expect(text(saved)).toContain(command);
+      }
+    }
+    for (const id of ["m5stack-sticks3","apple-ipad-mini-4"]) {
+      const html = await render(id);
+      expect(html).not.toMatch(/bash install\.sh|musegadget pair|--sdk-token/);
+    }
+  });
+
+  it("uses the numbered print step on a saved checklist", () => {
+    const plan = buildPlanForDevice("m5stack-sticks3")!;
+    const assemble = plan.steps.find(s => s.id === "assemble")!;
+    const html = renderToStaticMarkup(createElement(BuildStepLinks, { plan, step: assemble, saved: true }));
+    expect(hrefs(html)).toContain("#step-" + (plan.steps.findIndex(s=>s.id==="print")+1));
+    expect(html).not.toContain("#step-print");
+  });
   it("starts with suitability and stock functions on a research-only device, before shopping or modifying", async () => {
     const deviceId = "apple-ipad-mini-4";
     const html = await render(deviceId);

@@ -241,7 +241,8 @@ function ProjectEditor({ id, auth, openedId }: {
           <li key={step.id} id={`step-${i + 1}`}>
             {step.id === "flash" && <>
               {plan.warnings.map(w => <p key={w}>{hardwareWarnings[w] ?? <span lang="en">{w}</span>}</p>)}
-              {plan.flash && <a href={plan.flash.source} target="_blank" rel="noreferrer">機種別の注意事項と復旧方法を確認する（英語） ↗</a>}
+              {plan.flash && !plan.steps[i].links.some(link => link.url === plan.flash?.source) &&
+                <a href={plan.flash.source} target="_blank" rel="noreferrer">機種別の注意事項と復旧方法を確認する（英語） ↗</a>}
             </>}
             <label className={own.step}>
               <input type="checkbox" data-build-task="" checked={!!project.checklist[step.id]}
@@ -249,7 +250,7 @@ function ProjectEditor({ id, auth, openedId }: {
               {i + 1}. {step.title}
             </label>
             {step.detail && <p className={own.detail}>{step.detail}</p>}
-            {step.id === "research" && <BuildStepLinks step={plan.steps[i]} plan={plan} />}
+            {!jaBench && step.id !== plan.useCase?.step.id && <BuildStepLinks step={plan.steps[i]} plan={plan} saved />}
             {plan.useCase?.step.id === step.id && plan.useCase.step.links.map(link =>
               <Link key={link.url} href={new URL(link.url).pathname}>{link.label} →</Link>)}
             {step.id === "sd-card" && JAPANESE_SETUP_GUIDES[device] && <Link href={JAPANESE_SETUP_GUIDES[device]}>書き込み手順を確認する →</Link>}
