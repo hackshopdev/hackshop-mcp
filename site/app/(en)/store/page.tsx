@@ -8,6 +8,7 @@ import { StoreLinkOut } from "@/components/StoreLinkOut";
 import { StoreCard } from "@/components/store/StoreCard";
 import { TellMyAgent } from "@/components/TellMyAgent";
 import ui from "@/components/ui.module.css";
+import { hasAffiliateLinks } from "@/lib/affiliate";
 import { ASK_AGENT_BADGE, ASK_AGENT_BLURB, ASK_AGENT_TITLE, SITE_URL, STORE_AGENT_PROMPT } from "@/lib/agent-prompts";
 import { fetchEbayListingsMany, isEbayConfigured } from "@/lib/ebay";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -51,7 +52,7 @@ export default async function StorePage() {
   const boards = storeBoards();
   const parts = commonParts();
   const ebayLive = isEbayConfigured();
-  const showAffiliateDisclosure = Boolean(process.env.AMAZON_ASSOCIATE_TAG || process.env.EBAY_CAMPAIGN_ID);
+  const showAffiliateDisclosure = hasAffiliateLinks();
   const listings = ebayLive
     ? await fetchEbayListingsMany(
         Object.fromEntries(boards.map((board) => [board.device_id, board.ebay.query])),

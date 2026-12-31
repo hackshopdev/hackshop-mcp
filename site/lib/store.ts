@@ -1,5 +1,6 @@
 import catalogJson from "../catalog.json";
 import platformsJson from "../platforms.json";
+import { affiliateTagsFromEnv } from "./affiliate";
 import { boardSlug } from "./board-slugs";
 import { buildPlanForDevice } from "./build-plan-data";
 import { difficultySummary, type DifficultySummary } from "./core/difficulty";
@@ -96,10 +97,7 @@ export const STORE_GROUPS: Array<{ id: StoreGroup; title: string; blurb: string 
 ];
 
 const SITE_URL = "https://www.hackshop.dev";
-const AFFILIATE = {
-  amazonTag: process.env.AMAZON_ASSOCIATE_TAG,
-  ebayCampaignId: process.env.EBAY_CAMPAIGN_ID,
-};
+const AFFILIATE = affiliateTagsFromEnv();
 
 const catalog = Catalog.parse(catalogJson);
 const platforms = Platforms.parse(platformsJson);

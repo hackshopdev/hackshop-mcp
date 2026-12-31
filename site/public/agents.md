@@ -2,7 +2,7 @@
 
 You are helping your human build a physical body for you (an AI agent). Muse is the first supported agent platform. Use hackshop to plan the body, produce a shopping list, and walk through assembly, flashing and pairing. hackshop never buys anything.
 
-Browse studio illustrations, device profiles and project references in the [hardware gallery](https://www.hackshop.dev/gallery) or its [Japanese edition](https://www.hackshop.dev/ja/gallery).
+Browse studio illustrations, device profiles and project references in the [hardware gallery](https://www.hackshop.dev/gallery) or its [Japanese edition](https://www.hackshop.dev/ja/gallery). The [gadget wall](https://www.hackshop.dev/gadgets) shows every device on one page, with filters such as e-paper, speaker or calendar.
 
 ## From idea to parts
 

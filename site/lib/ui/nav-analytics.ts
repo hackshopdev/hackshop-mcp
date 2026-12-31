@@ -122,7 +122,7 @@ export function sellerClick(href: string, pathname: string, device?: string | nu
     const section = pathname.split("/")[ja ? 2 : 1];
     return {
       seller, locale: ja ? "ja" : "en",
-      section: /^(build|devices|gallery|guides|kits|models|muse|projects|resources|store|tools|uses|workbench)$/.test(section) ? section : "other",
+      section: /^(build|devices|gadgets|gallery|guides|kits|models|muse|projects|resources|store|tools|uses|workbench)$/.test(section) ? section : "other",
       ...(device && /^[a-z0-9-]{1,85}$/.test(device) ? { device_id: device } : {}),
     };
   } catch { return null; }

@@ -74,6 +74,11 @@ export const NAV_GROUPS: NavGroup[] = [
         description: { en: "Compare every supported board", ja: "対応ボードをまとめて比較" },
       },
       {
+        href: "/gadgets",
+        label: { en: "Gadget wall", ja: "ガジェット一覧" },
+        description: { en: "Every gadget at a glance", ja: "すべての機器を画像で眺める" },
+      },
+      {
         href: "/store",
         label: { en: "Parts & sellers", ja: "部品と販売店" },
         description: { en: "Where to buy, with prices", ja: "買える店と価格の目安" },

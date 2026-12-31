@@ -4,6 +4,10 @@ export type BuyLinkCondition = "new" | "used" | null;
 export interface AffiliateTags {
   amazonTag?: string;
   ebayCampaignId?: string;
+  /** What Seeed adds after the "?" in an affiliate link, copied from its dashboard. */
+  seeedQuery?: string;
+  /** The same for Waveshare. */
+  waveshareQuery?: string;
 }
 
 export interface StoreLink {
@@ -171,6 +175,20 @@ export function amazonSearchUrl(query: string, affiliate?: AffiliateTags): strin
   return `https://www.amazon.com/s?${params.join("&")}`;
 }
 
+/** A seller's product link with our affiliate details, or the same link when we have none for that shop. */
+export function affiliateUrl(url: string, affiliate?: AffiliateTags): string {
+  const shop = retailerLabel(url);
+  const query = shop === "Seeed Studio" ? affiliate?.seeedQuery
+    : shop === "Waveshare" ? affiliate?.waveshareQuery
+    : shop === "Amazon" && /(^|\.)amazon\.com$/.test(new URL(url).hostname) && affiliate?.amazonTag
+      ? `tag=${encodeURIComponent(affiliate.amazonTag)}` : undefined;
+  const added = new URLSearchParams(query?.replace(/^[?&]+/, ""));
+  if (added.size === 0) return url;
+  const link = new URL(url);
+  for (const [key, value] of added) link.searchParams.set(key, value);
+  return link.toString();
+}
+
 /** eBay search sorted by newly listed (_sop=10), US Buy It Now + auctions. */
 export function ebayNewestUrl(query: string, affiliate?: AffiliateTags): string {
   const params = [`_nkw=${encodeURIComponent(query)}`, "_sop=10"];
@@ -218,7 +236,7 @@ export function buyLinksFor(input: {
 }): StoreLink[] {
   const links: StoreLink[] = [];
   if (input.buyUrl) {
-    links.push({ label: retailerLabel(input.buyUrl), url: input.buyUrl, kind: "seller" });
+    links.push({ label: retailerLabel(input.buyUrl), url: affiliateUrl(input.buyUrl, input.affiliate), kind: "seller" });
   }
   for (const extra of EXTRA_BUY_LINKS[input.deviceId] ?? []) links.push(extra);
   if (!links.some((link) => retailerLabel(link.url) === "Amazon")) {

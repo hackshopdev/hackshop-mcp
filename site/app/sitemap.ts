@@ -99,6 +99,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: site + "/gallery", lastModified: LIBRARY_UPDATED, changeFrequency: "weekly", priority: 0.8 },
     { url: site + "/devices", lastModified: latest(devices.values()), changeFrequency: "weekly", priority: 0.8 },
+    { url: site + "/gadgets", lastModified: latest(devices.values()), changeFrequency: "weekly", priority: 0.8,
+      images: [site + "/gadgets/share.jpg"] },
     { url: site + "/new", lastModified: new Date(newestAdded()), changeFrequency: "weekly", priority: 0.6 },
     ...deviceIds.map(id => ({
       url: site + "/devices/" + id, lastModified: devices.get(id), changeFrequency: "weekly" as const, priority: 0.65,

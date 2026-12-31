@@ -29,6 +29,7 @@ MCP server (repo root):
 Website (`site/`):
 
 - `npm run dev` / `npm run build` / `npm start` — standard Next.js commands
+- `npm run gadget-wall` — rebuild the pictures on `/gadgets` from `public/renders` after adding a device (needs ffmpeg); add its filters to `lib/gadget-wall/tags.json`
 - `npm run sync-data` — copy `catalog.json`, `tags.md` and `platforms.json` into `site/` and mirror `src/core` and `src/build-plan` into `site/lib/`. `site/lib/platform-types.ts` must stay identical to `src/platforms/schema.ts` (a test checks it).
 
 ## How agents should interact

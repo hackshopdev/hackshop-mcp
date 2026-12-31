@@ -77,7 +77,7 @@ describe("header", () => {
     expect(labels("ja")).toEqual(["プロジェクト", "機器と部品", "ツールとガイド", "みんなの作例"]);
     expect(NAV_GROUPS.map((group) => group.links.map((link) => link.href))).toEqual([
       ["/uses", "/guides", "/workbench", "/templates", "/kits", "/body"],
-      ["/muse", "/store", "/devices", "/gallery", "/displays", "/new"],
+      ["/muse", "/gadgets", "/store", "/devices", "/gallery", "/displays", "/new"],
       ["/tools", "/learn", "/resources", "/reverse-engineering", "/firmware"],
     ]);
     for (const link of NAV_GROUPS.flatMap((group) => group.links)) {

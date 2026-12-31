@@ -20,7 +20,7 @@ export function HardwareKitStrip({
   const ja = locale === "ja";
   const tags = affiliateTagsFromEnv();
   // Japanese links carry no affiliate tag: Amazon.co.jp needs its own.
-  const tagged = !ja && Boolean(tags.amazonTag || tags.ebayCampaignId);
+  const tagged = !ja && Object.values(tags).some(Boolean);
   return (
     <section className={styles.kitSection} aria-labelledby="hardware-kit-heading">
       <div className={styles.kitHeader}>
@@ -67,7 +67,7 @@ export function HardwareKitStrip({
           ? "円の価格は国内ショップで確認した税込価格、米ドルの価格はボードの参考価格です。Amazon.co.jp のリンクは検索結果を開くため、型番と販売者を確認してから購入してください。"
           : "Prices are catalog estimates for the board. Amazon and eBay links open search results, so check the exact model and seller before you buy."}
         {tagged
-          ? " The Amazon and eBay links may be affiliate links. If you buy, Hackshop may earn a small commission at no cost to you."
+          ? " Some of these store links may be affiliate links. If you buy, Hackshop may earn a small commission at no cost to you."
           : null}
       </p>
     </section>
