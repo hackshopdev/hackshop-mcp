@@ -5,7 +5,7 @@ import { track } from "@/lib/analytics";
 import type { Locale } from "@/lib/ui/nav";
 import type { UseCaseSlug } from "@/lib/use-cases/slugs";
 
-type Surface = "home" | "resources" | "projects" | "library" | "article";
+type Surface = "home" | "resources" | "projects" | "library" | "article" | "teardown";
 
 /** Track the published choice, never the reader's schedule, query or a URL. */
 export function GuideTracking({ children, locale, source, guide }: {

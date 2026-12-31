@@ -1,6 +1,7 @@
 import { DeviceUses, DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { usesForLibraryPage } from "@/lib/device-uses";
 import { StartHere } from "@/components/StartHere";
+import { TeardownExample } from "@/components/use-cases/TeardownExample";
 import { MakerGuide } from "@/components/maker-projects/MakerGuide";
 import { BuildShort } from "@/components/shorts/BuildShort";
 import { MakeThis } from "@/components/uses/MakeThis";
@@ -65,7 +66,7 @@ export default async function Page({ params }: Props) {
   const isStackChan = p.id === "m5stack-stackchan-muse-body";
   const start = <StartHere path={"/reverse-engineering/" + p.id} locale="ja" placement="top" />;
   return <ContentPage category={categories[p.category]} title={recordTitle(p)} intro={recordDescription(p)}
-    action={isStackChan ? start : undefined} picture={<TeardownPicture example={p} locale="ja" />}>
+    action={isStackChan ? start : <TeardownExample id={p.id} locale="ja" />} picture={<TeardownPicture example={p} locale="ja" />}>
     <MakeThis deviceIds={p.catalog_device_ids} locale="ja" surface="library_page" />
     <DeviceUsesLinks deviceIds={p.catalog_device_ids} locale="ja" from={`/reverse-engineering/${p.id}`} />
     {!isStackChan && start}
