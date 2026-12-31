@@ -1,3 +1,5 @@
+import {ja, tr} from './locale.mjs'
+
 // The offline day from Hackshop's Kitchen Calendar sample (cd35f52).
 // The workshop owns the move/reset control. The texture only shows the display.
 export function calendarDay(moved = false) {
@@ -12,7 +14,30 @@ export function calendarDay(moved = false) {
   }
 }
 
-const family = '-apple-system, BlinkMacSystemFont, "Adwaita Sans", "Helvetica Neue", Arial, sans-serif'
+// Keep the recorded day and modelBounds() stable. Localize only the display
+// and the sample test rows, without parsing the strings as real local dates.
+const eventNames = {
+  'Soccer practice': 'サッカーの練習',
+  'Piano lesson': 'ピアノのレッスン',
+  'Family dinner': '家族で夕食',
+  'Busy': '予定あり'
+}
+const eventName = title => ja ? eventNames[title] ?? title : title
+const displayTime = value => ja
+  ? value.replace(/(\d{1,2}):(\d\d) (AM|PM)/, (_, h, m, period) =>
+      String(Number(h) % 12 + (period === 'PM' ? 12 : 0)).padStart(2, '0') + ':' + m)
+  : value
+
+export function calendarTestRow({minute, dom}) {
+  const [time, title] = dom.events[0]
+  const status = ja ? displayTime(dom.status)
+    .replace('Family calendar · synced ', '家族の予定表 · 同期時刻 ')
+    .replace('Offline · last synced ', 'オフライン · 最終同期 ') : dom.status
+  return [minute + tr(' min', ' 分'), eventName(title), displayTime(time), status]
+}
+
+const family = tr('-apple-system, BlinkMacSystemFont, "Adwaita Sans", "Helvetica Neue", Arial, sans-serif',
+  '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", Meiryo, "Noto Sans CJK JP", sans-serif')
 const cream = '#f9f5e9'
 const ink = '#192a25'
 
@@ -80,30 +105,32 @@ export function drawCalendar(canvas, moved = false) {
   ctx.fillStyle = '#142624'
   ctx.fillRect(0, 0, 1000, 750)
   circle(ctx, 55.4, 60, 8.4, '#d3eb98')
-  text(date, 84, 73, 36.5, 600, cream, -.034)
-  text(clock, 953, 73, 36.5, 480, '#e5e2cd', -.04, 'right')
+  text(tr(date, '5月14日（水）'), 84, 73, 36.5, 600, cream, -.034)
+  text(displayTime(clock), 953, 73, 36.5, 480, '#e5e2cd', -.04, 'right')
 
   ctx.fillStyle = '#fbc173'
   ctx.beginPath()
   ctx.roundRect(47, 112, 906, 290, 36)
   ctx.fill()
-  text('UP NEXT', 81, 169, 21, 690, ink, .096)
-  const [time, suffix] = practice.time.split(' ')
+  text(tr('UP NEXT', '次の予定'), 81, 169, 21, 690, ink, .096)
+  const [time, suffix] = displayTime(practice.time).split(' ')
   text(time, 79, 272, 106, 690, ink, -.062)
-  const suffixX = 79 + ctx.measureText(time).width + 13
-  text(suffix, suffixX, 272, 61.5, 590, ink, -.05)
-  text(practice.title, 81, 347, 56.5, 560, ink, -.043)
+  if (suffix) {
+    const suffixX = 79 + ctx.measureText(time).width + 13
+    text(suffix, suffixX, 272, 61.5, 590, ink, -.05)
+  }
+  text(eventName(practice.title), 81, 347, 56.5, 560, ink, -.043)
   soccerBall(ctx)
 
   later.forEach(({ time, title }, i) => {
     const center = 472 + 106 * i
     circle(ctx, 57, center, 10, i ? '#c9c3ff' : '#cde498')
-    text(time, 93, center + 16, 45, 510, cream, -.035)
-    text(title, 953, center + 16, 45, 510, '#f4eddc', -.035, 'right')
+    text(displayTime(time), 93, center + 16, 45, 510, cream, -.035)
+    text(eventName(title), 953, center + 16, 45, 510, '#f4eddc', -.035, 'right')
     ctx.fillStyle = '#516356'
     ctx.fillRect(47, center + 52, 906, 1)
   })
-  text('Family calendar  ·  Sample day', 47, 687, 21, 510, '#b5c0b7', .015)
+  text(tr('Family calendar  ·  Sample day', '家族の予定表  ·  サンプル'), 47, 687, 21, 510, '#b5c0b7', .015)
   ctx.restore()
   return canvas
 }

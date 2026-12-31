@@ -1,6 +1,6 @@
 # Hackshop Studio
 
-The /studio and /ja/studio pages host this Three.js workshop in a same-origin frame so the workshop’s camera controls, canvas and physics loop are isolated from the rest of the site. The workshop controls use English. Start in the tracker, use #assemble for its guided rehearsal, #build for Kitchen Calendar, or #camera-rover/3 for the third step of a guide. Physical validation is pending.
+The /studio and /ja/studio pages host the English and Japanese editions of the Three.js workshop in a same-origin frame so the camera controls, canvas and physics loop are isolated from the rest of the site. Start in the tracker, use #assemble for its guided rehearsal, #build for Kitchen Calendar, or #camera-rover/3 for the third step of a guide. Both editions share the same part IDs and local progress. Some drawings and original files are in English. Physical validation is pending.
 
 ## Build
 

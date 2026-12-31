@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { gunzipSync } from "node:zlib";
 import { motionIndices } from "./motion.mjs";
+import { japaneseEdition } from "./guide-editions.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -52,6 +53,8 @@ const projects = [
 });
 
 fs.writeFileSync(path.join(out, "projects.json"), JSON.stringify(projects));
+const translations = await Promise.all(projects.map(p => japaneseEdition(p, guides(p.slug), printing)));
+fs.writeFileSync(path.join(out, "projects.ja.json"), JSON.stringify(translations));
 const trackerMesh = fs.readFileSync(path.join(site, "public/robot-guides/tracking-camera/model.bin"));
 const motion = await motionIndices(JSON.parse(gunzipSync(trackerMesh)));
 fs.writeFileSync(path.join(out, "motion.json"), JSON.stringify(motion));

@@ -27,7 +27,7 @@ import * as enProjects from "../site/app/(en)/projects/layout";
 import * as jaInventory from "../site/app/ja/inventory/layout";
 import * as jaIdeas from "../site/app/ja/ideas/layout";
 import * as jaProjects from "../site/app/ja/projects/layout";
-import * as jaStudio from "../site/app/ja/studio/layout";
+import * as jaStudio from "../site/app/ja/studio/page";
 import * as enStudio from "../site/app/(en)/studio/page";
 
 const route = vi.hoisted(() => ({ pathname: "/muse/stopwatch" }));
@@ -371,14 +371,16 @@ describe("sitemap", () => {
   const entries = sitemap();
   const urls = new Set(entries.map((e) => e.url));
 
-  it("leaves out noindex pages: /ja/studio, /inventory, /ideas and /projects", () => {
-    for (const path of ["/ja/studio", "/inventory", "/ja/inventory", "/ideas", "/ja/ideas", "/projects", "/ja/projects"]) {
+  it("leaves personal tools out and pairs the two interactive Studio editions", () => {
+    for (const path of ["/inventory", "/ja/inventory", "/ideas", "/ja/ideas", "/projects", "/ja/projects"]) {
       expect(urls.has(site + path), path).toBe(false);
     }
     expect([...urls].some((url) => /\/(?:ideas|inventory|projects)(?:\/|$)/.test(url))).toBe(false);
-    const studio = entries.find((e) => e.url === site + "/studio");
-    expect(studio).toBeDefined();
-    expect(studio?.alternates).toBeUndefined();
+    for (const path of ["/studio", "/ja/studio"]) {
+      expect(entries.find(e => e.url === site + path)?.alternates?.languages).toEqual({
+        en: site + "/studio", ja: site + "/ja/studio", "x-default": site + "/studio",
+      });
+    }
   });
 
   it("drops /devices pages that duplicate a /build page and keeps every other device", () => {
@@ -445,14 +447,19 @@ describe("sitemap", () => {
 });
 
 describe("noindex", () => {
-  it("marks the personal tools, ideas and /ja/studio noindex through their layouts", () => {
-    for (const layout of [enInventory, enIdeas, enProjects, jaInventory, jaIdeas, jaProjects, jaStudio]) {
+  it("keeps personal tools and ideas private while making both localized workshops discoverable", () => {
+    for (const layout of [enInventory, enIdeas, enProjects, jaInventory, jaIdeas, jaProjects]) {
       expect(layout.metadata).toEqual(NOINDEX);
     }
     expect(NOINDEX.robots).toEqual({ index: false, follow: true });
-    // The English studio stays indexed, without an hreflang pair to the noindex twin.
-    expect(enStudio.metadata.robots).toBeUndefined();
-    expect(enStudio.metadata.alternates).toEqual({ canonical: "/studio" });
+    for (const [canonical, { metadata }] of [["/studio", enStudio], ["/ja/studio", jaStudio]] as const) {
+      expect(metadata.robots).toBeUndefined();
+      expect(metadata.alternates).toEqual({
+        canonical, languages: { en: "/studio", ja: "/ja/studio", "x-default": "/studio" },
+      });
+    }
+    const layout = "site/app/ja/studio/layout.tsx";
+    if (existsSync(layout)) expect(readFileSync(layout, "utf8")).not.toMatch(/noindex|index:\s*false/i);
   });
 
   it("points Muse board device pages at their build page", () => {

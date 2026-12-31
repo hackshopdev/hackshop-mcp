@@ -91,7 +91,7 @@ export function Index({ locale: l }: { locale: Locale }) {
           </p>
           <div className={s.buttons}>
             <a className={s.primary} href={ja ? "/ja/studio" : "/studio"}>
-              {ja ? "Hackshop Studioを開く（英語）" : "Open Hackshop Studio"} →
+              {ja ? "日本語でHackshop Studioを開く" : "Open Hackshop Studio"} →
             </a>
           </div>
         </div>
@@ -148,6 +148,9 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
     viewer = g.proof.interactive_3d.href;
   const sibling = featured[(featured.indexOf(g) + 1) % featured.length];
   const field = g.slug === "3d-scanner" || g.slug === "plant-caretaker";
+  const studio = ["tracking-camera", "voice-assistant", "camera-rover", "twin-arm-table"].includes(g.slug)
+    ? `${ja ? "/ja" : ""}/studio#${g.slug === "tracking-camera" ? "assemble" : g.slug + "/1"}`
+    : null;
   const desk = field || g.slug === "voice-assistant" || g.slug === "tracking-camera";
   const partRows = Object.entries(c.parts)
     .filter(([id]) => id !== "T1")
@@ -203,22 +206,19 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
               <h1>{c.title}</h1>
               <p>{c.activity}</p>
               <div className={s.buttons}>
-                <a className={s.primary} href={viewer}>
-                  {ja ? "3Dで組み立てる" : "Build in 3D"} ↗
+                {ja && studio && <a className={s.primary} href={studio}>日本語で組み立てる →</a>}
+                <a className={ja && studio ? s.secondary : s.primary} href={viewer}>
+                  {ja ? "3Dモデル（英語）" : "Build in 3D"} ↗
                 </a>
                 <a className={s.secondary} href={viewer + "#simulate"}>
-                  ▶ {ja ? "シミュレーション" : "Try simulation"}
+                  ▶ {ja ? "シミュレーション（英語）" : "Try simulation"}
                 </a>
-                {["tracking-camera", "voice-assistant", "camera-rover", "twin-arm-table"].includes(g.slug) && (
-                  <a className={s.secondary} href={`${ja ? "/ja" : ""}/studio#${g.slug === "tracking-camera" ? "assemble" : g.slug + "/1"}`}>
-                    {ja ? "Studioで開く（英語）" : "Open in Studio"} →
-                  </a>
-                )}
+                {!ja && studio && <a className={s.secondary} href={studio}>Open in Studio →</a>}
                 {g.slug === "voice-assistant" && !ja && <a className={s.secondary} href="/workbench/voice-assistant">Trace the wiring in 3D →</a>}
               </div>
               <small>
                 {ja
-                  ? "全10工程 · 図面5枚 · 3D操作とファイルは英語です"
+                  ? "全10工程 · 図面5枚 · 図面と配布ファイルの一部は英語です"
                   : "10 steps · 5 drawings · 21-page PDF"}
               </small>
             </div>

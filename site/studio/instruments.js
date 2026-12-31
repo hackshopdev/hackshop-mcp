@@ -1,3 +1,15 @@
+import {ja, tr} from './locale.mjs'
+
+// The original engraving is also the stable Three.js mesh name. Translate
+// only its painted face, leaving dimensions, switches and fit logic intact.
+const engravingJa = {
+  OFF: '切', ON: '入', ZERO: 'ゼロ',
+  'DIGITAL    /    0.01 mm': 'デジタル  /  0.01 mm',
+  'SLOT   /   7.40 mm': '溝幅  /  7.40 mm',
+  CLEARANCE: '隙間あり', 'AT LIMIT': '隙間なし', 'TOO WIDE': '厚すぎ',
+  THREAD: 'ねじ規格', RATCHET: 'ラチェット'
+}
+
 /**
  * Two bench instruments, drawn at hardware scale. Public transforms are metres.
  * The child group carries millimetres so that nominal dimensions remain legible.
@@ -75,9 +87,12 @@ export function createInstrument(THREE, type) {
     el.width=Math.max(96,Math.round(width/height*96));el.height=96
     const ctx=el.getContext('2d')
     if(!ctx)return
-    ctx.font=bold+' 76px "Helvetica Neue",Arial,sans-serif'
+    const label=tr(str,engravingJa[str]??str)
+    ctx.font=bold+(ja&&label!==str
+      ?' 70px "Hiragino Sans","Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif'
+      :' 76px "Helvetica Neue",Arial,sans-serif')
     ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle'
-    ctx.fillText(str,el.width/2,49,el.width-4)
+    ctx.fillText(label,el.width/2,49,el.width-4)
     const map=new T.CanvasTexture(el)
     map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
     const material=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false})

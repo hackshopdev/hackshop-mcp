@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { track } from "@/lib/analytics";
+import { keepKitAnchorVisible } from "@/lib/kits/anchor";
 import type { KitEntry } from "@/lib/kits/types";
 import styles from "./kits.module.css";
 
@@ -19,6 +20,8 @@ export function KitProgress({ storageKey, source, count, children, ja = false }:
   const [checked, setChecked] = useState<number[]>([]);
   const [storage, setStorage] = useState<"loading" | "local" | "memory">("loading");
   const completed = useRef(false);
+
+  useEffect(keepKitAnchorVisible, [storageKey]);
 
   useEffect(() => {
     function load() {

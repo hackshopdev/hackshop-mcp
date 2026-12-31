@@ -21,7 +21,7 @@ import { duplicatesBuildPage } from "@/lib/devices/canonical";
 import { KITS, kitPath, WORKBENCH_UPDATED } from "@/lib/workbench";
 import { newestAdded } from "@/lib/whats-new";
 import { buildHref, SETUP_BUILDS } from "@/lib/community/builds";
-import { NOINDEX_JA_TWINS, NOINDEX_SECTIONS } from "@/lib/noindex";
+import { NOINDEX_SECTIONS } from "@/lib/noindex";
 
 const site = "https://www.hackshop.dev";
 
@@ -93,7 +93,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8, images: [site + guideImage(slug).src],
     })),
     { url: `${site}/muse`, lastModified: MUSE_UPDATED, changeFrequency: "weekly", priority: 0.9 },
-    { url: site + "/studio", lastModified: new Date("2026-12-15"), changeFrequency: "monthly", priority: 0.85 },
+    { url: site + "/studio", lastModified: new Date("2026-12-31"), changeFrequency: "monthly", priority: 0.85 },
     { url: site + "/guides", lastModified: HOME_UPDATED, changeFrequency: "weekly", priority: 0.86 },
     ...guides.map((project) => ({
       url: site + guidePath(project, "en"),
@@ -199,8 +199,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return originals.filter((entry) => !inNoindexSection(new URL(entry.url).pathname)).flatMap((entry) => {
     const paths = languagePaths(new URL(entry.url).pathname);
     if (!paths) return [entry];
-    // The English page stays; its /ja twin is noindex (lib/noindex.ts).
-    if ((NOINDEX_JA_TWINS as readonly string[]).includes(paths.en)) return [entry];
     const project = guides.find((g) => guidePath(g, "en") === paths.en);
     const onGuideLaunch = ["/", "/guides"].includes(paths.en);
     const displayPage = paths.en === guide || paths.en === "/displays";

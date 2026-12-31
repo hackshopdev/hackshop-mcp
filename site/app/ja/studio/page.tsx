@@ -3,7 +3,7 @@ import { Studio } from "../../(en)/studio/Studio";
 
 export const metadata = pageMetadata(
   "Hackshop Studio | 3Dで組み立てを試せる工作室",
-  "追尾カメラを3Dで組み立て、青い立方体を動かしてレンズの動きを確認できます。部品表や組立図、3Dプリント用データも入手できます。操作画面は英語です。",
+  "追尾カメラを3Dで組み立て、青い立方体を動かしてレンズの動きを確認できます。日本語の手順と部品表、組立図、3Dプリント用データも入手できます。",
   "/ja/studio",
   {
     url: "/robot-guides/tracking-camera/poster.jpg",
