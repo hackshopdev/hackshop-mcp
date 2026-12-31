@@ -3,6 +3,7 @@ import type { BuildProofBundle } from "./build-proof";
 export const guide = "/displays/kitchen-calendar";
 export const files = "/kitchen-calendar";
 export const published = "2026-12-12";
+export const updated = "2026-12-31";
 export const proof = {
   maturity: "digital-prototype",
   interactive_3d: {

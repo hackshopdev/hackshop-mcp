@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en" data-mode="sample"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex,nofollow">
+<title>Kitchen Calendar</title>
+<style>
+*{box-sizing:border-box}
+body{background:#142624;color:#f9f5e9;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",system-ui,sans-serif;margin:0}
+main{width:min(100%,140vh);margin:auto;padding:3.4em 4.2em 2em;font-size:min(1vw,1.40vh)}
+header,.line,footer,.date,#controls{display:flex;align-items:center;justify-content:space-between}
+header{font-size:3.5em;font-weight:620;letter-spacing:-.034em}
+#clock{color:#e5e2cd;font-weight:500;letter-spacing:0}
+#clock,.big,.line b{font-variant-numeric:tabular-nums}
+.dot{background:#d3eb98;height:.46em;width:.46em;border-radius:50%;margin-right:.55em;flex-shrink:0}
+.banner{display:flex;align-items:center;min-height:27em;position:relative;border-radius:3.2em;background:#fbc173;color:#192a25;margin:2.5em 0 1.5em;overflow:hidden}
+.first{padding:2.6em 3em;z-index:1;flex:1;min-width:0}
+.ball .first{max-width:70%}
+p{margin:0}
+.kicker{font-size:2.1em;font-weight:690;letter-spacing:.09em}
+.big{font-weight:690;font-size:10.6em;letter-spacing:-.052em;line-height:1.14}
+.big small{font-size:.58em;font-weight:590;letter-spacing:-.05em}
+.title{font-size:5.55em;letter-spacing:-.036em;font-weight:570;line-height:1.2;overflow-wrap:anywhere}
+.extended .title{font-size:3.9em;line-height:1.3}
+#art{display:none;position:absolute;width:28%;right:1.5em;bottom:.25em}
+.ball #art{display:block}
+.line{min-height:9.4em;gap:2.2em;border-bottom:1px solid #516356;padding:1.3em .35em}
+.line span{width:1.9em;height:1.9em;border-radius:100%;flex:none;background:#cde498}
+.line+.line span{background:#91c7f4}
+.line b,.line p{font-size:4.35em;line-height:1.25;letter-spacing:-.03em;font-weight:500}
+.line b{margin-right:auto;white-space:nowrap}
+.line p{text-align:right;overflow-wrap:anywhere}
+footer{gap:10px;flex-wrap:wrap;margin-top:1em;font-size:max(13px,1.95em);line-height:1.35;color:#c0ccc6}
+button{font:inherit;cursor:pointer;color:#f4eddc;background:#304944;border:none;border-radius:2em;padding:.58em 1em;min-height:40px}
+button:focus-visible{outline:3px solid #ffad56;outline-offset:2px}
+button:hover{background:#415d56}
+button:active{transform:translateY(1px)}
+#controls{justify-content:flex-start;flex-wrap:wrap;gap:7px}
+#move{background:#d3eb98;color:#152323;font-weight:640}
+#move:hover{background:#e5ffac}
+[hidden]{display:none!important}
+.offline .dot{background:#ffc394}
+.offline #state{color:#ffc394;font-weight:640}
+.offline #tag{letter-spacing:0}
+html:lang(ja) .title,html:lang(ja) .line p{letter-spacing:0}
+html:lang(ja) header{letter-spacing:.005em}
+@media(max-width:560px) and (orientation:portrait){
+ main{padding-top:5em}
+ header{font-size:4.1em}
+ .banner{min-height:37em;margin:4em 0 2em}
+ .line{min-height:12.6em}
+ .kicker{font-size:3em}
+ .big{font-size:12em}
+ .title{font-size:6.3em}
+ .extended .title{font-size:4.9em}
+ .line b,.line p{font-size:4.6em}
+ #controls{gap:7px}
+ footer{margin-top:1.5em}
+}
+@media(max-height:480px) and (min-aspect-ratio:4/3){
+ main{width:min(100%,132vh);font-size:min(1vw,1.32vh);padding-block:2.3em 1em}
+ footer{font-size:max(12px,2em);margin-top:.75em}
+ button{min-height:36px}
+}
+</style></head>
+<body><main>
+<header><div class="date"><i class="dot"></i><span id="day"></span></div><div id="clock"></div></header>
+<section aria-live="polite" aria-atomic="true">
+<div class="banner" id="hero">
+<div class="first"><p class="kicker" id="tag"></p><p class="big" id="when"></p><p class="title" id="name"></p></div>
+<svg aria-hidden="true" id="art" viewBox="0 0 300 300">
+<g fill="none" stroke="#ef7036" stroke-width="10" stroke-linecap="round">
+<path d="M55 66l17 14M109 36l5 19M190 255l12 19M236 223l29 15M251 185l21 1"/>
+</g>
+<ellipse cx="147" cy="256" rx="101" ry="11" fill="#d78843"/>
+<g transform="translate(148 147) rotate(-18)" fill="#18322d" stroke="#18322d" stroke-linejoin="round" stroke-width="5">
+<circle r="104" fill="#fff7e4"/>
+<path d="M0 -45L43 -12L27 35H-27L-43 -12Z"/>
+<path d="M-32 -99L0 -76L32 -99Q0 -109 -32 -99M85 -60L73 -19L103 -1Q103 -34 85 -60M-85 -60L-73 -19L-103 -1Q-103 -34 -85 -60M89 54L50 64L37 97Q69 84 89 54M-89 54L-50 64L-37 97Q-69 84 -89 54"/>
+<path d="M0 -45V-76M43 -12L73 -19M-43 -12L-73 -19M27 35L50 64M-27 35L-50 64" fill="none"/>
+</g></svg></div>
+<div class="line" id="row1"><span></span><b></b><p></p></div>
+<div class="line" id="row2"><span></span><b></b><p></p></div>
+</section>
+<footer><span id="state" role="status"></span><div id="controls" hidden>
+<button id="move" type="button"></button>
+<button id="long" type="button"></button>
+<button id="empty" type="button"></button>
+<button id="lang" type="button"></button>
+</div></footer>
+</main>
+<script>
+(function(){
+'use strict';
+var byId=function(id){return document.getElementById(id)};
+var demo=document.documentElement.dataset.mode!=='live';
+var ja=document.documentElement.lang==='ja',scenario='day',last=null;
+function t(en,jp){return ja?jp:en}
+function set(id,value){
+ var el=byId(id);
+ if(el.textContent!==value)el.textContent=value;
+}
+// Date strings come from the host. Keep the wall clock in that time zone.
+function calendarDate(date,full){
+ var d=date.slice(0,10).split('-'),m=Number(d[1]),day=Number(d[2]);
+ if(!full)return m+'/'+day;
+ var weekday=new Date(Date.UTC(+d[0],m-1,day)).getUTCDay();
+ return ja?m+'月'+day+'日（'+'日月火水木金土'[weekday]+'）':
+   ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][weekday]+', '+
+   ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]+' '+day;
+}
+function clock(stamp){
+ var hour=+stamp.slice(11,13);
+ return ja?stamp.slice(11,16):(hour%12||12)+stamp.slice(13,16)+(hour>11?' PM':' AM');
+}
+function namePage(){
+ document.documentElement.lang=ja?'ja':'en';
+ document.title=t('Kitchen Calendar','キッチンカレンダー');
+ set('tag',t('FAMILY CALENDAR','家族の予定'));
+}
+function draw(data,disconnected){
+ last=data;
+ var offline=disconnected||data.stale;
+ document.body.classList.toggle('offline',!!offline);
+ set('day',calendarDate(data.server,true));
+ set('clock',clock(data.server));
+ var a=data.events,first=a[0]||{time:t('All clear','予定なし'),title:t('No upcoming events in the next 7 days','今日から7日間の予定はありません')};
+ function dateFor(ev){return offline&&ev.date?calendarDate(ev.date,false):ev.day}
+ var day=dateFor(first);
+ var heading=offline?t('LAST KNOWN SCHEDULE','前回の予定'):a.length?t('UP NEXT','次の予定'):t('FAMILY CALENDAR','家族の予定');
+ set('tag',heading+(day?'  /  '+day.toUpperCase():''));
+ set('name',first.title);
+ var parts=first.time.split(' '),when=byId('when');
+ if(when.textContent!==first.time){
+  when.textContent=parts.length===2&&/^(AM|PM)$/.test(parts[1])?parts[0]:first.time;
+  if(when.textContent!==first.time){
+   var small=document.createElement('small');
+   small.textContent=' '+parts[1];when.appendChild(small);
+  }
+ }
+ var extended=Array.from(first.title).length>(ja?10:21);
+ byId('hero').classList.toggle('extended',extended);
+ byId('hero').classList.toggle('ball',!extended&&/soccer|football|サッカー/i.test(first.title));
+ for(var j=1;j<=2;j++){
+  var row=byId('row'+j),ev=a[j];row.hidden=!ev;
+  var title=ev?ev.title:'',date=ev?dateFor(ev):'',label=ev?(date?date+' · ':'')+ev.time:'';
+  if(row.querySelector('p').textContent!==title)row.querySelector('p').textContent=title;
+  if(row.querySelector('b').textContent!==label)row.querySelector('b').textContent=label;
+ }
+ if(demo)set('state',t('Sample day · fictional events','架空の予定を表示中'));
+ else{
+  var prefix=disconnected?t('Offline · check the Mac and Wi-Fi · last sync ','接続なし。MacとWi-Fiを確認 · 最終同期 '):
+    offline?t('Feed unavailable · last sync ','予定を取得できません · 最終同期 '):t('Mac time · synced ','Macの時刻 · 同期 ');
+  set('state',prefix+calendarDate(data.lastSync,false)+' '+clock(data.lastSync));
+ }
+}
+function preview(){
+ var moved=scenario==='move';
+ byId('controls').hidden=false;
+ set('move',moved?t('Reset sample','見本を戻す'):t('Move practice to 5 PM','練習を17時に変更'));
+ set('long',t('Long title','長い予定名'));
+ set('empty',t('No events','予定なし'));
+ set('lang',t('日本語','English'));
+ byId('lang').lang=t('ja','en');
+ ['move','long','empty'].forEach(function(id){byId(id).setAttribute('aria-pressed',String(scenario===id))});
+ var events=scenario==='empty'?[]:[
+  {time:moved?t('5:00 PM','17:00'):t('4:30 PM','16:30'),title:scenario==='long'?
+    t('Soccer practice moved to the school gym · bring indoor shoes','サッカーの練習は学校の体育館に変更。上履きを持っていく'):t('Soccer practice','サッカーの練習')},
+  {time:t('6:15 PM','18:15'),title:t('Piano lesson','ピアノのレッスン')},
+  {time:t('7:30 PM','19:30'),title:t('Family dinner','家族で夕食')}];
+ draw({events:events,server:'2025-05-14T15:42'});
+}
+function action(kind){
+ scenario=scenario===kind?'day':kind;
+ preview();
+ if(window.parent!==window)window.parent.postMessage({type:'hackshop-calendar-preview',scenario:scenario},'*');
+}
+namePage();
+if(demo){
+ ['move','long','empty'].forEach(function(id){byId(id).onclick=function(){action(id)}});
+ byId('lang').onclick=function(){ja=!ja;namePage();preview()};
+ preview();
+}
+// LIVE-BEGIN
+else{
+ set('when',t('Loading…','読み込み中'));
+ var busy=false;
+ function offline(){
+  busy=false;
+  if(last){draw(last,true);return}
+  document.body.classList.add('offline');
+  set('when',t('Offline','接続なし'));
+  set('state',t('Check the Mac and Wi-Fi','MacとWi-Fiを確認してください'));
+ }
+ function refresh(){
+  if(busy)return;
+  busy=true;
+  var req=new XMLHttpRequest();req.open('GET','./events');req.timeout=20000;
+  req.ontimeout=req.onerror=req.onabort=offline;
+  req.onload=function(){
+   busy=false;
+   if(req.status!==200){offline();return}
+   try{
+    var data=JSON.parse(req.responseText);
+    if(!Array.isArray(data.events)||!data.server||!data.lastSync){offline();return}
+    draw(data,false);
+   }catch(e){offline()}
+  };
+  req.send();
+ }
+ refresh();setInterval(refresh,60000);
+ document.addEventListener('visibilitychange',function(){
+  if(!document.hidden){if(last)draw(last,true);refresh()}
+ });
+}
+// LIVE-END
+})();
+</script></body></html>

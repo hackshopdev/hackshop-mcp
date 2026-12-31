@@ -1,24 +1,27 @@
-# Kitchen Calendar
+# Kitchen Calendar · iPad mini 4
 
 > Can this old iPad show our family calendar? The model is A1538. Please make a tabletop stand.
 
-## What I found
+**Keep iPadOS.** Before any update, confirm the last successful backup and make sure you can recover your account. Look up the [model number](https://support.apple.com/en-us/108043) on the back. A1538 is Wi-Fi. A1550 is Wi-Fi + Cellular. If yours differs, use a stand made for your model.
 
-I checked the number using Hackshop’s find_reverse_engineering_examples tool. A1538 matches the Wi-Fi iPad mini 4. The [published project](https://www.hackshop.dev/reverse-engineering/ipad-mini-4-browser-dashboard) has a Safari dashboard with a clock and shortcuts. The calendar, Mac helper, drawings and feet below are my additions to that starting point.
+**Keep both links private.** The Mac reads one Google calendar. Anyone on the same network with the separate display link can read the agenda over unencrypted HTTP. Use trusted home Wi-Fi only. Never forward the port or put either link in a chat, command, screenshot or shared file.
 
-## Build plan
+## Try the display
 
-1. **Back up the iPad.** Check the backup time. A factory reset is optional and erases local content. Keep iPadOS.
-2. **Connect one calendar.** On a Mac, use display.py with a dedicated Google Calendar. Keep the Mac awake. Leave the private iCal address on the Mac. On the same trusted Wi-Fi, open the separate display link in Safari and choose Share → Add to Home Screen. The page is Calendar.html.
-3. **Print the stand.** Use Print/Kitchen-Calendar-Plans.pdf, A4 landscape at actual size. The bar on sheet 2 should measure 50 mm. Try Print/Slot-test.stl first, then print two of Print/Kitchen-foot-print-twice.stl. Space the feet 112 mm apart at their centers. Verify both lips and stability before letting go.
-4. **Check the display.** Move one test event. The Mac checks every five minutes while the page is open. The calendar provider can take longer. The offline demo uses fictional events.
+1. Extract the [complete ZIP kit](https://www.hackshop.dev/kitchen-calendar/Kitchen-Calendar.zip) and open `Start Here.html` for installation and offline 3D. Keep `Calendar.html`, `display.py` and `requirements.txt` together.
+2. Double-click `Calendar.html` for fictional events. Select “Move practice to 5 PM” to change practice from 16:30 to 17:00. Try “Long title”, “No events” and the language switch. No account, printer or live feed is needed.
+3. For live data, make a separate Google calendar. Add one harmless event for tomorrow at 16:30 in the Mac’s time zone. In [Google Calendar settings](https://support.google.com/calendar/answer/37648?hl=en) choose Settings for my calendars → the new calendar → Integrate calendar → Secret address in iCal format. An iCloud calendar will not work.
+4. Follow the kit’s Python 3.11+ setup. Run `python3 display.py --lan 192.168.1.8 --lang en` with your Mac’s private Wi-Fi IPv4 address in place of the example. Use `--lang ja` for Japanese. Paste the Google address only into the helper’s hidden Terminal prompt. Keep Terminal open and the Mac awake.
+5. On the same Wi-Fi, open the full **display link** from Terminal in iPad Safari, including the final slash. Verify tomorrow’s event. Choose Share → Add to Home Screen → Add. In that same Google calendar, change the event from 16:30 to 17:00. Check the new time, a recent sync and no stale-data warning on the iPad.
 
-Open Start Here.html for installation, privacy and print details. The combined build is a concept. It still needs a physical fit test and live feed verification.
+The display uses the Mac’s clock for the next three events over seven days, including today. While open, it checks the Mac every minute. The helper checks Google at most once every five minutes. Google can take longer. If data is stale, verify it in Google Calendar. Control-C stops the helper. Restarting changes the link. To reuse it, keep the same IP and port, start with `--stable` each time and enter the same dedicated random passphrase of at least 16 characters when prompted.
 
-## Handoff from Hackshop
+## Optional stand
 
-Resource used by the agent
+Skip printing if you have a sturdy stand. The English `Print/Kitchen-Calendar-Plans.pdf` names A1538. A1550 has the same [uncased dimensions](https://support.apple.com/en-us/112002). Print A4 landscape at actual size and check the 50 mm bar on sheet 2. `Print/Slot-test.stl` checks clearance only. Stop if tight. Print two copies of `Print/Kitchen-foot-print-twice.stl`. Stand them upright with short lips forward and centers 112 mm apart. Keep both hands on the iPad until stable on a dry, level surface away from heat, water and edges.
 
-hackshop://reverse-engineering/ipad-mini-4-browser-dashboard
+## Read-only request for an agent
 
-Use the Hackshop MCP server (https://www.hackshop.dev/mcp) to inspect reverse-engineering record "ipad-mini-4-browser-dashboard" (resource hackshop://reverse-engineering/ipad-mini-4-browser-dashboard or tool find_reverse_engineering_examples) or read https://www.hackshop.dev/reverse-engineering/ipad-mini-4-browser-dashboard. Exact documented targets: A1538 (Wi-Fi), A1550 (Wi-Fi + Cellular). Help me verify whether my exact Apple iPad mini 4 (2015) hardware matches, summarize every backup, recovery, and safety warning first, and do not run any destructive flashing commands or buy anything without my explicit confirmation.
+> Use [Hackshop MCP](https://www.hackshop.dev/mcp) to read `hackshop://reverse-engineering/ipad-mini-4-browser-dashboard` or call `find_reverse_engineering_examples({"query":"A1538"})` with my model number. Summarize backup, recovery and safety warnings first. Check compatibility and give me the next manual check. Never request private links or credentials, change my devices, erase or flash anything, upload files or buy parts.
+
+[Phil (@fhlcreative)](https://x.com/fhlcreative/status/2131134259947581730) inspired [Hackshop’s Safari clock and shortcuts](https://www.hackshop.dev/reverse-engineering/ipad-mini-4-browser-dashboard). Hackshop added the calendar, helper and stand. This [digital prototype](https://www.hackshop.dev/displays/kitchen-calendar) uses a concept film and simulated events. Physical fit and a live Google calendar in Safari on an iPad remain unverified. See `LICENSE` in the kit for the MIT terms.

@@ -13,7 +13,7 @@ import { communityEditorialEntries } from "@/lib/community/editorial";
 import { allReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
 import { ECHO_HUB_CHECKED, ECHO_HUB_PATHS } from "@/lib/firmware-echo-hub";
 import { allFirmwareSlugs } from "@/lib/firmware-pages";
-import { film, guide, metadataCopy, published } from "@/lib/kitchen-calendar";
+import { film, guide, metadataCopy, published, updated as kitchenUpdated } from "@/lib/kitchen-calendar";
 import { guide as stickyGuide, published as stickyPublished, render as stickyRender } from "@/lib/sticky-calendar";
 import { usesSitemapEntries } from "@/lib/uses";
 import catalogJson from "../catalog.json";
@@ -39,7 +39,7 @@ const RECIPES_UPDATED = new Date("2026-10-07T00:00:00Z");
 const LIBRARY_LAUNCH = new Date("2026-12-07T00:00:00Z");
 const LIBRARY_UPDATED = new Date("2026-12-11T00:00:00Z");
 const FIRMWARE_UPDATED = new Date("2026-12-07T00:00:00Z");
-const DISPLAYS_UPDATED = new Date(published);
+const DISPLAYS_UPDATED = new Date(kitchenUpdated);
 const COMMUNITY_UPDATED = new Date("2026-10-15T00:00:00Z");
 const KITS_UPDATED = new Date(PUBLISHED);
 // Interactive controls and translated instructions, independent of film publication.

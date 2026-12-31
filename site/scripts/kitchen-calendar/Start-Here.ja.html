@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>キッチンカレンダーの始め方 · iPad mini 4 · Hackshop</title>
+  <style>
+    :root { --pine: #123d34; --ink: #163c34; --paper: #fffcf4; --apricot: #ffbd87; --rule: #cdd8cc; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 1.04rem/1.85 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif; overflow-wrap: anywhere; line-break: strict; }
+    .wrap { width: min(100%, 67rem); margin: 0 auto; padding-inline: clamp(1.1rem, 5vw, 3.8rem); }
+    header { background: var(--pine); color: var(--paper); }
+    .top, nav, .links { display: flex; align-items: center; gap: .5rem 1.2rem; flex-wrap: wrap; }
+    .top { justify-content: space-between; padding-block: 1.3rem; border-bottom: 1px solid #ffffff40; font-size: .94rem; }
+    .brand { color: var(--apricot); font: 800 1.35rem/1.3 -apple-system, sans-serif; letter-spacing: -.03em; }
+    .hero { padding-block: clamp(2rem, 5vw, 4.2rem); display: grid; grid-template-columns: 1.55fr 1fr; align-items: center; gap: 2.6rem; }
+    .label, .num { display: block; font: 700 .82rem/1.5 ui-monospace, Menlo, monospace; letter-spacing: .11em; }
+    .label { color: var(--apricot); }
+    h1, h2, h3, p, ol, pre, dl, dd, figure { margin: 0; }
+    h1 { font-size: clamp(2.4rem, 6.4vw, 4.8rem); line-height: 1.15; margin: .3em 0; letter-spacing: -.04em; }
+    h1 span { display: block; }
+    h2 { font-size: clamp(1.35rem, 2.4vw, 1.75rem); line-height: 1.45; margin-top: .3rem; }
+    h3 { font-size: 1.12em; line-height: 1.55; }
+    a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; }
+    a:hover { text-decoration-thickness: 3px; }
+    a:focus-visible { outline: 3px solid currentColor; outline-offset: .26rem; }
+    .cta { display: inline-block; margin-top: 1.25rem; padding: .6rem 1.2rem; color: var(--pine); background: var(--apricot); text-decoration: none; border-radius: .45rem; font-weight: 700; }
+    .cta:hover { background: var(--paper); }
+    .cta:focus-visible { outline-color: var(--paper); }
+    figure { color: var(--ink); background: var(--paper); padding: 1.4rem; border-radius: .9rem; font-variant-numeric: tabular-nums; }
+    figcaption { font-size: .86rem; margin-bottom: .8rem; }
+    .change { padding: .7rem 0 .9rem; border-block: 1px solid var(--rule); margin-bottom: .7rem; }
+    .change b { display: block; font-size: clamp(1.75rem, 3.4vw, 2.3rem); line-height: 1.45; white-space: nowrap; }
+    s { color: #607069; font-weight: 400; }
+    mark { color: inherit; background: var(--apricot); padding-inline: .1em; border-radius: .12em; }
+    nav { padding: .8rem 0; border-top: 1px solid #ffffff40; font-size: .92rem; }
+    nav a { padding-block: .25rem; }
+    .download { margin-top: 1.3rem; font-size: .91rem; }
+    section { display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(0, 2.6fr); gap: 2.7rem; padding-block: 2.6rem; border-bottom: 1px solid var(--rule); scroll-margin-top: .5rem; }
+    .num { color: #995123; }
+    .body > * + *, li + li, dt:not(:first-child) { margin-top: .85rem; }
+    ol { padding-left: 1.45em; }
+    li::marker, dt { font-weight: 700; }
+    .notice { border-left: .32rem solid #c4652b; background: #fff0de; padding: .8rem 1rem; }
+    code { font: .93em/1.65 ui-monospace, Menlo, monospace; }
+    pre { padding: 1rem; background: var(--pine); color: var(--paper); border-radius: .45rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    footer { padding-block: 2rem 3rem; font-size: .93rem; }
+    footer p { margin-top: 1rem; }
+    @media (max-width: 48rem) {
+      section, .hero { grid-template-columns: minmax(0, 1fr); gap: 1.15rem; padding-block: 1.8rem; }
+      .top, nav, .links { gap: .55rem 1rem; }
+      figure { padding: 1rem 1.2rem; }
+      .change b { font-size: 1.8rem; }
+      .body { min-width: 0; }
+    }
+    @page { size: A4; margin: 12mm 14mm; }
+    @media print {
+      body, header, .notice, pre, mark { color: #111; background: white; }
+      body { font-size: 9.25pt; line-height: 1.4; }
+      .wrap { width: 100%; padding: 0; }
+      nav, .top, .label, .cta, figure, .download, .back { display: none; }
+      .hero, section { display: block; padding: 5pt 0; break-inside: avoid; }
+      .hero { padding-top: 0; }
+      h1 { margin-top: 0; font-size: 19pt; }
+      h1 span, .num { display: inline; }
+      h2 { margin: 0 0 4pt; font-size: 13pt; }
+      .num { margin-right: 6pt; color: #111; }
+      .num + h2 { display: inline; }
+      .body, .body > * + *, li + li, dt:not(:first-child), footer p { margin-top: 4pt; }
+      .notice, pre { border: 1px solid #777; padding: 4pt 6pt; }
+      #safari { page-break-before: always; break-before: page; }
+      dl { display: grid; grid-template-columns: 9em 1fr; gap: 5pt 10pt; }
+      dt:not(:first-child) { margin-top: 0; }
+      footer { padding: 5pt 0 0; font-size: 9pt; }
+      a { text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <header id="top">
+    <div class="wrap">
+      <div class="top">
+        <span class="brand" lang="en">Hackshop</span>
+        <a href="Start%20Here.html" lang="en">English guide ↗</a>
+      </div>
+      <div class="hero">
+        <div>
+          <span class="label" lang="en">iPad mini 4 · Safari</span>
+          <h1>キッチン<span>カレンダー</span></h1>
+          <p>練習が30分遅くなったら、台所の予定表も変わる。まずは架空の予定で試せます。</p>
+          <a class="cta" href="Calendar.html">サンプルを開く ↗</a>
+        </div>
+        <figure>
+          <figcaption>表示例　／　架空の予定</figcaption>
+          <div class="change">サッカーの練習<b><s>16:30</s> → <mark>17:00</mark></b></div>
+          <div>18:15　ピアノ</div>
+        </figure>
+      </div>
+      <nav aria-label="このページの目次">
+        <a href="#sample">サンプル</a><a href="#identify">機種</a><a href="#mac">Macの設定</a>
+        <a href="#safari">iPadで確認</a><a href="#print">スタンド</a><a href="#questions">困ったとき</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="build">
+    <p class="download">この案内は<a href="https://www.hackshop.dev/kitchen-calendar/Kitchen-Calendar.zip">キットのZIP</a>を解凍し、フォルダ内の <code>Start-Here.ja.html</code> から開いてください。</p>
+    <section id="sample">
+      <div><span class="num">00</span><h2>接続せずに試す</h2></div>
+      <div class="body">
+        <p><a href="Calendar.html">Calendar.html</a> をダブルクリックし、日本語に切り替えます。「練習を17時に変更」を押し、練習が16:30から17:00に変わり、ピアノが18:15のままか確かめます。「長い予定名」「予定なし」も試せます。</p>
+        <p>ここまではオフラインで動きます。アカウントもプリンターも不要です。実際の予定を表示する場合は、次の手順でMacとiPadを用意します。</p>
+        <div class="links"><a href="Build-brief.ja.md">AIへの依頼文と製作プラン</a><a href="Start%20Here.html#assembly">3Dモデルを回して見る（英語）</a></div>
+      </div>
+    </section>
+    <section id="identify">
+      <div id="prep"><span class="num">01</span><h2>iPadを確認する</h2></div>
+      <div class="body">
+        <p>背面の型番がA1538ならiPad mini 4のWi-Fi版、A1550ならWi-Fi + Cellular版です。違う番号なら<a href="https://support.apple.com/ja-jp/108043">Appleの機種一覧</a>で確認し、その機種に合うスタンドを使ってください。</p>
+        <p>iPadOSはそのまま使えます。初期化は不要です。自分のiPadをWi-Fiにつなぎ、「設定」→ 自分の名前 →「iCloud」→「iCloudバックアップ」→「今すぐバックアップを作成」を選びます。<a href="https://support.apple.com/ja-jp/108366">バックアップの日時</a>を確認してから、対応する更新があれば適用します。</p>
+      </div>
+    </section>
+    <section id="mac">
+      <div id="connect"><span class="num">02</span><h2>Macでつなぐ</h2></div>
+      <div class="body">
+        <p class="notice"><strong>自宅の信頼できるWi-Fiだけで使います。</strong> 閲覧用URLは暗号化されていないHTTPで予定を表示します。同じネットワークでURLを知る人は予定を読めます。ポート転送はしないでください。Googleの非公開URLも閲覧用URLも、チャット、コマンド、画像、共有ファイルには残さないでください。</p>
+        <ol>
+          <li>MacのブラウザでGoogle カレンダーを開き、表示用のカレンダーを別に作ります。Macの現地時間で明日の16:30に、見られてもよい予定を1件だけ入れます。iCloudやMac本体だけに保存した予定は使えません。</li>
+          <li>「設定」→「マイカレンダーの設定」→ 作ったカレンダー名 →「カレンダーの統合」と進み、<a href="https://support.google.com/calendar/answer/37648?hl=ja">「iCal 形式の非公開 URL」</a>の場所を確認します。表示されない場合もカレンダーは公開せず、サンプルで試してください。</li>
+          <li>解凍した <code>Kitchen Calendar</code> フォルダ内の <code>Calendar.html</code>、<code>display.py</code>、<code>requirements.txt</code> は一緒に使います。Macのターミナルに <code>cd</code> と半角スペースを入力し、このフォルダをドラッグしてReturnを押します。</li>
+          <li><code>python3 --version</code> で3.11以降か確認します。必要なら<a href="https://www.python.org/downloads/macos/">macOS用Python（英語）</a>を用意します。次のコマンドを順番に実行します。最後の行の <code>192.168.1.8</code> は、Wi-Fi設定の「詳細」→「TCP/IP」にあるMacのプライベートIPv4アドレスに置き換えます。</li>
+        </ol>
+        <pre><code>python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+python3 display.py --lan 192.168.1.8 --lang ja</code></pre>
+        <p>ターミナルで入力を求められたら、Googleの非公開URLをそこにだけ貼り付けてReturnを押します。入力内容は表示されません。接続できると、iPad用の別の<strong>閲覧用URL</strong>が表示されます。ターミナルを開いたまま、Macのスリープを防ぎます。停止はControl-Cです。</p>
+      </div>
+    </section>
+    <section id="safari">
+      <div><span class="num">03</span><h2>iPadで予定を確かめる</h2></div>
+      <div class="body">
+        <ol>
+          <li>iPadをMacと同じWi-Fiにつなぎます。Safariでターミナルの<strong>閲覧用URL</strong>を末尾のスラッシュまで開きます。ファイルを直接開くとサンプルになります。</li>
+          <li>明日16:30の予定を確認し、「共有」→<a href="https://support.apple.com/ja-jp/guide/ipad/ipad8f1f7a29/ipados">「ホーム画面に追加」</a>→「追加」を選びます。アイコンから開き、iPadを横向きにします。</li>
+          <li>同じGoogle カレンダーでその予定を17:00に変更します。Appleの「カレンダー」で編集する場合も、保存先が同じGoogle カレンダーで、ブラウザ版に変更が反映されていることを確かめます。</li>
+        </ol>
+        <p class="notice"><strong>iPadの開始時刻が17:00に変われば成功です。</strong> 最終同期が新しく、古いデータの警告がないことも確認します。共用のiPadから離れるときはロックしてください。</p>
+        <p>Macの時計とタイムゾーンを基準に、今日を含む7日間の直近3件を表示します。説明文と非公開・機密扱いの予定名は表示されませんが、時刻は見えます。家族や来客に見られてもよい予定だけを追加してください。</p>
+      </div>
+    </section>
+    <section id="print">
+      <div><span class="num">04</span><h2>スタンドを作る場合</h2></div>
+      <div class="body">
+        <p><strong>安定したスタンドがあれば印刷は不要です。</strong> 同梱の脚はデジタル試作で、実機での装着や安定性は未検証です。</p>
+        <ol>
+          <li id="plans"><a href="Print/Kitchen-Calendar-Plans.pdf">英語のA4図面（全3枚）</a>の表題はA1538です。A1550も<a href="https://support.apple.com/ja-jp/112002">ケースなしの外形寸法</a>は同じ203.2 × 134.8 × 6.1 mmです。A4横、倍率100%で「用紙に合わせる」をオフにして印刷します。2枚目の基準線が50 mmか定規で確認します。原寸は1∶1の図だけです。</li>
+          <li><a href="Print/Slot-test.stl">Slot-test.stl</a> を3Dプリントし、ケースを外した本体の縁を7.4 mmの溝にそっと合わせます。設計上の隙間は合計1.3 mmです。きつければ中止します。<strong>試験片で本体を支えないでください。</strong></li>
+          <li><a href="Print/Kitchen-foot-print-twice.stl">Kitchen-foot-print-twice.stl</a> を2個出力します。単位はmm、倍率は100%、広い面を下にします。1個は91 × 55.76 × 23 mmです。0.4 mmノズルなら積層ピッチ0.2 mm、外周4層、充填率25%を目安に、スライサーのプレビューと材料の指定を確認します。</li>
+          <li id="assembly"><a href="Start%20Here.html#assembly">英語版の3Dモデル</a>はオフラインで回せます。脚を立て、低い突起を手前にして中心間を112 mmに合わせます。両手で支えながら本体の長辺を両方の溝に下ろします。後ろに16°傾く設計です。</li>
+        </ol>
+        <p id="fit">水や熱源、台の端から離れた乾いた水平な面に置き、Lightningケーブルに余裕を持たせます。両脚が浮かず、突起が画面にかからず、滑ったり倒れたりしないことを確認するまで、手を離さないでください。不安定なら別のスタンドを使ってください。</p>
+      </div>
+    </section>
+    <section id="questions">
+      <div><h2>困ったとき</h2></div>
+      <div class="body">
+        <dl>
+          <dt>予定が変わらない</dt>
+          <dd>画面は1分ごとにMacに、Macは最短5分間隔でGoogleに問い合わせます。古いデータやオフラインの警告が出たら、次の同期までGoogle カレンダーで確認します。</dd>
+          <dt>ホーム画面から開けない</dt>
+          <dd>Macのスリープ、ターミナル、Wi-Fiを確認します。起動し直すには同じフォルダで <code>source .venv/bin/activate</code> と最後のコマンドを実行し、新しい閲覧用URLを登録します。日本語は <code>--lang ja</code>、英語は <code>--lang en</code> または指定なしです。</dd>
+          <dt>同じ閲覧用URLを使いたい</dt>
+          <dd>MacのIPアドレスとポートを変えずに、毎回起動コマンドに <code>--stable</code> を付けます。専用のランダムな16文字以上の同じパスフレーズ、Googleの非公開URLの順に入力し、ショートカットを一度登録します。</dd>
+          <dt>URLが漏れた</dt>
+          <dd>まずControl-Cで停止します。閲覧用URLが漏れた場合は <code>--stable</code> なしで起動し直します。Googleの非公開URLが漏れた場合はGoogle カレンダーで再発行し、新しいURLで接続してください。</dd>
+        </dl>
+      </div>
+    </section>
+    <footer id="research">
+      <div class="links"><a href="Build-brief.ja.md">製作プラン</a><a href="Build-brief.md" lang="en">English brief</a><a href="LICENSE">MITライセンス（英語）</a><a class="back" href="#top">先頭に戻る ↑</a></div>
+      <p><a href="https://x.com/fhlcreative/status/2131134259947581730">Philさん（@fhlcreative）の作例</a>を参考に、Hackshopが<a href="https://www.hackshop.dev/ja/reverse-engineering/ipad-mini-4-browser-dashboard">Safariの時計とショートカット</a>を作り、今回の予定表、Mac用スクリプト、脚を追加しました。<a href="https://www.hackshop.dev/ja/displays/kitchen-calendar">ウェブ版の動画</a>はCGです。実機のSafariと実際のGoogle カレンダーを組み合わせた動作は未検証です。</p>
+    </footer>
+  </main>
+</body>
+</html>
