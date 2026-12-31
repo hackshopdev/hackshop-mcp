@@ -32,18 +32,20 @@ const text = (min: number, max: number, what: string) =>
     .max(max, `Keep ${what} to ${max} characters or fewer.`)
     .refine((value) => !/[\r\n]/.test(value), `Keep ${what} on one line.`);
 
+export function isKitWebLink(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (url.protocol === "https:" || url.protocol === "http:") && Boolean(url.hostname) && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
 const httpUrl = (what: string) =>
   z.string({ invalid_type_error: `Write ${what} as a web address.` })
     .trim()
     .max(L.urlMax, `Keep ${what} to ${L.urlMax} characters or fewer.`)
-    .refine((value) => {
-      try {
-        const url = new URL(value);
-        return (url.protocol === "https:" || url.protocol === "http:") && Boolean(url.hostname) && !url.username && !url.password;
-      } catch {
-        return false;
-      }
-    }, `Make ${what} a full web address that starts with https:// (or http://).`);
+    .refine(isKitWebLink, `Make ${what} a full web address that starts with https:// (or http://).`);
 
 const money = (what: string) =>
   z.number({
@@ -353,12 +355,16 @@ function splitSections(body: string, bodyStartLine: number, issues: KitIssue[]):
   return sections.map(({ heading, markdown }) => ({ heading, markdown }));
 }
 
+export function isKitStepLine(line: string): boolean {
+  return /^\d{1,3}[.)]\s+/.test(line);
+}
+
 function checkSteps(sections: KitSection[], issues: KitIssue[]) {
   const steps = sections.find((section) => section.heading === "Steps");
   if (!steps || !steps.markdown) return;
   const items: string[] = [];
   for (const line of steps.markdown.split("\n")) {
-    if (/^\d{1,3}[.)]\s+/.test(line)) items.push(line);
+    if (isKitStepLine(line)) items.push(line);
     else if (items.length > 0) items[items.length - 1] += `\n${line}`;
   }
   if (items.length === 0) {

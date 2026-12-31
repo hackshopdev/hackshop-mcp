@@ -28,9 +28,10 @@ export async function GET(_request: Request, context: RouteContext) {
     .select("*")
     .eq("id", id)
     .eq("user_id", authState.userId)
-    .single();
+    .maybeSingle();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 404 });
+  if (error) return NextResponse.json({ error: "lookup_failed" }, { status: 500 });
+  if (data === null) return NextResponse.json({ error: "project_not_found" }, { status: 404 });
   return NextResponse.json({ project: rowToProject(data as Record<string, unknown>) });
 }
 

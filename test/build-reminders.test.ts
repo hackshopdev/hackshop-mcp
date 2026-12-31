@@ -7,8 +7,12 @@ import { POST as progress } from "../site/app/api/reminders/progress/route";
 import { GET as send } from "../site/app/api/reminders/send/route";
 import { allBuildDeviceIds, buildPlanForDevice, buildPlanForProject } from "../site/lib/build-plan-data";
 import { benchProjects } from "../site/lib/bench-projects";
-import { confirmationEmail, reminderEmail } from "../site/lib/reminders/email";
-import { stepSlugs } from "../site/lib/reminders/request";
+import { confirmationEmail, reminderBuildUrl, reminderEmail } from "../site/lib/reminders/email";
+import { openedFromReminder, reminderFromSearch } from "../site/lib/reminders/guide";
+import { japaneseBench } from "../site/lib/japanese/BenchJapanese";
+import { guideSource, knownSteps, stepSlugs } from "../site/lib/reminders/request";
+import { STARTABLE_USES, useBuildForProject } from "../site/lib/uses/build";
+import { USE_CASES } from "../site/lib/uses/data";
 
 const PROJECT = "11111111-1111-4111-8111-111111111111";
 const TOKEN = "22222222-2222-4222-8222-222222222222";
@@ -151,6 +155,79 @@ describe("the daily send", () => {
 });
 
 describe("reminder emails", () => {
+  it.each(["en", "ja"] as const)("only attributes a matching, valid saved reminder (%s)", locale => {
+    const { device, slug } = benchProjects[0];
+    const project = { device_ids: [device], source: slug };
+    const board = "?board=" + device;
+    const guided = board + "&guide=" + slug;
+    expect(openedFromReminder(project, locale, board)).toBe(true);
+    expect(openedFromReminder(project, locale, guided)).toBe(true);
+    for (const search of ["", "?board=", "?board=invalid", board + "&guide=garbage", board + board.replace("?", "&")]) {
+      expect(openedFromReminder(project, locale, search)).toBe(false);
+    }
+    expect(openedFromReminder({ ...project, device_ids: [pi.device_id] }, locale, guided)).toBe(false);
+    expect(openedFromReminder({ ...project, source: "other" }, locale, guided)).toBe(false);
+  });
+  it.each(["en", "ja"] as const)("preserves the bench task on a different device (%s)", (locale) => {
+    for (const bench of benchProjects) {
+      const row = { ...base, locale, device_id: bench.device, source: bench.slug, done_steps: ["bench-1"] };
+      const mail = reminderEmail(row)!;
+      const site = "https://www.hackshop.dev" + (locale === "ja" ? "/ja" : "");
+      expect(mail.text).toContain(`${site}/projects/${PROJECT}?board=${bench.device}&guide=${bench.slug}#step-2`);
+      expect(mail.html).toContain(`&amp;guide=${bench.slug}#step-2`);
+      expect(mail.text).toContain(`${site}/reverse-engineering/${bench.slug}`);
+      expect(mail.html).not.toContain(`/build/${bench.device}`);
+      const restart = reminderFromSearch(new URL(reminderBuildUrl(row)).search, locale);
+      expect(restart).toEqual({
+        id: bench.device,
+        name: locale === "ja" ? japaneseBench(bench).title : bench.title,
+        href: (locale === "ja" ? "/ja" : "") + "/reverse-engineering/" + bench.slug,
+        source: bench.slug,
+      });
+      expect(buildPlanForProject(restart!.id, restart!.source)!.steps[1].id).toBe("bench-2");
+    }
+  });
+
+  it("restores the stock board for old links and rejects unrecognized or conflicting guide parameters", () => {
+    const board = `?board=${base.device_id}`;
+    expect(reminderFromSearch(board, "ja")).toEqual({
+      id: base.device_id, name: pi.name, href: `/ja/build/${base.device_id}`, source: "reminder_email",
+    });
+    for (const search of [
+      "?board=invalid", board + "&guide=" + benchProjects[0].slug,
+      board + "&guide=https://example.org", board + "&board=invalid", board + "&guide=&guide=unknown",
+    ]) expect(reminderFromSearch(search, "en")).toBeNull();
+  });
+
+  it("keeps private or mismatched sources out of board links", () => {
+    for (const source of ["personal title", benchProjects[0].slug, "use_page:fridge-calendar", "use_page:morning-printer"]) {
+      const mail = reminderEmail({ ...base, source })!;
+      expect(mail.text).toContain(`/projects/${PROJECT}?board=${base.device_id}#step-2`);
+      expect(mail.text).toContain(`https://www.hackshop.dev/build/${base.device_id}`);
+      expect(mail.html).not.toContain(source);
+    }
+  });
+
+  it.each(["en", "ja"] as const)("includes the project's final test and exact public use case (%s)", (locale) => {
+    for (const { featured, slug } of USE_CASES.filter(item => STARTABLE_USES.has(item.slug))) {
+      const source = "use_page:" + slug;
+      const task = useBuildForProject(featured, source, locale)!;
+      const done = buildPlanForDevice(featured)!.steps.map(step => step.id);
+      const row = { ...base, device_id: featured, locale, source, done_steps: done };
+      const mail = reminderEmail(row)!;
+      expect(mail.text).toContain(task.url);
+      expect(mail.text).toContain(task.step.title);
+      expect(mail.text).toContain(task.step.body_md);
+      expect(guideSource(featured, source + "?private")).toBeNull();
+      expect(knownSteps(featured, source, [task.step.id, "private"])).toEqual([task.step.id]);
+      const link = new URL(reminderBuildUrl(row));
+      expect(link.hash).toBe(`#step-${done.length + 1}`);
+      expect(reminderFromSearch(link.search, locale)).toEqual({
+        id: featured, name: task.title, source, href: task.path,
+      });
+    }
+  });
+
   it("can be written for every build, in both languages, at every stage", () => {
     const builds = [
       ...allBuildDeviceIds().map((device_id) => ({ device_id, source: null as string | null })),
@@ -161,6 +238,13 @@ describe("reminder emails", () => {
       // The page's step ids must survive the progress endpoint's filter.
       expect(stepSlugs(ids)).toEqual(ids);
       for (const locale of ["en", "ja"] as const) {
+        if (!build.source) {
+          const href = (locale === "ja" ? "/ja" : "") + "/build/" + build.device_id;
+          expect(reminderFromSearch("?board=" + build.device_id, locale)).toMatchObject({
+            id: build.device_id, source: "reminder_email", href,
+          });
+          expect(reminderEmail({ ...base, ...build, locale })!.text).toContain("https://www.hackshop.dev" + href);
+        }
         for (let done = 0; done <= ids.length; done++) {
           const row = { ...base, ...build, locale, done_steps: ids.slice(0, done), sent_count: Math.min(done + 1, 3) };
           const mail = reminderEmail(row)!;

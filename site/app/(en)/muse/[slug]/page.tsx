@@ -1,3 +1,4 @@
+import { sellerSelection } from "@/lib/store-links";
 import { SharePublic } from "@/components/SharePublic";
 import { WaveshareModelCheck } from "@/components/WaveshareModelCheck";
 import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
@@ -40,6 +41,7 @@ import { getBoardRender, renderAlt } from "@/lib/renders";
 import { difficultyFor } from "@/lib/ui/difficulty";
 import { hasDeveloperDetail, humanNote, plainTierLabel } from "@/lib/ui/labels";
 import { boardAndTotalLabel } from "@/lib/ui/price";
+import { retailerLabel } from "@/lib/store-links";
 import styles from "./board.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -73,8 +75,10 @@ export default async function BoardPage({ params }: Props) {
   const features = featureRows(row);
   const compare = closestByPrice(row, siblings).slice(0, 3);
   const buyUrl = row.device.buy_url ?? null;
+  const hint = sellerSelection(row.device.id, "en");
   const difficulty = difficultyFor(row.device.id);
-  const priceLine = boardAndTotalLabel(row.priceLabel, plan?.shopping_list.est_total_usd ?? null);
+  const priceLine = buyUrl && retailerLabel(buyUrl) === "Amazon" ? "Check the current price at the seller"
+    : boardAndTotalLabel(row.priceLabel, plan?.shopping_list.est_total_usd ?? null);
   const summary = humanNote(row.device.notes);
   const boardNote = humanNote(row.board.note);
   const devNotes = [row.device.notes, row.board.note].filter((note) => hasDeveloperDetail(note));
@@ -153,7 +157,7 @@ export default async function BoardPage({ params }: Props) {
               </Link>
               {buyUrl ? (
                 <a className={ui.linkArrow} href={buyUrl} data-shop-device={row.device.id} target="_blank" rel="noreferrer">
-                  Buy from {hostOf(buyUrl)}
+                  {hint ? "View at" : "Buy from"} {hostOf(buyUrl)}
                 </a>
               ) : null}
               <Link className={ui.linkArrow} href={`/store#${slug}`}>
@@ -162,6 +166,7 @@ export default async function BoardPage({ params }: Props) {
             </div>
           </div>
         </section>
+        {buyUrl && hint && <p>{hint}</p>}
         <MakeThis deviceIds={[row.device.id]} locale="en" surface="board_page" />
         <DeviceUsesLinks deviceIds={[row.device.id]} locale="en" />
         <BuildShort path={`/muse/${slug}`} locale="en" />
@@ -212,8 +217,11 @@ export default async function BoardPage({ params }: Props) {
                           {part.qty} × {part.name}
                           {part.required ? "" : <em> (optional)</em>}
                         </span>
-                        {url ? (
-                          <a href={url} target="_blank" data-shop-device={row.device.id} rel="noreferrer">
+                        {url && part.kind === "printed" ? (
+                          <a href={url} download aria-label={`Download ${part.name} (STL)`}>Download STL</a>
+                        ) : url ? (
+                          <a href={url} target="_blank" data-shop-device={row.device.id} rel="noreferrer"
+                            aria-label={`${part.buy_url ? "Buy" : "Find"} ${part.name}`}>
                             {part.buy_url ? "Buy" : "Find"}
                           </a>
                         ) : null}

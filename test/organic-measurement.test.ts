@@ -248,3 +248,23 @@ it("counts only recognized Japanese guide choices and their real exposure", () =
   expect(send).toHaveBeenCalledOnce();
   expect(send).toHaveBeenCalledWith("guide_shortcuts_viewed", { guide: "battery", locale: "ja" });
 });
+it("keeps public use case guides measurable without including reader input", () => {
+  const path = "/ja/use-cases/print-your-calendar";
+  const send = vi.fn();
+  const view = nav.visibleActions(send, path);
+  view({ getAttribute: k => k === "data-public-share" ? "use-cases" : null }, 1);
+  view({ getAttribute: k => k === "data-agenda-preview" ? "yes" : null }, 1);
+  view({ getAttribute: k => k === "data-agenda-preview" ? "yes" : null }, 1);
+  expect(send.mock.calls).toEqual([
+    ["share_control_viewed", { locale: "ja", surface: "use-cases" }],
+    ["agenda_preview_viewed", { locale: "ja" }],
+  ]);
+  const win = browser(path + "?utm_source=hackshop_share&utm_medium=referral&utm_campaign=use-cases");
+  track("agenda_print_requested", { locale: "ja", paper: "sheet" });
+  expect(win.gtag.mock.calls[0][2]).toMatchObject({ latest_source: "hackshop_share", latest_campaign: "use-cases" });
+});
+
+it("gives Japanese readers a direct route to the question they searched for", () => {
+  expect(nav.guideChoice("/ja/resources/muse-battery-shouhi", "/ja/resources/muse-charm-jisaku")).toMatchObject({ choice: "charm_guide" });
+  expect(nav.guideChoice("/ja/resources/muse-gadgets-hajimekata", "/ja/use-cases/muse-assistant")).toMatchObject({ choice: "by_task" });
+});

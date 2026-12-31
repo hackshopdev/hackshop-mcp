@@ -9,6 +9,8 @@ const config: NextConfig = {
   outputFileTracingIncludes: {
     "/kits": ["./content/kits/*.md"],
     "/kits/**/*": ["./content/kits/*.md"],
+    "/ja/kits": ["./content/kits/*.md"],
+    "/ja/kits/**/*": ["./content/kits/*.md"],
     "/sitemap.xml": ["./content/kits/*.md"],
     "/kits-sitemap.xml": ["./content/kits/*.md"],
   },
@@ -66,9 +68,9 @@ const config: NextConfig = {
       // The 3D workbench has no /ja edition.
       { source: "/ja/workbench", destination: "/workbench", permanent: false },
       { source: "/ja/workbench/:slug", destination: "/workbench/:slug", permanent: false },
-      // Kits are community-written in English and have no /ja edition.
-      { source: "/ja/kits", destination: "/kits", permanent: true },
-      { source: "/ja/kits/:path*", destination: "/kits/:path*", permanent: true },
+      // Both editions refer to the same original kit files.
+      { source: "/ja/kits/format.md", destination: "/kits/format.md", permanent: true },
+      { source: "/ja/kits/:slug/kit.md", destination: "/kits/:slug/kit.md", permanent: true },
       ...Object.entries(BOARD_SLUGS)
         .filter(([deviceId, slug]) => deviceId !== slug)
         .flatMap(([deviceId, slug]) => ["", "/ja"].map(prefix => ({

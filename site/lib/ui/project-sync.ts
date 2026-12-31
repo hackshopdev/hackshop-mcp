@@ -1,6 +1,7 @@
 import { useUser } from "@/components/auth/ClientAuth";
 import { clerkEnabled } from "../auth-config";
 import {
+  currentProjectOwner,
   getLocalProject,
   listLocalProjects,
   removeLocalProject,
@@ -17,37 +18,39 @@ export interface SyncAuth {
   /** Auth state is known (always true when sign-in is off). */
   ready: boolean;
   signedIn: boolean;
+  owner: string | null;
 }
 
 function useClerkSyncAuth(): SyncAuth {
-  const { isLoaded, isSignedIn } = useUser();
-  return { ready: isLoaded, signedIn: isLoaded && isSignedIn === true };
+  const { isLoaded, userId } = useUser();
+  return { ready: isLoaded, signedIn: Boolean(userId), owner: userId };
 }
 
 function useLocalOnlyAuth(): SyncAuth {
-  return { ready: true, signedIn: false };
+  return { ready: true, signedIn: false, owner: null };
 }
 
 // clerkEnabled is fixed at build time, so the hook order never changes.
 export const useSyncAuth: () => SyncAuth = clerkEnabled ? useClerkSyncAuth : useLocalOnlyAuth;
 
-export async function listProjectsFor(signedIn: boolean): Promise<Project[]> {
-  return signedIn ? remote.listProjects() : listLocalProjects();
+export async function listProjectsFor(signedIn: boolean, owner = currentProjectOwner()): Promise<Project[]> {
+  return signedIn ? remote.listProjects(owner) : listLocalProjects(null);
 }
 
-export async function getProjectFor(id: string, signedIn: boolean): Promise<Project | null> {
-  return signedIn ? remote.getProject(id) : getLocalProject(id);
+export async function getProjectFor(id: string, signedIn: boolean, owner = currentProjectOwner()): Promise<Project | null> {
+  return signedIn ? remote.getProject(id, owner) : getLocalProject(id, null);
 }
 
-export async function saveProjectFor(project: Project, signedIn: boolean): Promise<remote.SaveResult> {
-  if (signedIn) return remote.saveProject(project);
-  return remote.saveInBrowser(project);
+export async function saveProjectFor(project: Project, signedIn: boolean, owner = currentProjectOwner()): Promise<remote.SaveResult> {
+  if (signedIn) return remote.saveProject(project, owner);
+  return remote.saveInBrowser(project, null);
 }
 
-export async function removeProjectFor(id: string, signedIn: boolean): Promise<void> {
+export async function removeProjectFor(id: string, signedIn: boolean, owner = currentProjectOwner()): Promise<void> {
+  if (signedIn && (!owner || owner !== currentProjectOwner())) return;
   stopReminderFor(id);
-  if (signedIn) return remote.removeProject(id);
-  removeLocalProject(id);
+  if (signedIn) return remote.removeProject(id, owner);
+  removeLocalProject(id, null);
 }
 
 /**
@@ -55,7 +58,5 @@ export async function removeProjectFor(id: string, signedIn: boolean): Promise<v
  * loaded Clerk client whether someone is signed in.
  */
 export function isSignedInNow(): boolean {
-  if (!clerkEnabled || typeof window === "undefined") return false;
-  const clerk = (window as unknown as { Clerk?: { user?: unknown; isSignedIn?: boolean } }).Clerk;
-  return Boolean(clerk?.user);
+  return clerkEnabled && Boolean(currentProjectOwner());
 }

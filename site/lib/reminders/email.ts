@@ -1,6 +1,4 @@
-import { benchProjects } from "../bench-projects";
-import { buildPlanForProject } from "../build-plan-data";
-import { japaneseBench } from "../japanese/BenchJapanese";
+import { reminderGuide } from "./guide";
 import { hardwareSteps } from "../japanese/HardwareSteps";
 import { hardwareWarnings } from "../japanese/HardwareWarnings";
 
@@ -26,17 +24,17 @@ export interface ReminderEmail {
   headers: Record<string, string>;
 }
 
-function buildFor(input: ReminderEmailInput) {
-  const plan = buildPlanForProject(input.device_id, input.source);
-  if (!plan) return null;
+function buildFor(input: Omit<ReminderEmailInput, "email_token" | "sent_count">) {
+  const guide = reminderGuide(input.device_id, input.source, input.locale);
+  if (!guide) return null;
+  const { plan, jaBench, name, href, source } = guide;
   const ja = input.locale === "ja";
-  const bench = benchProjects.find((item) => item.slug === input.source && item.device === input.device_id);
-  const jaBench = ja && bench ? japaneseBench(bench) : null;
   const index = plan.steps.findIndex((step) => !input.done_steps.includes(step.id));
   const step = plan.steps[index];
+  const task = plan.useCase?.step.id === step?.id ? plan.useCase?.step : undefined;
   const warning = step?.id === "flash" ? plan.flash?.warning : undefined;
   return {
-    name: jaBench?.title ?? plan.name,
+    name, href, source,
     total: plan.steps.length,
     done: plan.steps.filter((item) => input.done_steps.includes(item.id)).length,
     next: step
@@ -44,18 +42,20 @@ function buildFor(input: ReminderEmailInput) {
           id: step.id,
           number: index + 1,
           title: (ja && (jaBench?.steps[index]?.title ?? hardwareSteps[step.id]?.[0])) || step.title,
-          detail: ja ? jaBench?.steps[index]?.text ?? hardwareSteps[step.id]?.[1] ?? "" : step.why,
+          detail: task?.body_md ?? (ja ? jaBench?.steps[index]?.text ?? hardwareSteps[step.id]?.[1] ?? "" : step.why),
           warning: ja ? (warning && hardwareWarnings[warning]) || null : warning ?? null,
         }
       : null,
   };
 }
 
-/** Opens the saved build at the next step. `board` lets another device offer the guide instead. */
+/** Opens the saved build at the next step. Carry only the public task to another device. */
 export function reminderBuildUrl(input: Omit<ReminderEmailInput, "email_token" | "sent_count">): string {
-  const next = buildFor({ ...input, email_token: "", sent_count: 0 })?.next;
-  const anchor = next ? `#step-${next.number}` : "#build-status";
-  return `${SITE}${input.locale === "ja" ? "/ja" : ""}/projects/${input.project_id}?board=${encodeURIComponent(input.device_id)}${anchor}`;
+  const build = buildFor(input);
+  const anchor = build?.next ? `#step-${build.next.number}` : "#build-status";
+  const params = new URLSearchParams({ board: input.device_id });
+  if (build?.source) params.set("guide", build.source);
+  return `${SITE}${input.locale === "ja" ? "/ja" : ""}/projects/${input.project_id}?${params}${anchor}`;
 }
 
 function actionUrl(action: "confirm" | "stop", input: ReminderEmailInput) {
@@ -144,7 +144,7 @@ export function reminderEmail(input: ReminderEmailInput): ReminderEmail | null {
   const ja = input.locale === "ja";
   const last = input.sent_count >= 3;
   const url = reminderBuildUrl(input);
-  const guide = { label: ja ? "別の端末で開く場合は公開ガイドへ" : "On another device? Open the public guide", url: `${SITE}${ja ? "/ja" : ""}/build/${input.device_id}` };
+  const guide = { label: ja ? "別の端末で開く場合は公開ガイドへ" : "On another device? Open the public guide", url: SITE + build.href };
 
   if (ja) {
     const progress = done > 0 ? `「${name}」は${total}工程のうち${done}工程が完了しています。` : `「${name}」の製作を始めてから、まだ完了した工程がありません。`;

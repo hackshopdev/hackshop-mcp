@@ -1,18 +1,43 @@
 /* /kits pages. Uses the tokens defined on ui.module.css .page. */
 
+.content { padding-bottom: 72px; }
+.japanese { line-height: 1.8; }
+.japanese .detailHead h1, .japanese .cardTitle { line-height: 1.4; }
+.japanese .facts dt { letter-spacing: 0; }
+.japanese .cardSummary, .japanese .prose { line-height: 1.85; }
+.japanese .hero p, .japanese .lede { text-wrap: pretty; }
+.japanese .diagramHint a { color: var(--hs-accent-text); }
+.config { margin: 0 0 20px; max-width: 780px; }
+.config p { color: var(--hs-soft); margin: 0 0 12px; overflow-wrap: anywhere; }
+
 .hero {
   max-width: 780px;
-  padding: 56px 0 0;
+  padding: clamp(28px, 5vw, 56px) 0 0;
 }
 
-.hero h1 {
+.formIntro { padding-top: 20px; }
+
+.hero h1,
+.formIntro h1 {
   margin: 0 0 14px;
 }
 
-.hero p {
-  margin: 0 0 22px;
-  color: var(--muted);
+.hero p,
+.formIntro p {
+  margin: 0 0 8px;
+  color: var(--hs-soft);
 }
+
+.jump { display: flex; align-items: center; gap: 0 20px; flex-wrap: wrap; margin-top: 8px; }
+.jump a, .return {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--hs-accent-text);
+  text-underline-offset: 4px;
+}
+.jump a:hover, .return:hover { color: var(--fg); }
 
 .crumbs {
   margin: 32px 0 0;
@@ -29,13 +54,15 @@
   margin: 32px 0 0;
 }
 
+.collection { margin-top: 18px; }
+
 .sectionHead {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 8px 16px;
-  margin: 48px 0 16px;
+  margin: 28px 0 16px;
 }
 
 .sectionHead h2 {
@@ -74,16 +101,29 @@
   min-width: 0;
 }
 
+.list > li:only-child { grid-column: 1 / -1; }
+
 .card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 20px;
   width: 100%;
   min-width: 0;
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--panel);
+}
+
+.cardBody { display: flex; flex: 1; flex-direction: column; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.diagramPreview { display: block; text-align: center; text-decoration: none; color: var(--hs-soft); font-size: 14px; }
+.diagramPreview .diagram svg { max-width: 100%; }
+.diagramPreview span { display: block; padding-top: 8px; }
+.diagramPreview:hover span { color: var(--hs-accent-text); }
+@media (min-width: 850px) {
+  .list > li:only-child .card { flex-direction: row; align-items: center; padding: 26px; gap: 32px; }
+  .list > li:only-child .cardTitle { font-size: 26px; }
+  .diagramPreview { width: 48%; }
 }
 
 .card:hover {
@@ -162,6 +202,7 @@
 /* Agent plans feed */
 .plans {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -170,6 +211,7 @@
 
 .plan {
   display: flex;
+  min-width: 0;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
@@ -190,7 +232,7 @@
   color: var(--accent);
   font-weight: 700;
   text-decoration: none;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .planText a:hover {
@@ -200,7 +242,8 @@
 .planMeta {
   color: var(--muted);
   font-size: 14px;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .plansNote {
@@ -213,6 +256,8 @@
 .detailHead {
   max-width: 820px;
   padding: 18px 0 0;
+  margin: 0;
+  border: 0;
 }
 
 .detailHead h1 {
@@ -228,7 +273,7 @@
 
 .facts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
   gap: 10px;
   margin: 0;
 }
@@ -267,9 +312,11 @@
 }
 
 .block {
-  margin: 44px 0 0;
+  margin: 36px 0 0;
   min-width: 0;
 }
+
+.block, .block > h2, .promptCard, .formCard textarea { scroll-margin-block-start: 8px; }
 
 .block > h2 {
   margin: 0 0 14px;
@@ -302,6 +349,38 @@
 .prose li > p {
   margin: 0 0 6px;
 }
+
+.progress {
+  display: flex;
+  max-width: 780px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 14px 18px;
+  margin: 0 0 20px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.progress progress { flex: 1 1 120px; accent-color: var(--ok); max-width: 100%; }
+.progress p { margin: 0; width: 100%; font-size: 14px; color: var(--hs-soft); }
+.stepCheck {
+  display: flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  margin-top: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 15px;
+  cursor: pointer;
+}
+.stepCheck input { width: 18px; height: 18px; margin: 0; accent-color: var(--ok); }
+.stepCheck:has(:checked) { color: var(--ok); border-color: var(--ok); }
+.prose li:has(> .stepCheck) { margin-bottom: 24px; }
 
 .prose a {
   color: var(--accent);
@@ -360,9 +439,10 @@
 
 .table td a {
   color: var(--accent);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
+.mobileLabel { display: none; }
 .num {
   text-align: right !important;
   white-space: nowrap;
@@ -468,7 +548,7 @@
 .formCard textarea {
   min-height: 320px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .errors {
@@ -546,10 +626,6 @@
 }
 
 @media (max-width: 640px) {
-  .hero {
-    padding-top: 36px;
-  }
-
   .card,
   .formCard {
     padding: 16px;
@@ -559,10 +635,26 @@
     padding: 10px 12px;
   }
 
-  /* Wide data tables scroll sideways inside their frame instead of
-     squeezing the Role column to one word per line. */
-  .tableWrap > .table {
-    min-width: 600px;
-    font-size: 14px;
+  .tableWrap > .table { font-size: 14px; overflow-wrap: anywhere; }
+
+  /* Keep each part, price, role and product link together on small screens. */
+  .parts thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .parts, .parts tbody { display: block; }
+  .parts tr {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    align-items: center;
+    gap: 4px 20px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
   }
+  .parts tr:last-child { border-bottom: 0; }
+  .parts td { grid-column: 1 / -1; padding: 0; border: 0; min-width: 0; }
+  .parts .num { grid-column: auto; justify-self: start; }
+  .parts .mobileLabel { display: inline; color: var(--muted); }
+  .parts .partName { font-size: 16px; }
+  .parts td a { display: inline-flex; align-items: center; min-height: 44px; }
+  .parts .totalRow { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .parts .totalRow td:empty { display: none; }
+  .parts .totalRow td:last-child { width: 100%; }
 }

@@ -42,7 +42,7 @@
   "anbernic-rg35xx": {
     "detail": "Gray RG35XX family face with a 3.5-inch display, burgundy face buttons, start/select keys and a lower oblique speaker grille. Original-style enclosure study.",
     "detailJa": "初代RG35XXのグレー筐体をもとにした外観モデル。3.5インチ画面、えんじ色のアクションボタン、スタート・セレクトボタン、右下の斜めのスピーカー穴が特徴です。",
-    "source": "https://anbernic.com/products/rg35xx"
+    "source": "https://anbernic.com/blogs/news/differences-and-similarities-about-rg35xx-series"
   },
   "arduino-uno-r3": {
     "detail": "DIP Uno Rev3 exterior with USB-B, a DC barrel, the socketed ATmega328P and four female header banks.",

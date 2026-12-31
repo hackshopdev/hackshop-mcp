@@ -13,6 +13,8 @@ export type ProjectLinkSurface = "board_page" | "build_page" | "device_page" | "
 export const USES_CTAS = [
   "card",
   "build",
+  "editorial",
+  "sample",
   "buy",
   "alternative",
   "community",

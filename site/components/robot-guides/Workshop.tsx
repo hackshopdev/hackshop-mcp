@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { track } from "@/lib/analytics";
 import { watchViewerFrame, type GuideLocale } from "@/lib/guide-analytics";
 import styles from "./guides.module.css";
 import { useGuideTracking } from "./useGuideTracking";
@@ -149,6 +150,11 @@ export function Checklist({
                       ? [...items, item.id]
                       : items.filter((k) => k !== item.id);
                     setItems(next);
+                    const checked = required.filter((i) => next.includes(i.id)).length;
+                    const progress = { guide: name.toLowerCase(), locale: ja ? "ja" : "en",
+                      required_count: required.length, checked_count: checked, self_reported: true };
+                    track("guide_supply_toggled", { ...progress, checked: e.currentTarget.checked, optional: item.optional });
+                    if (checked === required.length && count < required.length) track("guide_supplies_ready", progress);
                     try {
                       localStorage.setItem(key, JSON.stringify(next));
                     } catch {

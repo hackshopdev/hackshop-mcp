@@ -30,11 +30,12 @@ export default function ClerkBridge({
 
 function ClerkReporter({ onChange }: { onChange: (snapshot: ClerkSnapshot) => void }) {
   const clerk = useClerk();
-  const { isLoaded, isSignedIn } = useUser();
+  const { isLoaded, isSignedIn, user } = useUser();
+  const userId = user?.id ?? null;
 
   useEffect(() => {
-    onChange({ clerk, isLoaded, isSignedIn: isLoaded && isSignedIn === true });
-  }, [clerk, isLoaded, isSignedIn, onChange]);
+    onChange({ clerk, isLoaded, isSignedIn: isLoaded && isSignedIn === true, userId });
+  }, [clerk, isLoaded, isSignedIn, userId, onChange]);
 
   return null;
 }

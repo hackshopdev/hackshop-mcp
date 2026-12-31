@@ -1,11 +1,11 @@
 /**
  * Japanese text for the full setups in community-builds.json, by build id.
- * Each list lines up with the English one: software roles, pairing results,
+ * Each list lines up with the English one: hardware, software roles, pairing results,
  * steps, problems and what each example shows. test/community-setups.test.ts checks it.
  */
 export type SetupJa = {
   title: string; summary: string; result: string; cost_note: string;
-  software: string[]; pairings: string[]; steps: string[]; problems: string[]; examples: string[]; safety_notes: string[];
+  hardware: string[]; software: string[]; pairings: string[]; steps: string[]; problems: string[]; examples: string[]; safety_notes: string[];
 };
 
 export const SETUPS_JA: Readonly<Record<string, SetupJa>> = {
@@ -13,6 +13,10 @@ export const SETUPS_JA: Readonly<Record<string, SetupJa>> = {
     "title": "ESP-Claw：チャットで動きを作れるESP32ボード",
     "summary": "Espressifのオープンソースのエージェント用ファームウェアです。ブラウザから書き込み、AIのAPIキーを入れると、Web画面やTelegramで頼むだけでLED、センサー、簡単なゲームを動かせます。",
     "result": "ブラウザやTelegramから話しかけられるボードができます。短いスクリプトをボード自身が書いて動かすので、「GPIO 48のライトを点滅させて」と頼むだけで済みます。",
+    "hardware": [
+      "フラッシュメモリとPSRAMをそれぞれ8 MB以上搭載したESP32-S3、P4、C5、S31のいずれかのボード",
+      "データ通信対応のUSBケーブル"
+    ],
     "software": [
       "ボードで動くエージェントのファームウェア",
       "ChromeかEdgeからファームウェアと初期設定を書き込みます",
@@ -53,6 +57,12 @@ export const SETUPS_JA: Readonly<Record<string, SetupJa>> = {
     "title": "XiaoZhi（シャオジー）：ESP32で作る話せるAIアシスタント",
     "summary": "マイクとスピーカーを付けたESP32を音声アシスタントに変えるファームウェアです。公式のサービスを使うことも、自分のパソコンにつないでClaude Codeと話すこともできます。",
     "result": "話しかけると声で答え、画面に顔や文字を出す小さな機器ができます。パソコンでハブサーバーを動かすと、呼ぶ名前によってClaude Code、Claude、OpenAI、Gemini、DeepSeekなどを使い分けられます。",
+    "hardware": [
+      "ESP32-S3-DevKitC-1 N16R8、またはCoreS3やStackChanなどの完成品",
+      "INMP441 マイクモジュール",
+      "MAX98357A アンプと8 Ω・3 Wのスピーカー",
+      "SSD1306 有機ELディスプレイ（128×32または128×64）"
+    ],
     "software": [
       "ボード側で動き、音声の入力、返事の再生、画面表示を受け持ちます",
       "公式サービス。ボードに合うファームウェアを作り、声やモデルを設定します",
@@ -84,7 +94,7 @@ export const SETUPS_JA: Readonly<Record<string, SetupJa>> = {
       "自前の音声サーバーとエージェントにつないだStackChanです。動画はXで再生されます。",
       "ESP32-S3搭載の電子ペーパーで、子どもの漢字の書き取りを読み上げます。投稿は中国語です。"
     ],
-    "cost_note": "ブレッドボード用部品の合計額は確認していません。12月24日の確認では、DevKitC-1が20ドル、完成品のStackChanが99ドルでした。",
+    "cost_note": "ブレッドボード用部品の合計額は未確認です。12月24日に確認した完成品のStackChanは99ドルでした。",
     "safety_notes": [
       "公式サービスでは、話した内容がXiaoZhiのサーバーに送られます。避けたい場合は自分のサーバーを使ってください。",
       "ハブサーバーの音声用ポートには認証がありません。信頼できる家庭内ネットワークだけで使い、インターネットに公開しないでください。",
@@ -95,6 +105,10 @@ export const SETUPS_JA: Readonly<Record<string, SetupJa>> = {
     "title": "Omi：会話を記録してまとめる、オープンソースのAIペンダント",
     "summary": "身につけるマイクとスマホアプリの組み合わせです。会話を文字にし、要約、タスク、記憶を作ります。Claudeなどのエージェントから読むこともできます。アプリ、ファームウェア、ハードウェアの設計が公開されています。",
     "result": "会話を後から検索でき、それぞれに要約とやることリストが付きます。Claude、Codex、Cursorから調べることもできます。",
+    "hardware": [
+      "Omiペンダント（一般向けモデル）。スマホやMacだけでも利用できます",
+      "iPhoneまたはAndroidスマートフォン"
+    ],
     "software": [
       "ペンダントと接続します。スマホだけでも録音できます",
       "Claude、Codex、Cursor、ChatGPTから記憶や会話を読めるようにします",
@@ -107,12 +121,12 @@ export const SETUPS_JA: Readonly<Record<string, SetupJa>> = {
       "「先週何を約束したか」をエージェントに聞けます。最初は読み取りだけが許可されています。"
     ],
     "steps": [
-      "スマホにOmiアプリを入れ、アカウントを作り、求められた権限を許可します。",
+      "スマホにOmiアプリを入れ、アカウントを作って、求められた権限を確認します。",
+      "録音する前に、音声の共有設定を確認します。「設定」→「Developer Settings」→「Transcription」で自分の文字起こしサービスを選ぶ場合は、「Send raw audio to Omi」をオフにします。文字起こしの結果と、スマホから離れている間にペンダントに保存された録音はOmiに送られます。",
       "ペンダントを充電し、振動するまでボタンを押します。赤いランプは接続待ちの合図です。アプリ内で検索すると、接続後に青に変わります。",
       "「設定」→「デバイス設定」→「Product Update」で更新します。電池が30%以上必要で、録音の同期を先に済ませます。",
       "30〜60秒ほど話して止め、要約付きの会話が表示されるか確かめます。",
-      "エージェントとつなぐには、設定の「Connect an Agent」を開き、「MCP with sign-in」の文をClaude Code、Codex、Cursorに貼り付け、ブラウザで許可します。",
-      "音声そのものをOmiに送りたくない場合は、「設定」→「Developer Settings」→「Transcription」で方式を選び、「Send raw audio to Omi」をオフにします。文字起こしの結果は送られます。"
+      "エージェントとつなぐには、設定の「Connect an Agent」を開き、「MCP with sign-in」の文をClaude Code、Codex、Cursorに貼り付け、ブラウザで許可します。"
     ],
     "problems": [
       "出荷時のファームウェアが3.0.21の一部の製品は、アプリから更新できません。繰り返さず、サポートに連絡するよう案内されています。",
@@ -133,6 +147,10 @@ export const SETUPS_JA: Readonly<Record<string, SetupJa>> = {
     "title": "Agent Buddy：コーディングエージェントの様子を教えてくれる卓上キャラクター",
     "summary": "Waveshareの小さな丸型タッチ画面に、Claude Code、Codex、GitHub Copilotなどの状態に合わせて、作業中、確認待ち、完了を表すキャラクターが出ます。設定はパソコンのアプリで行います。",
     "result": "どのエージェントが作業中か、許可を待っているか、終わったかがひと目で分かります。自分のパソコンだけで動き、アカウントは不要です。",
+    "hardware": [
+      "Waveshare ESP32-S3-Touch-AMOLED-1.75-B または 1.75-C（Touch-AMOLED-2.06とTouch-LCD-1.54にも対応）",
+      "データ通信対応のUSBケーブル"
+    ],
     "software": [
       "ファームウェアの書き込みとエージェントの接続を行い、裏で動き続けます",
       "Waveshareのボードにキャラクターを表示します"
@@ -161,7 +179,7 @@ export const SETUPS_JA: Readonly<Record<string, SetupJa>> = {
       "セッション名を表示し、タップで該当のターミナルを開く改造版の写真です。",
       "1.8インチのボードをWi-Fiで動かしている短い動画です。"
     ],
-    "cost_note": "12月24日の確認では、Waveshareの1.75インチボードは30〜42ドルでした。アプリは無料で、機器なしでも使えます。",
+    "cost_note": "デスクトップアプリは無料で、ボードがなくても使えます。1.75インチの画面を使う場合は、B版またはC版のうち、使う機種の価格を確認してください。",
     "safety_notes": [
       "書き込むと、ボードに最初から入っていたソフトは置き換わります。残したい場合は先にバックアップしてください。",
       "設定の途中で、コーディングエージェントの設定にフックが追加されます。内容を確認してから許可してください。"
@@ -171,6 +189,14 @@ export const SETUPS_JA: Readonly<Record<string, SetupJa>> = {
     "title": "Tiny Engineer：コーディングエージェントの動きを演じる3Dプリントの卓上ロボット",
     "summary": "小さな机に座ったロボットです。Claude Code、Codex、Cursorがコードを書くと一緒にタイプし、確認待ちになると顔を上げ、終わるとベルを鳴らします。",
     "result": "約13×15×12cmのロボットです。画面を見なくても、エージェントが何をしているか分かります。",
+    "hardware": [
+      "Elecrowで組み立て済みのTiny Engineerメイン基板",
+      "Waveshare ESP32-C3-Zero（C3-Zero-Mはピンをはんだ付け済み）",
+      "同じ型番のTower Pro SG90サーボモーター5個",
+      "Waveshare 0.91インチ有機ELディスプレイ（128×32）",
+      "Adafruit 小型楕円スピーカー（8 Ω・1 W）",
+      "3Dプリントした本体、M2ねじ、5 V・2 Aの電源、データ通信対応のUSB-Cケーブル"
+    ],
     "software": [
       "ロボットを動かし、設定ページを表示します",
       "Claude Code、Cursor、Codex、Antigravityとロボットをつなぎます"
@@ -187,7 +213,7 @@ export const SETUPS_JA: Readonly<Record<string, SetupJa>> = {
       "本体を閉じる前に、Wi-Fi「TinyEngineer-XXXX」につなぎ、http://192.168.4.1/config の Assembly support で、すべてのサーボを90度にします。",
       "ロボットを組み立てたら、スマホで同じページを開き、サーボ、画面、ライトの色、スピーカー、2.4 GHzのWi-Fiを順に設定します。",
       "電源を入れ直し、http://tiny-engineer.local/ を開いてポーズを試します。",
-      "開発しているプロジェクトのフォルダーで npx -y tiny-engineer setup を実行します。Codexでは、追加されたフックを信頼済みにします。"
+      "開発しているプロジェクトのフォルダーで npx -y tiny-engineer setup を実行します。Codexでは、追加されたフックの内容を確認してから、信頼するかどうかを決めます。"
     ],
     "problems": [
       "ESP32モジュール単体でも書き込めますが、基板に差し込むまでは赤く点滅して止まります。",
@@ -209,6 +235,10 @@ export const SETUPS_JA: Readonly<Record<string, SetupJa>> = {
     "title": "OpenAI Live on ESP32：小さなタッチ画面でリアルタイム音声会話",
     "summary": "OpenAIが公開した、ESP32ボードからLive音声モデルと会話するためのサンプルです。画面に字幕が出ます。実験的なもので、自分でビルドする必要があります。",
     "result": "Startを押して話すと、すぐに声で答えます。双方の発言が字幕で出て、Web検索もできます。カメラ付きのボードなら、写っているものについて聞けます。",
+    "hardware": [
+      "Waveshare ESP32-S3-Touch-AMOLED-1.8 V2、または上記の対応ボード",
+      "データ通信対応のUSBケーブル"
+    ],
     "software": [
       "サンプルアプリと、その土台のライブラリ",
       "ビルドと書き込みに使うEspressifの開発ツール",
@@ -222,7 +252,7 @@ export const SETUPS_JA: Readonly<Record<string, SetupJa>> = {
       "LILYGOが自社のキーボード型ボードで動かしています。"
     ],
     "steps": [
-      "ボードがCO5300画面のV2であることを確認します。MacかLinuxに、ESP32-S3対応のESP-IDF 5.5.6を入れます。",
+      "ボードがCO5300画面のWaveshare ESP32-S3-Touch-AMOLED-1.8 V2であることを確認します。MacかLinuxに、ESP32-S3対応のESP-IDF 5.5.6を入れます。",
       "APIキーとWi-Fi情報を、プロジェクトの外の ~/.config/openai-live-esp32 に api-key と wifi.json として保存します。",
       "プロジェクトのフォルダーで python tools/prepare_voice.py を実行し、--key-file と --wifi-file に2つのファイルを指定します。",
       "手順書のとおりに LIVE_VOICE_PRIVATE_DIR を設定し、idf.py でビルドします。",
@@ -250,6 +280,11 @@ export const SETUPS_JA: Readonly<Record<string, SetupJa>> = {
     "title": "CrowPanelで作るHome Assistantの壁掛けパネル（音声対応）",
     "summary": "Elecrowの9〜10インチのタッチ画面をESPHomeで動かします。Home Assistantの照明、空調、音楽を操作でき、ウェイクワードにも応答します。タブレットもクラウドも不要です。",
     "result": "照明、天気、空調、音楽を操作できる壁のパネルになります。9インチ版は「Okay Nabu」に反応して声で答え、タイマーも使えます。",
+    "hardware": [
+      "Elecrow CrowPanel Advanced 9インチまたは10.1インチ（ESP32-P4）",
+      "Home Assistantを実行するパソコンまたはサーバー",
+      "データ通信対応のUSB-Cケーブル"
+    ],
     "software": [
       "9インチ用の完成済みESPHome設定（音声対応）",
       "設定ファイルからファームウェアを作ります",
@@ -261,7 +296,7 @@ export const SETUPS_JA: Readonly<Record<string, SetupJa>> = {
       "人が近づくと点き、暗くなると減光し、手を振るとページが変わります。"
     ],
     "steps": [
-      "裏面のバージョンを確認します。この手順はV1.1とV1.2用です。V1.0は4つのピンの入れ替えが必要で、V2.0はチップが新しくなっています。",
+      "CrowPanel Advanced 9インチの裏面でバージョンを確認します。この手順はV1.1とV1.2用です。V1.0は4つのピンの入れ替えが必要で、V2.0はチップが新しくなっています。",
       "パネルのネイティブUSB端子をつなぎ、esptool --chip esp32p4 chip-id を実行し、リビジョンがv3.0より前か確認します。",
       "crowpanel-ha をダウンロードし、Python 3.11以上で必要なものを入れ、secrets.example.yaml を secrets.yaml にコピーして自分の値を入れます。",
       "crowpanel-ha.yaml で、v3.0より前のチップなら engineering_sample を \"true\" にし、照明、空調、スピーカーの名前を自分のものに変えます。",
@@ -289,6 +324,11 @@ export const SETUPS_JA: Readonly<Record<string, SetupJa>> = {
     "title": "T-Deck Max：電子ペーパーの執筆端末、または圏外でも使えるメッセンジャー",
     "summary": "LILYGOのキーボード付き電子ペーパー端末で使える、2つの無料ファームウェアです。Inkdeckは執筆と読書に集中する端末に、Meckは無線メッシュのMeshCoreで連絡できる端末に変えます。",
     "result": "Inkdeckなら、執筆、電子書籍、予定表、Wi-Fiでのファイル共有ができます。Meckなら、携帯回線なしで無線メッシュのメッセージを送れ、SIMを入れれば通話とSMSも使えます。",
+    "hardware": [
+      "LILYGO T-Deck Max（ESP32-S3、3.1インチ電子ペーパー、キーボード、LoRa無線、4Gモデム）",
+      "FAT32でフォーマットした32 GBのmicroSDカード",
+      "SIMカード（通話、SMS、モバイル通信を使う場合のみ）"
+    ],
     "software": [
       "Markdownの執筆、EPUBの読書、予定表、音声メモ、ファイル共有",
       "MeshCoreのメッセージ、通話とSMS、読書、オーディオブック、ゲーム"
@@ -299,11 +339,11 @@ export const SETUPS_JA: Readonly<Record<string, SetupJa>> = {
       "MeshCoreのスマホアプリともつながります。"
     ],
     "steps": [
-      "microSDカードをFAT32（パーティションはMBR、exFATは不可）で初期化し、本体に入れます。",
-      "Inkdeckの場合：パソコンにつなぎ、ChromeかEdgeで max.mcore.one/inkdeck.html を開き、Inkdeckを選んで Install を押します。",
-      "Wi-Fiのタイルを開き、スマホやパソコンで http://inkdeck.local を開いて、本や予定のファイルを追加します。",
-      "Meckの場合：Releasesページから、meck_max で始まり -merged.bin で終わるファイルをダウンロードします。",
-      "flasher.meshcore.io で Custom Firmware を選び、そのファイルを指定して Flash を押します。ファイル名は変えないでください。"
+      "Inkdeckを使う場合は、microSDカードのデータをバックアップしてから、FAT32（パーティションはMBR）で初期化し、本体に入れます。",
+      "Inkdeckを書き込むには、本体をパソコンにつなぎ、ChromeかEdgeで max.mcore.one/inkdeck.html を開き、Inkdeckを選んで Install を押します。",
+      "InkdeckでWi-Fiのタイルを開き、スマホやパソコンで http://inkdeck.local を開いて、本や予定のファイルを追加します。",
+      "Meckを使う場合は、Inkdeckの手順を飛ばします。Releasesページから、meck_max で始まり -merged.bin で終わるファイルをダウンロードします。",
+      "Meckを書き込むには、flasher.meshcore.io で Custom Firmware を選び、そのファイルを指定して Flash を押します。ファイル名は変えないでください。"
     ],
     "problems": [
       "ファイル名の末尾が -merged.bin でないと、書き込む位置がずれ、新しい端末は起動しません。",
@@ -324,6 +364,10 @@ export const SETUPS_JA: Readonly<Record<string, SetupJa>> = {
     "title": "kicad-happy：基板を発注する前に、AIエージェントに設計を見てもらう",
     "summary": "Claude CodeやCodexに追加するスキルです。KiCadのファイルを読み、電源、部品、配置を確認して問題点を挙げます。KiCad本体は不要です。",
     "result": "基板のレビュー文書ができます。部品から計算した電源電圧、シミュレーションで確認したフィルター、水晶や配置の問題、テスト項目が並びます。",
+    "hardware": [
+      "Python 3.10以降が動くパソコン",
+      "KiCadのプロジェクト"
+    ],
     "software": [
       "エージェントがKiCadファイルを読んで確認するためのスキル",
       "レビューを行うエージェント",
@@ -335,7 +379,7 @@ export const SETUPS_JA: Readonly<Record<string, SetupJa>> = {
     ],
     "steps": [
       "Claude Codeで /plugin marketplace add aklofas/kicad-happy を実行します。",
-      "続けて /plugin install kicad-happy@kicad-happy を実行します。Codexでは、スキルのインストーラーに同じGitHubのアドレスを伝えます。",
+      "Claude Codeでは /plugin install kicad-happy@kicad-happy を実行します。Codexでは、GitHubの aklofas/kicad-happy を追加するようスキルのインストーラーに頼みます。",
       "KiCadプロジェクトのフォルダーを開き、「発注する前に基板をレビューして」と頼みます。",
       "回路シミュレーションも使う場合は ngspice を入れます。自動で検出されます。"
     ],
@@ -358,6 +402,9 @@ export const SETUPS_JA: Readonly<Record<string, SetupJa>> = {
     "title": "KiCAD MCP Server：AIエージェントに基板の設計と配線を任せる",
     "summary": "ClaudeやClineなどのエージェントをKiCadにつなぎます。回路図の作成、部品の配置、配線、製造用ファイルの書き出しまで行えます。",
     "result": "実際のKiCadプロジェクトの中で作業するエージェントです。基板の内容を伝えると、作図と配線を行い、結果をKiCadで開けます。",
+    "hardware": [
+      "KiCad 9以降とNode.js 18以降をインストールしたパソコン"
+    ],
     "software": [
       "KiCadの操作を約260種類、エージェントに提供します",
       "基板設計ソフト本体",
@@ -398,6 +445,13 @@ export const SETUPS_JA: Readonly<Record<string, SetupJa>> = {
     "title": "SO-ARM102：手で動かして教える、2本組のロボットアーム",
     "summary": "小さい方のアームを動かすと、もう一方が同じ動きをします。Hugging FaceのLeRobotで記録し、ロボットに覚えさせられます。SO-101より丈夫にした、オープンソースの後継機です。",
     "result": "手で持つアームと、それをまねるアームの2本組です。グリッパーは85mmまで開きます。記録した動きは、LeRobotでの学習に使えます。",
+    "hardware": [
+      "大型アーム用のSTS3235、STS3250、STS3215サーボモーター各2個と12 Vの電源",
+      "小型アーム用のSTS3215サーボモーター6個と5 Vの電源",
+      "Waveshare Bus Servo Adapter 2台",
+      "手首に取り付けるUSBカメラ",
+      "PET-CF、PETG-CF、PLA+で3Dプリントした部品"
+    ],
     "software": [
       "アームの操作、動きの記録、学習を行います",
       "このアームのモーター構成をLeRobotに追加します",
@@ -434,3 +488,101 @@ export const SETUPS_JA: Readonly<Record<string, SetupJa>> = {
     ]
   }
 };
+
+// Keep model numbers and project names searchable. Only the descriptive
+// labels need translation. Several projects use the same label more than once.
+const LABELS_JA: Readonly<Record<string, string>> = {
+  "ESP-Claw web flasher": "ESP-ClawのWeb書き込みツール",
+  "An AI provider": "AIサービスの提供元",
+  "ESP32-S3-DevKitC-1 (N8R8) on a breadboard": "ブレッドボードに載せたESP32-S3-DevKitC-1（N8R8）",
+  "ESP-Claw web flasher build": "ESP-ClawのWeb書き込み用ファームウェア",
+  "M5Stack CoreS3, StickS3 or Tab5": "M5Stack CoreS3、StickS3、Tab5のいずれか",
+  "ESP-Claw web flasher build for that board": "各ボード用のESP-Clawファームウェア（Web書き込み用）",
+  "ESP-Claw with OpenAI, Telegram and Tavily search": "ESP-ClawとOpenAI、Telegram、Tavily検索",
+  "ESP-Claw with local models through Ollama or llama.cpp": "ESP-ClawとOllamaまたはllama.cppで動くローカルモデル",
+
+  "XiaoZhi firmware": "XiaoZhiファームウェア",
+  "ESP32-S3-DevKitC-1 N16R8, INMP441, MAX98357A and an SSD1306 OLED": "ESP32-S3-DevKitC-1 N16R8、INMP441、MAX98357A、SSD1306有機ELディスプレイ",
+  "XiaoZhi firmware, board type bread-compact-wifi": "XiaoZhiファームウェア（ボードの種類はbread-compact-wifi）",
+  "ESP32-S3 with an I2S microphone, amplifier and OLED": "ESP32-S3、I2Sマイク、アンプ、有機ELディスプレイ",
+  "XiaoZhi firmware with a custom face": "顔の表示を変更したXiaoZhiファームウェア",
+  "xiaozhi-esp32-server running in Docker on a Mac": "MacのDockerで動かすxiaozhi-esp32-server",
+  "StackChan or another XiaoZhi board": "StackChanなどのXiaoZhi対応ボード",
+  "xiaozhi-hub-server with Claude Code": "xiaozhi-hub-serverとClaude Code",
+
+  "Omi phone app": "Omiのスマホアプリ",
+  "Omi MCP server": "OmiのMCPサーバー",
+  "Your own transcription (optional)": "自分で選んだ文字起こしサービス（任意）",
+  "Omi pendant and a phone": "Omiペンダントとスマホ",
+  "Omi app": "Omiアプリ",
+  "A phone or Mac only": "スマホまたはMacのみ",
+  "Limitless, Friend, Plaud or Bee pendants": "Limitless、Friend、Plaud、Beeのペンダント",
+  "Any Omi setup": "Omiのどの構成でも利用可能",
+  "Omi MCP server with Claude Code, Codex or Cursor": "OmiのMCPサーバーとClaude Code、Codex、Cursorのいずれか",
+
+  "Agent Buddy desktop app": "Agent Buddyデスクトップアプリ",
+  "Agent Buddy firmware": "Agent Buddyファームウェア",
+  "Waveshare ESP32-S3-Touch-AMOLED-1.75-B or 1.75-C": "Waveshare ESP32-S3-Touch-AMOLED-1.75-B または 1.75-C",
+  "Agent Buddy firmware and app": "Agent Buddyのファームウェアとアプリ",
+  "Waveshare ESP32-S3-Touch-AMOLED-2.06 or ESP32-S3-Touch-LCD-1.54": "Waveshare ESP32-S3-Touch-AMOLED-2.06 または ESP32-S3-Touch-LCD-1.54",
+  "Agent Buddy firmware for that board": "各ボード用のAgent Buddyファームウェア",
+  "Mac, Windows or Linux computer, no board": "Mac、Windows、Linuxのパソコンのみ（ボード不要）",
+  "Desktop Agent Buddy": "デスクトップ版Agent Buddy",
+  "A fork of Agent Buddy": "Agent Buddyの派生版",
+
+  "Tiny Engineer firmware": "Tiny Engineerファームウェア",
+  "tiny-engineer command": "tiny-engineerコマンド",
+  "Main board, ESP32-C3-Zero and 5 SG90 servos": "メイン基板、ESP32-C3-Zero、SG90サーボモーター5個",
+  "The same parts with 5 FS0307 or ES9051 servos": "同じ部品でサーボモーターをFS0307またはES9051の5個に変更",
+  "A finished robot on 2.4 GHz Wi-Fi or USB": "2.4 GHzのWi-FiまたはUSBに接続した完成品",
+  "Claude Code, Cursor, Codex or Antigravity hooks": "Claude Code、Cursor、Codex、Antigravityのいずれかのフック",
+
+  "OpenAI API key": "OpenAIのAPIキー",
+  "Live Voice inside Waveshare’s launcher": "Waveshareのランチャー内で動くLive Voice",
+  "Waveshare ESP32-S3-Touch-AMOLED-1.75 (round)": "Waveshare ESP32-S3-Touch-AMOLED-1.75（丸型）",
+  "The waveshare_round example": "waveshare_roundのサンプル",
+  "The m5stack example": "m5stackのサンプル",
+  "The stackchan example": "stackchanのサンプル",
+  "LILYGO T-Keyboard, voice version": "LILYGO T-Keyboardの音声対応版",
+  "LILYGO’s adaptation": "LILYGOによる移植版",
+
+  "CrowPanel Advanced 9-inch, board V1.1 or V1.2": "CrowPanel Advanced 9インチ（基板はV1.1またはV1.2）",
+  "crowpanel-ha on ESPHome 2026.10": "ESPHome 2026.10で動くcrowpanel-ha",
+  "CrowPanel Advanced 10.1-inch (DHE04310D), board V1.3": "CrowPanel Advanced 10.1インチ（DHE04310D、基板はV1.3）",
+  "ESPHome 2026.11.2 with the owner’s own setup": "製作者独自の設定を使ったESPHome 2026.11.2",
+  "CrowPanel 10.1-inch with sensors": "センサー付きCrowPanel 10.1インチ",
+  "A Home Assistant dashboard, very little YAML": "わずかなYAMLで作れるHome Assistantのダッシュボード",
+
+  "T-Deck Max and a FAT32 microSD card": "T-Deck MaxとFAT32のmicroSDカード",
+  "Meck, standalone version": "Meckの単体動作版",
+  "T-Deck Max and a phone": "T-Deck Maxとスマホ",
+  "Meck, BLE or Wi-Fi version": "MeckのBLE版またはWi-Fi版",
+
+  "Claude Code, Codex, Copilot CLI, Antigravity or opencode": "Claude Code、Codex、Copilot CLI、Antigravity、opencodeのいずれか",
+  "ngspice (optional)": "ngspice（任意）",
+  "Mac, Windows or Linux computer": "Mac、Windows、Linuxのパソコン",
+  "Claude Code with the kicad-happy plugin": "kicad-happyプラグインを入れたClaude Code",
+  "GitHub, no computer needed": "GitHub（パソコン不要）",
+  "kicad-happy GitHub Action": "kicad-happyのGitHub Action",
+
+  "KiCad 9 or 10": "KiCad 9または10",
+  "Claude Desktop, Claude Code, Cline or opencode": "Claude Desktop、Claude Code、Cline、opencodeのいずれか",
+  "Linux computer": "Linuxパソコン",
+  "KiCad 9 or later, stable branch": "KiCad 9以降、安定版ブランチ",
+  "Windows 10 or 11 computer": "Windows 10または11のパソコン",
+  "KiCad’s bundled Python": "KiCadに付属のPython",
+  "A computer with Claude Code": "Claude Codeを入れたパソコン",
+  "KiCAD MCP Server and Freerouting": "KiCAD MCP ServerとFreerouting",
+
+  "SO-ARM 102 plugin for LeRobot": "LeRobot用SO-ARM 102プラグイン",
+  "SO-ARM102 small and large arm": "SO-ARM102の小型アームと大型アーム",
+  "LeRobot 0.7 with the SO-ARM 102 plugin": "SO-ARM 102プラグインを入れたLeRobot 0.7",
+  "An SO-101 small arm you already own, and an SO-ARM102 large arm": "手持ちのSO-101小型アームとSO-ARM102大型アーム",
+  "The same plugin": "同じSO-ARM 102プラグイン",
+  "Two pairs side by side": "2組を横に並べた構成",
+  "The same plugin, two-arm mode": "同じプラグインの両腕モード",
+};
+
+export function setupLabel(name: string, locale: "ja" | "en"): string {
+  return locale === "ja" ? LABELS_JA[name] ?? name : name;
+}

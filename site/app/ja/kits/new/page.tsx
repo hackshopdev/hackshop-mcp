@@ -1,7 +1,6 @@
 import { permanentRedirect } from "next/navigation";
 
-// Kits are community-written in English for now; send /ja visitors to them.
-// next.config.ts answers these URLs with a 308 first; this is the fallback.
+// Only the reading flow is localized. Submissions still use the English form.
 export default function Page() {
   permanentRedirect("/kits/new");
 }

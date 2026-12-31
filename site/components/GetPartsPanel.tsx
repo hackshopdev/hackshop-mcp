@@ -8,6 +8,9 @@ import { clerkEnabled } from "@/lib/auth-config";
 import { boardSlug } from "@/lib/board-slugs";
 import type { BuildPlan } from "@/lib/build-plan/types";
 import type { PartStatus } from "@/lib/projects/types";
+import { shoppingListText } from "@/lib/projects/build";
+import { reviewParts } from "@/lib/projects/parts-review";
+import { sellerCapacity } from "@/lib/store-links";
 import { track } from "@/lib/analytics";
 import { PART_STATUS_LABELS } from "@/lib/ui/labels";
 import { CopyButton } from "./CopyButton";
@@ -27,7 +30,6 @@ export function GetPartsPanel({
   idea,
   parts,
   onPartStatus,
-  listText,
 }: {
   plan: BuildPlan;
   projectId: string;
@@ -36,28 +38,16 @@ export function GetPartsPanel({
   idea?: string;
   parts: Record<string, PartStatus>;
   onPartStatus: (partId: string, status: PartStatus) => void;
-  listText: string;
 }) {
-  const stillNeeded = new Set(
-    Object.entries(parts)
-      .filter(([, status]) => status === "need")
-      .map(([partId]) => partId),
-  );
-  const allHave = Object.keys(parts).length > 0 && stillNeeded.size === 0;
-  const items = plan.shopping_list.items.filter(
-    (item) => stillNeeded.size === 0 || stillNeeded.has(item.part_id),
-  );
-  const total = items
-    .filter((item) => item.required && item.est_price_usd !== null)
-    .reduce((sum, item) => sum + (item.est_price_usd ?? 0) * item.qty, 0);
+  const { required, have, ordered, missing } = reviewParts(plan.parts, parts);
+  const items = plan.shopping_list.items.filter(item => missing.has(item.part_id));
+  const total = items.length === missing.size && items.every(item => item.est_price_usd !== null)
+    ? items.reduce((sum, item) => sum + (item.est_price_usd ?? 0) * item.qty, 0) : 0;
   const slug = boardSlug(plan.device_id);
-  const partCount = Object.keys(parts).length || plan.parts.length;
-  const inHand = Object.values(parts).filter((status) => status === "have").length;
-  const needCount = Object.keys(parts).length > 0 ? stillNeeded.size : plan.parts.length;
   const prompt = guidePrompt ?? buildWithAgentPrompt({
     name: plan.name,
     deviceId: plan.device_id,
-    items: allHave ? [] : items.map((item) => ({ qty: item.qty, name: item.name })),
+    items: items.map((item) => ({ qty: item.qty, name: item.name })),
     idea,
   });
 
@@ -65,10 +55,10 @@ export function GetPartsPanel({
     <section className={styles.panel} id="parts" aria-labelledby="parts-h">
       <div className={styles.head}>
         <h2 id="parts-h">Get the parts</h2>
-        <p className={styles.sub}>
-          {allHave
-            ? `Every part is ordered or in hand (${inHand} of ${partCount} in hand).`
-            : `${inHand} of ${partCount} part${partCount === 1 ? "" : "s"} in hand · ${needCount} still needed${total > 0 ? `, about $${Math.round(total)}` : ""}. Mark each part as you go.`}
+        <p className={styles.sub} aria-live="polite">
+          {`${have} of ${required} required parts in hand`}
+          {ordered > 0 && ` · ${ordered} ordered`}
+          {missing.size > 0 && ` · ${required - have - ordered} still needed${total > 0 ? `, about $${Math.round(total)}` : ""}`}
         </p>
       </div>
 
@@ -76,6 +66,7 @@ export function GetPartsPanel({
         {plan.parts.map((part) => {
           const url = part.buy_url ?? part.search_url;
           const status = parts[part.id] ?? "need";
+          const capacity = part.kind === "board" ? sellerCapacity(plan.device_id) : undefined;
           return (
             <article className={styles.part} key={part.id}>
               <div className={styles.partText}>
@@ -92,13 +83,17 @@ export function GetPartsPanel({
                     rel="noreferrer"
                     onClick={() => track("part_link_clicked", { device_id: plan.device_id, kind: part.kind })}
                   >
-                    {part.buy_url ? "Buy" : "Find"} on {hostOf(url)}
+                    {capacity?.primary ?? (part.kind === "printed" ? "Print files" : part.buy_url ? "View" : "Find")} on {hostOf(url)}
                   </a>
                 ) : part.kind === "printed" ? (
                   <a className={styles.link} href="#step-print">
                     Print files
                   </a>
                 ) : null}
+                {capacity && <> · <a href={capacity.url} className={styles.link} target="_blank" rel="noreferrer"
+                  data-shop-device={plan.device_id} onClick={() => track("part_link_clicked", { device_id: plan.device_id, kind: part.kind })}>
+                  {capacity.alternate} on {hostOf(capacity.url)}
+                </a></>}
               </div>
               <div className={styles.segment} role="group" aria-label={`${part.name} status`}>
                 {PART_STATUSES.map((option) => (
@@ -119,7 +114,7 @@ export function GetPartsPanel({
 
       {plan.steps[0]?.id === "parts" && <a href="#step-1" className={styles.link}>Back to the parts check ↑</a>}
 
-      {allHave ? null : (
+      {missing.size > 0 && (
         <TellMyAgent
           variant="hero"
           className={styles.ask}
@@ -134,16 +129,17 @@ export function GetPartsPanel({
       )}
 
       <div className={styles.actions}>
-        {!guidePrompt && <EmailListButton
+        {!guidePrompt && missing.size > 0 && <EmailListButton
+          key={JSON.stringify([...missing])}
           deviceId={plan.device_id}
           projectId={projectId}
           projectTitle={projectTitle}
-          partIds={[...stillNeeded]}
+          partIds={[...missing]}
         />}
         <CopyButton
           className={styles.secondary}
-          label="Copy the list"
-          text={listText}
+          label={missing.size ? "Copy missing parts" : "Copy full parts list"}
+          text={shoppingListText(plan, missing.size ? missing : undefined)}
           onCopied={() => track("parts_list_copied", { device_id: plan.device_id })}
         />
         <Link

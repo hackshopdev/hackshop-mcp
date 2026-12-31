@@ -4,6 +4,11 @@ import type { KitEntry, KitHeader } from "./types";
 
 export const SITE_URL = "https://www.hackshop.dev";
 
+/** Kit titles, part names and summaries come from Markdown supplied by a builder. */
+export function kitStructuredData(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, "\\u003c");
+}
+
 export function kitPath(slug: string): string {
   return `/kits/${slug}`;
 }

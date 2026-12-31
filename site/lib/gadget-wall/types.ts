@@ -22,4 +22,5 @@ export interface WallItem {
   note?: string;
   /** `paid`: the link carries our affiliate details, so the card says so. */
   buy: { href: string; seller: string; label: string; paid: boolean };
+  alternateBuy?: { href: string; seller: string; label: string; paid: boolean };
 }

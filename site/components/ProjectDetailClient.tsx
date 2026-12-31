@@ -19,18 +19,16 @@ import { nextTaskPrompt } from "@/lib/projects/checkpoint";
 import {
   appendProjectNotesToBrief,
   attachPlanToProject,
+  projectMilestoneProperties,
   projectMilestones,
-  shoppingListText,
-  stillNeededPartIds,
 } from "@/lib/projects/build";
-import { getLocalProject } from "@/lib/projects/local";
-import { saveInBrowser } from "@/lib/projects/store";
+import { beginProjectSave } from "@/lib/projects/store";
 import { track } from "@/lib/analytics";
 import { difficultyMap } from "@/lib/ui/difficulty";
 import { projectStatusLabel } from "@/lib/ui/labels";
 import { buildOpenProperties } from "@/lib/ui/project-summary";
-import { openedFromReminder } from "@/lib/reminders/client";
-import { getProjectFor, saveProjectFor, useSyncAuth } from "@/lib/ui/project-sync";
+import { openedFromReminder } from "@/lib/reminders/guide";
+import { getProjectFor, useSyncAuth } from "@/lib/ui/project-sync";
 import { AgentHandoff } from "./AgentHandoff";
 import { CopyButton } from "./CopyButton";
 import { GadgetPlanner } from "./GadgetPlanner";
@@ -45,37 +43,38 @@ const LOCAL_LABEL = "Saved in this browser";
 
 export function ProjectDetailClient({ id }: { id: string }) {
   const auth = useSyncAuth();
+  const openedId = useRef<string | null>(null);
+  return <ProjectEditor key={`${id}:${auth.owner ?? ""}`} id={id} auth={auth} openedId={openedId} />;
+}
+
+function ProjectEditor({ id, auth, openedId }: {
+  id: string; auth: ReturnType<typeof useSyncAuth>; openedId: { current: string | null };
+}) {
   const [project, setProject] = useState<Project | null | undefined>(undefined);
   const [saveLabel, setSaveLabel] = useState(LOCAL_LABEL);
   const lastSaved = useRef<Project | null>(null);
   const lastMeasured = useRef<Project | null>(null);
-  const unsaved = useRef<{ project: Project; signedIn: boolean } | null>(null);
-  const loadedId = useRef<string | null>(null);
+  const unsaved = useRef<ReturnType<typeof beginProjectSave> | null>(null);
 
-  // Load once per id. The browser copy shows right away; the server copy is
-  // only asked for when someone is signed in (no 401s when signed out).
+  // Wait for the session so that a cached account copy cannot skip refresh.
   useEffect(() => {
-    if (loadedId.current === id) return;
+    if (!auth.ready) return;
     let active = true;
-    const apply = (loaded: Project | null) => {
-      if (!active || loadedId.current === id) return;
-      if (loaded) loadedId.current = id;
+    void getProjectFor(id, auth.signedIn, auth.owner).then(loaded => {
+      if (!active) return;
       setProject(loaded);
       lastSaved.current = lastMeasured.current = loaded;
-      if (loaded?.device_ids.length) track("saved_build_opened", buildOpenProperties(loaded, "en"));
-      if (loaded && openedFromReminder()) track("build_reminder_opened", { locale: "en", found: true });
-      setSaveLabel(loaded?.synced ? "Saved · just now" : LOCAL_LABEL);
-    };
-    const local = getLocalProject(id);
-    if (local) {
-      apply(local);
-    } else if (auth.ready) {
-      void getProjectFor(id, auth.signedIn).then(apply);
-    }
+      if (loaded && openedId.current !== id) {
+        openedId.current = id;
+        if (loaded.device_ids.length) track("saved_build_opened", buildOpenProperties(loaded, "en"));
+        if (openedFromReminder(loaded, "en")) track("build_reminder_opened", { locale: "en", found: true });
+      }
+      setSaveLabel(loaded?.synced ? "Saved to your account" : LOCAL_LABEL);
+    });
     return () => {
       active = false;
     };
-  }, [id, auth.ready, auth.signedIn]);
+  }, [id, auth.ready, auth.signedIn, auth.owner, openedId]);
 
   const plan = useMemo(
     () => buildPlanForProject(project?.device_ids[0] ?? "", project?.source),
@@ -83,16 +82,14 @@ export function ProjectDetailClient({ id }: { id: string }) {
   );
 
   useEffect(() => {
-    if (!project) return;
-    const snapshot = JSON.stringify(project);
-    if (snapshot === JSON.stringify(lastSaved.current)) {
-      setSaveLabel(previous => previous === "Enter a project title to save." ? (project.synced ? "Saved · just now" : LOCAL_LABEL) : previous);
-      return;
-    }
+    // A quick edit followed by undo must replace the first pending revision,
+    // even when the undo restores every field of the last account copy.
+    if (!project || project === lastSaved.current) return;
     setSaveLabel("Saving...");
     // The browser copy is written at once, so a reload or a click away never
     // loses a tick or a note. Only the synced copy waits for typing to pause.
-    const local = saveInBrowser(project);
+    const pending = beginProjectSave(project, auth.owner);
+    const { local } = pending;
     if (local.error === "invalid") {
       unsaved.current = null;
       setSaveLabel(project.title.length ? "Check your edits before saving." : "Enter a project title to save.");
@@ -100,7 +97,9 @@ export function ProjectDetailClient({ id }: { id: string }) {
     }
     const settle = (saved: Project, synced: boolean) => {
       if (lastMeasured.current) {
-        for (const event of projectMilestones(lastMeasured.current, saved, plan?.steps)) track(event, { locale: "en", synced });
+        for (const event of projectMilestones(lastMeasured.current, saved, plan?.steps)) {
+          track(event, projectMilestoneProperties(plan, "en", synced));
+        }
       }
       lastMeasured.current = saved;
     };
@@ -116,13 +115,17 @@ export function ProjectDetailClient({ id }: { id: string }) {
       }
       return;
     }
-    unsaved.current = { project, signedIn: true };
+    unsaved.current = pending;
     let active = true;
     const timer = window.setTimeout(async () => {
       unsaved.current = null;
-      const result = await saveProjectFor(project, auth.signedIn);
+      const result = await pending.sync();
       const saved = result.project;
       if (!active) return;
+      if (result.error === "superseded") {
+        setSaveLabel("This build changed elsewhere. Reload before editing.");
+        return;
+      }
       if (!result.persisted) {
         track("project_save_failed", { cta_surface: "project_edit" });
         setSaveLabel("Not saved. Check browser storage before leaving.");
@@ -134,12 +137,12 @@ export function ProjectDetailClient({ id }: { id: string }) {
       setSaveLabel(result.synced ? "Saved · just now" : result.error ? "Sync failed, saved in this browser" : LOCAL_LABEL);
     }, 600);
     return () => { active = false; window.clearTimeout(timer); };
-  }, [project, auth.signedIn, plan]);
+  }, [project, auth.signedIn, auth.owner, plan]);
 
   // Leaving the page inside that pause still syncs the last change.
   useEffect(() => () => {
-    if (unsaved.current?.signedIn) void saveProjectFor(unsaved.current.project, true);
-  }, []);
+    void unsaved.current?.sync();
+  }, [auth.owner]);
 
   if (project === undefined) {
     return <ProjectShell><p className={styles.muted}>Loading build...</p></ProjectShell>;
@@ -184,7 +187,7 @@ export function ProjectDetailClient({ id }: { id: string }) {
   };
   const bench = benchProjects.find((item) => item.slug === project.source && item.device === plan.device_id);
   const benchPrompt = bench ? `Walk me through ${bench.title} using ${plan.urls.build_md}. Check the exact model and parts with me, then follow this project's acceptance check. Ask before purchasing or flashing.` : undefined;
-  const stillNeeded = stillNeededPartIds(project);
+  const useCase = plan.useCase;
   const brief = appendProjectNotesToBrief(plan, {
     idea: project.idea,
     notes: project.notes,
@@ -205,7 +208,12 @@ export function ProjectDetailClient({ id }: { id: string }) {
         <p className={styles.muted} style={{ marginTop: 10 }}>
           {plan.name} · {saveLabel}
         </p>
+        {useCase && <p>
+          <Link href={useCase.path}>{project.title === useCase.title ? "Project guide" : useCase.title} →</Link>
+          {" "}{useCase.goal}
+        </p>}
         <BuildProgress project={project} steps={plan.steps} locale="en"
+          parts={plan.parts} onPartStatus={(id, status) => update({ parts: { ...project.parts, [id]: status } })}
           onPartsReady={parts => update({ checklist: { ...project.checklist, parts } })} />
         <Checkpoint plan={plan} steps={plan.steps} project={project} locale="en" />
         <div className={styles.actions} style={{ marginTop: 14 }}>
@@ -220,7 +228,7 @@ export function ProjectDetailClient({ id }: { id: string }) {
           <Link className={styles.secondaryButton} href={plan.urls.build_page}>
             Build page
           </Link>
-          <SharePublic path={bench ? `/reverse-engineering/${bench.slug}` : `/build/${plan.device_id}`} label="Share public guide only" />
+          <SharePublic path={useCase?.path ?? (bench ? `/reverse-engineering/${bench.slug}` : `/build/${plan.device_id}`)} label="Share public guide only" />
         </div>
       </header>
 
@@ -264,6 +272,7 @@ export function ProjectDetailClient({ id }: { id: string }) {
 
           <GetPartsPanel
             guidePrompt={benchPrompt}
+            idea={useCase?.brief}
             plan={plan}
             projectId={project.id}
             projectTitle={project.title}
@@ -271,7 +280,6 @@ export function ProjectDetailClient({ id }: { id: string }) {
             onPartStatus={(partId, status) =>
               update({ parts: { ...project.parts, [partId]: status } })
             }
-            listText={shoppingListText(plan, stillNeeded.size > 0 ? stillNeeded : undefined)}
           />
 
           {plan.steps.map((step, index) => index === 0 && step.id === "parts" ? null : (

@@ -35,11 +35,14 @@ export const PROJECT_DEVICES: Readonly<Record<string, { devices: readonly string
     ja: "Espressifのオープンソースのエージェント用ファームウェアです。ブラウザから書き込み、AIのAPIキーを入れると、Web画面やTelegramで頼むだけでLED、センサー、簡単なゲームを動かせます。",
   },
   "xiaozhi-esp32-voice-assistant": {
-    devices: ["espressif-esp32-s3-devkitc-1", "m5stack-stackchan", "waveshare-esp32-c5-touch-lcd-3-5"],
+    // The breadboard build specifies N16R8. The catalog's DevKitC-1 is N8R8.
+    // The C5 device record documents its dedicated XiaoZhi firmware option.
+    devices: ["m5stack-cores3", "m5stack-stackchan", "waveshare-esp32-c5-touch-lcd-3-5"],
     ja: "マイクとスピーカーを付けたESP32を音声アシスタントに変えるファームウェアです。公式のサービスを使うことも、自分のパソコンにつないでClaude Codeと話すこともできます。",
   },
   "agent-buddy-coding-agent-display": {
-    devices: ["waveshare-esp32-s3-touch-amoled-1-75", "waveshare-esp32-s3-touch-amoled-1-75c"],
+    // Requires B or C. The plain 1.75 runs a different project below.
+    devices: ["waveshare-esp32-s3-touch-amoled-1-75c"],
     ja: "Waveshareの小さな丸型タッチ画面に、Claude Code、Codex、GitHub Copilotなどの状態に合わせて、作業中、確認待ち、完了を表すキャラクターが出ます。設定はパソコンのアプリで行います。",
   },
   "openai-live-esp32-voice": {

@@ -69,10 +69,11 @@ describe("/uses indexing", () => {
     expect(script).toMatch(/const send = argv\.includes\("--send"\)/);
   });
 
-  it("puts Projects (/uses) first in both headers, then Hardware (/muse)", () => {
+  it("opens Projects with use cases and all projects in both headers, then Hardware", () => {
     const [projects, hardware] = NAV_GROUPS;
-    expect([projects.links[0], hardware.links[0]].map((l) => navHref(l, "en"))).toEqual(["/uses", "/muse"]);
-    expect([projects.links[0], hardware.links[0]].map((l) => navHref(l, "ja"))).toEqual(["/ja/uses", "/ja/muse"]);
+    const first = [...projects.links.slice(0, 2), hardware.links[0]];
+    expect(first.map(l => navHref(l, "en"))).toEqual(["/use-cases", "/uses", "/muse"]);
+    expect(first.map(l => navHref(l, "ja"))).toEqual(["/ja/use-cases", "/ja/uses", "/ja/muse"]);
     expect(projects.label.ja).toBe("プロジェクト");
   });
 });

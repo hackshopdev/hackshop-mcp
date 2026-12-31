@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createIdeaProject, projectMilestones } from "../site/lib/projects/build";
 import { saveProjectFor } from "../site/lib/ui/project-sync";
-import { getLocalProject } from "../site/lib/projects/local";
+import { getLocalProject, listLocalProjects, saveLocalProject } from "../site/lib/projects/local";
+
+const account = { user: { id: "synthetic-account" } };
 
 const draft = {
   ...createIdeaProject({ idea: "a private idea" }),
@@ -54,6 +56,7 @@ describe("account save confirmation", () => {
     vi.stubEnv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "test");
     const { saveProject } = await import("../site/lib/projects/store");
     vi.unstubAllEnvs();
+    vi.stubGlobal("window", { Clerk: account });
     vi.stubGlobal("fetch", async () => Response.json({ projects: [] }));
     expect(await saveProject(draft)).toMatchObject({ synced: false, persisted: false });
     vi.stubGlobal("fetch", async () => Response.json({ projects: [draft] }));
@@ -77,7 +80,7 @@ describe("slower responses from the account", () => {
     const api = await import("../site/lib/projects/store");
     vi.unstubAllEnvs();
     const storage = new Map<string, string>();
-    vi.stubGlobal("window", { localStorage: { getItem: (k: string) => storage.get(k), setItem: (k: string, v: string) => storage.set(k, v) } });
+    vi.stubGlobal("window", { Clerk: account, localStorage: { getItem: (k: string) => storage.get(k), setItem: (k: string, v: string) => storage.set(k, v) } });
     return api;
   };
 
@@ -106,7 +109,7 @@ describe("slower responses from the account", () => {
     const api = await syncedStore();
     const { watchLocalProjects } = await import("../site/lib/projects/local");
     const events = new EventTarget();
-    vi.stubGlobal("window", Object.assign(events, { localStorage: window.localStorage }));
+    vi.stubGlobal("window", Object.assign(events, { Clerk: account, localStorage: window.localStorage }));
     const fetch = vi.fn(async () => Response.json({ projects: [draft] }));
     vi.stubGlobal("fetch", fetch);
     const update = vi.fn();
@@ -141,7 +144,7 @@ describe("slower responses from the account", () => {
 
   it("can still list cloud projects when local storage is unavailable", async () => {
     const api = await syncedStore();
-    vi.stubGlobal("window", {});
+    vi.stubGlobal("window", { Clerk: account });
     vi.stubGlobal("fetch", async () => Response.json({ projects: [draft] }));
     expect(await api.listProjects()).toEqual([{ ...draft, synced: true }]);
   });
@@ -150,5 +153,88 @@ describe("slower responses from the account", () => {
     const api = await syncedStore();
     vi.stubGlobal("fetch", async () => Response.json({ projects: [{ ...draft, checklist: { pair: false, board: false } }] }));
     expect(await api.saveProject(draft)).toMatchObject({ persisted: true, synced: true });
+  });
+
+  it("revalidates a synced reminder destination before displaying the checklist", async () => {
+    const api = await syncedStore();
+    saveLocalProject({ ...draft, synced: true });
+    const newer = { ...draft, status: "done", updated_at: "2099-01-01T00:00:00Z" };
+    const request = vi.fn(async () => Response.json({ project: newer }));
+    vi.stubGlobal("fetch", request);
+    expect(await api.getProject(draft.id)).toMatchObject({ status: "done", synced: true });
+    expect(request).toHaveBeenCalledWith(`/api/projects/${draft.id}`, expect.objectContaining({ cache: "no-store" }));
+    expect(getLocalProject(draft.id)?.status).toBe("done");
+    vi.stubGlobal("fetch", async () => { throw new Error("offline"); });
+    expect((await api.getProject(draft.id))?.status).toBe("done");
+  });
+
+  it("keeps an edit made in another tab while a stale project read is pending", async () => {
+    const api = await syncedStore();
+    saveLocalProject({ ...draft, synced: true });
+    vi.stubGlobal("fetch", async () => {
+      api.saveInBrowser({ ...draft, notes: "new local notes" });
+      return Response.json({ project: { ...draft, updated_at: "2099-01-01T00:00:00Z" } });
+    });
+    expect(await api.getProject(draft.id)).toMatchObject({ notes: "new local notes", synced: false });
+    expect(getLocalProject(draft.id)?.notes).toBe("new local notes");
+  });
+
+  it("hides cached account copies after sign-out and keeps browser drafts across account changes", async () => {
+    const api = await syncedStore();
+    const guest = createIdeaProject({ idea: "guest" });
+    const legacy = { ...createIdeaProject({ idea: "legacy" }), synced: true };
+    window.localStorage.setItem("hackshop.projects.v1", JSON.stringify([guest, legacy]));
+    expect(listLocalProjects()).toEqual([guest]);
+    vi.stubGlobal("fetch", async () => Response.json({ projects: [draft] }));
+    await api.listProjects();
+    expect(getLocalProject(draft.id)).toEqual({ ...draft, synced: true });
+    expect(getLocalProject(draft.id)).not.toHaveProperty("accountId");
+    const mine = createIdeaProject({ idea: "signed-in draft" });
+    api.saveInBrowser(mine);
+    vi.stubGlobal("window", { localStorage: window.localStorage });
+    expect(listLocalProjects()).toEqual([guest]);
+    vi.stubGlobal("window", { Clerk: { user: { id: "different" } }, localStorage: window.localStorage });
+    expect(listLocalProjects()).toEqual([guest]);
+    const request = vi.fn();
+    vi.stubGlobal("fetch", request);
+    await api.saveProject(mine, account.user.id); // A pending save during account change.
+    expect(request).not.toHaveBeenCalled();
+    expect(listLocalProjects()).toEqual([guest]);
+    expect(listLocalProjects(account.user.id)).toHaveLength(3);
+    expect(window.localStorage.getItem("hackshop.projects.v1")).toContain(legacy.id);
+  });
+
+  it("imports in API-sized batches, retaining failed rows and excluding cache metadata", async () => {
+    const api = await syncedStore();
+    for (let i = 0; i < 27; i++) saveLocalProject(createIdeaProject({ idea: `build ${i}` }), null);
+    const sizes: number[] = [];
+    vi.stubGlobal("fetch", async (_url: string, options: RequestInit) => {
+      const rows = JSON.parse(String(options.body));
+      expect(rows.every((row: object) => !("accountId" in row))).toBe(true);
+      sizes.push(rows.length);
+      return sizes.length === 1 ? Response.json({ projects: rows }) : new Response(null, { status: 429 });
+    });
+    expect(await api.importLocalProjects()).toEqual({ imported: 25, failed: true });
+    expect(sizes).toEqual([25, 2]);
+    expect(listLocalProjects()).toHaveLength(27);
+    expect(listLocalProjects(null)).toHaveLength(2);
+  });
+
+  it("does not acknowledge a changed draft or resend a stale second batch", async () => {
+    const api = await syncedStore();
+    for (let i = 0; i < 27; i++) saveLocalProject(createIdeaProject({ idea: `build ${i}` }), null);
+    const drafts = listLocalProjects();
+    const requests: string[][] = [];
+    vi.stubGlobal("fetch", async (_url: string, options: RequestInit) => {
+      const rows = JSON.parse(String(options.body));
+      requests.push(rows.map((row: { id: string }) => row.id));
+      if (requests.length === 1) {
+        for (const index of [0, 26]) saveLocalProject({ ...drafts[index], notes: "edited during import" }, null);
+      }
+      return Response.json({ projects: rows });
+    });
+    expect(await api.importLocalProjects()).toEqual({ imported: 25, failed: true });
+    expect(requests[1]).toEqual([drafts[25].id]);
+    expect(listLocalProjects(null).map(p => p.notes)).toEqual(["edited during import", "edited during import"]);
   });
 });

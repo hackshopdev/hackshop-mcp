@@ -1,13 +1,19 @@
 import { ProjectSchema, type Project } from "./types";
 
 const KEY = "hackshop.projects.v1";
-const MAX_PROJECTS = 25;
 export const PROJECTS_CHANGED_EVENT = "hackshop:projects-changed";
+
+/** Capture the session at the start of an operation, before any network waits. */
+export function currentProjectOwner(): string | null {
+  if (typeof window === "undefined") return null;
+  const clerk = (window as unknown as { Clerk?: { user?: { id?: string } | null } }).Clerk;
+  return clerk?.user?.id || null;
+}
 
 // The account fetch also updates this cache. Its listeners must read the
 // resulting browser copy instead of starting another account fetch.
-export function watchLocalProjects(onChange: (projects: Project[]) => void) {
-  const refresh = () => onChange(listLocalProjects());
+export function watchLocalProjects(onChange: (projects: Project[]) => void, owner = currentProjectOwner()) {
+  const refresh = () => onChange(listLocalProjects(owner));
   const otherTab = (event: StorageEvent) => {
     if (event.key === KEY || event.key === null) refresh();
   };
@@ -19,76 +25,107 @@ export function watchLocalProjects(onChange: (projects: Project[]) => void) {
   };
 }
 
-export function listLocalProjects(): Project[] {
+function readRows(storage: Storage): unknown[] {
+  const rows: unknown = JSON.parse(storage.getItem(KEY) ?? "[]");
+  if (!Array.isArray(rows)) throw new Error("Invalid project storage");
+  return rows;
+}
+
+// Account IDs belong only to the browser cache. Always return the stripped
+// ProjectSchema value. Old synced rows have no provable owner, so leave them
+// untouched until an authenticated read supplies a fresh copy. Anonymous
+// drafts stay accessible for explicit import after sign-in.
+function visibleProject(row: unknown, owner: string | null, includeHidden = false): Project | null {
+  const result = ProjectSchema.safeParse(row);
+  if (!result.success) return null;
+  const { accountId: account, missingRevision } = row as { accountId?: string; missingRevision?: string };
+  if (account === undefined ? result.data.synced : !owner || account !== owner) return null;
+  if (!includeHidden && result.data.synced && missingRevision === result.data.updated_at) return null;
+  return result.data;
+}
+
+export function listLocalProjects(owner = currentProjectOwner()): Project[] {
   const storage = localStorageOrNull();
   if (!storage) return [];
-
   try {
-    const raw = storage.getItem(KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .flatMap((item) => {
-        const result = ProjectSchema.safeParse(item);
-        return result.success ? [result.data] : [];
-      })
-      .sort(compareUpdatedDesc)
-      .slice(0, MAX_PROJECTS);
+    return readRows(storage).flatMap(row => visibleProject(row, owner) ?? []).sort(compareUpdatedDesc);
   } catch {
     return [];
   }
 }
 
-export function getLocalProject(id: string): Project | null {
-  return listLocalProjects().find((project) => project.id === id) ?? null;
+export function getLocalProject(id: string, owner = currentProjectOwner()): Project | null {
+  return listLocalProjects(owner).find((project) => project.id === id) ?? null;
 }
 
-export function saveLocalProject(project: Project): Project {
-  const now = project.updated_at || new Date().toISOString();
-  const next = { ...project, updated_at: now };
-  const projects = [
-    next,
-    ...listLocalProjects().filter((candidate) => candidate.id !== project.id),
-  ]
-    .sort(compareUpdatedDesc)
-    .slice(0, MAX_PROJECTS);
-  writeProjects(projects);
+export function saveLocalProject(project: Project, owner = currentProjectOwner()): Project {
+  const next = { ...project, updated_at: project.updated_at || new Date().toISOString() };
+  writeProjects([next], owner);
   return next;
 }
 
-export function saveLocalProjects(projects: Project[]): Project[] {
-  const byId = new Map<string, Project>();
-  for (const project of [...listLocalProjects(), ...projects]) {
+// API timestamps and the order of JSON object keys can change on a round trip.
+// All editable fields must still agree before a save counts as synced.
+export function sameEdits(a: Project, b: Project) {
+  const fields = (value: Project) => JSON.stringify([
+    value.id, value.title, value.idea, value.status, value.device_ids, value.platform_id,
+    Object.entries(value.checklist).sort(), Object.entries(value.parts).sort(), value.notes, value.source,
+  ]);
+  return fields(a) === fields(b);
+}
+
+export function sameRevision(a: Project | null, b: Project | null): boolean {
+  return a === b || Boolean(a && b && a.synced === b.synced && a.updated_at === b.updated_at && sameEdits(a, b));
+}
+
+/** Keep the original bytes available for recovery. Only an authenticated
+ * absence for a still-unchanged synced copy can hide it from the editor. */
+export function hideMissingProjects(missing: Project[], owner: string) {
+  if (!missing.length || owner !== currentProjectOwner()) return;
+  const current = new Map(listLocalProjects(owner).map(p => [p.id, p]));
+  const hidden = missing
+    .filter(p => p.synced && sameRevision(p, current.get(p.id) ?? null))
+    .map(p => ({ ...p, missingRevision: p.updated_at }));
+  if (hidden.length) writeProjects(hidden, owner);
+}
+
+/** Reconcile server reads without dropping drafts or undoing edits made during a fetch. */
+export function saveLocalProjects(projects: Project[], owner = currentProjectOwner()): Project[] {
+  const byId = new Map(listLocalProjects(owner).map(project => [project.id, project]));
+  const updates: Project[] = [];
+  for (const project of projects) {
     const previous = byId.get(project.id);
-    if (previous && !previous.synced && Date.parse(previous.updated_at) > Date.parse(project.updated_at)) continue;
+    if (previous && !previous.synced && !sameEdits(previous, project)) continue;
+    if (previous?.synced && Date.parse(previous.updated_at) > Date.parse(project.updated_at)) continue;
+    if (previous && JSON.stringify(previous) === JSON.stringify(project)) continue;
     byId.set(project.id, project);
+    updates.push(project);
   }
-  const next = [...byId.values()].sort(compareUpdatedDesc).slice(0, MAX_PROJECTS);
-  writeProjects(next);
-  return next;
+  if (updates.length) writeProjects(updates, owner);
+  return [...byId.values()].sort(compareUpdatedDesc);
 }
 
-export function removeLocalProject(id: string): void {
-  writeProjects(listLocalProjects().filter((project) => project.id !== id));
+export function removeLocalProject(id: string, owner = currentProjectOwner()): void {
+  writeProjects([], owner, [id]);
 }
 
-export function clearLocalProjects(): void {
+export function clearLocalProjects(owner = currentProjectOwner()): void {
+  writeProjects([], owner, listLocalProjects(owner).map(p => p.id));
+}
+
+// Only replace the affected records. A browser-only draft may be the sole
+// copy. The API's batch size is never a reason to evict it from local storage.
+function writeProjects(projects: Project[], owner: string | null, remove: string[] = []): void {
   const storage = localStorageOrNull();
   if (!storage) return;
   try {
-    storage.removeItem(KEY);
-  } catch {
-    // Storage may be disabled.
-  }
-  notifyChanged();
-}
-
-function writeProjects(projects: Project[]): void {
-  const storage = localStorageOrNull();
-  if (!storage) return;
-  try {
-    const value = JSON.stringify(projects.slice(0, MAX_PROJECTS));
+    const changed = new Set([...remove, ...projects.map(p => p.id)]);
+    const untouched = readRows(storage).filter(row => {
+      const visible = visibleProject(row, owner, true);
+      return !visible || !changed.has(visible.id);
+    });
+    const rows = owner ? projects.map(project => ({ ...project, accountId: owner })) : projects;
+    const value = JSON.stringify([...untouched, ...rows]);
     if ((storage.getItem(KEY) ?? "[]") === value) return;
     storage.setItem(KEY, value);
     if (storage.getItem(KEY) !== value) return;

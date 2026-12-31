@@ -76,7 +76,7 @@ describe("header", () => {
     expect(labels("en")).toEqual(["Projects", "Hardware", "Tools & guides", "Community"]);
     expect(labels("ja")).toEqual(["プロジェクト", "機器と部品", "ツールとガイド", "みんなの作例"]);
     expect(NAV_GROUPS.map((group) => group.links.map((link) => link.href))).toEqual([
-      ["/uses", "/guides", "/workbench", "/templates", "/kits", "/body"],
+      ["/use-cases", "/uses", "/guides", "/workbench", "/templates", "/kits", "/body"],
       ["/muse", "/gadgets", "/store", "/devices", "/gallery", "/displays", "/new"],
       ["/tools", "/learn", "/resources", "/reverse-engineering", "/firmware"],
     ]);
@@ -96,9 +96,8 @@ describe("header", () => {
       expect(hrefs.length).toBeGreaterThan(30);
       for (const href of hrefs) expect(pageFile(href), href).not.toBeNull();
     }
-    // Kits and the workbench have no Japanese edition: the Japanese menu goes straight to the English page and says so.
-    expect(header("ja", "/ja/about")).not.toContain('href="/ja/kits"');
-    expect(NAV_GROUPS.flatMap((group) => group.links).filter((link) => link.englishOnly).map((link) => [link.href, link.label.ja.includes("英語")])).toEqual([["/workbench", true], ["/kits", true]]);
+    expect(header("ja", "/ja/about")).toContain('href="/ja/kits"');
+    expect(NAV_GROUPS.flatMap((group) => group.links).filter((link) => link.englishOnly).map((link) => [link.href, link.label.ja.includes("英語")])).toEqual([["/workbench", true]]);
   });
 
   it("puts every panel, closed, in the server HTML with a button that controls it", () => {
@@ -223,10 +222,10 @@ describe("footer", () => {
     for (const href of ["/body", "/learn", "/devices", "/kits", "/uses", "/muse", "/store", "/firmware"]) {
       expect(hrefsOf(en), href).toContain(href);
     }
-    for (const href of ["/ja/body", "/ja/learn", "/ja/devices", "/kits", "/ja/uses", "/ja/firmware", "/ja#use-with-your-agent"]) {
+    for (const href of ["/ja/body", "/ja/learn", "/ja/devices", "/ja/kits", "/ja/uses", "/ja/firmware", "/ja#use-with-your-agent"]) {
       expect(hrefsOf(ja), href).toContain(href);
     }
-    expect(ja).not.toContain('href="/ja/kits"');
+    expect(ja).not.toContain('href="/kits"');
   });
 
   it("drops /inventory, /studio, /ideas and /projects", () => {
@@ -431,12 +430,15 @@ describe("sitemap", () => {
 
   it("lists each kit once: the index here, kit pages in /kits-sitemap.xml", () => {
     expect(urls.has(site + "/kits")).toBe(true);
+    expect(urls.has(site + "/ja/kits")).toBe(true);
     expect([...urls].some((url) => url.startsWith(site + "/kits/"))).toBe(false);
     const xml = kitsSitemapXml(
       [{ slug: "plant-thirst-light", published_at: null }],
       [{ slug: "plant-thirst-light", published_at: "2026-12-01T00:00:00.000Z" }, { slug: "desk-orb", published_at: "2026-12-02T10:00:00.000Z" }],
     );
-    expect(xml.match(/<url>/g)).toHaveLength(2);
+    expect(xml.match(/<url>/g)).toHaveLength(3);
+    expect(xml).toContain("<loc>https://www.hackshop.dev/ja/kits/plant-thirst-light</loc>");
+    expect(xml).not.toContain("/ja/kits/desk-orb");
     expect(xml).toContain("<loc>https://www.hackshop.dev/kits/plant-thirst-light</loc><changefreq>");
     expect(xml).toContain("<loc>https://www.hackshop.dev/kits/desk-orb</loc><lastmod>2026-12-02</lastmod>");
   });
@@ -478,15 +480,18 @@ describe("robots.txt", () => {
 });
 
 describe("redirects", () => {
-  it("sends /ja/kits to /kits with a permanent redirect", async () => {
+  it("only routes untranslated kit files and authoring to the original edition", async () => {
     const redirects = await nextConfig.redirects!();
-    expect(redirects).toContainEqual({ source: "/ja/kits", destination: "/kits", permanent: true });
-    expect(redirects).toContainEqual({ source: "/ja/kits/:path*", destination: "/kits/:path*", permanent: true });
-    for (const file of ["page.tsx", "[slug]/page.tsx", "new/page.tsx"]) {
-      const source = read(`site/app/ja/kits/${file}`);
-      expect(source, file).toContain("permanentRedirect(");
-      expect(source, file).not.toMatch(/\bredirect\(/);
+    expect(redirects.filter(r => ["/ja/kits", "/ja/kits/:path*"].includes(r.source))).toHaveLength(0);
+    for (const file of ["format.md", ":slug/kit.md"]) {
+      expect(redirects).toContainEqual({ source: "/ja/kits/" + file, destination: "/kits/" + file, permanent: true });
     }
+    expect(read("site/app/ja/kits/new/page.tsx")).toContain("permanentRedirect(");
+    const { languagePaths } = await import("@/lib/japanese/paths");
+    expect(languagePaths("/kits/plant-thirst-light")?.ja).toBe("/ja/kits/plant-thirst-light");
+    expect(languagePaths("/kits/new")).toBeNull();
+    expect(languagePaths("/kits/desk-orb")).toBeNull();
+    expect(languagePaths("/kits/plant-thirst-light/kit.md")).toBeNull();
   });
 
   it("sends only the exact production alias hackshop-mcp.vercel.app to www with a 308", () => {

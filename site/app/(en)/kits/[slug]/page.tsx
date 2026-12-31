@@ -1,8 +1,6 @@
 import { notFound } from "next/navigation";
 import { KitDetail } from "@/components/kits/KitDetail";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader } from "@/components/SiteHeader";
-import ui from "@/components/ui.module.css";
+import { KitShell } from "@/components/kits/KitShell";
 import { kitPath } from "@/lib/kits/present";
 import { getKit } from "@/lib/kits/store";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -23,12 +21,8 @@ export default async function KitPage({ params }: Props) {
   const entry = await getKit(slug);
   if (!entry) notFound();
   return (
-    <main className={ui.page}>
-      <SiteHeader />
-      <div className={ui.shell}>
-        <KitDetail entry={entry} />
-      </div>
-      <SiteFooter />
-    </main>
+    <KitShell>
+      <KitDetail entry={entry} />
+    </KitShell>
   );
 }

@@ -14,6 +14,7 @@ import { StartBuildButton } from "@/components/StartBuildButton";
 import { TellMyAgent } from "@/components/TellMyAgent";
 import ui from "@/components/ui.module.css";
 import { GENERAL_AGENT_PROMPT } from "@/lib/agent-prompts";
+import { boardPath } from "@/lib/board-slugs";
 import { hasImage } from "@/lib/image-sources";
 import { boardsForDisplay, getMusePageData, type MuseBoardRow } from "@/lib/muse-page";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -231,7 +232,7 @@ export default function MusePage() {
               <ul>
                 {data.linux.officialBoards.map((row) => (
                   <li key={row.device.id}>
-                    <strong>{row.device.name}</strong> · {withStock(row.priceLabel, row.device.stock)} · {humanNote(row.board.note) || row.board.note}
+                    <Link href={boardPath(row.device.id) ?? `/build/${row.device.id}`}>{row.device.name}</Link> · {withStock(row.priceLabel, row.device.stock)} · {humanNote(row.board.note) || row.board.note}
                   </li>
                 ))}
               </ul>
@@ -239,7 +240,7 @@ export default function MusePage() {
               <ul>
                 {data.linux.possibleBoards.map((row) => (
                   <li key={row.device.id}>
-                    <strong>{row.device.name}</strong> · {withStock(row.priceLabel, row.device.stock)} · {row.board.note}
+                    <Link href={boardPath(row.device.id) ?? `/build/${row.device.id}`}>{row.device.name}</Link> · {withStock(row.priceLabel, row.device.stock)} · {row.board.note}
                   </li>
                 ))}
               </ul>

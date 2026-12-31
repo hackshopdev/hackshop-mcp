@@ -4,6 +4,8 @@
   --muted: var(--hs-muted);
   --accent: var(--hs-accent);
   color: var(--hs-text);
+  overflow-wrap: anywhere;
+  padding-bottom: 48px;
 }
 
 .eyebrow {
@@ -35,6 +37,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  max-width: 100%;
+  text-align: center;
+  text-wrap: balance;
   min-height: 44px;
   padding: 10px 18px;
   border-radius: 10px;
@@ -64,14 +69,79 @@
   border-color: #555;
 }
 
+.projects {
+  padding: 26px 0;
+  border-top: 1px solid var(--line);
+}
+
+.projects h2 {
+  margin: 0 0 18px;
+  font-size: clamp(22px, 3vw, 28px);
+}
+
+.projects ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.projects li a {
+  display: block;
+  height: 100%;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--hs-text);
+  font-size: 17px;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.projects li a:hover,
+.projects li a:focus-visible {
+  background: var(--hs-panel-raised);
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.projects .eyebrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  color: var(--hs-accent-text);
+}
+
+.planner,
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.back {
+  color: var(--hs-soft);
+}
+
+/* The site header already has a scroll offset on html. */
 .sense {
-  padding: clamp(40px, 6vw, 72px) 0 0;
-  scroll-margin-top: 72px;
+  border-top: 1px solid var(--line);
+  padding: clamp(26px, 4vw, 48px) 0 22px;
 }
 
 .senseHead {
-  max-width: 760px;
-  margin-bottom: 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 6vw, 68px);
+  margin-bottom: 28px;
 }
 
 .senseHead h2 {
@@ -82,6 +152,7 @@
 }
 
 /* Japanese section headings break at phrase boundaries, never mid-word. */
+.projects h2:lang(ja),
 .senseHead h2:lang(ja),
 .reachy h3:lang(ja) {
   word-break: keep-all;
@@ -91,6 +162,7 @@
 }
 
 @supports (word-break: auto-phrase) {
+  .projects h2:lang(ja),
   .senseHead h2:lang(ja),
   .reachy h3:lang(ja) {
     word-break: auto-phrase;
@@ -98,17 +170,32 @@
 }
 
 .does {
-  margin: 0 0 10px;
+  margin: 0 0 18px;
   color: var(--hs-soft);
   font-size: 18px;
 }
 
 .status {
   margin: 0;
-  padding-left: 12px;
-  border-left: 3px solid var(--accent);
-  color: var(--muted);
+  padding-left: 20px;
+  border-left: 2px solid var(--accent);
+  color: var(--hs-soft);
   font-size: 15px;
+}
+
+.status h3 {
+  font-size: 16px;
+  margin: 0 0 6px;
+  color: var(--hs-text);
+}
+
+.status p {
+  margin: 0 0 6px;
+}
+
+.status a {
+  color: var(--hs-accent-text);
+  font-size: 14px;
 }
 
 .grid {
@@ -128,9 +215,10 @@
 }
 
 .more > summary {
-  display: inline-flex;
-  align-items: center;
+  display: list-item;
+  width: fit-content;
   min-height: 44px;
+  padding: 10px 0;
   color: var(--accent);
   font-size: 15px;
   font-weight: 700;
@@ -260,12 +348,12 @@
 }
 
 .reachy {
-  margin-top: 20px;
+  margin: 20px 0;
   padding: 24px;
   border: 1px solid #3a2a1a;
   border-radius: 14px;
   background: var(--hs-panel);
-  scroll-margin-top: 72px;
+  scroll-margin-top: 12px;
 }
 
 .reachy h3 {
@@ -284,6 +372,7 @@
   margin: 8px 0 12px;
   border-collapse: collapse;
   font-size: 15px;
+  overflow-wrap: anywhere;
 }
 
 .models th,
@@ -324,16 +413,46 @@
 }
 
 @media (max-width: 860px) {
-  .grid {
-    grid-template-columns: 1fr;
+  .grid,
+  .senseHead {
+    grid-template-columns: minmax(0, 1fr);
   }
 
+  .projects ul,
   .boards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 600px) {
+  .projects ul {
+    gap: 8px;
+  }
+
+  .projects li a {
+    padding: 12px;
+    font-size: 15px;
+  }
+
+  .projects .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.03em;
+  }
+
+  .panel,
+  .reachy {
+    padding: 16px;
+  }
+
+  .status {
+    padding-left: 14px;
+  }
+
+  .does,
+  .lede {
+    font-size: 16px;
+  }
+
   .boards {
     gap: 8px;
     font-size: 14px;
@@ -345,9 +464,28 @@
 }
 
 @media (max-width: 480px) {
+  .models {
+    table-layout: fixed;
+  }
+
+  .models th:nth-child(1) {
+    width: 30%;
+  }
+
+  .models th:nth-child(2) {
+    width: 26%;
+  }
+
   .models th,
   .models td {
     padding: 6px 6px;
     font-size: 14px;
+  }
+}
+
+@media (max-width: 359px) {
+  .boards,
+  .projects ul {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

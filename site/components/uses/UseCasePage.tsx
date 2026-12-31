@@ -3,7 +3,7 @@ import { BuildShort } from "@/components/shorts/BuildShort";
 import Link from "next/link";
 import { StartBuildButton } from "@/components/StartBuildButton";
 import { StartHere } from "@/components/StartHere";
-import { STARTABLE_USES } from "@/lib/start-here";
+import { useBuildForProject, useEditorial } from "@/lib/uses/build";
 import { japaneseDate, japaneseSellersFor, yen } from "@/lib/japanese-sellers";
 import { jsonForScript } from "@/lib/seo-schema";
 import {
@@ -45,8 +45,23 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
   const [primary, ...moreBuild] = useCase.build;
   // Hackshop has its own build page only when the primary link is one.
   const hackshopBuild = primary.href.startsWith("/build/") || primary.href.startsWith("/muse/");
-  const startable = STARTABLE_USES.has(useCase.slug);
+  const task = useBuildForProject(useCase.featured, `use_page:${useCase.slug}`, locale);
+  const editorial = useEditorial(useCase.slug, locale);
+  const sample = useCase.slug === "morning-printer" ? editorial : null;
   const t = (en: string, jp: string) => (ja ? jp : en);
+  const firstAction = (label: string) => task ? (
+    <StartBuildButton
+      deviceId={task.deviceId}
+      locale={locale}
+      source={task.source}
+      label={label}
+      busyLabel={ja ? "作成中…" : undefined}
+      className={styles.primary}
+    />
+  ) : sample ? (
+    <TrackedLink href={sample.path} cta="sample" className={styles.primary}>{sample.label} →</TrackedLink>
+  ) : null;
+  const guideStyle = task || sample ? styles.secondary : styles.primary;
 
   return (
     <UsesTracking useCase={useCase.slug} locale={locale} surface="use_page" className={styles.page}>
@@ -59,7 +74,7 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
         </p>
       </div>
 
-      <section className={styles.hero} data-startable={startable || undefined}>
+      <section className={styles.hero} data-startable={Boolean(task || sample) || undefined}>
         <figure className={styles.figure}>
           <img
             src={useCase.image.src}
@@ -89,25 +104,16 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
           <ul className={styles.facts} aria-label={t("At a glance", "概要")}>
             <li><span>{t("Level", "難易度")}</span>{DIFFICULTY_TEXT[useCase.difficulty.level][locale]}</li>
             {hours ? <li><span>{t("Setup", "所要時間")}</span>{hoursLabel(hours, locale)}</li> : null}
-            <li><span>{t("Board", "ボード")}</span>{hardware.priceUsd || jpSellers[0] || useCase.priceNote ? useCasePriceLabel(useCase, locale) : t("You already own it", "手持ちの機器")}</li>
+            <li><span>{t("Board", "ボード")}</span>{useCase.referenceBoard || hardware.priceUsd || jpSellers[0] || useCase.priceNote ? useCasePriceLabel(useCase, locale) : t("You already own it", "手持ちの機器")}</li>
           </ul>
           <div className={styles.actions}>
-            {startable ? (
-              <StartBuildButton
-                deviceId={useCase.featured}
-                locale={locale}
-                source={`use_page:${useCase.slug}`}
-                label={t("Start this build", "この製作を始める")}
-                busyLabel={ja ? "作成中…" : undefined}
-                className={styles.primary}
-              />
-            ) : null}
-            <TrackedLink href={localHref(primary, locale)} cta="build" className={startable ? styles.secondary : styles.primary}>
+            {firstAction(t("Start this build", "この製作を始める"))}
+            <TrackedLink href={localHref(primary, locale)} cta="build" className={guideStyle}>
               {primary.label[locale]} {primary.href.startsWith("http") ? "↗" : "→"}
             </TrackedLink>
             <a href="#need" className={styles.secondary}>{t("What you need ↓", "必要なもの ↓")}</a>
           </div>
-          {startable ? <p className={styles.startNote}>{t("Opens a parts list and a step-by-step checklist. Free, no account needed.", "部品リストと手順のチェックリストが開きます。無料、登録は不要です。")}</p> : null}
+          {task ? <p className={styles.startNote}>{t("Opens a parts list and a step-by-step checklist. Free, no account needed.", "部品リストと手順のチェックリストが開きます。無料、登録は不要です。")}</p> : null}
         </div>
       </section>
 
@@ -178,7 +184,7 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
           <div className={styles.boardCard}>
             <p className={styles.cardLabel}>{t("The board", "ボード")}</p>
             <h3>{hardware.name}</h3>
-            <BoardPrice useCase={useCase} locale={locale} />
+            {!useCase.referenceBoard && <BoardPrice useCase={useCase} locale={locale} />}
             <p className={styles.level}>
               <strong>{DIFFICULTY_TEXT[useCase.difficulty.level][locale]}{ja ? "：" : "."}</strong>{ja ? "" : " "}{useCase.difficulty.note[locale]}
             </p>
@@ -200,29 +206,42 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
         </div>
         {useCase.alternatives.length > 0 ? (
           <>
-            <h3>{t("Other boards that work", "ほかの選択肢")}</h3>
+            <h3>{t("Compare other models", "ほかの機種との違い")}</h3>
             <ul className={styles.alternatives}>
               {useCase.alternatives.map((alt) => (
-                <li key={alt.device}>
+                <li key={alt.device} id={`compare-${alt.device}`}>
                   <TrackedLink href={localHref(alt, locale)} cta="alternative">{hardwareFor(alt.device, locale).name}</TrackedLink>
+                  {alt.fit === "comparison" && <strong>{t("Comparison only", "比較用")}</strong>}
+                  {alt.fit === "prototype" && <strong>{t("Concept · untested on hardware", "試作案・実機未検証")}</strong>}
                   <span>{alt.note[locale]}</span>
                 </li>
               ))}
             </ul>
           </>
         ) : null}
-        <DeviceUsesLinks deviceIds={[useCase.featured, ...useCase.alternatives.map((alt) => alt.device)]} locale={locale} />
+        <DeviceUsesLinks deviceIds={[
+          ...(useCase.referenceBoard ? [] : [useCase.featured]),
+          ...useCase.alternatives.filter(alt => alt.fit !== "comparison").map(alt => alt.device),
+        ]} locale={locale} />
       </section>
 
       <section className={styles.buildBand} aria-labelledby="build">
         <h2 id="build">{t("Build it", "作ってみる")}</h2>
+        {task && <>
+          <h3>{t("After setup", "設定後の動作確認")} · {task.step.title}</h3>
+          <p>{task.step.body_md}</p>
+        </>}
         <p>
-          {hackshopBuild
+          {sample ? t(
+            "The Pi guide covers Muse setup. You’ll need to write and test a separate script for your printer. First, print a sample and check the paper width, text and times.",
+            "Piの手順はMuseの設定までです。自動印刷には、プリンターに合わせたスクリプトの作成と検証が必要です。まずサンプルで用紙幅、文字、時刻を確認しましょう。",
+          ) : hackshopBuild
             ? t("Hackshop's pages for this board have the parts list, the flash steps and the checks.", "このボードのページに、部品リスト、書き込み手順、確認項目があります。")
             : t("Start from the firmware's own instructions. Hackshop's pages add the board's specs and what to check first.", "まずはファームウェア側の手順から。Hackshopのページには、ボードの仕様と最初に確認することをまとめています。")}
         </p>
         <div className={styles.actions}>
-          <TrackedLink href={localHref(primary, locale)} cta="build" className={styles.primary}>
+          {firstAction(t("Save this checklist", "この手順を保存する"))}
+          <TrackedLink href={localHref(primary, locale)} cta="build" className={guideStyle}>
             {primary.label[locale]} {primary.href.startsWith("http") ? "↗" : "→"}
           </TrackedLink>
           {moreBuild.map((link) => (
@@ -273,13 +292,16 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
 
       <section className={styles.section} aria-labelledby="related">
         <h2 id="related">{t("More ways to put your AI on something", "ほかの使い方")}</h2>
+        {editorial && !sample && (
+          <TrackedLink href={editorial.path} cta="editorial" className={styles.editorialLink}>{editorial.label} →</TrackedLink>
+        )}
         <ul className={styles.related}>
           {related.map((other) => (
             <li key={other.slug}>
               <TrackedLink href={usePath(other.slug, locale)} cta="related" target={other.slug} className={styles.relatedCard}>
                 <img src={other.image.poster} alt="" width={other.image.posterWidth} height={Math.round(other.image.posterWidth * 0.75)} loading="lazy" />
                 <span className={styles.relatedTitle}>{other.title[locale]}</span>
-                <span className={styles.relatedBoard}>{hardwareFor(other.featured, locale).name}</span>
+                <span className={styles.relatedBoard}>{useCaseHardware(other, locale).name}</span>
               </TrackedLink>
             </li>
           ))}

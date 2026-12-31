@@ -190,7 +190,7 @@ export const TEMPLATES: Template[] = [
   {
     slug: "bricked-frame-revival",
     title: "Bring a bricked digital picture frame back to life",
-    blurb: "The Electric Objects EO1 hack: SSH in via a stock-firmware bug, run your own slideshow.",
+    blurb: "Run a personal slideshow on an Electric Objects EO1 after its original service shuts down.",
     prompt:
       "Revive a bricked or abandoned digital picture frame to display custom artwork or a generative image feed. Wall-mountable, sub-$300 secondary-market budget, must support custom firmware or remote shell access.",
     difficulty: 3,
@@ -343,8 +343,8 @@ export const TEMPLATES: Template[] = [
   // ─── AUDIO ────────────────────────────────────────────────────────────
   {
     slug: "echo-dot-aux-speaker",
-    title: "Echo Dot as a wired aux speaker",
-    blurb: "Skip Alexa entirely — use the 3.5mm output, plug into your real speakers.",
+    title: "Play Echo Dot audio through your speakers",
+    blurb: "Send audio from a second- or third-generation Echo Dot to an amplifier over its 3.5 mm output.",
     prompt:
       "Repurpose an Amazon Echo Dot (2nd or 3rd gen) as a wired Bluetooth speaker source for my real bookshelf speakers. Skip Alexa entirely — use the 3.5mm output only. No firmware hack required.",
     difficulty: 1,
@@ -406,7 +406,7 @@ export const TEMPLATES: Template[] = [
   // ─── NETWORK / INFRASTRUCTURE ─────────────────────────────────────────
   {
     slug: "router-as-pihole",
-    title: "Old router as a Pi-hole DNS filter",
+    title: "Block ads on an old router with OpenWrt",
     blurb: "OpenWrt + adblock package on a $20 router, network-wide ad blocking.",
     prompt:
       "Network-wide ad blocking for the whole house. I'd rather use an old router I have lying around than buy a new device. Should be set-and-forget once configured.",
@@ -469,9 +469,9 @@ export const TEMPLATES: Template[] = [
   {
     slug: "gba-ezflash",
     title: "Game Boy Advance with EZ-Flash IV",
-    blurb: "Original GBA + flashcart = every GBA, GB, and GBC game on a single SD card.",
+    blurb: "Try your own homebrew games on original Game Boy Advance hardware.",
     prompt:
-      "Refurbish an original Game Boy Advance (or AGS-101 backlit) and load the entire library on a single SD card via a flashcart. Want a battery solution that's better than the original AAs.",
+      "Refurbish a Game Boy Advance and run my own homebrew games from an SD card with an EZ-Flash IV. Compare battery options for my model.",
     difficulty: 2,
     est_cost_usd: { min: 100, max: 200 },
     est_setup_hours_min: 1,

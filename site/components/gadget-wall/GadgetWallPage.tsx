@@ -1,9 +1,11 @@
 import { preload } from "react-dom";
+import Link from "next/link";
 import { wallFilters, wallItems, WALL_PATH, WALL_PICTURE, WALL_SHEET } from "@/lib/gadget-wall";
 import type { WallLocale } from "@/lib/gadget-wall/types";
 import { japaneseTitle } from "@/lib/japanese/metadata";
 import { pageMetadata } from "@/lib/page-metadata";
 import { GadgetWall } from "./GadgetWall";
+import styles from "./GadgetWall.module.css";
 
 const COPY = {
   en: {
@@ -35,7 +37,12 @@ export function GadgetWallPage({ locale }: { locale: WallLocale }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <h1 className="sr-only">{COPY[locale].heading}</h1>
+      <div className={styles.intro}>
+        <h1>{COPY[locale].heading}</h1>
+        <Link href={locale === "ja" ? "/ja/use-cases" : "/use-cases"}>
+          {locale === "ja" ? "用途別に比較" : "Compare by use"} →
+        </Link>
+      </div>
       <GadgetWall items={items} filters={wallFilters(locale)} picture={WALL_PICTURE} sheet={WALL_SHEET} locale={locale} />
     </>
   );

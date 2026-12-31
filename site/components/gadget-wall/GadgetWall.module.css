@@ -1,3 +1,9 @@
+.intro {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 0 12px; padding: 6px clamp(14px, 2.5vw, 32px) 0;
+}
+.intro h1 { margin: 0; font-size: clamp(1rem, 1.8vw, 1.3rem); line-height: 1.3; }
+.intro a { display: inline-flex; align-items: center; min-height: 44px; color: var(--hs-accent-text); font-size: .9rem; }
 .root { position: relative; }
 
 .bar {
@@ -62,11 +68,12 @@
 
 .body { padding: 14px 16px 16px; }
 .head { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
-.name { color: var(--hs-text); font-size: 17px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+.name { color: var(--hs-text); font-size: 17px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .price { flex: none; color: var(--hs-muted); }
 .note { margin: 4px 0 0; color: var(--hs-muted); font-size: 13px; }
 .links { margin: 6px 0 12px; }
 .links a { display: flex; align-items: center; min-height: 32px; color: var(--hs-text); line-height: 1.3; }
+.links a[data-plan-preview] { font-weight: 650; color: var(--hs-accent-text); }
 .links .dim { color: var(--hs-muted); }
 @media (pointer: coarse) { .links a { min-height: 44px; } }
 .buy {

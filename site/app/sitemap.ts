@@ -1,5 +1,6 @@
 import { guides, guidePath, guideVideo, published as guideDate } from "../lib/robot-guides";
 import { languagePaths } from "../lib/japanese/paths";
+import { guideImage, guideList, PUBLISHED } from "@/lib/use-cases/guides";
 import type { MetadataRoute } from "next";
 import { allBoardSlugs } from "@/lib/board-slugs";
 import { allBuildDeviceIds, platformBuildDeviceIds } from "@/lib/build-plan-data";
@@ -26,11 +27,11 @@ const site = "https://www.hackshop.dev";
 
 // Real last-modified dates per area. Bump the matching constant when a page
 // group actually changes.
-const HOME_UPDATED = new Date(guideDate);
-const MUSE_UPDATED = new Date("2026-10-05T00:00:00Z");
-const STORE_UPDATED = new Date("2026-10-05T00:00:00Z");
-const TEMPLATES_UPDATED = new Date("2026-10-05T00:00:00Z");
-const RESOURCES_INDEX_UPDATED = new Date("2026-10-05T00:00:00Z");
+const HOME_UPDATED = new Date(PUBLISHED);
+const MUSE_UPDATED = new Date(PUBLISHED);
+const STORE_UPDATED = new Date(PUBLISHED);
+const TEMPLATES_UPDATED = new Date(PUBLISHED);
+const RESOURCES_INDEX_UPDATED = new Date(PUBLISHED);
 const LEGAL_UPDATED = new Date("2026-10-05T00:00:00Z");
 const TOOLS_UPDATED = new Date("2026-10-05T00:00:00Z");
 const MODELS_UPDATED = new Date("2026-10-05T00:00:00Z");
@@ -40,7 +41,7 @@ const LIBRARY_UPDATED = new Date("2026-12-11T00:00:00Z");
 const FIRMWARE_UPDATED = new Date("2026-12-07T00:00:00Z");
 const DISPLAYS_UPDATED = new Date(published);
 const COMMUNITY_UPDATED = new Date("2026-10-15T00:00:00Z");
-const KITS_UPDATED = new Date("2026-12-15T00:00:00Z");
+const KITS_UPDATED = new Date(PUBLISHED);
 // The Japanese edition went live on this date. A /ja twin only takes its
 // English page's date when that date is on or after the launch; an older
 // date would predate the Japanese page, so its lastmod is left out.
@@ -86,6 +87,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const deviceIds = allBuildDeviceIds().filter((id) => !duplicatesBuildPage(id));
   const originals: MetadataRoute.Sitemap = [
     { url: site, lastModified: HOME_UPDATED, changeFrequency: "weekly", priority: 1 },
+    { url: site + "/use-cases", lastModified: new Date(PUBLISHED), changeFrequency: "weekly", priority: 0.85 },
+    ...guideList("en").map(({ slug, href }) => ({
+      url: site + href, lastModified: new Date(PUBLISHED), changeFrequency: "monthly" as const,
+      priority: 0.8, images: [site + guideImage(slug).src],
+    })),
     { url: `${site}/muse`, lastModified: MUSE_UPDATED, changeFrequency: "weekly", priority: 0.9 },
     { url: site + "/studio", lastModified: new Date("2026-12-15"), changeFrequency: "monthly", priority: 0.85 },
     { url: site + "/guides", lastModified: HOME_UPDATED, changeFrequency: "weekly", priority: 0.86 },
@@ -97,9 +103,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       images: [site + project.proof.demo_video.poster_href],
       videos: [guideVideo(project, "en")],
     })),
-    { url: site + "/gallery", lastModified: LIBRARY_UPDATED, changeFrequency: "weekly", priority: 0.8 },
+    { url: site + "/gallery", lastModified: new Date(PUBLISHED), changeFrequency: "weekly", priority: 0.8 },
     { url: site + "/devices", lastModified: latest(devices.values()), changeFrequency: "weekly", priority: 0.8 },
-    { url: site + "/gadgets", lastModified: latest(devices.values()), changeFrequency: "weekly", priority: 0.8,
+    { url: site + "/gadgets", lastModified: new Date(PUBLISHED), changeFrequency: "weekly", priority: 0.8,
       images: [site + "/gadgets/share.jpg"] },
     { url: site + "/new", lastModified: new Date(newestAdded()), changeFrequency: "weekly", priority: 0.6 },
     ...deviceIds.map(id => ({
@@ -196,14 +202,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // The English page stays; its /ja twin is noindex (lib/noindex.ts).
     if ((NOINDEX_JA_TWINS as readonly string[]).includes(paths.en)) return [entry];
     const project = guides.find((g) => guidePath(g, "en") === paths.en);
-    const onGuideLaunch = project || ["/", "/learn", "/guides"].includes(paths.en);
+    const onGuideLaunch = ["/", "/guides"].includes(paths.en);
     const displayPage = paths.en === guide || paths.en === "/displays";
     const alternates = { languages: { en: entry.url, ja: site + paths.ja, "x-default": entry.url } };
     return [
       { ...entry, alternates },
       { ...entry, url: site + paths.ja, alternates,
         lastModified: paths.ja === "/ja/resources/muse-on-a-raspberry-pi" ? new Date("2026-12-29")
-          : paths.en === stickyGuide ? entry.lastModified : onGuideLaunch ? HOME_UPDATED : displayPage ? DISPLAYS_UPDATED : japaneseLastModified(entry.lastModified),
+          : paths.en === stickyGuide || project ? entry.lastModified : onGuideLaunch ? HOME_UPDATED : displayPage ? DISPLAYS_UPDATED : japaneseLastModified(entry.lastModified),
         ...(paths.en === guide ? { videos: [calendarVideo("ja")] } : {}),
         ...(project ? { videos: [guideVideo(project, "ja")] } : {}),
       },

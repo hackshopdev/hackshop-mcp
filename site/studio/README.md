@@ -12,6 +12,8 @@ To regenerate room.glb, run node studio/optimize-room.mjs with the full-resoluti
 
 ## Verification
 
-Run node studio/eyes-check.mjs for detector and servo checks. With a local production server and Playwright Core plus Chrome available, set ORIGIN to the server origin and run node studio/browser-check.cjs. STUDIO_QA sets the output directory. The test opens an isolated browser, exercises the camera, validates ZIP downloads and checks a mobile viewport.
+Run node studio/eyes-check.mjs for detector, servo and adaptive rendering checks. Run node studio/motion-check.mjs to verify the reduced triangle counts and unmodified target against the original CAD data. On slow renderers the guide trims the workshop and loads a smaller triangle index for movement. Inspection at rest and the download use the full mesh. The lens always measures a 320 × 180 image.
+
+With a local production server and Playwright Core plus Chrome available, set ORIGIN to the server origin and run node studio/browser-check.cjs. STUDIO_QA sets the output directory. The test opens an isolated browser, exercises the camera, validates ZIP downloads and checks a mobile viewport.
 
 The original build data came from b7ec7a7 and the poster refresh from b967c75. See public/studio-assets/licenses for notices. Room surfaces use CC0 Poly Haven dark wood, brick wall 001, concrete floor 02 and blue plaster weathered. The procedural rig is a simulation. It cannot operate a real device.

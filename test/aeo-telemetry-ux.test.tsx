@@ -85,7 +85,11 @@ describe("Item 3: GA4 analytics & telemetry fixes", () => {
   it("keeps StartBuildButton prop named source while sending cta_surface to track()", () => {
     const src = read("site", "components", "StartBuildButton.tsx");
     expect(src).toContain("source: string;");
-    expect(src).toContain('track("build_started", { device_id: deviceId, cta_surface: source })');
+    expect(src).toContain('track("build_started", { device_id: deviceId, cta_surface: entrySurface ?? source })');
+    expect(src.match(/cta_surface: entrySurface \?\? source/g)).toHaveLength(3);
+    const elsewhere = read("site", "components", "BuildElsewhere.tsx");
+    expect(elsewhere).toContain('entrySurface="reminder_email"');
+    expect(elsewhere).toContain("source={board.source}");
     expect(src).not.toMatch(/track\([^)]*[{,]\s*source\s*[,:}]/);
   });
 

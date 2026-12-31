@@ -160,7 +160,9 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
       optional: id === "B2",
     }));
   const tools = Object.entries(c.tools).map(([id, [label, description]]) => ({
-    id,
+    // Old checklists use bare IDs. Only disambiguate collisions, such as
+    // the 3D scanner's printed part and access to a printer.
+    id: Object.hasOwn(c.parts, id) ? "tool-" + id : id,
     label,
     description,
     optional: arm && ["saw", "driver", "drill", "ppe"].includes(id),

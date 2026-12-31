@@ -70,7 +70,8 @@ export function catalogDevice(id: string): CatalogDevice | undefined {
 }
 
 export interface UseHardware {
-  id: string;
+  /** No catalog id when a firmware target is only available upstream. */
+  id: string | null;
   name: string;
   /** "US$45" or "US$69–79"; null when the catalog has no price. */
   priceUsd: string | null;
@@ -118,9 +119,13 @@ export function hardwareFor(id: string, locale: UsesLocale = "en"): UseHardware 
   };
 }
 
-/** The featured board as a use case sells it: its own `buy` model when it names one, else the catalog entry. */
-export function useCaseHardware(useCase: Pick<UseCase, "featured" | "buy">, locale: UsesLocale = "en"): UseHardware {
+/** Use the firmware's actual target. Don't inherit the price or shop of a similar model used in the illustration. */
+export function useCaseHardware(useCase: Pick<UseCase, "featured" | "buy" | "referenceBoard">, locale: UsesLocale = "en"): UseHardware {
   const hardware = hardwareFor(useCase.featured, locale);
+  if (useCase.referenceBoard) return {
+    id: null, name: useCase.referenceBoard, priceUsd: null, checked: null, stock: null,
+    buyUrl: null, seller: null, hours: null,
+  };
   if (!useCase.buy) return hardware;
   const { url, priceUsd, checked } = useCase.buy;
   return { ...hardware, priceUsd: `US$${usd(priceUsd)}`, checked, stock: null, buyUrl: url, seller: retailerLabel(url) };
@@ -161,7 +166,8 @@ export function boardPriceLabel(id: string, locale: UsesLocale): string {
  * Japanese shop price when there is one, else the use case's own priceNote
  * (a dated seller listing), else boardPriceLabel's fallback.
  */
-export function useCasePriceLabel(useCase: Pick<UseCase, "featured" | "priceNote" | "buy">, locale: UsesLocale): string {
+export function useCasePriceLabel(useCase: Pick<UseCase, "featured" | "priceNote" | "buy" | "referenceBoard">, locale: UsesLocale): string {
+  if (useCase.referenceBoard) return locale === "ja" ? "初代モデル用" : "Original model only";
   const hardware = useCaseHardware(useCase);
   const hasPrice = Boolean(hardware.priceUsd) || (locale === "ja" && japaneseSellersFor(useCase.featured).length > 0);
   if (!hasPrice && useCase.priceNote) return useCase.priceNote.short[locale];
@@ -201,6 +207,7 @@ export interface DeviceProject {
   useCase: UseCase;
   /** The device is the project's featured board (false: a listed alternative). */
   featured: boolean;
+  alternative?: UseCase["alternatives"][number];
 }
 
 /**
@@ -209,11 +216,13 @@ export interface DeviceProject {
  * then those that list it as an alternative, each in /uses order.
  */
 export function projectsForDevice(deviceId: string): DeviceProject[] {
-  const featured = USE_CASES.filter((u) => u.featured === deviceId).map((useCase) => ({ useCase, featured: true }));
-  const alternative = USE_CASES.filter(
-    (u) => u.featured !== deviceId && u.alternatives.some((a) => a.device === deviceId),
-  ).map((useCase) => ({ useCase, featured: false }));
-  return [...featured, ...alternative];
+  const featured = USE_CASES.filter((u) => !u.referenceBoard && u.featured === deviceId)
+    .map((useCase) => ({ useCase, featured: true }));
+  const alternatives = USE_CASES.flatMap(useCase => {
+    const alternative = useCase.alternatives.find(a => a.device === deviceId && a.fit !== "comparison");
+    return useCase.featured !== deviceId && alternative ? [{ useCase, featured: false, alternative }] : [];
+  });
+  return [...featured, ...alternatives];
 }
 
 /** Field guides that are about one project: the article links to its /uses page near the top. */
@@ -223,16 +232,14 @@ export const ARTICLE_PROJECTS: Readonly<Record<string, readonly UseSlug[]>> = {
 
 /** Projects for several devices (a firmware playbook or library record), without repeats. */
 export function projectsForDevices(deviceIds: readonly string[]): DeviceProject[] {
-  const seen = new Set<string>();
-  const out: DeviceProject[] = [];
+  const projects = new Map<UseSlug, DeviceProject>();
   for (const id of deviceIds) {
     for (const project of projectsForDevice(id)) {
-      if (seen.has(project.useCase.slug)) continue;
-      seen.add(project.useCase.slug);
-      out.push(project);
+      const slug = project.useCase.slug;
+      if (project.featured || !projects.has(slug)) projects.set(slug, project);
     }
   }
-  return out;
+  return [...projects.values()];
 }
 
 // ---------------------------------------------------------------- home projects
@@ -262,7 +269,8 @@ const MUSE_SDK_LINK = "github.com/meta/muse-gadget-sdk";
  * catalog's seller link. Null when there is no seller link (a used device,
  * or a listing that has gone). Never an affiliate or search link.
  */
-export function projectBuyLink(useCase: Pick<UseCase, "featured" | "buy">, locale: UsesLocale): { href: string; seller: string } | null {
+export function projectBuyLink(useCase: Pick<UseCase, "featured" | "buy" | "referenceBoard">, locale: UsesLocale): { href: string; seller: string } | null {
+  if (useCase.referenceBoard) return null;
   if (locale === "ja") {
     const shop = japaneseSellersFor(useCase.featured)[0];
     if (shop) return { href: shop.url, seller: shop.seller };
@@ -302,7 +310,7 @@ export function projectCard(useCase: UseCase, locale: UsesLocale): ProjectCard {
     slug: useCase.slug,
     title: useCase.projectTitle[locale],
     sentence: useCase.tagline[locale],
-    board: hardwareFor(useCase.featured, locale).name,
+    board: useCaseHardware(useCase, locale).name,
     price: useCasePriceLabel(useCase, locale),
     experimental: useCase.experimental === true,
     href: usePath(useCase.slug, locale),
@@ -421,11 +429,16 @@ export function usesIndexJsonLd(locale: UsesLocale) {
   };
 }
 
-const CHARM_JA_UPDATED = "2026-12-30";
+const PROJECTS_UPDATED = "2026-12-31";
+const revisedArticles: readonly UseSlug[] = [
+  "fridge-calendar", "desk-buddy", "ai-charm", "muse-stopwatch", "push-to-talk-remote",
+  "morning-printer", "claude-lamp", "old-echo-muse-speaker", "agent-status-board", "plane-radar", "touchscreen-chess",
+];
+const articleUpdated = (slug: UseSlug) => revisedArticles.includes(slug) ? PROJECTS_UPDATED : USES_PUBLISHED;
 
 export function useCaseJsonLd(useCase: UseCase, locale: UsesLocale) {
   const url = SEO_SITE_URL + usePath(useCase.slug, locale);
-  const hardware = hardwareFor(useCase.featured, locale);
+  const hardware = useCaseHardware(useCase, locale);
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -437,7 +450,7 @@ export function useCaseJsonLd(useCase: UseCase, locale: UsesLocale) {
         url,
         inLanguage: locale,
         datePublished: USES_PUBLISHED,
-        dateModified: locale === "ja" && useCase.slug === "ai-charm" ? CHARM_JA_UPDATED : USES_PUBLISHED,
+        dateModified: articleUpdated(useCase.slug),
         image: SEO_SITE_URL + useCase.image.src,
         author: { "@type": "Organization", name: "Hackshop", url: SEO_SITE_URL },
         publisher: { "@type": "Organization", name: "Hackshop", url: SEO_SITE_URL },
@@ -461,17 +474,17 @@ export function useCaseJsonLd(useCase: UseCase, locale: UsesLocale) {
 
 /** /uses, every use page and /body, each as an English and Japanese pair. */
 export function usesSitemapEntries(): MetadataRoute.Sitemap {
-  const lastModified = new Date(`${USES_PUBLISHED}T00:00:00Z`);
-  const pairs: Array<{ en: string; ja: string; priority: number }> = [
-    { ...USES_INDEX, priority: 0.86 },
-    ...USE_CASES.map((u) => ({ en: usePath(u.slug, "en"), ja: usePath(u.slug, "ja"), priority: 0.82 })),
-    { ...BODY_PATHS, priority: 0.8 },
+  const pairs = [
+    { ...USES_INDEX, priority: 0.86, updated: PROJECTS_UPDATED },
+    ...USE_CASES.map((u) => ({
+      en: usePath(u.slug, "en"), ja: usePath(u.slug, "ja"), priority: 0.82, updated: articleUpdated(u.slug),
+    })),
+    { ...BODY_PATHS, priority: 0.8, updated: PROJECTS_UPDATED },
   ];
-  return pairs.flatMap(({ en, ja, priority }) => {
+  return pairs.flatMap(({ en, ja, priority, updated }) => {
     const alternates = { languages: { en: SEO_SITE_URL + en, ja: SEO_SITE_URL + ja, "x-default": SEO_SITE_URL + en } };
-    const base = { lastModified, changeFrequency: "monthly" as const, priority, alternates };
-    const jaUpdated = ja === "/ja/uses/ai-charm" ? new Date(CHARM_JA_UPDATED) : lastModified;
-    return [{ url: SEO_SITE_URL + en, ...base }, { url: SEO_SITE_URL + ja, ...base, lastModified: jaUpdated }];
+    const base = { lastModified: new Date(updated), changeFrequency: "monthly" as const, priority, alternates };
+    return [{ url: SEO_SITE_URL + en, ...base }, { url: SEO_SITE_URL + ja, ...base }];
   });
 }
 

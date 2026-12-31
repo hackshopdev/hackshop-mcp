@@ -6,7 +6,7 @@
   border: 1px solid rgba(255, 122, 0, 0.45);
   border-radius: 10px;
   background: linear-gradient(180deg, #1c140c 0%, #111 160px);
-  scroll-margin-top: 84px;
+  scroll-margin-top: 8px;
 }
 
 .head h2 {

@@ -22,14 +22,14 @@ export async function GET() {
   if (authState instanceof NextResponse) return authState;
 
   const supabase = supabaseFor(authState);
-  const { data, error } = await supabase
+  const { data, count, error } = await supabase
     .from("build_projects")
-    .select("*")
+    .select("*", { count: "exact" })
     .eq("user_id", authState.userId)
     .order("updated_at", { ascending: false });
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ projects: (data ?? []).map(rowToProject) });
+  return NextResponse.json({ projects: (data ?? []).map(rowToProject), complete: Array.isArray(data) && count === data.length });
 }
 
 export async function POST(request: Request) {

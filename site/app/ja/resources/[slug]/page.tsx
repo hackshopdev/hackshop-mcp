@@ -85,6 +85,7 @@ export default async function Page({ params }: Props) {
         <aside>
           <strong>ラズパイとESP32、どちらを選ぶ？</strong>
           <p>ファイル操作やコマンドの実行には、このページのLinux SDKを使います。ボタンを押して話し、画面で返事を読みたいなら、<Link href="/ja/uses/ai-charm">ESP32で作るAIチャーム</Link>が向いています。</p>
+          <p>毎朝の予定表を印刷したいなら、カレンダーをつなぐ前に<Link href="/ja/use-cases/print-your-calendar#sample">見本で試し刷り</Link>ができます。ほかの用途なら<Link href="/ja/use-cases/muse-assistant#compare">使い方に合う機種を比較</Link>してください。</p>
           <Link href="/ja/tools/does-my-board-run-muse">手元のボードで使える機能を調べる</Link>
         </aside>
       </div>

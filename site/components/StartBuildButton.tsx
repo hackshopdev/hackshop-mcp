@@ -13,6 +13,7 @@ export function StartBuildButton({
   idea,
   projectName,
   source,
+  entrySurface,
   className,
   style,
   label = "Start this build",
@@ -24,6 +25,8 @@ export function StartBuildButton({
   idea?: string;
   projectName?: string;
   source: string;
+  /** A reminder can reopen a use-case guide without being a new visit to it. */
+  entrySurface?: "reminder_email";
   className?: string;
   style?: CSSProperties;
   label?: string;
@@ -56,7 +59,7 @@ export function StartBuildButton({
           import("@/lib/projects/local"),
           import("@/lib/ui/project-summary"),
         ]);
-      const plan = buildPlanForProject(deviceId, source);
+      const plan = buildPlanForProject(deviceId, source, language);
       if (!plan) {
         reason = "missing_plan";
         throw new Error(reason);
@@ -71,16 +74,16 @@ export function StartBuildButton({
           return;
         }
       }
-      track("build_started", { device_id: deviceId, cta_surface: source });
+      track("build_started", { device_id: deviceId, cta_surface: entrySurface ?? source });
       const project = createProjectFromPlan({ plan, idea, source });
-      if (japanese) project.title = `製作：${projectName ?? plan.name}`.slice(0, 120);
+      if (japanese && !plan.useCase) project.title = `製作：${projectName ?? plan.name}`.slice(0, 120);
       reason = "storage_unavailable";
       const result = await saveProjectFor(project, isSignedInNow());
       if (!result.persisted) throw new Error("storage_unavailable");
-      track("project_saved", { synced: result.synced, device_id: deviceId, cta_surface: source });
+      track("project_saved", { synced: result.synced, device_id: deviceId, cta_surface: entrySurface ?? source });
       router.push(`${japanese ? "/ja" : ""}/projects/${result.project.id}`);
     } catch {
-      track("project_save_failed", { cta_surface: source, reason });
+      track("project_save_failed", { cta_surface: entrySurface ?? source, reason });
       setBusy(false);
       setFailure(reason);
     }

@@ -72,7 +72,7 @@ export function DeviceSpecs({ reference, locale }: Props) {
       <h3>{ja ? "出典と参考資料" : "Sources"}</h3>
       {ja && <p className={styles.lede}>リンク先の多くは英語の資料です。</p>}
       <ul>{sources.map(source => <li key={source.url}>
-        <span>{source.kindLabel}</span> <a href={source.url}>{source.label}</a>
+        <span>{source.kindLabel}</span> <a href={source.url} data-shop-device={source.kind === "seller" ? device.id : undefined}>{source.label}</a>
       </li>)}</ul>
     </div>}
   </section>;

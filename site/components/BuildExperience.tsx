@@ -7,6 +7,7 @@ import ReactMarkdown from "react-markdown";
 import type { BuildPlan, BuildPlanPart, BuildPlanStep } from "@/lib/build-plan/types";
 import { track } from "@/lib/analytics";
 import { shoppingListText } from "@/lib/projects/build";
+import { sellerCapacity, sellerSelection } from "@/lib/store-links";
 import { AgentHandoff } from "./AgentHandoff";
 import { AgentPageBar } from "./AgentPageBar";
 import { CopyButton } from "./CopyButton";
@@ -415,19 +416,23 @@ function PartLink({
     );
   }
   const host = hostLabel(url);
-  const label = part.buy_url ? `Buy from ${host}` : `Find on ${host}`;
-  return (
+  const capacity = part.kind === "board" ? sellerCapacity(plan.device_id) : undefined;
+  const hint = part.kind === "board" && sellerSelection(plan.device_id, "en");
+  const label = part.buy_url ? hint ? `View at ${host}` : `Buy from ${host}` : `Find on ${host}`;
+  const options = capacity ? [[url, capacity.primary], [capacity.url, capacity.alternate]] : [[url, label]];
+  return options.map(([href, text]) => (
     <a
+      key={href}
       className={compact ? styles.smallButton : styles.secondaryButton}
-      href={url}
+      href={href}
       target="_blank"
       rel="noreferrer"
       data-shop-device={plan.device_id}
       onClick={() => track("part_link_clicked", { device_id: plan.device_id, kind: part.kind })}
     >
-      {label}
+      {text}
     </a>
-  );
+  ));
 }
 
 function PrintedDownloads({ plan }: { plan: BuildPlan }) {

@@ -185,6 +185,7 @@
 }
 
 .print {
+  scroll-margin-top: 84px;
   display: grid;
   gap: 8px;
   padding-top: 14px;

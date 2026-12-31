@@ -58,7 +58,8 @@
 .words {
   display: inline-grid;
   vertical-align: bottom;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .wordOn,
@@ -117,36 +118,75 @@
   opacity: 0;
 }
 
-.toggle {
+.controls {
+  z-index: 1;
   position: absolute;
   right: 12px;
   bottom: 12px;
-  min-height: 32px;
-  padding: 4px 12px;
-  border: 1px solid var(--hs-line);
+  display: flex;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 999px;
   background: rgba(14, 14, 14, 0.78);
-  color: var(--hs-text);
-  font: inherit;
+  color: #fff;
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
 }
 
-.toggle:hover,
-.toggle:focus-visible {
-  border-color: var(--hs-accent-hover);
+.controls .toggle {
+  padding: 0 12px;
+  min-width: 64px;
 }
 
+.controls .toggle:lang(ja) {
+  min-width: 80px;
+}
+
+.controls button:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.controls button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -3px;
+}
+
+/* Reserve the tallest caption, including the original maker credit. */
 .caption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 12px;
+  display: grid;
   min-height: 2.6em;
   margin-top: 10px;
   color: var(--hs-muted);
   font-size: 14px;
+}
+
+.captionRow {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  overflow-wrap: anywhere;
+}
+
+.captionRow[aria-hidden="true"] {
+  visibility: hidden;
 }
 
 .captionLink {
@@ -188,7 +228,7 @@
 .placeOn {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-height: 40px;
   padding: 4px 12px;
   border: 1px solid var(--hs-line);
   border-radius: 999px;
@@ -204,20 +244,37 @@
 }
 
 .place:hover,
-.place:focus-visible {
+.place:focus-visible,
+.placeOn:focus-visible {
   border-color: #555;
   color: var(--hs-text);
 }
 
 @media (max-width: 860px) {
   .hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 28px;
     padding: 36px 0 24px;
+  }
+
+  .hero[lang="ja"] {
+    padding-top: 4px;
   }
 }
 
 @media (max-width: 420px) {
+  .hero {
+    --title: clamp(30px, 10.2vw, 40px);
+  }
+
+  .hero[lang="ja"] .title {
+    font-size: clamp(28px, 9vw, 34px);
+  }
+
+  .place,
+  .placeOn {
+    min-height: 44px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

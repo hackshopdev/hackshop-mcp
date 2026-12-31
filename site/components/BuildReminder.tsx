@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import type { Project } from "@/lib/projects/types";
-import { forgetReminder, rememberReminder, reminderFor, sendProgress, type ReminderRecord, type ReminderStatus } from "@/lib/reminders/client";
+import { rememberReminder, reminderFor, watchReminder, type ReminderRecord, type ReminderStatus } from "@/lib/reminders/client";
+import { guideSource } from "@/lib/reminders/request";
 import styles from "./BuildReminder.module.css";
 
 const COPY = {
@@ -42,12 +43,18 @@ const COPY = {
   },
 } as const;
 
-/** Opt-in reminders for one saved build. Only step ids and the board leave the page, never the title, idea or notes. */
-export function BuildReminder({ project, stepIds, locale }: {
+type Props = {
   project: Pick<Project, "id" | "checklist" | "status" | "source" | "device_ids">;
   stepIds: string[];
   locale: "en" | "ja";
-}) {
+};
+
+/** Keep form state and in-flight requests scoped to one saved build. */
+export function BuildReminder(props: Props) {
+  return <ReminderForm key={props.project.id} {...props} />;
+}
+
+function ReminderForm({ project, stepIds, locale }: Props) {
   const copy = COPY[locale];
   const inputId = useId();
   const [record, setRecord] = useState<ReminderRecord | null>(null);
@@ -59,31 +66,42 @@ export function BuildReminder({ project, stepIds, locale }: {
   const finished = project.status === "done";
   const done = stepIds.filter((id) => project.checklist[id] === true);
   const doneKey = done.join(",");
+  const progress = useRef<ReturnType<typeof watchReminder> | null>(null);
+  const mounted = useRef(false);
+  const latest = useRef({ doneKey, finished });
 
   // Read after mount: the server can't know what this browser stores.
   useEffect(() => {
+    mounted.current = true;
     setRecord(reminderFor(project.id));
+    return () => { mounted.current = false; };
   }, [project.id]);
 
   // Tell the reminder what is ticked, so it names the right step or stops.
   const token = record?.token;
   useEffect(() => {
     if (!token) return;
-    let active = true;
-    const timer = window.setTimeout(async () => {
-      const next = await sendProgress(token, { done: doneKey ? doneKey.split(",") : [], ...(finished && { stop: "finished" as const }) });
-      if (next === "stopped" || next === "none") forgetReminder(project.id);
-      if (!active || !next) return;
+    const watcher = watchReminder(project.id, token, (next) => {
+      if (!next) {
+        setMessage({ text: copy.offFailed, error: true });
+        return;
+      }
       setStatus(next);
       if (next === "stopped" || next === "none") setRecord(null);
-    }, 1200);
+    });
+    progress.current = watcher;
     return () => {
-      active = false;
-      window.clearTimeout(timer);
+      progress.current = null;
+      watcher.dispose();
     };
-  }, [token, doneKey, finished, project.id]);
+  }, [token, project.id, copy.offFailed]);
 
-  if (finished || !stepIds.length) return null;
+  useEffect(() => {
+    latest.current = { doneKey, finished };
+    progress.current?.update(doneKey ? doneKey.split(",") : [], finished);
+  }, [token, doneKey, finished, copy.offFailed]);
+
+  if (!stepIds.length || (finished && !(record && message?.error))) return null;
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -96,7 +114,7 @@ export function BuildReminder({ project, stepIds, locale }: {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: email.trim(), project_id: project.id, device_id: project.device_ids[0],
-          source: project.source, done, locale, company,
+          source: guideSource(project.device_ids[0], project.source), done, locale, company,
         }),
       });
       const data = (await response.json().catch(() => ({}))) as { token?: string; to?: string; status?: ReminderStatus; error?: string };
@@ -106,6 +124,11 @@ export function BuildReminder({ project, stepIds, locale }: {
         return;
       }
       const saved = { token: data.token, to: data.to ?? "" };
+      if (!mounted.current) {
+        const last = latest.current;
+        rememberReminder(project.id, saved, { done: last.doneKey ? last.doneKey.split(",") : [], finished: last.finished });
+        return;
+      }
       rememberReminder(project.id, saved);
       setRecord(saved);
       setStatus(data.status ?? "pending");
@@ -119,26 +142,21 @@ export function BuildReminder({ project, stepIds, locale }: {
   }
 
   async function turnOff() {
-    if (!record) return;
+    if (!record || !progress.current) return;
     setBusy(true);
-    const next = await sendProgress(record.token, { stop: "turned_off" });
+    const next = await progress.current.stop(finished ? "finished" : "turned_off", finished ? done : undefined);
     setBusy(false);
-    if (!next) {
-      setMessage({ text: copy.offFailed, error: true });
-      return;
-    }
-    forgetReminder(project.id);
-    setRecord(null);
+    if (!next) return;
     setMessage({ text: copy.turnedOff, error: false });
     track("build_reminder_turned_off", { locale });
   }
 
   return (
     <section className={styles.box} aria-labelledby={`${inputId}-title`} data-testid="build-reminder">
-      <h2 id={`${inputId}-title`}>{copy.title}</h2>
+      <h2 id={`${inputId}-title`}>{finished ? copy.off : copy.title}</h2>
       {record ? (
         <div className={styles.on}>
-          <p role="status">{status === "active" ? copy.active(record.to) : copy.pending(record.to)}</p>
+          {!finished && <p role="status">{status === "active" ? copy.active(record.to) : copy.pending(record.to)}</p>}
           <button type="button" className={styles.quiet} disabled={busy} onClick={() => void turnOff()}>{copy.off}</button>
         </div>
       ) : (

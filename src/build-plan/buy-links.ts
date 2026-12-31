@@ -72,6 +72,60 @@ export const MUSE_FEATURED: ReadonlySet<string> = new Set([
   "home-assistant-voice-pe",
 ]);
 
+// Checked against the catalog's seller pages on 2026-12-31. A product family
+// link is not a guarantee that the seller preselects the matching option.
+const SELECTIONS: Readonly<Record<string, { en: string; ja: string }>> = {
+  "freenove-fnk0104b": {
+    en: "Check for FNK0104B with touch. The family page also lists FNK0104A without touch.",
+    ja: "タッチ対応のFNK0104Bを選んだか確認してください。FNK0104Aはタッチ非対応です。",
+  },
+  "seeed-respeaker-lite-xiao-esp32s3": {
+    en: "Check for Seeed 110061601 with XIAO ESP32S3. Check the speaker and case separately.",
+    ja: "XIAO ESP32S3搭載のSeeed 110061601を選び、スピーカーとケースの有無も確認してください。",
+  },
+  "seeed-sensecap-indicator": {
+    en: "This listing is for the D1S. Check the suffix on the box.",
+    ja: "海外ショップのリンク先はD1Sです。箱の型番の末尾を確認してください。",
+  },
+  "lilygo-t-display-s3": {
+    en: "Check the model code on the T-Display-S3 listing (H569 or H577).",
+    ja: "T-Display-S3の型番がH569かH577かを確認してください。",
+  },
+  "lilygo-t5-epaper-s3": {
+    en: "Check the T5 is the ESP32-S3 version (H578, H580 or H716).",
+    ja: "ESP32-S3版のT5（H578・H580・H716）かどうか確認してください。",
+  },
+  "raspberry-pi-ai-hat-plus": {
+    en: "The primary listing is for 13 TOPS. Choose the separate 26 TOPS listing if needed.",
+    ja: "主な購入先は13 TOPS版です。26 TOPS版は別の商品ページです。",
+  },
+  "waveshare-esp32-p4-wifi6-touch-lcd-4-3": {
+    en: "If you need a camera, check that it’s included in the selected kit.",
+    ja: "カメラを使う場合は、選んだセットに含まれるか確認してください。",
+  },
+  "waveshare-esp32-c5-touch-lcd-3-5": {
+    en: "Check whether the selected kit includes a camera and battery.",
+    ja: "選んだセットにカメラとバッテリーが含まれるか確認してください。",
+  },
+  "sonoff-nspanel-original": {
+    en: "Check the original NSPanel format for your region.",
+    ja: "初代NSPanelの地域別モデルを確認してください。",
+  },
+};
+
+export function sellerSelection(deviceId: string, locale: "en" | "ja") {
+  return SELECTIONS[deviceId]?.[locale];
+}
+
+/** Distinct sellable variants of a single catalog device. */
+export function sellerCapacity(deviceId: string) {
+  if (deviceId !== "raspberry-pi-ai-hat-plus") return undefined;
+  return {
+    primary: "13 TOPS", alternate: "26 TOPS",
+    url: "https://www.pishop.us/product/raspberry-pi-ai-hat-26-tops/",
+  };
+}
+
 export const EXTRA_BUY_LINKS: Readonly<Record<string, StoreLink[]>> = {
   "raspberry-pi-5": [
     {
@@ -236,7 +290,10 @@ export function buyLinksFor(input: {
 }): StoreLink[] {
   const links: StoreLink[] = [];
   if (input.buyUrl) {
-    links.push({ label: retailerLabel(input.buyUrl), url: affiliateUrl(input.buyUrl, input.affiliate), kind: "seller" });
+    const capacity = sellerCapacity(input.deviceId);
+    const seller = retailerLabel(input.buyUrl);
+    links.push({ label: capacity ? seller + " · " + capacity.primary : seller, url: affiliateUrl(input.buyUrl, input.affiliate), kind: "seller" });
+    if (capacity) links.push({ label: seller + " · " + capacity.alternate, url: capacity.url, kind: "retailer" });
   }
   for (const extra of EXTRA_BUY_LINKS[input.deviceId] ?? []) links.push(extra);
   if (!links.some((link) => retailerLabel(link.url) === "Amazon")) {

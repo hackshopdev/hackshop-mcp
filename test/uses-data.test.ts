@@ -218,7 +218,7 @@ it("describes build articles and their hardware without advertising a product fo
     for (const locale of ["en", "ja"] as const) {
       const graph = useCaseJsonLd(project, locale)["@graph"];
       expect(graph.map(node => node["@type"])).toEqual(["Article", "BreadcrumbList"]);
-      expect(graph[0].about).toEqual({ "@type": "Thing", name: hardwareFor(project.featured, locale).name });
+      expect(graph[0].about).toEqual({ "@type": "Thing", name: project.referenceBoard ?? hardwareFor(project.featured, locale).name });
     }
   }
 });

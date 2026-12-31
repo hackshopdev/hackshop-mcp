@@ -2,7 +2,7 @@ import "server-only";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import devices from "../catalog.json";
-import examples from "../reverse-engineering-examples.json";
+import { deviceIdentifiers } from "./devices/identifiers";
 import popularIds from "./gallery-popular.json";
 import renderSources from "./catalog-render-sources.json";
 import { makerProjects } from "./maker-projects";
@@ -44,9 +44,7 @@ export function galleryItems(locale: GalleryLocale): GalleryItem[] {
     const maker = makerProjects.find(project => project.deviceId === id);
     const source = sources[id];
     const credit = renderCredit(id);
-    const modelNumbers = examples
-      .filter(example => example.catalog_device_ids.length === 1 && example.catalog_device_ids[0] === id)
-      .flatMap(example => example.exact_models).join(" ");
+    const modelNumbers = deviceIdentifiers(id);
     const model = exists(base + "/model.glb") ? base + "/model.glb" : benchAsset && benchAsset + "/model.glb";
     const poster = base + "/poster.webp";
     const categoryLabel = categoryName(category, locale);

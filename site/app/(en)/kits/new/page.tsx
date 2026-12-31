@@ -1,51 +1,48 @@
 import Link from "next/link";
 import { KitForm } from "@/components/kits/KitForm";
+import { KitShell } from "@/components/kits/KitShell";
 import styles from "@/components/kits/kits.module.css";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader } from "@/components/SiteHeader";
 import { TellMyAgent } from "@/components/TellMyAgent";
-import ui from "@/components/ui.module.css";
 import { KIT_AGENT_PROMPT } from "@/lib/agent-prompts";
 import { pageMetadata } from "@/lib/page-metadata";
 
 export const metadata = pageMetadata(
   "Share your kit · Hackshop",
-  "Open or paste a kit.md to share your project so anyone can build their own. It's checked on your device and reviewed before it goes live.",
+  "Open or paste a kit.md to share your project. Check it on your device before submitting it for review.",
   "/kits/new",
 );
 
 export default function NewKitPage() {
   return (
-    <main className={ui.page}>
-      <SiteHeader />
-      <div className={`${ui.shell} ${styles.formWrap}`}>
-        <p className={styles.crumbs}>
-          <Link href="/kits">Kits</Link> / Share
+    <KitShell narrow>
+      <p className={styles.crumbs}>
+        <Link href="/kits">Starter kits</Link> / Share
+      </p>
+      <section className={styles.formIntro}>
+        <h1>Share your kit</h1>
+        <p>
+          Open or paste a kit.md to check it on this device. You only need to sign in to submit it for review.
+          Approved kits are public. Leave out credentials, private links, addresses and personal details.
         </p>
-        <section className={styles.hero} style={{ paddingTop: 20 }}>
-          <h1>Share your kit</h1>
-          <p>
-            Open or paste your kit.md. Check the preview on your device before sharing it for review. No kit.md yet? Copy the prompt below into your agent.
-          </p>
-        </section>
-        <KitForm />
-        <div style={{ marginTop: 32 }}>
-          <TellMyAgent
-            prompt={KIT_AGENT_PROMPT}
-            surface="kits_new"
-            variant="hero"
-            badge="Make a kit"
-            title="No kit.md yet? Ask your agent"
-            blurb="Paste this into Claude, ChatGPT or your coding agent where it can see your project. It follows the kit format and gives you a kit.md to paste above."
-            showPrompt={false}
-          />
-        </div>
-        <p className={`${ui.muted} ${ui.small}`} style={{ marginTop: 18 }}>
-          The rules are in the <a href="/kits/format.md">kit format</a>: no keys, tokens, passwords, webhook or
-          calendar links, no email, IP or street addresses, and no names of people, kids or pets.
-        </p>
+        <nav className={styles.jump} aria-label="Prepare a kit">
+          <a download="kit.md" href="/kits/plant-thirst-light/kit.md">Download a sample kit.md</a>
+          <a href="/kits/format.md" target="_blank" rel="noopener noreferrer">Read the format ↗</a>
+          <a href="#kit-prompt">Ask my agent</a>
+        </nav>
+      </section>
+      <KitForm />
+      <div id="kit-prompt" className={styles.promptCard} tabIndex={-1}>
+        <TellMyAgent
+          prompt={KIT_AGENT_PROMPT}
+          surface="kits_new"
+          variant="hero"
+          badge="Make a kit"
+          title="No kit.md yet? Ask your agent"
+          blurb="Give this prompt to a coding agent that can see your project. Check the file it creates for personal details, then paste it above."
+          showPrompt={false}
+        />
+        <a className={styles.return} href="#kit-md">Back to the editor ↑</a>
       </div>
-      <SiteFooter />
-    </main>
+    </KitShell>
   );
 }

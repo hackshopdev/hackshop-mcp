@@ -39,10 +39,10 @@ export function SeeInside({
   const recipe = variant === "recipe" ? RECIPE_BUILDS[deviceId] : undefined;
   if (recipe) {
     return (
-      <section className={ui.section} aria-labelledby="see-inside" id="see-inside">
+      <section className={ui.section} aria-labelledby="see-inside-heading" id="see-inside">
         <div className={ui.sectionHead}>
           <p className={ui.eyebrow}>Assembly model</p>
-          <h2 id="see-inside">Build the {name}</h2>
+          <h2 id="see-inside-heading">Build the {name}</h2>
           <p>{recipe.intro}</p>
         </div>
         <AssemblyExperienceLazy pkg={recipe.pkg} />
@@ -53,10 +53,10 @@ export function SeeInside({
   if (!model) return null;
   const steps = modelStepsForDevice(deviceId);
   return (
-    <section className={ui.section} aria-labelledby="see-inside" id="see-inside">
+    <section className={ui.section} aria-labelledby="see-inside-heading" id="see-inside">
       <div className={ui.sectionHead}>
         <p className={ui.eyebrow}>See inside</p>
-        <h2 id="see-inside">Take the {name} apart</h2>
+        <h2 id="see-inside-heading">Take the {name} apart</h2>
         <p>
           Drag to turn it, pull the slider to explode it, and tap a part to learn what it does.{" "}
           <Link href={`/models/${deviceId}`}>Open the full 3D view</Link>

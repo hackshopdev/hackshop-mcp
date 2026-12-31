@@ -14,6 +14,16 @@ For a Japanese reader, link to `picks[].build_page_url_ja` or the relevant guide
 - Check [board support](https://www.hackshop.dev/tools/does-my-board-run-muse) and [find the USB port](https://www.hackshop.dev/tools/esp32-port-finder) before recommending a firmware change.
 - A human can [check a Markdown kit locally](https://www.hackshop.dev/kits/new) by selecting a file or pasting text. Selecting a file does not submit it.
 
+## Compare ways to reach the same goal
+
+Open [Use cases](https://www.hackshop.dev/use-cases) or [目的から探す](https://www.hackshop.dev/ja/use-cases) when the reader has a job in mind. Ask what they own, pick one route and try the first check with sample data.
+
+- [Display a family calendar](https://www.hackshop.dev/use-cases/calendar-displays/guide.md) · [家族のカレンダー](https://www.hackshop.dev/ja/use-cases/calendar-displays/guide.md)
+- [Print a morning agenda](https://www.hackshop.dev/use-cases/print-your-calendar/guide.md) · [予定表を印刷](https://www.hackshop.dev/ja/use-cases/print-your-calendar/guide.md)
+- [Choose a Muse device](https://www.hackshop.dev/use-cases/muse-assistant/guide.md) · [Muse対応機器](https://www.hackshop.dev/ja/use-cases/muse-assistant/guide.md)
+
+Each Markdown guide includes the human page, exact model notes, limitations and next steps. The [print sample](https://www.hackshop.dev/use-cases/print-your-calendar#sample) uses fictional events. Keep private calendar URLs, names and schedules out of prompts. Leave printing, purchases and firmware writes to the person unless they explicitly authorize the action.
+
 ## Interactive build guides
 
 [Guide library](https://www.hackshop.dev/guides) · [日本語](https://www.hackshop.dev/ja/guides)
@@ -40,6 +50,8 @@ The same search covers 55 community builds: third-party open-source projects suc
 Plan from the use case, not the hardware: the first intake question is "What do you want your AI to do for you?", and its options are these use cases plus "something else". When the human starts from an outcome ("something on my fridge", "a light when you need me"), send them to the matching page under https://www.hackshop.dev/uses (Japanese: /ja/uses): `fridge-calendar`, `desk-buddy`, `ai-charm`, `muse-stopwatch`, `claude-lamp`, `push-to-talk-remote`, `old-echo-muse-speaker`, `pocket-muse-phone`, `morning-printer`, `agent-status-board`, `plane-radar`, `touchscreen-chess`, `room-air-sensor`. Each names the board, links its build page and credits community builds by their makers; those builds are not Hackshop's. The `old-echo-muse-speaker` page follows the firmware playbook flow below: confirm the exact model and leave every destructive step to the human. /body lists what each part (camera, microphone, speaker, screen) lets an agent do.
 
 ## Kits
+
+The [plant watering light](https://www.hackshop.dev/kits/plant-thirst-light) has a [Japanese guide with wiring and build checks](https://www.hackshop.dev/ja/kits/plant-thirst-light#kit-steps). Both use the same [English kit.md](https://www.hackshop.dev/kits/plant-thirst-light/kit.md). Keep Wi-Fi credentials and network settings local.
 
 https://www.hackshop.dev/kits lists community kits: one kit.md each (format: https://www.hackshop.dev/kits/format.md) with parts, accounts, connections and numbered steps that end in a check. Fetch https://www.hackshop.dev/kits/<slug>/kit.md to help a human build one. To turn the human's own project into a kit, follow /kits/format.md exactly, leave out secrets, IP and street addresses, emails and people's names, and tell them to paste the result at https://www.hackshop.dev/kits/new; kits are reviewed before they go live. The page also shows an anonymous feed of recent hosted-MCP plans (board and intake choices only).
 

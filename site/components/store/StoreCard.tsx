@@ -13,7 +13,9 @@ import { ASK_AGENT_TITLE, buildWithAgentPrompt } from "@/lib/agent-prompts";
 import type { EbayListing } from "@/lib/ebay";
 import { boardPromptJa } from "@/lib/japanese/PlannerCopy";
 import { storeLabelJa } from "@/lib/japanese/store-labels";
-import { amazonJapanFrom, amazonJapanSearch, japanesePartSellersFor, japaneseSellersFor, yen } from "@/lib/japanese-sellers";
+import { amazonJapanFrom, japaneseDate, japanesePartSellersFor, japaneseSellersFor, yen } from "@/lib/japanese-sellers";
+import { affiliateTagsFromEnv } from "@/lib/affiliate";
+import { affiliateUrl, retailerLabel, sellerSelection } from "@/lib/store-links";
 import { japaneseShoppingList, offerDetail } from "@/lib/japanese/shopping-list";
 import { buildPlanForDevice } from "@/lib/build-plan-data";
 import type { StoreBoard } from "@/lib/store";
@@ -24,6 +26,15 @@ import { boardAndTotalLabel } from "@/lib/ui/price";
 import styles from "./store-card.module.css";
 
 type Locale = "en" | "ja";
+
+/** Product selectors such as ?sku=27078 aren't referral parameters. */
+function sponsored(href: string): boolean {
+  if (!href.includes("?")) return false;
+  const url = new URL(href);
+  if (retailerLabel(href) === "eBay") return url.searchParams.has("campid");
+  const tags = new URL(affiliateUrl(url.origin, affiliateTagsFromEnv())).searchParams;
+  return tags.size > 0 && [...tags].every(([key, value]) => url.searchParams.get(key) === value);
+}
 
 const COPY = {
   en: {
@@ -81,13 +92,14 @@ export function StoreCard({
   const ja = locale === "ja";
   const root = ja ? "/ja" : "";
   const name = ja ? storeLabelJa(board.name) : board.name;
+  const hint = sellerSelection(board.device_id, locale);
   // Used mini PCs aren't sold new anymore, so lead with eBay for them.
   const usedFirst = board.group === "linux-community" && board.buy[0]?.kind === "search";
   const shops = ja ? japaneseSellersFor(board.device_id) : [];
   const domestic = shops.map((shop) => ({ label: shop.seller, url: shop.url, kind: "seller" as const, note: shop.product, detail: `${shop.product} ${offerDetail(shop)}` }));
   // Japanese readers get Amazon.co.jp in place of the Amazon.com search.
   const stores = ja
-    ? board.buy.map((link) => (link.kind === "search" ? { ...link, label: "Amazon.co.jp", url: amazonJapanSearch(board.ebay.query) } : link))
+    ? board.buy.map((link) => (link.kind === "search" ? { ...link, label: "Amazon.co.jp", url: amazonJapanFrom(link.url) } : link))
     : board.buy;
   const links: Array<{ label: string; url: string; kind: string; note?: string; detail?: string }> = shops[0]?.inStock
     ? [...domestic, ...stores]
@@ -100,7 +112,9 @@ export function StoreCard({
     ...board.parts.filter((part) => !part.required && part.qty > 0),
   ];
   const pageHref = board.board_page ? `${root}/muse/${board.slug}` : `${root}/build/${board.device_id}`;
-  const [price, total] = priceLines(board, locale);
+  const [price, total] = primary && retailerLabel(primary.url) === "Amazon"
+    ? [ja ? "価格は販売店でご確認ください" : "Check the current price at the seller", null]
+    : priceLines(board, locale);
 
   return (
     <article className={`${catalogue.card} ${catalogue.pictured}`} id={board.slug ?? board.device_id}>
@@ -119,6 +133,8 @@ export function StoreCard({
           {price}
           {total ? <span className={catalogue.priceNote}>{total}</span> : null}
         </p>
+        {shops[0]?.inStock && <p className={catalogue.meta}>{shops[0].product}（{japaneseDate(shops[0].checked)}確認）</p>}
+        {hint && !shops[0]?.inStock && <p className={catalogue.meta}>{hint}</p>}
         {board.support === "possible" || (board.stock && !shops[0]?.inStock) ? (
           <p className={catalogue.pills}>
             {board.support === "possible" ? <span className={ui.pillWarn}>{t.community}</span> : null}
@@ -131,11 +147,12 @@ export function StoreCard({
         {primary ? (
           <StoreLinkOut
             href={primary.url}
+            sponsored={sponsored(primary.url)}
             className={ui.btnPrimary}
             title={primary.note}
             event={{ kind: "board", seller: primary.label, device_id: board.device_id }}
           >
-            {buyLabel(primary, usedFirst, locale)}
+            {buyLabel(primary, usedFirst, locale, Boolean(shops[0]?.inStock), Boolean(board.stock))}
           </StoreLinkOut>
         ) : (
           <span />
@@ -174,6 +191,7 @@ export function StoreCard({
                 <StoreLinkOut
                   key={link.url}
                   href={link.url}
+                  sponsored={sponsored(link.url)}
                   title={link.note}
                   event={{ kind: "board", seller: link.label, device_id: board.device_id }}
                 >
@@ -299,7 +317,7 @@ function Used({
         </p>
       )}
       <div className={catalogue.links}>
-        <StoreLinkOut href={board.ebay.newest_url} event={event}>
+        <StoreLinkOut href={board.ebay.newest_url} sponsored={sponsored(board.ebay.newest_url)} event={event}>
           {found ? t.seeAll : ebayLive ? t.allListings : t.search}
         </StoreLinkOut>
       </div>
@@ -307,10 +325,14 @@ function Used({
   );
 }
 
-function buyLabel(link: { label: string; kind: string }, usedFirst: boolean, locale: Locale): string {
+function buyLabel(link: { label: string; kind: string }, usedFirst: boolean, locale: Locale, domestic: boolean, unavailable: boolean): string {
   if (usedFirst) return locale === "ja" ? "eBay で中古を探す" : "Shop used on eBay";
-  if (locale === "ja") return `${storeLabelJa(link.label)} で見る`;
-  return link.kind === "search" ? `Find on ${link.label}` : `Buy at ${link.label}`;
+  if (locale === "ja") {
+    if (link.kind === "search") return `${link.label} で検索`;
+    return `${storeLabelJa(link.label)} で見る${domestic ? "" : "（海外）"}`;
+  }
+  if (link.kind === "search") return `Find on ${link.label}`;
+  return unavailable ? `View at ${link.label}` : `Buy at ${link.label}`;
 }
 
 /** The board price, and the estimate with cable and parts on its own line. */
@@ -320,7 +342,7 @@ function priceLines(board: StoreBoard, locale: Locale): [string, string | null] 
     if (shop?.inStock) {
       const plan = buildPlanForDevice(board.device_id);
       const total = plan && japaneseShoppingList(plan).totalJpy;
-      return [`本体 ${yen(shop.priceJpy)}（税込）`, total ? `必要部品を含む概算 ${yen(total)}（税込、送料別）` : null];
+      return [`${yen(shop.priceJpy)}（税込）`, total ? `必要部品を含む概算 ${yen(total)}（税込、送料別）` : null];
     }
     return [
       `本体 ${board.est_board_usd === null ? "価格未確認" : `約 ${formatUsd(board.est_board_usd)}`}`,

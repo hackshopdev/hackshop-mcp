@@ -1,7 +1,7 @@
 import { SEO_SITE_URL } from "@/lib/seo-schema";
 import type { Locale } from "@/lib/ui/nav";
 import { buildHref, type SetupBuild } from "./builds";
-import { SETUPS_JA } from "./setups-ja";
+import { SETUPS_JA, setupLabel } from "./setups-ja";
 import { setupTile } from "@/lib/tile-media";
 
 /** HowTo + BreadcrumbList for a full setup page. Cost is left out: the figures are ranges, not totals. */
@@ -21,10 +21,10 @@ export function setupJsonLd(build: SetupBuild, locale: Locale): Record<string, u
         inLanguage: locale,
         url,
         image: picture && SEO_SITE_URL + picture.src.replace("poster.webp", "hero.webp"),
-        supply: build.hardware.map((part) => ({ "@type": "HowToSupply", name: part.name })),
-        tool: build.setup.software.map((item) => ({ "@type": "HowToTool", name: item.name })),
+        supply: build.hardware.map((part, index) => ({ "@type": "HowToSupply", name: ja?.hardware[index] ?? part.name })),
+        tool: build.setup.software.map((item) => ({ "@type": "HowToTool", name: setupLabel(item.name, locale) })),
         step: build.setup.steps.map((step, index) => ({
-          "@type": "HowToStep", position: index + 1, text: ja?.steps[index] ?? step.text, url: `${url}#steps`,
+          "@type": "HowToStep", position: index + 1, text: ja?.steps[index] ?? step.text, url: `${url}#step-${index + 1}`,
         })),
       },
       {

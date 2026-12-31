@@ -1,23 +1,26 @@
 import type { BuildPlan } from "../build-plan/types";
+import { sellerCapacity, sellerSelection } from "../build-plan/buy-links";
+import type { ProjectBuildPlan } from "../uses/build";
 import type { Project } from "./types";
 
 export function createProjectFromPlan(input: {
-  plan: BuildPlan;
+  plan: ProjectBuildPlan;
   idea?: string;
   source?: string | null;
 }): Project {
   const now = new Date().toISOString();
+  const task = input.plan.useCase;
   return {
     id: newProjectId(),
-    title: `Build: ${input.plan.name}`.slice(0, 120),
-    idea: (input.idea ?? "").slice(0, 2000),
+    title: (task?.title ?? `Build: ${input.plan.name}`).slice(0, 120),
+    idea: (input.idea ?? task?.goal ?? "").slice(0, 2000),
     device_ids: [input.plan.device_id],
     platform_id: input.plan.platform_id,
     status: "draft",
     checklist: Object.fromEntries(input.plan.steps.map((step) => [step.id, false])),
     parts: Object.fromEntries(input.plan.parts.map((part) => [part.id, "need"])),
     notes: "",
-    source: input.source ? input.source.slice(0, 40) : null,
+    source: task?.source ?? (input.source ? input.source.slice(0, 40) : null),
     created_at: now,
     updated_at: now,
     synced: false,
@@ -29,13 +32,19 @@ export function shoppingListText(plan: BuildPlan, partFilter?: Set<string>): str
     .filter((part) => !partFilter || partFilter.has(part.id))
     .map((part) => {
       const url = part.buy_url ?? part.search_url ?? plan.urls.build_page;
-      return `- ${part.qty} × ${part.name} — ${url}`;
+      const line = `- ${part.qty} × ${part.name}${part.required ? "" : " (optional)"} — `;
+      if (part.kind !== "board") return line + url;
+      const capacity = sellerCapacity(plan.device_id);
+      if (capacity) return line + capacity.primary + " " + url + "\n  " + capacity.alternate + " " + capacity.url;
+      const hint = sellerSelection(plan.device_id, "en");
+      return line + url + (hint ? "\n  " + hint : "");
     })
     .join("\n");
 }
 
-export function buildChatHandoffUrl(target: "claude" | "chatgpt", plan: BuildPlan): string {
+export function buildChatHandoffUrl(target: "claude" | "chatgpt", plan: ProjectBuildPlan): string {
   const prompt =
+    (plan.useCase ? plan.useCase.brief + "\n" : "") +
     "Help me build this hardware project. Follow this build brief step by step " +
     `and ask me before any purchase or flash: ${plan.urls.build_md}`;
   const base = target === "claude" ? "https://claude.ai/new?q=" : "https://chatgpt.com/?q=";
@@ -110,6 +119,14 @@ export function attachPlanToProject(project: Project, plan: BuildPlan): Project 
     parts: Object.fromEntries(plan.parts.map((part) => [part.id, "need"])),
     updated_at: new Date().toISOString(),
   };
+}
+
+/** Only the public, board-matched task can provide attribution. The saved
+ * project itself may contain a private source, title, idea or notes. */
+export function projectMilestoneProperties(plan: ProjectBuildPlan | null, locale: "en" | "ja", synced: boolean) {
+  return plan?.useCase
+    ? { locale, synced, cta_surface: plan.useCase.source, use_case: plan.useCase.slug }
+    : { locale, synced };
 }
 
 /** Compare confirmed revisions. Completing the checklist and declaring success are distinct. */

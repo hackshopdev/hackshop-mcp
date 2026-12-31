@@ -140,8 +140,31 @@ export function makeTracker({T,scene,cam,gl,controls,props,field,dirty,mark,ente
       }
    }
  }
- function tick(now){
+ // The original meshes remain available on failure and for still inspection.
+ // Never change the detected target or the 320 × 180 lens.
+ const motion=[]
+ let preview,coarse=false
+ async function prepareMotion(){
+   const response=await fetch('./motion.json')
+   if(!response.ok)return
+   const table=await response.json()
+   rig.traverse(m=>{
+     const row=table[m.name],geo=m.geometry
+     if(!row||!geo?.index||geo.index.count!==row.sourceCount)return
+     if(!Array.isArray(row.index)||!row.index.length||row.index.length%3!==0||
+       row.index.some(i=>!Number.isInteger(i)||i<0||i>=geo.attributes.position.count))return
+     motion.push([geo,geo.index,new T.BufferAttribute(Uint32Array.from(row.index),1)])
+   })
+ }
+ function detail(low){
+   if(low===coarse||!motion.length)return
+   for(const [geo,original,light]of motion)geo.setIndex(low?light:original)
+   coarse=low;mark()
+ }
+ function tick(now,compact){
    if(!on||!rig.visible)return
+   if(compact)preview??=prepareMotion().catch(()=>{})
+   detail(compact&&!!(sliding||drag||sweep||stage===6&&sample))
    if(sliding){
       const t=clamp((now-sliding.time)/400,0,1)
       moving.position.y=origin()+sliding.from*(1-t)**3
@@ -317,6 +340,7 @@ export function makeTracker({T,scene,cam,gl,controls,props,field,dirty,mark,ente
  }
  function close(){
     if(!on)return
+    detail(false)
     release();if(sliding)seated();on=false;rig.visible=false;sliding=null;stopSweep()
     $('ptPanel').hidden=$('ptTip').hidden=$('ptAngles').hidden=true
     $('tracker').classList.remove('on');document.body.classList.remove('onPT','work')

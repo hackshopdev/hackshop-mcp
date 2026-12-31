@@ -9,14 +9,20 @@ const COPY = {
     eyebrow: "Make this",
     heading: (board: string | null, count: number) =>
       board ? `What you can make with the ${board}` : count === 1 ? "Start from the project page" : "Projects you can make from this",
-    alternative: "This board works too",
+    alternative: "Compare this model",
+    concept: "Concept · untested on hardware",
+    ideas: "Project ideas",
+    related: (board: string) => `Project ideas for the ${board}`,
     open: "See the project",
   },
   ja: {
     eyebrow: "これを作る",
     heading: (board: string | null, count: number) =>
       board ? `${board}で作れるもの` : count === 1 ? "プロジェクトのページから始める" : "ここから作れるプロジェクト",
-    alternative: "このボードでも作れます",
+    alternative: "この機種との違い",
+    concept: "試作案・実機未検証",
+    ideas: "活用アイデア",
+    related: (board: string) => `${board}の活用アイデア`,
     open: "プロジェクトを見る",
   },
 } as const;
@@ -52,17 +58,18 @@ export function MakeThis({
   const copy = COPY[locale];
   const only = deviceIds.length === 1 && catalogDevice(deviceIds[0]) ? deviceIds[0] : null;
   const board = boardName !== undefined ? boardName : only ? hardwareFor(only, locale).name : null;
+  const ideasOnly = projects.every(item => !item.featured || item.useCase.untimed);
   const headingId = `make-this-${surface}`;
   return (
     <ProjectLinksTracking locale={locale} surface={surface} className={styles.block} labelledBy={headingId}>
-      <p className={styles.eyebrow}>{copy.eyebrow}</p>
-      <h2 id={headingId} className={styles.heading}>{copy.heading(board, projects.length)}</h2>
+      <p className={styles.eyebrow}>{ideasOnly ? copy.ideas : copy.eyebrow}</p>
+      <h2 id={headingId} className={styles.heading}>{ideasOnly && board ? copy.related(board) : copy.heading(board, projects.length)}</h2>
       <ul className={styles.list}>
-        {projects.map(({ useCase, featured }) => (
+        {projects.map(({ useCase, alternative }) => (
           <li key={useCase.slug}>
             <Link
               className={styles.card}
-              href={usePath(useCase.slug, locale)}
+              href={usePath(useCase.slug, locale) + (alternative ? `#compare-${alternative.device}` : "")}
               data-uses-cta="card"
               data-uses-target={useCase.slug}
               data-attr={`make-this-${useCase.slug}`}
@@ -78,9 +85,9 @@ export function MakeThis({
               />
               <span className={styles.text}>
                 <strong>{useCase.projectTitle[locale]}</strong>
-                <span>{useCase.tagline[locale]}</span>
-                {featured ? null : <em>{copy.alternative}</em>}
-                <span className={styles.open}>{copy.open} →</span>
+                <span>{alternative ? alternative.note[locale] : useCase.tagline[locale]}</span>
+                {alternative?.fit === "prototype" && <em>{copy.concept}</em>}
+                <span className={styles.open}>{alternative ? copy.alternative : copy.open} →</span>
               </span>
             </Link>
           </li>

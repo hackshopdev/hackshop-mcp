@@ -2,8 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useReducer, useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useReducer, useRef, useState, type FocusEvent, type ReactNode } from "react";
+import { track } from "@/lib/analytics";
 import styles from "./RotatingHero.module.css";
+import { changeSlide, observeSlide, returnSlide, startDeck, type Direction } from "./hero-playback";
+export { nextHeroIndex } from "./hero-playback";
 
 export interface RotatingHeroItem {
   slug: string;
@@ -52,6 +55,7 @@ export interface HeroMotionState {
 
 export type HeroMotionEvent =
   | { type: "toggle" }
+  | { type: "manual" }
   | { type: "pointerenter"; pointerType: string }
   | { type: "pointerleave" }
   | { type: "focusin"; onToggle: boolean }
@@ -63,32 +67,92 @@ export function heroMotion(state: HeroMotionState, event: HeroMotionEvent): Hero
   switch (event.type) {
     case "toggle":
       return state.paused ? { ...state, paused: false, played: true } : { ...state, paused: true, played: false };
+    case "manual":
+      return { ...state, paused: true, played: false };
     case "pointerenter":
       // Touch and pen taps fire enter without a matching leave, so only a mouse pauses on hover.
       return event.pointerType === "mouse" ? { ...state, hovered: true } : state;
     case "pointerleave":
       return { ...state, hovered: false, played: false };
     case "focusin":
-      // The Pause/Play button itself never pauses the animation: it would stop Play from working.
+      // A pointer landing on the Pause/Play button must not interfere with explicit Play.
       return event.onToggle ? { ...state, focused: false } : { ...state, focused: true, played: false };
     case "focusout":
       return { ...state, focused: false, played: false };
   }
 }
 
-/**
- * The slide auto-advance moves to. It waits on the current slide until the
- * next picture has loaded, so slow connections never rotate into a blank
- * frame. The first picture is preloaded, so wrapping to it is always allowed.
- */
-export function nextHeroIndex(current: number, count: number, loaded: ReadonlySet<number>): number {
-  if (count < 2) return current;
-  const next = (current + 1) % count;
-  return next === 0 || loaded.has(next) ? next : current;
+export function HeroControls({ lang, index, count, labels, motion, motionOk, onStep, onToggle }: {
+  lang: "en" | "ja";
+  index: number;
+  count: number;
+  labels: { play: string; pause: string };
+  motion: HeroMotionState;
+  motionOk: boolean;
+  onStep: (direction: Direction) => void;
+  onToggle: () => void;
+}) {
+  return (
+    <div className={styles.controls}>
+      {motionOk && (
+        <button type="button" className={styles.toggle} onClick={onToggle} data-hero-toggle>
+          {motion.paused ? labels.play : labels.pause}
+        </button>
+      )}
+      <button type="button" aria-label={lang === "ja" ? "前のスライド" : "Previous slide"} onClick={() => onStep(-1)} data-hero-prev>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M11 2 5 8l6 6" />
+        </svg>
+      </button>
+      <span aria-hidden="true">{index + 1} / {count}</span>
+      <button type="button" aria-label={lang === "ja" ? "次のスライド" : "Next slide"} onClick={() => onStep(1)} data-hero-next>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="m5 2 6 6-6 6" />
+        </svg>
+      </button>
+    </div>
+  );
 }
 
-export function heroRunning(state: HeroMotionState, motionOk: boolean, count: number): boolean {
-  return motionOk && count > 1 && !state.paused && (state.played || (!state.hovered && !state.focused));
+export function heroRunning(state: HeroMotionState, motionOk: boolean, count: number, visible = true): boolean {
+  return visible && motionOk && count > 1 && !state.paused && (state.played || (!state.hovered && !state.focused));
+}
+
+// The heading can be above the fold while the image is below it on mobile.
+// Either can drive rotation, but only the actual picture counts as a view.
+function useHeroVisibility() {
+  const rootRef = useRef<HTMLElement>(null);
+  const [visibility, setVisibility] = useState({ visible: false, frame: false });
+  useEffect(() => {
+    const heading = rootRef.current?.querySelector("h1,h2");
+    const frame = rootRef.current?.querySelector("[data-hero-link]");
+    if (!heading || !frame) return;
+    let titleInView = false;
+    let frameInView = false;
+    const update = () => {
+      const active = document.visibilityState === "visible";
+      setVisibility({ visible: active && (titleInView || frameInView), frame: active && frameInView });
+    };
+    document.addEventListener("visibilitychange", update);
+    const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.target === heading) titleInView = entry.intersectionRatio >= 0.5;
+        if (entry.target === frame) frameInView = entry.intersectionRatio >= 0.5;
+      }
+      update();
+    }, { threshold: 0.5 });
+    observer?.observe(heading);
+    observer?.observe(frame);
+    if (!observer) {
+      titleInView = true;
+      update();
+    }
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+  return { rootRef, ...visibility };
 }
 
 /**
@@ -112,59 +176,91 @@ export function RotatingHero({
   labels,
   before,
   children,
-  lang,
-  intervalMs = 2600,
+  lang = "en",
+  intervalMs = 5000,
   className,
   headingLevel = "h1",
 }: RotatingHeroProps) {
-  const [index, setIndex] = useState(0);
-  const [motionOk, setMotionOk] = useState(false);
+  const [deck, change] = useReducer(changeSlide, items.length, startDeck);
+  const { index } = deck;
+  const current = items[index] ?? items[0];
+  const ready = deck.loaded.has(index);
+  const [motionOk, setMotionOk] = useState<boolean | null>(null);
   const [motion, dispatch] = useReducer(heroMotion, INITIAL_HERO_MOTION);
   const [armed, setArmed] = useState(false);
-  const rootRef = useRef<HTMLElement | null>(null);
-  const loadedRef = useRef<Set<number>>(new Set([0]));
-  const toggleRef = useRef<HTMLButtonElement | null>(null);
+  const [pressed, setPressed] = useState(false);
+  const { rootRef, visible, frame } = useHeroVisibility();
+  const running = heroRunning(motion, motionOk === true, items.length, visible && !pressed);
+  const historyKey = `hackshop:hero:${lang}:${items[0].slug}`;
+  const restored = useRef(false);
+  const seen = useRef(new Set<string>());
+  const surface = current.href.startsWith("#") ? "body_hero" : "home_hero";
+  const Heading = headingLevel;
 
   useEffect(() => {
-    const query = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-    const update = () => setMotionOk(!(query?.matches ?? false));
+    const query = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const update = () => {
+      setMotionOk(!query?.matches);
+      if (query?.matches) change({ type: "cancel" });
+    };
     update();
     query?.addEventListener?.("change", update);
     return () => query?.removeEventListener?.("change", update);
   }, []);
 
-  // Mount the other pictures a moment after load so the first one gets the
-  // bandwidth (and is the only one preloaded).
+  // After hydration, start one place beyond the last picture shown in this tab.
+  // Keep the static first slide for reduced motion, storage restrictions and crawlers.
   useEffect(() => {
-    if (!motionOk || armed) return;
+    if (restored.current || !visible || motionOk === null) return;
+    restored.current = true;
+    if (!running) return;
+    try {
+      const next = returnSlide(items, sessionStorage.getItem(historyKey));
+      if (next) change({ type: "select", index: next });
+    } catch { /* Storage is optional. */ }
+  }, [visible, motionOk, historyKey, items, running]);
+
+  useEffect(() => {
+    if (!visible || !ready || !motionOk || deck.requested !== null) return;
+    try {
+      sessionStorage.setItem(historyKey, current.slug);
+    } catch { /* Storage is optional. */ }
+  }, [visible, ready, motionOk, deck.requested, historyKey, current.slug]);
+
+  useEffect(() => {
+    if (!frame || !ready) return;
+    return observeSlide(seen.current, current.slug, () => {
+      track("hero_slide_viewed", { locale: lang, cta_surface: surface, slide: current.slug });
+    });
+  }, [frame, ready, lang, surface, current.slug]);
+
+  // Give the first image priority. Later pictures use low-priority requests
+  // instead of relying on invisible images passing lazy-loading heuristics.
+  useEffect(() => {
+    if (!motionOk || !visible || armed) return;
     const timer = window.setTimeout(() => setArmed(true), 900);
     return () => window.clearTimeout(timer);
-  }, [motionOk, armed]);
+  }, [motionOk, visible, armed]);
 
-  const running = heroRunning(motion, motionOk, items.length);
   useEffect(() => {
     if (!running) return;
     const timer = window.setInterval(() => {
-      if (document.visibilityState === "hidden") return;
-      setIndex((value) => nextHeroIndex(value, items.length, loadedRef.current));
+      if (document.visibilityState === "visible") change({ type: "tick" });
     }, intervalMs);
     return () => window.clearInterval(timer);
-  }, [running, intervalMs, items.length]);
+  }, [running, intervalMs, index]);
 
-  const show = useCallback((next: number) => {
-    setArmed(true);
-    setIndex(next);
-  }, []);
-
+  const clicked = (item: RotatingHeroItem, control: "image" | "caption" | "place") => {
+    track("hero_slide_clicked", { locale: lang, cta_surface: surface, slide: item.slug, control });
+  };
   const onFocus = (event: FocusEvent<HTMLElement>) => {
-    dispatch({ type: "focusin", onToggle: event.target === toggleRef.current });
+    const pointerOnToggle = event.target.matches("[data-hero-toggle]:not(:focus-visible)");
+    dispatch({ type: "focusin", onToggle: pointerOnToggle });
   };
   const onBlur = (event: FocusEvent<HTMLElement>) => {
     if (!rootRef.current?.contains(event.relatedTarget as Node | null)) dispatch({ type: "focusout" });
   };
-
-  const current = items[index] ?? items[0];
-  const Heading = headingLevel;
+  const cancelPreview = () => change({ type: "cancel" });
 
   return (
     <section
@@ -173,8 +269,6 @@ export function RotatingHero({
       lang={lang}
       data-rotating-hero
       data-index={index}
-      onPointerEnter={(event: PointerEvent<HTMLElement>) => dispatch({ type: "pointerenter", pointerType: event.pointerType })}
-      onPointerLeave={() => dispatch({ type: "pointerleave" })}
       onFocus={onFocus}
       onBlur={onBlur}
     >
@@ -201,11 +295,47 @@ export function RotatingHero({
         {children}
       </div>
 
-      <figure className={styles.media}>
+      <figure
+        className={styles.media}
+        aria-label={labels.list}
+        aria-roledescription={lang === "ja" ? "カルーセル" : "carousel"}
+        onPointerEnter={event => dispatch({ type: "pointerenter", pointerType: event.pointerType })}
+        onPointerLeave={() => {
+          dispatch({ type: "pointerleave" });
+          setPressed(false);
+        }}
+        onPointerDown={() => setPressed(true)}
+        onPointerUp={() => setPressed(false)}
+        onPointerCancel={() => setPressed(false)}
+      >
         <div className={styles.frameWrap}>
-          <Link className={styles.frame} href={current.href} aria-label={`${current.label}: ${labels.see}`} data-hero-link>
+          {motionOk !== null && items.length > 1 && (
+            <HeroControls
+              lang={lang}
+              index={index}
+              count={items.length}
+              labels={labels}
+              motion={motion}
+              motionOk={motionOk}
+              onStep={direction => {
+                dispatch({ type: "manual" });
+                change({ type: "step", direction });
+              }}
+              onToggle={() => {
+                cancelPreview();
+                dispatch({ type: "toggle" });
+              }}
+            />
+          )}
+          <span className={styles.srOnly} aria-live={motion.paused || motionOk === false ? "polite" : "off"} aria-atomic="true">
+            {index + 1} / {items.length} · {current.label}
+          </span>
+          <Link
+            className={styles.frame} href={current.href} aria-label={`${current.label} · ${current.device} · ${labels.see}`} data-hero-link
+            onFocus={cancelPreview} onPointerEnter={cancelPreview} onClick={() => clicked(current, "image")}
+          >
             {items.map((item, i) =>
-              i === 0 || armed ? (
+              i === 0 || armed || deck.requested === i || deck.loaded.has(i) || deck.failed.has(0) ? (
                 <Image
                   key={item.slug}
                   src={item.image.src}
@@ -214,30 +344,31 @@ export function RotatingHero({
                   fill
                   sizes="(max-width: 860px) 92vw, 540px"
                   preload={i === 0}
-                  loading={i === 0 ? undefined : "lazy"}
+                  loading={i === 0 ? undefined : "eager"}
+                  fetchPriority={i === 0 || i === deck.requested ? undefined : "low"}
                   className={i === index ? styles.imageOn : styles.imageOff}
                   data-current={i === index ? "" : undefined}
-                  onLoad={() => loadedRef.current.add(i)}
+                  onLoad={() => change({ type: "ready", index: i })}
+                  onError={() => change({ type: "error", index: i })}
                 />
               ) : null,
             )}
           </Link>
-          {motionOk && items.length > 1 ? (
-            <button ref={toggleRef} type="button" className={styles.toggle} onClick={() => dispatch({ type: "toggle" })} data-hero-toggle>
-              {motion.paused ? labels.play : labels.pause}
-            </button>
-          ) : null}
         </div>
-        <figcaption className={styles.caption}>
-          <Link href={current.href} className={styles.captionLink} tabIndex={-1} aria-hidden="true">
-            <strong>{current.label}</strong> · {current.device}
-          </Link>
-          <span className={styles.kind}>{current.imageKind}</span>
-          {current.credit ? (
-            <a className={styles.credit} href={current.credit.href} rel="license noopener" target="_blank">
-              {current.credit.label}
-            </a>
-          ) : null}
+        <figcaption className={styles.caption} onPointerEnter={cancelPreview} onFocus={cancelPreview}>
+          {items.map((item, i) => (
+            <span key={item.slug} className={styles.captionRow} aria-hidden={i !== index} inert={i !== index}>
+              <Link href={item.href} className={styles.captionLink} tabIndex={-1} aria-hidden="true" onClick={() => clicked(item, "caption")}>
+                <strong>{item.label}</strong> · {item.device}
+              </Link>
+              <span className={styles.kind}>{item.imageKind}</span>
+              {item.credit && (
+                <a className={styles.credit} href={item.credit.href} rel="license noopener" target="_blank">
+                  {item.credit.label}
+                </a>
+              )}
+            </span>
+          ))}
         </figcaption>
         <ul className={styles.places} aria-label={labels.list}>
           {items.map((item, i) => (
@@ -245,8 +376,12 @@ export function RotatingHero({
               <Link
                 href={item.href}
                 className={i === index ? styles.placeOn : styles.place}
-                onMouseEnter={() => show(i)}
-                onFocus={() => show(i)}
+                aria-current={i === index ? "true" : undefined}
+                onPointerEnter={event => {
+                  if (event.pointerType === "mouse") change({ type: "select", index: i });
+                }}
+                onFocus={() => change({ type: "select", index: i })}
+                onClick={() => clicked(item, "place")}
               >
                 {item.label}
               </Link>

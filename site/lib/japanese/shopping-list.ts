@@ -1,5 +1,5 @@
 import { partNameJa } from "@/app/(en)/tools/_components/UtilitiesParts";
-import { ebayQueryFor } from "../build-plan/buy-links";
+import { ebayQueryFor, sellerCapacity, sellerSelection } from "../build-plan/buy-links";
 import type { BuildPlan } from "../build-plan/types";
 import { amazonJapanSearch, japaneseDate, japanesePartSellersFor, japaneseSellersFor, yen, type JapaneseSeller, type JapanesePartSeller } from "../japanese-sellers";
 
@@ -61,15 +61,24 @@ export function offerDetail(offer: JapaneseOffer): string {
 }
 
 /** The list a Japanese reader copies: Japanese shops first, then what else there is. */
-export function japaneseListText(plan: BuildPlan): string {
+export function japaneseListText(plan: BuildPlan, missing?: ReadonlySet<string>): string {
   const { items, totalJpy } = japaneseShoppingList(plan);
-  const rows = items.map((item) => {
+  const rows = items.filter(item => !missing || missing.has(item.id)).map((item) => {
     const lines = item.offers.map((offer) => `  ${offer.seller}：${offer.product} ${offerDetail(offer)}\n  ${offer.url}`);
     if (item.searchUrl) lines.push(`  Amazon.co.jpで検索：${item.searchUrl}`);
-    if (item.offers.length === 0 && item.overseasUrl) lines.push(`  海外ショップ：${item.overseasUrl}`);
+    if (item.offers.length === 0 && item.overseasUrl) {
+      const capacity = item.kind === "board" ? sellerCapacity(plan.device_id) : undefined;
+      const hint = item.kind === "board" && sellerSelection(plan.device_id, "ja");
+      if (capacity) lines.push(`  ${capacity.primary}：${item.overseasUrl}`, `  ${capacity.alternate}：${capacity.url}`);
+      else {
+        lines.push(`  海外ショップ：${item.overseasUrl}`);
+        if (hint) lines.push("  " + hint);
+      }
+    }
     if (item.printUrl) lines.push(`  造形データ：${item.printUrl}`);
     return [`- ${item.qty} × ${item.name}${item.required ? "" : "（任意）"}`, ...lines].join("\n");
   });
+  if (missing) return rows.length ? ["未入手の必須部品", ...rows].join("\n") : "";
   if (totalJpy !== null) rows.push(`必須部品の合計 ${yen(totalJpy)}（税込、送料別）`);
   return rows.join("\n");
 }
