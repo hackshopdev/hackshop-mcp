@@ -297,37 +297,17 @@
   gap: 8px 16px;
 }
 
-.recommended {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 8px 12px;
-  border: 1px solid var(--hs-accent);
-  border-radius: 10px;
-  background: var(--hs-accent);
-  color: #111;
+.checklistHint {
+  margin: 0;
+  color: var(--hs-soft);
   font-size: 14px;
-  font-weight: 800;
-  text-decoration: none;
-}
-
-.recommended:hover {
-  background: var(--hs-accent-hover);
-  text-decoration: none;
-}
-
-.recommendedTag {
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.18);
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  line-height: 1.45;
 }
 
 .effortLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--hs-accent-text);
   font-size: 14px;
   font-weight: 700;

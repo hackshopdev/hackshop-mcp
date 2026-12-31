@@ -17,7 +17,15 @@
   margin: 1.5rem 0; padding: 0; border: 0;
 }
 .deviceHero > :first-child { flex: 1 1 22rem; min-width: 0; }
-.deviceHero .actions { margin-top: 1.25rem; }
+.deviceHero .actions { margin-top: 1rem; gap: 0 1.2rem; }
+.deviceHero .actions > a, .checklist a { display: inline-flex; align-items: center; min-height: 44px; }
+.checklist p { margin: 0 0 .8rem; max-width: 54ch; color: var(--hs-soft); line-height: 1.55; }
+.checklist > div { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 1.25rem; }
+.checklist .button { font-weight: 700; background: var(--hs-accent); border-color: var(--hs-accent); }
+.checklist .button:hover { background: var(--hs-accent-hover); }
+.checklist .button:disabled { cursor: progress; }
+.checklist a { font-weight: 650; }
+.checklist [role="alert"] { flex-basis: 100%; }
 .deviceVisual { flex: 1 1 15rem; max-width: 25rem; min-width: 0; }
 .notes { max-width: 70ch; margin: 1rem 0; }
 .notes summary { cursor: pointer; color: var(--hs-soft); padding-block: .5rem; }

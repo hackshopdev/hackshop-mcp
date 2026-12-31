@@ -82,6 +82,10 @@ export function buildAnchor(hash: string): string | null {
   return /^(?:step-[a-z0-9-]+|parts|build-status)$/.test(id) && rest.every(value => value === id) ? id : null;
 }
 
+const hardwareSurfaces = new Set([
+  "device_page", "build_page", "ja_build", "board_page", "board_page_ja", "model_page", "muse_table", "muse_card",
+]);
+
 /** Offer only an unfinished local copy of the same project. Never infer a match
  * between different uses of the same board or surface a cached account copy. */
 export function matchingBuild(
@@ -98,7 +102,10 @@ export function matchingBuild(
     .filter(row => !row.synced && row.status !== "done" &&
       row.device_ids.length === 1 && row.device_ids[0] === plan.device_id &&
       row.platform_id === plan.platform_id && matchesIdea(row.idea) &&
-      origin(row.source ?? "") === origin(source))
+      (origin(row.source ?? "") === origin(source) ||
+        // Hardware pages in either language offer the same plain plan.
+        // A use case, workshop, custom idea or guide keeps its own identity.
+        (!idea && !row.idea && hardwareSurfaces.has(source) && hardwareSurfaces.has(row.source ?? ""))))
     .sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0];
   if (!project) return null;
   const { continueHref, nextStep } = summarizeProject(project, plan.steps);

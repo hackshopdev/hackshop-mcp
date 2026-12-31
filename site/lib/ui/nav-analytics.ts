@@ -152,6 +152,16 @@ export function visibleActions(send: NavSend, pathname: string) {
   const seen = new Set<string>();
   return (element: AttributeReader, ratio: number) => {
     if (ratio < 0.5) return;
+    const offer = element.getAttribute("data-checklist-offer");
+    if (offer) {
+      const route = /^(\/ja)?\/(devices|build)\/([a-z0-9-]{1,85})$/.exec(pathname);
+      if (!route || route[3] !== element.getAttribute("data-checklist-device")) return;
+      const expected = route[2] === "devices" ? "device_page" : route[1] ? "ja_build" : "build_page";
+      if (offer !== expected || seen.has("checklist")) return;
+      seen.add("checklist");
+      send("checklist_offer_viewed", { locale: route[1] ? "ja" : "en", device_id: route[3], cta_surface: offer });
+      return;
+    }
     const guide = element.getAttribute("data-guide-nav");
     if (guide && guideShortcuts.get(pathname)?.guide === guide) {
       if (seen.has("guide")) return;

@@ -6,6 +6,8 @@ import { DeviceEditorial } from "../editorial/DeviceEditorial";
 import { ModelTile } from "../renders/ModelTile";
 import { RelatedGuides } from "../robot-guides/RelatedGuides";
 import { MakeThis } from "../uses/MakeThis";
+import { StartBuildButton } from "../StartBuildButton";
+import { WaveshareModelCheck } from "../WaveshareModelCheck";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "../SiteHeader";
@@ -13,7 +15,7 @@ import { SiteFooter } from "../SiteFooter";
 import { loadCatalog } from "@/lib/catalog";
 import { boardPath } from "@/lib/board-slugs";
 import { deviceReference } from "@/lib/device-reference";
-import { deviceBuildAlternates } from "@/lib/devices/canonical";
+import { deviceBuildAlternates, duplicatesBuildPage } from "@/lib/devices/canonical";
 import { directoryItems } from "@/lib/devices/identifiers";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -64,6 +66,7 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
   const board = boardPath(id);
   const maker = makerProjects.find(item => item.deviceId === id);
   const uses = usesForDevice(id, locale);
+  const setup = duplicatesBuildPage(id);
   return <Shell locale={locale}>
     <DeviceJsonLd reference={reference} />
     <Link href={base + "/devices"}>{titles[locale]}</Link>
@@ -71,8 +74,18 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
       <div>
         <DeviceFacts reference={reference} />
         <h1 className={styles.title}>{device.name}</h1>
+        <WaveshareModelCheck deviceId={id} locale={locale} surface="board" />
+        <div className={styles.checklist} data-checklist-kind={setup ? "setup" : "research"}>
+          <p>{setup
+            ? (ja ? "必要な部品と設定の手順を保存できます。ログイン不要です。" : "Save the parts list and check off setup steps as you go. No account needed.")
+            : (ja ? "型番を確認し、標準機能で試したことを記録できます。ログイン不要です。" : "Check the exact model and record what works with its original software. No account needed.")}</p>
+          <div>
+            <StartBuildButton className={styles.button} locale={locale} deviceId={id} source="device_page"
+              projectName={device.name} label={ja ? "チェックリストを保存" : "Save checklist"} busyLabel={ja ? "保存中…" : undefined} />
+            <Link href={base + "/build/" + id} data-plan-preview="device">{ja ? "製作計画・部品表" : "Build plan & parts"} →</Link>
+          </div>
+        </div>
         <div className={styles.actions}>
-          <Link href={base + "/build/" + id} data-plan-preview="device">{ja ? "製作計画・部品表" : "Build plan & parts"}</Link>
           {maker && <Link href={makerProjectPath(maker, locale)}>{maker[locale].title}</Link>}
           {board && <Link href={base + board}>{ja ? "ボードの詳細" : "Board guide"}</Link>}
           {id === "seeed-reterminal-sticky" && <Link href={base + "/displays/sticky-calendar"}>{ja ? "家族カレンダーを作る" : "Make a family calendar"}</Link>}

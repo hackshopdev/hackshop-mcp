@@ -5,6 +5,7 @@ import { BuildReminder } from "@/components/BuildReminder";
 import { BuildStepLinks } from "@/components/japanese/BuildStepLinks";
 import { ProjectTitle } from "@/components/ProjectTitle";
 import { BuildProgress, stepName } from "@/components/BuildProgress";
+import { BuildOutcome } from "@/components/BuildOutcome";
 import { Checkpoint } from "@/components/Checkpoint";
 import { hardwareSteps } from "@/lib/japanese/HardwareSteps";
 import { hardwareWarnings } from "@/lib/japanese/HardwareWarnings";
@@ -12,6 +13,7 @@ import { buildOpenProperties, summarizeProject } from "@/lib/ui/project-summary"
 import { SharePublic } from "@/components/SharePublic";
 import { formatUsd } from "@/lib/tools/sources";
 import { benchProjects } from "@/lib/bench-projects";
+import { SavedBenchLink } from "@/components/bench/SavedBenchLink";
 import { japaneseBench, japaneseBenchBrief } from "@/lib/japanese/BenchJapanese";
 
 import Link from "next/link";
@@ -250,11 +252,13 @@ function ProjectEditor({ id, auth, openedId }: {
               {i + 1}. {step.title}
             </label>
             {step.detail && <p className={own.detail}>{step.detail}</p>}
+            {jaBench && <SavedBenchLink project={jaBench} index={i} locale="ja" />}
             {!jaBench && step.id !== plan.useCase?.step.id && <BuildStepLinks step={plan.steps[i]} plan={plan} saved />}
             {plan.useCase?.step.id === step.id && plan.useCase.step.links.map(link =>
               <Link key={link.url} href={new URL(link.url).pathname}>{link.label} →</Link>)}
             {step.id === "sd-card" && JAPANESE_SETUP_GUIDES[device] && <Link href={JAPANESE_SETUP_GUIDES[device]}>書き込み手順を確認する →</Link>}
           </li>)}</ul>
+        <BuildOutcome project={project} plan={plan} locale="ja" onDone={() => change({ status: "done" })} />
       </section>
     </> :
       <section className={own.panel}><label className={own.field}><span>この工作に使うボード</span><select defaultValue="" onChange={e => {

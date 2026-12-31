@@ -107,7 +107,7 @@ export function BuildProgress({ project, steps, locale, localizedTitles = false,
             ? (ja ? "部品表を確認する" : "Check my parts")
             : `${ja ? "次の工程" : "Next step"} ${nextStep.number} · ${localizedTitles ? nextStep.title : stepName(steps[nextStep.number - 1], locale)}`} ↓
         </a>
-      ) : done ? project.device_ids[0] && (
+      ) : done ? project.device_ids.length === 1 && (
         <a href={`${ja ? "/ja" : ""}/devices/${project.device_ids[0]}#built-this`}
           onClick={() => track("build_next_step_clicked", { locale, cta_surface: "project", destination: "show_build" })}>
           {ja ? "完成した作品を写真で見せる" : "It works? Show your build with a photo"} →

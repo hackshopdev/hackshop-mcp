@@ -51,6 +51,7 @@ export default async function Page({ params }: Props) {
       {research && <a href="#step-research">型番と資料を照合する ↓</a>}
       <SharePublic path={`/ja/build/${deviceId}`} label="製作ガイドを共有" />
     </div>
+    <p>{research ? "型番や試したことを記録できます。" : "部品表と手順を保存して、進み具合を記録できます。"}ログイン不要です。</p>
     <GalleryDeviceCover ja large deviceId={deviceId} name={name} />
     <div className={styles.actions}>
       <Link href={`/ja/devices/${deviceId}#reviews`}>ユーザーの評価</Link>

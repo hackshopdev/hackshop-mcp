@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { SignInButton, useUser } from "@/components/auth/ClientAuth";
 import { finishedBuildMetrics, observeBuildCta } from "@/lib/device-builds/metrics";
+import { PHOTO_FORM_ID, photoSignIn } from "@/lib/device-builds/photo-sign-in";
 import { clerkEnabled } from "@/lib/auth-config";
 import { MAX_PHOTOS, photoUrl, type MyBuild, type PublicBuild } from "@/lib/device-builds/validation";
 import panel from "../device-feedback/devices.module.css";
@@ -96,11 +97,16 @@ function PhotoPreview({ blob, alt }: { blob: Blob; alt: string }) {
 
 export function DeviceBuilds({ id, locale }: { id: string; locale: Locale }) {
   const { userId, isLoaded } = useUser();
+  // Only the public return destination survives the account-keyed panel.
+  const signIn = useMemo(() => photoSignIn(id, locale), [id, locale]);
   // Never carry a private photo draft, consent or review list across sessions.
-  return <BuildsPanel key={`${id}:${userId ?? ""}`} id={id} locale={locale} ready={isLoaded} isSignedIn={Boolean(userId)} />;
+  return <BuildsPanel key={`${id}:${userId ?? ""}`} id={id} locale={locale} ready={isLoaded}
+    isSignedIn={Boolean(userId)} signIn={signIn} />;
 }
 
-function BuildsPanel({ id, locale, ready, isSignedIn }: { id: string; locale: Locale; ready: boolean; isSignedIn: boolean }) {
+function BuildsPanel({ id, locale, ready, isSignedIn, signIn }: {
+  id: string; locale: Locale; ready: boolean; isSignedIn: boolean; signIn: ReturnType<typeof photoSignIn>;
+}) {
   const t = copy[locale];
   const url = "/api/devices/" + encodeURIComponent(id) + "/builds";
   const [builds, setBuilds] = useState<PublicBuild[] | null>(null);
@@ -114,6 +120,7 @@ function BuildsPanel({ id, locale, ready, isSignedIn }: { id: string; locale: Lo
   const [message, setMessage] = useState("");
   const metrics = useMemo(() => finishedBuildMetrics(id, locale, isSignedIn), [id, locale, isSignedIn]);
   const cta = useRef<HTMLElement | null>(null);
+  const photoForm = useRef<HTMLDetailsElement>(null);
   const mounted = useRef(true);
   const working = useRef(false);
   useEffect(() => {
@@ -121,6 +128,11 @@ function BuildsPanel({ id, locale, ready, isSignedIn }: { id: string; locale: Lo
     return () => { mounted.current = false; };
   }, []);
   useEffect(() => observeBuildCta(cta.current, ready, metrics.view), [ready, metrics]);
+  useEffect(() => {
+    if (ready && isSignedIn && photoForm.current) {
+      signIn?.resume(window.location.pathname, window.location.hash, photoForm.current);
+    }
+  }, [ready, isSignedIn, signIn]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -237,7 +249,7 @@ function BuildsPanel({ id, locale, ready, isSignedIn }: { id: string; locale: Lo
           <ul className={styles.grid}>{builds.map(build => <BuildCard key={build.id} build={build} locale={locale} />)}</ul></>
         : builds && <p>{t.empty}</p>}
     </div>
-    {!ready ? null : isSignedIn ? <details className={styles.send} onToggle={event => {
+    {!ready ? null : isSignedIn ? <details ref={photoForm} id={PHOTO_FORM_ID} className={styles.send} onToggle={event => {
       if (event.currentTarget.open) metrics.open();
     }}>
       <summary ref={node => { cta.current = node; }} className={panel.button}>{t.open}</summary>
@@ -263,8 +275,10 @@ function BuildsPanel({ id, locale, ready, isSignedIn }: { id: string; locale: Lo
         </fieldset>
       </form>
     </details>
-      : clerkEnabled ? <SignInButton><button ref={node => { cta.current = node; }} className={panel.button}
-          type="button" onClick={metrics.signIn}>{t.signIn}</button></SignInButton> : <p>{t.noSignIn}</p>}
+      : clerkEnabled && signIn ? <SignInButton mode="modal" forceRedirectUrl={signIn.redirect}>
+          <button ref={node => { cta.current = node; }} className={panel.button}
+            type="button" onClick={() => { signIn.request(); metrics.signIn(); }}>{t.signIn}</button>
+        </SignInButton> : <p>{t.noSignIn}</p>}
     <p role="status">{message}</p>
     {isSignedIn && (mine.length > 0 || mineState === "failed" || message === t.unconfirmed) &&
       <div className={styles.mine} aria-live="polite">

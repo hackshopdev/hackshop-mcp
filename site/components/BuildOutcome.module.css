@@ -1,0 +1,31 @@
+.outcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--hs-line);
+  border-radius: 12px;
+  background: var(--hs-panel-raised);
+  color: var(--hs-text);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.outcome p { flex: 1 1 16rem; margin: 0; }
+.outcome :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--hs-line-strong);
+  border-radius: 9px;
+  color: var(--hs-accent-text);
+  background: var(--hs-panel);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.outcome :is(button, a):hover { border-color: var(--hs-accent); }

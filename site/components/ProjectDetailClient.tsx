@@ -4,6 +4,8 @@ import { BuildElsewhere } from "./BuildElsewhere";
 import { modelReferenceLabel } from "@/lib/build-guide";
 import { ProjectTitle } from "./ProjectTitle";
 import { BuildProgress } from "./BuildProgress";
+import { BuildOutcome } from "./BuildOutcome";
+import { SavedBenchLink } from "./bench/SavedBenchLink";
 import { BuildReminder } from "./BuildReminder";
 import { Checkpoint } from "./Checkpoint";
 import { SharePublic } from "@/components/SharePublic";
@@ -319,7 +321,9 @@ function ProjectEditor({ id, auth, openedId }: {
                   />
                 </div>
               ) : null}
-              {step.links.length > 0 && step.id !== "parts" ? (
+              {bench ? (
+                <SavedBenchLink project={bench} index={index} locale="en" className={styles.smallButton} />
+              ) : step.links.length > 0 && step.id !== "parts" ? (
                 <div className={styles.linkRow}>
                   {step.links.map((link) => (
                     <a
@@ -336,6 +340,8 @@ function ProjectEditor({ id, auth, openedId }: {
               ) : null}
             </section>
           ))}
+
+          <BuildOutcome project={project} plan={plan} locale="en" onDone={() => update({ status: "done" })} />
 
           <section className={styles.panel}>
             <h2>Notes</h2>

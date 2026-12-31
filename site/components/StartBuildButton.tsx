@@ -44,6 +44,7 @@ export function StartBuildButton({
   const recovery = failure && startBuildRecovery(failure, deviceId, japanese);
 
   const language = japanese ? "ja" : "en";
+  const checklist = source === "device_page" || source === "build_page" || source === "ja_build";
   const [existing, setExisting] = useState<{ href: string; step: number | null } | null>(null);
 
   async function start(separate: boolean) {
@@ -93,6 +94,8 @@ export function StartBuildButton({
     <>
       <button
         ref={startButton}
+        data-checklist-offer={checklist ? source : undefined}
+        data-checklist-device={checklist ? deviceId : undefined}
         type="button"
         className={className}
         style={style}
