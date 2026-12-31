@@ -1,4 +1,4 @@
-import { searchName } from "../build-plan/buy-links.js";
+import { ebayQueryFor } from "../build-plan/buy-links.js";
 import type { DeviceEntry, DeviceLinks } from "./types.js";
 
 function ebayCondition(brickRisk: number | null): string {
@@ -8,7 +8,7 @@ function ebayCondition(brickRisk: number | null): string {
 
 export function buildEbayQuery(device: DeviceEntry): string {
   const cond = ebayCondition(device.brick_risk);
-  return `${searchName(device.name)} ${cond}`;
+  return `${ebayQueryFor(device.id, device.name)} ${cond}`;
 }
 
 export function buildLinks(device: DeviceEntry): DeviceLinks {

@@ -371,9 +371,9 @@ describe("site copy guards", () => {
 
   it("puts the effort line on build pages (UX-008)", () => {
     const source = site("components/BuildExperience.tsx");
-    expect(source).toContain("About 30-45 minutes");
-    expect(source).toContain("needs a Mac or PC and a USB-C data cable");
-    expect(source).toContain("some Terminal, or let your agent do it");
+    expect(source).toContain("data-effort-line");
+    expect(source).toContain("guideEffort(plan)");
+    expect(source).not.toContain("About 30-45 minutes");
     expect(source).toContain('href="#agent-handoff"');
   });
 

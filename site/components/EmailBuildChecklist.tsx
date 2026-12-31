@@ -2,22 +2,33 @@
 
 import { useId, useState } from "react";
 import { track } from "@/lib/analytics";
+import type { BuildGuideKind } from "@/lib/build-guide";
 import styles from "./EmailBuildChecklist.module.css";
 
 export function EmailBuildChecklist({
   deviceId,
   deviceName,
+  kind,
   uiSurface = "model_page",
   className,
   locale = "en",
 }: {
   deviceId: string;
   deviceName?: string;
+  kind?: BuildGuideKind;
   uiSurface?: string;
   className?: string;
   locale?: "en" | "ja";
 }) {
   const ja = locale === "ja";
+  const checklist = kind === "flash" ? "parts list & flash checklist"
+    : kind === "setup" ? "parts list & setup checklist"
+    : kind === "research" ? "device checklist"
+    : "build checklist";
+  const contents = kind === "flash" ? "parts, safety checks and flash steps"
+    : kind === "setup" ? "parts and setup commands"
+    : kind === "research" ? "model references and seller links"
+    : "parts list and build plan";
   const inputId = useId();
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
@@ -52,7 +63,7 @@ export function EmailBuildChecklist({
         throw new Error(data.error ?? "email_failed");
       }
       setStatus("sent");
-      setMessage(ja ? "送信しました。受信トレイをご確認ください。" : `Sent to ${data.to ?? "your email"}. Check your inbox for the parts list and flash checklist.`);
+      setMessage(ja ? "送信しました。受信トレイをご確認ください。" : `Sent to ${data.to ?? "your email"}. Check your inbox for the ${checklist}.`);
       track("checklist_emailed", { device_id: deviceId, ui_surface: uiSurface });
     } catch (err) {
       setStatus("error");
@@ -75,10 +86,10 @@ export function EmailBuildChecklist({
     >
       <div className={styles.head}>
         <h2 id={`${inputId}-title`} className={styles.title}>
-          {ja ? "部品と書き込み手順をメールで受け取る" : "Email me this parts list & flash checklist"}
+          {ja ? "製作チェックリストをメールで受け取る" : `Email me this ${checklist}`}
         </h2>
         <p className={styles.sub}>
-          {ja ? "購入先と書き込み前のチェックリストを英語でお送りします。アカウント登録は不要です。" : <>Get the seller links, preflight warnings, and flash steps for {deviceName ?? "this board"} in one email. No account needed.</>}
+          {ja ? "部品リストと製作プランを英語でお送りします。アカウント登録は不要です。" : <>Get the {contents} for {deviceName ?? "this device"} in one email. No account needed.</>}
         </p>
       </div>
 
@@ -101,7 +112,7 @@ export function EmailBuildChecklist({
           required
           autoComplete="email"
           placeholder="you@example.com"
-          aria-label={ja ? "送信先メールアドレス" : "Email address for parts list and flash checklist"}
+          aria-label={ja ? "送信先メールアドレス" : `Email address for the ${checklist}`}
           className={styles.input}
           value={email}
           onChange={(event) => setEmail(event.target.value)}

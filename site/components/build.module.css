@@ -83,6 +83,12 @@
   max-width: 680px;
 }
 
+.warning {
+  border-inline-start: 3px solid var(--hs-accent);
+  padding-inline-start: 12px;
+  line-height: 1.55;
+}
+
 .pillRow,
 .actions,
 .linkRow,

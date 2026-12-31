@@ -54,13 +54,70 @@ main{display:block;height:auto;min-height:0}#stage{height:44svh;min-height:295px
 @media(max-width:1100px){.mode button{padding:7px 9px}}
 @media(max-width:420px){.mode button{padding:7px 6px;font-size:12px}#links{gap:9px}.brand{font-size:17px}#links button{font-size:11px}.caption{max-width:125px}}
 @media(max-width:360px){.mode button{padding:6px 4px;font-size:11px}.caption{max-width:95px}header{padding:0 8px}#links{gap:7px}#links .action{padding:7px}}
+#labNotice{height:32px;line-height:32px;font-size:12px;text-align:center;background:#edf4f2;color:#235449}
+html:lang(ja){font-family:system-ui,"Hiragino Sans","Yu Gothic",sans-serif}
+html:lang(ja) h1,html:lang(ja) h2,html:lang(ja) h3{letter-spacing:normal;line-height:1.35;text-wrap:balance}
+html:lang(ja) b,html:lang(ja) .mono{letter-spacing:normal}
+html:lang(ja) #page,html:lang(ja) #list{line-height:1.72;overflow-wrap:anywhere}
+html:lang(ja) .overview strong{letter-spacing:normal}
+html:lang(ja) .overview div+div{padding-left:8px}
+html:lang(ja) #lab{height:calc(100dvh - 100px)}
+html:lang(ja) #tag{line-height:1.4}
+html:lang(ja) #list span{min-width:0}
+#modal>a{display:inline-block;margin:0 20px 16px}
+@media(max-width:780px){
+ html:lang(ja) #lab{height:calc(100dvh - 88px)}
+ html:lang(ja) #modal .line{padding:14px;gap:6px}
+ html:lang(ja) #list{padding:12px 15px}
+ html:lang(ja) #modalTitle{font-size:21px}
+ html:lang(ja) h1{font-size:clamp(26px,7.3vw,34px)}
+ html:lang(ja) #stitle{font-size:23px}
+ html:lang(ja) .overview strong{font-size:18px}
+ html:lang(ja) .toolbar button{min-height:34px;min-width:32px}
+ html:lang(ja) .mode button{min-height:34px}
+ html:lang(ja) #links>*{min-height:34px;display:inline-flex;align-items:center}
+}
+@media(max-width:360px){
+ html:lang(ja) #page{padding:18px 14px}
+ html:lang(ja) .caption{font-size:10px;max-width:112px;left:8px}
+ html:lang(ja) #links{gap:6px}
+ html:lang(ja) .mode button{padding-inline:6px;font-size:12px}
+ html:lang(ja) footer .action{font-size:13px;padding:9px 6px}
+}
 </style></head>
-<body><header><button class="brand" id="cover" aria-label="Return to guide cover"><svg viewBox="0 0 32 32" width="29"><path fill="#ed5115" d="M2 8 16 0l14 8v16l-14 8L2 24Z"/><path d="M9 9v14M23 9v14M9 20l14-8" fill="none" stroke="#fff" stroke-width="3.2"/></svg>hackshop<b id="serial"></b></button>
-<nav id="links"><button id="parts">Checklist</button><a id="pdf">Guide PDF ↓</a><button id="sim" class="action">▶ Simulation</button></nav><button class="secondary" id="back" hidden>← Back to 3D steps</button></header>
-<main><section id="stage"><canvas id="model3d" aria-label="3D assembly. Drag to rotate and scroll to zoom."></canvas><img id="poster" alt="Rendering the model"><img id="photo" hidden alt="Blender render"><div id="paper" hidden></div>
-<div class="mode"><button id="model">3D view</button><button id="layout">Full CAD</button><button id="fit">CAD fit</button><button id="drawing">Drawing</button><button id="render">Render</button></div>
-<div class="caption mono" id="tag">Digital prototype</div><div class="toolbar"><button id="explode">Separate</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="home" aria-label="Reset view">⟲</button></div></section>
+<body><header><button class="brand" id="cover" aria-label="Return to guide cover" data-aria-ja="ガイドの表紙に戻る"><svg viewBox="0 0 32 32" width="29"><path fill="#ed5115" d="M2 8 16 0l14 8v16l-14 8L2 24Z"/><path d="M9 9v14M23 9v14M9 20l14-8" fill="none" stroke="#fff" stroke-width="3.2"/></svg>hackshop<b id="serial"></b></button>
+<nav id="links">
+  <button id="parts" data-ja="準備リスト">Checklist</button>
+  <a id="pdf" data-ja="ガイドPDF ↓">Guide PDF ↓</a>
+  <button id="sim" class="action" data-ja="▶ 実験（英語）">▶ Simulation</button>
+</nav><button class="secondary" id="back" data-ja="← 3D手順に戻る" hidden>← Back to 3D steps</button></header>
+<main><section id="stage">
+  <canvas id="model3d" aria-label="3D assembly. Drag to rotate and scroll to zoom." data-aria-ja="組み立ての3Dモデル。ドラッグで回転、スクロールやピンチで拡大・縮小できます。"></canvas>
+  <img id="poster" alt="Rendering the model" data-alt-ja="モデルの読み込み中">
+  <img id="photo" hidden alt="Blender render" data-alt-ja="Blenderで作成した完成イメージ">
+  <div id="paper" hidden></div>
+  <div class="mode">
+    <button id="model" data-ja="3D表示">3D view</button>
+    <button id="layout" data-ja="全体CAD">Full CAD</button>
+    <button id="fit" data-ja="仮合わせ">CAD fit</button>
+    <button id="drawing" data-ja="図面">Drawing</button>
+    <button id="render" data-ja="完成予想図">Render</button>
+  </div>
+  <div class="caption mono" id="tag" data-ja="デジタル試作">Digital prototype</div>
+  <div class="toolbar">
+    <button id="explode" data-ja="分解">Separate</button>
+    <button id="minus" aria-label="Zoom out" data-aria-ja="縮小">−</button>
+    <button id="plus" aria-label="Zoom in" data-aria-ja="拡大">+</button>
+    <button id="home" aria-label="Reset view" data-aria-ja="表示を元に戻す">⟲</button>
+  </div>
+</section>
 <aside><article id="page"></article><footer><div id="steps"></div><div id="actions" class="buttons"></div></footer></aside></main>
-<div id="wait" role="status" hidden style="padding:40px;text-align:center">Loading the physics simulation…</div><iframe id="lab" hidden title="Physics simulation" allow="fullscreen"></iframe>
-<dialog id="modal"><div class="line"><h2 id="modalTitle">Parts and tools</h2><b id="count"></b><button id="close" aria-label="Close">×</button></div><div id="list"></div><a class="u" href="notices.txt" target="_blank" rel="noopener">Credits and licenses ↗</a></dialog>
+<p id="labNotice" hidden data-ja="英語の物理シミュレーション · 実機では未検証">Physics simulation · No physical test</p>
+<div id="wait" role="status" hidden style="padding:40px;text-align:center" data-ja="シミュレーションを読み込んでいます…">Loading the physics simulation…</div>
+<iframe id="lab" hidden title="Physics simulation" data-title-ja="物理シミュレーション（英語）" allow="fullscreen"></iframe>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="line"><h2 id="modalTitle" data-ja="部品と工具">Parts and tools</h2><b id="count" role="status"></b><button id="close" aria-label="Close" data-aria-ja="閉じる">×</button></div>
+  <div id="list"></div>
+  <a class="u" href="notices.txt" target="_blank" rel="noopener" data-ja="クレジットとライセンス（原文） ↗">Credits and licenses ↗</a>
+</dialog>
 <script id="book" type="application/json">__BOOK__</script><script src="../player.js"></script></body></html>

@@ -2,6 +2,13 @@ import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { localizeLabels } from '../../studio/locale.mjs'
+import { translateDrawing } from './player-locale.js'
+
+const ja = document.documentElement.lang === 'ja'
+const tr = (en, jp) => ja ? jp : en
+const esc = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+localizeLabels(document, ja)
 const $ = (k) => document.getElementById(k)
 const book = JSON.parse($('book').textContent)
 $('book').remove()
@@ -17,70 +24,60 @@ function read(url) {
 const links={}
 const file=name=>book.aliases[name]||name
 function download(n, label = n) {
-  return '<a class="download" href="' + file(n) + '" download="' + n + '">' + label + ' ↓</a>'
+  return '<a class="download" href="' + esc(file(n)) + '" download="' + esc(n) + '">' + esc(label) + ' ↓</a>'
 }
 const url = (u, label) =>
-  '<a class="u" href="' + u + '" target="_blank" rel="noopener">' + label + ' ↗</a>'
+  '<a class="u" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(label) + ' ↗</a>'
 const pdf = book.slug + '.pdf'
 $('pdf').href = 'guide.pdf'
 $('pdf').download = pdf
-$('serial').textContent = 'Field guide   /   ' + book.number
+$('serial').textContent = tr('Field guide   /   ', '製作ガイド　/　') + book.number
 $('poster').src = 'poster.jpg'
 const modal = $('modal')
 let index = -1,
   mode = 'model',
   mag = 1,
   split = false,
+  unavailable = false,
   loaded = false
-let ready
 const key = 'hackshop-guide-01-' + book.slug
-try {
-  ready = new Set(JSON.parse(localStorage.getItem(key) || '[]'))
-} catch {
-  ready = new Set()
-}
 const kit = Object.entries(book.parts).filter(([id]) => id !== 'T1')
 const tools = Object.entries(book.tools)
+const ids = new Set([...kit, ...tools].map(([id]) => id))
+const ready = new Set()
+try {
+  const stored = JSON.parse(localStorage.getItem(key) || '[]')
+  if (Array.isArray(stored)) for (const id of stored) if (ids.has(id)) ready.add(id)
+} catch {}
 const opt = (k) => ['B2', 'saw', 'driver', 'drill', 'ppe'].includes(k) && arm
 function progress() {
   const missing = [...tools, ...kit].filter(([k]) => !opt(k) && !ready.has(k))
-  $('count').textContent = ready.size + ' / ' + (tools.length + kit.length) + ' checked'
+  $('count').textContent = ready.size + ' / ' + (tools.length + kit.length) + tr(' checked', ' 確認済み')
   if ($('preflight'))
-    $('preflight').textContent = missing.length ? missing.length + ' to check' : 'Essentials checked'
+    $('preflight').textContent = missing.length ? tr(missing.length + ' to check', '未確認 ' + missing.length + '点') : tr('Essentials checked', '必須品を確認済み')
 }
 function inventory(id) {
   const row = (k, qty, txt, body, source) =>
-    '<div class="item" id="row-' +
-    k +
-    '"><label><input type="checkbox" value="' +
-    k +
-    '" ' +
-    (ready.has(k) ? 'checked' : '') +
-    '><span><b>' +
-    (opt(k) ? 'Optional · ' : '') +
-    qty +
-    '</b><h3>' +
-    txt +
-    '</h3><p>' +
-    body +
-    '</p></span></label>' +
-    (source ? url(source, 'Reference') : '') +
-    '</div>'
+    '<div class="item" id="row-' + esc(k) + '"><label><input type="checkbox" value="' +
+    esc(k) + '" ' + (ready.has(k) ? 'checked' : '') + '><span><b>' +
+    (opt(k) && k !== 'B2' ? tr('Optional · ', '任意 · ') : '') + esc(qty) +
+    '</b><h3>' + esc(txt) + '</h3><p>' + esc(body) + '</p></span></label>' +
+    (source ? url(source, tr('Reference', '参考資料')) : '') + '</div>'
   $('list').innerHTML =
-    '<p>Check items as you verify them.' +
-    (arm ? ' Optional bench tools can be skipped on an existing table.' : '') +
-    '</p>' +
-    '<div class="attach">' +
-    download(book.slug + '-checklist.csv', 'Checklist CSV') +
-    download(book.slug + '-template.pdf', 'Scale template') +
-    '</div><h2>Tools to gather</h2>' +
-    tools.map(([k, [txt, info]]) => row(k, 'Tool', txt, info)).join('') +
-    '<h2>Parts to confirm</h2>' +
+    '<p>' + tr('Check items as you verify them.', '手元にあるものにチェックを付けてください。') +
+    (arm ? tr(' Optional bench tools can be skipped on an existing table.', '手持ちの机を使う場合、任意の工具は不要です。') : '') +
+    '</p><div class="attach">' +
+    download(book.slug + '-checklist.csv', tr('Checklist CSV', '準備リストCSV')) +
+    download(book.slug + '-template.pdf', tr('Scale template', '実寸型紙')) +
+    '</div><h2>' + tr('Tools to gather', '必要な工具') + '</h2>' +
+    tools.map(([k, [txt, info]]) => row(k, tr('Tool', '工具'), txt, info)).join('') +
+    '<h2>' + tr('Parts to confirm', '必要な部品') + '</h2>' +
     kit.map(([k, p]) => row(k, k + ' · ' + p[0], ...p.slice(1))).join('') +
-    '<h2>Sources</h2>' +
+    '<h2>' + tr('Sources', '出典') + '</h2>' +
     book.sources.map(([t, u]) => '<p class="mini">' + url(u, t) + '</p>').join('')
   $('list').onchange = (e) => {
     const t = e.target
+    if (!ids.has(t.value)) return
     if (t.checked) ready.add(t.value)
     else ready.delete(t.value)
     try {
@@ -101,104 +98,81 @@ function article(n) {
   const main = $('page')
   if (!s) {
     main.innerHTML =
-      '<b class="kicker">Build ' +
-      book.number +
-      '  /  ' +
-      (arm ? 'Robotics' : 'Mobile camera') +
-      '</b><h1>' +
-      book.title +
-      '</h1><p class="lead">' +
-      book.intro +
-      '</p><div class="overview">' +
+      '<b class="kicker">' + tr('Build ', '作品 ') + esc(book.number) + '  /  ' +
+      (arm ? tr('Robotics', 'ロボット') : tr('Mobile camera', '移動カメラ')) +
+      '</b><h1>' + esc(book.title) + '</h1><p class="lead">' +
+      esc(ja ? book.description ?? book.intro : book.intro) + '</p><div class="overview">' +
       [
-        ['10', 'steps'],
-        ['5', 'drawings'],
-        [arm ? '2 arms' : '1 cradle', 'to mount'],
+        [book.steps.length, tr('steps', '手順')],
+        [Object.keys(book.sheets).length, tr('drawings', '図面')],
+        [arm ? tr('2 arms', 'アーム2台') : tr('1 cradle', '台座1個'), tr('to mount', '取り付け')],
       ]
         .map(([x, t]) => '<div><strong>' + x + '</strong><span>' + t + '</span></div>')
         .join('') +
-      '</div><div class="check"><b>Before you start</b><p>' +
-      book.note +
-      '</p></div><div class="line"><button class="u" id="inventory">Tools &amp; parts →</button><b id="preflight">Check inventory</b></div><div class="details"><h3>' +
-      (arm ? 'Which kit to buy' : 'Which base fits') +
-      '</h3><p>' +
-      book.parts[arm ? 'K1' : 'R1'][2] +
-      '</p>' +
-      url(book.sources[0][1], book.sources[0][0]) +
-      '</div>'
+      '</div><div class="check"><b>' + tr('Before you start', '始める前に') + '</b><p>' +
+      esc(book.note) +
+      '</p></div><div class="line"><button class="u" id="inventory">' + tr('Tools &amp; parts →', '工具と部品 →') +
+      '</button><b id="preflight"></b></div><div class="details"><h3>' +
+      (arm ? tr('Which kit to buy', 'キットの選び方') : tr('Which base fits', '対応する車体')) +
+      '</h3><p>' + esc(book.parts[arm ? 'K1' : 'R1'][2]) + '</p>' +
+      url(book.sources[0][1], book.sources[0][0]) + '</div>'
     progress()
     $('inventory').onclick = () => inventory()
-    $('actions').innerHTML = '<button class="action" id="start">Start assembly &nbsp; →</button>'
+    $('actions').innerHTML = '<button class="action" id="start">' + tr('Start assembly', '組み立てを始める') + ' &nbsp; →</button>'
     $('start').onclick = () => article(0)
   } else {
     const ref = s.link ? '<p class="mini">' + url(s.link[1], s.link[0]) + '</p>' : ''
     main.innerHTML =
-      '<div class="line"><b class="kicker">Step ' +
-      String(n + 1).padStart(2, '0') +
-      '  /  10</b><button class="u" id="replay">Replay ↻</button></div><h2 id="stitle">' +
-      s.title +
-      '</h2><ol id="instructions">' +
-      s.actions.map((t) => '<li>' + t + '</li>').join('') +
-      '</ol><div class="check"><b>Verify</b><p>' +
-      s.check +
-      '</p></div>' +
-      ref +
-      '<h3>Tools for this step</h3><p class="mini">' +
+      '<div class="line"><b class="kicker">' + tr('Step ', '手順 ') +
+      String(n + 1).padStart(2, '0') + '  /  ' + book.steps.length +
+      '</b><button class="u" id="replay">' + tr('Replay ↻', '再生 ↻') + '</button></div><h2 id="stitle">' +
+      esc(s.title) + '</h2><ol id="instructions">' +
+      s.actions.map((t) => '<li>' + esc(t) + '</li>').join('') +
+      '</ol><div class="check"><b>' + tr('Verify', '確認事項') + '</b><p>' + esc(s.check) + '</p></div>' + ref +
+      '<h3>' + tr('Tools for this step', 'この手順で使う工具') + '</h3><p class="mini">' +
       s.tools
-        .map((k) => '<button class="u" data-item="' + k + '">' + book.tools[k][0] + '</button>')
+        .map((k) => '<button class="u" data-item="' + esc(k) + '">' + esc(book.tools[k][0]) + '</button>')
         .join(' · ') +
-      '</p><div class="details"><h3>What to have ready</h3>' +
+      '</p><div class="details"><h3>' + tr('What to have ready', '用意する部品') + '</h3>' +
       s.parts
         .filter((k) => k !== 'T1')
-        .map(
-          (k) =>
-            '<button class="partlink" data-item="' +
-            k +
-            '"><b>' +
-            k +
-            '</b>' +
-            book.parts[k][1] +
-            '</button>',
-        )
+        .map((k) => '<button class="partlink" data-item="' + esc(k) + '"><b>' +
+          esc(k) + '</b>' + esc(book.parts[k][1]) + '</button>')
         .join('') +
-      '<div class="attach">' +
-      s.files.map((n) => download(n)).join('') +
-      '</div></div>'
+      '<div class="attach">' + s.files.map((n) => download(n)).join('') + '</div></div>'
     for (const el of main.querySelectorAll('[data-item]')) el.onclick = () => inventory(el.dataset.item)
     $('replay').onclick = () => change('model')
     $('actions').innerHTML =
-      '<button class="secondary" id="prev">← Back</button><button class="action" id="next">' +
-      (n === 9 ? 'Open simulation' : 'Next step') +
+      '<button class="secondary" id="prev">' + tr('← Back', '← 戻る') + '</button><button class="action" id="next">' +
+      (n === 9 ? tr('Open simulation', '実験へ（英語）') : tr('Next step', '次の手順')) +
       ' &nbsp; →</button>'
     $('prev').onclick = () => article(n - 1)
     $('next').onclick = () => (n === 9 ? lab() : article(n + 1))
   }
+  const saveLabel = tr('Download STEP ↓', 'STEPを保存 ↓')
   main.insertAdjacentHTML(
     'beforeend',
-    '<div class="details"><h3>Full CAD assembly</h3><p class="drawing-note">' +
-      book.scope +
-      '</p><button id="layoutLink" class="u">View assembly →</button><div class="attach"><button class="download" id="saveStep">Download STEP ↓</button>' +
-      download(book.slug + '-cad.json', 'CAD report') +
-      '</div></div><div class="details"><h3>CAD verification</h3><p class="drawing-note">' +
-      book.match +
-      '</p><button id="inspect" class="u">Inspect fitted parts →</button><div class="attach">' +
-      download(book.fitFile) +
-      download(book.slug + '-template.pdf', '1:1 template') +
-      download('geometry.json', 'Measurements') +
-      '</div></div><div class="details"><h3>Simulation results</h3>' +
+    '<div class="details"><h3>' + tr('Full CAD assembly', '全体の組み立て図') + '</h3><p class="drawing-note">' +
+      esc(book.scope) + '</p><button id="layoutLink" class="u">' + tr('View assembly →', '全体のCADを見る →') +
+      '</button><div class="attach"><button class="download" id="saveStep">' + saveLabel + '</button>' +
+      download(book.slug + '-cad.json', tr('CAD report', 'CADレポート')) +
+      '</div></div><div class="details"><h3>' + tr('CAD verification', 'CADでの寸法確認') + '</h3><p class="drawing-note">' +
+      esc(book.match) + '</p><button id="inspect" class="u">' + tr('Inspect fitted parts →', '仮合わせを確認する →') +
+      '</button><div class="attach">' + download(book.fitFile) +
+      download(book.slug + '-template.pdf', tr('1:1 template', '実寸型紙')) +
+      download('geometry.json', tr('Measurements', '寸法データ')) +
+      '</div></div><div class="details"><h3>' + tr('Simulation results', 'シミュレーション結果（実機未検証）') + '</h3>' +
       book.results
-        .map(([t, r, n]) => '<p class="mini"><strong>' + t + ' · ' + r + '</strong><br>' + n + '</p>')
+        .map(([t, r, n]) => '<p class="mini"><strong>' + esc(t) + ' · ' + esc(r) + '</strong><br>' + esc(n) + '</p>')
         .join('') +
-      '<p class="mini">' +
-      book.limits +
-      '</p></div>',
+      '<p class="mini">' + esc(book.limits) + '</p></div>',
   )
   $('inspect').onclick = () => change('fit')
   $('layoutLink').onclick = () => change('layout')
   $('saveStep').onclick = async (e) => {
     const btn = e.currentTarget
     btn.disabled = true
-    btn.textContent = 'Preparing file…'
+    btn.textContent = tr('Preparing file…', 'ファイルを準備中…')
     try {
       const name = book.slug + '.step'
       if (!links[name]) links[name] = URL.createObjectURL(await read(book.reference).blob())
@@ -206,9 +180,9 @@ function article(n) {
       a.href = links[name]
       a.download = name
       a.click()
-      btn.textContent = 'Download STEP ↓'
+      btn.textContent = saveLabel
     } catch {
-      btn.textContent = 'Could not load STEP. Retry'
+      btn.textContent = tr('Could not load STEP. Retry', 'STEPを読み込めませんでした。再試行')
     } finally {
       btn.disabled = false
     }
@@ -220,9 +194,9 @@ function article(n) {
         '<button data-step="' +
         i +
         '" aria-label="' +
-        s.title +
+        esc(s.title) +
         '" title="' +
-        s.title +
+        esc(s.title) +
         '" aria-current="' +
         (n === i) +
         '">' +
@@ -245,12 +219,17 @@ async function lab() {
   $('links').hidden = true
   document.querySelector('main').hidden = true
   $('lab').hidden = false
+  $('labNotice').hidden = !ja
   window.scrollTo(0, 0)
   if (!labURL) {
     $('wait').hidden = false
+    $('wait').textContent = tr('Loading the physics simulation…', 'シミュレーションを読み込んでいます…')
     let html
     try { html = await read(book.lab).text() }
-    catch { $('wait').textContent = 'Simulation failed to load. Go back and retry.';return }
+    catch {
+      $('wait').textContent = tr('Simulation failed to load. Go back and retry.', 'シミュレーションを読み込めませんでした。一度戻ってから再試行してください。')
+      return
+    }
     $('wait').hidden = true
     labURL = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
   }
@@ -261,6 +240,7 @@ async function lab() {
 function exitLab() {
   $('wait').hidden = true
   $('lab').hidden = true
+  $('labNotice').hidden = true
   $('lab').removeAttribute('src')
   $('back').hidden = true
   $('links').hidden = false
@@ -286,6 +266,7 @@ let renderer,
   groups,
   epoch
 function change(m) {
+  if (unavailable && m !== 'drawing') m = 'render'
   mode = m
   split = false
   mag = 1
@@ -298,22 +279,26 @@ function change(m) {
   $('paper').hidden = m !== 'drawing'
   if (m === 'drawing') {
     $('paper').innerHTML = book.sheets[step?.plate || (arm ? 'layout' : 'grid')]
+    if (ja) translateDrawing($('paper'))
     $('paper').scrollTo(0, 0)
   }
   canvas.hidden = m === 'drawing' || m === 'render'
   document.querySelector('.toolbar').hidden = m === 'render'
   $('tag').textContent =
     m === 'layout'
-      ? 'Reference CAD · static'
+      ? tr('Reference CAD · static','参照CAD・静止表示')
       : m === 'fit'
-        ? 'CAD fit  ·  nominal'
+        ? tr('CAD fit  ·  nominal','仮合わせ・設計寸法')
         : m === 'drawing'
-          ? 'Dimensions in mm'
+          ? tr('Dimensions in mm','寸法の単位はmm')
           : m === 'render'
-            ? 'Blender render'
-            : '3D concept  ·  unbuilt'
+            ? (unavailable ? tr('Static render · WebGL unavailable', '静止画・3D表示不可') : tr('Blender render', 'BlenderによるCG'))
+            : tr('3D concept  ·  unbuilt','3D試作・実機未製作')
   $('explode').hidden = canvas.hidden
-  $('explode').textContent = 'Separate'
+  $('explode').textContent = tr('Separate', '分解')
+  $('explode').disabled = !loaded
+  if ($('replay')) $('replay').hidden = unavailable
+  for (const id of ['model', 'layout', 'fit', 'layoutLink', 'inspect']) $(id).disabled = unavailable
   if (loaded && !canvas.hidden) configure()
 }
 for (const m of ['model', 'layout', 'fit', 'drawing', 'render']) $(m).onclick = () => change(m)
@@ -335,8 +320,9 @@ $('home').onclick = () => zoom(0)
 $('plus').onclick = () => zoom(1.28)
 $('minus').onclick = () => zoom(0.78)
 $('explode').onclick = () => {
+  if (!loaded || !viewer) return
   split = !split
-  $('explode').textContent = split ? 'Assemble' : 'Separate'
+  $('explode').textContent = split ? tr('Assemble', '組み立て') : tr('Separate', '分解')
   configure(true)
 }
 function resize() {
@@ -400,7 +386,7 @@ function configure(toggle = false) {
   const v = book.steps[index]?.view || 'cover'
   const native = mode === 'layout'
   if (native && !layout) {
-    $('tag').textContent = 'Reading assembly…'
+    $('tag').textContent = tr('Reading assembly…', 'CADを読み込み中…')
     $('explode').disabled = true
     layoutTask ??= read(book.layout)
       .json()
@@ -409,7 +395,7 @@ function configure(toggle = false) {
         layout.visible = false
         scene.add(layout)
         if (mode === 'layout') {
-          $('tag').textContent = 'Reference CAD · static'
+          $('tag').textContent = tr('Reference CAD · static','参照CAD・静止表示')
           configure()
         }
       })
@@ -417,7 +403,7 @@ function configure(toggle = false) {
         layoutTask = null
         if (mode === 'layout') {
           change('render')
-          $('tag').textContent = 'Use the STEP download'
+          $('tag').textContent = tr('Use the STEP download', 'STEPを保存して確認')
         }
       })
     return
@@ -564,7 +550,7 @@ async function init() {
   if (target==='simulate' && window.parent !== window) {
     // The article dialog already provides the return control for a direct simulation.
     document.querySelector('header').hidden = true
-    $('lab').style.height = '100dvh'
+    $('lab').style.height = ja ? 'calc(100dvh - 32px)' : '100dvh'
     return lab()
   }
   if (target==='simulate') {
@@ -650,6 +636,6 @@ async function init() {
 init().catch((e) => {
   console.error(e)
   $('poster').hidden = true
+  unavailable = true
   change('render')
-  $('tag').textContent = 'Static render · WebGL unavailable'
 })

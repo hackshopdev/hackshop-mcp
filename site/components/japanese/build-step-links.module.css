@@ -1,0 +1,36 @@
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 10px 24px;
+}
+
+.links a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 13px;
+  border: 1px solid var(--hs-line);
+  border-radius: 10px;
+  background: var(--hs-panel);
+  color: var(--hs-accent-text);
+  font-size: .94rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.links small {
+  color: var(--hs-soft);
+  font-size: .8rem;
+}
+
+.links a:hover { border-color: currentColor; }
+.links a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+@media (max-width: 520px) {
+  .links a { width: 100%; }
+}

@@ -27,6 +27,7 @@ import { ASK_AGENT_TITLE, buildPlanToolHint, buildWithAgentPrompt } from "@/lib/
 import { allBoardSlugs, boardPath, deviceIdForSlug } from "@/lib/board-slugs";
 import { hasImage } from "@/lib/image-sources";
 import { buildPlanForDevice } from "@/lib/build-plan-data";
+import { buildGuideKind } from "@/lib/build-guide";
 import { getBoardModel } from "@/lib/models/boards";
 import { getMusePageData, type MuseBoardRow } from "@/lib/muse-page";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -234,13 +235,14 @@ export default async function BoardPage({ params }: Props) {
           </section>
         </div>
 
-        <section className={ui.section} id="email-checklist" aria-label="Email parts list and flash checklist">
+        <div className={ui.section} id="email-checklist">
           <EmailBuildChecklist
             deviceId={row.device.id}
             deviceName={row.device.name}
+            kind={plan ? buildGuideKind(plan) : undefined}
             uiSurface="board_page"
           />
-        </section>
+        </div>
 
         {row.printables.length > 0 ? (
           <section className={ui.section} aria-labelledby="stand">

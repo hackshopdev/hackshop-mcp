@@ -17,6 +17,7 @@ export interface SummaryProject {
 export interface SummaryStep {
   id: string;
   title: string;
+  title_ja?: string;
 }
 
 export interface ProjectSummary {

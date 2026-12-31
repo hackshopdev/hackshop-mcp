@@ -366,8 +366,11 @@ if(location.hash==='#build')$('build').click()
 if(location.hash==='#tools')$('lab').click()
 if(location.hash==='#gallery')$('renders').click()
 $('busy').hidden=true
-requestAnimationFrame(animate)
-requestAnimationFrame(()=>parent.postMessage('studio-ready',location.origin))
+// WebKit suspends animation callbacks in background windows. Render once in
+// the startup task so a real render error reaches the normal error handler.
+// animate schedules all subsequent frames and still obeys browser throttling.
+animate(performance.now())
+parent.postMessage('studio-ready',location.origin)
 }
 start().catch(e=>{
   $('busy').textContent=tr('Unable to start Studio. Check WebGL 2 and reload.','3D工作室を開けません。WebGL 2の設定を確認して再読み込みしてください。')

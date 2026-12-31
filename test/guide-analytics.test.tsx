@@ -288,13 +288,17 @@ describe("3D viewer frame watcher", () => {
 describe("guide pages, server rendered", () => {
   beforeEach(() => track.mockClear());
 
-  it("leads with a Japanese rehearsal when available and labels the original English viewer", () => {
+  it("opens each localized viewer and distinguishes the two English simulation engines", () => {
     for (const g of guides) {
       const html = renderToStaticMarkup(createElement(Project, { g, locale: "ja" }));
       const direct = html.indexOf('href="/ja/studio#');
-      const original = html.indexOf('href="' + g.proof.interactive_3d.href + '"');
+      const localized = g.root + "/viewer.ja.html";
+      const original = html.indexOf('href="' + localized + '"');
+      for (let step = 1; step <= 10; step++) expect(html).toContain('href="' + localized + '#step-' + step + '"');
+      expect(html).toContain('href="' + localized + '#simulate"');
+      expect(html).not.toContain('href="' + g.proof.interactive_3d.href);
       expect(original).toBeGreaterThan(0);
-      expect(html).toContain("シミュレーション（英語）");
+      expect(html.includes("シミュレーション（英語）")).toBe(["camera-rover", "twin-arm-table"].includes(g.slug));
       if (["3d-scanner", "plant-caretaker"].includes(g.slug)) {
         expect(direct).toBe(-1);
       } else {
@@ -327,7 +331,7 @@ describe("guide pages, server rendered", () => {
           const marked = downloads.includes(a);
           if (marked) expect(isGuideDownloadLink(href, true), href ?? "").toBe(true);
           if (isGuideDownloadLink(href, marked)) kinds.add(classifyGuideFile(href!));
-          if (href?.includes("viewer.html")) expect(isGuideDownloadLink(href, marked)).toBe(false);
+          if (href && /\/viewer(?:\.ja)?\.html/.test(href)) expect(isGuideDownloadLink(href, marked)).toBe(false);
         }
         for (const kind of ["kit", "print_pack", "stl", "3mf", "step", "pdf", "csv"]) expect(kinds, g.slug).toContain(kind);
       }

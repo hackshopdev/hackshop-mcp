@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { copyFor, guides } from "../site/lib/robot-guides";
 import printing from "../site/lib/robot-guides/printing.json";
@@ -6,6 +7,22 @@ import { isJapanese, localizeLabels, tr, propName } from "../site/studio/locale.
 import { japaneseEdition } from "../site/studio/guide-editions.mjs";
 
 describe("Studio editions", () => {
+  it("draws the first frame and acknowledges readiness even with suspended animation callbacks", () => {
+    const source = readFileSync("site/studio/viewer.js", "utf8");
+    const start = source.slice(source.indexOf("$('busy').hidden=true"), source.indexOf("\n}\nstart().catch"));
+    const order: string[] = [];
+    const globals = {
+      $: () => ({}), location: { origin: "https://www.hackshop.dev" },
+      performance: { now: () => 123 }, requestAnimationFrame: () => 1,
+      animate: (now: number) => order.push("draw " + now),
+      parent: { postMessage: (event: string) => order.push(event) },
+    };
+    runInNewContext(start, globals);
+    expect(order).toEqual(["draw 123", "studio-ready"]);
+    order.length = 0;
+    expect(() => runInNewContext(start, { ...globals, animate() { throw Error("renderer"); } })).toThrow("renderer");
+    expect(order).toEqual([]);
+  });
   it("labels controls, large models and tool sizes without changing their IDs", () => {
     expect(propName("Vise", true)).toBe("万力");
     expect(propName("2.5 mm hex", true)).toBe("2.5 mm 六角レンチ");

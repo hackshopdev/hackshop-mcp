@@ -36,6 +36,7 @@ export interface FlashOverlay {
 export interface DeviceEntry {
   id: string;
   name: string;
+  category?: string;
   buy_url?: string;
   firmware_links: string[];
   /** 1 (safe) to 5 (likely to brick), from the catalog. */
@@ -161,6 +162,9 @@ export interface BuildPlanStep {
   title: string;
   why: string;
   body_md: string;
+  /** Japanese overrides when a shared step ID has a device-specific meaning. */
+  title_ja?: string;
+  body_ja?: string;
   commands: string[];
   links: Array<{ label: string; url: string }>;
 }

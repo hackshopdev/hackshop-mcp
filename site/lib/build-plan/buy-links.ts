@@ -75,6 +75,14 @@ export const MUSE_FEATURED: ReadonlySet<string> = new Set([
 // Checked against the catalog's seller pages on 2026-12-31. A product family
 // link is not a guarantee that the seller preselects the matching option.
 const SELECTIONS: Readonly<Record<string, { en: string; ja: string }>> = {
+  "m5stack-core2-v1-0": {
+    en: "Check the back label for Core2 v1.0. This guide does not apply to v1.1.",
+    ja: "本体裏の表記がCore2 v1.0か確認してください。v1.1はこの手順の対象外です。",
+  },
+  "anbernic-rg35xx": {
+    en: "Check for the original RG35XX. The Plus and 2024 editions use different hardware.",
+    ja: "初代RG35XXか確認してください。Plusと2024年版はハードウェアが異なります。",
+  },
   "freenove-fnk0104b": {
     en: "Check for FNK0104B with touch. The family page also lists FNK0104A without touch.",
     ja: "タッチ対応のFNK0104Bを選んだか確認してください。FNK0104Aはタッチ非対応です。",
@@ -169,7 +177,8 @@ export const EBAY_QUERIES: Readonly<Record<string, string>> = {
   "m5stack-stopwatch": "M5Stack StopWatch",
   "m5stack-cores3": "M5Stack CoreS3",
   "guition-jc3248w535": "JC3248W535",
-  "m5stack-core2-v1-0": "M5Stack Core2 -v1.1",
+  "m5stack-core2-v1-0": "M5Stack Core2 v1.0 -v1.1",
+  "anbernic-rg35xx": "Anbernic RG35XX -Plus -2024 -H -SP",
   "freenove-fnk0104b": "Freenove FNK0104B",
   "m5stack-stackchan": "M5Stack Stack-Chan CoreS3",
   "seeed-reterminal-e1003": "Seeed reTerminal E1003",
@@ -277,6 +286,13 @@ export function ebayQueryFor(deviceId: string, name: string): string {
   return EBAY_QUERIES[deviceId] ?? searchName(name);
 }
 
+// eBay exclusion terms aren't model names. Preserve the positive match on
+// both Amazon locales and on lists users copy for later.
+export function amazonQueryFor(deviceId: string, name: string): string {
+  if (deviceId === "anbernic-rg35xx") return "Anbernic RG35XX original";
+  return ebayQueryFor(deviceId, name).replace(/\s+-\S+/g, "");
+}
+
 /**
  * Seller link first (the catalog's buy_url), then the retailer links
  * gadgets.muse.ai uses, then an Amazon search unless one is already an
@@ -299,7 +315,7 @@ export function buyLinksFor(input: {
   if (!links.some((link) => retailerLabel(link.url) === "Amazon")) {
     links.push({
       label: "Amazon",
-      url: amazonSearchUrl(searchName(input.name), input.affiliate),
+      url: amazonSearchUrl(amazonQueryFor(input.deviceId, input.name), input.affiliate),
       kind: "search",
     });
   }

@@ -8,7 +8,7 @@ type Progress = Pick<Project, "checklist" | "status">;
 
 function taskTitle(step: SummaryStep, locale: Locale, plan: ProjectBuildPlan) {
   if (step.id === "print" && plan.useCase?.stand) return plan.useCase.stand.title;
-  const title = locale === "ja" ? hardwareSteps[step.id]?.[0] ?? step.title : step.title;
+  const title = locale === "ja" ? step.title_ja ?? hardwareSteps[step.id]?.[0] ?? step.title : step.title;
   return step.id === "try" && plan.useCase ? `${title} · ${plan.useCase.trial}` : title;
 }
 

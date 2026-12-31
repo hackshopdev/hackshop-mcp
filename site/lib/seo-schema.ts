@@ -1,5 +1,6 @@
 import { originalTile } from "./tile-media";
 import { formatUsd } from "./tools/sources";
+import { buildGuide, buildGuideKind, guideEffort } from "./build-guide";
 import type { BuildPlan, BuildPlanStep } from "./build-plan/types";
 import type { MuseBoardRow } from "./muse-page";
 import { DIFFICULTY_LEVELS, type Difficulty } from "./ui/difficulty";
@@ -130,7 +131,7 @@ export function museBoardFaqs(
       : null;
   if (row.priceLabel !== "Price unknown") {
     const totalPart = totalUsd
-      ? ` Plan on roughly ${formatUsd(totalUsd)} total including a USB-C data cable and required extras.`
+      ? ` Plan on roughly ${formatUsd(totalUsd)} for the required parts.`
       : "";
     const notePart = row.board.price_note ? ` ${row.board.price_note}` : "";
     faqs.push({
@@ -188,12 +189,8 @@ export function museBoardFaqs(
   // 3. Setup difficulty & flashing warnings
   const diffLabel = difficulty ? DIFFICULTY_LEVELS[difficulty.level].text : null;
   const diffWhy = difficulty?.why ? ` ${difficulty.why}` : "";
-  const timeText = !isLinux
-    ? "Setup takes about 30 to 45 minutes with a Mac or PC and a USB-C data cable."
-    : plan?.est_time_label
-      ? `Setup takes around ${plan.est_time_label}.`
-      : "Setup runs from a Mac or PC terminal or via your coding agent.";
-  const flashWarn = plan?.warnings?.[0] ? ` Important warning before flashing: ${plan.warnings[0]}` : "";
+  const timeText = plan ? `${guideEffort(plan)}.` : "Check the parts list for your exact model.";
+  const flashWarn = plan?.warnings[0] ? ` ${plan.warnings[0]}` : "";
   faqs.push({
     question: isLinux
       ? `How hard is it to set up the ${name} for Muse?`
@@ -339,25 +336,28 @@ function buildProductOffers(
 }
 
 /**
- * Step-by-step build & flash guide title for `/build/[deviceId]`, distinct from `/muse/[slug]`.
+ * Keep /build titles distinct from board reviews and device profiles.
  */
 export function buildGuideTitle(plan: BuildPlan): string {
-  const verb = plan.platform_id === "muse-esp32" ? "Build & Flash" : "Build & Set Up";
+  const kind = buildGuideKind(plan);
+  if (kind === "research") return `Build with ${plan.name} ${TITLE_SUFFIX}`;
+  const verb = kind === "flash" ? "Build & Flash" : "Build & Set Up";
   const full = `How to ${verb} ${plan.name} ${TITLE_SUFFIX}`;
   if (full.length <= 68) return full;
   const short = shortBoardName(plan.name);
   return `How to ${verb} ${short} ${TITLE_SUFFIX}`;
 }
 
-/**
- * Step-by-step build & flash guide meta description with est time, total cost, and key flash warning if any.
- */
 export function buildGuideDescription(plan: BuildPlan): string {
-  const action = plan.platform_id === "muse-esp32" ? "build & flash" : "build & setup";
-  const time =
-    plan.platform_id === "muse-esp32"
-      ? "30-45 min"
-      : plan.est_time_label ?? null;
+  const kind = buildGuideKind(plan);
+  if (kind === "research") {
+    const firstCheck = plan.steps.find(step => step.id === "try")?.body_md.split(/(?<=[.!?])\s+/)[0];
+    const summary = firstCheck && `First test for ${plan.name}. ${firstCheck}`;
+    if (summary && summary.length <= 158) return summary;
+    return truncateSentence(`Check the exact model of ${plan.name}. Review the references and try one reversible test.`, 158);
+  }
+  const action = kind === "flash" ? "build & flash" : "setup";
+  const time = plan.est_time_label;
   const total =
     typeof plan.shopping_list.est_total_usd === "number" &&
     Number.isFinite(plan.shopping_list.est_total_usd)
@@ -366,7 +366,7 @@ export function buildGuideDescription(plan: BuildPlan): string {
         ? `board ${plan.est_cost_label}`
         : null;
   const stats = [time, total].filter(Boolean).join(", ");
-  const short = plan.platform_id ? shortBoardName(plan.name) : plan.name;
+  const short = shortBoardName(plan.name);
   const prefix = `Step-by-step ${action} guide for ${short}${stats ? ` (${stats})` : ""}.`;
   const warning = plan.warnings[0]?.trim();
   if (warning) {
@@ -380,17 +380,23 @@ export function buildGuideDescription(plan: BuildPlan): string {
       .replace(/\s+/g, " ")
       .trim();
     const firstSentence = cleanWarn.split(/(?<=[.!?])\s+/)[0] ?? cleanWarn;
-    return truncateSentence(`${prefix} Note: ${firstSentence}`, 158);
+    // Some devices list backup, port and install instructions in one sentence.
+    const backup = firstSentence.match(/^back up .+? before the first flash(?=,)/i)?.[0];
+    const note = backup ? `${backup}.` : firstSentence;
+    const withStats = `${prefix} Note: ${note}`;
+    if (withStats.length <= 158) return withStats;
+    const concise = `${short} ${action} guide. ${note}`;
+    if (concise.length <= 158) return concise;
+    return truncateSentence(`${prefix} Review the warnings before you start.`, 158);
   }
+  const commands = plan.steps.some(step => step.commands.length > 0) ? "commands, " : "";
   return truncateSentence(
-    `${prefix} ${plan.steps.length} steps, parts list, commands, and agent handoff.`,
+    `${prefix} ${plan.steps.length} steps, parts list, ${commands}and agent handoff.`,
     158,
   );
 }
 
-/**
- * HowTo + BreadcrumbList JSON-LD graph for `/build/[deviceId]`.
- */
+/** Only plans with an actual setup procedure are how-to guides. */
 export function buildGuideJsonLd(input: {
   plan: BuildPlan;
   boardHref: string | null;
@@ -398,7 +404,40 @@ export function buildGuideJsonLd(input: {
 }): Record<string, unknown> {
   const { plan, boardHref, description } = input;
   const pageUrl = `${SEO_SITE_URL}/build/${plan.device_id}`;
-  const flash = plan.platform_id === "muse-esp32";
+  const guide = buildGuide(plan, boardHref);
+  const hardwareUrl = `${SEO_SITE_URL}${guide.hardwareHref}`;
+  const article: Record<string, unknown> = {
+    "@type": guide.research ? "TechArticle" : "HowTo",
+    "@id": `${pageUrl}#${guide.research ? "guide" : "howto"}`,
+    name: guide.heading,
+    description,
+    url: pageUrl,
+  };
+  const picture = originalTile(plan.device_id);
+  if (picture) article.image = `${SEO_SITE_URL}${picture.src}`;
+
+  if (guide.research) {
+    article.headline = guide.heading;
+    article.about = { "@type": "Thing", name: plan.name, url: hardwareUrl };
+    article.citation = plan.steps.find(step => step.id === "research")?.links.map(link => link.url);
+  } else {
+    Object.assign(article, howToDetails(plan, pageUrl));
+  }
+
+  const breadcrumbItems = [
+    { "@type": "ListItem", position: 1, name: "Home", item: SEO_SITE_URL },
+    { "@type": "ListItem", position: 2, name: guide.directory.name, item: `${SEO_SITE_URL}${guide.directory.href}` },
+    { "@type": "ListItem", position: 3, name: plan.name, item: hardwareUrl },
+    { "@type": "ListItem", position: 4, name: guide.label, item: pageUrl },
+  ];
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [article, { "@type": "BreadcrumbList", itemListElement: breadcrumbItems }],
+  };
+}
+
+function howToDetails(plan: BuildPlan, pageUrl: string) {
   const totalTime = isoDurationForPlan(plan);
   const totalCost =
     typeof plan.shopping_list.est_total_usd === "number" &&
@@ -407,11 +446,6 @@ export function buildGuideJsonLd(input: {
       : null;
 
   const howTo: Record<string, unknown> = {
-    "@type": "HowTo",
-    "@id": `${pageUrl}#howto`,
-    name: flash ? `How to build and flash ${plan.name}` : `How to build and set up ${plan.name}`,
-    description,
-    url: pageUrl,
     supply: plan.parts.map((part) => {
       const supply: Record<string, unknown> = {
         "@type": "HowToSupply",
@@ -430,10 +464,6 @@ export function buildGuideJsonLd(input: {
     })),
   };
 
-  const picture = originalTile(plan.device_id);
-  if (picture) {
-    howTo.image = `${SEO_SITE_URL}${picture.src}`;
-  }
   if (totalTime) {
     howTo.totalTime = totalTime;
   }
@@ -445,34 +475,7 @@ export function buildGuideJsonLd(input: {
     };
   }
 
-  const breadcrumbItems = boardHref
-    ? [
-        { "@type": "ListItem", position: 1, name: "Home", item: SEO_SITE_URL },
-        { "@type": "ListItem", position: 2, name: "Muse gadgets", item: `${SEO_SITE_URL}/muse` },
-        { "@type": "ListItem", position: 3, name: plan.name, item: `${SEO_SITE_URL}${boardHref}` },
-        {
-          "@type": "ListItem",
-          position: 4,
-          name: flash ? "Build & flash guide" : "Build & setup guide",
-          item: pageUrl,
-        },
-      ]
-    : [
-        { "@type": "ListItem", position: 1, name: "Home", item: SEO_SITE_URL },
-        { "@type": "ListItem", position: 2, name: "Hardware", item: `${SEO_SITE_URL}/store` },
-        { "@type": "ListItem", position: 3, name: `Build ${plan.name}`, item: pageUrl },
-      ];
-
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      howTo,
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: breadcrumbItems,
-      },
-    ],
-  };
+  return howTo;
 }
 
 /**
@@ -545,7 +548,6 @@ function inferBrandName(deviceName: string): string {
 }
 
 function isoDurationForPlan(plan: BuildPlan): string | null {
-  if (plan.platform_id === "muse-esp32") return "PT45M";
   const label = plan.est_time_label;
   if (!label) return null;
   const minMatch = label.match(/(\d+)\s*(?:-\s*(\d+)\s*)?min/i);

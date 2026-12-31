@@ -97,7 +97,7 @@ function shopping(device: DeviceEntry, locale: WallLocale): Pick<WallItem, "pric
   const tags = affiliateTagsFromEnv();
   if (!device.buy_url) {
     const query = ebayQueryFor(device.id, device.name);
-    return { price, buy: {
+    return { price, note: sellerSelection(device.id, locale), buy: {
       href: ebayNewestUrl(query, tags), seller: "eBay", label: ja ? "eBay で中古を探す" : "Find one on eBay", paid: Boolean(tags.ebayCampaignId),
     } };
   }

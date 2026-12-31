@@ -1,0 +1,53 @@
+// Refresh both public viewers without regenerating CAD, images or the lab binaries.
+// The original pair's English books contain export aliases, camera poses and SVGs.
+import assert from "node:assert/strict";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+import { japaneseEdition } from "../../studio/guide-editions.mjs";
+
+const here = fileURLToPath(new URL(".", import.meta.url));
+const input = resolve(here, "../../public/robot-guides");
+const out = process.argv[2] ? resolve(process.argv[2]) : input;
+const source = name => readFileSync(resolve(here, name), "utf8");
+const read = name => JSON.parse(source("../../lib/robot-guides/" + name + ".json"));
+const htmlTitle = title => title.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+const render = (book, ja) => source("viewer.html")
+  .replace('<html lang="en">', ja ? '<html lang="ja">' : '<html lang="en">')
+  .replace("__TITLE__", () => htmlTitle(book.title))
+  .replace("__BOOK__", () => JSON.stringify(book).replaceAll("<", "\\u003c"));
+
+for (const slug of ["3d-scanner", "plant-caretaker", "voice-assistant", "tracking-camera", "camera-rover", "twin-arm-table"]) {
+  const folder = resolve(out, slug);
+  mkdirSync(folder, { recursive: true });
+  const guide = read(slug);
+  if (guide.ja) {
+    const sequence = JSON.parse(readFileSync(resolve(input, slug, "sequence.json"), "utf8"));
+    assert.deepEqual(guide.en.steps, sequence.steps);
+    assert.equal(guide.ja.subject, sequence.subject);
+    const shell = source("lab.html");
+    writeFileSync(resolve(folder, "viewer.html"), shell);
+    writeFileSync(resolve(folder, "viewer.ja.html"), shell.replace('<html lang="en">', '<html lang="ja">')
+      .replace("Hackshop · 3D assembly", () => htmlTitle(guide.ja.title) + " · Hackshop"));
+    writeFileSync(resolve(folder, "sequence.ja.json"), JSON.stringify(guide.ja, null, 2) + "\n");
+  } else {
+    const html = readFileSync(resolve(input, slug, "viewer.html"), "utf8");
+    const original = JSON.parse(html.match(/<script id="book" type="application\/json">(.+?)<\/script>/s)[1]);
+    assert.equal(original.slug.toLowerCase(), slug);
+    assert.deepEqual(original.steps, guide.steps);
+    const subject = slug === "camera-rover" ? "iRobot Create 3 + Pixel 3a" : "SO-ARM101";
+    const translated = await japaneseEdition({ ...guide, slug, subject, prints: [] }, guide, {});
+    const japanese = { ...original, ...translated, slug: original.slug };
+    writeFileSync(resolve(folder, "viewer.html"), render(original, false));
+    writeFileSync(resolve(folder, "viewer.ja.html"), render(japanese, true));
+  }
+}
+
+for (const [name, format] of [["player", "iife"], ["lab", "esm"]]) {
+  await build({
+    entryPoints: [resolve(here, name + ".js")],
+    outfile: resolve(out, name + ".js"),
+    bundle: true, minify: true, legalComments: "inline", format,
+  });
+}

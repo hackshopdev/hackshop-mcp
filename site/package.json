@@ -14,7 +14,7 @@
     "gadget-wall": "../node_modules/.bin/tsx scripts/gadget-wall.ts",
     "workbench:shorts": "node scripts/workbench/shorts/render.mjs",
     "workbench:qa": "node scripts/workbench/qa.mjs",
-    "sync-data": "cp ../catalog.json ./catalog.json && cp ../build-guides.json ./build-guides.json && cp ../community-builds.json ./community-builds.json && cp ../firmware-playbooks.json ./firmware-playbooks.json && cp ../reverse-engineering-examples.json ./reverse-engineering-examples.json && cp ../tags.md ./tags.md && cp ../platforms.json ./platforms.json && mkdir -p ./lib/build-plan ./lib/core && cp ../src/build-plan/*.ts ./lib/build-plan/ && cp ../src/core/*.ts ./lib/core/ && node ../scripts/stamp-added.mjs"
+    "sync-data": "cp ../catalog.json ./catalog.json && cp ../build-guides.json ./build-guides.json && cp ../community-builds.json ./community-builds.json && cp ../firmware-playbooks.json ./firmware-playbooks.json && cp ../reverse-engineering-examples.json ./reverse-engineering-examples.json && cp ../tags.md ./tags.md && cp ../platforms.json ./platforms.json && mkdir -p ./lib/build-plan ./lib/core && cp ../src/build-plan/*.ts ./lib/build-plan/ && cp ../src/core/*.ts ./lib/core/ && node ../scripts/sync-agent-paths.mjs && node ../scripts/stamp-added.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^2.0.0",

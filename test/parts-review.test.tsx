@@ -74,3 +74,22 @@ describe("One first action after a save", () => {
     expect(html).not.toContain("Ask my agent");
   });
 });
+
+describe("A saved fit check for an existing device", () => {
+  it.each(["ja","en"] as const)("leads to model references in %s without requiring ownership or a purchase", locale => {
+    const plan = buildPlanForDevice("apple-ipad-mini-4")!;
+    const project = createProjectFromPlan({ plan });
+    const render = (p: Project) => renderToStaticMarkup(createElement(BuildProgress, {
+      project: p, steps: plan.steps, locale, onPartsReady: fail, parts: plan.parts, onPartStatus: fail,
+    }));
+    const initial = render(project);
+    expect(initial).toContain('href="#step-2"');
+    expect(initial).toContain(locale === "ja" ? "型番と手元にあるものを確認した" : "I checked the model and what I have");
+    expect(initial).not.toMatch(/this board|I have the required parts|ボード|すべて手元にある/);
+    expect(initial).not.toContain('checked=""');
+    expect(render({ ...project, parts: { board: "have" } })).not.toContain('checked=""');
+    const step3 = render({ ...project, checklist: { parts: true, research: true } });
+    expect(step3).toContain('href="#step-3"');
+    expect(step3).toContain(locale === "ja" ? "元に戻せるテストを準備する" : "Prepare one reversible check");
+  });
+});

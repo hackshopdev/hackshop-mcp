@@ -1,5 +1,5 @@
 import { partNameJa } from "@/app/(en)/tools/_components/UtilitiesParts";
-import { ebayQueryFor, sellerCapacity, sellerSelection } from "../build-plan/buy-links";
+import { amazonQueryFor, sellerCapacity, sellerSelection } from "../build-plan/buy-links";
 import type { BuildPlan } from "../build-plan/types";
 import { amazonJapanSearch, japaneseDate, japanesePartSellersFor, japaneseSellersFor, yen, type JapaneseSeller, type JapanesePartSeller } from "../japanese-sellers";
 
@@ -33,7 +33,7 @@ export function japaneseShoppingList(plan: BuildPlan): JapaneseList {
   const items = plan.parts.map((part): JapaneseListItem => {
     const printed = part.kind === "printed";
     const offers = printed ? [] : part.kind === "board" ? japaneseSellersFor(plan.device_id) : japanesePartSellersFor(part.name);
-    const query = part.kind === "board" ? ebayQueryFor(plan.device_id, part.name) : part.search;
+    const query = part.kind === "board" ? amazonQueryFor(plan.device_id, part.name) : part.search;
     return {
       id: part.id,
       name: partNameJa(part.name),
@@ -66,6 +66,10 @@ export function japaneseListText(plan: BuildPlan, missing?: ReadonlySet<string>)
   const rows = items.filter(item => !missing || missing.has(item.id)).map((item) => {
     const lines = item.offers.map((offer) => `  ${offer.seller}：${offer.product} ${offerDetail(offer)}\n  ${offer.url}`);
     if (item.searchUrl) lines.push(`  Amazon.co.jpで検索：${item.searchUrl}`);
+    if (item.searchUrl && !item.overseasUrl && item.kind === "board") {
+      const selection = sellerSelection(plan.device_id, "ja");
+      if (selection) lines.push("  " + selection);
+    }
     if (item.offers.length === 0 && item.overseasUrl) {
       const capacity = item.kind === "board" ? sellerCapacity(plan.device_id) : undefined;
       const hint = item.kind === "board" && sellerSelection(plan.device_id, "ja");
