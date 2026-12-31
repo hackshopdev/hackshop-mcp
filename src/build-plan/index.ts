@@ -460,7 +460,10 @@ function buildSteps(args: {
       tokenStep(args.platform, "linux"),
       linuxInstallStep(args.platform),
       linuxPairStep(args.platform),
-      tryStep(args.trySaying, true),
+      {
+        ...tryStep(args.trySaying, true),
+        body_ja: "最初はMuseに「device.health でこの端末の稼働時間を教えて」と頼みます。選んだ端末の応答が返ることを確認してから、目的の作業を試します。",
+      },
     ];
   }
 
@@ -992,6 +995,7 @@ function linuxInstallStep(platform: Platform): BuildPlanStep {
   return {
     id: "install",
     title: "Install the Linux SDK",
+    title_ja: "Linux SDKをインストールする",
     why: "Muse can run commands and change files with the selected account’s permissions.",
     body_md:
       "Download and review `install.sh` before running it. Replace `USER` with an existing dedicated low-privilege account. If you haven’t set one up, stop here. Confirm which permissions you’re granting. In an interactive terminal, enter the SDK token at the hidden prompt.",
@@ -1012,6 +1016,8 @@ function linuxPairStep(platform: Platform): BuildPlanStep {
   return {
     id: "pair",
     title: "Pair it with the Muse app",
+    title_ja: "Museアプリに端末を追加する",
+    body_ja: "Museアプリで「Settings → Devices → Developer mode」の「Allow community devices」をオンにします。「Devices → Add Device」を開き、インストール後10分以内に、端末に表示されたMuseGadgetから始まる名前を選びます。自分の端末と確認できた場合だけ続け、緑の接続表示を確認します。次のコマンドは時間切れなどで登録をやり直す場合だけ使います。",
     why: "The Linux device needs to pair with your Muse account before it can receive commands.",
     body_md:
       "In the Muse app, turn on Allow community devices under Settings > Devices > Developer mode, then add the device (Settings > Devices > Add Device, +). Pick the `MuseGadgetXXXXXX` name the installer printed, within 10 minutes of install. Muse warns that this is a community device; continue if it's yours. Green = connected. If you miss the window, run `sudo musegadget pair`, then add the device from the app again.",

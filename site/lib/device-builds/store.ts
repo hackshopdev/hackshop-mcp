@@ -17,22 +17,45 @@ export type NewBuild = {
 export async function createBuild(build: NewBuild, photos: Array<{ data: Buffer; size: BuildPhoto }>): Promise<"ok" | "limited"> {
   const db = feedbackWriter();
   const id = randomUUID();
-  const { error } = await db.from("device_builds").insert({ id, ...build, photos: photos.map(photo => photo.size), status: "uploading" });
-  if (error?.message.includes("build_daily_limit")) return "limited";
-  if (error) throw error;
-  try {
-    const stored = await Promise.all(photos.map((photo, i) =>
-      db.storage.from(PHOTO_BUCKET).upload(photoPath(id, i), photo.data, { contentType: "image/webp" })));
-    const failed = stored.find(result => result.error);
-    if (failed?.error) throw failed.error;
-    const queued = await db.from("device_builds").update({ status: "pending" }).eq("id", id);
-    if (queued.error) throw queued.error;
-    return "ok";
-  } catch (cause) {
-    await db.storage.from(PHOTO_BUCKET).remove(photoPaths(id, photos.length)).catch(() => undefined);
-    await db.from("device_builds").delete().eq("id", id);
-    throw cause;
+  const { data: reserved, error } = await db.from("device_builds")
+    .insert({ ...build, id, photos: photos.map(photo => photo.size), status: "uploading" })
+    .select("id,status").maybeSingle();
+  if (error?.message?.includes("build_daily_limit")) return "limited";
+  if (error !== null || reserved?.id !== id || reserved.status !== "uploading") throw new Error("build_reservation_failed");
+
+  async function currentStatus() {
+    const { data, error } = await db.from("device_builds").select("id,status")
+      .eq("id", id).eq("author_id", build.author_id).eq("device_id", build.device_id).maybeSingle();
+    if (error !== null || data?.id !== id) throw new Error("build_status_unknown");
+    return data.status;
   }
+
+  // A rejected upload must not trigger removal while a sibling is still writing.
+  const stored = await Promise.allSettled(photos.map(async (photo, i) =>
+    db.storage.from(PHOTO_BUCKET).upload(photoPath(id, i), photo.data, { contentType: "image/webp" })));
+  // The SDK's path repeats the request. fullPath is the storage service's object key.
+  if (stored.some((result, index) => result.status === "rejected" || result.value?.error !== null ||
+      result.value.data?.fullPath !== PHOTO_BUCKET + "/" + photoPath(id, index))) {
+    if (await currentStatus() === "uploading") {
+      // Keep the reservation and its photo paths discoverable if removal fails.
+      try {
+        await deletePhotos(id, photos.length);
+        const removed = await db.from("device_builds").delete().eq("id", id).eq("status", "uploading");
+        if (removed.error !== null) throw removed.error;
+      } catch { throw new Error("build_cleanup_failed"); }
+    }
+    throw new Error("build_upload_failed");
+  }
+
+  // Once the transition starts, a lost response can mean the write committed.
+  // Never roll back photos here, even if the read races an in-flight commit.
+  try {
+    const queued = await db.from("device_builds").update({ status: "pending" })
+      .eq("id", id).eq("status", "uploading").select("id,status").maybeSingle();
+    if (queued.error === null && queued.data?.id === id && queued.data.status === "pending") return "ok";
+  } catch { /* Verify the reservation below. */ }
+  if (await currentStatus() === "pending") return "ok";
+  throw new Error("build_queue_unconfirmed");
 }
 
 export async function publishedBuilds(deviceId: string): Promise<PublicBuild[]> {
@@ -64,7 +87,7 @@ export async function removeBuild(id: string, authorId: string): Promise<boolean
 
 export async function deletePhotos(id: string, count: number): Promise<void> {
   const { error } = await feedbackWriter().storage.from(PHOTO_BUCKET).remove(photoPaths(id, count));
-  if (error) throw error;
+  if (error !== null) throw error ?? new Error("photo_deletion_unconfirmed");
 }
 
 /** The stored photo of a published build, or null. */

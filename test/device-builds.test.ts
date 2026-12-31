@@ -21,12 +21,27 @@ import { GET as photo } from "../site/app/api/device-builds/[id]/photos/[n]/rout
 const calls: Array<[string, ...unknown[]]> = [];
 /** Records every step of a Supabase query and answers with `result`. */
 function query(result: unknown) {
+  let operation = "";
   const chain: Record<string, unknown> = {
-    then: (resolve: (value: unknown) => unknown) => Promise.resolve(result).then(resolve),
+    then: (resolve: (value: unknown) => unknown, reject: (error: unknown) => unknown) =>
+      Promise.resolve().then(() => typeof result === "function" ? result(operation) : result).then(resolve, reject),
   };
   for (const name of ["select", "insert", "update", "delete", "eq", "neq", "order", "limit", "maybeSingle"])
-    chain[name] = (...args: unknown[]) => { calls.push([name, ...args]); return chain; };
+    chain[name] = (...args: unknown[]) => { operation ||= name; calls.push([name, ...args]); return chain; };
   return chain;
+}
+function receipt(status: string) {
+  const [, row] = calls.find(([name]) => name === "insert")! as [string, { id: string }];
+  return { error: null, data: { id: row.id, status } };
+}
+function buildStore(overrides: Partial<Record<"insert" | "update" | "select", () => unknown>> = {}) {
+  mocks.from.mockImplementation(() => query((operation: string) => {
+    if (operation === "insert") return overrides.insert ? overrides.insert() : receipt("uploading");
+    if (operation === "update") return overrides.update ? overrides.update() : receipt("pending");
+    if (operation === "select" && calls.some(([name]) => name === "insert"))
+      return overrides.select ? overrides.select() : receipt("uploading");
+    return { error: null, data: [] };
+  }));
 }
 const url = "https://test.local/api";
 const id = "0b9f7a52-6a0e-4a57-9d3c-0a8d3f3f8a11";
@@ -44,8 +59,11 @@ describe("finished builds", () => {
     vi.clearAllMocks(); calls.length = 0;
     mocks.user.mockResolvedValue({ userId: "owner-" + Math.random() });
     mocks.clean.mockResolvedValue({ data: Buffer.from("webp"), size: { w: 1600, h: 1200 } });
-    mocks.from.mockImplementation(() => query({ error: null, data: [] }));
-    mocks.upload.mockResolvedValue({ error: null }); mocks.remove.mockResolvedValue({ error: null });
+    buildStore();
+    mocks.upload.mockImplementation(async (path: string) => ({
+      error: null, data: { path, fullPath: "build-photos/" + path },
+    }));
+    mocks.remove.mockResolvedValue({ error: null });
   });
   it("needs consent, a title and a safe https link", () => {
     expect(buildSchema.safeParse(fields).success).toBe(true);
@@ -61,7 +79,55 @@ describe("finished builds", () => {
     expect(row).toMatchObject({ device_id: "m5stack-stopwatch", status: "uploading", locale: "ja", photos: [{ w: 1600, h: 1200 }, { w: 1600, h: 1200 }] });
     expect(mocks.upload).toHaveBeenCalledTimes(2);
     expect(calls.filter(([name]) => name === "update")).toEqual([["update", { status: "pending" }]]);
+    const update = calls.slice(calls.findIndex(([name]) => name === "update"));
+    expect(update).toContainEqual(["eq", "id", row.id]);
+    expect(update).toContainEqual(["eq", "status", "uploading"]);
+    expect(update).toContainEqual(["select", "id,status"]);
     expect(mocks.notify).toHaveBeenCalledOnce();
+  });
+  it("does not upload without a matching reservation", async () => {
+    buildStore({ insert: () => ({ error: null, data: { id, status: "uploading" } }) });
+    expect((await send()).status).toBe(503);
+    expect(mocks.upload).not.toHaveBeenCalled();
+    expect(mocks.notify).not.toHaveBeenCalled();
+  });
+  it.each([
+    ["no rows", () => ({ error: null, data: null })],
+    ["wrong row", () => ({ error: null, data: { id, status: "pending" } })],
+    ["wrong status", () => receipt("uploading")],
+  ] as const)("withholds the receipt and notification when the update returns %s", async (_, update) => {
+    buildStore({ update });
+    expect((await send()).status).toBe(503);
+    expect(mocks.notify).not.toHaveBeenCalled();
+  });
+  it("recovers a lost update response only from an exact pending readback, without resubmitting", async () => {
+    buildStore({ update: () => Promise.reject(new Error("interrupted")), select: () => receipt("pending") });
+    const result = await send();
+    expect(result.status).toBe(200);
+    expect(await result.json()).toEqual({ received: true });
+    expect(calls.filter(([name]) => name === "update")).toHaveLength(1);
+    const readback = calls.slice(calls.findLastIndex(([name]) => name === "select"));
+    expect(readback).toContainEqual(["eq", "id", receipt("pending").data.id]);
+    expect(readback).toContainEqual(["eq", "device_id", "m5stack-stopwatch"]);
+    expect(mocks.notify).toHaveBeenCalledOnce();
+    expect(mocks.remove).not.toHaveBeenCalled();
+    expect(calls.some(([name]) => name === "delete")).toBe(false);
+  });
+  it.each([
+    ["still uploading", () => receipt("uploading")],
+    ["published", () => receipt("published")],
+    ["declined", () => receipt("declined")],
+    ["different row", () => ({ error: null, data: { id, status: "pending" } })],
+    ["missing row", () => ({ error: null, data: null })],
+    ["incomplete readback", () => ({ data: receipt("pending").data })],
+    ["read unavailable", () => ({ error: new Error("unavailable"), data: null })],
+    ["read rejected", () => Promise.reject(new Error("interrupted"))],
+  ] as const)("leaves photos and row intact on ambiguous queue write and %s", async (_, select) => {
+    buildStore({ update: () => ({ error: new Error("timeout"), data: null }), select });
+    expect((await send()).status).toBe(503);
+    expect(mocks.notify).not.toHaveBeenCalled();
+    expect(mocks.remove).not.toHaveBeenCalled();
+    expect(calls.some(([name]) => name === "delete")).toBe(false);
   });
   it("refuses other sites, signed-out visitors, and missing, extra or unreadable photos", async () => {
     expect((await send({}, 1, { origin: "https://evil.example" })).status).toBe(403);
@@ -83,6 +149,51 @@ describe("finished builds", () => {
     expect(mocks.remove).toHaveBeenCalledOnce();
     expect(calls.some(([name]) => name === "delete")).toBe(true);
     expect(mocks.notify).not.toHaveBeenCalled();
+  });
+  it.each([null, {}, { fullPath: "unrelated/0.webp" }])("requires a receipt for the expected photo path (%j)", async data => {
+    mocks.upload.mockResolvedValueOnce({ error: null, data });
+    expect((await send({}, 2)).status).toBe(503);
+    expect(calls.some(([name]) => name === "update")).toBe(false);
+    expect(mocks.notify).not.toHaveBeenCalled();
+    const row = receipt("uploading").data;
+    expect(mocks.remove).toHaveBeenCalledWith([row.id + "/0.webp", row.id + "/1.webp"]);
+  });
+  it("waits for sibling uploads to settle before cleaning up a rejected upload", async () => {
+    const order: string[] = [];
+    mocks.upload.mockRejectedValueOnce(new Error("upload interrupted")).mockImplementationOnce(async () => {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      order.push("finished");
+      return { error: null };
+    });
+    mocks.remove.mockImplementationOnce(async () => { order.push("removed"); return { error: null }; });
+    expect((await send({}, 2)).status).toBe(503);
+    expect(order).toEqual(["finished", "removed"]);
+    const { data: row } = receipt("uploading");
+    expect(mocks.remove).toHaveBeenCalledWith([`${row.id}/0.webp`, `${row.id}/1.webp`]);
+    const deletion = calls.slice(calls.findIndex(([name]) => name === "delete"));
+    expect(deletion).toContainEqual(["eq", "id", row.id]);
+    expect(deletion).toContainEqual(["eq", "status", "uploading"]);
+    expect(calls.some(([name]) => name === "update")).toBe(false);
+  });
+  it.each(["error", "incomplete response", "rejection"])("retains the reservation when photo cleanup fails by %s", async failure => {
+    mocks.upload.mockResolvedValueOnce({ error: new Error("upload failed") });
+    if (failure === "error") mocks.remove.mockResolvedValueOnce({ error: new Error("cleanup failed") });
+    else if (failure === "incomplete response") mocks.remove.mockResolvedValueOnce({});
+    else mocks.remove.mockRejectedValueOnce(new Error("cleanup interrupted"));
+    expect((await send()).status).toBe(503);
+    expect(mocks.remove).toHaveBeenCalledOnce();
+    expect(calls.some(([name]) => name === "delete")).toBe(false);
+  });
+  it.each([
+    ["already pending", () => receipt("pending")],
+    ["different row", () => ({ error: null, data: { id, status: "uploading" } })],
+    ["unknown", () => ({ error: new Error("unavailable"), data: null })],
+  ] as const)("skips destructive photo cleanup when the reservation is %s", async (_, select) => {
+    buildStore({ select });
+    mocks.upload.mockResolvedValueOnce({ error: new Error("upload failed") });
+    expect((await send()).status).toBe(503);
+    expect(mocks.remove).not.toHaveBeenCalled();
+    expect(calls.some(([name]) => name === "delete")).toBe(false);
   });
   it("lists only published builds and keeps the account ID out", async () => {
     expect((await GET(new Request(url), ctx)).status).toBe(200);

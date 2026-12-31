@@ -27,11 +27,13 @@ const copy = {
     send: "Send for review", sending: "Sending…", preparing: "Preparing photos…",
     sent: "Thank you! Your build is waiting for review.",
     unconfirmed: "We couldn't confirm your submission. Check Your builds before trying again.",
+    mineUnavailable: "We couldn't check your builds. Reconnect and refresh the list before resending.",
+    refresh: "Refresh your builds", noneYet: "No submissions found for this device yet.", checking: "Checking your builds…",
     needPhoto: "Add at least one photo.", tooMany: `You can add up to ${MAX_PHOTOS} photos.`,
     badPhoto: `Try a JPEG, PNG or WebP with at least ${MIN_EDGE} pixels on each side. Crop very long or wide photos first.`,
     e400: "Check the fields. Keep links out of the text and use the link field for an https address.",
     e401: "Please sign in again.", e413: "Those photos are too large. Try fewer or smaller ones.",
-    e429: "You've sent several builds today. Please try again tomorrow.", other: "Could not send your build. Please try again.", offline: "Check your connection and try again.",
+    e429: "You've sent several builds today. Please try again tomorrow.", other: "Could not send your build. Please try again.",
     mine: "Your builds", status: { pending: "Waiting for review", published: "On this page", declined: "Not published" },
     confirm: "Remove this build and its photos?", removeFailed: "Could not remove your build.", removed: "Build removed.",
     by: (name: string) => `By ${name}`, anonymous: "a Hackshop reader", see: "See the maker's page ↗",
@@ -51,11 +53,13 @@ const copy = {
     send: "確認に送る", sending: "送信中…", preparing: "写真を準備中…",
     sent: "ありがとうございます。投稿を受け付けました。現在、編集部の確認待ちです。",
     unconfirmed: "投稿の受付を確認できませんでした。再送する前に、ご自分の投稿一覧をご確認ください。",
+    mineUnavailable: "投稿一覧を確認できませんでした。接続を確認し、再送する前に一覧を更新してください。",
+    refresh: "投稿一覧を更新する", noneYet: "この機種への投稿はまだ見つかりません。", checking: "投稿を確認しています…",
     needPhoto: "写真を1枚以上追加してください。", tooMany: `写真は${MAX_PHOTOS}枚まで追加できます。`,
     badPhoto: `縦横ともに${MIN_EDGE}ピクセル以上のJPEG・PNG・WebPをお試しください。細長い写真は先にトリミングしてください。`,
     e400: "入力内容を確認してください。本文にはリンクを入れず、URL欄に https のアドレスを入力してください。",
     e401: "もう一度ログインしてください。", e413: "写真のサイズが大きすぎます。枚数を減らすか、小さい写真をお試しください。",
-    e429: "本日の投稿数の上限に達しました。明日もう一度お試しください。", other: "送信できませんでした。再度お試しください。", offline: "接続を確認して再度お試しください。",
+    e429: "本日の投稿数の上限に達しました。明日もう一度お試しください。", other: "送信できませんでした。再度お試しください。",
     mine: "自分の投稿", status: { pending: "確認待ち", published: "掲載中", declined: "掲載見送り" },
     confirm: "この作品と写真を削除しますか？", removeFailed: "削除できませんでした。", removed: "作品を削除しました。",
     by: (name: string) => `製作：${name}`, anonymous: "Hackshopの読者", see: "作者のページを見る ↗",
@@ -104,6 +108,7 @@ function BuildsPanel({ id, locale, ready, isSignedIn }: { id: string; locale: Lo
   const [revision, reload] = useState(0);
   const [mine, setMine] = useState<MyBuild[]>([]);
   const [mineRevision, reloadMine] = useState(0);
+  const [mineState, setMineState] = useState<"loading" | "ready" | "failed">("loading");
   const [picked, setPicked] = useState<Picked[]>([]);
   const [busy, setBusy] = useState<"" | "preparing" | "sending">("");
   const [message, setMessage] = useState("");
@@ -130,11 +135,21 @@ function BuildsPanel({ id, locale, ready, isSignedIn }: { id: string; locale: Lo
 
   useEffect(() => {
     const controller = new AbortController();
-    if (!isSignedIn) { setMine([]); return; }
-    fetch(url + "?mine=1", { signal: controller.signal }).then(res => res.ok ? res.json() : { builds: [] })
-      .then(result => { if (!controller.signal.aborted) setMine(result.builds); }).catch(() => undefined);
+    if (!isSignedIn) return;
+    fetch(url + "?mine=1", { signal: controller.signal, cache: "no-store" }).then(res => {
+      if (!res.ok) throw new Error("build_list_unavailable");
+      return res.json();
+    }).then(result => {
+      if (!Array.isArray(result?.builds)) throw new Error("build_list_unavailable");
+      if (!controller.signal.aborted) { setMine(result.builds); setMineState("ready"); }
+    }).catch(() => { if (!controller.signal.aborted) setMineState("failed"); });
     return () => controller.abort();
   }, [url, isSignedIn, mineRevision]);
+
+  function refreshMine() {
+    setMineState("loading");
+    reloadMine(v => v + 1);
+  }
 
   async function pick(event: ChangeEvent<HTMLInputElement>) {
     const input = event.currentTarget;
@@ -186,16 +201,18 @@ function BuildsPanel({ id, locale, ready, isSignedIn }: { id: string; locale: Lo
       }, () => mounted.current);
       if (!mounted.current || !result) return;
       if (result !== "sent") {
-        if (result === "unconfirmed") reloadMine(v => v + 1);
+        // A disconnected response can still have committed. Keep the draft
+        // intact and check the queue before suggesting a second upload.
+        if (result === "unconfirmed" || result === "network" || result === "unavailable") refreshMine();
         setMessage({
           missing_photo: t.needPhoto, invalid_photo: t.badPhoto, invalid_build: t.e400,
           sign_in_required: t.e401, too_large: t.e413, rate_limited: t.e429,
-          unconfirmed: t.unconfirmed, network: t.offline,
-          unknown_device: t.other, forbidden: t.other, unavailable: t.other, other: t.other,
+          unconfirmed: t.unconfirmed, network: t.unconfirmed,
+          unknown_device: t.other, forbidden: t.other, unavailable: t.unconfirmed, other: t.other,
         }[result]);
         return;
       }
-      setPicked([]); form.reset(); setMessage(t.sent); reloadMine(v => v + 1);
+      setPicked([]); form.reset(); setMessage(t.sent); refreshMine();
     } finally {
       working.current = false;
       if (mounted.current) setBusy("");
@@ -208,7 +225,7 @@ function BuildsPanel({ id, locale, ready, isSignedIn }: { id: string; locale: Lo
       const res = await fetch(`${url}?build=${build.id}`, { method: "DELETE" });
       if (!res.ok) throw new Error();
       setBuilds(current => current?.filter(item => item.id !== build.id) ?? null);
-      setMessage(t.removed); reloadMine(v => v + 1);
+      setMessage(t.removed); refreshMine();
     } catch { setMessage(t.removeFailed); }
   }
 
@@ -220,9 +237,6 @@ function BuildsPanel({ id, locale, ready, isSignedIn }: { id: string; locale: Lo
           <ul className={styles.grid}>{builds.map(build => <BuildCard key={build.id} build={build} locale={locale} />)}</ul></>
         : builds && <p>{t.empty}</p>}
     </div>
-    {mine.length > 0 && <div className={styles.mine}><h3>{t.mine}</h3><ul>{mine.map(build => <li key={build.id}>
-        <span>{build.title}</span><small>{t.status[build.status]}</small>
-        <button type="button" data-agent-danger="true" onClick={() => remove(build)}>{t.remove}</button></li>)}</ul></div>}
     {!ready ? null : isSignedIn ? <details className={styles.send} onToggle={event => {
       if (event.currentTarget.open) metrics.open();
     }}>
@@ -252,5 +266,18 @@ function BuildsPanel({ id, locale, ready, isSignedIn }: { id: string; locale: Lo
       : clerkEnabled ? <SignInButton><button ref={node => { cta.current = node; }} className={panel.button}
           type="button" onClick={metrics.signIn}>{t.signIn}</button></SignInButton> : <p>{t.noSignIn}</p>}
     <p role="status">{message}</p>
+    {isSignedIn && (mine.length > 0 || mineState === "failed" || message === t.unconfirmed) &&
+      <div className={styles.mine} aria-live="polite">
+        <h3>{t.mine}</h3>
+        {mineState === "failed" ? <p>{t.mineUnavailable}</p> :
+          mineState === "loading" ? <p>{t.checking}</p> :
+          mine.length === 0 ? <p>{t.noneYet}</p> :
+          <ul>{mine.map(build => <li key={build.id}>
+            <span>{build.title}</span><small>{t.status[build.status]}</small>
+            <button type="button" data-agent-danger="true" onClick={() => remove(build)}>{t.remove}</button>
+          </li>)}</ul>}
+        {mineState !== "loading" && (mineState === "failed" || message === t.unconfirmed) &&
+          <button type="button" data-mine-retry={mineState === "failed" ? "" : undefined} onClick={refreshMine}>{t.refresh}</button>}
+      </div>}
   </section>;
 }

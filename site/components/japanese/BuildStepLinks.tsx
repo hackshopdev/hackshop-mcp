@@ -100,16 +100,22 @@ function references(plan: BuildPlan, step: BuildPlanStep): Reference[] {
   return [...refs.values()].sort((a, b) => Number(!!a.installer) - Number(!!b.installer));
 }
 
-export function BuildStepLinks({ plan, step }: { plan: BuildPlan; step: BuildPlanStep }) {
+export function BuildStepLinks({ plan, step, saved = false }: { plan: BuildPlan; step: BuildPlanStep; saved?: boolean }) {
   const refs = references(plan, step);
-  if (!refs.length) return null;
+  const linux = plan.platform_id === "muse-linux" && (step.id === "install" || step.id === "pair");
+  if (!refs.length && !linux) return null;
   const name = step.title_ja ?? hardwareSteps[step.id]?.[0] ?? step.title;
   return <>
+    {linux && step.commands.length > 0 && <div className={styles.terminal} data-linux-step={step.id}>
+      {step.id === "install" && <p>新しい作業用フォルダで、1行ずつ確認しながら実行します。ダウンロードに失敗した場合や、内容が分からない場合はそこで止めてください。lessはqキーで閉じます。</p>}
+      {step.commands.map(command => <pre key={command} dir="ltr"><code>{command}</code></pre>)}
+    </div>}
     {refs.some(ref => ref.installer) && <p>書き込みツールを使う前に、バックアップの要否と復旧手順を確認してください。不明な点があれば作業を止めます。</p>}
     {step.id === "print" && <p>造形や発注の前に、図面と造形条件を確認してください。材料や寸法の許容差は造形サービスによって異なります。</p>}
     <div className={styles.links} role="group" aria-label={`「${name}」の参考資料`}>
       {refs.map(({ href, title, source, file }) => {
         if (file) return <BuildFileLink key={href} href={href} title={title} deviceId={plan.device_id} format={file} />;
+        if (saved && href === "#step-print") href = "#step-" + (plan.steps.findIndex(item => item.id === "print") + 1);
         const external = href.startsWith("https://");
         const shop = external && sellerClick(href, "/ja/build/" + plan.device_id);
         return <a key={href} href={href} data-shop-device={shop ? plan.device_id : undefined}
