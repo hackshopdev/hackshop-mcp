@@ -16,18 +16,18 @@ type Variant = "inline" | "panel";
 // "My builds" (with a count of builds saved in this browser) and Sign in.
 // Rendered in the header row and again in the mobile menu panel.
 export function ProjectNav({
+  count,
   className,
   variant = "inline",
   onNavigate,
   locale = "en",
 }: {
+  count: number;
   className?: string;
   variant?: Variant;
   onNavigate?: () => void;
   locale?: "en" | "ja";
 }) {
-  const count = useLocalProjectCount();
-
   return (
     <div className={`${variant === "panel" ? styles.projectPanel : styles.projectInline} ${className ?? ""}`}>
       <Link
@@ -47,7 +47,8 @@ export function ProjectNav({
   );
 }
 
-function useLocalProjectCount(): number {
+// One subscription for the desktop row, compact shortcut and menu.
+export function useLocalProjectCount(): number {
   const { userId } = useUser();
   const [count, setCount] = useState(0);
   useEffect(() => {

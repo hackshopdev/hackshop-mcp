@@ -476,9 +476,9 @@ function museFeatures(board: PlatformBoard, locale: DeviceLocale): string[] {
 export function deviceSources(device: DeviceEntry, listings: PlatformListing[], locale: DeviceLocale): DeviceSource[] {
   const ja = locale === "ja";
   const out: DeviceSource[] = [];
-  const add = (url: string | null | undefined, kind: DeviceSourceKind, kindLabel: string, version?: string) => {
+  const add = (url: string | null | undefined, kind: DeviceSourceKind, kindLabel: string, version?: string, title?: string) => {
     if (!url || !/^https?:\/\//.test(url) || out.some((source) => source.url === url)) return;
-    out.push({ url, label: sourceLabel(url) + (version ? " · " + version : ""), kind, kindLabel });
+    out.push({ url, label: (title ?? sourceLabel(url)) + (version ? " · " + version : ""), kind, kindLabel });
   };
   // Some catalog products double as the manufacturer's reference. Preserve
   // the seller label when deduplicating those links.
@@ -495,7 +495,14 @@ export function deviceSources(device: DeviceEntry, listings: PlatformListing[], 
     add(board.flash?.source, "flash", SOURCE_KIND.flash[locale]);
     add(platform.docs_url, "platform", ja ? `${platform.name} の公式資料` : `${platform.name} documentation`);
   }
-  add((renderSources as Record<string, { source?: string }>)[device.id]?.source, "render", SOURCE_KIND.render[locale]);
+  const render = (renderSources as Record<string, {
+    source: string; sourceJa?: string; sourceLabel?: string; sourceLabelJa?: string;
+  }>)[device.id];
+  if (render) {
+    const url = ja ? render.sourceJa ?? render.source : render.source;
+    const label = ja ? render.sourceLabelJa ?? render.sourceLabel : render.sourceLabel;
+    add(url, "render", SOURCE_KIND.render[locale], undefined, label);
+  }
   // Two links into one site or repository need link text that tells them apart.
   const shared = (label: string) => out.filter((source) => source.label === label).length > 1;
   return out.map((source) => shared(source.label)

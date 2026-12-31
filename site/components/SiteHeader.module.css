@@ -289,6 +289,23 @@ main:has(> .header) {
   text-decoration: none;
 }
 
+.header .saved {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--hs-text);
+}
+
+.header .saved:hover { text-decoration: underline; }
+.startShort { display: none; }
+
 .menuButton {
   display: none;
   flex: 0 0 auto;
@@ -574,6 +591,23 @@ main:has(> .header) {
   }
   .header .brand { font-size: 17px; gap: 6px; }
   .header .cta { padding-inline: 9px; }
+}
+
+/* Only shorten the start label for returning readers on small screens.
+   Keep every touch target at least 44px wide, with no overlapping margins. */
+@media (max-width: 520px) {
+  .inner[data-saved-link] { width: calc(100% - 16px); gap: 6px; }
+  .inner[data-saved-link] .search { margin: 0; }
+  .inner[data-saved-link] .cta { padding-inline: 10px; }
+  .startFull { display: none; }
+  .startShort { display: inline; }
+}
+
+@media (max-width: 375px) {
+  .inner[data-saved-link] { gap: 4px; }
+  .inner[data-saved-link] .brand { font-size: 16px; }
+  .inner[data-saved-link] .mark { display: none; }
+  .inner[data-saved-link] .cta { padding-inline: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

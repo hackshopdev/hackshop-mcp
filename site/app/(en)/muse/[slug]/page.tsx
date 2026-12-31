@@ -157,7 +157,7 @@ export default async function BoardPage({ params }: Props) {
                 {isLinux ? "Open the build & setup guide" : "Open the build & flash guide"}
               </Link>
               {buyUrl ? (
-                <a className={ui.linkArrow} href={buyUrl} data-shop-device={row.device.id} target="_blank" rel="noreferrer">
+                <a className={ui.linkArrow} href={buyUrl} data-shop-device={row.device.id} data-shop-kind="board" target="_blank" rel="noreferrer">
                   {hint ? "View at" : "Buy from"} {hostOf(buyUrl)}
                 </a>
               ) : null}
@@ -221,7 +221,7 @@ export default async function BoardPage({ params }: Props) {
                         {url && part.kind === "printed" ? (
                           <a href={url} download aria-label={`Download ${part.name} (STL)`}>Download STL</a>
                         ) : url ? (
-                          <a href={url} target="_blank" data-shop-device={row.device.id} rel="noreferrer"
+                          <a href={url} target="_blank" data-shop-device={row.device.id} data-shop-kind={part.kind} rel="noreferrer"
                             aria-label={`${part.buy_url ? "Buy" : "Find"} ${part.name}`}>
                             {part.buy_url ? "Buy" : "Find"}
                           </a>

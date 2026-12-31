@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { affiliateTagsFromEnv, kitCards, type HardwareKit } from "@/lib/hardware-kits";
+import { sellerSelection } from "@/lib/store-links";
 import { KitStoreLink } from "./KitStoreLink";
 import styles from "./HardwareKitStrip.module.css";
 
@@ -28,39 +29,44 @@ export function HardwareKitStrip({
         <p>{intro}</p>
       </div>
       <div className={styles.kitGrid}>
-        {kitCards(items, locale, tags).map((card) => (
-          <article key={card.id} className={styles.kitCard}>
-            <div className={styles.kitCardHead}>
-              <h3>{card.name}</h3>
-              {card.priceLabel ? <span className={styles.kitPrice}>{card.priceLabel}</span> : null}
-            </div>
-            <p className={styles.kitWhy}>{card.why}</p>
-            <div className={styles.kitActions}>
-              {card.seller ? (
-                <KitStoreLink href={card.seller.url} item={card.id} retailer="seller" surface={surface} className={styles.kitBuyPrimary}>
-                  {ja ? `${card.seller.label} で見る ↗` : `Buy from ${card.seller.label} ↗`}
+        {kitCards(items, locale, tags).map((card) => {
+          const kind = card.page?.kind === "board" ? "board" : "part";
+          const hint = kind === "board" && sellerSelection(card.id, locale);
+          const offer = { item: card.id, kind, surface } as const;
+          return (
+            <article key={card.id} className={styles.kitCard}>
+              <div className={styles.kitCardHead}>
+                <h3>{card.name}</h3>
+                {card.priceLabel ? <span className={styles.kitPrice}>{card.priceLabel}</span> : null}
+              </div>
+              <p className={styles.kitWhy}>{card.why}{hint && <> {hint}</>}</p>
+              <div className={styles.kitActions}>
+                {card.seller ? (
+                  <KitStoreLink href={card.seller.url} {...offer} retailer="seller" className={styles.kitBuyPrimary}>
+                    {ja ? `${card.seller.label} で見る ↗` : `${hint ? "View at" : "Buy from"} ${card.seller.label} ↗`}
+                  </KitStoreLink>
+                ) : null}
+                <KitStoreLink href={card.amazonUrl} {...offer} retailer="amazon" className={card.seller ? styles.kitBuySecondary : styles.kitBuyPrimary}>
+                  {ja ? "Amazon.co.jp で探す ↗" : "Search Amazon ↗"}
                 </KitStoreLink>
-              ) : null}
-              <KitStoreLink href={card.amazonUrl} item={card.id} retailer="amazon" surface={surface} className={card.seller ? styles.kitBuySecondary : styles.kitBuyPrimary}>
-                {ja ? "Amazon.co.jp で探す ↗" : "Search Amazon ↗"}
-              </KitStoreLink>
-              {ja ? card.overseas ? (
-                <KitStoreLink href={card.overseas.url} item={card.id} retailer="seller" surface={surface} className={styles.kitBuySecondary}>
-                  {`${card.overseas.label}（海外） ↗`}
-                </KitStoreLink>
-              ) : null : (
-                <KitStoreLink href={card.ebayUrl} item={card.id} retailer="ebay" surface={surface} className={styles.kitBuySecondary}>
-                  Search eBay ↗
-                </KitStoreLink>
-              )}
-              {card.page && surface !== card.page.href.slice(1).replace("tools/", "tool:") ? (
-                <Link href={(ja ? "/ja" : "") + card.page.href} className={styles.kitBuildLink}>
-                  {card.page.kind === "tool" ? (ja ? "ポートを調べる" : "Port finder") : ja ? "ボードの詳細" : "Board details"} →
-                </Link>
-              ) : null}
-            </div>
-          </article>
-        ))}
+                {ja ? card.overseas ? (
+                  <KitStoreLink href={card.overseas.url} {...offer} retailer="seller" className={styles.kitBuySecondary}>
+                    {`${card.overseas.label}（海外） ↗`}
+                  </KitStoreLink>
+                ) : null : (
+                  <KitStoreLink href={card.ebayUrl} {...offer} retailer="ebay" className={styles.kitBuySecondary}>
+                    Search eBay ↗
+                  </KitStoreLink>
+                )}
+                {card.page && surface !== card.page.href.slice(1).replace("tools/", "tool:") ? (
+                  <Link href={(ja ? "/ja" : "") + card.page.href} className={styles.kitBuildLink}>
+                    {card.page.kind === "tool" ? (ja ? "ポートを調べる" : "Port finder") : ja ? "ボードの詳細" : "Board details"} →
+                  </Link>
+                ) : null}
+              </div>
+            </article>
+          );
+        })}
       </div>
       <p className={styles.kitDisclosure}>
         {ja

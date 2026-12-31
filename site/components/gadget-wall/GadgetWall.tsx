@@ -207,7 +207,7 @@ function Card({ open, sheet, locale, close, hold }: { open: Open; sheet: Sheet; 
           {item.builds ? <Link className={styles.dim} href={`${item.href}#uses`} prefetch={false}>{copy.builds(item.builds, more)}</Link> : null}
         </div>
         {[item.buy, item.alternateBuy].map(buy => buy && (
-          <a key={buy.href} className={styles.buy} href={buy.href} target="_blank" rel={buy.paid ? "sponsored noopener" : "noopener nofollow"} data-shop-device={item.id}
+          <a key={buy.href} className={styles.buy} href={buy.href} target="_blank" rel={buy.paid ? "sponsored noopener" : "noopener nofollow"} data-shop-device={item.id} data-shop-kind="board"
             onClick={() => track("store_link_clicked", { kind: "gadget_wall", seller: buy.seller, device_id: item.id })}>
             {buy.label}
           </a>

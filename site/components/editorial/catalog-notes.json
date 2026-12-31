@@ -56,8 +56,8 @@
     "ja": "Rebbleで文字盤を作る題材としてPebble Timeは今も面白い端末です。終日身に着ける前提なら、中古品を選ぶ際に充電後の電池持ちも聞いておきましょう。"
   },
   "chromecast-1st-gen": {
-    "en": "The original Chromecast is an inexpensive HDMI display experiment if you already have a spare TV. Match the first-generation stick to the historical project before counting on custom software.",
-    "ja": "余ったテレビを情報表示に生かす実験なら初代Chromecastが候補です。旧プロジェクトに合わせる場合は、UltraやAudioではなく対象の初代スティックかを確かめましょう。"
+    "en": "Check the label on the HDMI stick for H2G2-42. Google ended support for the first Chromecast, including security updates. Read the release notes before relying on older community projects.",
+    "ja": "HDMIスティックの型番がH2G2-42か確認しましょう。Googleは初代Chromecastのサポートを終了し、セキュリティ更新も停止しています。古い作例を試す前に、Googleのリリースノートを確認してください。"
   },
   "dell-wyse-5070": {
     "en": "For a quiet desk-side Linux host, the fanless Wyse 5070 is worth a look. A USB boot lets you check the actual second-hand unit before installing anything on its internal storage.",

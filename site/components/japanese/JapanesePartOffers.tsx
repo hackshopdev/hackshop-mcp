@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { BuildFileLink } from "./BuildFileLink";
 import { track } from "@/lib/analytics";
 import { sellerCapacity, sellerSelection } from "@/lib/store-links";
 import { overseasStoreLabel, yen } from "@/lib/japanese-sellers";
@@ -12,13 +13,13 @@ export function JapanesePartOffers({ item, deviceId, surface }: { item: Japanese
   const hint = item.kind === "board" && sellerSelection(deviceId, "ja");
   const capacity = item.kind === "board" ? sellerCapacity(deviceId) : undefined;
   const link = (href: string, retailer: "jp" | "amazon_jp" | "overseas", children: ReactNode) => (
-    <a href={href} target="_blank" rel="noreferrer" data-shop-device={deviceId}
+    <a href={href} target="_blank" rel="noreferrer" data-shop-device={deviceId} data-shop-kind={item.kind}
       onClick={() => track("part_link_clicked", { device_id: deviceId, kind: item.kind, retailer, cta_surface: surface })}>
       {children} ↗
     </a>
   );
   if (item.kind === "printed") {
-    return item.printUrl ? <div className={styles.offers}><p><a href={item.printUrl}>造形データ</a></p></div> : null;
+    return item.printUrl ? <div className={styles.offers}><p><BuildFileLink href={item.printUrl} title="造形データ（STL）" deviceId={deviceId} format="stl" /></p></div> : null;
   }
   return (
     <div className={styles.offers}>

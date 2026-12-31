@@ -23,6 +23,7 @@ export function StoreLinkOut({
   return (
     <a
       href={href} data-shop-device={event.device_id}
+      data-shop-kind={event.device_id ? (event.kind === "part" ? "part" : "board") : undefined}
       className={className}
       title={title}
       target="_blank"

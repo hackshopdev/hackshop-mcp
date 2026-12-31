@@ -375,11 +375,11 @@
     "brick_provenance": "community-reported",
     "last_verified": "2026-05-04",
     "firmware_links": [
-      "https://wiki.exotic.org.uk/wiki/Chromecast",
+      "https://support.google.com/chromecast/answer/7124014",
       "https://github.com/team-eureka"
     ],
     "community_size_bucket": "small",
-    "notes": "$5-15 on eBay. Original Chromecast (not Ultra/Audio). Linux-based; community 'eureka-rom' projects exist for full control. HDMI output for an ambient TV display.",
+    "notes": "Original Chromecast HDMI stick (H2G2-42). Google ended support, including security updates. Check the model label and read Google's notice before considering historical community projects. Older instructions may no longer work.",
     "est_used_price_usd_min": 5,
     "est_used_price_usd_max": 15,
     "est_setup_hours_min": 2,
