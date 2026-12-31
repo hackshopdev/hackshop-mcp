@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { categories, evidence, recordTitle } from "@/app/ja/reverse-engineering/ContentEvidence";
+import { categories, evidence, recordDescription, recordTitle } from "@/app/ja/reverse-engineering/ContentEvidence";
 import { More } from "@/components/catalogue/Catalogue";
 import catalogue from "@/components/catalogue/catalogue.module.css";
 import ui from "@/components/ui.module.css";
@@ -72,8 +72,8 @@ export function EvidenceCard({ example, locale = "en" }: { example: ReverseEngin
           {ja ? `${categories[example.category]} ／ ${example.device_name}` : example.device_name}
         </p>
       </div>
-      <More label={ja ? "対象機種とリスク" : "What it does, risks and sources"}>
-        {ja ? null : (
+      <More label={ja ? "概要・対象機種とリスク" : "What it does, risks and sources"}>
+        {ja ? <p>{recordDescription(example)}</p> : (
           <>
             <p>{example.summary}</p>
             <div>
