@@ -14,7 +14,8 @@ export function StartHere({ path, locale, placement }: { path: string; locale: U
   if (!copy || (copy.endOnly && placement === "top")) return null;
   const ja = locale === "ja";
   const headingId = `start-here-${placement}`;
-  const href = copy.link && (ja && copy.link.href.startsWith("/") ? "/ja" + copy.link.href : copy.link.href);
+  const target = ja ? copy.link?.jaHref ?? copy.link?.href : copy.link?.href;
+  const href = ja && target?.startsWith("/") ? "/ja" + target : target;
   return (
     <section className={styles.block} aria-labelledby={headingId} data-start-here={placement}>
       <h2 id={headingId} className={styles.heading}>{copy.heading[locale]}</h2>

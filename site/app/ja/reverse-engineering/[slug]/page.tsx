@@ -62,13 +62,14 @@ export default async function Page({ params }: Props) {
     <RelatedGuides locale="ja" from="reverse-engineering" device={p.catalog_device_ids[0]} contained />
   </>;
   const related = getRelatedReverseEngineeringExamples(p, 3);
+  const isStackChan = p.id === "m5stack-stackchan-muse-body";
+  const start = <StartHere path={"/reverse-engineering/" + p.id} locale="ja" placement="top" />;
   return <ContentPage category={categories[p.category]} title={recordTitle(p)} intro={recordDescription(p)}
-    picture={<TeardownPicture example={p} locale="ja" />}>
+    action={isStackChan ? start : undefined} picture={<TeardownPicture example={p} locale="ja" />}>
     <MakeThis deviceIds={p.catalog_device_ids} locale="ja" surface="library_page" />
     <DeviceUsesLinks deviceIds={p.catalog_device_ids} locale="ja" from={`/reverse-engineering/${p.id}`} />
-    <StartHere path={"/reverse-engineering/" + p.id} locale="ja" placement="top" />
+    {!isStackChan && start}
     <BuildShort path={`/reverse-engineering/${p.id}`} locale="ja" />
-    {p.id === "m5stack-stackchan-muse-body" && <p><Link href="/ja/resources/stackchan-muse">スタックチャンにMuseを入れる手順を日本語で読む →</Link></p>}
     <section className={styles.warningCard} data-risk={p.risk_level} aria-labelledby="warnings-title">
       <h2 id="warnings-title">作業前の注意（バックアップ・復旧・互換性）</h2>
       <ul>{p.warnings.length

@@ -23,6 +23,7 @@ export function HardwareLink({ href, children }: { href: string; children: React
 export function HardwareParts({ plan }: { plan: BuildPlan }) {
   const list = japaneseShoppingList(plan);
   const usd = plan.shopping_list.est_total_usd;
+  const boardDate = plan.shopping_list.board_price_checked;
   return <section className={styles.section} id="parts">
     <h2>部品と国内の購入先</h2>
     <JapaneseListTotal list={list} />
@@ -31,7 +32,8 @@ export function HardwareParts({ plan }: { plan: BuildPlan }) {
       <JapanesePartOffers item={item} deviceId={plan.device_id} surface="build_page_ja" />
     </li>)}</ul>
     <p className={styles.meta}>
-      {usd == null ? "" : `海外ショップでそろえる場合の概算は US${formatUsd(usd)} です（${plan.shopping_list.price_checked}確認）。`}
+      {usd == null ? "" : `海外ショップでそろえる場合の概算は US${formatUsd(usd)} です（部品価格は${plan.shopping_list.price_checked}確認）。`}
+      {boardDate && `海外ショップの本体価格は${boardDate}に確認しました。`}
       価格と在庫は確認日時点のものです。注文前に販売店で型番、在庫、送料を確認してください。
     </p>
   </section>;

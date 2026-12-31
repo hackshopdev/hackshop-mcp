@@ -83,6 +83,22 @@ const SELECTIONS: Readonly<Record<string, { en: string; ja: string }>> = {
     en: "Check for the original RG35XX. The Plus and 2024 editions use different hardware.",
     ja: "初代RG35XXか確認してください。Plusと2024年版はハードウェアが異なります。",
   },
+  "m5stack-stackchan": {
+    en: "Look for the K151 robot with its motorized base. A CoreS3 on its own uses a different Muse target.",
+    ja: "首振り台座付きのK151が対象です。CoreS3単体とはMuseの書き込み先が異なります。",
+  },
+  "seeed-reterminal-e1003": {
+    en: "Choose the 10.3-inch E1003 (100090602). The panel supports touch, but Muse does not use touch on this model.",
+    ja: "10.3インチのE1003（100090602）です。画面はタッチ対応ですが、この機種のMuseではタッチ操作ができません。",
+  },
+  "seeed-xiao-nrf54l15-sense": {
+    en: "Choose the Sense version (101991422) for its microphone. The standard board sends a test tone in Muse.",
+    ja: "マイク付きのSense版（101991422）を選んでください。通常版ではMuseに音声の代わりにテスト音が送られます。",
+  },
+  "seeed-sensecap-watcher": {
+    en: "This W1-A is the clear AI Vision Edition. Seeed says it cannot run XiaoZhi AI Chatting firmware.",
+    ja: "このW1-Aは透明ケースのAI Vision版です。SeeedによるとXiaoZhi AI Chatting用ファームウェアには非対応です。",
+  },
   "freenove-fnk0104b": {
     en: "Check for FNK0104B with touch. The family page also lists FNK0104A without touch.",
     ja: "タッチ対応のFNK0104Bを選んだか確認してください。FNK0104Aはタッチ非対応です。",

@@ -134,6 +134,10 @@ export function StoreCard({
           {total ? <span className={catalogue.priceNote}>{total}</span> : null}
         </p>
         {shops[0]?.inStock && <p className={catalogue.meta}>{shops[0].product}（{japaneseDate(shops[0].checked)}確認）</p>}
+        {!shops[0]?.inStock && board.board_price_checked && board.est_board_usd !== null &&
+          primary && retailerLabel(primary.url) !== "Amazon" && <p className={catalogue.meta}>
+            {ja ? `海外ショップの本体価格（${japaneseDate(board.board_price_checked)}確認）` : `Board price checked ${board.board_price_checked}`}
+          </p>}
         {hint && !shops[0]?.inStock && <p className={catalogue.meta}>{hint}</p>}
         {board.support === "possible" || (board.stock && !shops[0]?.inStock) ? (
           <p className={catalogue.pills}>

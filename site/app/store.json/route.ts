@@ -23,7 +23,7 @@ export async function GET() {
     url: "https://www.hackshop.dev/store",
     updated_at: new Date().toISOString(),
     price_checked: PRICE_CHECKED,
-    prices_note: `Prices are estimates checked on ${PRICE_CHECKED}, rounded up to the dollar, before shipping and tax.`,
+    prices_note: `Parts price review ${PRICE_CHECKED}. See board_price_checked on each board for its review date. Estimates exclude shipping and tax.`,
     purchase_policy: `hackshop doesn't sell hardware; every link goes to a seller or a search page. ${PURCHASE_POLICY}`,
     ebay_live: live,
     difficulty_levels: DIFFICULTY_LEVELS,

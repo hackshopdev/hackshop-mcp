@@ -84,6 +84,7 @@ export function buildAnchor(hash: string): string | null {
 
 const hardwareSurfaces = new Set([
   "device_page", "build_page", "ja_build", "board_page", "board_page_ja", "model_page", "muse_table", "muse_card",
+  "start_top:m5stack-stackchan-muse-body", "start_end:stackchan-muse",
 ]);
 
 /** Offer only an unfinished local copy of the same project. Never infer a match

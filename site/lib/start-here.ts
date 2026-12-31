@@ -19,7 +19,7 @@ export interface StartHereCopy {
   intro: Text;
   options: StartOption[];
   /** A page or an in-page heading, for readers who are not ready to start. English form of the path. */
-  link?: { href: string; label: Text };
+  link?: { href: string; jaHref?: string; label: Text };
   /** Shown only after the article, for readers who came with another question. */
   endOnly?: boolean;
 }
@@ -162,6 +162,24 @@ export const START_HERE: Readonly<Record<string, StartHereCopy>> = {
       note: { en: "Save the parts list and checklist in this browser.", ja: "部品表とチェックリストをこのブラウザーに保存します。" },
     }],
     link: { href: "#backup", label: { en: "Review the backup steps", ja: "バックアップ手順を確認する" } },
+  },
+  "/reverse-engineering/m5stack-stackchan-muse-body": {
+    heading: { en: "Have the moving StackChan kit?", ja: "首が動くスタックチャンをお持ちですか？" },
+    intro: {
+      en: "Look for K151 with a motorized base. A standalone CoreS3 uses different firmware. Before changing it, back up the original.",
+      ja: "首振り台座付きのK151が対象です。CoreS3単体とはファームウェアが異なります。書き換える前に必ずバックアップを取ってください。",
+    },
+    options: [{
+      ...STACKCHAN, owned: true,
+      note: {
+        en: "Save the parts and steps in this browser. No sign-in or flashing required to save.",
+        ja: "部品表と手順をこのブラウザーに保存します。保存時にログインや書き込みは不要です。",
+      },
+    }],
+    link: {
+      href: "/muse/stackchan", jaHref: "/resources/stackchan-muse",
+      label: { en: "Check kit compatibility and recovery", ja: "バックアップと復元の手順を読む" },
+    },
   },
   "/resources/stackchan-muse": {
     endOnly: true,
