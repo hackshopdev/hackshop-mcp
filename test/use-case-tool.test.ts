@@ -12,6 +12,23 @@ const search = (query: string, kind?: BuildGuideKind, limit = 10) =>
 
 describe("find_build_guides task comparisons", () => {
   it.each([
+    "Can I reuse my old Echo Dot as a Bluetooth speaker?",
+    "use an old Echo as a kitchen timer",
+    "How do I reuse an old Echo?",
+  ])("does not rank unrelated devices for generic reuse wording in %s", query => {
+    const context = { ...ctx, catalog: [], platforms: [], printablesFor: () => [] };
+    for (const execute of [executeCoreTool, executeSiteTool]) {
+      expect(execute("find_build_guides", { query }, context)).toMatchObject({
+        output: { matches: [], returned: 0, comparisons: [{ slug: "reuse-an-echo" }] },
+      });
+    }
+  });
+  it("still finds supported reuse tasks by model and phrase", () => {
+    expect(search("How can I reuse an old Kindle?").matches[0].id).toBe("kindle-home-assistant-dashboard");
+    expect(search("古いKindleを再利用").matches[0].id).toBe("kindle-home-assistant-dashboard");
+    expect(search("Reuse my old phone as a camera").matches[0].id).toBe("camera-rover");
+  });
+  it.each([
     ["Can I reuse my old Echo Dot as a Bluetooth speaker?", "reuse-an-echo"],
     ["How do I use an Echo with Home Assistant?", "reuse-an-echo"],
     ["What can I do with an old Amazon Echo?", "reuse-an-echo"],

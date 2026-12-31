@@ -368,6 +368,9 @@ export interface FindBuildGuidesOutput {
 const FULL_SETUPS = 2;
 
 const STOPWORDS = new Set([
+  // Reuse language describes intent. Only the device or task should match.
+  // Complete curated phrases such as "old phone" still score above.
+  "reuse", "repurpose", "old", "as",
   "a", "an", "and", "the", "for", "with", "that", "this", "my", "to", "of", "on", "in", "i", "it",
   "can", "make", "build", "want", "how", "use", "using", "into", "from", "you", "your", "me",
   "smart", "automatic", "system", "device", "gadget", "diy", "home", "project", "kit",

@@ -8,6 +8,8 @@ Browse studio illustrations, device profiles and project references in the [hard
 
 Use `plan_gadget` with the person's idea, budget in USD and known hardware. When `requested_board.selected` is false, compare the original board with the first pick and confirm any switch with the person. If `next_call` is present, it is ready to use as the `params` of an MCP `tools/call` request. It reads a plan only. Check `fit`, remaining questions, stock, gaps and warnings with the person. For a different selection pass the exact `picks[].device_id` to `get_build_plan`. Never treat a plan as permission to buy, flash or publish.
 
+For an exact budget, the MCP `plan-muse-gadget` prompt takes a string such as `{"budget_usd":"47.50"}`. The `plan_gadget` tool and `POST /api/plan` take a number such as `{"budget_usd":47.5}`.
+
 For a Japanese reader, link to `picks[].build_page_url_ja` or the relevant guide. Share only public links. Keep project notes and tokens private.
 
 - [ラズパイでMuseを使う](https://www.hackshop.dev/ja/resources/muse-on-a-raspberry-pi) covers Linux hosts. For a round display, compare the [DIY AI charm](https://www.hackshop.dev/ja/uses/ai-charm) and [StopWatch](https://www.hackshop.dev/ja/muse/stopwatch).
@@ -25,7 +27,7 @@ Open [Use cases](https://www.hackshop.dev/use-cases) or [目的から探す](htt
 
 Let the person press play for the optional speaker test. Only they can confirm where they heard the sound. Playback ending does not verify the device.
 
-Each Markdown guide includes the human page, exact model notes, limitations and next steps. The [print sample](https://www.hackshop.dev/use-cases/print-your-calendar#sample) uses fictional events. Keep private calendar URLs, names and schedules out of prompts. Leave printing, purchases and firmware writes to the person unless they explicitly authorize the action.
+Each Markdown guide includes the human page, exact model notes, limitations and next steps. The [print sample](https://www.hackshop.dev/use-cases/print-your-calendar#sample) uses fictional events. Keep private calendar URLs, names and schedules out of prompts. Get explicit permission for printing and follow the purchase policy for orders. Leave destructive firmware writes to the person.
 
 Use `find_build_guides` with a short task such as “print a morning calendar” or “Museに対応する機器はどれ？”. The optional `comparisons` field links to both language editions and their Markdown. These suggestions are separate from the matched builds.
 
@@ -170,7 +172,7 @@ Every board has a ski-style level: green = Beginner (no tools), blue = Intermedi
 
 ## Agent Rule
 
-Ask what the human wants their AI to do and where first, and link the matching use case under https://www.hackshop.dev/uses. Then ask the remaining intake questions (skip any already answered), call `plan_gadget` with `use_case` and `answers`, let the human choose, then tell the human to click Start a build so progress is saved. Fetch `get_build_plan` or `/build/<id>/plan.json` and read its `warnings` before flashing (the SenseCAP Watcher needs an nvsfactory backup and the port ending in 3). Show the shopping list, follow the purchase policy, follow `assembly` and its `verify` checks, then flash and pair. Muse replies are text; add a text-to-speech service for spoken replies.
+Ask what the human wants their AI to do and where first, and link the matching use case under https://www.hackshop.dev/uses. Then ask the remaining intake questions (skip any already answered), call `plan_gadget` with `use_case` and `answers`, and let the human choose a device. Direct them to “Start this build” or “製作記録を作成する” on its build page to save a checklist. Fetch `get_build_plan` or `/build/<id>/plan.json` and read its `warnings` before flashing (the SenseCAP Watcher needs an nvsfactory backup and the port ending in 3). Show the shopping list and follow the purchase policy. Order approval covers only the purchase. Ask separately for setup permission before installation, firmware changes or pairing. Follow the approved plan’s `assembly` and `verify` checks. For Linux, use the installation steps for a compatible OS. For firmware changes, review `flash`, backup and recovery first. Leave destructive steps to the human. Keep real SDK tokens local and out of chat and tool inputs. Muse replies are text; add a text-to-speech service for spoken replies.
 
 For firmware work: discover, collect exact identifiers, run `check_firmware_compatibility`, inspect the full playbook, verify backup and recovery, then prepare a non-executing manifest. Destructive actions remain human-run. Never upload or redistribute proprietary firmware, device keys, certificates, serials, calibration data or identity partitions.
 

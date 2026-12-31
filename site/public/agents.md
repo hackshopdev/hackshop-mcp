@@ -8,6 +8,8 @@ Browse studio illustrations, device profiles and project references in the [hard
 
 Use `plan_gadget` with the person's idea, budget in USD and known hardware. When `requested_board.selected` is false, compare the original board with the first pick and confirm any switch with the person. If `next_call` is present, it is ready to use as the `params` of an MCP `tools/call` request. It reads a plan only. Check `fit`, remaining questions, stock, gaps and warnings with the person. For a different selection pass the exact `picks[].device_id` to `get_build_plan`. Never treat a plan as permission to buy, flash or publish.
 
+For an exact budget, the MCP `plan-muse-gadget` prompt takes a string such as `{"budget_usd":"47.50"}`. The `plan_gadget` tool and `POST /api/plan` take a number such as `{"budget_usd":47.5}`.
+
 For a Japanese reader, link to `picks[].build_page_url_ja` or the relevant guide. Share only public links. Keep project notes and tokens private.
 
 - [ラズパイでMuseを使う](https://www.hackshop.dev/ja/resources/muse-on-a-raspberry-pi) covers Linux hosts. For a round display, compare the [DIY AI charm](https://www.hackshop.dev/ja/uses/ai-charm) and [StopWatch](https://www.hackshop.dev/ja/muse/stopwatch).
@@ -25,7 +27,7 @@ Open [Use cases](https://www.hackshop.dev/use-cases) or [目的から探す](htt
 
 Let the person press play for the optional speaker test. Only they can confirm where they heard the sound. Playback ending does not verify the device.
 
-Each Markdown guide includes the human page, exact model notes, limitations and next steps. The [print sample](https://www.hackshop.dev/use-cases/print-your-calendar#sample) uses fictional events. Keep private calendar URLs, names and schedules out of prompts. Leave printing, purchases and firmware writes to the person unless they explicitly authorize the action.
+Each Markdown guide includes the human page, exact model notes, limitations and next steps. The [print sample](https://www.hackshop.dev/use-cases/print-your-calendar#sample) uses fictional events. Keep private calendar URLs, names and schedules out of prompts. Get explicit permission for printing and follow the purchase policy for orders. Leave destructive firmware writes to the person.
 
 Use `find_build_guides` with a short task such as “print a morning calendar” or “Museに対応する機器はどれ？”. The optional `comparisons` field links to both language editions and their Markdown. These suggestions are separate from the matched builds.
 
@@ -69,9 +71,9 @@ https://www.hackshop.dev/kits lists community kits: one kit.md each (format: htt
 3. Plan: call `plan_gadget` through MCP or `POST /api/plan` with `use_case` (for example `"desk-buddy"`), `answers` set to the option values they chose (for example `{"sensing":"none","budget":"under-100"}`) and their idea in their own words. The response's `use_case` has the page and featured board; the featured board ranks first when it does what was asked. Hardware answers alone (`{"size":"desk","interaction":"voice","sensing":"none","budget":"under-50"}`) still work. Keep asking until `intake.complete` is true. Let the human choose from the picks, and tell them each pick's difficulty.
 4. Build: call `get_build_plan`, fetch `/build/<device_id>/plan.json`, or read `/build/<device_id>/build.md`. Read `warnings` before flashing.
 5. Shopping list: show `shopping_list.items`, the estimated total and `price_checked`. `/store.json` has every board's seller links. Follow the purchase policy below exactly.
-6. Assemble: follow `assembly` in order and run each step's `verify` checks. Treat `robot.feasible=false` steps as human, app or software steps.
-7. Flash and pair: use the exact commands and pairing text in the build plan. Keep `mgst_YOUR_TOKEN` as the placeholder unless the human provides a real token privately.
-8. Save it: after the human picks a board, tell them to click Start a build on the build page so their progress is saved.
+6. Purchase approval covers that order only. Ask separately for setup permission before installation, firmware changes or pairing. Follow the approved plan’s `assembly` steps in order and run each step’s `verify` checks. Treat `robot.feasible=false` steps as human, app or software steps.
+7. For Linux, use the plan’s installation steps on a compatible OS. For firmware changes, review `warnings`, `flash`, backup and recovery first. Leave destructive steps to the human. Pair only if the plan calls for it. Keep real SDK tokens local and out of chat and tool inputs. Use `mgst_YOUR_TOKEN` as the placeholder.
+8. Once the human chooses a device, point them to its build page. They can save a checklist with “Start this build” or “製作記録を作成する” in Japanese.
 
 ## Firmware playbook flow
 
@@ -182,7 +184,7 @@ Agent: The CoreS3 fits the budget and is a Beginner build. Two cheaper Beginner 
 Human: the CoreS3.  
 Agent: I fetch `/build/m5stack-cores3/plan.json`, show you the items, sellers and total, and ask: "Place this order for $<total> at <seller>?"  
 Human: yes.  
-Agent: I check out on the sites that allow it and give you links for any that don't. Then I follow `assembly`, flash the firmware, pair it in Muse, and ask you to click Start a build.
+Agent: Your yes covers that order only. I check out where permitted and give you links for the rest. Select “Start this build” on the build page to save your checklist. Would you like to review the setup and backup requirements together?
 
 ## Purchase policy
 
