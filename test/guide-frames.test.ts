@@ -1,0 +1,65 @@
+import { describe, expect, it, vi } from "vitest";
+import { BufferGeometry, Float32BufferAttribute, Mesh } from "three";
+import { guideFrames, motionDetail } from "../site/scripts/robot-guides/guide-frames.js";
+
+describe("standalone guide camera and model", () => {
+  it("batches synchronous camera, orbit and shadow changes without delaying a single manual update", () => {
+    const paint = vi.fn();
+    const resize = vi.fn();
+    const frames = guideFrames(paint, resize);
+    frames.batch(() => {
+      frames.paint();
+      frames.batch(() => { frames.paint(); frames.paint(); });
+      expect(paint).not.toHaveBeenCalled();
+      frames.paint();
+    });
+    expect(paint).toHaveBeenCalledTimes(1);
+    frames.paint();
+    expect(paint).toHaveBeenCalledTimes(2);
+    frames.batch(() => {});
+    expect(paint).toHaveBeenCalledTimes(2);
+    expect(() => frames.batch(() => { throw Error("test"); })).toThrow("test");
+    frames.paint();
+    expect(paint).toHaveBeenCalledTimes(3);
+  });
+  it("never resets a canvas while just changing camera angle or fitting step text", () => {
+    const setSize = vi.fn();
+    const f = guideFrames(vi.fn(), setSize);
+    for (let i = 0; i < 60; i++) f.size(870,800);
+    expect(setSize.mock.calls).toEqual([[870,800]]);
+    f.size(0, 0);
+    f.size(870,800);
+    f.size(390,444);
+    f.size(390,404);
+    expect(setSize.mock.calls).toEqual([[870,800],[390,444],[390,404]]);
+  });
+  function part(name: string) {
+    const item = new Mesh(new BufferGeometry());
+    item.name = name;
+    item.geometry.setAttribute("position", new Float32BufferAttribute([0,0,0, 0,1,0, 1,1,0, 1,0,0], 3));
+    item.geometry.setIndex([0,1,2,2,3,0]);
+    return item;
+  }
+  it("returns the exact full index on pause and keeps the tracking target and tower unchanged", () => {
+    const parts = ["arm","print-target","print-tower"].map(part);
+    const before = parts.map(p => p.geometry.index);
+    const preview = motionDetail(parts, Object.fromEntries(parts.map(p => [p.name, {sourceCount:6, index:[0,1,2]}])));
+    expect(preview(true)).toBe(true);
+    expect(parts[0].geometry.index!.count).toBe(3);
+    for (const i of [1,2]) expect(parts[i].geometry.index).toBe(before[i]);
+    expect(preview(true)).toBe(false);
+    expect(preview(false)).toBe(true);
+    parts.forEach((p,i) => expect(p.geometry.index).toBe(before[i]));
+    expect(preview(false)).toBe(false);
+  });
+  it("ignores missing, stale or invalid optional motion data", () => {
+    const p = part("test");
+    const before = p.geometry.index;
+    for (const row of [null, {sourceCount:3,index:[0,1,2]}, ...[[],[0],[0,1,9],[1,-1,2],[1,1.5,2],[0,1,2,2,1,0],"bad"]
+      .map(index => ({sourceCount:6,index}))]) {
+      const preview = motionDetail([p], { test:row });
+      expect(preview(true)).toBe(false);
+      expect(p.geometry.index).toBe(before);
+    }
+  });
+});

@@ -14,6 +14,7 @@ vi.mock("../site/node_modules/three/build/three.module.js", async (original) => 
   ...await original<typeof import("three")>(),
   WebGLRenderer: class {
     shadowMap = {};
+    info = { render: { triangles: 6 } };
     setPixelRatio() {}
     setSize() {}
     render = render;

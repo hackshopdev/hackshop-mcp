@@ -1,0 +1,54 @@
+import { BufferAttribute } from "three";
+
+/** OrbitControls emits change synchronously while the camera is being placed.
+ * Wait until projection, parts and simulation agree before drawing a frame. */
+export function guideFrames(draw, setSize) {
+  let depth = 0, dirty = false, width = 0, height = 0;
+  function paint() {
+    if (depth) {
+      dirty = true;
+      return;
+    }
+    dirty = false;
+    draw();
+  }
+  function batch(update) {
+    depth++;
+    try { update(); }
+    finally {
+      depth--;
+      if (!depth && dirty) paint();
+    }
+  }
+  function size(w, h) {
+    if (!w || !h || (width === w && height === h)) return false;
+    setSize(w, h);
+    width = w;
+    height = h;
+    return true;
+  }
+  return { paint, batch, size };
+}
+
+// Reuse Studio's optional index table. Don't change positions, fitted extents,
+// detection geometry, part visibility or the full-resolution paused model.
+export function motionDetail(parts, table) {
+  const pairs = [];
+  let light = false;
+  for (const { name, geometry } of parts) {
+    if (name === "print-target" || name === "print-tower") continue;
+    const row = table?.[name];
+    if (!row || !geometry.index || row.sourceCount !== geometry.index.count) continue;
+    const indices = row.index;
+    if (!Array.isArray(indices) || !indices.length || indices.length % 3 ||
+        indices.length >= row.sourceCount ||
+        indices.some(i => !Number.isInteger(i) || i < 0 || i >= geometry.attributes.position.count)) continue;
+    pairs.push([geometry, geometry.index, new BufferAttribute(Uint32Array.from(indices), 1)]);
+  }
+  return active => {
+    if (!pairs.length || active === light) return false;
+    for (const [geometry, full, proxy] of pairs) geometry.setIndex(active ? proxy : full);
+    light = active;
+    return true;
+  };
+}
