@@ -296,6 +296,7 @@ export type FindBuildGuidesInput = z.infer<typeof findBuildGuidesInput>;
 // Keep editorial choices out of the ranked build catalog and its proof labels.
 // The npm package runs independently of the site. The tests check both editions.
 const COMPARISON_TITLES = {
+  "reuse-an-echo": ["What can you do with an old Echo?", "古いEchoを再利用するには？"],
   "calendar-displays": ["Where should your family calendar live?", "家族のカレンダーをどこに表示する？"],
   "print-your-calendar": ["How to print your morning calendar", "朝の予定を印刷するには？"],
   "muse-assistant": ["Which devices can run a Muse assistant?", "Muse対応機器の選び方"],
@@ -333,6 +334,11 @@ function comparisonLinks(query: string, site: string) {
   if (/\bmuse\b|ミューズ/.test(text) && (choosingDevice || runWhere.test(text))) {
     topics.push("muse-assistant");
   }
+  // A room echo or microphone echo is not an Amazon device.
+  const echo = /\becho\b|エコー(?:ドット|ショー)/.test(text);
+  const reuse = /\b(?:reuse|repurpose|old|bluetooth|home assistant)\b|古い|再利用|活用|スピーカー|ホームアシスタント/.test(text);
+  const acoustic = /\b(?:cancel\w*|suppress\w*|remov\w*|reverb|delay|reduce)\b|を消|除去|キャンセル/.test(text);
+  if (echo && reuse && !acoustic) topics.push("reuse-an-echo");
   return topics.map(slug => {
     const [title, title_ja] = COMPARISON_TITLES[slug];
     const page_url = site + "/use-cases/" + slug;

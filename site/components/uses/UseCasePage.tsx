@@ -47,7 +47,7 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
   const hackshopBuild = primary.href.startsWith("/build/") || primary.href.startsWith("/muse/");
   const task = useBuildForProject(useCase.featured, `use_page:${useCase.slug}`, locale);
   const editorial = useEditorial(useCase.slug, locale);
-  const sample = useCase.slug === "morning-printer" ? editorial : null;
+  const sample = useCase.slug === "morning-printer" || useCase.slug === "old-echo-muse-speaker" ? editorial : null;
   const t = (en: string, jp: string) => (ja ? jp : en);
   const firstAction = (label: string) => task ? (
     <StartBuildButton
@@ -232,7 +232,10 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
           <p>{task.step.body_md}</p>
         </>}
         <p>
-          {sample ? t(
+          {useCase.slug === "old-echo-muse-speaker" ? t(
+            "Try playing a sound over Bluetooth first. Your phone runs the app. If you only need a speaker, you can stop there and keep the Echo software as it is.",
+            "まずBluetoothでスマホの音を流してみましょう。アプリはスマホで動きます。スピーカーとして使うだけなら、Echoのソフトを書き換える必要はありません。",
+          ) : useCase.slug === "morning-printer" ? t(
             "The Pi guide covers Muse setup. You’ll need to write and test a separate script for your printer. First, print a sample and check the paper width, text and times.",
             "Piの手順はMuseの設定までです。自動印刷には、プリンターに合わせたスクリプトの作成と検証が必要です。まずサンプルで用紙幅、文字、時刻を確認しましょう。",
           ) : hackshopBuild

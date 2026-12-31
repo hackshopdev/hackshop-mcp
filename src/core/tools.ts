@@ -311,7 +311,7 @@ export const CORE_TOOLS = [
     name: "find_build_guides",
     title: "Find build guides",
     description:
-      "Search Hackshop guides and open-source community builds, including robots, cameras, displays and voice assistants. Hackshop guides are digital prototypes. Hackshop has not physically tested these builds. Each match includes its URL, summary, kind, status note and device IDs. Supported guides include 3D assembly simulations at studio_url and studio_url_ja. Without a kind filter, questions about calendar displays, printing a daily agenda or choosing a device for Muse can also return comparisons with page_url and markdown_url plus their Japanese _ja editions. These articles are separate from matches and totals. An empty query lists builds with Hackshop guides first. The limit defaults to 10, up to 50. The hackshop://guides resource lists all builds.",
+      "Search Hackshop guides and open-source community builds, including robots, cameras, displays and voice assistants. Hackshop guides are digital prototypes. Hackshop has not physically tested these builds. Each match includes its URL, summary, kind, status note and device IDs. Supported guides include 3D assembly simulations at studio_url and studio_url_ja. Without a kind filter, questions about calendar displays, printing a daily agenda, reusing an Echo or choosing a device for Muse can also return comparisons with page_url and markdown_url plus their Japanese _ja editions. These articles are separate from matches and totals. An empty query lists builds with Hackshop guides first. The limit defaults to 10, up to 50. The hackshop://guides resource lists all builds.",
     inputSchema: {
       type: "object",
       properties: {

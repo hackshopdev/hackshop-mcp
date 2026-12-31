@@ -20,7 +20,10 @@ Open [Use cases](https://www.hackshop.dev/use-cases) or [目的から探す](htt
 
 - [Display a family calendar](https://www.hackshop.dev/use-cases/calendar-displays/guide.md) · [家族のカレンダー](https://www.hackshop.dev/ja/use-cases/calendar-displays/guide.md)
 - [Print a morning agenda](https://www.hackshop.dev/use-cases/print-your-calendar/guide.md) · [予定表を印刷](https://www.hackshop.dev/ja/use-cases/print-your-calendar/guide.md)
+- [Reuse an Echo](https://www.hackshop.dev/use-cases/reuse-an-echo/guide.md) · [古いEchoを再利用](https://www.hackshop.dev/ja/use-cases/reuse-an-echo/guide.md)
 - [Choose a Muse device](https://www.hackshop.dev/use-cases/muse-assistant/guide.md) · [Muse対応機器](https://www.hackshop.dev/ja/use-cases/muse-assistant/guide.md)
+
+Let the person press play for the optional speaker test. Only they can confirm where they heard the sound. Playback ending does not verify the device.
 
 Each Markdown guide includes the human page, exact model notes, limitations and next steps. The [print sample](https://www.hackshop.dev/use-cases/print-your-calendar#sample) uses fictional events. Keep private calendar URLs, names and schedules out of prompts. Leave printing, purchases and firmware writes to the person unless they explicitly authorize the action.
 

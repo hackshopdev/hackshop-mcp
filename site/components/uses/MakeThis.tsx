@@ -54,7 +54,8 @@ export function MakeThis({
         return useCase ? [{ useCase, featured: true }] : [];
       })
     : projectsForDevices(deviceIds);
-  if (projects.length === 0) return null;
+  const echo = !slugs && deviceIds.some(id => id.startsWith("amazon-echo-") && catalogDevice(id));
+  if (!projects.length && !echo) return null;
   const copy = COPY[locale];
   const only = deviceIds.length === 1 && catalogDevice(deviceIds[0]) ? deviceIds[0] : null;
   const board = boardName !== undefined ? boardName : only ? hardwareFor(only, locale).name : null;
@@ -63,8 +64,13 @@ export function MakeThis({
   return (
     <ProjectLinksTracking locale={locale} surface={surface} className={styles.block} labelledBy={headingId}>
       <p className={styles.eyebrow}>{ideasOnly ? copy.ideas : copy.eyebrow}</p>
-      <h2 id={headingId} className={styles.heading}>{ideasOnly && board ? copy.related(board) : copy.heading(board, projects.length)}</h2>
-      <ul className={styles.list}>
+      <h2 id={headingId} className={styles.heading}>{!projects.length && echo
+        ? (locale === "ja" ? "今のEchoで試せること" : "Try your Echo as it is")
+        : ideasOnly && board ? copy.related(board) : copy.heading(board, projects.length)}</h2>
+      {echo && <Link className={styles.trial} href={(locale === "ja" ? "/ja" : "") + "/use-cases/reuse-an-echo#speaker-test"}>
+        {locale === "ja" ? "Bluetoothスピーカーとして試す" : "Try it as a Bluetooth speaker"} →
+      </Link>}
+      {projects.length > 0 && <ul className={styles.list}>
         {projects.map(({ useCase, alternative }) => (
           <li key={useCase.slug}>
             <Link
@@ -92,7 +98,7 @@ export function MakeThis({
             </Link>
           </li>
         ))}
-      </ul>
+      </ul>}
     </ProjectLinksTracking>
   );
 }

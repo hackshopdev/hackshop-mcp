@@ -1,7 +1,12 @@
 import { createElement } from "../site/node_modules/react";
 import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
 import { readFileSync, existsSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+vi.mock("../site/node_modules/next/navigation.js", async (original) => ({
+  ...(await original<object>()),
+  useRouter: () => ({ push: () => undefined }),
+  usePathname: () => "/uses",
+}));
 import sitemap from "../site/app/sitemap";
 import { NAV_GROUPS } from "@/lib/ui/nav";
 import { searchEntries } from "@/lib/search/entries";
@@ -12,6 +17,7 @@ import { languagePaths } from "@/lib/japanese/paths";
 
 const host = "https://www.hackshop.dev";
 const required = {
+  "reuse-an-echo": ["/guides/voice-assistant", "https://www.home-assistant.io/voice_control/", "/use-cases/muse-assistant"],
   "calendar-displays": ["/displays/kitchen-calendar#sample", "/displays/sticky-calendar#backup", "/uses/fridge-calendar", "/use-cases/print-your-calendar#sample"],
   "print-your-calendar": ["/templates#pi-print-server", "/uses/morning-printer", "/use-cases/calendar-displays", "https://support.google.com/calendar/answer/41067"],
   "muse-assistant": ["/tools/does-my-board-run-muse", "/muse#compare", "/muse#linux", "/muse#sdk-boards", "/uses/desk-buddy", "/uses/muse-stopwatch"],
@@ -22,6 +28,27 @@ describe.each(["en","ja"] as const)("From a job to an observable first result in
   const edition = locale === "ja" ? "ja" : "(en)";
   const dir = "site/app/" + edition;
   const index = pre + "/use-cases";
+  it("keeps the Echo and printing first steps distinct on the project pages", async () => {
+    const { UseCasePage } = await import("@/components/uses/UseCasePage");
+    const { useCaseFor } = await import("@/lib/uses");
+    for (const slug of ["old-echo-muse-speaker", "morning-printer"] as const) {
+      const html = renderToStaticMarkup(createElement(UseCasePage, {locale, useCase:useCaseFor(slug)!}));
+      const band = html.split('aria-labelledby="build"')[1].split("</section>")[0];
+      const echo = slug === "old-echo-muse-speaker";
+      expect(band.includes("Bluetooth")).toBe(echo);
+      expect(band.includes(locale === "ja" ? "用紙幅" : "paper width")).toBe(!echo);
+      expect(band.includes(index + (echo ? "/reuse-an-echo#speaker-test" : "/print-your-calendar#sample"))).toBe(true);
+    }
+  });
+  it("reaches reversible speaker instructions from the matching device, including devices without a project", async () => {
+    const { MakeThis } = await import("@/components/uses/MakeThis");
+    for (const id of ["amazon-echo-dot-2nd-gen-echocli", "amazon-echo-show-5-2nd-gen-techo5", "unrelated-board"]) {
+      const html = renderToStaticMarkup(createElement(MakeThis, {locale, deviceIds:[id], surface:"library_page"}));
+      expect(html.includes('href="' + index + '/reuse-an-echo#speaker-test"')).toBe(id !== "unrelated-board");
+    }
+    const empty = renderToStaticMarkup(createElement(MakeThis, {locale, deviceIds:[], surface:"library_page"}));
+    expect(empty).toBe("");
+  });
   it("has a findable home including phone navigation, the gallery, projects and guides", () => {
     expect(NAV_GROUPS[0].links.map(l => l.href)).toContain("/use-cases");
     for (const path of ["/use-cases/page.tsx", "/use-cases/[slug]/page.tsx", "/use-cases/[slug]/guide.md/route.ts"]) {
@@ -41,14 +68,16 @@ describe.each(["en","ja"] as const)("From a job to an observable first result in
       expect(items[0].alternates?.languages?.ja).toBe(host + languagePaths(path)!.ja);
       if (path!==index) expect(digest.find(r=>r.href===path)?.added).toBe("2026-12-31");
     }
-    const queries = locale==="ja" ? ["カレンダー 表示","予定 印刷","Muse 対応"] : ["calendar display","print calendar","Muse assistant"];
+    const queries = locale==="ja" ? ["カレンダー 表示","予定 印刷","Muse 対応","Echo 再利用"] : ["calendar display","print calendar","Muse assistant","reuse echo"];
     queries.forEach((q,i)=> expect(search(entries,q).entries.slice(0,5).map(e=>e.href),q).toContain(index + "/" + USE_CASE_SLUGS[i]));
   });
   it("includes the actual device choices, first checks, limitations, localized sources and portable briefs in HTML", async () => {
     const { UseCaseArticle, UseCaseLibrary } = await import("@/components/use-cases/UseCases");
     const { guideMarkdown } = await import("@/lib/use-cases/guides");
     const grid = renderToStaticMarkup(createElement(UseCaseLibrary, {locale}));
+    const topics = grid.match(/<nav[^>]*data-guide-topics[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
     for (const slug of USE_CASE_SLUGS) {
+      expect(topics.includes('href="' + index + "/" + slug + '"')).toBe(true);
       expect(grid.includes('href="' + index + "/" + slug + '"')).toBe(true);
       const html = renderToStaticMarkup(createElement(UseCaseArticle, {slug, locale}));
       const brief = guideMarkdown(slug,locale);
@@ -69,6 +98,22 @@ describe.each(["en","ja"] as const)("From a job to an observable first result in
         expect(brief.includes(href.startsWith("https:") ? path : host + path), path).toBe(true);
       }
       if (slug === "calendar-displays") expect(html).toContain("https://creativecommons.org/licenses/by-sa/4.0/");
+      if (slug === "reuse-an-echo") {
+        const amazon = locale === "ja" ? "https://digprjsurvey.amazon.co.jp" : "https://digprjsurvey.amazon.com";
+        for (const id of ["GG8S76D3BYTGC424", "GVM2K9GDQKVHBLR4"]) {
+          const link = amazon + "/csad/help/node/" + id;
+          expect(html).toContain('href="' + link + '"');
+          expect(brief).toContain(link);
+        }
+        expect(html).toContain('id="speaker-test"');
+        expect(html).toContain('href="#speaker-test"');
+        expect(html).toContain('data-speaker-test');
+        expect(html).toContain('/renders/amazon-echo-dot-2nd-gen-echocli/');
+        expect(html).not.toContain("/scenes/old-echo-muse-speaker");
+        expect(html).not.toMatch(/autoplay|ipc:\/\/|getUserMedia/i);
+        expect(html).toContain(locale === "ja" ? "マイク" : "microphone");
+        expect(brief).toContain(host + index + "/reuse-an-echo#speaker-test");
+      }
       if (slug === "print-your-calendar") {
         expect(html).toContain('id="sample"');
         expect(html.includes('data-agenda-preview')).toBe(true);
