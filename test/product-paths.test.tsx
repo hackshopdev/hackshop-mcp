@@ -86,7 +86,7 @@ it("lets Back dismiss a gallery inspection without navigating away from a shared
 });
 
 it("measures only known plan preview locations on public build paths", () => {
-  for (const placement of ["gallery", "gallery_inspector", "gadget_wall", "device", "new", "template"]) {
+  for (const placement of ["gallery", "gallery_inspector", "gadget_wall", "device", "new", "template", "board_checker"]) {
     expect(previewClick("/ja/build/m5stack-stopwatch", placement)).toEqual({
       locale: "ja", device_id: "m5stack-stopwatch", cta_surface: placement,
     });

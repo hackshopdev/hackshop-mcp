@@ -266,5 +266,14 @@ it("keeps public use case guides measurable without including reader input", () 
 
 it("gives Japanese readers a direct route to the question they searched for", () => {
   expect(nav.guideChoice("/ja/resources/muse-battery-shouhi", "/ja/resources/muse-charm-jisaku")).toMatchObject({ choice: "charm_guide" });
-  expect(nav.guideChoice("/ja/resources/muse-gadgets-hajimekata", "/ja/use-cases/muse-assistant")).toMatchObject({ choice: "by_task" });
+  const starter = "/ja/resources/muse-gadgets-hajimekata";
+  for (const [href, choice] of [
+    ["/ja/use-cases/muse-assistant#compare", "by_task"],
+    ["/ja/tools/does-my-board-run-muse", "compatibility"],
+    ["#settings", "settings"],
+    ["#pairing", "pairing"],
+    ["/ja/uses/ai-charm", "charm_build"],
+  ]) {
+    expect(nav.guideChoice(starter, href)).toEqual({ locale: "ja", guide: "starter", choice });
+  }
 });

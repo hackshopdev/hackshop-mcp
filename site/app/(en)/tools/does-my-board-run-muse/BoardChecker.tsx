@@ -6,6 +6,7 @@ import { track } from "@/lib/analytics";
 import {
   BOARDS,
   SDK_DEVICES_README_URL,
+  SDK_ESP32_README_URL,
   SDK_LINUX_README_URL,
   SDK_REPO_URL,
   STATUS_LABEL,
@@ -30,9 +31,13 @@ export interface ResolvedLink {
   name: string;
   boardPage: string | null;
   buildPage: string | null;
+  setupGuideJa?: string;
+  warning?: { en: string; ja?: string };
 }
 
-type Selection = { kind: "board"; entry: BoardEntry } | { kind: "unknown"; query: string } | { kind: "choose"; query: string } | null;
+export type CheckerEntry = BoardEntry & { sdkCaveat?: string };
+
+type Selection = { kind: "board"; entry: CheckerEntry } | { kind: "unknown"; query: string } | { kind: "choose"; query: string } | null;
 
 const GROUPS: Array<{ title: string; test: (entry: BoardEntry) => boolean }> = [
   { title: "ESP32 boards on the SDK list", test: (e) => e.family === "esp32" && e.status === "supported" },
@@ -58,7 +63,7 @@ export function BoardChecker({
   locale?: "en" | "ja";
   links: Record<string, ResolvedLink[]>;
   /** The SDK's other listed ESP32 boards, without a detailed entry (UtilitiesInputs.sdkListBoards). */
-  sdkBoards?: BoardEntry[];
+  sdkBoards?: CheckerEntry[];
 }) {
   const ja = locale === "ja";
   const boards = useMemo(() => [...BOARDS, ...sdkBoards], [sdkBoards]);
@@ -80,7 +85,7 @@ export function BoardChecker({
     }
   };
 
-  const pick = (entry: BoardEntry) => {
+  const pick = (entry: CheckerEntry) => {
     setSelection({ kind: "board", entry });
     setQuery(entry.name);
     syncUrl({ board: entry.id });
@@ -276,64 +281,107 @@ function LinuxSetup({ entry, locale }: { entry: BoardEntry; locale: "en" | "ja" 
   </section>;
 }
 
+function FirmwareSetup({ entry, warning, locale }: {
+  entry: CheckerEntry;
+  warning?: ResolvedLink["warning"];
+  locale: "en" | "ja";
+}) {
+  const ja = locale === "ja";
+  const esp32 = entry.family === "esp32";
+  const c5 = entry.id === "esp32-c5-devkitc-1";
+  const notes = [
+    ...(ja && entry.sdkCaveat ? [entry.sdkCaveat] : []),
+    ...(ja && warning && !warning.ja ? [warning.en] : []),
+    ...(entry.buildNote ? [entry.buildNote] : []),
+    ...entry.flashNotes,
+  ];
+  const caution = ja ? warning?.ja : warning?.en;
+  return <section className={styles.section}>
+    <h3>{ja ? "ビルドと書き込みの前に" : "Before building or flashing"}</h3>
+    <p>{ja
+      ? "型番とリビジョンを照合し、初回の書き込み前に元のファームウェアと必要なデータをバックアップしてください。復旧方法が分からない場合は書き込まないでください。"
+      : "Check the exact model and revision, then back up the original firmware and any data you need before the first flash. Stop if you don’t know how to recover the device."}</p>
+    {caution && <p className={styles.caution}>{caution}</p>}
+    {esp32 && <>
+      {entry.id === "sdk-espressif-esp-mosaico" ? <p className={styles.caution}>{ja
+        ? "ESP-Mosaico は SDK 指定の ESP-IDF master と Vibe Mode を使います。esptool や idf.py flash で書き込まないでください。"
+        : "ESP-Mosaico requires the ESP-IDF master revision in the SDK guide and Vibe Mode. Never flash it with esptool or idf.py flash."}</p>
+        : <p>{ja
+          ? "SDK の標準手順では macOS または Linux で ESP-IDF 6.0.3 を使います。書き込みにはデータ通信対応の USB ケーブル、ペアリングには Muse アプリを用意します。"
+          : "The SDK’s standard setup uses ESP-IDF 6.0.3 on macOS or Linux. Have a USB data cable for flashing and the Muse app for pairing."}</p>}
+      <p>{ja
+        ? <>SDK の <code>esp32</code> フォルダで実行します。<a href={SDK_ESP32_README_URL + "#2-build"}>SDK の準備手順（英語）</a>に従い、SDK トークンは自分だけが読める <code>~/.config/muse-gadgets/sdkconfig.sdk_token</code> に保存します。検索欄やチャットには貼らないでください。</>
+        : <>Run the command in the SDK’s <code>esp32</code> folder. Follow the <a href={SDK_ESP32_README_URL + "#2-build"}>SDK build instructions</a> to store your SDK token in <code>~/.config/muse-gadgets/sdkconfig.sdk_token</code>, readable only by you. Keep it out of search and chat.</>}</p>
+      {c5 && <p>{ja
+        ? <>C5 の初回ビルドには、SDK の手順でトークン用ファイルを指定する <code>SDKCONFIG_DEFAULTS</code> 付きのコマンドを使ってください。</>
+        : <>For the first C5 build, use the command with <code>SDKCONFIG_DEFAULTS</code> in the linked SDK instructions to include the token file.</>}</p>}
+    </>}
+    {ja && entry.id === "beken-bk7258-ai-toy" && <p className={styles.caution}>
+      初回起動時に SD NAND が初期化されます。下のバックアップには含まれないため、先に SD カードのファイルを別の場所に保存します。ビルドには Linux x86_64 が必要です。USB TO UART 端子を使い、実際のポート名を確認してください。
+    </p>}
+    {ja && entry.id === "seeed-xiao-nrf54l15-sense" && <p className={styles.caution}>
+      更新で録音が消えるため、先にアプリに取り込んでください。Zephyr の環境を準備し、SDK トークンは専用の設定ファイルに保存します。コマンドには書かないでください。
+    </p>}
+    {notes.length > 0 && <>
+      {ja && <h3>この機種の注意事項（英語）</h3>}
+      <ul className={styles.notes} lang={ja ? "en" : undefined}>
+        {notes.map(note => <li key={note}>{note}</li>)}
+      </ul>
+    </>}
+    {entry.port && <p className={styles.port}>
+      {!ja && <>USB port · {FAMILY_LABEL[entry.port]}.{" "}</>}
+      <Link href={(ja ? "/ja" : "") + "/tools/esp32-port-finder?board=" + entry.id}>
+        {ja ? "この機種の USB ポートを探す" : "Find it on your computer"}
+      </Link>
+    </p>}
+    {entry.backup && <div className={styles.backup}>
+      <h3>{ja ? "書き込み前のバックアップ" : "Back up before flashing"}</h3>
+      {entry.backup.includes("PORT") && <p className={styles.backupLabel}>{ja
+        ? <><code>PORT</code> を確認したポート名に置き換え、バックアップが保存されたことを確認してください。</>
+        : <>Replace <code>PORT</code> with the verified port name and check that the backup was saved.</>}</p>}
+      <CopyCommand command={entry.backup} locale={locale} label="backup command" />
+    </div>}
+    {entry.build && <div className={styles.build}>
+      <h3>{c5 ? (ja ? "初回設定後の再ビルド" : "Rebuild after C5 setup") : (ja ? "ビルドコマンド" : "Build command")}</h3>
+      <CopyCommand command={entry.build} locale={locale} label="build command" />
+    </div>}
+  </section>;
+}
+
 export function BoardResult({
   entry,
   links,
   headingRef,
   locale,
 }: {
-  entry: BoardEntry;
+  entry: CheckerEntry;
   links: ResolvedLink[];
   headingRef: RefObject<HTMLHeadingElement | null>;
   locale: "en" | "ja";
 }) {
-  if (locale === "ja") return <article className={styles.result} data-testid="checker-result">
-    <div className={styles.resultHead}>
-      <span className={`${styles.status} ${styles.statusLarge} ${STATUS_CLASS[entry.status]}`}>{statusNames[entry.status]}</span>
-      <h2 ref={headingRef} tabIndex={-1}>{entry.name}</h2>
-      {(entry.chip || entry.display || entry.memory) && (
-        <p className={styles.specs}>{[entry.chip, entry.display, entry.memory].filter(Boolean).join(" · ")}</p>
-      )}
-    </div>
-    <dl className={styles.works}>{japaneseFeatures(entry).map(([label, value]) =>
-      <div key={label} className={styles.workRow}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    {entry.backup && <section><h3>事前バックアップ（SDK 資料より）</h3><CopyCommand locale="ja" command={entry.backup} /></section>}
-    {entry.family === "linux" ? <LinuxSetup entry={entry} locale={locale} />
-      : entry.build && <section><h3>ビルドコマンド</h3><CopyCommand locale="ja" command={entry.build} /></section>}
-    {entry.flashNotes.length > 0 && <details><summary>機種固有の注意事項（SDK 資料の英語原文）</summary><ul lang="en">{entry.flashNotes.map(note => <li key={note}>{note}</li>)}</ul></details>}
-    {entry.port && <p><Link href={`/ja/tools/esp32-port-finder?board=${entry.id}`}>この機種の USB ポートを探す</Link></p>}
-    <div className={styles.actions}>
-      {links.map(link => {
-        const href = link.buildPage ?? link.boardPage;
-        return href && <Link key={link.deviceId} href={"/ja" + href}
-          className={links.length === 1 ? styles.primaryLink : styles.secondaryLink}>
-          {link.name} の{link.buildPage ? "製作手順と部品表を見る" : "機種別情報を見る"}
-        </Link>;
-      })}
-      <a className={styles.secondaryLink} href={entry.sdkUrl}>SDK の対応機能と注意事項を確認（英語）</a>
-    </div>
-  </article>;
-  const rows = whatWorks(entry);
-  const price = entry.deviceIds.map((id) => BOARD_PRICES[id]).find(Boolean) ?? null;
-  // One hackshop page: show it as buttons. Several (the generic Linux entry): list them.
-  const primary = links.length === 1 ? links[0]! : null;
+  const ja = locale === "ja";
+  const prefix = ja ? "/ja" : "";
+  const price = !ja && entry.deviceIds.map(id => BOARD_PRICES[id]).find(Boolean);
+  // A generic Linux result can have several plans. Never infer one from a similar model.
+  const matched = entry.status === "not-listed" ? [] : links.filter(link => entry.deviceIds.includes(link.deviceId));
+  const primary = matched.length === 1 ? matched[0] : null;
   return (
     <article className={styles.result} data-testid="checker-result">
       <div className={styles.resultHead}>
         <span className={`${styles.status} ${styles.statusLarge} ${STATUS_CLASS[entry.status]}`}>
-          {STATUS_LABEL[entry.status]}
+          {ja ? statusNames[entry.status] : STATUS_LABEL[entry.status]}
         </span>
-        <h2 ref={headingRef} tabIndex={-1}>
-          {entry.name}
-        </h2>
-        <p className={styles.verdict}>{entry.verdict}</p>
+        <h2 ref={headingRef} tabIndex={-1}>{entry.name}</h2>
+        {!ja && <p className={styles.verdict}>{entry.verdict}</p>}
         {entry.chip || entry.display || entry.memory ? (
           <p className={styles.specs}>{[entry.chip, entry.display, entry.memory].filter(Boolean).join(" · ")}</p>
         ) : null}
       </div>
 
       <dl className={styles.works}>
-        {rows.map((row) => (
+        {ja ? japaneseFeatures(entry).map(([label, value]) => (
+          <div key={label} className={styles.workRow}><dt>{label}</dt><dd>{value}</dd></div>
+        )) : whatWorks(entry).map((row) => (
           <div key={row.label} className={styles.workRow}>
             <dt>{row.label}</dt>
             <dd>
@@ -349,44 +397,43 @@ export function BoardResult({
         ))}
       </dl>
 
-      {entry.family === "linux" ? <LinuxSetup entry={entry} locale={locale} /> : entry.build || entry.buildNote ? (
-        <div className={styles.section}>
-          <h3>Build command</h3>
-          {entry.build ? <CopyCommand command={entry.build} label="build command" /> : null}
-          {entry.buildNote ? <p className={shared.hint}>{entry.buildNote}</p> : null}
-          {entry.family === "esp32" ? (
-            <p className={shared.hint}>
-              Run it in the SDK&apos;s esp32 folder with ESP-IDF 6.0.3 and your SDK token set.
-            </p>
-          ) : null}
-        </div>
-      ) : null}
+      <div className={styles.actions}>
+        {matched.map(link => {
+          const href = link.buildPage ?? link.boardPage;
+          if (!href) return null;
+          return <Link key={link.deviceId} href={prefix + href} prefetch={false}
+            data-plan-preview={link.buildPage ? "board_checker" : undefined}
+            className={primary ? styles.primaryLink : styles.secondaryLink}>
+            {ja ? <>{link.name} の{link.buildPage ? "製作手順と部品表を見る" : "機種別情報を見る"}</>
+              : primary && link.buildPage ? "See the build steps" : link.name}
+          </Link>;
+        })}
+        {ja && primary?.setupGuideJa && <Link className={styles.secondaryLink} href={primary.setupGuideJa}>
+          日本語のセットアップ手順を読む
+        </Link>}
+        {!ja && primary?.buildPage && primary.boardPage && <Link className={styles.secondaryLink} href={primary.boardPage}>
+          Board details
+        </Link>}
+        <a className={styles.secondaryLink} href={entry.sdkUrl}
+          target={ja ? undefined : "_blank"} rel={ja ? undefined : "noopener noreferrer"}>
+          {ja ? "SDK の対応機能と注意事項を確認（英語）" : "Muse SDK docs"}
+        </a>
+      </div>
+      {matched.length === 0 && entry.status !== "not-listed" && entry.family !== "linux" && (
+        <p className={shared.hint}>{ja
+          ? "この機種の製作手順はまだありません。上の SDK 資料で機種固有の条件を確認してください。"
+          : "Hackshop doesn’t have a build page for this board yet. The SDK docs cover it."}</p>
+      )}
 
-      {entry.flashNotes.length > 0 ? (
-        <div className={styles.section}>
-          <h3>{entry.family === "linux" ? "Good to know" : "Before you flash"}</h3>
-          <ul className={styles.notes}>
-            {entry.flashNotes.map((note) => (
-              <li key={note}>{note}</li>
-            ))}
-          </ul>
-          {entry.backup ? (
-            <div className={styles.backup}>
-              <p className={styles.backupLabel}>Back up first (from the SDK docs):</p>
-              <CopyCommand command={entry.backup} label="backup command" />
-            </div>
-          ) : null}
-        </div>
-      ) : null}
+      {entry.family === "linux" ? <>
+        {entry.flashNotes.length > 0 && <section className={styles.section}>
+          <h3>{ja ? "補足（英語）" : "Good to know"}</h3>
+          <ul className={styles.notes} lang={ja ? "en" : undefined}>{entry.flashNotes.map(note => <li key={note}>{note}</li>)}</ul>
+        </section>}
+        <LinuxSetup entry={entry} locale={locale} />
+      </> : entry.status !== "not-listed" && <FirmwareSetup entry={entry} locale={locale} warning={primary?.warning} />}
 
-      {entry.port ? (
-        <p className={styles.port}>
-          <strong>USB port:</strong> {FAMILY_LABEL[entry.port]}.{" "}
-          <Link href={`/tools/esp32-port-finder?board=${entry.id}`}>Find it on your computer</Link>
-        </p>
-      ) : null}
-
-      {price ? (
+      {price && (
         <p className={styles.price}>
           <strong>Price:</strong> {price.label} at{" "}
           <a href={price.source} target="_blank" rel="noopener noreferrer">
@@ -394,38 +441,8 @@ export function BoardResult({
           </a>
           {price.note ? ` (${price.note.replace(/\.$/, "")})` : ""}. {BOARD_PRICES_CHECKED_LABEL}.
         </p>
-      ) : null}
-
-      <div className={styles.actions}>
-        {primary?.buildPage ? (
-          <Link className={styles.primaryLink} href={primary.buildPage}>
-            See the build steps
-          </Link>
-        ) : null}
-        {primary?.boardPage ? (
-          <Link className={styles.secondaryLink} href={primary.boardPage}>
-            Board details
-          </Link>
-        ) : null}
-        <a className={styles.secondaryLink} href={entry.sdkUrl} target="_blank" rel="noopener noreferrer">
-          Muse SDK docs
-        </a>
-      </div>
-      {links.length === 0 && entry.status !== "not-listed" && entry.family !== "linux" ? (
-        <p className={shared.hint}>hackshop doesn&apos;t have a build page for this board yet. The SDK docs cover it.</p>
-      ) : null}
-      {links.length > 1 ? (
-        <p className={shared.hint}>
-          hackshop build pages:{" "}
-          {links.map((link, index) => (
-            <span key={link.deviceId}>
-              {index > 0 ? ", " : ""}
-              <Link href={link.buildPage ?? link.boardPage ?? "#"}>{link.name}</Link>
-            </span>
-          ))}
-        </p>
-      ) : null}
-      {entry.status === "not-listed" ? <UnknownChecks /> : null}
+      )}
+      {!ja && entry.status === "not-listed" && <UnknownChecks />}
     </article>
   );
 }

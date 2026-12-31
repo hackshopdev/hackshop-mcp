@@ -251,6 +251,17 @@
   margin-top: 8px;
 }
 
+.caution {
+  padding: 10px 14px;
+  border-inline-start: 3px solid var(--warn);
+  background: var(--hs-panel-raised);
+  color: var(--text);
+}
+
+.build {
+  margin-top: 18px;
+}
+
 .notes,
 .checks {
   display: grid;
@@ -262,14 +273,15 @@
 
 .backup {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
-  margin-top: 12px;
+  margin-top: 18px;
 }
 
 .backupLabel {
   margin: 0 !important;
-  color: var(--muted);
-  font-size: 14px;
+  color: var(--hs-soft);
+  font-size: 15px;
 }
 
 .port,

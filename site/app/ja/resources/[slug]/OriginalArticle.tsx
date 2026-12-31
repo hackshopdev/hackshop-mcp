@@ -27,7 +27,9 @@ export function OriginalArticle({ article }: { article: JapaneseOriginal }) {
     const title = relatedTitle(slug);
     return title ? [{ slug, title }] : [];
   });
-  const shortcuts = guideShortcuts.get("/ja/resources/" + article.slug);
+  const path = "/resources/" + article.slug;
+  const shortcuts = guideShortcuts.get("/ja" + path);
+  const boardPicker = <StartHere path={path} locale="ja" placement="top" />;
   const graph = [
     { "@type": "Article", headline: article.title, description: article.summary, inLanguage: "ja", mainEntityOfPage: url,
       datePublished: article.publishedAt, dateModified: article.updatedAt,
@@ -43,12 +45,21 @@ export function OriginalArticle({ article }: { article: JapaneseOriginal }) {
     action={<>
       {shortcuts && <nav data-guide-nav={shortcuts.guide} className={styles.shortcuts} aria-label={shortcuts.title}>
         <strong>{shortcuts.title}</strong>
-        {shortcuts.links.map(({ choice, href, text }) => href.startsWith("#")
+        {shortcuts.links.map(({ choice, href, text, context }) => href.startsWith("#")
           ? <a key={choice} href={href}>{text}</a>
           : <Link key={choice} href={href} prefetch={false}
-              data-plan-preview={choice === "plan" ? "top" : undefined}>{text}</Link>)}
+              className={context ? styles.task : undefined}
+              data-plan-preview={choice === "plan" ? "top" : undefined}>
+              {context && <small>{context}</small>}
+              {text}{context && <span aria-hidden="true">→</span>}
+            </Link>)}
       </nav>}
-      <StartHere path={"/resources/" + article.slug} locale="ja" placement="top" />
+      {shortcuts?.guide === "starter" ? (
+        <details className={styles.starterPlans}>
+          <summary>おすすめのボードと製作プランを見る</summary>
+          {boardPicker}
+        </details>
+      ) : boardPicker}
     </>}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c") }} />
     <p className={styles.dateline}>
@@ -58,7 +69,7 @@ export function OriginalArticle({ article }: { article: JapaneseOriginal }) {
     </p>
     {/* Only checked-in editorial HTML from lib/japanese/originals.json. */}
     <div className={styles.body} dangerouslySetInnerHTML={{ __html: article.bodyHtml }} />
-    <StartHere path={"/resources/" + article.slug} locale="ja" placement="end" />
+    <StartHere path={path} locale="ja" placement="end" />
     {/* The questions shown here are the same ones the FAQPage data lists. */}
     {article.faq.length > 0 && <div className={styles.body}><section>
       <h2>よくある質問</h2>
