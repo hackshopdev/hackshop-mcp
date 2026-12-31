@@ -110,7 +110,8 @@ describe("build briefs", () => {
 
 describe("tools", () => {
   it("answers only for the board that was named", () => {
-    for (const query of ["raspberry pi 2", "raspberry pi zero w", "reterminal e1005", "esp32"]) expect(sureMatch(query), query).toBeNull();
+    for (const query of ["raspberry pi 2", "raspberry pi zero", "reterminal e1005", "esp32"]) expect(sureMatch(query), query).toBeNull();
+    expect(sureMatch("raspberry pi zero w")?.id).toBe("raspberry-pi-zero-w");
     expect(sureMatch("raspberry pi 5")?.name).toMatch(/Pi 5/);
     expect(sureMatch("sticks3")?.name).toMatch(/StickS3/);
     expect(sureMatch("seeed sensecap watcher")?.name).toMatch(/Watcher/);

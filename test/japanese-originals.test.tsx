@@ -362,6 +362,15 @@ it("allows a Pi reader to preview the public bill of materials or share without 
   expect(visibleText(piPage)).toContain("ガイドを共有");
 });
 
+it("uses the same private installer prompt in the Japanese getting-started and Pi guides", () => {
+  const guide = getJapaneseOriginal("muse-gadgets-hajimekata")!;
+  expect(guide.bodyHtml).not.toContain("--sdk-token");
+  expect(guide.bodyHtml).toContain("非表示");
+  expect(guide.bodyHtml).toContain("Zero W");
+  expect(guide.bodyHtml).toContain("/ja/resources/muse-on-a-raspberry-pi#setup");
+  expect(guide.sources.some(src => src.url.endsWith("/linux/install.sh"))).toBe(true);
+});
+
 it("reflects the current optional live calling mode in both the guide and FAQ", () => {
   const guide = getJapaneseOriginal("muse-gadgets-hajimekata")!;
   expect(guide.bodyHtml.includes("MUSE_CALLS=1")).toBe(true);

@@ -1,4 +1,4 @@
-import { guides, guidePath, guideVideo, published as guideDate } from "../lib/robot-guides";
+import { guides, guidePath, guideVideo } from "../lib/robot-guides";
 import { languagePaths } from "../lib/japanese/paths";
 import { guideImage, guideList, PUBLISHED } from "@/lib/use-cases/guides";
 import type { MetadataRoute } from "next";
@@ -42,6 +42,9 @@ const FIRMWARE_UPDATED = new Date("2026-12-07T00:00:00Z");
 const DISPLAYS_UPDATED = new Date(published);
 const COMMUNITY_UPDATED = new Date("2026-10-15T00:00:00Z");
 const KITS_UPDATED = new Date(PUBLISHED);
+// Interactive controls and translated instructions, independent of film publication.
+const VIEWERS_UPDATED = new Date("2026-12-31");
+const SETUP_STEPS_UPDATED = new Date("2026-12-31");
 // The Japanese edition went live on this date. A /ja twin only takes its
 // English page's date when that date is on or after the launch; an older
 // date would predate the Japanese page, so its lastmod is left out.
@@ -97,7 +100,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: site + "/guides", lastModified: HOME_UPDATED, changeFrequency: "weekly", priority: 0.86 },
     ...guides.map((project) => ({
       url: site + guidePath(project, "en"),
-      lastModified: new Date(guideDate),
+      lastModified: VIEWERS_UPDATED,
       changeFrequency: "monthly" as const,
       priority: 0.88,
       images: [site + project.proof.demo_video.poster_href],
@@ -107,13 +110,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: site + "/devices", lastModified: latest(devices.values()), changeFrequency: "weekly", priority: 0.8 },
     { url: site + "/gadgets", lastModified: new Date(PUBLISHED), changeFrequency: "weekly", priority: 0.8,
       images: [site + "/gadgets/share.jpg"] },
-    { url: site + "/new", lastModified: new Date(newestAdded()), changeFrequency: "weekly", priority: 0.6 },
+    { url: site + "/new", lastModified: latest([new Date(newestAdded()), new Date("2026-12-31")]), changeFrequency: "weekly", priority: 0.6 },
     ...deviceIds.map(id => ({
       url: site + "/devices/" + id, lastModified: devices.get(id), changeFrequency: "weekly" as const, priority: 0.65,
     })),
     ...allBoardSlugs().map((slug) => ({
       url: `${site}/muse/${slug}`,
-      lastModified: slug === "stopwatch" ? new Date("2026-12-11") : MUSE_UPDATED,
+      lastModified: MUSE_UPDATED,
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
@@ -143,8 +146,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Kit pages themselves are in /kits-sitemap.xml (lib/kits/sitemap.ts).
     { url: `${site}/kits`, lastModified: KITS_UPDATED, changeFrequency: "daily", priority: 0.75 },
     { url: `${site}/community`, lastModified: COMMUNITY_UPDATED, changeFrequency: "weekly", priority: 0.75 },
-    { url: `${site}/community/builds`, lastModified: new Date("2026-12-30"), changeFrequency: "monthly", priority: 0.7 },
-    ...SETUP_BUILDS.map((build) => ({ url: site + buildHref(build, "en"), lastModified: new Date(build.checked_at), changeFrequency: "monthly" as const, priority: 0.7 })),
+    { url: `${site}/community/builds`, lastModified: SETUP_STEPS_UPDATED, changeFrequency: "monthly", priority: 0.7 },
+    ...SETUP_BUILDS.map((build) => ({ url: site + buildHref(build, "en"), lastModified: latest([SETUP_STEPS_UPDATED, new Date(build.checked_at)]), changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${site}/learn`, lastModified: HOME_UPDATED, changeFrequency: "monthly", priority: 0.8 },
     ...communityEditorialEntries().map((entry) => ({
       url: `${site}/community/${entry.slug}`,
@@ -206,7 +209,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return [
       { ...entry, alternates },
       { ...entry, url: site + paths.ja, alternates,
-        lastModified: paths.ja === "/ja/resources/muse-on-a-raspberry-pi" ? new Date("2026-12-29")
+        lastModified: paths.ja === "/ja/resources/muse-on-a-raspberry-pi" ? entry.lastModified
           : paths.en === stickyGuide || project ? entry.lastModified : onGuideLaunch ? HOME_UPDATED : displayPage ? DISPLAYS_UPDATED : japaneseLastModified(entry.lastModified),
         ...(paths.en === guide ? { videos: [calendarVideo("ja")] } : {}),
         ...(project ? { videos: [guideVideo(project, "ja")] } : {}),

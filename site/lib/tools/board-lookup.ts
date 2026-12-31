@@ -98,6 +98,22 @@ export const WEB_FLASHER_NOTE = `Install from your browser: Meta's web flasher (
 const CH340_PORT = "It uses a CH340 USB bridge, so the port name says usbserial, not usbmodem.";
 const CH343_PORT = "It flashes through a CH343 USB bridge (1a86:55d3), not the chip's own USB.";
 
+// Linux support and interactive token input rechecked 2026-12-31 against
+// linux/README.md and linux/install.sh in meta/muse-gadget-sdk.
+const LINUX_DEFAULTS = {
+  family: "linux",
+  status: "supported",
+  shows: "linux",
+  voice: "none",
+  images: null,
+  touch: null,
+  camera: "none",
+  tunnel: null,
+  build: "bash install.sh --run-as USER",
+  port: null,
+  sdkUrl: SDK_LINUX_README_URL,
+} as const;
+
 export const BOARDS: readonly BoardEntry[] = [
   // ---- Status light boards ----
   {
@@ -935,88 +951,55 @@ export const BOARDS: readonly BoardEntry[] = [
   },
   // ---- Linux SDK ----
   {
+    ...LINUX_DEFAULTS,
     id: "raspberry-pi-5",
     name: "Raspberry Pi 5",
     aliases: ["pi 5", "pi5", "rpi 5", "rpi5"],
-    family: "linux",
-    status: "supported",
     verdict: "Yes, through the Linux SDK. Muse can run commands and move files on it.",
     chip: "Broadcom BCM2712, Bluetooth 5.0",
-    shows: "linux",
-    voice: "none",
-    images: null,
-    touch: null,
-    camera: "none",
-    tunnel: null,
-    build: "bash install.sh --sdk-token mgst_...",
-    buildNote: "Download install.sh from the Linux SDK and read it first.",
-    port: null,
     flashNotes: [],
     deviceIds: ["raspberry-pi-5"],
-    sdkUrl: SDK_LINUX_README_URL,
   },
   {
+    ...LINUX_DEFAULTS,
     id: "raspberry-pi-4",
     name: "Raspberry Pi 4 Model B",
     aliases: ["pi 4", "pi4", "rpi 4", "rpi4", "raspberry pi 4b"],
-    family: "linux",
-    status: "supported",
     verdict: "Yes, through the Linux SDK.",
-    shows: "linux",
-    voice: "none",
-    images: null,
-    touch: null,
-    camera: "none",
-    tunnel: null,
-    build: "bash install.sh --sdk-token mgst_...",
-    buildNote: "Download install.sh from the Linux SDK and read it first.",
-    port: null,
     flashNotes: [],
     deviceIds: ["raspberry-pi-4b"],
-    sdkUrl: SDK_LINUX_README_URL,
   },
   {
+    ...LINUX_DEFAULTS,
     id: "raspberry-pi-3b-plus",
     name: "Raspberry Pi 3 Model B+",
-    aliases: ["pi 3", "pi3", "3b+", "3b plus", "rpi 3"],
-    family: "linux",
-    status: "supported",
+    aliases: ["pi 3b+", "pi 3b plus", "pi 3 model b plus", "3b+", "3b plus"],
     verdict: "Yes, the 3B+ is on the Linux SDK's list.",
-    shows: "linux",
-    voice: "none",
-    images: null,
-    touch: null,
-    camera: "none",
-    tunnel: null,
-    build: "bash install.sh --sdk-token mgst_...",
-    buildNote: "Download install.sh from the Linux SDK and read it first.",
-    port: null,
     flashNotes: [],
-    deviceIds: ["raspberry-pi-3b-plus"],
-    sdkUrl: SDK_LINUX_README_URL,
+    deviceIds: [],
   },
   {
+    ...LINUX_DEFAULTS,
     id: "raspberry-pi-zero-2w",
     name: "Raspberry Pi Zero 2 W",
-    aliases: ["zero 2 w", "zero 2w", "pi zero", "zero2w"],
-    family: "linux",
-    status: "supported",
-    verdict: "Yes, through the Linux SDK. It's the cheapest way to try it.",
+    aliases: ["zero 2 w", "zero 2w", "zero2w"],
+    verdict: "Yes, through the Linux SDK. Check that the board says Zero 2 W.",
     chip: "RP3A0, Bluetooth 4.2/BLE",
-    shows: "linux",
-    voice: "none",
-    images: null,
-    touch: null,
-    camera: "none",
-    tunnel: null,
-    build: "bash install.sh --sdk-token mgst_...",
-    buildNote: "Download install.sh from the Linux SDK and read it first.",
-    port: null,
     flashNotes: [],
     deviceIds: ["raspberry-pi-zero-2w"],
-    sdkUrl: SDK_LINUX_README_URL,
   },
   {
+    ...LINUX_DEFAULTS,
+    id: "raspberry-pi-zero-w",
+    name: "Raspberry Pi Zero W",
+    aliases: ["zero w", "original zero w", "original raspberry pi zero w", "pi zero w original", "pi zero w 初代", "初代 raspberry pi zero w"],
+    verdict: "Yes. The original Zero W requires 32-bit Raspberry Pi OS.",
+    chip: "ARMv6",
+    flashNotes: [],
+    deviceIds: [],
+  },
+  {
+    ...LINUX_DEFAULTS,
     id: "linux-computer",
     name: "Other Linux computer (mini PC, thin client, NUC)",
     aliases: [
@@ -1034,24 +1017,11 @@ export const BOARDS: readonly BoardEntry[] = [
       "server",
       "homelab",
     ],
-    family: "linux",
-    status: "supported",
-    verdict:
-      "Yes, if it has Bluetooth LE and runs Debian 11+, Ubuntu 22.04+ or Raspberry Pi OS. Meta doesn't list models by name.",
-    shows: "linux",
-    voice: "none",
-    images: null,
-    touch: null,
-    camera: "none",
-    tunnel: null,
-    build: "bash install.sh --sdk-token mgst_...",
-    buildNote: "Download install.sh from the Linux SDK and read it first.",
-    port: null,
+    verdict: "Check that your machine has Bluetooth LE and a supported Linux distribution.",
     flashNotes: [
       "No Bluetooth LE? A USB Bluetooth LE adapter adds it. Pairing happens over Bluetooth.",
     ],
     deviceIds: ["dell-wyse-5070", "hp-t620-plus", "intel-nuc", "lenovo-thinkcentre-tiny"],
-    sdkUrl: SDK_LINUX_README_URL,
   },
   // ---- Popular boards that are not on the list ----
   {
@@ -1122,18 +1092,34 @@ export const UNKNOWN_BOARD_CHECKS: ReadonlyArray<{ title: string; body: string }
 
 export function normalize(text: string): string {
   return text
+    .normalize("NFKC")
     .toLowerCase()
-    .replace(/["'″”]/g, "")
-    .replace(/[^a-z0-9.+]+/g, " ")
+    .replace(/ラズ(?:ベリー)?パイ|らず(?:べりー)?ぱい/g, " raspberry pi ")
+    .replace(/ゼロ/g, " zero ")
+    .replace(/エムファイブスタック|m5スタック/g, " m5stack ")
+    .replace(/スタック[・ -]?(?:チャン|ちゃん)|すたっくちゃん/g, " stackchan ")
+    .replace(/ストップウ[ォオ]ッチ/g, " stopwatch ")
+    .replace(/["'′″”]/g, "")
+    // Leave unrecognized Japanese in the query. Dropping it made an
+    // unknown search indistinguishable from pressing Browse all.
+    .replace(/[^a-z0-9.+ぁ-ヿ一-鿿]+/g, " ")
+    .trim()
+    .replace(/^(?:raspberry\s*pi|rpi|pi)(?=$|\s|\d|zero)\s*/, "raspberry pi ")
     .trim();
 }
 
 function compact(text: string): string {
-  return normalize(text).replace(/[\s.]+/g, "");
+  // Preserve the decimal point. A 17.5 display must not match a 1.75.
+  return normalize(text).replace(/\s+/g, "");
 }
 
 function haystacks(entry: BoardEntry): string[] {
   return [entry.name, entry.id, ...entry.aliases].map(normalize);
+}
+
+function requiresExactModel(entry: BoardEntry, query: string): boolean {
+  return entry.id.startsWith("raspberry-pi-")
+    || /[ぁ-ヿ一-鿿]|\d\.\d|\b(?:lcd|oled|amoled|epaper|e\d{4})\b/.test(normalize(query));
 }
 
 /** Score how well a query matches a board. 0 means no match. */
@@ -1146,6 +1132,21 @@ export function matchScore(entry: BoardEntry, query: string): number {
   for (const text of hay) {
     if (text === q) return 100;
     if (compact(text) === qc) score = Math.max(score, 95);
+  }
+  if (score) return score;
+  if (q.startsWith("raspberry pi")) {
+    // Keep incomplete names useful for suggestions without dropping a
+    // one-digit model number or matching another family.
+    return hay.some(text => compact(text).startsWith(qc)) ? 70 : 0;
+  }
+  // An ESP32-S3 chip match cannot substitute for a panel. A partial
+  // measurement may suggest both 1.85B and 1.85C until the suffix is typed.
+  const panel = q.match(/\b(?:lcd|oled|amoled|epaper)\b/)?.[0];
+  const size = q.match(/\d+\.\d+[a-z]?(?=\b|inch)/)?.[0];
+  if (panel || size) {
+    const specs = normalize(entry.name + " " + (entry.display ?? ""));
+    if (panel && !specs.split(" ").includes(panel)) return 0;
+    if (size && !specs.includes(size)) return 0;
   }
   // A known name or alias inside a longer query ("seeed sensecap watcher w1-a").
   // Longer aliases are more specific, so they score higher.
@@ -1166,7 +1167,8 @@ export function matchScore(entry: BoardEntry, query: string): number {
 
 /** Boards that match the query, best first. Empty query returns every board. */
 export function searchBoards(query: string, boards: readonly BoardEntry[] = BOARDS): BoardEntry[] {
-  if (!normalize(query)) return [...boards];
+  if (!query.trim()) return [...boards];
+  if (!normalize(query)) return [];
   // On a tie, a board on the SDK's lists beats a "not listed" catch-all.
   const unlisted = (entry: BoardEntry) => (entry.status === "not-listed" ? 1 : 0);
   return boards
@@ -1185,7 +1187,10 @@ export function sureMatch(query: string, boards: readonly BoardEntry[] = BOARDS)
   const [top, next] = searchBoards(query, boards);
   if (!top) return null;
   const score = matchScore(top, query);
-  if (score >= 95) return top;
+  if (score >= 95) return next && matchScore(next, query) === score ? null : top;
+  // An incomplete Pi revision or a different panel must never select a
+  // nearby board automatically. The user can still choose a suggestion.
+  if (requiresExactModel(top, query)) return null;
   // The words were only found scattered, or another board fits as well.
   if (score < 55 || (next && matchScore(next, query) === score)) return null;
   // A model number the board doesn't have means it is a different board.
@@ -1196,7 +1201,7 @@ export function sureMatch(query: string, boards: readonly BoardEntry[] = BOARDS)
     (/\d/.test(token) || token.length === 1) && !words.has(token) &&
     !(token.length > 2 && joined.some((text) => text.includes(token.replace(/\./g, "")))));
   if (strange) return null;
-  // "pi zero w" isn't the "Pi Zero 2 W": the name has a number the query lacks.
+  // Keep missing numeric revisions out of other fuzzy matches too.
   const asked = new Set(normalize(query).split(" "));
   const extra = [...asked].some((token) => token.length === 1);
   const lacksNumber = normalize(top.name).split(" ").some((token) => /^\d+$/.test(token) && !asked.has(token));
@@ -1210,9 +1215,11 @@ export function boardById(id: string | null | undefined, boards: readonly BoardE
 
 /** The answer for a free-text board name: the best match, or null for "not listed". */
 export function lookupBoard(query: string, boards: readonly BoardEntry[] = BOARDS): BoardEntry | null {
+  if (!normalize(query)) return null;
   const byId = boardById(query.trim(), boards);
   if (byId) return byId;
-  return searchBoards(query, boards)[0] ?? null;
+  const first = searchBoards(query, boards)[0];
+  return first && requiresExactModel(first, query) ? sureMatch(query, boards) : first ?? null;
 }
 
 export const STATUS_LABEL: Record<SupportStatus, string> = {
@@ -1263,9 +1270,12 @@ const CAMERA_TEXT: Record<CameraSupport, string> = {
 export function whatWorks(entry: BoardEntry): WorksRow[] {
   if (entry.family === "linux") {
     return [
-      { label: "What Muse can do", value: "Run shell commands, read and write files, report device health", ok: true },
-      { label: "Needs", value: "Bluetooth LE, a sudo account, Raspberry Pi OS Bullseye+, Debian 11+ or Ubuntu 22.04+", ok: null },
-      { label: "Screen, voice, camera", value: "Not part of the Linux SDK. Add your own commands for hardware", ok: null },
+      { label: "Operating system", value: entry.id === "raspberry-pi-zero-w"
+        ? "32-bit Raspberry Pi OS (Bullseye or later) for ARMv6. The 64-bit image and Debian armhf are incompatible."
+        : "Use a supported distribution such as Raspberry Pi OS Bullseye+, Debian 11+ or Ubuntu 22.04+ on compatible hardware.", ok: null },
+      { label: "Setup", value: "Bluetooth LE, a trusted network, Python 3.9+, administrator access for installation and the Muse app for pairing.", ok: null },
+      { label: "Default functions", value: "Run commands, manage files and check device health.", ok: true },
+      { label: "Optional voice calls", value: "After pairing, voice-call needs a leased VM ID. Live microphone and speaker use also requires musegadget[voice] and PortAudio.", ok: null },
     ];
   }
   if (entry.status === "not-listed") {
@@ -1385,6 +1395,7 @@ export function sdkIndexEntries(platforms: readonly SdkPlatformLike[], boards: r
       const caveat = row.caveat ? ` ${row.caveat}` : "";
       const aliases = [
         ...(profile ? [profile[1] ?? profile[2]!] : []),
+        ...(row.name.includes(" with ") ? [row.name.replace(" with ", " ")] : []),
         // The name without its maker ("reSpeaker XVF3800 ..."), so it beats a shorter sibling's alias.
         ...(row.name.includes(" ") ? [row.name.slice(row.name.indexOf(" ") + 1)] : []),
         // Rarer chips ("ESP32-C61", "ESP32-S31"); the plain ESP32 and ESP32-S3 would match half the list.

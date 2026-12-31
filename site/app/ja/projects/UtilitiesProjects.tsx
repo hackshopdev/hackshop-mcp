@@ -3,6 +3,7 @@
 import { BuildElsewhere } from "@/components/BuildElsewhere";
 import { BuildReminder } from "@/components/BuildReminder";
 import { BuildStepLinks } from "@/components/japanese/BuildStepLinks";
+import { ProjectTitle } from "@/components/ProjectTitle";
 import { BuildProgress, stepName } from "@/components/BuildProgress";
 import { Checkpoint } from "@/components/Checkpoint";
 import { hardwareSteps } from "@/lib/japanese/HardwareSteps";
@@ -260,7 +261,7 @@ function ProjectEditor({ id, auth, openedId }: {
         if (chosen) { change(attachPlanToProject(project, chosen)); track("idea_board_chosen", { device_id: chosen.device_id }); }
       }}><option value="">選んでください</option>{platformBuildDeviceIds().map(id => <option value={id} key={id}>{deviceNameFor(id) ?? id}</option>)}</select></label></section>}
     <section className={own.panel}><h2>名前とメモ</h2>
-      <label className={own.field}><span>工作名</span><input className={own.text} required maxLength={120} value={project.title} onChange={e => change({ title: e.target.value })} /></label>
+      <label className={own.field}><span>工作名</span><ProjectTitle locale="ja" value={project.title} onChange={title => change({ title })} /></label>
       <label className={own.field}><span>進行状況</span><select id="build-status" value={project.status} onChange={e => change({ status: e.target.value as ProjectStatus })}>{Object.entries(statuses).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
       <label className={own.field}><span>作りたいもの</span><textarea maxLength={2000} value={project.idea} onChange={e => change({ idea: e.target.value })} /></label>
       <label className={own.field}><span>作業メモ</span><textarea value={project.notes} maxLength={5000} onChange={e => change({ notes: e.target.value })} /></label>

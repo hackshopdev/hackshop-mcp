@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
-import { prepare, search, type PreparedEntry, type SearchEntry, type SearchKind } from "@/lib/search/match";
+import { piGuideFor, prepare, search, type PreparedEntry, type SearchEntry, type SearchKind } from "@/lib/search/match";
 import { originalTile, setupTile } from "@/lib/tile-media";
 import styles from "./search.module.css";
 
@@ -93,7 +93,7 @@ export function SiteSearch({ locale }: { locale: "en" | "ja" }) {
     : !slow.trim() ? ""
     : !result ? t.loading
     : !result.entries.length ? t.none
-    : result.exact ? t.count(result.entries.length) : t.closest;
+    : result.exact ? t.count(result.entries.length) : piGuideFor(slow, locale)?.message ?? t.closest;
 
   return (
     <>

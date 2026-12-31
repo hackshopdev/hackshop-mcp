@@ -9,7 +9,7 @@ import { communityEditorialEntries } from "@/lib/community/editorial";
 import { SETUPS_JA } from "@/lib/community/setups-ja";
 import { DEVICE_NICKNAMES } from "@/lib/core/device-names";
 import { deviceIdentifiers } from "@/lib/devices/identifiers";
-import { guideList } from "@/lib/use-cases/guides";
+import { GUIDES, guideList } from "@/lib/use-cases/guides";
 import { JAPANESE_STARTER_SLUG } from "@/lib/kits/editions";
 import { starterTitleJa, starterSummaryJa } from "@/lib/kits/japanese";
 import { categoryName } from "@/lib/device-categories";
@@ -28,6 +28,13 @@ import type { SearchEntry } from "./match";
 
 const short = (text: string) => (text.length > 150 ? text.slice(0, 149).replace(/\s+\S*$/, "") + "…" : text);
 
+// Phrases such as 予定を印刷 are one word to the browser's whitespace search.
+const guidePhrases: Partial<Record<keyof typeof GUIDES, string>> = {
+  "calendar-displays": "e-paper calendar 電子ペーパー カレンダー 電子ペーパーカレンダー",
+  "print-your-calendar": "予定を印刷 カレンダーを印刷",
+  "muse-assistant": "Muse対応ボード",
+};
+
 /** Every page worth finding, in the order ties are shown. */
 export function searchEntries(locale: Locale): SearchEntry[] {
   const ja = locale === "ja";
@@ -41,11 +48,13 @@ export function searchEntries(locale: Locale): SearchEntry[] {
       href: usePath(use.slug, locale),
       kind: "project" as const,
       text: use.tagline[locale],
-      words: [use.slug, use.title[locale], use.title.en, names.get(use.featured) ?? "", ...(DEVICE_NICKNAMES[use.featured] ?? [])].join(" "),
+      words: [use.slug, use.title[locale], use.title.en, names.get(use.featured) ?? "", ...(DEVICE_NICKNAMES[use.featured] ?? []),
+        !ja && use.slug === "ai-charm" ? "Muse Charm 自作 DIY" : ""].join(" "),
       picture: use.featured,
     })),
-    ...guideList(locale).map(({ title, text, href, keywords }) => ({
-      kind: "article" as const, title, href, text: short(text), words: keywords,
+    ...guideList(locale).map(({ slug, title, text, href, keywords }) => ({
+      kind: "article" as const, title, href, text: short(text),
+      words: [keywords, GUIDES[slug].title[ja ? "en" : "ja"]].join(" "), aliases: guidePhrases[slug],
     })),
     {
       title: ja ? starterTitleJa : "Plant thirst light",
@@ -76,7 +85,8 @@ export function searchEntries(locale: Locale): SearchEntry[] {
         href: prefix + (board ?? `/devices/${device.id}`),
         kind: board ? "board" as const : "device" as const,
         text: categoryName(device.category, locale),
-        words: [device.id, device.category, ...device.idea_fit_tags, deviceIdentifiers(device.id), board ? "muse" : ""].join(" "),
+        words: [device.id, device.category, ...device.idea_fit_tags, deviceIdentifiers(device.id), board ? "muse" : "",
+          device.id === "m5stack-stackchan" ? "スタックチャン" : ""].join(" "),
         picture: device.id,
       };
     }),
@@ -105,7 +115,8 @@ export function searchEntries(locale: Locale): SearchEntry[] {
       ...(build.setup ? { picture: build.id } : {}),
     })),
     ...(ja ? japaneseOriginals : []).map((article) => ({
-      title: article.title, href: `/ja/resources/${article.slug}`, kind: "article" as const, text: short(article.summary), words: article.tags.join(" "),
+      title: article.title, href: `/ja/resources/${article.slug}`, kind: "article" as const, text: short(article.summary),
+      words: [article.primaryKeyword, ...article.tags].join(" "),
     })),
     ...editorialPosts.map((post) => {
       const copy = ja ? editorialCopy(post) : { title: post.title, summary: post.description };

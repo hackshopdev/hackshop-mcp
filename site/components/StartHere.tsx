@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PiStartup } from "./PiStartup";
 import { StartBuildButton } from "@/components/StartBuildButton";
 import { START_HERE } from "@/lib/start-here";
 import { boardPriceLabel, type UsesLocale } from "@/lib/uses";
@@ -40,6 +41,8 @@ export function StartHere({ path, locale, placement }: { path: string; locale: U
           </li>
         ))}
       </ul>
+      {placement === "top" && path === "/resources/muse-on-a-raspberry-pi" &&
+        <PiStartup locale={locale} surface="article" />}
       {copy.link && href ? (
         <p className={styles.more}>
           {href.startsWith("#") ? <a href={href}>{copy.link.label[locale]} {placement === "end" ? "↑" : "↓"}</a> : <Link href={href}>{copy.link.label[locale]} →</Link>}

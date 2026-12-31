@@ -158,6 +158,8 @@
 
 .result {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 18px;
   min-width: 0;
   padding: 24px;
@@ -287,6 +289,7 @@
 .secondaryLink {
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
   min-height: 44px;
   padding: 10px 18px;
   border-radius: 10px;
@@ -326,4 +329,11 @@
     gap: 2px;
   }
 
+  .result .primaryLink,
+  .result .secondaryLink {
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    padding-inline: 12px;
+  }
 }

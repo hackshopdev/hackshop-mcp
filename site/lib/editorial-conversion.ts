@@ -23,7 +23,8 @@ const BOARD_BLURBS: Record<string, string> = {
   "aipi-lite": "Palm-size voice buddy with snap-on battery",
   "m5stack-sticks3": "Pocket push-to-talk stick with speaker & battery",
   "raspberry-pi-5": "Linux shell, file access & Home Assistant host",
-  "raspberry-pi-zero-2w": "Compact $15 Linux helper with built-in BLE",
+  "raspberry-pi-zero-2w": "Compact Linux helper with built-in BLE",
+  "raspberry-pi-4b": "Reuse a Pi 4 for commands and file checks",
   "seeed-reterminal-e1001": "7.5\" black-and-white e-paper wall display",
   "seeed-reterminal-e1002": "7.3\" six-color e-paper status board",
 };
@@ -34,6 +35,7 @@ const BOARD_SHORT_NAMES: Record<string, string> = {
   "aipi-lite": "AIPI Lite",
   "m5stack-sticks3": "M5Stack StickS3",
   "raspberry-pi-5": "Raspberry Pi 5",
+  "raspberry-pi-4b": "Raspberry Pi 4 Model B",
   "raspberry-pi-zero-2w": "Raspberry Pi Zero 2 W",
   "seeed-reterminal-e1001": "Seeed reTerminal E1001",
   "seeed-reterminal-e1002": "Seeed reTerminal E1002",
@@ -55,7 +57,7 @@ export function selectArticleConversionKind(post: PostSelectorInput): ArticleCon
 export function selectMuseBoardIdsForPost(post: PostSelectorInput): string[] {
   const { slug, tags, cluster } = post;
   if (slug === "muse-on-a-raspberry-pi") {
-    return ["raspberry-pi-5", "raspberry-pi-zero-2w", "waveshare-esp32-s3-touch-amoled-1-75c"];
+    return ["raspberry-pi-5", "raspberry-pi-zero-2w", "raspberry-pi-4b"];
   }
   if (slug === "muse-desk-companion-watcher-vs-waveshare-vs-aipi") {
     return ["waveshare-esp32-s3-touch-amoled-1-75c", "seeed-sensecap-watcher", "aipi-lite"];

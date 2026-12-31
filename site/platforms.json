@@ -3106,11 +3106,11 @@
     "setup_steps": [
       "curl -fsSL https://raw.githubusercontent.com/meta/muse-gadget-sdk/main/linux/install.sh -o install.sh",
       "Read it first: less install.sh",
-      "bash install.sh --sdk-token mgst_...   (installs to /opt/musegadget and starts the musegadget systemd service)",
+      "Use an interactive terminal. In bash install.sh --run-as USER replace USER with an existing dedicated low-privilege account. Review the permissions and enter the SDK token only at the hidden prompt.",
       "In the Muse app, turn on Allow community devices under Settings > Devices > Developer mode, then add the device (Settings > Devices > Add Device, +). Pick the MuseGadgetXXXXXX name the installer printed, within 10 minutes of install. Green = connected; re-pair later with sudo musegadget pair.",
       "Optional: push messages to Muse from scripts with musegadget send-user-msg \"...\""
     ],
-    "agent_quickstart": "Ask Muse (or any coding agent on the box) things like: \"Install Home Assistant on my Pi and tell me how to open it.\"",
+    "agent_quickstart": "Ask Muse for the machine’s uptime and check the result on the device.",
     "commands": [
       "system.run",
       "file.read",
@@ -3145,7 +3145,7 @@
         "support": "official",
         "tier": "linux",
         "kind": "linux",
-        "build": "bash install.sh --sdk-token mgst_...",
+        "build": "bash install.sh --run-as USER",
         "fits": ["hidden"],
         "features": {
           "ble_builtin": true,
@@ -3155,7 +3155,7 @@
         "price_note": "List price after the April 2026 rise: 4GB $110, 8GB $175. Prices vary by seller.",
         "difficulty": {
           "level": "green",
-          "why": "Raspberry Pi Imager for the SD card, then the SDK install script."
+          "why": "Check the existing OS or prepare a spare card, then review the SDK installer."
         },
         "parts": [
           {
@@ -3170,7 +3170,7 @@
             "name": "microSD card, 32 GB or larger",
             "qty": 1,
             "required": true,
-            "note": "Flash Raspberry Pi OS (Bookworm) with Raspberry Pi Imager.",
+            "note": "Keep existing compatible boot storage. For a fresh setup, use a spare card and back up its contents before imaging.",
             "search": "microSD 32GB A2",
             "est_price_usd": 10
           },
@@ -3193,7 +3193,7 @@
         "support": "official",
         "tier": "linux",
         "kind": "linux",
-        "build": "bash install.sh --sdk-token mgst_...",
+        "build": "bash install.sh --run-as USER",
         "fits": ["hidden"],
         "features": {
           "ble_builtin": true,
@@ -3202,7 +3202,7 @@
         "note": "Listed in the Linux SDK README.",
         "difficulty": {
           "level": "green",
-          "why": "Raspberry Pi Imager for the SD card, then the SDK install script."
+          "why": "Check the existing OS or prepare a spare card, then review the SDK installer."
         },
         "parts": [
           {
@@ -3217,7 +3217,7 @@
             "name": "microSD card, 16 GB or larger",
             "qty": 1,
             "required": true,
-            "note": "Flash Raspberry Pi OS with Raspberry Pi Imager.",
+            "note": "Keep existing compatible boot storage. For a fresh setup, use a spare card and back up its contents before imaging.",
             "search": "microSD 32GB A1",
             "est_price_usd": 10
           }
@@ -3232,7 +3232,7 @@
         "support": "official",
         "tier": "linux",
         "kind": "linux",
-        "build": "bash install.sh --sdk-token mgst_...",
+        "build": "bash install.sh --run-as USER",
         "fits": ["hidden"],
         "features": {
           "ble_builtin": true,
@@ -3242,7 +3242,7 @@
         "price_note": "List price $15. Prices vary by seller.",
         "difficulty": {
           "level": "green",
-          "why": "Raspberry Pi Imager for the SD card, then the SDK install script."
+          "why": "Check the existing OS or prepare a spare card, then review the SDK installer."
         },
         "parts": [
           {
@@ -3257,7 +3257,7 @@
             "name": "microSD card, 16 GB or larger",
             "qty": 1,
             "required": true,
-            "note": "Flash Raspberry Pi OS Lite (64-bit) with Raspberry Pi Imager.",
+            "note": "Keep existing compatible boot storage. For a fresh setup, use a spare card and back up its contents before imaging.",
             "search": "microSD 32GB A1",
             "est_price_usd": 10
           }
@@ -3272,7 +3272,7 @@
         "support": "possible",
         "tier": "linux",
         "kind": "linux",
-        "build": "bash install.sh --sdk-token mgst_...",
+        "build": "bash install.sh --run-as USER",
         "fits": ["hidden"],
         "features": {
           "ble_builtin": false,
@@ -3311,7 +3311,7 @@
         "support": "possible",
         "tier": "linux",
         "kind": "linux",
-        "build": "bash install.sh --sdk-token mgst_...",
+        "build": "bash install.sh --run-as USER",
         "fits": ["hidden"],
         "features": {
           "ble_builtin": false,
@@ -3350,7 +3350,7 @@
         "support": "possible",
         "tier": "linux",
         "kind": "linux",
-        "build": "bash install.sh --sdk-token mgst_...",
+        "build": "bash install.sh --run-as USER",
         "fits": ["hidden"],
         "features": {
           "ble_builtin": null,
@@ -3381,7 +3381,7 @@
         "support": "possible",
         "tier": "linux",
         "kind": "linux",
-        "build": "bash install.sh --sdk-token mgst_...",
+        "build": "bash install.sh --run-as USER",
         "fits": ["hidden"],
         "features": {
           "ble_builtin": null,

@@ -29,6 +29,7 @@ export const TOOLS: readonly ToolInfo[] = [
     slug: "does-my-board-run-muse",
     path: "/tools/does-my-board-run-muse",
     added: "2026-10-05",
+    updated: "2026-12-31",
     name: "Does my board run Muse?",
     blurb: "Check any board against the Muse Gadgets SDK list and see what works on it.",
     description:

@@ -33,7 +33,7 @@ describe("start here", () => {
       for (const step of buildPlanForDevice(deviceId)!.steps) {
         const name = stepName(step, "ja");
         expect(name, `${deviceId} ${step.id}`).toMatch(/[ぁ-んァ-ン一-龯]/);
-        expect(name).toBe(hardwareSteps[step.id]?.[0]);
+        expect(name).toBe(step.title_ja ?? hardwareSteps[step.id]?.[0]);
         expect(hardwareSteps[step.id]?.[1]).toMatch(/[ぁ-んァ-ン一-龯]/);
       }
     }
