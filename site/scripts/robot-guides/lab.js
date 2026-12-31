@@ -1,4 +1,5 @@
 import { guideSteps, picks, viewOf } from "./guide-steps.js";
+import { guideFrames, motionDetail } from "./guide-frames.js";
 import { experiment, fieldColors } from "./field_lab.js";
 import { addRange, assemblyLabel, experiments, ja, localizeViewer, readout, tr } from "./lab-locale.js";
 import * as T from "three";
@@ -81,8 +82,28 @@ camera.up.set(0, 0, 1);
 let focus = v3(0, 0, 0),
   // Width and height in mm of the subject on screen.
   frame = [210, 150];
-function paint() {
-  gl?.render(scene, camera);
+const frames = guideFrames(draw, (w, h) => gl.setSize(w, h, false));
+const paint = frames.paint;
+let moving = false, dragging = false, following = false, measured = false, sampling = false, detail;
+async function prepareDetail() {
+  const response = await fetch("/studio-assets/runtime/motion.json");
+  if (response.ok) detail = motionDetail(parts, await response.json());
+}
+function draw() {
+  if (!gl) return;
+  const motion = moving || dragging || (mode === "simulate" && (playing || following));
+  if (detail?.(motion)) gl.shadowMap.needsUpdate = true;
+  // Only load the optional preview if a heavy frame actually stalls the viewer.
+  const start = performance.now();
+  gl.render(scene, camera);
+  if (project !== "tracking-camera" || measured || sampling || gl.info.render.triangles < 100000) return;
+  sampling = true;
+  requestAnimationFrame(() => {
+    sampling = false;
+    if (document.hidden || performance.now() - start < 75) return;
+    measured = true;
+    prepareDetail().catch(() => { /* The full model is always usable. */ });
+  });
 }
 /** Paint after something moved, so the shadow follows it. */
 function repaint() {
@@ -90,14 +111,19 @@ function repaint() {
   gl.shadowMap.needsUpdate = true;
   paint();
 }
-function resize() {
+let lastBar = 0;
+function resize(onlyIfChanged = false) {
   if (!gl) return;
   const w = $("stage").clientWidth,
     h = $("stage").clientHeight;
   if (!w || !h) return;
+  const bar = $("bar").offsetHeight;
+  const resized = frames.size(w, h);
+  if (onlyIfChanged && !resized && bar === lastBar) return;
+  lastBar = bar;
   // Keep the subject clear of the label above it and the buttons below it.
   const above = 44,
-    below = 14 + $("bar").offsetHeight,
+    below = 14 + bar,
     side = w < 500 ? 14 : 34,
     unit = Math.max(frame[0] / (w - 2 * side), frame[1] / Math.max(80, h - above - below)),
     shift = ((below - above) / 2) * unit;
@@ -106,7 +132,6 @@ function resize() {
   camera.top = (h / 2) * unit - shift;
   camera.bottom = (-h / 2) * unit - shift;
   camera.updateProjectionMatrix();
-  gl.setSize(w, h, false);
   paint();
 }
 const corner = v3(0, 0, 0);
@@ -168,9 +193,11 @@ function place(t) {
     .set(Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e))
     .multiplyScalar(1250)
     .add(focus);
-  orbit.target.copy(focus);
-  orbit.update();
-  resize();
+  frames.batch(() => {
+    orbit.target.copy(focus);
+    orbit.update();
+    resize();
+  });
 }
 /** Go to the view of this step. Keeps the reader's own angle when asked. */
 function reset(keep = false) {
@@ -193,6 +220,7 @@ function reset(keep = false) {
 function advance(now) {
   if (!move) return;
   const t = move.time ? T.MathUtils.smootherstep(now - move.start, 0, move.time) : 1;
+  moving = t < 1;
   // A simulation places the parts itself.
   if (mode !== "simulate") for (const o of parts) o.position.lerpVectors(o.userData.start, o.userData.target, t);
   gl.shadowMap.needsUpdate = true;
@@ -430,6 +458,7 @@ function simulate(dt) {
       desired = Math.atan2(x, depth),
       step = dt * val("speed") * degrees;
     pan += T.MathUtils.clamp(desired - pan, -step, step);
+    following = Math.abs(desired - pan) > 0.00001;
     const error = Math.abs(desired - pan) / degrees;
     pitch = Math.atan2(134.18 - 134.2, Math.hypot(depth, x));
     pivot.rotation.z = pan;
@@ -483,7 +512,12 @@ async function load() {
   orbit.addEventListener("change", paint);
   // The reader's hand wins over a camera that is still moving.
   orbit.addEventListener("start", () => {
+    dragging = true;
     if (move) move.camera = false;
+  });
+  orbit.addEventListener("end", () => {
+    dragging = false;
+    if (detail) paint();
   });
   orbit.minZoom = 0.4;
   orbit.maxZoom = 8;
@@ -563,21 +597,17 @@ async function load() {
     reset();
   }
   $("poster").hidden = true;
-  new ResizeObserver(resize).observe($("stage"));
+  new ResizeObserver(() => resize(true)).observe($("stage"));
   document.body.dataset.ready = "yes";
   let last = performance.now();
   const tick = (now) => {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    advance(now);
-    if (field && mode === "simulate") trial.tick(dt);
-    if (
-      !voice &&
-      !field &&
-      mode === "simulate" &&
-      (playing || Math.abs(pan - Math.atan2(val("offset"), val("depth"))) > 0.00001)
-    )
-      simulate(dt);
+    frames.batch(() => {
+      advance(now);
+      if (field && mode === "simulate") trial.tick(dt);
+      if (!voice && !field && mode === "simulate" && (playing || following)) simulate(dt);
+    });
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
