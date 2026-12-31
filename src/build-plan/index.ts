@@ -1650,7 +1650,7 @@ function buildAgentBrief(args: Omit<BuildPlan, "agent_brief_md"> & {
       .filter((url) => !args.platform || url !== args.platform.docs_url)
       .map((url) => `- Board docs or firmware: ${url}`),
     `- Build page: ${args.urls.build_page}`,
-    "- Save it: tell the human to click Start a build on the build page so their progress is saved.",
+    "- To save a checklist, direct the human to “Start this build” on the build page or “製作記録を作成する” in Japanese.",
   ];
 
   return lines.join("\n");

@@ -1,6 +1,7 @@
 import { benchBrief, benchProjectForResource, benchProjects, benchResourceUri } from "./bench-projects.js";
 import { buildUrls, formatUsd } from "../build-plan/index.js";
 import { difficultySummary } from "./difficulty.js";
+import { planGadgetInput } from "./plan-gadget.js";
 import { getBuildPlan } from "./tools.js";
 import { findBuildGuides } from "./build-guides.js";
 import type { CoreContext, DeviceEntry, Platform, PlatformBoard } from "./types.js";
@@ -125,7 +126,7 @@ export const CORE_PROMPTS: CorePrompt[] = [
       },
       {
         name: "budget_usd",
-        description: "Optional budget in USD.",
+        description: "Optional positive USD budget as a decimal string, for example 47.50.",
         required: false,
       },
     ],
@@ -286,6 +287,24 @@ export function listCorePrompts(): CorePrompt[] {
   return CORE_PROMPTS;
 }
 
+function promptBudget(raw: unknown): string {
+  // MCP prompt arguments are strings. Direct callers can also supply numbers.
+  const input = typeof raw === "string" ? raw.trim() : raw;
+  const budget_usd = typeof input === "string" && /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(input)
+    ? Number(input)
+    : input;
+  const parsed = planGadgetInput.safeParse({ budget_usd });
+  if (!parsed.success || parsed.data.budget_usd === undefined) return "";
+  const amount = parsed.data.budget_usd;
+  // Do not silently raise a fractional-cent ceiling or switch it to scientific notation.
+  const price = Number(amount.toFixed(2)) === amount
+    ? formatUsd(amount)
+    : amount.toLocaleString("en-US", {
+        style: "currency", currency: "USD", useGrouping: false, maximumSignificantDigits: 21,
+      });
+  return ` My hardware budget is ${price}. Pass it as \`budget_usd\`.`;
+}
+
 export function getCorePrompt(
   name: string,
   args: Record<string, unknown> | undefined,
@@ -294,9 +313,7 @@ export function getCorePrompt(
   const idea = typeof args?.idea === "string" && args.idea.trim().length > 0
     ? args.idea.trim()
     : "";
-  const budget = typeof args?.budget_usd === "number"
-    ? ` Budget: ${formatUsd(args.budget_usd)}.`
-    : "";
+  const budget = promptBudget(args?.budget_usd);
 
   return {
     description: "Plan and build a Muse gadget body; the human approves every order.",
@@ -307,7 +324,12 @@ export function getCorePrompt(
           type: "text",
           text:
             `Help me put my AI on something. What I want it to do: ${idea || "<ask me first>"}.${budget}\n\n` +
-            "Flow: start from what I want, not the hardware. Unless I've already said, ask \"What do you want your AI to do for you?\" and where I'd use it, offering the use cases from `intake_gadget` as examples (family calendar on the fridge, desk buddy, keychain charm, Muse stopwatch in your pocket, a desk signal that lights up when Claude needs you, push-to-talk remote, old Echo as a Muse speaker, pocket Muse phone, morning receipt printer, LED status board for agents, plane radar, touchscreen chess, CO2 room sensor) or something else in my words. When one fits, share its page under https://www.hackshop.dev/uses and its featured board. Then ask only the remaining intake questions (where it lives, how I talk to it, what it should sense, budget), skipping any already answered, call `plan_gadget` with `use_case` and `answers` (or POST /api/plan) and let me choose a board; mention its difficulty. Call `get_build_plan` for the chosen board and read its `warnings` before flashing. Show the exact items, sellers and total, then ask \"Place this order for $<total> at <seller>?\" and wait for a clear yes before checking out; for sites without automated checkout (Amazon and eBay don't allow it), give the human the links. Follow the machine-readable `assembly` steps and their `verify` checks, then flash and pair it. Tell the human to click Start a build on the build page so progress is saved.",
+            "Unless I've already said, ask \"What do you want your AI to do for you?\" and where I'd use it, offering the use cases from `intake_gadget` as examples (family calendar on the fridge, desk buddy, keychain charm, Muse stopwatch in your pocket, a desk signal that lights up when Claude needs you, push-to-talk remote, old Echo as a Muse speaker, pocket Muse phone, morning receipt printer, LED status board for agents, plane radar, touchscreen chess, CO2 room sensor) or something else in my words. When one fits, share its page under https://www.hackshop.dev/uses and its featured board." +
+            " Ask only unanswered questions about location, interaction, sensing and budget. Call `plan_gadget` with `use_case` and `answers` (or POST /api/plan). Explain fit and difficulty before I choose. Read `get_build_plan` and its `warnings` for the chosen device." +
+            " Show me where to save a checklist on the build page using “Start this build” or “製作記録を作成する” in Japanese." +
+            " Show the exact items, sellers and total, then ask \"Place this order for $<total> at <seller>?\" and wait for a clear yes. Give me links where automated checkout is unavailable or disallowed, including Amazon and eBay." +
+            " Purchase approval covers that order only. Ask separately for setup permission before installation, firmware changes or pairing. For Linux, follow the plan’s installation instructions on a compatible OS. For firmware changes, review `flash`, backup and recovery first. Leave destructive steps to the human. Keep SDK tokens local and out of chat and tool inputs." +
+            " Follow the approved plan’s `assembly` steps and `verify` checks.",
         },
       },
     ],

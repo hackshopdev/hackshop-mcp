@@ -25,7 +25,7 @@
     {
       "id": "muse-gadget-planning",
       "name": "Muse gadget intake and board planning",
-      "description": "Ask 4 short intake questions, rank Muse-compatible boards by hard needs and budget, and return build plans with difficulty, flash warnings and assembly checks.",
+      "description": "Ask about the goal first (use_case), then skip any of the four hardware questions already answered. Rank Muse-compatible boards by hard needs and budget, and return build plans with difficulty, flash warnings and assembly checks.",
       "tags": ["muse", "esp32", "hardware", "intake", "build-plan"]
     },
     {

@@ -29,7 +29,7 @@
             "name": "idea",
             "in": "query",
             "required": false,
-            "description": "The gadget idea, 3-2000 characters. Optional when answers or needs are given.",
+            "description": "Optional gadget idea, 3-2000 characters.",
             "schema": {
               "type": "string"
             }
@@ -307,13 +307,13 @@
       "PlanRequest": {
         "type": "object",
         "additionalProperties": false,
-        "description": "Give an idea, intake answers or needs (at least one).",
+        "description": "Send {} for intake questions and preliminary picks. Include any known idea, use case, answers or hardware needs.",
         "properties": {
           "idea": {
             "type": "string",
             "minLength": 3,
             "maxLength": 2000,
-            "description": "The gadget idea in plain words. Optional when answers or needs are given."
+            "description": "Optional gadget idea in plain words."
           },
           "use_case": {
             "type": "string",
