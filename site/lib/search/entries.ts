@@ -1,6 +1,6 @@
 import { firmwareTitle } from "@/app/ja/firmware/ContentFirmware";
 import { editorialCopy } from "@/app/ja/resources/ContentEditorial";
-import { recordTitle } from "@/app/ja/reverse-engineering/ContentEvidence";
+import { recordDescription, recordTitle } from "@/app/ja/reverse-engineering/ContentEvidence";
 import { toolCopy } from "@/app/ja/tools/UtilitiesDirectory";
 import { boardPath } from "@/lib/board-slugs";
 import { loadCatalog } from "@/lib/catalog";
@@ -103,7 +103,7 @@ export function searchEntries(locale: Locale): SearchEntry[] {
       title: ja ? recordTitle(example) : example.title,
       href: `${prefix}/reverse-engineering/${example.id}`,
       kind: "teardown" as const,
-      text: ja ? example.device_name : short(example.summary),
+      text: ja ? recordDescription(example) : short(example.summary),
       words: [example.title, example.device_name, ...example.exact_models, ...example.tags, ...example.catalog_device_ids.flatMap((id) => DEVICE_NICKNAMES[id] ?? [])].join(" "),
       ...(example.catalog_device_ids.length === 1 ? { picture: example.catalog_device_ids[0] } : {}),
     })),
