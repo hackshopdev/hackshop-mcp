@@ -1,3 +1,4 @@
+import { createElement } from "../site/node_modules/react";
 import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DeviceBuilds } from "@/components/device-builds/DeviceBuilds";
@@ -34,19 +35,32 @@ describe("private finished-build drafts", () => {
   });
 
   it("isolates form state across devices and accounts, and hides it after sign-out", () => {
-    const panel = (id = "m5stack-sticks3") => DeviceBuilds({ id, locale: "ja" });
+    const panel = (id = "m5stack-sticks3") => {
+      // React omits keys from HTML. Inspect the returned boundary during a
+      // server render so that the real component's hooks have a dispatcher.
+      let key: string | null = null;
+      function InspectPanel() {
+        const element = DeviceBuilds({ id, locale: "ja" });
+        key = element.key;
+        return element;
+      }
+      const html = renderToStaticMarkup(createElement(InspectPanel));
+      return { key, html };
+    };
     auth.userId = "sample-a";
     const first = panel();
-    expect(renderToStaticMarkup(first)).toContain("200ピクセル");
-    expect(renderToStaticMarkup(first)).toContain("ph-no-capture ph-mask");
-    expect(renderToStaticMarkup(first)).toContain("data-private");
-    expect(renderToStaticMarkup(first)).not.toContain("sample-a");
+    expect(first.html).toContain("200ピクセル");
+    expect(first.html).toContain("ph-no-capture ph-mask");
+    expect(first.html).toContain("data-private");
+    expect(first.html).not.toContain("sample-a");
+    expect(first.key).not.toBeNull();
+    expect(panel().key).toBe(first.key);
     expect(panel("m5stack-cores3").key).not.toBe(first.key);
     auth.userId = "sample-b";
     expect(panel().key).not.toBe(first.key);
     auth.userId = null;
     expect(panel().key).not.toBe(first.key);
-    expect(renderToStaticMarkup(panel())).not.toContain('type="file"');
+    expect(panel().html).not.toContain('type="file"');
   });
 
   it.each([

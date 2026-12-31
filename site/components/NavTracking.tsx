@@ -16,7 +16,7 @@ export function NavTracking() {
   useEffect(() => {
     if (!pathname || !canMeasure() || typeof IntersectionObserver === "undefined") return;
     const report = visibleActions(track, pathname);
-    const selector = "a[data-shop-device], button[data-public-share], nav[data-guide-nav], fieldset[data-agenda-preview]";
+    const selector = "a[data-shop-device], button[data-public-share], nav[data-guide-nav], fieldset[data-agenda-preview], button[data-checklist-offer]";
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {

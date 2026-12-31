@@ -217,18 +217,16 @@ function EffortLine({ plan, difficulty }: { plan: BuildPlan; difficulty?: Diffic
       <p className={styles.effortText}>{guideEffort(plan)}</p>
       <div className={styles.effortActions}>
         <StartBuildButton
-          className={styles.secondaryButton}
+          className={styles.primaryButton}
           deviceId={plan.device_id}
           source="build_page"
         />
-        <a className={styles.recommended} href="#agent-handoff">
-          {research ? "Plan with your agent" : "Let your agent do it"}
-          {!research && <span className={styles.recommendedTag}>Recommended</span>}
-        </a>
+        <a className={styles.secondaryButton} href="#agent-handoff">Get the agent brief</a>
         <a className={styles.effortLink} href={`#step-${research?.id ?? plan.steps[0]?.id ?? "parts"}`}>
-          {research ? "Check model references" : "Or follow the steps yourself"}
+          {research ? "Check model references" : "View the steps"} ↓
         </a>
       </div>
+      <p className={styles.checklistHint}>{research ? "Save a model checklist and record what you try." : "Save the parts list and check off setup steps."} No account needed.</p>
       {difficulty ? <DifficultyBadge difficulty={difficulty} showWhy /> : null}
     </div>
   );

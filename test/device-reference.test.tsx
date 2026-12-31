@@ -1,6 +1,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+vi.mock("../site/node_modules/next/navigation.js", async original => ({
+  ...(await original<object>()),
+  useRouter: () => ({ push: () => {} }),
+  usePathname: () => "/devices",
+  useSearchParams: () => new URLSearchParams(),
+}));
 import { createElement } from "../site/node_modules/react";
 import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
 import { DeviceDetail } from "../site/components/device-feedback/DevicePages";
