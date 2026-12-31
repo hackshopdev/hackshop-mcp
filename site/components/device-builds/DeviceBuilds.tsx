@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { SignInButton, useUser } from "@/components/auth/ClientAuth";
-import { track } from "@/lib/analytics";
+import { finishedBuildMetrics, observeBuildCta } from "@/lib/device-builds/metrics";
 import { clerkEnabled } from "@/lib/auth-config";
 import { MAX_PHOTOS, photoUrl, type MyBuild, type PublicBuild } from "@/lib/device-builds/validation";
 import panel from "../device-feedback/devices.module.css";
@@ -25,7 +25,8 @@ const copy = {
     maker: "Name to show (optional)", link: "Link to your post or code (optional)",
     consent: "These are my photos, or I have permission to share them, and Hackshop can show them publicly.",
     send: "Send for review", sending: "Sending…", preparing: "Preparing photos…",
-    sent: "Thank you! We'll check your build, and then it will appear on this page.",
+    sent: "Thank you! Your build is waiting for review.",
+    unconfirmed: "We couldn't confirm your submission. Check Your builds before trying again.",
     needPhoto: "Add at least one photo.", tooMany: `You can add up to ${MAX_PHOTOS} photos.`,
     badPhoto: `Try a JPEG, PNG or WebP with at least ${MIN_EDGE} pixels on each side. Crop very long or wide photos first.`,
     e400: "Check the fields. Keep links out of the text and use the link field for an https address.",
@@ -48,7 +49,8 @@ const copy = {
     maker: "表示する名前（任意）", link: "作品の記事やコードのURL（任意）",
     consent: "自分で撮影した写真、または共有の許可を得た写真であり、Hackshopが公開することに同意します。",
     send: "確認に送る", sending: "送信中…", preparing: "写真を準備中…",
-    sent: "ありがとうございます。編集部で確認したあと、このページに掲載します。",
+    sent: "ありがとうございます。投稿を受け付けました。現在、編集部の確認待ちです。",
+    unconfirmed: "投稿の受付を確認できませんでした。再送する前に、ご自分の投稿一覧をご確認ください。",
     needPhoto: "写真を1枚以上追加してください。", tooMany: `写真は${MAX_PHOTOS}枚まで追加できます。`,
     badPhoto: `縦横ともに${MIN_EDGE}ピクセル以上のJPEG・PNG・WebPをお試しください。細長い写真は先にトリミングしてください。`,
     e400: "入力内容を確認してください。本文にはリンクを入れず、URL欄に https のアドレスを入力してください。",
@@ -89,12 +91,12 @@ function PhotoPreview({ blob, alt }: { blob: Blob; alt: string }) {
 }
 
 export function DeviceBuilds({ id, locale }: { id: string; locale: Locale }) {
-  const { userId } = useUser();
+  const { userId, isLoaded } = useUser();
   // Never carry a private photo draft, consent or review list across sessions.
-  return <BuildsPanel key={`${id}:${userId ?? ""}`} id={id} locale={locale} isSignedIn={Boolean(userId)} />;
+  return <BuildsPanel key={`${id}:${userId ?? ""}`} id={id} locale={locale} ready={isLoaded} isSignedIn={Boolean(userId)} />;
 }
 
-function BuildsPanel({ id, locale, isSignedIn }: { id: string; locale: Locale; isSignedIn: boolean }) {
+function BuildsPanel({ id, locale, ready, isSignedIn }: { id: string; locale: Locale; ready: boolean; isSignedIn: boolean }) {
   const t = copy[locale];
   const url = "/api/devices/" + encodeURIComponent(id) + "/builds";
   const [builds, setBuilds] = useState<PublicBuild[] | null>(null);
@@ -105,6 +107,15 @@ function BuildsPanel({ id, locale, isSignedIn }: { id: string; locale: Locale; i
   const [picked, setPicked] = useState<Picked[]>([]);
   const [busy, setBusy] = useState<"" | "preparing" | "sending">("");
   const [message, setMessage] = useState("");
+  const metrics = useMemo(() => finishedBuildMetrics(id, locale, isSignedIn), [id, locale, isSignedIn]);
+  const cta = useRef<HTMLElement | null>(null);
+  const mounted = useRef(true);
+  const working = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  useEffect(() => observeBuildCta(cta.current, ready, metrics.view), [ready, metrics]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -129,43 +140,66 @@ function BuildsPanel({ id, locale, isSignedIn }: { id: string; locale: Locale; i
     const input = event.currentTarget;
     const files = [...input.files ?? []];
     input.value = "";
+    if (!files.length || working.current || busy) return;
+    working.current = true;
     const room = MAX_PHOTOS - picked.length;
+    metrics.selected(files.length, room);
     setMessage(files.length > room ? t.tooMany : "");
     setBusy("preparing");
     const added: Picked[] = [];
-    for (const file of files.slice(0, room)) {
-      try {
-        const blob = await shrinkPhoto(file);
-        added.push({ key: crypto.randomUUID(), blob });
-      } catch { setMessage(t.badPhoto); }
+    try {
+      for (const file of files.slice(0, room)) {
+        try {
+          const blob = await shrinkPhoto(file);
+          if (!mounted.current) return;
+          added.push({ key: crypto.randomUUID(), blob });
+        } catch (error) {
+          if (!mounted.current) return;
+          metrics.photoError(error);
+          setMessage(t.badPhoto);
+        }
+      }
+      setPicked(current => [...current, ...added]);
+      metrics.prepared(added.length);
+    } finally {
+      working.current = false;
+      if (mounted.current) setBusy("");
     }
-    setPicked(current => [...current, ...added]);
-    setBusy("");
   }
   function unpick(photo: Picked) {
+    if (working.current) return;
     setPicked(current => current.filter(item => item !== photo));
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (working.current || busy || !ready || !isSignedIn) return;
+    working.current = true;
     const form = event.currentTarget;
-    if (!picked.length) { setMessage(t.needPhoto); return; }
-    const data = new FormData(form);
-    data.set("locale", locale);
-    picked.forEach((photo, i) => data.append("photos", photo.blob, `photo-${i + 1}.jpg`));
-    setBusy("sending"); setMessage("");
     try {
-      const res = await fetch(url, { method: "POST", body: data });
-      if (!res.ok) {
-        const { error } = await res.json().catch(() => ({ error: "" }));
-        setMessage(error === "invalid_photo" ? t.badPhoto : res.status === 400 ? t.e400 : res.status === 401 ? t.e401
-          : res.status === 413 ? t.e413 : res.status === 429 ? t.e429 : t.other);
+      const result = await metrics.submit(picked.length, async () => {
+        const data = new FormData(form);
+        data.set("locale", locale);
+        picked.forEach((photo, i) => data.append("photos", photo.blob, `photo-${i + 1}.jpg`));
+        setBusy("sending"); setMessage("");
+        return fetch(url, { method: "POST", body: data });
+      }, () => mounted.current);
+      if (!mounted.current || !result) return;
+      if (result !== "sent") {
+        if (result === "unconfirmed") reloadMine(v => v + 1);
+        setMessage({
+          missing_photo: t.needPhoto, invalid_photo: t.badPhoto, invalid_build: t.e400,
+          sign_in_required: t.e401, too_large: t.e413, rate_limited: t.e429,
+          unconfirmed: t.unconfirmed, network: t.offline,
+          unknown_device: t.other, forbidden: t.other, unavailable: t.other, other: t.other,
+        }[result]);
         return;
       }
-      track("finished_build_sent", { device_id: id, locale, photo_count: picked.length });
       setPicked([]); form.reset(); setMessage(t.sent); reloadMine(v => v + 1);
-    } catch { setMessage(t.offline); }
-    finally { setBusy(""); }
+    } finally {
+      working.current = false;
+      if (mounted.current) setBusy("");
+    }
   }
 
   async function remove(build: MyBuild) {
@@ -178,7 +212,7 @@ function BuildsPanel({ id, locale, isSignedIn }: { id: string; locale: Locale; i
     } catch { setMessage(t.removeFailed); }
   }
 
-  return <section id="built-this" className={panel.panel}>
+  return <section id="built-this" className={`${panel.panel} ph-no-capture ph-mask`} data-private>
     <h2>{t.heading}</h2>
     <div aria-live="polite">
       {loadFailed ? <div className={panel.actions}><p>{t.failedLoad}</p><button type="button" onClick={() => reload(v => v + 1)}>{t.retry}</button></div>
@@ -189,10 +223,15 @@ function BuildsPanel({ id, locale, isSignedIn }: { id: string; locale: Locale; i
     {mine.length > 0 && <div className={styles.mine}><h3>{t.mine}</h3><ul>{mine.map(build => <li key={build.id}>
         <span>{build.title}</span><small>{t.status[build.status]}</small>
         <button type="button" data-agent-danger="true" onClick={() => remove(build)}>{t.remove}</button></li>)}</ul></div>}
-    {isSignedIn ? <details className={styles.send}>
-      <summary className={panel.button}>{t.open}</summary>
+    {!ready ? null : isSignedIn ? <details className={styles.send} onToggle={event => {
+      if (event.currentTarget.open) metrics.open();
+    }}>
+      <summary ref={node => { cta.current = node; }} className={panel.button}>{t.open}</summary>
       <p>{t.intro}</p>
-      <form className={panel.form} onSubmit={submit}>
+      <form className={panel.form} onSubmit={submit} onInvalid={event => {
+        // Native validation fires once per invalid control. Count the attempt once.
+        if (event.target === event.currentTarget.querySelector("input:invalid, textarea:invalid")) metrics.invalid();
+      }}>
         <fieldset disabled={busy !== ""}>
           <label>{t.photos}<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={pick} disabled={picked.length >= MAX_PHOTOS}
             aria-describedby="built-this-photos" /></label>
@@ -210,7 +249,8 @@ function BuildsPanel({ id, locale, isSignedIn }: { id: string; locale: Locale; i
         </fieldset>
       </form>
     </details>
-      : clerkEnabled ? <SignInButton><button className={panel.button}>{t.signIn}</button></SignInButton> : <p>{t.noSignIn}</p>}
+      : clerkEnabled ? <SignInButton><button ref={node => { cta.current = node; }} className={panel.button}
+          type="button" onClick={metrics.signIn}>{t.signIn}</button></SignInButton> : <p>{t.noSignIn}</p>}
     <p role="status">{message}</p>
   </section>;
 }

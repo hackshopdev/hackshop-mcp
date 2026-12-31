@@ -310,7 +310,7 @@ export const CORE_TOOLS = [
     name: "find_build_guides",
     title: "Find build guides",
     description:
-      "Search Hackshop's build guides for projects beyond the agent-gadget boards: a 3D scanner, plant caretaker, voice assistant, tracking camera, twin-arm table and camera rover, plus a library of third-party open-source community builds (robot mowers, drones, smart mirrors, LED walls, pet feeders and more). Hackshop guides are digital prototypes: designed and simulated in 3D, not physically built. Community builds are third-party projects Hackshop has not built or tested. Each match has a url, summary, kind, status note and the catalog device ids it uses. With no query, lists entries from the start, Hackshop guides first: `total` says how many there are and `limit` (default 10, maximum 50) how many come back. The hackshop://guides resource has all of them.",
+      "Search Hackshop guides and open-source community builds, including robots, cameras, displays and voice assistants. Hackshop guides are digital prototypes. Hackshop has not physically tested these builds. Each match includes its URL, summary, kind, status note and device IDs. Supported guides include 3D assembly simulations at studio_url and studio_url_ja. Without a kind filter, questions about calendar displays, printing a daily agenda or choosing a device for Muse can also return comparisons with page_url and markdown_url plus their Japanese _ja editions. These articles are separate from matches and totals. An empty query lists builds with Hackshop guides first. The limit defaults to 10, up to 50. The hackshop://guides resource lists all builds.",
     inputSchema: {
       type: "object",
       properties: {
@@ -331,6 +331,9 @@ export const CORE_TOOLS = [
         {},
         { query: "desktop 3d scanner" },
         { query: "automatic plant watering", limit: 3 },
+        { query: "Which devices can display a family calendar?" },
+        { query: "朝の予定を印刷したい" },
+        { query: "Muse対応機器の選び方" },
       ],
     },
     outputSchema: OBJECT_OUTPUT_SCHEMA,

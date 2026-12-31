@@ -40,3 +40,31 @@ body.inGuide .brand small{display:none}body.inGuide #panel{z-index:4}body.inGuid
 #fieldGuide .partsRead{padding-bottom:5px}
 #fieldGuide #packStep:hover,#fieldGuide #makeList:hover{background:#b9e3d630}
 @media(max-width:390px){#objects button{font-size:11px;padding-inline:7px}}
+
+/* Let long model names and file labels wrap inside the guide, not the viewport. */
+#choose span:nth-child(2),#sections button,#stepNav button,#books>*{min-width:0}
+#choose strong,#hardware,#scrollGuide,#choices button,#planTitle,#kitchenProject{overflow-wrap:anywhere}
+#choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+#choices b,#choices small{margin-right:10px}
+#scrollGuide button:not([data-stage]),#kitchenProject{white-space:normal}
+#fieldGuide #fieldPack{background:#b9e3d618;color:#b7edd4;padding:7px 9px;margin-bottom:11px;font-size:12px}
+#fieldGuide #fieldPack:hover{background:#b9e3d630}
+#fieldGuide #makeList{margin-inline-end:5px}
+:lang(ja) #fieldGuide h2,:lang(ja) #chooser h2,:lang(ja) #choose strong{letter-spacing:normal;line-height:1.35}
+:lang(ja) #fieldGuide p,:lang(ja) #fieldGuide li,:lang(ja) #fieldGuide label{line-height:1.65}
+:lang(ja) #fieldGuide small,:lang(ja) #chooser small{letter-spacing:.2px}
+@media(max-width:390px){
+ #chooser{padding:14px}
+ #choices{gap:7px}
+ #choices b,#choices small{margin-inline:7px}
+ #choices b{font-size:13px;line-height:1.4;text-wrap:balance}
+ :lang(ja) #choices b{font-size:clamp(12px,3.5vw,13px)}
+ #kitchenProject{font-size:12px}
+ #sections button{padding-inline:4px}
+ #gFoot{padding-inline:9px}
+ #books a,#books button{font-size:11px}
+ #objects{max-width:calc(100vw - 12px)}
+ :lang(ja) #objects button{padding-inline:9px;font-size:12px}
+ #choose strong{font-size:14px}
+ #stepNav button{padding-inline:6px}
+}

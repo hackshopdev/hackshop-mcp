@@ -2,8 +2,9 @@ import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DeviceBuilds } from "@/components/device-builds/DeviceBuilds";
 import { shrinkPhoto } from "@/components/device-builds/shrink";
+import { finishedBuildMetrics } from "@/lib/device-builds/metrics";
 
-const auth = vi.hoisted(() => ({ userId: null as string | null }));
+const auth = vi.hoisted(() => ({ userId: null as string | null, isLoaded: true }));
 vi.mock("@/components/auth/ClientAuth", () => ({
   useUser: () => auth,
   SignInButton: ({ children }: { children: unknown }) => children,
@@ -16,11 +17,29 @@ afterEach(() => {
 });
 
 describe("private finished-build drafts", () => {
+  it.each([
+    ["?qa=true", {}], ["", { globalPrivacyControl: true }], ["", { doNotTrack: "1" }],
+  ] as const)("respects measurement exclusions without blocking submission (%s, %j)", async (search, privacy) => {
+    const gtag = vi.fn();
+    vi.stubGlobal("window", { location: new URL("https://www.hackshop.dev/ja/devices/m5stack-sticks3" + search), gtag });
+    vi.stubGlobal("document", { referrer: "" });
+    vi.stubGlobal("navigator", privacy);
+    const events = finishedBuildMetrics("m5stack-sticks3", "ja", true);
+    events.view();
+    events.open();
+    events.selected(1, 3);
+    events.prepared(1);
+    expect(await events.submit(1, async () => Response.json({ received: true }))).toBe("sent");
+    expect(gtag).not.toHaveBeenCalled();
+  });
+
   it("isolates form state across devices and accounts, and hides it after sign-out", () => {
     const panel = (id = "m5stack-sticks3") => DeviceBuilds({ id, locale: "ja" });
     auth.userId = "sample-a";
     const first = panel();
     expect(renderToStaticMarkup(first)).toContain("200ピクセル");
+    expect(renderToStaticMarkup(first)).toContain("ph-no-capture ph-mask");
+    expect(renderToStaticMarkup(first)).toContain("data-private");
     expect(renderToStaticMarkup(first)).not.toContain("sample-a");
     expect(panel("m5stack-cores3").key).not.toBe(first.key);
     auth.userId = "sample-b";

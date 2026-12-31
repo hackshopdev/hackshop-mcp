@@ -1,4 +1,5 @@
 import {makeTracker} from './tracker.js'
+import {ja,tr,localizeLabels,propName} from './locale.mjs'
 import {cameraPixelRatio,monitorCamera,foregroundOnly,worktopClip} from './quality.mjs'
 import {makeField} from './field.js'
 import {zipSync,unzipSync} from 'three/addons/libs/fflate.module.js'
@@ -11,11 +12,21 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import R from '@dimforge/rapier3d-compat'
 const $=id=>document.getElementById(id), V=T.Vector3, clamp=T.MathUtils.clamp
+// Only explicit milestones. No model input, checklist contents or exported files.
+function report(action,guide,step){
+ if(parent!==window)parent.postMessage({type:'studio-action',action,guide,step},location.origin)
+}
 const xyz=([x,y,z])=>new V(x,z,-y).multiplyScalar(.001)
 // A link such as /studio#assemble can replace just the hash in an already loaded frame.
 // Start that route from a fresh scene, including when the browser goes back or forward.
 window.addEventListener('hashchange',()=>location.reload())
 async function start(){
+if(ja){
+ document.documentElement.lang='ja'
+ document.title='Hackshop Studio · 3D工作室'
+ localizeLabels()
+ for(const a of document.querySelectorAll('a[target="_top"][href="/"]'))a.href='/ja'
+}
 const scene=new T.Scene(), cam=new T.PerspectiveCamera(36,1,.0025,22)
 const gl=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:true})
 let compact=false,drew=false
@@ -37,7 +48,7 @@ controls.addEventListener('change',mark)
 document.addEventListener('click',mark);document.addEventListener('input',mark)
 const [{scene:room},docs]=await Promise.all([
   new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/studio-assets/room.glb'),
-  fetch('./projects.json').then(r=>{if(!r.ok)throw Error('Could not load projects');return r.json()}),
+  fetch(tr('./projects.json','./projects.ja.json')).then(r=>{if(!r.ok)throw Error('Could not load projects');return r.json()}),
   R.init()
 ])
 const stills=Object.fromEntries(Object.keys(shotsByName).map(name=>[name,'/studio-assets/gallery/'+name+'.jpg']))
@@ -111,13 +122,15 @@ for(const m of parts){
  root.traverse(child=>{if(child.isMesh){pick.push(child);byMesh.set(child,obj)}})
 }
 let gallery=false,playing=false, held=null, flight=null, active='Room', tick=0, last=0
-const shots={Room:'Room',Director:'Front',Bench:'Bench',Top:'Overhead',Robot:'Rover',Macro:'Macro',Iron:'Solder',Tools:'Tools',Printer:'Printer',Pickup:'Kindle',Loft:'Loft',Reverse:'Reverse'}
+const shots=ja?
+ {Room:'全体',Director:'正面',Bench:'作業台',Top:'真上',Robot:'ローバー',Macro:'接写',Iron:'はんだ',Tools:'工具',Printer:'プリンター',Pickup:'Kindle',Loft:'俯瞰',Reverse:'背面'}:
+ {Room:'Room',Director:'Front',Bench:'Bench',Top:'Overhead',Robot:'Rover',Macro:'Macro',Iron:'Solder',Tools:'Tools',Printer:'Printer',Pickup:'Kindle',Loft:'Loft',Reverse:'Reverse'}
 function go(n,now=false){
  const [eye,at,w]=shotsByName[n]
  mark();active=n;
  if(gallery){
     $('plate').src=stills[n];$('plate').classList.remove('zoom')
-    $('plate').alt='Workshop render / '+shots[n]
+    $('plate').alt=tr('Workshop render / ','工作室のCG画像 / ')+shots[n]
  }
  let to=xyz(at),p=xyz(eye)
  let fov=2*Math.atan((w/2000)/Math.max(cam.aspect,1.15)/to.distanceTo(p))*180/Math.PI
@@ -137,7 +150,9 @@ const ray=new T.Raycaster(),plane=new T.Plane(),pt=new V(),pointer=new T.Vector2
 const dyn=R.RigidBodyType.Dynamic,fixedBody=R.RigidBodyType.Fixed,zero={x:0,y:0,z:0},id={x:0,y:0,z:0,w:1}
 const projects=props.filter(o=>['robot','kindle','board'].includes(o.kind))
 const blocks=props.filter(o=>o.kind==='block')
-const msg=()=>playing?'Drag a prop to lift · Wheel while holding to raise or lower · Flick to throw · R resets':'Drag to orbit · Right-drag to pan · Scroll to zoom · Double-click a prop to focus'
+const msg=()=>playing?
+  tr('Drag a prop to lift · Wheel while holding to raise or lower · Flick to throw · R resets','道具をドラッグ · ホイールで高さ調整 · フリックで投げる · Rでリセット'):
+  tr('Drag to orbit · Right-drag to pan · Scroll to zoom · Double-click a prop to focus','ドラッグで回転 · 右ドラッグで移動 · スクロールで拡大 · ダブルクリックで注目')
 const unpin=()=>{
  for(const o of props){
     if(!o.rb.isFixed()||!['block','prop','spool','robot','kindle','board','stool','book','reel','bin'].includes(o.kind))continue
@@ -164,7 +179,7 @@ function mode(v,still=false){
  if(v)unpin()
  $('phys').classList.toggle('on',v);$('studio').classList.toggle('on',!v&&!gallery)
  $('drop').hidden=!v;$('caption').hidden=true;canvas.style.cursor='grab';$('help').textContent=msg()
- if(gallery)$('help').textContent='Blender render  ·  Click to magnify  ·  Arrow keys switch views'
+ if(gallery)$('help').textContent=tr('Blender render  ·  Click to magnify  ·  Arrow keys switch views','BlenderのCG画像 · クリックで拡大 · 矢印キーで視点変更')
  if(v&&['Room','Reverse'].includes(active))go('Bench')
 }
 $('studio').onclick=()=>mode(false);$('phys').onclick=()=>mode(true)
@@ -192,7 +207,7 @@ function caption(e,o){
  $('caption').hidden=!o
  canvas.style.cursor=held?'grabbing':o?'pointer':'grab'
  if(!o)return
- $('caption').textContent=o.name+'  ·  '+(o.mass>=1?o.mass+' kg':Math.round(o.mass*1000)+' g')
+ $('caption').textContent=propName(o.name)+'  ·  '+(o.mass>=1?o.mass+' kg':Math.round(o.mass*1000)+' g')
  $('caption').style.left=Math.max(0,Math.min(innerWidth-170,e.clientX+14))+'px'
  $('caption').style.top=Math.max(16,e.clientY-42)+'px'
 }
@@ -222,7 +237,7 @@ function pickUp(e){
  held.goal.y+=lift
  o.rb.setBodyType(dyn,true);o.rb.setGravityScale(0,true);o.rb.setAngvel(zero,true);o.rb.setLinvel(zero,true)
  canvas.setPointerCapture(e.pointerId);caption(e,o)
- $('help').textContent='Holding '+o.name+'   ·   Wheel adjusts height   ·   Release gently to place'
+ $('help').textContent=ja?propName(o.name)+'を移動中 · ホイールで高さ調整 · そっと離して置く':'Holding '+o.name+'   ·   Wheel adjusts height   ·   Release gently to place'
 }
 function drag(e){
  if(!playing)return
@@ -321,7 +336,7 @@ function animate(now){
  drew=dirty>0||!!flight
  if(drew){dirty--;gl.render(scene,cam)}requestAnimationFrame(animate)
 }
-work=await makeBench({
+work=await makeBench({report,
  T,loader:new GLTFLoader(),scene,cam,gl,controls,
  focus:()=>{flight=null},refresh:()=>{mark();gl.shadowMap.needsUpdate=true},
  end:()=>{
@@ -340,7 +355,7 @@ work=await makeBench({
 function enter() {
   mode(false);flight=null;$('panel').hidden=true;$('light').classList.remove('on');$('studio').classList.remove('on')
 }
-const shared={T,scene,cam,controls,props,dirty(){gl.shadowMap.needsUpdate=true;mark()}}
+const shared={T,scene,cam,controls,props,report,dirty(){gl.shadowMap.needsUpdate=true;mark()}}
 field=makeField({...shared,docs,zipSync,unzipSync,loader:new GLTFLoader(),start:enter,finish:()=>go(active,true)})
 tracker=makeTracker({...shared,gl,field,mark,enter,leave:()=>go(active,true)})
 mode(false)
@@ -355,7 +370,7 @@ requestAnimationFrame(animate)
 requestAnimationFrame(()=>parent.postMessage('studio-ready',location.origin))
 }
 start().catch(e=>{
-  $('busy').textContent='Unable to start Studio. Check WebGL 2 and reload.'
+  $('busy').textContent=tr('Unable to start Studio. Check WebGL 2 and reload.','3D工作室を開けません。WebGL 2の設定を確認して再読み込みしてください。')
   parent.postMessage('studio-error',location.origin)
   console.error(e)
 })

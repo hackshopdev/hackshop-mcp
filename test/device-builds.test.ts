@@ -54,7 +54,9 @@ describe("finished builds", () => {
       expect(buildSchema.safeParse({ ...fields, ...bad }).success, JSON.stringify(bad)).toBe(false);
   });
   it("queues a build for review and never publishes it", async () => {
-    expect((await send({}, 2)).status).toBe(200);
+    const receipt = await send({}, 2);
+    expect(receipt.status).toBe(200);
+    expect(await receipt.json()).toEqual({ received: true });
     const [, row] = calls.find(([name]) => name === "insert")! as [string, Record<string, unknown>];
     expect(row).toMatchObject({ device_id: "m5stack-stopwatch", status: "uploading", locale: "ja", photos: [{ w: 1600, h: 1200 }, { w: 1600, h: 1200 }] });
     expect(mocks.upload).toHaveBeenCalledTimes(2);

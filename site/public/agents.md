@@ -24,6 +24,10 @@ Open [Use cases](https://www.hackshop.dev/use-cases) or [目的から探す](htt
 
 Each Markdown guide includes the human page, exact model notes, limitations and next steps. The [print sample](https://www.hackshop.dev/use-cases/print-your-calendar#sample) uses fictional events. Keep private calendar URLs, names and schedules out of prompts. Leave printing, purchases and firmware writes to the person unless they explicitly authorize the action.
 
+Use `find_build_guides` with a short task such as “print a morning calendar” or “Museに対応する機器はどれ？”. The optional `comparisons` field links to both language editions and their Markdown. These suggestions are separate from the matched builds.
+
+On a supported guide, open `studio_url` or `studio_url_ja` to try assembly in [Studio](https://www.hackshop.dev/studio) or [3D工作室](https://www.hackshop.dev/ja/studio). A simulation pass and a checked step are separate from a physical test.
+
 ## Interactive build guides
 
 [Guide library](https://www.hackshop.dev/guides) · [日本語](https://www.hackshop.dev/ja/guides)

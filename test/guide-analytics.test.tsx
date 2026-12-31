@@ -288,6 +288,25 @@ describe("3D viewer frame watcher", () => {
 describe("guide pages, server rendered", () => {
   beforeEach(() => track.mockClear());
 
+  it("leads with a Japanese rehearsal when available and labels the original English viewer", () => {
+    for (const g of guides) {
+      const html = renderToStaticMarkup(createElement(Project, { g, locale: "ja" }));
+      const direct = html.indexOf('href="/ja/studio#');
+      const original = html.indexOf('href="' + g.proof.interactive_3d.href + '"');
+      expect(original).toBeGreaterThan(0);
+      expect(html).toContain("シミュレーション（英語）");
+      if (["3d-scanner", "plant-caretaker"].includes(g.slug)) {
+        expect(direct).toBe(-1);
+      } else {
+        expect(direct).toBeGreaterThan(0);
+        expect(direct, g.slug).toBeLessThan(original);
+        expect(html).toContain("日本語で組み立てる");
+      }
+      const en = renderToStaticMarkup(createElement(Project, { g, locale: "en" }));
+      expect(en).toContain("Build in 3D");
+    }
+  });
+
   for (const locale of ["en", "ja"] as const)
     it("marks all ten steps, the demo video and classified downloads without sending events (" + locale + ")", () => {
       for (const g of guides) {

@@ -42,29 +42,38 @@ a.brand{color:inherit;text-decoration:none}
 .leave{display:none;color:#ffad7e;padding:5px;font:bold 16px system-ui;text-decoration:none}
 @media(max-width:1050px){.leave{display:block}.brand{display:none}}
 @media(max-width:380px){#options button{font-size:10px;padding-inline:3px}#ptAngles button{padding-inline:4px;font-size:10px}}
+:lang(ja) #buildPanel h2{line-height:1.36;letter-spacing:0;font-size:21px;overflow-wrap:anywhere}
+:lang(ja) #guide{line-height:1.55}
+:lang(ja) .bookhead,:lang(ja) #stamp{letter-spacing:.035em}
+:lang(ja) #files button{padding-inline:6px;font-size:12px}
+:lang(ja) #evidence h2{line-height:1.4}
+@media(max-width:1150px){header:lang(ja) button{padding-inline:8px}}
+@media(max-width:1024px){.bar:lang(ja){max-width:100%;overflow-x:auto;scrollbar-width:thin}}
+@media(max-width:800px){:lang(ja) #buildPanel h2{font-size:18px}:lang(ja) #help{white-space:normal;max-width:calc(100vw - 16px)}}
+@media(max-width:380px){:lang(ja) #files button{font-size:11px;padding-inline:4px}}
 </style>
-<body><div id=busy role=status>Opening Hackshop Studio…</div>
-<header><a class="brand bar" href="/" target="_top" aria-label="Back to Hackshop">hackshop<small>STUDIO</small></a><div class=bar><button id=studio class=on>Studio</button><button id=tracker>Tracker</button><button id=guides>Projects</button><button id=build>Calendar</button><button id=lab>Tools</button><button id=phys>Physics</button><button id=renders>Renders</button><button id=drop hidden>Stack</button><button id=reset title="Restore original layout (R)">Reset</button></div><div class=bar id=options><a class="leave" href="/" target="_top" aria-label="Back to Hackshop">↖</a><button id=light>Lights</button><button id=save>Save shot</button><button id=hide title="Hide controls (H)">Hide</button></div></header>
-<section id=panel hidden><h3>LIGHTING</h3><label>Key light <input id=key type=range min=0 max=260 value=105></label><label>Direction <input id=angle type=range min=-150 max=150 value=-41></label><label>Fill light <input id=fill type=range min=0 max=230 value=96></label><label>Warmth <input id=temp type=range min=0 max=100 value=51></label><label>Task lamp <input id=lamp type=range min=0 max=120 value=34></label><label>Exposure <input id=exp type=range min=30 max=200 value=112></label><button id=restore>Restore lighting</button><h3>WORK SURFACE</h3><label>Clear projects <input type=checkbox id=clear></label></section>
-<img id=plate hidden alt="Cycles render"><div id=caption hidden></div><button id=clean>Show controls</button>
+<body><div id=busy role=status data-ja="3D工作室を開いています…">Opening Hackshop Studio…</div>
+<header><a class="brand bar" href="/" target="_top" data-aria-ja="Hackshopに戻る" aria-label="Back to Hackshop">hackshop<small>STUDIO</small></a><div class=bar><button id=studio class=on data-ja="工作室">Studio</button><button id=tracker data-ja="追尾">Tracker</button><button id=guides data-ja="作例">Projects</button><button id=build data-ja="予定表">Calendar</button><button id=lab data-ja="工具">Tools</button><button id=phys data-ja="物理">Physics</button><button id=renders data-ja="CG画像">Renders</button><button id=drop hidden data-ja="積む">Stack</button><button id=reset data-title-ja="元の配置に戻す（R）" title="Restore original layout (R)" data-ja="リセット">Reset</button></div><div class=bar id=options><a class="leave" href="/" target="_top" data-aria-ja="Hackshopに戻る" aria-label="Back to Hackshop">↖</a><button id=light data-ja="照明">Lights</button><button id=save data-ja="画像保存">Save shot</button><button id=hide data-title-ja="操作パネルを隠す（H）" title="Hide controls (H)" data-ja="隠す">Hide</button></div></header>
+<section id=panel hidden><h3 data-ja="照明の設定">LIGHTING</h3><label><span data-ja="主照明">Key light</span> <input id=key type=range min=0 max=260 value=105></label><label><span data-ja="向き">Direction</span> <input id=angle type=range min=-150 max=150 value=-41></label><label><span data-ja="補助照明">Fill light</span> <input id=fill type=range min=0 max=230 value=96></label><label><span data-ja="暖かさ">Warmth</span> <input id=temp type=range min=0 max=100 value=51></label><label><span data-ja="手元灯">Task lamp</span> <input id=lamp type=range min=0 max=120 value=34></label><label><span data-ja="露出">Exposure</span> <input id=exp type=range min=30 max=200 value=112></label><button id=restore data-ja="照明を戻す">Restore lighting</button><h3 data-ja="作業台">WORK SURFACE</h3><label><span data-ja="作例を隠す">Clear projects</span> <input type=checkbox id=clear></label></section>
+<img id=plate hidden data-alt-ja="工作室のCG画像" alt="Cycles render"><div id=caption hidden></div><button id=clean data-ja="操作パネルを表示">Show controls</button>
 <aside id="buildPanel" hidden>
- <div class=bookhead><span id=chapter>Kitchen Calendar</span><span id=counter></span></div>
+ <div class=bookhead><span id=chapter data-ja="キッチンカレンダー">Kitchen Calendar</span><span id=counter></span></div>
  <div id=rail></div>
  <h2 id=task></h2>
- <div id=toggle hidden><button id=caliper>Caliper</button><button id=driver>Ratchet</button></div>
+ <div id=toggle hidden><button id=caliper data-ja="ノギス">Caliper</button><button id=driver data-ja="ラチェット">Ratchet</button></div>
  <p id=guide></p>
  <div id=match hidden></div><div id=control><label><span id=operation></span><strong id=reading></strong></label>
- <input type=range aria-label="Assembly adjustment" id=adjust><input hidden type=range aria-label="Tool position" id=motion></div>
+ <input type=range data-aria-ja="組み立ての調整" aria-label="Assembly adjustment" id=adjust><input hidden type=range data-aria-ja="工具の位置" aria-label="Tool position" id=motion></div>
  <div id=check role=status></div>
- <div class=actions id=trials hidden><button id=centered>Centered</button><button id=offCenter>100 mm right</button></div><button id=moveEvent hidden>Move soccer to 5 PM</button>
- <button id=showProof hidden>View the calendar test ↗</button><div class=actions><button id=prevStep aria-label="Previous step">←</button><button id=nextStep>Next step</button></div>
- <div class=actions id=files><button id=sheets>Drawings</button><button id=getKit>Build kit ↓</button><button id=auto>▶ Auto</button></div>
+ <div class=actions id=trials hidden><button id=centered data-ja="中央">Centered</button><button id=offCenter data-ja="右に 100 mm">100 mm right</button></div><button id=moveEvent hidden data-ja="サッカーを17時に変更">Move soccer to 5 PM</button>
+ <button id=showProof hidden data-ja="動作テストを見る ↗">View the calendar test ↗</button><div class=actions><button id=prevStep data-aria-ja="前の工程" aria-label="Previous step">←</button><button id=nextStep data-ja="次へ">Next step</button></div>
+ <div class=actions id=files><button id=sheets data-ja="図面（英）">Drawings</button><button id=getKit data-ja="キット（英）↓">Build kit ↓</button><button id=auto data-ja="▶ 自動">▶ Auto</button></div>
 </aside>
-<dialog id=plans><div id=tabs><button data-sheet=1>Assembly</button><button data-sheet=2>Foot</button><button data-sheet=3>Setup</button><button id=getPDF>PDF ↓</button><button id=closePlan aria-label="Close drawings">✕</button></div><div id=paper><img alt="Build plan" id=sheet></div></dialog>
-<dialog id=evidence><div class=bookhead>Calendar test &nbsp; / &nbsp; Mac helper</div><h2>Did the screen update?</h2>
-<p>We ran the kit’s display.py and Calendar.html together in a local browser with a fictional calendar and an accelerated clock.</p>
-<div id=samples></div><p>Private events appeared as “Busy”. At minute ten we simulated an outage. The screen kept the last schedule and showed an offline warning.</p>
-<p>This test used no live account or physical iPad.</p><button id=returnBuild>Back to the build</button></dialog>
-<div id=stamp hidden>DRAG TO ORBIT &nbsp; / &nbsp; SIMULATED BUILD</div>
-<!-- panels --><footer><div id=help>Drag to orbit · Right-drag to pan · Scroll or pinch to zoom</div><div class=bar id=shots></div></footer>
+<dialog id=plans><div id=tabs><button data-sheet=1 data-ja="組立図">Assembly</button><button data-sheet=2 data-ja="脚">Foot</button><button data-sheet=3 data-ja="設置">Setup</button><button id=getPDF data-ja="PDF（英語）↓">PDF ↓</button><button id=closePlan data-aria-ja="図面を閉じる" aria-label="Close drawings">✕</button></div><div id=paper><img data-alt-ja="組み立て図（英語）" alt="Build plan" id=sheet></div></dialog>
+<dialog id=evidence><div class=bookhead data-ja="予定表の動作テスト · Mac用ツール">Calendar test &nbsp; / &nbsp; Mac helper</div><h2 data-ja="画面は更新された？">Did the screen update?</h2>
+<p data-ja="架空の予定を使い、手元のブラウザーでキットのdisplay.pyとCalendar.htmlを組み合わせ、時刻を早送りして検証しました。">We ran the kit’s display.py and Calendar.html together in a local browser with a fictional calendar and an accelerated clock.</p>
+<div id=samples></div><p data-ja="非公開の予定には「Busy（予定あり）」と表示されました。10分後に通信障害を再現すると、直前の予定を表示したままオフラインの警告が出ました。">Private events appeared as “Busy”. At minute ten we simulated an outage. The screen kept the last schedule and showed an offline warning.</p>
+<p data-ja="実際のアカウントやiPadの実機は使用していません。">This test used no live account or physical iPad.</p><button id=returnBuild data-ja="組み立てに戻る">Back to the build</button></dialog>
+<div id=stamp hidden data-ja="ドラッグで回転 · 組み立てシミュレーション">DRAG TO ORBIT &nbsp; / &nbsp; SIMULATED BUILD</div>
+<!-- panels --><footer><div id=help data-ja="ドラッグで回転 · 右ドラッグで移動 · スクロールやピンチで拡大">Drag to orbit · Right-drag to pan · Scroll or pinch to zoom</div><div class=bar id=shots></div></footer>
 <script src="./viewer.js" defer></script></body></html>

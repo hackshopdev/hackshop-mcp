@@ -156,6 +156,9 @@ export interface BuildGuideResult {
   checked_at?: string;
   /** Hackshop's page with the full setup, when there is one. */
   setup_url?: string;
+  /** Optional interactive assembly simulations on find_build_guides results. */
+  studio_url?: string;
+  studio_url_ja?: string;
   /** Only on the top find_build_guides matches; everything else gives setup_url, to stay short. */
   setup?: BuildSetup;
   /** Keywords that matched the idea or query; empty when listing everything. */
@@ -290,10 +293,68 @@ export const findBuildGuidesInput = z.object({
 
 export type FindBuildGuidesInput = z.infer<typeof findBuildGuidesInput>;
 
+// Keep editorial choices out of the ranked build catalog and its proof labels.
+// The npm package runs independently of the site. The tests check both editions.
+const COMPARISON_TITLES = {
+  "calendar-displays": ["Where should your family calendar live?", "家族のカレンダーをどこに表示する？"],
+  "print-your-calendar": ["How to print your morning calendar", "朝の予定を印刷するには？"],
+  "muse-assistant": ["Which devices can run a Muse assistant?", "Muse対応機器の選び方"],
+} as const;
+
+type ComparisonSlug = keyof typeof COMPARISON_TITLES;
+
+function comparisonLinks(query: string, site: string) {
+  const text = query.normalize("NFKC").toLowerCase().replace(/\s+/g, " ");
+  const topics: ComparisonSlug[] = [];
+  // A support question about an existing board is a different job.
+  if (/\b(?:firmware|flash(?:ing)?|drivers?|pinouts?|debug|troubleshoot\w*|errors?|fix|reset|repair|wrong|won['’]t|doesn['’]t|not working)\b/.test(text)
+      || /ファーム|書き込|書込|ピン配置|エラー|不具合|故障|起動しない|動かない|できない/.test(text)) return [];
+
+  const choice = /\b(?:which|what|choose|choosing|pick|picking|recommend\w*|compare|comparing|comparison|options|best|compatible|supported)\b/.test(text)
+    || /どの|どんな|どれ|選び|選ぶ|比べ|比較|おすすめ|対応|使える|動かせる|動く|載せられる/.test(text);
+  const device = /\b(?:devices?|boards?|hardware|gadgets?)\b|機器|端末|機種|ボード|デバイス|ハードウェア/;
+  const choosingDevice = choice && device.test(text);
+  // 予定 is also used to say someone plans to buy a device (購入予定).
+  const calendar = /\b(?:calendars?|schedules?|agendas?)\b|カレンダー?|スケジュール|予定[表を]|(?:^|\s|の)予定/;
+  const software = /\b(?:api|sync|software|widget|css|html|react|javascript|python|sheets|settings)\b|同期|設定|ウィジェット/;
+  const otherPrinting = /\b(?:3d[ -]?print\w*|print jobs?|maintenance)\b|3dプリン/;
+  if (calendar.test(text) && !software.test(text) && !otherPrinting.test(text)) {
+    const printing = /\b(?:print(?:ing|ers?|outs?)?|paper copy|on paper|receipt roll)\b|印刷|プリント|プリンター?|紙に(?:出|する|したい)/.test(text);
+    const display = /\b(?:displays?|displaying|screens?)\b|表示|ディスプレイ|映したい/;
+    const placement = /\b(?:fridge|refrigerator|wall|kitchen|e-?ink|e-?paper|tablet|ipad)\b|冷蔵庫|壁掛け|キッチン|電子ペーパー|タブレット/;
+    const where = /\bwhere\b.{0,60}\b(?:put|live|place|hang|show|mount)\b|どこに.{0,20}(?:置|貼|出す)/;
+    if (printing) topics.push("print-your-calendar");
+    if (!/\b(?:app|outlook)\b|アプリ/.test(text)
+        && (display.test(text) || (!printing && (placement.test(text) || where.test(text) || choosingDevice)))) {
+      topics.push("calendar-displays");
+    }
+  }
+  const runWhere = /\b(?:what|where) (?:can|could|should|would) (?:i |we )?(?:run|install|put|use)\b|(?:どこ|何)に(?:載せ|入れ)|何で(?:使え|動く)/;
+  if (/\bmuse\b|ミューズ/.test(text) && (choosingDevice || runWhere.test(text))) {
+    topics.push("muse-assistant");
+  }
+  return topics.map(slug => {
+    const [title, title_ja] = COMPARISON_TITLES[slug];
+    const page_url = site + "/use-cases/" + slug;
+    const page_url_ja = site + "/ja/use-cases/" + slug;
+    return { slug, title, title_ja, page_url, page_url_ja, markdown_url: page_url + "/guide.md", markdown_url_ja: page_url_ja + "/guide.md" };
+  });
+}
+
+// Only these four guide pages currently have a Studio assembly entry point.
+const STUDIO_ASSEMBLIES = new Map([
+  ["tracking-camera", "assemble"],
+  ["voice-assistant", "voice-assistant/1"],
+  ["camera-rover", "camera-rover/1"],
+  ["twin-arm-table", "twin-arm-table/1"],
+]);
+
 export interface FindBuildGuidesOutput {
   total: number;
   returned: number;
   matches: BuildGuideResult[];
+  /** Independent reading suggestions. They never count toward matches or limit. */
+  comparisons?: ReturnType<typeof comparisonLinks>;
   note: string;
 }
 
@@ -353,16 +414,24 @@ export function findBuildGuides(
     scored = scored.filter((item) => item.score * 2 >= top);
   }
   scored.sort(rank);
+  const site = ctx.siteUrl.replace(/\/+$/, "");
+  const comparisons = query && !input.kind ? comparisonLinks(query, site) : [];
   // The steps and examples are long, so only the best answers to a query carry them.
   const matches = scored.slice(0, limit).map((item, index) => {
     const result = buildGuideResult(item.entry, ctx.siteUrl, item.matched);
     if (!query || index >= FULL_SETUPS) delete result.setup;
+    const assembly = STUDIO_ASSEMBLIES.get(result.id);
+    if (assembly && result.kind === "hackshop_guide" && result.url === site + "/guides/" + result.id) {
+      result.studio_url = site + "/studio#" + assembly;
+      result.studio_url_ja = site + "/ja/studio#" + assembly;
+    }
     return result;
   });
   return {
     total: scored.length,
     returned: matches.length,
     matches,
+    ...(comparisons.length > 0 && { comparisons }),
     note: `${DIGITAL_PROTOTYPE_NOTE} ${COMMUNITY_BUILD_NOTE}`,
   };
 }

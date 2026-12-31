@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { track } from "@/lib/analytics";
+import { studioActivity } from "@/lib/studio-activity";
 import styles from "./studio.module.css";
 
 export function Studio({ locale = "en" }: { locale?: "en" | "ja" }) {
@@ -12,16 +14,18 @@ export function Studio({ locale = "en" }: { locale?: "en" | "ja" }) {
 
   useEffect(() => {
     const viewer = frame.current!;
+    const activity = studioActivity(locale, track);
     let timer: number;
     const load = () => {
       setStatus("loading");
       window.clearTimeout(timer);
       timer = window.setTimeout(() => setStatus("error"), 60000);
-      viewer.contentWindow!.location.replace("/studio-assets/runtime/index.html" + window.location.hash);
+      const edition = ja ? "?lang=ja" : "";
+      viewer.contentWindow!.location.replace("/studio-assets/runtime/index.html" + edition + window.location.hash);
     };
     const receive = (event: MessageEvent) => {
       if (event.source !== viewer.contentWindow || event.origin !== location.origin) return;
-      if (event.data !== "studio-ready" && event.data !== "studio-error") return;
+      if (event.data !== "studio-ready" && event.data !== "studio-error") return activity(event.data);
       window.clearTimeout(timer);
       setStatus(event.data === "studio-ready" ? "ready" : "error");
     };
@@ -33,13 +37,13 @@ export function Studio({ locale = "en" }: { locale?: "en" | "ja" }) {
       window.removeEventListener("hashchange", load);
       window.clearTimeout(timer);
     };
-  }, []);
+  }, [ja, locale]);
 
   const error = status === "error";
   return (
     <Container className={styles.studio} aria-label="Hackshop Studio">
       <iframe
-        title={ja ? "Hackshop Studio 3D工作室（操作は英語）" : "Hackshop Studio interactive 3D workbench"}
+        title={ja ? "Hackshop Studio 3D工作室" : "Hackshop Studio interactive 3D workbench"}
         ref={frame}
         tabIndex={status === "ready" ? 0 : -1}
         aria-hidden={status !== "ready"}
@@ -50,7 +54,7 @@ export function Studio({ locale = "en" }: { locale?: "en" | "ja" }) {
             <a href={prefix || "/"} className={styles.brand}>hackshop</a>
             <h1>Hackshop Studio</h1>
             <p>{ja
-              ? "青い立方体をドラッグすると、カメラが追いかけます。組み立ては「Assemble」、自動テストは「Sweep」を選んでください。操作画面は英語です。"
+              ? "青い立方体をドラッグすると、カメラが追いかけます。組み立ても追尾も画面上で試せます。図面や配布ファイルの一部は英語です。"
               : "Build a tracking camera, move the blue cube and watch the lens follow. Try the simulation or download the parts list and drawings."}</p>
             <div className={styles.progress} role="status">
               {error
