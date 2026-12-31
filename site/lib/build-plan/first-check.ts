@@ -56,5 +56,6 @@ const fallback: Example = [
 
 export function firstCheck(device: Pick<DeviceEntry, "id" | "category">): Example {
   if (device.id === "raspberry-pi-ai-hat-plus" || device.id === "raspberry-pi-ai-hat-plus-2") return hostCheck;
-  return device.category && Object.hasOwn(everydayChecks, device.category) ? everydayChecks[device.category] : fallback;
+  if (!device.category || !Object.hasOwn(everydayChecks, device.category)) return fallback;
+  return everydayChecks[device.category] ?? fallback;
 }
