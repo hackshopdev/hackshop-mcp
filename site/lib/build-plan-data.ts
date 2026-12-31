@@ -110,6 +110,7 @@ function deviceForBuildPlan(device: DeviceEntry) {
   return {
     id: device.id,
     name: device.name,
+    category: device.category,
     buy_url: device.buy_url,
     firmware_links: device.firmware_links,
     brick_risk: device.brick_risk,

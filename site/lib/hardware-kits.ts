@@ -1,7 +1,7 @@
 import { affiliateTagsFromEnv } from "./affiliate";
 import { withStock } from "./ui/stock";
 import { boardPath } from "./board-slugs";
-import { affiliateUrl, amazonSearchUrl, ebayNewestUrl, ebayQueryFor, retailerLabel, type AffiliateTags } from "./build-plan/buy-links";
+import { affiliateUrl, amazonQueryFor, amazonSearchUrl, ebayNewestUrl, ebayQueryFor, retailerLabel, type AffiliateTags } from "./build-plan/buy-links";
 import { loadCatalog } from "./catalog";
 import { boardConversionNote, formatCatalogPrice, selectMuseBoardIdsForPost, shortBoardName } from "./editorial-conversion";
 import { amazonJapanSearch, japanesePartSellersFor, japaneseSellersFor, yen } from "./japanese-sellers";
@@ -151,7 +151,7 @@ export function kitCards(kit: HardwareKit, locale: "en" | "ja", tags: AffiliateT
       why,
       priceLabel: withStock(locale === "ja" ? price.replace(/\$/g, "US$") : price, device.stock, locale),
       seller: device.buy_url ? { label: retailerLabel(device.buy_url), url: locale === "ja" ? device.buy_url : affiliateUrl(device.buy_url, tags) } : null,
-      amazonUrl: amazonSearchUrl(ebayQueryFor(device.id, device.name), tags),
+      amazonUrl: amazonSearchUrl(amazonQueryFor(device.id, device.name), tags),
       ebayUrl: ebayNewestUrl(ebayQueryFor(device.id, device.name), tags),
       page: { href: boardPath(device.id) ?? `/build/${device.id}`, kind: "board" },
     };
@@ -163,7 +163,7 @@ export function kitCards(kit: HardwareKit, locale: "en" | "ja", tags: AffiliateT
 function japaneseCard(card: KitCard, item: KitBoard | KitAccessory): KitCard {
   const shops = "id" in item ? (item.part ? japanesePartSellersFor(item.part) : []) : japaneseSellersFor(item.deviceId);
   const shop = shops.find((entry) => entry.inStock);
-  const query = "id" in item ? item.search : ebayQueryFor(item.deviceId, card.name);
+  const query = "id" in item ? item.search : amazonQueryFor(item.deviceId, card.name);
   return {
     ...card,
     amazonUrl: amazonJapanSearch(query),

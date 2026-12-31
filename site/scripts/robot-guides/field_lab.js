@@ -1,5 +1,6 @@
 import * as T from "three";
 import { budget, pose } from "./experiments.mjs";
+import { addRange, ja, readout, tr } from "./lab-locale.js";
 const $ = (id) => document.getElementById(id);
 const rad = Math.PI / 180;
 const vec = (...p) => new T.Vector3(...p);
@@ -15,14 +16,14 @@ export const fieldColors = {
 export function experiment(scan, rig, pivot, tilt, objects, ray, paint) {
   const ranges = scan
     ? [
-        ["views", "Photos per pass", 4, 24, 12, 2, ""],
-        ["rise", "Second elevation", 0, 55, 35, 5, "°"],
+        ["views", tr("Photos per pass", "1周の撮影枚数"), 4, 24, 12, 2, tr("", "枚")],
+        ["rise", tr("Second elevation", "2周目の仰角"), 0, 55, 35, 5, "°"],
       ]
     : [
-        ["loss", "Daily loss", 5, 40, 16, 1, " mL"],
-        ["threshold", "Water below", 20, 95, 45, 5, "%"],
-        ["dose", "Measured dose", 5, 80, 25, 5, " mL"],
-        ["supply", "Usable supply", 25, 200, 100, 5, " mL"],
+        ["loss", tr("Daily loss", "1日に失う水分量"), 5, 40, 16, 1, " mL"],
+        ["threshold", tr("Water below", "この値を下回ると給水"), 20, 95, 45, 5, "%"],
+        ["dose", tr("Measured dose", "1回の給水量"), 5, 80, 25, 5, " mL"],
+        ["supply", tr("Usable supply", "タンクの初期水量"), 25, 200, 100, 5, " mL"],
       ];
   const gauge = objects["print-gauge"],
     liquid = objects.Supply;
@@ -33,7 +34,7 @@ export function experiment(scan, rig, pivot, tilt, objects, ray, paint) {
     elapsed = 0;
   const read = (id) => Number($(id).value);
   const count = () => (scan ? read("views") * 2 : 7);
-  const label = scan ? "Run scan" : "Run week";
+  const label = scan ? tr("Run scan", "撮影を開始") : tr("Run week", "1週間試す");
   const blue = new T.Color(0x087dd4),
     orange = new T.Color(0xff7129);
   const drop = new T.Mesh(new T.SphereGeometry(3.1), new T.MeshBasicMaterial({ color: 0x118ed8 }));
@@ -79,7 +80,9 @@ export function experiment(scan, rig, pivot, tilt, objects, ray, paint) {
   function show(k) {
     if (!$("progress")) return;
     $("progress").value = k;
-    $("progressVal").textContent = (scan ? "Frame " : "Day ") + k + " / " + count();
+    readout("progress", ja
+      ? scan ? k + " / " + count() + "枚" : k + "日 / " + count() + "日"
+      : (scan ? "Frame " : "Day ") + k + " / " + count());
     let result,
       warn = false;
     if (scan) {
@@ -103,13 +106,10 @@ export function experiment(scan, rig, pivot, tilt, objects, ray, paint) {
         vec(0, 0, 164),
       ]);
       ray.material.color.setHex(0xe05321);
-      result =
-        Math.round((100 * seen) / area) +
-        "% of area seen twice · " +
-        elevation +
-        "° elevation · " +
-        Math.round(yaw) +
-        "° turn";
+      const coverage = Math.round((100 * seen) / area);
+      result = ja
+        ? "2回以上写った面積 " + coverage + "%・仰角 " + elevation + "°・回転角 " + Math.round(yaw) + "°"
+        : coverage + "% of area seen twice · " + elevation + "° elevation · " + Math.round(yaw) + "° turn";
     } else {
       const s = budget(k, read("loss"), read("threshold"), read("dose"), read("supply"));
       const ratio = s.remaining / 230.9;
@@ -119,15 +119,11 @@ export function experiment(scan, rig, pivot, tilt, objects, ray, paint) {
       drop.visible = s.last;
       drop.position.set(-29, -33, 129);
       objects.Soil.material.color.setHex(0xa68a6b).lerp(new T.Color(0x30201b), s.percent / 100);
-      result =
-        s.percent +
-        "% stored · " +
-        s.pulses +
-        (s.pulses === 1 ? " dose · " : " doses · ") +
-        s.remaining +
-        " mL left";
-      if (s.spill) result += " · " + s.spill + " mL overflow";
-      if (s.skipped) result += " · " + s.skipped + " skipped, refill";
+      result = ja
+        ? "土に残る水分 " + s.percent + "%・給水 " + s.pulses + "回・タンク残量 " + s.remaining + " mL"
+        : s.percent + "% stored · " + s.pulses + (s.pulses === 1 ? " dose · " : " doses · ") + s.remaining + " mL left";
+      if (s.spill) result += tr(" · " + s.spill + " mL overflow", "・あふれた水 " + s.spill + " mL");
+      if (s.skipped) result += tr(" · " + s.skipped + " skipped, refill", "・水不足で給水見送り " + s.skipped + "回");
       warn = Boolean(s.spill || s.skipped);
     }
     $("output").textContent = result;
@@ -137,37 +133,19 @@ export function experiment(scan, rig, pivot, tilt, objects, ray, paint) {
   function stop() {
     ongoing = false;
     elapsed = 0;
+    $("output").setAttribute("aria-live", "polite");
     if ($("play")) $("play").textContent = label;
   }
   function setup(button) {
-    for (const [id, name, min, max, value, step, unit] of [
+    for (const range of [
       ...ranges,
-      ["progress", scan ? "Capture" : "Elapsed", 0, scan ? 24 : 7, 0, 1, ""],
+      ["progress", scan ? tr("Capture", "撮影の進み具合") : tr("Elapsed", "経過日数"), 0, scan ? 24 : 7, 0, 1, ""],
     ]) {
-      const row = document.createElement("label");
-      row.innerHTML =
-        name +
-        '<output id="' +
-        id +
-        'Val"></output><input id="' +
-        id +
-        '" type="range" min="' +
-        min +
-        '" max="' +
-        max +
-        '" step="' +
-        step +
-        '" value="' +
-        value +
-        '">';
-      $("settings").append(row);
-      $(id + "Val").textContent = value + unit;
-      $(id).oninput = () => {
+      addRange(range, (id) => {
         stop();
-        $(id + "Val").textContent = $(id).value + unit;
         $("progress").max = count();
         show(id === "progress" ? read(id) : count());
-      };
+      });
     }
     button(
       "actions",
@@ -180,11 +158,12 @@ export function experiment(scan, rig, pivot, tilt, objects, ray, paint) {
         if (read("progress") === count()) show(0);
         elapsed = 0;
         ongoing = true;
-        $("play").textContent = "Pause";
+        $("output").setAttribute("aria-live", "off");
+        $("play").textContent = tr("Pause", "一時停止");
       },
       true,
     ).id = "play";
-    button("actions", "Reset", () => {
+    button("actions", tr("Reset", "リセット"), () => {
       stop();
       show(0);
     });
@@ -196,8 +175,9 @@ export function experiment(scan, rig, pivot, tilt, objects, ray, paint) {
     const duration = 8 / count();
     if (elapsed >= duration) {
       elapsed -= duration;
-      show(Math.min(count(), read("progress") + 1));
-      if (read("progress") >= count()) stop();
+      const next = Math.min(count(), read("progress") + 1);
+      if (next === count()) stop();
+      show(next);
     } else if (drop.visible) {
       drop.position.z = 137 - 21 * (elapsed / duration) ** 2;
       paint();
@@ -220,6 +200,7 @@ export function experiment(scan, rig, pivot, tilt, objects, ray, paint) {
       gauge.material.needsUpdate = true;
     } else {
       liquid.scale.z = 1;
+      liquid.position.z = liquid.userData.origin.z;
       objects.Soil.material.color.setHex(fieldColors.soil);
     }
   }

@@ -29,6 +29,7 @@ export function JapanesePartOffers({ item, deviceId, surface }: { item: Japanese
         </p>
       ))}
       {item.searchUrl && <p>{link(item.searchUrl, "amazon_jp", "Amazon.co.jpで探す")}<span>検索結果は未確認です。型番と販売元を確かめてください。</span></p>}
+      {item.searchUrl && !item.overseasUrl && hint && <p>{hint}</p>}
       {item.overseasUrl && <p className={styles.overseas}>
         {link(item.overseasUrl, "overseas", overseasStoreLabel(item.overseasUrl) + (capacity ? " · " + capacity.primary : ""))}
         {capacity && <> / {link(capacity.url, "overseas", capacity.alternate)}</>}

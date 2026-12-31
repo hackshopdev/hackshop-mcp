@@ -124,6 +124,19 @@ describe("Item 6: /muse/[slug] board review SEO & Rich Snippets", () => {
     const faqs = museBoardFaqs(watcherRow, watcherPlan, difficultyFor("seeed-sensecap-watcher"));
     expect(faqs.some((f) => f.answer.includes("nvsfactory"))).toBe(true);
   });
+
+  it("matches board FAQ time and cable claims to the corresponding plan", () => {
+    for (const slug of allBoardSlugs()) {
+      const id = deviceIdForSlug(slug)!;
+      const plan = buildPlanForDevice(id)!;
+      const answers = museBoardFaqs(rowById.get(id)!, plan).map(question => question.answer).join(" ");
+      expect(answers, id).not.toContain("30 to 45 minutes");
+      if (plan.est_time_label) expect(answers, id).toContain(plan.est_time_label);
+      const cable = plan.parts.find(part => part.required && /data cable/i.test(part.name));
+      if (cable) expect(answers, id).toContain(cable.name);
+      if (cable?.name !== "USB-C data cable") expect(answers, id).not.toContain("USB-C data cable");
+    }
+  });
 });
 
 describe("Item 6: /build/[deviceId] HowTo & BreadcrumbList JSON-LD", () => {
@@ -139,7 +152,8 @@ describe("Item 6: /build/[deviceId] HowTo & BreadcrumbList JSON-LD", () => {
     expect(jsonLd["@context"]).toBe("https://schema.org");
     const [howTo, breadcrumb] = jsonLd["@graph"];
     expect(howTo["@type"]).toBe("HowTo");
-    expect(howTo.totalTime).toBe("PT45M");
+    expect(plan.est_time_label).toBe("1-2 hr setup");
+    expect(howTo.totalTime).toBe("PT2H");
     expect((howTo.supply as unknown[]).length).toBe(plan.parts.length);
     expect((howTo.step as unknown[]).length).toBe(plan.steps.length);
     expect(breadcrumb["@type"]).toBe("BreadcrumbList");

@@ -1,4 +1,5 @@
 import { formatUsd } from "./tools/sources";
+import { buildGuideKind, modelReferenceLabel } from "./build-guide";
 import type { BuildPlan } from "./build-plan/types";
 
 // Pure email builders (no I/O) so they can be unit tested.
@@ -95,7 +96,8 @@ export function buildChecklistEmail(plan: BuildPlan): ShoppingListEmail {
   const total = known.reduce((sum, item) => sum + (item.est_price_usd ?? 0) * item.qty, 0);
   const storeUrl = "https://www.hackshop.dev/store";
   const portFinderUrl = "https://www.hackshop.dev/tools/esp32-port-finder";
-  const buildPageUrl = safeUrl(plan.urls.build_page) ?? "https://www.hackshop.dev/muse";
+  const id = encodeURIComponent(plan.device_id);
+  const buildPageUrl = safeUrl(plan.urls.build_page) ?? `https://www.hackshop.dev/build/${id}`;
   const buildMdUrl = safeUrl(plan.urls.build_md);
   const isEsp32 = plan.platform_id === "muse-esp32";
 
@@ -111,11 +113,30 @@ export function buildChecklistEmail(plan: BuildPlan): ShoppingListEmail {
     if (!flashNotes.includes(warning)) flashNotes.push(warning);
   }
 
-  const commandSteps = plan.steps.filter((step) => step.commands.length > 0);
-  const subject = `Parts list & flash checklist: ${title}`;
+  const kind = buildGuideKind(plan);
+  const checklist = kind === "flash" ? "Parts list & flash checklist"
+    : kind === "setup" ? "Parts list & setup checklist" : "Device checklist";
+  const caution = kind === "flash" ? "Before you flash" : "Before you begin";
+  const stepsLabel = kind === "flash" ? "Build & flash steps"
+    : kind === "setup" ? "Setup steps" : "Check your model";
+  const more = kind === "research"
+    ? { label: "Check device details", href: `https://www.hackshop.dev/devices/${id}#specs` }
+    : { label: "Compare new and used prices", href: storeUrl };
+  // Never drop prerequisite or verification steps just because they don't run a command.
+  const steps = plan.steps.map(step => ({
+    title: step.title,
+    href: `${buildPageUrl}#step-${encodeURIComponent(step.id)}`,
+    commands: step.commands,
+    firstCheck: kind === "research" && step.id === "try" ? step.body_md : null,
+    references: step.id === "research" ? step.links.flatMap(link => {
+      const url = safeUrl(link.url);
+      return url ? [{ label: modelReferenceLabel(link), url }] : [];
+    }) : [],
+  }));
+  const subject = `${checklist}: ${title}`;
 
   const textLines: string[] = [
-    `Parts list & flash checklist for ${title}`,
+    `${checklist} for ${title}`,
     "",
     "PARTS LIST",
     ...items.map((item) => {
@@ -127,21 +148,21 @@ export function buildChecklistEmail(plan: BuildPlan): ShoppingListEmail {
     "",
     ...(total > 0 ? [`About $${Math.round(total)} for the required parts.`, ""] : []),
     ...(flashNotes.length > 0
-      ? ["BEFORE YOU FLASH", ...flashNotes.map((note) => `- ${note}`), ""]
+      ? [caution.toUpperCase(), ...flashNotes.map((note) => `- ${note}`), ""]
       : []),
-    ...(commandSteps.length > 0
-      ? [
-          "BUILD & FLASH STEPS",
-          ...commandSteps.map(
-            (step, index) => `${index + 1}. ${step.title}\n   ${step.commands.join("\n   ")}`,
-          ),
-          "",
-        ]
-      : []),
+    stepsLabel.toUpperCase(),
+    ...steps.flatMap((step, index) => [
+      `${index + 1}. ${step.title}`,
+      `   ${step.href}`,
+      ...(step.firstCheck ? [`   ${step.firstCheck}`] : []),
+      ...step.references.map(link => `   ${link.label}: ${link.url}`),
+      ...step.commands.map(command => `   ${command}`),
+    ]),
+    "",
     `Full build guide: ${buildPageUrl}`,
     ...(buildMdUrl ? [`Agent-ready build.md: ${buildMdUrl}`] : []),
     ...(isEsp32 ? [`ESP32 port not showing up? ${portFinderUrl}`] : []),
-    `Compare new and used prices: ${storeUrl}`,
+    `${more.label}: ${more.href}`,
     "",
     "hackshop doesn't sell hardware. Links go to the seller, Amazon or eBay.",
   ];
@@ -159,20 +180,21 @@ export function buildChecklistEmail(plan: BuildPlan): ShoppingListEmail {
 
   const flashHtml =
     flashNotes.length > 0
-      ? `<h2 style="margin:24px 0 8px;font-size:16px">Before you flash</h2><ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.55;color:#333">${flashNotes
+      ? `<h2 style="margin:24px 0 8px;font-size:16px">${caution}</h2><ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.55;color:#333">${flashNotes
           .map((note) => `<li style="margin:0 0 6px">${escapeHtml(note)}</li>`)
           .join("")}</ul>`
       : "";
 
-  const stepsHtml =
-    commandSteps.length > 0
-      ? `<h2 style="margin:24px 0 8px;font-size:16px">Build &amp; flash commands</h2><ol style="margin:0;padding-left:18px;font-size:14px;line-height:1.55;color:#333">${commandSteps
-          .map(
-            (step) =>
-              `<li style="margin:0 0 10px"><strong>${escapeHtml(step.title)}</strong><pre style="margin:6px 0 0;padding:10px;background:#f4f4f1;border-radius:8px;overflow:auto;font-size:12.5px"><code>${escapeHtml(step.commands.join("\n"))}</code></pre></li>`,
-          )
-          .join("")}</ol>`
-      : "";
+  const stepsHtml = `<h2 style="margin:24px 0 8px;font-size:16px">${escapeHtml(stepsLabel)}</h2>
+<ol style="margin:0;padding-left:18px;font-size:14px;line-height:1.55;color:#333">${steps.map(step => {
+    const check = step.firstCheck ? `<br>${escapeHtml(step.firstCheck)}` : "";
+    const references = step.references.map(link =>
+      `<br><a href="${escapeHtml(link.url)}" style="color:#c25e00">${escapeHtml(link.label)}</a>`,
+    ).join("");
+    const commands = step.commands.length > 0
+      ? `<pre style="margin:6px 0 0;padding:10px;background:#f4f4f1;border-radius:8px;overflow:auto;font-size:12.5px"><code>${escapeHtml(step.commands.join("\n"))}</code></pre>` : "";
+    return `<li style="margin:0 0 10px"><a href="${escapeHtml(step.href)}" style="color:#c25e00;font-weight:700">${escapeHtml(step.title)}</a>${check}${references}${commands}</li>`;
+  }).join("")}</ol>`;
 
   const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#f6f6f4;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#111">
 <div style="max-width:580px;margin:0 auto;background:#fff;border-radius:12px;padding:24px">
@@ -184,7 +206,7 @@ ${flashHtml}
 ${stepsHtml}
 <p style="margin:20px 0 0"><a href="${escapeHtml(buildPageUrl)}" style="color:#c25e00;font-weight:700">Open full build steps</a>${buildMdUrl ? ` · <a href="${escapeHtml(buildMdUrl)}" style="color:#c25e00">Download build.md</a>` : ""}</p>
 ${isEsp32 ? `<p style="margin:8px 0 0"><a href="${portFinderUrl}" style="color:#c25e00">ESP32 port not showing up? Use the port finder</a></p>` : ""}
-<p style="margin:8px 0 0"><a href="${storeUrl}" style="color:#c25e00">Compare new and used prices in the store</a></p>
+<p style="margin:8px 0 0"><a href="${escapeHtml(more.href)}" style="color:#c25e00">${more.label}</a></p>
 <p style="margin:20px 0 0;color:#888;font-size:12px">hackshop doesn't sell hardware. Links go to the seller, Amazon or eBay.</p>
 </div></body></html>`;
 

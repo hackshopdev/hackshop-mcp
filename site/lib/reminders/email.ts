@@ -41,8 +41,8 @@ function buildFor(input: Omit<ReminderEmailInput, "email_token" | "sent_count">)
       ? {
           id: step.id,
           number: index + 1,
-          title: (ja && (jaBench?.steps[index]?.title ?? hardwareSteps[step.id]?.[0])) || step.title,
-          detail: task?.body_md ?? (ja ? jaBench?.steps[index]?.text ?? hardwareSteps[step.id]?.[1] ?? "" : step.why),
+          title: (ja && (jaBench?.steps[index]?.title ?? step.title_ja ?? hardwareSteps[step.id]?.[0])) || step.title,
+          detail: task?.body_md ?? (ja ? jaBench?.steps[index]?.text ?? step.body_ja ?? hardwareSteps[step.id]?.[1] ?? "" : step.why),
           warning: ja ? (warning && hardwareWarnings[warning]) || null : warning ?? null,
         }
       : null,

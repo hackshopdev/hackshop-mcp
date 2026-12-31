@@ -5,6 +5,7 @@ import { WaveshareModelCheck } from "./WaveshareModelCheck";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import type { BuildPlan, BuildPlanPart, BuildPlanStep } from "@/lib/build-plan/types";
+import { buildGuide, guideEffort, modelReferenceLabel } from "@/lib/build-guide";
 import { track } from "@/lib/analytics";
 import { shoppingListText } from "@/lib/projects/build";
 import { sellerCapacity, sellerSelection } from "@/lib/store-links";
@@ -45,11 +46,10 @@ export function BuildExperience({
   /** Server-rendered links to the /uses projects this board makes. */
   makeThis?: React.ReactNode;
 }) {
-  const isEsp32 = plan.platform_id === "muse-esp32";
-  const isLinux = plan.platform_id === "muse-linux";
+  const guide = buildGuide(plan, boardHref);
   const tier = plainTierLabel(plan.tier_label);
-  const price = boardAndTotalLabel(plan.est_cost_label, estimatedTotal(plan));
-  const nextSteps = buildNextSteps({ plan, isEsp32, boardHref: boardHref ?? null, has3dModel });
+  const price = guide.research ? plan.est_cost_label : boardAndTotalLabel(plan.est_cost_label, estimatedTotal(plan));
+  const nextSteps = buildNextSteps(plan, guide, has3dModel);
   return (
     <main className={styles.page}>
       <SiteHeader cta={null} />
@@ -58,31 +58,20 @@ export function BuildExperience({
         <header className={styles.hero}>
           <div>
             <p className={styles.breadcrumb}>
-              {boardHref ? (
-                <>
-                  <Link href="/muse">Muse boards</Link> /{" "}
-                  <Link href={boardHref}>{plan.name}</Link> /{" "}
-                  {isLinux ? "Build & setup guide" : "Build & flash guide"}
-                </>
-              ) : (
-                <>
-                  <Link href="/muse">Muse boards</Link> / Build guide
-                </>
-              )}
+              <Link href={guide.directory.href}>{guide.directory.name}</Link> /{" "}
+              <Link href={guide.hardwareHref}>{plan.name}</Link> / {guide.label}
             </p>
-            <h1>
-              {isLinux
-                ? `How to build & set up ${plan.name}`
-                : `How to build & flash ${plan.name}`}
-            </h1>
+            <h1>{guide.heading}</h1>
             <WaveshareModelCheck deviceId={plan.device_id} locale="en" surface="build" />
-            <EffortLine plan={plan} isEsp32={isEsp32} difficulty={difficulty} />
+            <EffortLine plan={plan} difficulty={difficulty} />
             <p className={styles.summary}>{plan.summary}</p>
+            {guide.research && plan.warnings.map(warning => (
+              <p key={warning} className={styles.warning}>{warning}</p>
+            ))}
             <GalleryDeviceCover deviceId={plan.device_id} name={plan.name} large />
             <div className={styles.pillRow}>
               {tier ? <span className={styles.pill}>{tier}</span> : null}
               {price ? <span className={styles.pill}>{price}</span> : null}
-              {!isEsp32 && plan.est_time_label ? <span className={styles.pill}>{plan.est_time_label}</span> : null}
             </div>
             <div className={styles.actions} style={{ marginTop: 18 }}>
               <TellMyAgent
@@ -107,6 +96,7 @@ export function BuildExperience({
           <EmailBuildChecklist
             deviceId={plan.device_id}
             deviceName={plan.name}
+            kind={guide.kind}
             uiSurface="build_page"
           />
         </div>
@@ -145,30 +135,43 @@ export function BuildExperience({
   );
 }
 
-function buildNextSteps({
-  plan,
-  isEsp32,
-  boardHref,
-  has3dModel,
-}: {
-  plan: BuildPlan;
-  isEsp32: boolean;
-  boardHref: string | null;
-  has3dModel: boolean;
-}): NextStepItem[] {
+function buildNextSteps(plan: BuildPlan, guide: ReturnType<typeof buildGuide>, has3dModel: boolean): NextStepItem[] {
   const items: NextStepItem[] = [];
 
-  if (boardHref) {
+  if (plan.device_id === "apple-ipad-mini-4") {
     items.push({
-      eyebrow: "Board specs & review",
-      title: `${plan.name} specs & limits`,
-      description: "Review verified capabilities, pricing, printable stand files, and board alternatives.",
-      href: boardHref,
-      cta: "View board specs",
+      eyebrow: "First project",
+      title: "Make a kitchen calendar",
+      description: "Try the family calendar in Safari before deciding where to put the iPad.",
+      href: "/displays/kitchen-calendar#build",
+      cta: "Follow the guide",
     });
   }
 
-  if (isEsp32) {
+  const devicePage = guide.hardwareHref.startsWith("/devices/");
+  items.push({
+    eyebrow: devicePage ? "Device details" : "Board details",
+    title: `${plan.name} specs & limits`,
+    description: "Check the model and its capabilities against what your project needs.",
+    href: devicePage ? `${guide.hardwareHref}#specs` : guide.hardwareHref,
+    cta: "Check the specs",
+  });
+
+  if (guide.research) {
+    const reference = plan.steps.find(step => step.id === "research")?.links[0];
+    if (reference?.url.startsWith("https://")) {
+      const url = new URL(reference.url);
+      const playbook = url.origin === "https://www.hackshop.dev" && url.pathname.startsWith("/firmware/");
+      items.push({
+        eyebrow: "Compatibility",
+        title: playbook ? reference.label : `Check the reference on ${hostLabel(reference.url)}`,
+        description: "Match your exact model and revision before making changes.",
+        href: playbook ? url.pathname : reference.url,
+        external: !playbook,
+        cta: playbook ? "Read the playbook" : "Open the source",
+      });
+    }
+  } else if (plan.platform_id === "muse-esp32") {
     items.push({
       eyebrow: "Flashing helper",
       title: "ESP32 USB Port Finder",
@@ -180,7 +183,7 @@ function buildNextSteps({
     items.push({
       eyebrow: "Hardware & parts",
       title: "Shop boards & parts",
-      description: "Compare new vendor links, USB-C data cables, and used hardware listings.",
+      description: "Compare sellers, accessories and used hardware listings.",
       href: "/store",
       cta: "Open store",
     });
@@ -194,7 +197,7 @@ function buildNextSteps({
       href: `/models/${plan.device_id}`,
       cta: "Open 3D model",
     });
-  } else {
+  } else if (!guide.research) {
     items.push({
       eyebrow: "Compare boards",
       title: "Compare all Muse boards",
@@ -207,28 +210,11 @@ function buildNextSteps({
   return items.slice(0, 3);
 }
 
-// UX-008: how long it takes and what you need, up top, with the agent as
-// the recommended path.
-function EffortLine({
-  plan,
-  isEsp32,
-  difficulty,
-}: {
-  plan: BuildPlan;
-  isEsp32: boolean;
-  difficulty?: Difficulty;
-}) {
-  const time = isEsp32 ? "About 30-45 minutes" : plan.est_time_label ? capitalize(plan.est_time_label) : null;
-  const needs = isEsp32
-    ? "needs a Mac or PC and a USB-C data cable"
-    : plan.platform_id === "muse-linux"
-      ? "needs a Mac or PC to set it up"
-      : null;
+function EffortLine({ plan, difficulty }: { plan: BuildPlan; difficulty?: Difficulty }) {
+  const research = plan.steps.find(step => step.id === "research");
   return (
     <div className={styles.effort} data-effort-line>
-      <p className={styles.effortText}>
-        {capitalize([time, needs, "some Terminal, or let your agent do it"].filter(Boolean).join(" · "))}
-      </p>
+      <p className={styles.effortText}>{guideEffort(plan)}</p>
       <div className={styles.effortActions}>
         <StartBuildButton
           className={styles.secondaryButton}
@@ -236,11 +222,11 @@ function EffortLine({
           source="build_page"
         />
         <a className={styles.recommended} href="#agent-handoff">
-          Let your agent do it
-          <span className={styles.recommendedTag}>Recommended</span>
+          {research ? "Plan with your agent" : "Let your agent do it"}
+          {!research && <span className={styles.recommendedTag}>Recommended</span>}
         </a>
-        <a className={styles.effortLink} href={`#step-${plan.steps[0]?.id ?? "parts"}`}>
-          Or follow the steps yourself
+        <a className={styles.effortLink} href={`#step-${research?.id ?? plan.steps[0]?.id ?? "parts"}`}>
+          {research ? "Check model references" : "Or follow the steps yourself"}
         </a>
       </div>
       {difficulty ? <DifficultyBadge difficulty={difficulty} showWhy /> : null}
@@ -248,15 +234,11 @@ function EffortLine({
   );
 }
 
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
 function PartsPreview({ plan }: { plan: BuildPlan }) {
   const firstParts = plan.parts.slice(0, 4);
   return (
     <aside className={styles.heroPanel} aria-label="Parts preview">
-      <h2>What you buy first</h2>
+      <h2>{plan.platform_id ? "What you need" : "Check your device"}</h2>
       <div className={styles.partsPreview}>
         {firstParts.map((part) => (
           <div className={styles.partPreviewRow} key={part.id}>
@@ -277,8 +259,8 @@ function PartsPreview({ plan }: { plan: BuildPlan }) {
           label="Copy shopping list"
           onCopied={() => track("parts_list_copied", { device_id: plan.device_id })}
         />
-        {estimatedTotal(plan) !== null ? (
-          <span className={styles.muted}>About ${estimatedTotal(plan)} in total with cable/parts</span>
+        {plan.parts.some(part => part.required && part.kind === "part") && estimatedTotal(plan) !== null ? (
+          <span className={styles.muted}>About ${estimatedTotal(plan)} for the required parts</span>
         ) : null}
       </div>
       <p className={styles.muted} style={{ margin: "12px 0 0" }}>
@@ -350,7 +332,7 @@ function StepCard({
         <div className={styles.linkRow}>
           {step.links.map((link) => (
             <a className={styles.smallButton} href={link.url} key={`${link.label}-${link.url}`}>
-              {link.label}
+              {step.id === "research" ? modelReferenceLabel(link) : link.label}
             </a>
           ))}
         </div>
@@ -371,7 +353,7 @@ function PartsList({ plan }: { plan: BuildPlan }) {
               </div>
               <div className={styles.pillRow} style={{ margin: "6px 0" }}>
                 <span className={styles.pill}>{part.required ? "Required" : "Optional"}</span>
-                <span className={styles.pill}>{part.kind}</span>
+                <span className={styles.pill}>{!plan.platform_id && part.kind === "board" ? "device" : part.kind}</span>
               </div>
               <p className={styles.muted}>{part.note}</p>
               {part.kind === "printed" ? <PrintedDownloads plan={plan} /> : null}
@@ -505,6 +487,7 @@ function PrintPanel({ plan, step }: { plan: BuildPlan; step: BuildPlanStep }) {
 }
 
 function SourcesPanel({ plan }: { plan: BuildPlan }) {
+  if (!plan.terms && !plan.caveats.length) return null;
   return (
     <section className={styles.panel}>
       <h2>Caveats + terms</h2>
@@ -519,9 +502,7 @@ function SourcesPanel({ plan }: { plan: BuildPlan }) {
             <li key={caveat}>{caveat}</li>
           ))}
         </ul>
-      ) : (
-        <p className={styles.muted}>No platform caveats are attached to this device yet.</p>
-      )}
+      ) : null}
     </section>
   );
 }

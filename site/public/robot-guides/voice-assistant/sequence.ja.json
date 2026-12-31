@@ -1,0 +1,349 @@
+{
+  "title": "卓上音声アシスタント",
+  "subject": "reSpeaker Lite + XIAO ESP32S3",
+  "description": "reSpeaker Liteで卓上音声端末を作ります。台座の造形、基板の3D表示、傾斜試験とMuseの設定を解説します。",
+  "alt": "オレンジの台座に載せたマイク基板付きスピーカー",
+  "activity": "ボタンを押しながら話し、スマホで返事を確認。台座の傾きも試せます。",
+  "note": "XIAO実装済み基板、スピーカー、アクリルケースを選択。造形するのは台座だけです。話すときに押すBOOTは、組み立てると基板の下に隠れます。購入前にMuseの開発者機能を確認してください。",
+  "scope": "メーカーSTEPはv1.1のマイク基板のみです。XIAO、脚、支柱とケースは模式図です。ケースの順番と外形はSeeedの図面に合わせています。台座用の寸法付きSTEPもあります。",
+  "match": "組立図は91.1 × 42.4 × 88.4 mm、商品ページは92 × 42 × 95 mmです。94 × 44 mmのくぼみでは左右各1.0 mm以上、前後各0.8 mm以上の余裕があります。脚も含めて測ります。",
+  "limits": "台座と本体を重心が中央の一体物として計算します。実物はケースだけ先に滑る可能性があります。ケーブルの力、音声、通信は対象外です。",
+  "sources": [
+    [
+      "Seeedキット",
+      "https://www.seeedstudio.com/ReSpeaker-Lite-Voice-Assistant-Kit-Full-Kit-of-2-Mic-Array-pre-soldered-XIAO-ESP32S3-Mono-Enclosed-Speaker-and-Enclosure.html"
+    ],
+    [
+      "ケース組立図",
+      "https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf"
+    ],
+    [
+      "基板STEP",
+      "https://files.seeedstudio.com/wiki/respeakerv3/ReSpeakerLitev1.1.step"
+    ],
+    [
+      "Muse基板設定",
+      "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/devices/seeed-respeaker-lite.md"
+    ],
+    [
+      "基板確認・バックアップ",
+      "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/AGENTS.md#flash"
+    ],
+    [
+      "Seeedファームウェア",
+      "https://wiki.seeedstudio.com/xiao_respeaker/"
+    ],
+    [
+      "音声端末の詳細",
+      "https://www.hackshop.dev/builds/muse-respeaker-voice-node"
+    ]
+  ],
+  "tools": {
+    "measure": [
+      "ノギス",
+      "実物と造形品を組み立て前に測ります。"
+    ],
+    "print": [
+      "FDMプリンターまたは印刷サービス",
+      "ノズル径0.4 mm。下のファイルを印刷サービスに渡すこともできます。"
+    ],
+    "computer": [
+      "パソコンとブラウザー",
+      "作業前にメーカーの説明書を開きます。"
+    ],
+    "driver": [
+      "精密プラスドライバー",
+      "図面のねじはM3とM2です。それぞれの頭に合うビットを選びます。"
+    ],
+    "sdk": [
+      "ESP-IDF v6.0.3とMuse SDK",
+      "工程4の指定版と基板専用設定を使用します。"
+    ],
+    "stick": [
+      "細いプラスチックか木の棒",
+      "工程10で基板の下のBOOTを押すために使います。金属は使いません。"
+    ]
+  },
+  "parts": {
+    "kit": [
+      "1組",
+      "reSpeaker Liteキット",
+      "XIAO ESP32S3実装済み基板、モノラルスピーカー、ケースとねじを確認。重複購入に注意。",
+      "https://www.seeedstudio.com/ReSpeaker-Lite-Voice-Assistant-Kit-Full-Kit-of-2-Mic-Array-pre-soldered-XIAO-ESP32S3-Mono-Enclosed-Speaker-and-Enclosure.html"
+    ],
+    "shell": [
+      "同梱品",
+      "ケース一式",
+      "図面と照合：パネル、支柱（M3 × 60とM2 × 10を各4本）、ねじ（M3 × 6を8本、M2 × 6を6本）、スポンジ4個、両面テープ8枚、シリコンの脚4個。",
+      "https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf"
+    ],
+    "usb": [
+      "1",
+      "USB-Cデータケーブル",
+      "XIAO端子に合う通信用を使います。",
+      null
+    ],
+    "phone": [
+      "1",
+      "Muse対応スマホ",
+      "開発者モード、SDKトークン、Wi-Fiを用意。トークンは公開しません。",
+      "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/devices/seeed-respeaker-lite.md"
+    ],
+    "base": [
+      "1個造形",
+      "安定台座",
+      "PLA製。124 × 86 × 10 mm。長穴は奥側。",
+      null
+    ]
+  },
+  "steps": [
+    {
+      "title": "キットの選択を確認",
+      "actions": [
+        "小さなXIAOの実装、スピーカー端子、ケースと金具を確認。",
+        "Museで開発者設定が使えるか確認します。"
+      ],
+      "check": "マイク基板単体では動作しません。",
+      "view": "poster",
+      "plate": "stack",
+      "tools": [
+        "computer"
+      ],
+      "parts": [
+        "kit",
+        "shell",
+        "phone"
+      ],
+      "link": [
+        "Seeedキット",
+        "https://www.seeedstudio.com/ReSpeaker-Lite-Voice-Assistant-Kit-Full-Kit-of-2-Mic-Array-pre-soldered-XIAO-ESP32S3-Mono-Enclosed-Speaker-and-Enclosure.html"
+      ],
+      "files": []
+    },
+    {
+      "title": "台座を造形",
+      "actions": [
+        "plinth.3mfを原寸で底面を下にします。PLA、積層0.2 mm、外周4本、直線20%。",
+        "冷却後、内側のバリを取ります。"
+      ],
+      "check": "内寸94 × 44 mmと後ろの長穴を確認。",
+      "view": "tray",
+      "plate": "seat",
+      "tools": [
+        "print",
+        "measure"
+      ],
+      "parts": [
+        "base"
+      ],
+      "link": null,
+      "files": [
+        "plinth.3mf",
+        "plinth.stl",
+        "plinth.step"
+      ]
+    },
+    {
+      "title": "音声ファームウェアを確認",
+      "actions": [
+        "工程3〜5は、BOOTに手が届くように、組み込む前の基板で行います。乾いた非金属の台にXIAOを上にして置きます。各工程の写真は組み込み後の状態です。3D表示ではこの向きで確認できます。",
+        "Seeedの手順でXMOSを識別。必要なのは16 kHz I2S v1.0.9です。変更前に復旧方法を確認。",
+        "指定の端子を使い、差し替え前に外します。"
+      ],
+      "check": "版が不明なら中止。USB音声版と48 kHz版は非対応です。",
+      "view": "board",
+      "plate": "ports",
+      "tools": [
+        "computer",
+        "sdk"
+      ],
+      "parts": [
+        "kit",
+        "usb"
+      ],
+      "link": [
+        "Muse基板設定",
+        "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/devices/seeed-respeaker-lite.md"
+      ],
+      "files": []
+    },
+    {
+      "title": "小型XIAOへ書き込む",
+      "actions": [
+        "電源を外した状態で、付属アンテナをXIAOの小さな丸い端子に取り付けます。",
+        "指定版のSDKとESP-IDF v6.0.3を使用。XIAOにデータ線をつなぎ、対象を確認してバックアップ。",
+        "非公開のSDKトークンは、リポジトリの外の~/.config/muse-gadgets/sdkconfig.sdk_tokenにCONFIG_GADGET_SDK_TOKEN=\"mgst_…\"の1行で保存します。自分だけが読める権限にし、menuconfigには入力しません。",
+        "esp32/でtools/board.sh seeed-respeaker-lite buildを実行します。次にtools/board.sh seeed-respeaker-lite flashの後に実際のポート名を付けて書き込みます。"
+      ],
+      "check": "ログでMuse Gadget startingを確認。トークン入りファームウェアは共有しません。",
+      "view": "ports",
+      "plate": "flow",
+      "tools": [
+        "computer",
+        "sdk"
+      ],
+      "parts": [
+        "kit",
+        "usb",
+        "phone"
+      ],
+      "link": [
+        "基板確認・バックアップ",
+        "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/AGENTS.md#flash"
+      ],
+      "files": []
+    },
+    {
+      "title": "ペアリングと音声確認",
+      "actions": [
+        "組み込む前の基板でBOOTを探します。XIAOの銀色のシールドを手前、USB-C端子を上に向けたとき、右側にある「B」の小さなボタンです。左の「R」はRESETです。基板の反対面にあるUsrとMuteでは代用できません。",
+        "MuseのSettings → Devices → Developer modeで「Allow community devices」をオン。端末を追加し指示時にBOOTを押し、Wi-Fiを設定。",
+        "接続後はBOOTを押しながら質問して離します。未接続時やMute中に5秒長押しすると、設定が消えることがあります。終わったら電源を外します。"
+      ],
+      "check": "スマホにテキストが届くことを確認。音声再生は別の試験です。",
+      "view": "board",
+      "plate": "flow",
+      "tools": [
+        "computer"
+      ],
+      "parts": [
+        "kit",
+        "phone",
+        "usb"
+      ],
+      "link": [
+        "Muse基板設定",
+        "https://github.com/meta/muse-gadget-sdk/blob/dfff3ea5e2b97b493b0b6495cb290dd2221662ed/esp32/devices/seeed-respeaker-lite.md"
+      ],
+      "files": []
+    },
+    {
+      "title": "ケースを組み立てる",
+      "actions": [
+        "電源を外し、組立図1ページを開きます。底板に置いた12 × 12 × 4 mmのスポンジ2個の上にスピーカーを載せ、線を上板の穴に通します。",
+        "ツメ付きの壁板4枚を上下の板の溝に合わせます。M3の60 mm支柱4本とM3 × 6ねじ8本で上下の板をつなぎます。ねじは支柱に入れ、スピーカーには留めません。",
+        "外側のパネル4枚を両面テープ8枚で壁板に貼ります。通気口と振動板は塞ぎません。"
+      ],
+      "check": "振動板に干渉せず、パネルに反りがないこと。",
+      "view": "speaker",
+      "plate": "stack",
+      "tools": [
+        "driver"
+      ],
+      "parts": [
+        "kit",
+        "shell"
+      ],
+      "link": [
+        "ケース組立図",
+        "https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf"
+      ],
+      "files": []
+    },
+    {
+      "title": "脚と小さい板を取り付ける",
+      "actions": [
+        "ケースの底の四隅にシリコンの脚を4個付けます。",
+        "図面2ページに従い、小さい板にM2 × 10の支柱4本を立て、下からM2 × 6ねじ4本で留めます。図面にワッシャーはありません。",
+        "スピーカー線を小さい板の穴から上に出し、10 × 10 × 8 mmのスポンジ2個を挟んで板をケースに載せます。未確認：スポンジと脚の固定方法は図面に書かれていません。粘着面があるか実物で確かめてください。"
+      ],
+      "check": "平らな机で全ての脚が接地し、小さい板が水平なこと。",
+      "view": "speaker",
+      "plate": "stack",
+      "tools": [
+        "driver"
+      ],
+      "parts": [
+        "shell"
+      ],
+      "link": [
+        "ケース組立図",
+        "https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf"
+      ],
+      "files": []
+    },
+    {
+      "title": "スピーカーを接続",
+      "actions": [
+        "電源を外し、マイク側を上にして基板を小さい板の上で支えます。向きを確認して、スピーカー線を基板の裏側のSPK端子に差し込みます。無理に押しません。",
+        "アンテナは、マイク、支柱、ねじを避けて小さい板の上に置きます。未確認：メーカー図面にアンテナは描かれておらず、この位置は当サイトの案です。"
+      ],
+      "check": "配線を挟まず両USB端子は未接続です。",
+      "view": "ports",
+      "plate": "ports",
+      "tools": [
+        "computer"
+      ],
+      "parts": [
+        "kit"
+      ],
+      "link": [
+        "Seeedファームウェア",
+        "https://wiki.seeedstudio.com/xiao_respeaker/"
+      ],
+      "files": []
+    },
+    {
+      "title": "マイク基板を固定する",
+      "actions": [
+        "マイク、Usr、Muteを上、XIAOを下に向けて、基板を支柱4本に載せます。図面2ページに示された2か所の穴に、残りのM2 × 6ねじ2本を軽く締めます。版が異なる場合はメーカー図面を優先。"
+      ],
+      "check": "マイク2個と両方のUSB端子を塞いでいないこと。BOOTは基板の下のXIAOにあります。上面の2個はUsrとMuteで、BOOTではありません。",
+      "view": "board",
+      "plate": "stack",
+      "tools": [
+        "driver"
+      ],
+      "parts": [
+        "kit",
+        "shell"
+      ],
+      "link": [
+        "ケース組立図",
+        "https://files.seeedstudio.com/products/110991984/Assembly%20instructions%20for%20Acrylic%20Enclosure.pdf"
+      ],
+      "files": []
+    },
+    {
+      "title": "台座、配線、BOOTを確認",
+      "actions": [
+        "電源を外し脚を含む外寸を測ります。長穴を奥にして台座へ載せ、脚が縁に乗るなら中止。",
+        "配線に余裕を持たせてXIAOを再接続。傾斜試験は画面内だけで行います。",
+        "もう一度質問するには、基板の下の狭い隙間にあるBOOTを押します。XIAOのUSB-C端子側から見て、端子のすぐ右を細いプラスチックか木の棒で押します。金属は使いません。左はRESETです。未確認：Seeedの図面と写真から割り出した方法で、実機では試していません。"
+      ],
+      "check": "がたつきがなく配線に余裕があり、再度質問できます。",
+      "view": "level",
+      "plate": "balance",
+      "tools": [
+        "measure",
+        "stick"
+      ],
+      "parts": [
+        "base",
+        "kit",
+        "usb"
+      ],
+      "link": null,
+      "files": [
+        "plinth.step"
+      ]
+    }
+  ],
+  "results": [
+    [
+      "本体のみ",
+      "23.0°",
+      "奥行42.4 mm、重心高50 mmでの転倒角。"
+    ],
+    [
+      "台座あり",
+      "40.7°",
+      "同じ重心で支持幅86 mm。"
+    ],
+    [
+      "滑り",
+      "26.6°",
+      "摩擦係数0.50では台座付きは先に滑ります。"
+    ]
+  ]
+}

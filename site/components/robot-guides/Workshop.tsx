@@ -83,7 +83,7 @@ export function Workshop({
         {url && (
           <iframe
             src={url}
-            title="Hackshop 3D workshop"
+            title={locale === "ja" ? "Hackshop 3D製作ガイド" : "Hackshop 3D workshop"}
             allow="fullscreen"
             onLoad={(e) => frames.current?.attach(e.currentTarget.contentWindow)}
           />

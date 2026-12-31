@@ -1,6 +1,7 @@
 "use client";
 
 import { BuildElsewhere } from "./BuildElsewhere";
+import { modelReferenceLabel } from "@/lib/build-guide";
 import { BuildProgress } from "./BuildProgress";
 import { BuildReminder } from "./BuildReminder";
 import { Checkpoint } from "./Checkpoint";
@@ -334,7 +335,7 @@ function ProjectEditor({ id, auth, openedId }: {
                       target="_blank"
                       rel="noreferrer"
                     >
-                      {link.label}
+                      {step.id === "research" ? modelReferenceLabel(link) : link.label}
                     </a>
                   ))}
                 </div>

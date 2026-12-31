@@ -82,3 +82,7 @@ The V1 source library lives in `3d-scanner/cad.json`. To audit it, extract the n
 For the caretaker, put Caretaker.ino in a Caretaker directory. Verify with `arduino-cli compile -b esp32:esp32:m5stack_cores3 Caretaker` using esp32 3.3.12, M5Unified 0.3.1 and M5GFX 0.3.1. No board is connected in this test. The on-device firmware requires confirmation before each pulse. The weekly model never controls a pump.
 
 For the two 12-second screen recordings, compare zero and 35 degrees on the second scan pass and compare 25 and 100 mL of usable water. Keep the unbuilt status legible. Recheck localized routes, source downloads and the A4 scale after repackaging.
+
+## Refresh both interactive editions
+
+After exporting the original guides, or changing a template, viewer control or translated step, run `node site/scripts/robot-guides/editions.mjs` with the website dependencies installed. An optional output directory lets you inspect the resulting HTML, JSON and JavaScript before copying them to `site/public/robot-guides/`. The two original field guides retain the exact export identifiers and file aliases from their English books. Run `npm test -- test/guide-standalone.test.ts test/player-locale.test.ts test/field-lab-locale.test.ts` to check the output.

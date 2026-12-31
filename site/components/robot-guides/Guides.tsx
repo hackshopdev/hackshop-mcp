@@ -145,7 +145,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
     arm = g.slug === "twin-arm-table",
     c = copyFor(g, l),
     v = g.proof.demo_video,
-    viewer = g.proof.interactive_3d.href;
+    viewer = ja ? g.root + "/viewer.ja.html" : g.proof.interactive_3d.href;
   const sibling = featured[(featured.indexOf(g) + 1) % featured.length];
   const field = g.slug === "3d-scanner" || g.slug === "plant-caretaker";
   const studio = ["tracking-camera", "voice-assistant", "camera-rover", "twin-arm-table"].includes(g.slug)
@@ -208,10 +208,10 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
               <div className={s.buttons}>
                 {ja && studio && <a className={s.primary} href={studio}>日本語で組み立てる →</a>}
                 <a className={ja && studio ? s.secondary : s.primary} href={viewer}>
-                  {ja ? "3Dモデル（英語）" : "Build in 3D"} ↗
+                  {ja ? "3Dモデルを見る" : "Build in 3D"} ↗
                 </a>
                 <a className={s.secondary} href={viewer + "#simulate"}>
-                  ▶ {ja ? "シミュレーション（英語）" : "Try simulation"}
+                  ▶ {ja ? (desk ? "シミュレーションを試す" : "シミュレーション（英語）") : "Try simulation"}
                 </a>
                 {!ja && studio && <a className={s.secondary} href={studio}>Open in Studio →</a>}
                 {g.slug === "voice-assistant" && !ja && <a className={s.secondary} href="/workbench/voice-assistant">Trace the wiring in 3D →</a>}
@@ -412,7 +412,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
                 ))}
                 <p>{c.limits}</p>
                 <a href={viewer + "#simulate"} className={s.primary}>
-                  {ja ? "自分で試す" : "Run your own test"} ↗
+                  {ja ? (desk ? "自分で試す" : "自分で試す（英語）") : "Run your own test"} ↗
                 </a>
               </div>
             </div>

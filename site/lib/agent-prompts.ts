@@ -1,6 +1,11 @@
 // Ready-made prompts people paste into their own agent ("Ask my agent").
 // Kept in one place so the homepage, board pages, build pages and projects
 // all hand off the same way.
+import paths from "./agent-paths.json";
+
+function setupPath(deviceId: string) {
+  return Object.hasOwn(paths, deviceId) ? paths[deviceId as keyof typeof paths] : null;
+}
 
 export const SITE_URL = "https://www.hackshop.dev";
 
@@ -25,12 +30,20 @@ function article(name: string): "a" | "an" {
 
 export function boardAgentPrompt(input: { name: string; deviceId: string; idea?: string }): string {
   const idea = fitForUrl(input.idea ?? "", IDEA_URL_BUDGET);
+  const path = setupPath(input.deviceId);
+  const intro = path
+    ? `Help me build ${article(input.name)} ${input.name} gadget for Muse. `
+    : `Help me check ${article(input.name)} ${input.name} for a project. `;
   return (
-    `Help me build ${article(input.name)} ${input.name} gadget for Muse. ` +
+    intro +
     (idea ? `What I want it to do: ${idea} ` : "") +
     `Read ${SITE_URL}/build/${input.deviceId}/build.md and follow it: ` +
     "confirm the parts with me, give me the shopping list with links " +
-    "(ask before buying), then walk me through assembly, flashing and pairing."
+    "(ask before buying), then " +
+    (!path
+      ? "match the exact model and help me try one reversible check using its current software. Don't assume Muse compatibility."
+      : path === "linux" ? "walk me through Linux setup, pairing and a first test."
+      : "walk me through assembly, flashing and pairing.")
   );
 }
 
@@ -80,6 +93,16 @@ export function buildWithAgentPrompt(input: {
   const idea = ideaText
     ? ` It's for: ${ideaText.endsWith("…") ? ideaText : `${ideaText.replace(/[.\s]+$/, "")}.`}`
     : "";
+  const path = input.deviceId ? setupPath(input.deviceId) : null;
+  if (input.deviceId && !path) {
+    return `Help me plan a project with ${input.name || input.deviceId}.${idea} Read ${planUrl}. ` +
+      "Ask what I have and what I want to do. Match the exact model and revision to the linked documentation. " +
+      "Check whether it supports the task. Don't assume Muse support. Leave the original software and settings unchanged. " +
+      "Suggest one reversible check, tell me what to look for and wait for my result. If blocked, record why. " +
+      `List only missing parts with seller links, prices and a total.${need} ` +
+      'Show the exact items, sellers and total, ask "Place this order for $<total> at <seller>?" and wait for a clear yes. ' +
+      "Where automated checkout is unavailable, give me the links. Tell me where to pick up next time.";
+  }
   const pick = input.name
     ? `3. Tell me if the ${input.name} is the right board or recommend a better one, and say why, including how hard it is to build.`
     : "3. Recommend a board and say why, including how hard it is to build.";
@@ -93,7 +116,10 @@ export function buildWithAgentPrompt(input: {
       '5. To buy: show me the exact items and total, then ask "Place this order for $<total> at <seller>?" ' +
       "and wait for a clear yes. If you can't check out on a site, or it doesn't allow automated checkout " +
       "(Amazon and eBay don't), give me the links instead. " +
-      "6. Then walk me through flashing and pairing step by step, and tell me where to pick up next time."
+      (path === "linux"
+        ? "6. Walk me through Linux setup and pairing step by step, test one result and tell me where to pick up next time."
+        : path ? "6. Then walk me through flashing and pairing step by step, and tell me where to pick up next time."
+        : "6. Use the chosen device's setup guide, test one result and tell me where to pick up next time.")
   );
 }
 

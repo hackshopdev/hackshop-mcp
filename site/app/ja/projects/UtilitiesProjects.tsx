@@ -2,6 +2,7 @@
 
 import { BuildElsewhere } from "@/components/BuildElsewhere";
 import { BuildReminder } from "@/components/BuildReminder";
+import { BuildStepLinks } from "@/components/japanese/BuildStepLinks";
 import { BuildProgress, stepName } from "@/components/BuildProgress";
 import { Checkpoint } from "@/components/Checkpoint";
 import { hardwareSteps } from "@/lib/japanese/HardwareSteps";
@@ -47,7 +48,7 @@ function projectSteps(project: Project) {
     const title = jaBench?.steps[i]?.title ?? stepName(step, "ja");
     if (task?.stand && id === "assemble") return { id, title, detail: task.stand.placement };
     if (task && id === "try") return { id, title, detail: `Museに「${task.trial}」と頼み、画面に文字が表示されるか確かめます。` };
-    return { id, title, detail: jaBench?.steps[i]?.text ?? hardwareSteps[id]?.[1] };
+    return { id, title, title_ja: step.title_ja, detail: jaBench?.steps[i]?.text ?? step.body_ja ?? hardwareSteps[id]?.[1] };
   });
   return { plan, bench, jaBench, tasks };
 }
@@ -213,7 +214,7 @@ function ProjectEditor({ id, auth, openedId }: {
         <Checkpoint plan={plan} steps={tasks} project={project} locale="ja" />
         <p className={own.links}>
           {!jaBench && device && JAPANESE_SETUP_GUIDES[device] && <Link href={JAPANESE_SETUP_GUIDES[device]}>日本語のセットアップ手順を読む →</Link>}
-          <Link href={jaBench ? `/ja/reverse-engineering/${jaBench.slug}` : `/ja/build/${device}`}>組み立て手順と注意事項を見る →</Link>
+          <Link href={jaBench ? `/ja/reverse-engineering/${jaBench.slug}` : `/ja/build/${device}`}>{tasks.some(s => s.id === "research") ? "型番の確認方法と注意事項を見る →" : "組み立て手順と注意事項を見る →"}</Link>
           <SharePublic path={plan.useCase?.path ?? (jaBench ? `/ja/reverse-engineering/${jaBench.slug}` : `/ja/build/${plan.device_id}`)} label="公開ガイドだけを共有" />
         </p>
       </section>
@@ -247,6 +248,7 @@ function ProjectEditor({ id, auth, openedId }: {
               {i + 1}. {step.title}
             </label>
             {step.detail && <p className={own.detail}>{step.detail}</p>}
+            {step.id === "research" && <BuildStepLinks step={plan.steps[i]} plan={plan} />}
             {plan.useCase?.step.id === step.id && plan.useCase.step.links.map(link =>
               <Link key={link.url} href={new URL(link.url).pathname}>{link.label} →</Link>)}
             {step.id === "sd-card" && JAPANESE_SETUP_GUIDES[device] && <Link href={JAPANESE_SETUP_GUIDES[device]}>書き込み手順を確認する →</Link>}

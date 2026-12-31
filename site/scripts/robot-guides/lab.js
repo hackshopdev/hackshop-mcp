@@ -1,15 +1,26 @@
 import { guideSteps, picks, viewOf } from "./guide-steps.js";
 import { experiment, fieldColors } from "./field_lab.js";
+import { addRange, assemblyLabel, experiments, ja, localizeViewer, readout, tr } from "./lab-locale.js";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 const $ = (id) => document.getElementById(id);
-const book = await fetch("sequence.json").then((r) => r.json());
-const voice = book.subject.startsWith("reSpeaker");
-const scan = book.subject.startsWith("OpenScan"),
-  plant = book.subject.startsWith("CoreS3"),
+localizeViewer();
+const downloads =
+  '<a href="print.zip" download>' + tr("Print files ↓", "造形データ ↓") +
+  '</a><a href="guide.pdf" download>' + tr("Guide PDF ↓", "ガイドPDF（英語）↓") + "</a>";
+const book = await fetch(ja ? "sequence.ja.json" : "sequence.json")
+  .then((r) => {
+    if (!r.ok) throw Error("Missing sequence");
+    return r.json();
+  })
+  .catch(() => null);
+const voice = book?.subject.startsWith("reSpeaker");
+const scan = book?.subject.startsWith("OpenScan"),
+  plant = book?.subject.startsWith("CoreS3"),
   field = scan || plant,
-  guide = guideSteps[voice ? "voice-assistant" : scan ? "3d-scanner" : plant ? "plant-caretaker" : "tracking-camera"];
+  project = voice ? "voice-assistant" : scan ? "3d-scanner" : plant ? "plant-caretaker" : "tracking-camera",
+  guide = guideSteps[project];
 let trial;
 const degrees = Math.PI / 180;
 const colors = {
@@ -62,6 +73,7 @@ let gl,
   move,
   ground,
   sun,
+  unavailable = false,
   settled = false;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const camera = new T.OrthographicCamera(-200, 200, 200, -200, 0.1, 5000);
@@ -201,56 +213,50 @@ function shade(to) {
   sun.shadow.normalBias = size / 900;
 }
 function setMode(next, n = 0) {
+  if (unavailable && next === "simulate") return;
+  const previousGroup = document.activeElement?.parentElement?.id;
   mode = next;
   active = n;
   playing = false;
+  $("output").setAttribute("aria-live", "polite");
   clock = 0;
   separated = false;
   const step = book.steps[n - 1],
     sim = mode === "simulate",
-    drawing = mode === "draw";
+    drawing = mode === "draw",
+    count = book.steps.length;
   for (const id of ["build", "draw", "simulate"]) $(id).setAttribute("aria-pressed", id === mode);
   $("paper").hidden = !drawing;
-  if (drawing) $("paper").src = (step || book.steps[0]).plate + ".svg";
-  $("view").hidden = drawing;
-  $("bar").hidden = drawing;
+  if (drawing) {
+    const page = step || book.steps[0];
+    $("paper").src = page.plate + ".svg";
+    $("paper").alt = tr("Dimensioned drawing · ", "寸法入り図面・") + page.title;
+  }
+  $("view").hidden = drawing || unavailable;
+  $("bar").hidden = drawing || unavailable;
   $("separate").hidden = sim;
   $("number").textContent = sim
-    ? "Virtual test · " + book.subject
+    ? tr("Virtual test · ", "仮想テスト・") + book.subject
     : n
-      ? "Step " + n + " of 10"
+      ? tr("Step " + n + " of " + count, "手順 " + n + " / " + count)
       : book.subject;
-  $("label").textContent = sim
-    ? "Simulation · No hardware connected"
-    : drawing
-      ? "Drawing · mm"
+  $("label").textContent = drawing
+    ? tr("Drawing · mm", "図面（英語）・単位 mm")
+    : unavailable
+      ? tr("3D unavailable · Use the drawings or PDF", "3Dを表示できません。図面かPDFをご覧ください。")
+      : sim
+      ? tr("Simulation · No hardware connected", "シミュレーション・実機未接続")
       : n
-        ? "Assembly · " + n + " / 10" + (guide.steps[n]?.note ? " · " + guide.steps[n].note : "")
-        : "3D assembly · Drag to orbit";
-  $("title").textContent = sim
-    ? scan
-      ? "Which faces did you miss?"
-      : plant
-        ? "Will the cup run dry?"
-        : voice
-          ? "Will it tip?"
-          : "Follow the cube"
-    : step?.title || book.title;
-  $("summary").innerHTML = (
-    sim
-      ? [
-          scan
-            ? "Blue faces have two views. Orange faces need another angle. Try a flat pass, then raise the second pass."
-            : plant
-              ? "Compare a week of daily checks. Start with 108 mL in a 180 mL soil store. A blue drop indicates a dose."
-              : voice
-                ? "Change the incline and compare the two footprints. The line of gravity moves toward the lower edge."
-                : "Move the marker or start a sweep. The ray shows the camera’s current aim.",
-        ]
-      : step?.actions || [book.activity]
-  )
-    .map((a) => "<p>" + a + "</p>")
-    .join("");
+        ? assemblyLabel(n, count, guide.steps[n]?.note)
+        : tr("3D assembly · Drag to orbit", "3D組み立て・ドラッグで回転");
+  $("title").textContent = sim ? experiments[project].title : step?.title || book.title;
+  const paragraphs = sim ? [experiments[project].summary] : step?.actions || [book.activity];
+  $("summary").replaceChildren();
+  for (const text of paragraphs) {
+    const p = document.createElement("p");
+    p.textContent = text;
+    $("summary").append(p);
+  }
   $("output").textContent = step?.check || book.match;
   $("output").dataset.warn = "no";
   $("detail").innerHTML = sim
@@ -263,9 +269,8 @@ function setMode(next, n = 0) {
         (step.link
           ? '<a target="_blank" rel="noopener" href="' + step.link[1] + '">' + step.link[0] + " ↗</a>"
           : "")
-      : "<p>" +
-        book.scope +
-        '</p><a href="print.zip" download>Print files ↓</a><a href="guide.pdf" download>Guide PDF ↓</a>';
+      : "<p>" + book.scope + "</p>" + downloads;
+  if (unavailable && step) $("detail").innerHTML += downloads;
   $("steps").hidden = sim;
   $("steps").replaceChildren();
   $("settings").replaceChildren();
@@ -282,13 +287,14 @@ function setMode(next, n = 0) {
     book.steps.forEach((s, i) => {
       const b = button("steps", i + 1, () => setMode(mode, i + 1));
       b.title = s.title;
+      b.setAttribute("aria-label", tr("Step ", "手順 ") + (i + 1) + " · " + s.title);
       b.setAttribute("aria-pressed", i + 1 === n);
     });
-    if (n) button("actions", "← Back", () => setMode(mode, n - 1));
-    button(
+    if (n) button("actions", tr("← Back", "← 戻る"), () => setMode(n === 1 ? "build" : mode, n - 1));
+    if (n < count || !unavailable) button(
       "actions",
-      n === 10 ? "Try simulation" : n ? "Next step →" : "Start assembly →",
-      () => (n === 10 ? setMode("simulate") : setMode(mode, n + 1)),
+      n === count ? tr("Try simulation", "動作を試す") : n ? tr("Next step →", "次の手順へ →") : tr("Start assembly →", "組み立てを始める →"),
+      () => (n === count ? setMode("simulate") : setMode(mode, n + 1)),
       true,
     );
   } else if (field) {
@@ -296,46 +302,26 @@ function setMode(next, n = 0) {
   } else {
     const ranges = voice
       ? [
-          ["angle", "Incline", 0, 50, 15, 1, "°"],
-          ["friction", "Static friction", 0.1, 1, 0.5, 0.05, ""],
-          ["height", "Center of mass", 30, 75, 50, 1, " mm"],
+          ["angle", tr("Incline", "斜面の角度"), 0, 50, 15, 1, "°"],
+          ["friction", tr("Static friction", "静止摩擦係数"), 0.1, 1, 0.5, 0.05, ""],
+          ["height", tr("Center of mass", "重心の高さ"), 30, 75, 50, 1, " mm"],
         ]
       : [
-          ["offset", "Side position", -300, 300, 0, 1, " mm"],
-          ["depth", "Forward distance", 250, 550, 400, 5, " mm"],
-          ["speed", "Pan speed", 5, 90, 45, 5, "°/s"],
-          ["fov", "Horizontal field of view", 30, 120, 70, 5, "°"],
+          ["offset", tr("Side position", "左右の位置"), -300, 300, 0, 1, " mm"],
+          ["depth", tr("Forward distance", "カメラ前方の距離"), 250, 550, 400, 5, " mm"],
+          ["speed", tr("Pan speed", "旋回速度"), 5, 90, 45, 5, "°/s"],
+          ["fov", tr("Horizontal field of view", "水平画角"), 30, 120, 70, 5, "°"],
         ];
-    for (const [id, label, min, max, value, step, unit] of ranges) {
-      const row = document.createElement("label");
-      row.innerHTML =
-        label +
-        '<output id="' +
-        id +
-        'Val"></output><input type="range" id="' +
-        id +
-        '" min="' +
-        min +
-        '" max="' +
-        max +
-        '" step="' +
-        step +
-        '" value="' +
-        value +
-        '">';
-      $("settings").append(row);
-      const el = $(id);
-      el.oninput = () => {
+    for (const range of ranges) {
+      addRange(range, (id) => {
         if (id === "offset") playing = false;
-        $(id + "Val").value = el.value + unit;
         simulate(0);
-      };
-      $(id + "Val").value = value + unit;
+      });
     }
     if (voice) {
       for (const [key, label] of [
-        ["wide", "Wide base"],
-        ["bare", "Bare unit"],
+        ["wide", tr("Wide base", "幅広の台座あり")],
+        ["bare", tr("Bare unit", "本体のみ")],
       ]) {
         const b = button("actions", label, () => {
           wide = key === "wide";
@@ -347,21 +333,24 @@ function setMode(next, n = 0) {
     } else
       button(
         "actions",
-        "Start sweep",
+        tr("Start sweep", "自動移動を開始"),
         () => {
           playing = !playing;
+          simulate(0);
         },
         true,
       ).id = "play";
-    button("actions", "Reset", () => setMode("simulate"));
+    button("actions", tr("Reset", "リセット"), () => setMode("simulate"));
   }
-  $("separate").textContent = "Separate";
+  $("separate").textContent = tr("Separate", "分解表示");
   pan = 0;
   pitch = 0;
-  arrange();
+  if (!unavailable) arrange();
   if (sim && trial) trial.setup(button);
-  reset();
+  if (!unavailable) reset();
   $("stage").parentElement.querySelector("aside").scrollTop = 0;
+  if (previousGroup === "steps") $("steps").querySelector('[aria-pressed="true"]')?.focus();
+  if (previousGroup === "actions") $("title").focus({ preventScroll: true });
 }
 let wide = true;
 function arrange() {
@@ -409,12 +398,12 @@ function simulate(dt) {
     warn = angle >= threshold;
     const shift = h * Math.tan(angle * degrees);
     label =
-      (warn ? (slip < limit ? "Slide first" : "Tip first") : "Stable") +
-      " · slide at " +
+      (warn ? (slip < limit ? tr("Slide first", "先に滑る") : tr("Tip first", "先に転倒")) : tr("Stable", "安定")) +
+      tr(" · slide at ", "・滑り始める角度 ") +
       slip.toFixed(1) +
-      "° · tip at " +
+      tr("° · tip at ", "°・転倒する角度 ") +
       limit.toFixed(1) +
-      "° · gravity offset " +
+      tr("° · gravity offset ", "°・重力線のずれ ") +
       shift.toFixed(1) +
       " mm";
     $("wide").setAttribute("aria-pressed", wide);
@@ -429,9 +418,13 @@ function simulate(dt) {
       clock += dt;
       const x = Math.round(285 * Math.sin(clock * 1.31));
       $("offset").value = x;
-      $("offsetVal").value = x + " mm";
+      readout("offset", x + " mm");
     }
-    $("play").textContent = playing ? "Pause sweep" : "Start sweep";
+    const playLabel = playing ? tr("Pause sweep", "一時停止") : tr("Start sweep", "自動移動を開始");
+    if ($("play").textContent !== playLabel) {
+      $("play").textContent = playLabel;
+      $("output").setAttribute("aria-live", playing ? "off" : "polite");
+    }
     const x = val("offset"),
       depth = val("depth"),
       desired = Math.atan2(x, depth),
@@ -446,10 +439,10 @@ function simulate(dt) {
     b = v3(Math.tan(pan) * depth, -depth, 134.2);
     warn = error > val("fov") / 2;
     label =
-      (warn ? "Out of frame" : error < 2 ? "Centered" : "In frame") +
-      " · aim " +
+      (warn ? tr("Out of frame", "画角外") : error < 2 ? tr("Centered", "中央") : tr("In frame", "画角内")) +
+      tr(" · aim ", "・カメラの向き ") +
       (pan / degrees).toFixed(1) +
-      "° · error " +
+      tr("° · error ", "°・角度のずれ ") +
       error.toFixed(1) +
       "°";
   }
@@ -494,6 +487,17 @@ async function load() {
   });
   orbit.minZoom = 0.4;
   orbit.maxZoom = 8;
+  $("view").onkeydown = (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const { key } = event;
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home"].includes(key)) return;
+    event.preventDefault();
+    if (key === "Home") return reset();
+    if (move) move.camera = false;
+    const step = 10 * degrees;
+    if (key === "ArrowLeft" || key === "ArrowRight") orbit.rotateLeft(key === "ArrowLeft" ? step : -step);
+    else orbit.rotateUp(key === "ArrowUp" ? step : -step);
+  };
   for (const [name, col, group, , , verts, faces] of data) {
     const geo = new T.BufferGeometry();
     geo.setAttribute("position", new T.Float32BufferAttribute(verts.flat(), 3));
@@ -552,12 +556,14 @@ async function load() {
   if (field) {
     deck.position.y = 0;
     trial = experiment(scan, rig, pivot, tilt, objects, ray, repaint);
+    // setMode also arranges the model before placing the scanner ray or water level.
     setMode(mode, active);
+  } else {
+    arrange();
+    reset();
   }
   $("poster").hidden = true;
   new ResizeObserver(resize).observe($("stage"));
-  arrange();
-  reset();
   document.body.dataset.ready = "yes";
   let last = performance.now();
   const tick = (now) => {
@@ -582,7 +588,7 @@ $("draw").onclick = () => setMode("draw", active || 1);
 $("home").onclick = () => reset();
 $("separate").onclick = () => {
   separated = !separated;
-  $("separate").textContent = separated ? "Reassemble" : "Separate";
+  $("separate").textContent = separated ? tr("Reassemble", "組み戻す") : tr("Separate", "分解表示");
   arrange();
   reset(true);
 };
@@ -596,16 +602,28 @@ for (const [id, d] of [
     camera.updateProjectionMatrix();
     paint();
   };
-const hash = location.hash.slice(1);
-setMode(
-  hash === "simulate" ? "simulate" : "build",
-  hash === "fit" ? 2 : /^step-([1-9]|10)$/.test(hash) ? +hash.substring(5) : 0,
-);
-load().catch((e) => {
-  console.error(e);
-  $("label").textContent = "3D unavailable · Use the drawings or PDF";
-  $("simulate").disabled = true;
-  $("bar").hidden = true;
-  $("poster").src = "poster.jpg";
-  $("settings").hidden = true;
-});
+if (book) {
+  document.title = book.title + " · Hackshop";
+  $("poster").alt = tr("Rendered assembly · ", "組み立てイメージ・") + book.alt;
+  const hash = location.hash.slice(1);
+  setMode(
+    hash === "simulate" ? "simulate" : "build",
+    hash === "fit" ? 2 : /^step-([1-9]|10)$/.test(hash) ? +hash.substring(5) : 0,
+  );
+  load().catch((e) => {
+    console.error(e);
+    unavailable = true;
+    $("simulate").disabled = true;
+    $("poster").hidden = false;
+    setMode(mode === "simulate" ? "build" : mode, active);
+  });
+} else {
+  for (const id of ["build", "draw", "simulate"]) $(id).disabled = true;
+  $("view").hidden = $("bar").hidden = true;
+  $("label").textContent = tr("Rendered assembly", "組み立てイメージ");
+  $("title").textContent = tr("Assembly guide", "組み立てガイド");
+  $("output").dataset.warn = "yes";
+  $("output").textContent = tr("Could not load the step-by-step guide. Download the PDF below.",
+    "組み立て手順を読み込めませんでした。下のPDFをご利用ください。");
+  $("detail").innerHTML = downloads;
+}

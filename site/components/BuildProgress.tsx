@@ -11,7 +11,7 @@ import styles from "./BuildProgress.module.css";
 type Locale = "en" | "ja";
 
 export function stepName(step: SummaryStep, locale: Locale) {
-  return locale === "ja" ? hardwareSteps[step.id]?.[0] ?? step.title : step.title;
+  return locale === "ja" ? step.title_ja ?? hardwareSteps[step.id]?.[0] ?? step.title : step.title;
 }
 
 /** Render the real parts task once, at the top. Never infer readiness from an order or a save. */
@@ -29,6 +29,10 @@ export function BuildProgress({ project, steps, locale, localizedTitles = false,
   const { nextStep, stepsDone, stepsTotal, done } = summarizeProject(project, steps);
   const startsWithParts = steps[0]?.id === "parts";
   const reviewingParts = startsWithParts && nextStep?.number === 1;
+  // Research plans can be started from documentation before owning a device.
+  const researchStep = steps.findIndex(step => step.id === "research") + 1;
+  const research = researchStep > 0;
+  const checkModel = reviewingParts && research;
   const inventory = reviewParts(reviewingParts && parts ? parts : [], project.parts);
   const { board, required, have, ordered } = inventory;
   const status = board ? project.parts[board.id] ?? "need" : undefined;
@@ -65,7 +69,9 @@ export function BuildProgress({ project, steps, locale, localizedTitles = false,
           <label>
             <input type="checkbox" data-build-task="" checked={project.checklist.parts === true}
               onChange={event => onPartsReady(event.target.checked)} />
-            {ja ? "1. 必要な部品がすべて手元にある" : "1. I have the required parts"}
+            {research
+              ? (ja ? "1. 型番と手元にあるものを確認した" : "1. I checked the model and what I have")
+              : (ja ? "1. 必要な部品がすべて手元にある" : "1. I have the required parts")}
           </label>
           {reviewingParts && board && onPartStatus && (
             <div className={styles.board} data-board-status={status}>
@@ -77,20 +83,23 @@ export function BuildProgress({ project, steps, locale, localizedTitles = false,
                 </p>
               </div>
               {status === "have"
-                ? <span>{ja ? "ボードあり" : "Board in hand"} ✓</span>
+                ? <span>{research ? (ja ? "手元にあり" : "In hand") : (ja ? "ボードあり" : "Board in hand")} ✓</span>
                 : <button type="button" onClick={() => onPartStatus(board.id, "have")}>
-                    {status === "ordered" ? (ja ? "ボードを受け取った" : "I received this board")
+                    {research ? (ja ? "この機器を持っている" : "I have this device")
+                      : status === "ordered" ? (ja ? "ボードを受け取った" : "I received this board")
                       : (ja ? "このボードを持っている" : "I have this board")}
                   </button>}
             </div>
           )}
-          {reviewingParts && <p>{ja ? "部品表と型番・数量を照らし合わせてからチェックしてください。" : "Check the model and quantity against the list before ticking this box."}</p>}
+          {reviewingParts && <p>{research
+            ? (ja ? "本体のラベルか説明書で、型番とリビジョンを確認します。購入前でも始められます。" : "Find the model and revision on the label or in the manual. You can start before buying anything.")
+            : (ja ? "部品表と型番・数量を照らし合わせてからチェックしてください。" : "Check the model and quantity against the list before ticking this box.")}</p>}
         </div>
       )}
       {nextStep ? (
-        <a href={reviewingParts ? "#parts" : `#step-${nextStep.number}`}
-          onClick={() => track("build_next_step_clicked", { locale, cta_surface: "project", destination: reviewingParts ? "parts" : "step" })}>
-          {reviewingParts
+        <a href={checkModel ? `#step-${researchStep}` : reviewingParts ? "#parts" : `#step-${nextStep.number}`}
+          onClick={() => track("build_next_step_clicked", { locale, cta_surface: "project", destination: reviewingParts && !research ? "parts" : "step" })}>
+          {checkModel ? (ja ? "型番別の参考資料を見る" : "Check model references") : reviewingParts
             ? (ja ? "部品表を確認する" : "Check my parts")
             : `${ja ? "次の工程" : "Next step"} ${nextStep.number} · ${localizedTitles ? nextStep.title : stepName(steps[nextStep.number - 1], locale)}`} ↓
         </a>

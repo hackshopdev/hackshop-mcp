@@ -24,10 +24,10 @@ import {
   ebayQueryFor,
   retailerLabel,
   sellerSelection,
-  searchName,
   type AffiliateTags,
   type BuyOption,
 } from "./buy-links.js";
+import { firstCheck } from "./first-check.js";
 
 /**
  * The one purchase policy. Every agent-facing doc (agents.md, llms.txt,
@@ -202,7 +202,9 @@ function buildParts(
   board: PlatformBoard | null,
   printables: Printable[],
 ): BuildPlanPart[] {
-  const boardNote = board?.price_note
+  const boardNote = !board
+    ? "Match the exact model and revision before buying any parts."
+    : board.price_note
     ? `Main board or device for this build. ${board.price_note}`
     : "Main board or device for this build.";
   const parts: BuildPlanPart[] = [{
@@ -213,7 +215,7 @@ function buildParts(
     note: [boardNote, sellerSelection(device.id, "en")].filter(Boolean).join(" "),
     buy_url: device.buy_url ?? null,
     info_url: null,
-    search_url: device.buy_url ? null : ebaySearchUrl(device.name),
+    search_url: device.buy_url ? null : ebaySearchUrl(ebayQueryFor(device.id, device.name)),
     search: device.name,
     kind: "board",
     est_price_usd: device.est_used_price_usd_min ?? null,
@@ -408,11 +410,29 @@ function buildSteps(args: {
   playbooks: Array<{ label: string; url: string }>;
 }): BuildPlanStep[] {
   if (!args.platform || !args.board) {
+    const [example, japanese] = firstCheck(args.device);
     return [
-      partsStep(args.parts),
+      {
+        ...partsStep(args.parts),
+        title: "Check what you have", title_ja: "型番と手元にあるものを確認する",
+        why: "Match the exact model and revision before buying any parts. Check the manual if the label is unclear.",
+        body_ja: "購入前に、本体ラベルや説明書で型番とリビジョンを確認します。手元にあるものと不足しているものを分けます。",
+      },
       researchStep(args.device, args.playbooks),
-      assembleStep(args.platform, args.board, args.printables),
-      tryStep(args.trySaying, false),
+      {
+        id: "assemble", title: "Prepare one reversible check", title_ja: "元に戻せるテストを準備する",
+        why: "Learn what already works before planning any changes.",
+        body_md: "Use an existing setup or the manufacturer's example. If you need a host or accessory, check compatibility first. Stop if the instructions differ from your model.",
+        body_ja: "設定済みの機器かメーカーの見本を使います。別の本体や付属品が必要なら、対応機種を先に確認します。説明書の機種と異なる場合は作業を止めます。",
+        commands: [], links: [],
+      },
+      {
+        id: "try", title: "Try one small test",
+        why: "Compare the result you expect with what you can observe.",
+        body_md: example + " Save the result or the blocker in your build notes.",
+        body_ja: japanese + "確認できた結果や、先へ進めない理由を製作記録に残します。",
+        commands: [], links: [],
+      },
     ];
   }
 
@@ -992,10 +1012,11 @@ function linuxPairStep(platform: Platform): BuildPlanStep {
 function researchStep(device: DeviceEntry, playbooks: Array<{ label: string; url: string }>): BuildPlanStep {
   return {
     id: "research",
-    title: "Research the firmware path",
-    why: "This device is not mapped to a Muse platform board yet, so the safe next step is reading the existing firmware and community resources.",
+    title: "Check the references for your model",
+    why: "Hackshop has no Muse setup for this device. Start with its existing features.",
     body_md:
-      "Review the firmware and community links before buying accessories, flashing firmware, or changing bootloaders. Confirm recovery instructions for your exact hardware revision.",
+      "Check the documentation and community references below. Look for the exact revision and a supported way to try your idea. Leave the firmware and bootloader unchanged. Verify a recovery path before considering any later changes.",
+    body_ja: "参考資料で、対象の機種と版に対応した機能を調べます。ファームウェアやブートローダーは変更せず、将来変更を検討する場合は先に復旧方法を確認してください。",
     commands: [],
     links: [
       ...playbooks,
@@ -1042,11 +1063,11 @@ function buildAssembly(args: {
       assemblyStep({
         action: "verify",
         part_ids: ["board"],
-        instruction: "Verify the device powers on before changing firmware.",
-        check: "Device boots and has a documented recovery path.",
-        verify: [{ method: "visual", expect: "The device powers on and shows its stock firmware." }],
+        instruction: "Check the model and record the result of the first test without modifying the device.",
+        check: "The exact model matches the documentation and the test result is recorded.",
+        verify: [{ method: "visual", expect: "Model and documented revision match. A person observed the expected result and recorded it." }],
         feasible: false,
-        notes: "Requires human judgment about firmware safety.",
+        notes: "A person confirms the model and the result. A saved plan alone is not evidence of a test.",
       }),
     ];
   }
@@ -1560,6 +1581,11 @@ function buildAgentBrief(args: Omit<BuildPlan, "agent_brief_md"> & {
       ]
       : !args.platform
       ? ["- Hackshop has no Muse install for this device. Match its exact model and read the firmware references before changing anything; destructive steps are for the human."]
+      : args.platform.sdk_path === "linux"
+      ? [
+        "- Use `mgst_YOUR_TOKEN` as the placeholder. Never commit a real token.",
+        "- Confirm the existing Linux environment and follow the Linux setup steps for this model.",
+      ]
       : [
         "- Use `mgst_YOUR_TOKEN` as the placeholder; never commit a real token.",
         "- ESP-IDF v6.0.3 only for ESP32 builds; do not substitute another ESP-IDF version.",
@@ -1591,7 +1617,8 @@ function buildAgentBrief(args: Omit<BuildPlan, "agent_brief_md"> & {
       : ["- Device boots and the selected firmware path has a documented recovery route."]),
     ...(args.try_saying.length > 0
       ? args.try_saying.map((prompt) => `- Try: ${prompt}`)
-      : ["- Try the project prompt manually after the basic bring-up works."]),
+      : args.platform ? ["- Try the project prompt manually after the basic bring-up works."]
+      : ["- If the check was blocked, report what is missing and leave the step incomplete."]),
     "",
     "## References",
     args.platform ? `- SDK repo: ${args.platform.sdk_repo}` : "- SDK repo: n/a",
@@ -1672,7 +1699,7 @@ function buildSummary(
   tierLabel: string | null,
 ): string {
   if (!platform) {
-    return `A research-first build path for ${device.name}, with firmware references and buying links in one place.`;
+    return `Check the exact model, review the references and try one reversible test with ${device.name}. This research plan assumes no Muse support.`;
   }
 
   const tier = tierLabel ? ` (${tierLabel})` : "";
@@ -1718,8 +1745,8 @@ function formatNumber(value: number): string {
   return Number.isInteger(value) ? String(value) : String(value);
 }
 
-function ebaySearchUrl(name: string): string {
-  return `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(searchName(name))}`;
+function ebaySearchUrl(query: string): string {
+  return `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(query)}`;
 }
 
 function normalizeSiteUrl(siteUrl: string): string {

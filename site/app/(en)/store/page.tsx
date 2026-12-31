@@ -41,9 +41,9 @@ const FAQ = [
       "Small ESP32 boards are cheap new, so buy those from the seller. Raspberry Pis and mini PCs are often half price used on eBay. Check the listing says it powers on and ships with the board, not just a case.",
   },
   {
-    question: "Why do the ESP32 builds need a USB-C data cable?",
+    question: "Which USB cable do I need to flash an ESP32?",
     answer:
-      "Flashing needs a cable that carries data. Many cables in drawers only charge, and that's the most common reason a board won't show up when you flash it.",
+      "Check the parts list for your board and match its connector. Some boards use USB-C and others use Micro-USB. The cable must carry data. A charge-only cable can power the board without connecting it to your computer.",
   },
 ];
 
