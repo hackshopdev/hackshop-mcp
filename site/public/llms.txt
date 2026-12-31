@@ -2,7 +2,7 @@
 
 hackshop helps an agent plan and build a physical body for itself. Muse gadgets are the first supported agent platform.
 
-Browse studio illustrations, device profiles and project references in the [hardware gallery](https://www.hackshop.dev/gallery) or its [Japanese edition](https://www.hackshop.dev/ja/gallery).
+Browse studio illustrations, device profiles and project references in the [hardware gallery](https://www.hackshop.dev/gallery) or its [Japanese edition](https://www.hackshop.dev/ja/gallery). The [gadget wall](https://www.hackshop.dev/gadgets) shows every device on one page, with filters such as e-paper, speaker or calendar.
 
 ## From idea to parts
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Fragment } from "react";
+import { hasAffiliateLinks } from "@/lib/affiliate";
 import { MODEL_CREDITS } from "@/lib/render-credits";
 import { FOOTER_GROUPS } from "@/lib/ui/footer";
 import { navHref } from "@/lib/ui/nav";
@@ -61,6 +62,14 @@ export function SiteFooter({ locale = "en" }: { locale?: "en" | "ja" }) {
           <Link href={navHref({ href: "/privacy" }, locale)}>{ja ? "プライバシー" : "Privacy"}</Link>
           <Link href={navHref({ href: "/terms" }, locale)}>{ja ? "利用規約" : "Terms"}</Link>
         </div>
+        {hasAffiliateLinks() ? (
+          <p className={styles.credits}>
+            {ja
+              ? "一部の販売店リンクはアフィリエイトリンクです。購入すると Hackshop に紹介料が入る場合があります（購入者の負担はありません）。"
+              : "Some store links are affiliate links. If you buy, Hackshop may earn a small commission at no cost to you."}
+            {process.env.AMAZON_ASSOCIATE_TAG?.trim() ? (ja ? " Amazon.com のアソシエイトとして、Hackshop は適格販売により収入を得ています。" : " As an Amazon Associate, Hackshop earns from qualifying purchases.") : null}
+          </p>
+        ) : null}
         <p className={styles.credits}>
           {ja ? "一部の 3D 画像はメーカー公開のモデルをもとに制作：" : "Some 3D pictures are adapted from makers’ own models: "}
           {MODEL_CREDITS.map(({ models, maker, license, href }, i) => (
