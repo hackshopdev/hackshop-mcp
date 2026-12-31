@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { STUDIO_PRESETS, createStudio, type Studio } from "@/lib/models/studio";
+import { frameFor, refitOffset } from "@/lib/models/fit-viewer";
 import styles from "./bench.module.css";
 
 export default function BenchViewer({ file, folder, label, ja = false, gallery = false }: { file: string; folder: string; label: string; ja?: boolean; gallery?: boolean }) {
@@ -24,15 +25,23 @@ export default function BenchViewer({ file, folder, label, ja = false, gallery =
     controls.enablePan = false;
     let studio: Studio | null = null;
     let radius = 1;
+    let fit: ((aspect: number) => number) | undefined;
+    let previousFit = 1;
     let disposed = false;
     function draw() { studio?.beforeRender(); renderer.render(scene, camera); }
     function resize() {
-      if (!host) return;
+      if (!host || !fit || disposed) return;
       const { width, height } = host.getBoundingClientRect();
+      if (width < 1 || height < 1) return;
       renderer.setSize(width, height);
-      camera.aspect = width / Math.max(height, 1);
+      camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      draw();
+      const nextFit = fit(camera.aspect);
+      const offset = camera.position.clone().sub(controls.target);
+      camera.position.copy(controls.target).add(refitOffset(offset, previousFit, nextFit, radius));
+      previousFit = nextFit;
+      // A changed orbit already draws through the controls' change listener.
+      if (!controls.update()) draw();
     }
     const observer = new ResizeObserver(resize);
     observer.observe(host);
@@ -74,12 +83,12 @@ export default function BenchViewer({ file, folder, label, ja = false, gallery =
       controls.maxDistance = radius * 8;
       // The calendar has a small cable extending beyond the tablet on the right.
       if (folder === "kitchen-calendar") direction.set(.38, .24, 1);
-      // Step back on tall phone stages so wide devices keep both edges.
-      const { width, height } = host.getBoundingClientRect();
-      const narrow = Math.max(1, (1.15 * height) / Math.max(width, 1));
-      const distance = (folder === "kitchen-calendar" ? 2.65 : 3.35) * narrow;
-      camera.position.copy(sphere.center).addScaledVector(direction.normalize(), radius * distance);
-      controls.update();
+      // Keep the hand-composed bench views. Gallery subjects vary from flat
+      // boards to tall displays, so fit their projected bounds at each aspect.
+      const home = radius * (folder === "kitchen-calendar" ? 2.65 : 3.35);
+      fit = gallery ? frameFor(size, direction, camera.fov, home) : aspect => home * Math.max(1, 1.15 / aspect);
+      previousFit = home;
+      camera.position.copy(sphere.center).addScaledVector(direction.normalize(), home);
       resize();
       setMessage("");
     }, undefined, () => { if (!disposed) setMessage(ja ? "3Dモデルを読み込めませんでした。動画を再生するか、モデルをダウンロードしてください。" : "The model could not load. Use the video or download the model."); });
@@ -91,6 +100,9 @@ export default function BenchViewer({ file, folder, label, ja = false, gallery =
       studio?.dispose();
       release(scene);
       renderer.dispose();
+      // This viewer owns its canvas. Releasing buffers alone leaves a live
+      // context until GC, so browsing several models can evict another view.
+      renderer.forceContextLoss();
       renderer.domElement.remove();
     };
   }, [file, folder, ja, gallery]);

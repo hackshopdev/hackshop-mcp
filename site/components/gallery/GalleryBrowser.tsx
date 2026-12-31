@@ -81,11 +81,26 @@ export function setGalleryView(history: Pick<History, "state" | "replaceState" |
   }
 }
 
+// React can remove the dialog before the browser's native focus restoration.
+// A shared model can also be opened without an initiating click.
+export function restoreGalleryFocus(id: string, find: (key: string) => HTMLElement | null, viewportHeight: number) {
+  // A shared URL can target a product outside the current filters. Keep those
+  // filters and focus the results heading just above them in that case.
+  const link = find("view=" + id) ?? find("gallery-heading");
+  if (!link) return;
+  link.focus({ preventScroll: true });
+  const bounds = link.getBoundingClientRect();
+  if (bounds.top < 72 || bounds.bottom > viewportHeight) {
+    link.scrollIntoView({ block: "center", behavior: "instant" });
+  }
+}
+
 export function GalleryBrowser({ items, locale }: { items: GalleryItem[]; locale: GalleryLocale }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [sort, setSort] = useState("popular");
   const [selected, select] = useState("");
+  const lastInspected = useRef("");
   const ja = locale === "ja";
   const base = ja ? "/ja" : "";
   useEffect(() => {
@@ -104,13 +119,19 @@ export function GalleryBrowser({ items, locale }: { items: GalleryItem[]; locale
     select("");
   }
   const current = items.find(item => item.id === selected);
+  useEffect(() => {
+    if (!current && lastInspected.current) {
+      restoreGalleryFocus(lastInspected.current, id => document.getElementById(id), window.innerHeight);
+    }
+    lastInspected.current = current?.id ?? "";
+  }, [current]);
   const categories = Array.from(new Map(items.map(item => [item.category, item.categoryLabel])).entries())
     .sort((a, b) => a[1].localeCompare(b[1], locale));
   const results = filterDevices(items, query).filter(item => !category || item.category === category);
   const help = !results.length && piGuideFor(query, locale);
   if (sort === "name") results.sort((a, b) => a.name.localeCompare(b.name, locale, { numeric: true }));
   return <section className={styles.collection} aria-labelledby="gallery-heading">
-    <h2 id="gallery-heading">{ja ? "すべての機器" : "All hardware"}</h2>
+    <h2 id="gallery-heading" tabIndex={-1}>{ja ? "すべての機器" : "All hardware"}</h2>
     <div className={styles.filters}>
       <label>{ja ? "機種を検索" : "Find a device"}
         <input value={query} type="search" placeholder={ja ? "機種名、型番、カテゴリー" : "Model, manufacturer or category"} onChange={e => setQuery(e.target.value)} />
