@@ -140,6 +140,18 @@
   line-height: 1.66;
 }
 
+.jump {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 10px;
+  color: var(--hs-accent-text);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
 .dates {
   display: flex;
   flex-wrap: wrap;

@@ -1,6 +1,7 @@
 import { DeviceUses, DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { usesForLibraryPage } from "@/lib/device-uses";
 import { StartHere } from "@/components/StartHere";
+import { TeardownExample } from "@/components/use-cases/TeardownExample";
 import { MakerGuide } from "@/components/maker-projects/MakerGuide";
 import { BuildShort } from "@/components/shorts/BuildShort";
 import { MakeThis } from "@/components/uses/MakeThis";
@@ -135,6 +136,10 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
           <h1>{example.title}</h1>
           <p className={styles.deviceLine}>{example.device_name}</p>
           <p className={styles.lede}>{example.summary}</p>
+          <TeardownExample id={example.id} locale="en" />
+          {example.id === "m5stack-stackchan-muse-body" && (
+            <a className={styles.jump} href="#start-here-top">Have the K151 kit? Open the setup checklist ↓</a>
+          )}
           <div className={styles.dates}>
             {example.published_at && (
               <span>
