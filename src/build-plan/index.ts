@@ -39,11 +39,11 @@ export const PURCHASE_POLICY =
 /** The phrase every copy of the policy must contain. */
 export const PURCHASE_CONFIRM_PHRASE = "Place this order for $<total> at <seller>?";
 
-/** Date the board and part prices were last checked against seller pages. */
+/** Base parts price review. A board can have its own, more recent review. */
 export const PRICE_CHECKED = "2026-12-24";
 
 const SHIPPING_NOTE =
-  `Prices are estimates checked on ${PRICE_CHECKED}, rounded up to the dollar, before shipping and tax. M5Stack, Waveshare and Seeed often ship from China (1 to 3 weeks); Amazon or a US reseller is usually faster.`;
+  `Prices are estimates checked on ${PRICE_CHECKED} unless a separate board date is shown. Shipping and tax are extra. M5Stack, Waveshare and Seeed often ship from China (1 to 3 weeks); Amazon or a US reseller is usually faster.`;
 
 const DEFAULT_LIST_PORTS =
   "ls /dev/cu.usbmodem* /dev/cu.usbserial* 2>/dev/null || ls /dev/ttyACM* /dev/ttyUSB* 2>/dev/null";
@@ -309,6 +309,7 @@ export function buildShoppingList(args: {
     est_total_usd,
     currency: "USD",
     price_checked: PRICE_CHECKED,
+    board_price_checked: args.device.price_checked ?? null,
     purchase_policy: PURCHASE_POLICY,
     notes,
     store_url: `${STORE_SITE_URL}/store${args.board ? `#${boardSlug(args.device.id) ?? args.device.id}` : ""}`,
@@ -1580,7 +1581,7 @@ function buildAgentBrief(args: Omit<BuildPlan, "agent_brief_md"> & {
     "",
     "## Shopping list (ask before buying)",
     ...args.shopping_list.items.map((item) => `- ${shoppingBriefLine(item)}`),
-    `- Estimated total: ${args.shopping_list.est_total_usd === null ? "unknown" : formatUsd(args.shopping_list.est_total_usd)} (estimates checked ${args.shopping_list.price_checked})`,
+    `- Estimated total: ${args.shopping_list.est_total_usd === null ? "unknown" : formatUsd(args.shopping_list.est_total_usd)} (parts price review ${args.shopping_list.price_checked})`,
     ...args.shopping_list.notes.slice(1).map((note) => `- ${note}`),
     `- Purchase policy: ${args.shopping_list.purchase_policy}`,
     "",

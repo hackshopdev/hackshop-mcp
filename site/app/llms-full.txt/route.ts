@@ -65,7 +65,7 @@ function buildLlmsFullText(): string {
   lines.push(`- Build plan JSON: ${SITE_URL}/build/<device_id>/plan.json`);
   lines.push(`- Build brief Markdown: ${SITE_URL}/build/<device_id>/build.md`);
   lines.push(`- Muse boards: ${SITE_URL}/muse`);
-  lines.push(`- Store catalog JSON (prices checked ${PRICE_CHECKED}): ${SITE_URL}/store.json`);
+  lines.push(`- Store catalog JSON (parts price review ${PRICE_CHECKED}): ${SITE_URL}/store.json`);
   lines.push(`- Firmware playbooks: ${SITE_URL}/firmware`);
   lines.push(`- Reverse-engineering library: ${SITE_URL}/reverse-engineering`);
   lines.push(`- Cheap display design starters: ${SITE_URL}/displays`);
@@ -109,7 +109,7 @@ function buildLlmsFullText(): string {
   lines.push("## Agent Platforms & Board Matrix");
   lines.push("");
   lines.push(
-    `Board difficulty levels: green = ${DIFFICULTY_LEVELS.green.label} (${DIFFICULTY_LEVELS.green.short.toLowerCase()}); blue = ${DIFFICULTY_LEVELS.blue.label} (${DIFFICULTY_LEVELS.blue.short.toLowerCase()}); black = ${DIFFICULTY_LEVELS.black.label} (${DIFFICULTY_LEVELS.black.short.toLowerCase()}). Prices are board-only estimates checked ${PRICE_CHECKED} before shipping/tax.`,
+    `Board difficulty levels: green = ${DIFFICULTY_LEVELS.green.label} (${DIFFICULTY_LEVELS.green.short.toLowerCase()}); blue = ${DIFFICULTY_LEVELS.blue.label} (${DIFFICULTY_LEVELS.blue.short.toLowerCase()}); black = ${DIFFICULTY_LEVELS.black.label} (${DIFFICULTY_LEVELS.black.short.toLowerCase()}). Prices are board-only estimates before shipping and tax. See each board for its price review date.`,
   );
   lines.push("");
 
@@ -141,6 +141,7 @@ function buildLlmsFullText(): string {
       lines.push(`- Build command: \`${board.build}\``);
       lines.push(`- Plan JSON: ${SITE_URL}/build/${board.device_id}/plan.json | Brief: ${SITE_URL}/build/${board.device_id}/build.md`);
       lines.push(`- Note: ${board.note}`);
+      if (device?.price_checked) lines.push(`- Board price checked ${device.price_checked}`);
       if (board.price_note) lines.push(`- Price note: ${board.price_note}`);
       if (board.flash?.warning) lines.push(`- Flash warning: ${board.flash.warning}`);
       if (board.flash?.port) lines.push(`- Flash port: ${board.flash.port}`);

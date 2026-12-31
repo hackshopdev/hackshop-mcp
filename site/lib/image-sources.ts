@@ -205,6 +205,14 @@ export const IMAGE_SOURCES: Record<string, string> = {
     "https://www.waveshare.com/img/devkit/ESP32-S3-Touch-AMOLED-1.75/ESP32-S3-Touch-AMOLED-1.75-details-1.jpg",
   "seeed-respeaker-lite-xiao-esp32s3":
     "https://media-cdn.seeedstudio.com/media/catalog/product/cache/7f7f32ef807b8c2c2215b49801c56084/9/0/904832d1-b0d8-461a-bbbc-cbfa5a1f71a9.jpg",
+  // Manufacturer documentation for the identified kit, display and microphone variant.
+  // Checked 2026-12-31 (200 image/webp).
+  "m5stack-stackchan":
+    "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1205/K151_stack_chan_main_pictures_01.webp",
+  "seeed-reterminal-e1003":
+    "https://files.seeedstudio.com/wiki/reterminal_e10xx/img/e1003/1.webp",
+  "seeed-xiao-nrf54l15-sense":
+    "https://files.seeedstudio.com/wiki/XIAO_nRF54L15/Getting_Start/1-101991422-XIAO-nRF54L15-Sense.webp",
   "m5stack-stopwatch":
     "https://cdn.shopify.com/s/files/1/0056/7689/2250/files/M5Stack_Stopwatch_Dev_Kit_ESP32-S3_2.webp?v=1786608414",
   "m5stack-cores3":

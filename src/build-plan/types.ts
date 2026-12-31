@@ -233,6 +233,8 @@ export interface ShoppingList {
   est_total_usd: number | null;
   currency: "USD";
   price_checked: string;
+  /** Individual board review, where available. */
+  board_price_checked?: string | null;
   purchase_policy: string;
   notes: string[];
   store_url: string;

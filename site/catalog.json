@@ -3030,10 +3030,11 @@
       "https://docs.m5stack.com/en/StackChan"
     ],
     "community_size_bucket": "active",
-    "notes": "M5Stack's official Stack-chan: a CoreS3 (2\" 320x240 touch, 16 MB flash, 8 MB PSRAM, dual mics, speaker) on a motorized base with two Feetech SCS0009 servos for pan and tilt, 12 RGB LEDs and a 550 mAh battery. Official Muse SDK board (stackchan): the head moves with Muse's states and the servos let go at idle. M5Stack listed it at $99 on 2026-12-22.",
+    "notes": "M5Stack's official Stack-chan: a CoreS3 (2\" 320x240 touch, 16 MB flash, 8 MB PSRAM, dual mics, speaker) on a motorized base with two Feetech SCS0009 servos for pan and tilt, 12 RGB LEDs and a 550 mAh battery. Official Muse SDK board (stackchan): the head moves with Muse's states and the servos let go at idle. M5Stack listed the K151 kit at $99 on 2026-12-31.",
     "est_used_price_usd_min": 99,
     "est_used_price_usd_max": 99,
-    "price_checked": "2026-12-24"
+    "buy_url": "https://shop.m5stack.com/products/stackchan-kawaii-co-created-open-source-ai-desktop-robot",
+    "price_checked": "2026-12-31"
   },
   {
     "id": "seeed-reterminal-e1003",
@@ -3055,10 +3056,11 @@
       "https://wiki.seeedstudio.com/getting_started_with_reterminal_e1003/"
     ],
     "community_size_bucket": "small",
-    "notes": "ESP32-S3 with a 10.3\" 1872x1404 e-paper panel (IT8951 controller), black and white or 16 gray levels, 32 MB flash, 8 MB PSRAM and a battery. Official Muse SDK board (reterminal-e1003): status text and images; no mic, speaker or touch. The SDK marks its home-network tunnel and battery percent unverified. Seeed listed it at $159.90 on 2026-12-22.",
+    "notes": "ESP32-S3 with a 10.3\" 1872x1404 e-paper panel (IT8951 controller), black and white or 16 gray levels, 32 MB flash, 8 MB PSRAM and a battery. Seeed lists touch hardware. The Muse SDK target (reterminal-e1003) displays status text and images without touch or audio. The SDK marks its home-network tunnel and battery percent unverified. Seeed listed SKU 100090602 at $159.90 on 2026-12-31.",
     "est_used_price_usd_min": 159.9,
     "est_used_price_usd_max": 159.9,
-    "price_checked": "2026-12-24"
+    "buy_url": "https://www.seeedstudio.com/reTerminal-E1003-p-6731.html",
+    "price_checked": "2026-12-31"
   },
   {
     "id": "waveshare-esp32-p4-wifi6-touch-lcd-3-5",
@@ -3150,7 +3152,11 @@
       "https://wiki.seeedstudio.com/xiao_nrf54l15_sense_getting_started/"
     ],
     "community_size_bucket": "small",
-    "notes": "Thumb-size Nordic nRF54L15 board with a PDM microphone (the Sense variant), Bluetooth LE and a battery charger; no Wi-Fi. Experimental Muse SDK board on Zephyr: a push-to-talk Bluetooth gadget that streams voice to the Muse app and keeps about 90 seconds of clips offline. Flashed with pyOCD through its on-board probe. Hackshop hasn't checked a seller price."
+    "notes": "Thumb-size Nordic nRF54L15 board with a PDM microphone (the Sense variant), Bluetooth LE and a battery charger; no Wi-Fi. Experimental Muse SDK board on Zephyr: a push-to-talk Bluetooth gadget that streams voice to the Muse app and keeps about 90 seconds of clips offline. Flashed with pyOCD through its on-board probe. Seeed listed the Sense board (101991422) at $15.90 on 2026-12-31.",
+    "est_used_price_usd_min": 15.9,
+    "est_used_price_usd_max": 15.9,
+    "buy_url": "https://www.seeedstudio.com/XIAO-nRF54L15-Sense-p-6494.html",
+    "price_checked": "2026-12-31"
   },
   {
     "id": "nvidia-jetson-orin-nano-super-devkit",

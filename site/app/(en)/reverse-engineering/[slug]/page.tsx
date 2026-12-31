@@ -160,9 +160,9 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
             <p>{evidenceBoundarySummary[example.evidence]}</p>
           </aside>
         </header>
+        <StartHere path={`/reverse-engineering/${example.id}`} locale="en" placement="top" />
         <MakeThis deviceIds={example.catalog_device_ids} locale="en" surface="library_page" />
         <DeviceUsesLinks deviceIds={example.catalog_device_ids} locale="en" from={`/reverse-engineering/${example.id}`} />
-        <StartHere path={`/reverse-engineering/${example.id}`} locale="en" placement="top" />
         <BuildShort path={`/reverse-engineering/${example.id}`} locale="en" />
 
         {project && <BenchProjectGuide project={project} />}

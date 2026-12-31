@@ -262,6 +262,7 @@ function PartsPreview({ plan }: { plan: BuildPlan }) {
         ) : null}
       </div>
       <p className={styles.muted} style={{ margin: "12px 0 0" }}>
+        {plan.shopping_list?.board_price_checked && `Board price checked ${plan.shopping_list.board_price_checked}. `}
         Hackshop never buys for you. Links open the store.
       </p>
     </aside>

@@ -70,7 +70,7 @@ export function japaneseListText(plan: BuildPlan, missing?: ReadonlySet<string>)
       const selection = sellerSelection(plan.device_id, "ja");
       if (selection) lines.push("  " + selection);
     }
-    if (item.offers.length === 0 && item.overseasUrl) {
+    if (!item.offers.some(offer => offer.inStock) && item.overseasUrl) {
       const capacity = item.kind === "board" ? sellerCapacity(plan.device_id) : undefined;
       const hint = item.kind === "board" && sellerSelection(plan.device_id, "ja");
       if (capacity) lines.push(`  ${capacity.primary}：${item.overseasUrl}`, `  ${capacity.alternate}：${capacity.url}`);
