@@ -9,18 +9,19 @@ presses a button.
 **Status: compiles; parser tests pass; host render; not yet run on a physical
 Sticky by Hackshop.** Treat the first flash as a test. Back up first (below).
 
-Guide: <https://www.hackshop.dev/displays/sticky-calendar>
+[English guide](https://www.hackshop.dev/displays/sticky-calendar) · [日本語の手順](https://www.hackshop.dev/ja/displays/sticky-calendar) · [日本語の設定例](config.example.ja.txt)
 
 ![Host render of the calendar layout with invented events](../../site/public/sticky-calendar/host-render.png)
 
-*Host render: the firmware's own parser and layout code, run on a computer
-with invented events. Not a photo of a Sticky.*
+![東京時間で架空の予定を描いたPC上の表示例](../../site/public/sticky-calendar/host-render-ja.png)
+
+*The firmware’s parser and layout code drew both examples on a computer with invented events. These are software previews. 実機写真ではありません。*
 
 ## What you need
 
 - Seeed reTerminal Sticky (SKU 100056818), USD 49.90 at
   [seeedstudio.com](https://www.seeedstudio.com/reTerminal-Sticky-p-6861.html),
-  price checked 2026-12-19.
+  price checked 2026-12-31.
 - A microSD card in the Sticky's slot, formatted FAT32. Keep the files
   already on it; this firmware only writes inside `sticky-calendar/`.
 - A computer, a USB-C data cable and a microSD card reader.
@@ -31,9 +32,10 @@ with invented events. Not a photo of a Sticky.*
 
 ## 1. Back up the Sticky first
 
-Flashing replaces Seeed's firmware and its saved settings. The ESP32-S3 boots
-its USB download mode from ROM, which flashing never touches, so a full flash
-backup can always be written back. This procedure is the one
+Flashing replaces Seeed's firmware and its saved settings. Stop unless you
+can reach this unit, back up the card and the full flash, and verify the
+backup sizes. Keep a separate private copy of previous backups. Hackshop
+has not tested recovery on physical hardware. The procedure follows the one
 [Sticky CrossNext](https://github.com/jahirfiquitiva/sticky-crossnext/blob/v2.1.0-sticky.2/docs/flashing-sticky.md)
 documents.
 
@@ -87,13 +89,28 @@ documents.
 
 ### Restore Seeed's firmware
 
+Save newer data first. The next command overwrites flash. Verify the
+port, confirmed size and backup from this exact device. The example uses
+the 32 MB file from the previous step.
+
 ```sh
-esptool --chip esp32s3 --port $PORT --baud 921600 write-flash 0x0 ~/sticky-backup/flash-32mb.bin
-rsync -a --delete --progress ~/sticky-backup/sd/ /Volumes/STICKY/
+esptool --chip esp32s3 --port $PORT write-flash 0x0 ~/sticky-backup/flash-32mb.bin
 ```
 
-`--delete` removes anything on the card that isn't in the backup, so check the
-card's name first.
+For the card, use a fresh FAT32 card or make a separate backup of its
+current contents first. Verify the source and destination. This macOS
+example previews the changes without copying.
+
+```sh
+rsync -ani ~/sticky-backup/sd/ /Volumes/STICKY/
+```
+
+After checking the list, this copies the files. Matching files can be
+overwritten. Extra files, including saved calendars, stay on the card.
+
+```sh
+rsync -a --progress ~/sticky-backup/sd/ /Volumes/STICKY/
+```
 
 Seeed also offers its factory firmware at
 <https://www.seeedstudio.com/sticky/playground/official-firmware/>.
@@ -120,8 +137,9 @@ with `panel = ssd1677` or `panel = ssd2677` in the config.
 
 ## 3. Write the settings file
 
-Copy [`config.example.txt`](config.example.txt) to the card as
-`sticky-calendar/config.txt` and fill it in:
+Copy [the English example](config.example.txt) or [the Tokyo example](config.example.ja.txt)
+to the card as `sticky-calendar/config.txt`. Keep the file in UTF-8. Enter
+your settings on the card only. The following example uses Chicago time.
 
 ```ini
 wifi_ssid = Home Wi-Fi
@@ -130,7 +148,11 @@ ics_url = https://calendar.google.com/calendar/ical/.../private-.../basic.ics
 timezone = America/Chicago
 ```
 
-Optional: `ics_url_2`, `ics_url_3`, `title`, `days` (1 to 7, default 4),
+Set `language = ja` for Japanese dates, weekday names and refresh labels.
+English is the default. The clock format is independent. Use `clock = 24h`
+and `timezone = Asia/Tokyo` for Japan. Diagnostics and `Busy` stay in English.
+
+Optional settings include `ics_url_2`, `ics_url_3`, `title`, `days` (1 to 7, default 4),
 `refresh_minutes` (10 to 1440, default 30), `clock = 24h`, `rotate = 180`,
 `panel = auto | ssd1677 | ssd2677`.
 
@@ -150,9 +172,20 @@ prints the host name in its log.
 
 ```sh
 cd firmware/sticky-calendar
-pio run                                   # build
-pio run -t upload --upload-port $PORT     # flash
-pio device monitor -b 115200              # optional: watch the log
+pio run
+```
+
+Before flashing, verify the port and backups above. If the build failed or
+you are unsure about recovery, stop. Run the upload yourself.
+
+```sh
+pio run -t upload --upload-port $PORT
+```
+
+Then monitor the verified port locally.
+
+```sh
+pio device monitor --port $PORT -b 115200
 ```
 
 ## Using it
@@ -161,10 +194,27 @@ pio device monitor -b 115200              # optional: watch the log
 - Hold the power button for 3 seconds to turn the calendar off. On battery
   the Sticky switches off; on USB power it sleeps until the next press.
 - Otherwise it refreshes every `refresh_minutes` and just after midnight.
-- If the network is down it shows the copy saved on the card and says
-  "Offline" in the corner. Errors (no card, bad settings, no Wi-Fi, wrong
-  password, refused link, not an iCal feed, certificate problems) get a full
-  screen that says what to change.
+- Start with an invented event. Move it by 30 minutes, refresh and check the
+  new time. `Updated` appears only after every feed was saved and read.
+  `Offline` or `Partial` means some entries can be missing or stale. Check
+  the network and links. The board will retry within ten minutes. When no
+  calendar is available, check the screen for troubleshooting steps.
+
+### Privacy and saved copies
+
+Use a calendar containing only events the household should see. Explicitly
+private or confidential titles appear as `Busy` on screen. The time is still
+visible. Moved exceptions inherit a private series' protection within a feed.
+Above 64 private series in a feed, the parser masks titles of all its
+exceptions. Never rely on these labels to filter a whole personal calendar.
+
+The card and any backups can contain **unencrypted** Wi-Fi settings,
+secret URLs and complete calendar contents, including private events.
+Keep them private. Each saved copy (`feed-N.bin`, `.tmp` or `.bak`, starting
+at slot zero) begins with a 32-byte URL fingerprint followed by the feed.
+A changed or reordered URL needs a successful download in its new slot.
+Old `cache-N.ics` files are ignored and may still contain private data.
+Changing a link or reinstalling firmware does not erase old files.
 
 ## What the parser handles
 
@@ -185,8 +235,9 @@ calendar's `X-WR-TIMEZONE`, then to your `timezone`.
   which were run on real units, but this firmware itself has not been.
 - The mounting orientation is unconfirmed. If the picture is upside down,
   set `rotate = 180`.
-- Latin text only. The fonts cover Latin-1 and common punctuation; Japanese,
-  Chinese, Korean, Cyrillic and emoji appear as `?`.
+- The font includes Latin-1, kana and all 6,355 kanji in JIS X 0208 levels
+  1 and 2. Rare characters and emoji outside the subset appear as `?`.
+  Check family names with invented events before relying on the display.
 - Every refresh is a full e-paper refresh (about 2 to 3 seconds of flashing).
 - HTTPS trusts the 18 root certificates in `src/roots.h` (Google, DigiCert,
   Microsoft, GlobalSign, Let's Encrypt, Sectigo/USERTrust, Amazon). Run
@@ -200,9 +251,10 @@ calendar's `X-WR-TIMEZONE`, then to your `timezone`.
 sh test/host/run.sh        # parser, time zone, config and layout tests, then PNG renders
 ```
 
-This compiles the parser, layout and config code for your computer, runs 94
-checks, then draws `test/host/demo.ics` (invented events) to
-`build/host/host-render.png` and `build/host/host-render-error.png`.
+This compiles the parser, layout and configuration code on the host, tests
+saved-feed failure cases with simulated storage, and renders invented days
+from `test/host/demo.ics` and `test/host/tokyo.ics`. The English and Japanese
+PNG files and an example error screen are written under `build/host/`.
 
 ## Files
 
@@ -214,6 +266,8 @@ checks, then draws `test/host/demo.ics` (invented events) to
 | `src/caltime.cpp` | Dates, POSIX time zones and the zone-name table |
 | `src/layout.cpp` | The agenda and message screens |
 | `src/gfx.cpp` | 1-bit framebuffer and text |
+| `src/feed_cache.h` | Validates the download envelope and manages saved copies |
+| `src/japanese-font.h` | Bitmap subset generated by `tools/make_japanese.py` |
 | `src/config.cpp` | `config.txt` reader |
 | `src/fonts.h` | Geist, rasterised by `tools/make_fonts.py` |
 | `src/roots.h` | Root certificates, made by `tools/make_roots.py` |
@@ -238,7 +292,14 @@ The Geist typeface is by Vercel under the SIL Open Font License 1.1; see
 [FONT-LICENSE.txt](FONT-LICENSE.txt). `src/fonts.h` is a bitmap rendering of
 it.
 
-Sources checked 2026-12-19:
+The Japanese bitmap subset uses [GNU Unifont JP 17.0.04](https://unifoundry.com/pub/unifont/unifont-17.0.04/font-builds/).
+Its glyphs remain under the SIL Open Font License 1.1. See
+[JAPANESE-FONT-LICENSE.txt](JAPANESE-FONT-LICENSE.txt) for credits and the
+license. Run `tools/make_japanese.py` with the corresponding local
+`.hex.gz` file to reproduce the table. The script verifies the source
+checksum before writing the header to standard output.
+
+Hardware sources checked 2026-12-19:
 
 - Seeed product page and PCN:
   <https://www.seeedstudio.com/reTerminal-Sticky-p-6861.html>,

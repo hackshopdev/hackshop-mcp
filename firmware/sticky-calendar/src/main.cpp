@@ -14,12 +14,14 @@
 #include <Wire.h>
 #include <driver/gpio.h>
 #include <esp_sleep.h>
+#include <mbedtls/sha256.h>
 #include <sys/time.h>
 #include <time.h>
 
 #include "board.h"
 #include "caltime.h"
 #include "config.h"
+#include "feed_cache.h"
 #include "gfx.h"
 #include "ics.h"
 #include "layout.h"
@@ -38,8 +40,6 @@ static Canvas canvas;
 static Event events[MAX_EVENTS];
 static Config config;
 static bool sdReady = false;
-
-RTC_DATA_ATTR static Instant lastDownload = 0;  // survives deep sleep
 
 // --- Power -------------------------------------------------------------------
 
@@ -156,10 +156,6 @@ static bool readConfig(char* error, size_t errorSize) {
   return parseConfig(text, &config, error, errorSize);
 }
 
-static void cachePath(char* out, size_t cap, int index, bool temp) {
-  snprintf(out, cap, "%s/cache-%d.ics%s", CACHE_DIR, index, temp ? ".tmp" : "");
-}
-
 // --- Network -----------------------------------------------------------------
 
 static volatile uint8_t disconnectReason = 0;
@@ -201,9 +197,7 @@ static bool syncClock() {
 
 // Downloads one feed into its cache file. On failure, fills `why` and keeps
 // the previous cache.
-static bool download(int index, char* why, size_t cap) {
-  char host[64];
-  hostOf(config.icsUrl[index], host, sizeof(host));
+static bool download(int index, const feed_cache::Key& key, char* why, size_t cap) {
   WiFiClientSecure tls;
   tls.setCACert(ROOT_CERTS);
   tls.setTimeout(20);
@@ -219,46 +213,39 @@ static bool download(int index, char* why, size_t cap) {
   if (code != HTTP_CODE_OK) {
     char tlsError[64] = "";
     tls.lastError(tlsError, sizeof(tlsError));
-    Serial.printf("[http] %s -> %d %s\n", host, code, tlsError);
+    Serial.printf("[http] calendar %d, result %d\n", index + 1, code);
     if (code == 401 || code == 403 || code == 404 || code == 410) {
       snprintf(why, cap,
-               "Calendar %d: %s answered %d. The secret link may have been reset. Copy the current secret iCal "
+               "Calendar %d: HTTP %d. The secret link may have been reset. Copy the current secret iCal "
                "address into config.txt.",
-               index + 1, host, code);
+               index + 1, code);
     } else if (code > 0) {
-      snprintf(why, cap, "Calendar %d: %s answered HTTP %d.", index + 1, host, code);
+      snprintf(why, cap, "Calendar %d: HTTP %d.", index + 1, code);
     } else if (tlsError[0]) {
       snprintf(why, cap,
-               "Calendar %d: secure connection to %s failed (%s). If the host uses a root certificate this firmware "
+               "Calendar %d: secure connection failed. If the host uses a root certificate this firmware "
                "does not carry, add it to src/roots.h.",
-               index + 1, host, tlsError);
+               index + 1);
     } else {
-      snprintf(why, cap, "Calendar %d: could not reach %s (%s).", index + 1, host, http.errorToString(code).c_str());
+      snprintf(why, cap, "Calendar %d: could not reach the server.", index + 1);
     }
     http.end();
     return false;
   }
-  char tmp[64], done[64];
-  cachePath(tmp, sizeof(tmp), index, true);
-  cachePath(done, sizeof(done), index, false);
-  File f = SD.open(tmp, FILE_WRITE);
-  if (!f) {
-    snprintf(why, cap, "Could not write to the microSD card.");
-    http.end();
-    return false;
-  }
-  const int written = http.writeToStream(&f);  // handles chunked replies
-  f.close();
+  const feed_cache::Save result = feed_cache::save(SD, index, key, http.getSize(), [&](File& out) {
+    return http.writeToStream(&out);  // HTTPClient handles chunked replies
+  });
   http.end();
-  if (written <= 0) {
-    SD.remove(tmp);
-    snprintf(why, cap, "Calendar %d: the download from %s broke off.", index + 1, host);
-    return false;
+  if (result == feed_cache::Save::Committed) return true;
+  if (result == feed_cache::Save::Invalid) {
+    snprintf(why, cap, "Calendar %d: no complete iCal data. Use the private iCal address, not a sharing or sign-in page.",
+             index + 1);
+  } else if (result == feed_cache::Save::Interrupted) {
+    snprintf(why, cap, "Calendar %d: the download was interrupted. Check the connection and try again.", index + 1);
+  } else {
+    snprintf(why, cap, "Calendar %d: could not save the calendar. Check the microSD card and free space.", index + 1);
   }
-  SD.remove(done);
-  SD.rename(tmp, done);
-  Serial.printf("[http] %s -> %d bytes\n", host, written);
-  return true;
+  return false;
 }
 
 // --- Main ----------------------------------------------------------------------
@@ -327,6 +314,7 @@ void setup() {
   v.zone = config.zone;
   v.days = config.days;
   v.clock24 = config.clock24;
+  v.japanese = config.japanese;
 
   if (turnOff) {
     renderMessage(canvas, v, "Calendar is off", "Press the power button to turn it back on.");
@@ -354,66 +342,60 @@ void setup() {
   // Download every feed; keep going with cached copies if some fail.
   char warning[96] = "";
   char why[320] = "";
-  int fresh = 0;
-  if (online) {
-    for (int i = 0; i < config.calendars; i++) {
+  feed_cache::Key keys[Config::MAX_CALENDARS];
+  bool committed[Config::MAX_CALENDARS] = {};
+  feed_cache::Refresh refresh(config.calendars);
+  for (int i = 0; i < config.calendars; i++) {
+    const char* url = config.icsUrl[i];
+    if (mbedtls_sha256_ret((const unsigned char*)url, strlen(url), keys[i].bytes, 0) != 0) {
+      showMessageAndSleep(v, "Can't check saved calendars", "Press any button to retry.", retrySeconds);
+      return;
+    }
+    if (online) {
       char one[320];
-      if (download(i, one, sizeof(one))) fresh++;
-      else if (!why[0]) strcpy(why, one);
+      committed[i] = download(i, keys[i], one, sizeof(one));
+      if (!committed[i] && !why[0]) strcpy(why, one);
     }
   }
   const Instant now = time(nullptr);
-  if (fresh == config.calendars) lastDownload = now;
 
   // Parse the cached feeds.
   v.now = now;
   v.today = floorDiv(utcToLocal(config.zone, now), 86400);
   // On the heap: the parser's line buffers are too big for the loop task's stack.
   IcsParser& parser = *new IcsParser(config.zone, v.today, config.days, events, MAX_EVENTS);
-  int parsed = 0, notCalendar = -1;
   for (int i = 0; i < config.calendars; i++) {
-    char path[64];
-    cachePath(path, sizeof(path), i, false);
-    File f = SD.open(path, FILE_READ);
-    if (!f) continue;
-    parser.beginCalendar(i);
-    static char chunk[1024];
-    while (f.available()) {
-      const int n = f.read((uint8_t*)chunk, sizeof(chunk));
-      if (n <= 0) break;
-      parser.feed(chunk, n);
+    File f = feed_cache::openFeed(SD, i, keys[i]);
+    if (!f) {
+      if (online && !why[0]) snprintf(why, sizeof(why), "Calendar %d: could not read the saved copy.", i + 1);
+      continue;
     }
+    parser.beginCalendar(i);
+    const bool read = feed_cache::stream(f, [&](const char* data, size_t n) {
+      parser.feed(data, n);
+      return true;
+    });
     f.close();
     parser.endCalendar();
-    if (parser.feedWasCalendar()) parsed++;
-    else if (notCalendar < 0) notCalendar = i;
+    if (!read || !parser.feedWasCalendar()) {
+      // A card error midway through parsing could leave half a feed in events.
+      showMessageAndSleep(v, "Can't read the calendar", "Check the microSD card and try again.", retrySeconds);
+      return;
+    }
+    refresh.loaded(committed[i]);
   }
   parser.finish();
 
-  if (!parsed && notCalendar >= 0) {
-    showMessageAndSleep(v, "That link is not a calendar",
-                        "The address in config.txt returned something that is not iCal data, such as a sign-in "
-                        "page. Use the secret address in iCal format (it usually ends in .ics), not the "
-                        "calendar's sharing page.",
-                        retrySeconds);
-  }
-  if (!parsed) {
+  if (!refresh.parsed) {
     if (online && why[0]) showMessageAndSleep(v, "Can't load the calendar", why, retrySeconds);
     showMessageAndSleep(v, headline[0] ? headline : "Can't load the calendar", body[0] ? body : why, retrySeconds);
+    return;
   }
 
   // Footer note: the most useful one wins.
-  char clock[16];
-  if (fresh < config.calendars) {
-    if (lastDownload) {
-      formatClock(clock, sizeof(clock), utcToLocal(config.zone, lastDownload), config.clock24);
-      snprintf(warning, sizeof(warning), "Offline \xC2\xB7 showing %s copy", clock);
-    } else {
-      snprintf(warning, sizeof(warning), "Offline \xC2\xB7 showing saved copy");
-    }
-    writeStatus(why[0] ? why : body);
-  } else if (notCalendar >= 0) {
-    snprintf(warning, sizeof(warning), "Calendar %d is not iCal data", notCalendar + 1);
+  if (!refresh.complete()) {
+    refresh.warning(warning, sizeof(warning));
+    writeStatus(why[0] ? why : "Wi-Fi offline. Showing available saved calendars.");
   } else if (parser.stats().unsupportedRules) {
     snprintf(warning, sizeof(warning), "%d repeat rule(s) shown once only", parser.stats().unsupportedRules);
   } else if (parser.stats().dropped) {
@@ -423,17 +405,17 @@ void setup() {
   // Wake for the next refresh, or just after midnight so the day turns over.
   const int64_t local = utcToLocal(config.zone, now);
   const Instant midnight = localToUtc(config.zone, (floorDiv(local, 86400) + 1) * 86400) + 60;
-  Instant next = now + (fresh == config.calendars ? config.refreshMinutes * 60 : (Instant)retrySeconds);
+  Instant next = now + (refresh.complete() ? config.refreshMinutes * 60 : (Instant)retrySeconds);
   if (midnight < next) next = midnight;
 
   v.events = events;
   v.count = parser.count();
-  v.updated = lastDownload ? lastDownload : now;
+  v.updated = refresh.complete() ? now : 0;
   v.nextUpdate = next;
   v.warning = warning[0] ? warning : nullptr;
   renderCalendar(canvas, v);
   present();
-  Serial.printf("[calendar] %d events from %d feed(s), %d fresh\n", v.count, parsed, fresh);
+  Serial.printf("[calendar] %d events from %d feed(s), %d fresh\n", v.count, refresh.parsed, refresh.fresh);
   deepSleep(next > now ? (uint64_t)(next - now) : 60);
 }
 

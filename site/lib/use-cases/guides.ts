@@ -75,12 +75,12 @@ export const GUIDES: Record<UseCaseSlug, Guide> = {
       },
       {
         id: "sticky", fit: t("An e-paper calendar feed", "電子ペーパーに予定を定期表示"), name: t("Seeed reTerminal Sticky", "Seeed reTerminal Sticky"),
-        why: t("This experimental firmware can read up to three iCal feeds. Its built-in font replaces Japanese text and emoji with question marks. Choose a tablet or printed page for Japanese names today.",
-          "試作ファームウェアはiCalを最大3件読み込みます。現状は日本語や絵文字が「?」になるため、日本語の予定名を表示するならタブレットか紙がおすすめです。"),
+        why: t("Show up to three iCal feeds with common Japanese characters or Latin text. Some rare names and emoji may show a question mark. The firmware has been tested in software only.",
+          "最大3件のiCalを読み込み、かなや漢字で家族の予定を表示します。一部の人名用の漢字や絵文字は「?」になることがあります。PC上で検証した試作版です。"),
         first: t("Read the recovery notes before flashing. Back up the card and full flash, verify their sizes and identify the panel. Stop if you cannot restore the original software.",
           "書き込みの前に復旧方法を読み、カードとフラッシュ全体をバックアップします。容量とパネルの種類を確認し、復元の見通しが立たなければそこで止めます。"),
-        check: t("Use a test calendar with “Pickup” in Latin letters. Move the event and check the display after the next scheduled refresh.",
-          "テスト用カレンダーに英字で「Pickup」と登録します。時刻を変え、次の更新後に新しい時刻が表示されるか確認します。"),
+        check: t("Start with a test event like “Pick up at school”. Move it by half an hour and check the next refresh.",
+          "テスト用の「お迎え」を16時半から17時に変更します。次の更新で、予定名と時刻が正しく表示されるか確認します。"),
         action: link("/displays/sticky-calendar#backup", "Start with the backup instructions", "バックアップの手順から始める"),
       },
       {

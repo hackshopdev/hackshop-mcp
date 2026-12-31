@@ -14,22 +14,30 @@ export const commands = {
     "esptool --chip esp32s3 --port $PORT read-flash 0x0 0x2000000 ~/sticky-backup/flash-32mb.bin",
     "ls -l ~/sticky-backup/flash-32mb.bin",
   ].join("\n"),
-  restore: [
-    "esptool --chip esp32s3 --port $PORT --baud 921600 write-flash 0x0 ~/sticky-backup/flash-32mb.bin",
-    "rsync -a --delete --progress ~/sticky-backup/sd/ /Volumes/STICKY/",
-  ].join("\n"),
+  restore: "esptool --chip esp32s3 --port $PORT write-flash 0x0 ~/sticky-backup/flash-32mb.bin",
+  previewRestore: "rsync -ani ~/sticky-backup/sd/ /Volumes/STICKY/",
+  restoreCard: "rsync -a --progress ~/sticky-backup/sd/ /Volumes/STICKY/",
   build: [
     "git clone https://github.com/hackshopdev/hackshop-mcp.git",
     "cd hackshop-mcp/firmware/sticky-calendar",
     "pio run",
-    "pio run -t upload --upload-port $PORT",
-    "pio device monitor -b 115200",
   ].join("\n"),
+  upload: "pio run -t upload --upload-port $PORT",
+  monitor: "pio device monitor --port $PORT -b 115200",
   config: [
     "wifi_ssid = Home Wi-Fi",
     "wifi_password = your Wi-Fi password",
-    "ics_url = https://calendar.google.com/calendar/ical/…/private-…/basic.ics",
+    "ics_url = https://calendar.example.com/replace-with-your-secret-address/basic.ics",
     "timezone = America/Chicago",
+  ].join("\n"),
+  configJa: [
+    "wifi_ssid = Home Wi-Fi",
+    "wifi_password = replace with your Wi-Fi password",
+    "ics_url = https://calendar.example.com/replace-with-your-secret-address/basic.ics",
+    "language = ja",
+    "timezone = Asia/Tokyo",
+    "clock = 24h",
+    "title = 家族の予定",
   ].join("\n"),
 };
 
@@ -41,7 +49,7 @@ ${repo} にあるオープンなファームウェアとREADMEを使ってくだ
 1. リポジトリをcloneしてfirmware/sticky-calendarを開き、何か実行する前にREADME.mdを読んでください。
 2. Pythonの仮想環境にPlatformIOとesptoolを入れ、\`pio run\` とホスト用テスト（\`sh test/host/run.sh\`）を実行してください。エラーが出たら止めて見せてください。
 3. まずStickyのバックアップを案内してください：microSDのコピー、\`esptool flash-id\`、フラッシュ全体の \`read-flash\`。コマンドは1つずつ示し、私が実行してファイルサイズを確認するまで待ってください。バックアップを確認するまで何も書き込まないでください。
-4. config.example.txtからsticky-calendar/config.txtを作るのを手伝ってください。Wi-FiのパスワードとiCalの非公開URLは私がファイルに直接入力します。このチャットに貼るよう求めず、表示・記録・コミットもしないでください。
+4. config.example.ja.txtからsticky-calendar/config.txtを作るのを手伝ってください。Wi-FiのパスワードとiCalの非公開URLは私がファイルに直接入力します。このチャットに貼るよう求めず、表示・記録・コミットもしないでください。
 5. 書き込み（upload）のコマンドは私が自分で実行します。その後、シリアルログ（115200 baud）と画面の読み方を手伝ってください。画面コントローラーの判定などで失敗したら、コードを変える前にログの意味を説明してください。
 6. コードの修正が必要なら最小限にとどめ、ホスト用テストとビルドをやり直して、何を変えたか教えてください。`
     : `I have a Seeed reTerminal Sticky (SKU 100056818) and want it to show our family calendar.
@@ -86,7 +94,7 @@ export function instructions(ja: boolean) {
       id: "config",
       name: t("Write the settings file", "設定ファイルを書く"),
       text: t("Download the template and save it on the card as sticky-calendar/config.txt. Fill in your 2.4 GHz Wi-Fi network, the secret address and your time zone, such as America/Chicago, Europe/London or Asia/Tokyo.",
-        "テンプレートを保存し、カードにsticky-calendar/config.txtとして置きます。2.4 GHzのWi-Fi、非公開URL、タイムゾーン（America/Chicago、Europe/London、Asia/Tokyoなど）を書き込みます。"),
+        "日本語テンプレートは東京時間・24時間表示です。2.4 GHzのWi-Fi名とパスワード、iCalの非公開URLを手元で書き換え、UTF-8のテキストでカードのsticky-calendar/config.txtに保存します。日本以外で使う場合はtimezoneも変更します。"),
       more: t("Optional lines set the title, the number of days (1 to 7), minutes between updates (10 to 1440), 24-hour times, rotate = 180 and the panel type.",
         "必要に応じて、見出し、表示日数（1〜7）、更新間隔（10〜1440分）、24時間表示、rotate = 180、画面の種類も指定できます。"),
     },
@@ -103,14 +111,14 @@ export function instructions(ja: boolean) {
       name: t("First start and everyday use", "初回の起動と普段の使い方"),
       text: t("The Sticky downloads your calendars, draws today and the next days, then sleeps. Any button refreshes now. It also wakes every 30 minutes and just after midnight. Hold Power for 3 seconds to turn the calendar off.",
         "Stickyはカレンダーを取得し、今日と数日先の予定を描いてからスリープします。どのボタンを押しても今すぐ更新します。30分ごとと深夜0時過ぎにも自動で起きます。電源ボタンを3秒押すと止まります。"),
-      more: t("If something is wrong it says so on screen: no card, a settings line it can't read, Wi-Fi not found, wrong password, a link that was refused or isn't a calendar. Offline, it shows the last saved copy and says so. If the picture is upside down, add rotate = 180.",
-        "問題があれば画面に表示します（カードがない、読めない設定行、Wi-Fiが見つからない、パスワード違い、リンクが拒否された、カレンダーではない）。オフライン時は最後に保存した予定をその旨とともに表示します。上下が逆なら rotate = 180 を追加します。"),
+      more: t("Use a test event first. Move it by 30 minutes, refresh and check the time. Offline or Partial means the screen may omit events or show a saved copy. Check Wi-Fi and the feed settings. A changed link needs a successful download before it works offline.",
+        "最初は架空の「お迎え」を16時半から17時に変更し、更新して確認します。OfflineかPartialが出たら一部の予定が古いか表示されていません。Wi-Fiと設定を確認します。URLを変更した場合は、再取得が成功するまで以前のURLの予定を使いません。"),
     },
     {
       id: "restore",
       name: t("Go back to Seeed's firmware", "Seeedのファームウェアに戻す"),
-      text: t("Write the backup to the whole flash and copy the card back. The rsync line is for a Mac: its --delete option removes anything on the card that isn't in the backup, so check the card's name first. On Linux use /media/$USER/STICKY/. On Windows, copy the saved files back in File Explorer. The ESP32-S3 starts its USB download mode from ROM, which flashing never touches, so a verified backup can always be restored.",
-        "バックアップをフラッシュ全体に書き戻し、カードの中身も戻します。rsyncの行はMac用で、--deleteはバックアップにないファイルをカードから削除します。先にカード名を確認してください。Linuxでは/media/$USER/STICKY/を使い、Windowsではエクスプローラーで保存したファイルを戻します。ESP32-S3のUSB書き込みモードはROMから起動し、書き込みで消えることはないため、確認済みのバックアップがあればいつでも元に戻せます。"),
+      text: t("Only restore an image you verified for this exact unit. Save any newer data first. Confirm the serial port and backup size before overwriting flash. For the card, use a spare FAT32 card or back up the current one separately. The commands below use a Mac volume named STICKY.",
+        "この個体から読み出し、容量を確認したバックアップだけを使います。新しいデータは先に別の場所に保存し、ポート名とファイルサイズを再確認します。カードは予備のFAT32カードを使うか、現在の内容を別に保存してください。下の例はカード名がSTICKYの場合のMac用です。"),
       more: t("Seeed also publishes its factory firmware on the Sticky site.",
         "SeeedもStickyのサイトで出荷時のファームウェアを公開しています。"),
     },
@@ -123,8 +131,11 @@ export function instructions(ja: boolean) {
       t("Any service that gives you an iCal (.ics) address over https or webcal, such as Google Calendar's secret address. The parser handles all-day and timed events, time zones, repeating events (daily, weekly, monthly, yearly, with exceptions and moved instances) and cancelled events. Rare rules such as “the last weekday of the month” show only their first date, and the footer says so.",
         "httpsまたはwebcalのiCal（.ics）アドレスを出せるサービスなら使えます。Google カレンダーの非公開URLなどです。終日・時刻指定の予定、タイムゾーン、繰り返し（毎日・毎週・毎月・毎年、例外や移動した回を含む）、キャンセルに対応します。「月の最終平日」のような珍しい規則は最初の日付だけを表示し、画面下部にその旨を表示します。")],
     [t("Can it show Japanese event names?", "日本語の予定名は表示できますか？"),
-      t("Not yet. The built-in fonts cover Latin letters only, so Japanese, Chinese, Korean, Cyrillic and emoji appear as “?”. Adding a font is the next step on the list.",
-        "まだできません。内蔵フォントはラテン文字のみのため、日本語、中国語、韓国語、キリル文字、絵文字は「?」になります。フォントの追加が次の課題です。")],
+      t("Yes. The software preview supports kana and all 6,355 level 1 and 2 kanji in JIS X 0208. Some rare characters and emoji show as “?”. Set language = ja for Japanese dates and labels. Diagnostics and “Busy” stay in English. Try your event names with a test calendar first.",
+        "はい。PC上の描画で、かなとJIS X 0208の第1・第2水準の漢字6,355字に対応しています。一部の珍しい漢字や絵文字は「?」になります。language = jaで曜日や日付も日本語になります。エラー表示と「Busy」は英語です。まずテスト用の予定で文字を確認してください。")],
+    [t("What stays on the card?", "カードには何が残りますか？"),
+      t("The settings and downloaded feeds are unencrypted. A card or its backup can contain Wi-Fi credentials, calendar links and event details, including older copies. Keep both private. The display replaces titles explicitly marked PRIVATE or CONFIDENTIAL with “Busy”. Use a separate calendar for events you want to share.",
+        "設定と取得した予定は暗号化されずに残ります。カードとバックアップには、Wi-Fiのパスワード、非公開URL、古い予定の詳細も含まれます。他人に渡さないでください。PRIVATEまたはCONFIDENTIAL指定の予定名は画面上で「Busy」になります。家族に見せたい予定だけのカレンダーを用意しましょう。")],
     [t("I don't want to flash anything. What can I use instead?", "書き換えずに使う方法は？"),
       t("Keep Seeed's factory firmware. It has its own apps, including a clock, notes, a to-do list, weather and an image viewer, but no calendar feed. Hackshop's E1001 build is the main fridge calendar, with a larger 7.5-inch screen.",
         "Seeedの出荷時ファームウェアをそのまま使えます。時計、メモ、ToDo、天気、画像表示などのアプリがありますが、カレンダーの取り込みはありません。冷蔵庫用の家族カレンダーとしては、7.5インチ画面のE1001がHackshopのおすすめです。")],
@@ -132,8 +143,8 @@ export function instructions(ja: boolean) {
       t("Unknown. The firmware turns off the screen, card and Wi-Fi between updates and sleeps, but Hackshop hasn't measured the current. A longer refresh interval will help.",
         "未測定です。更新の合間は画面、カード、Wi-Fiの電源を切ってスリープしますが、消費電流はまだ測っていません。更新間隔を長くすると持ちが良くなります。")],
     [t("What has Hackshop tested?", "検証済みの範囲は？"),
-      t("The firmware compiles for the ESP32-S3 with PlatformIO. 94 host checks pass for the calendar parser, time zones, settings and layout, and the picture on this page is the firmware's own layout code drawn on a computer with invented events. Hackshop has not yet run it on a physical Sticky. The panel sequences and pin map come from Seeed's library and the Sticky CrossNext project, which ran on real units; orientation, sleep current and both panel revisions on real hardware are unconfirmed.",
-        "PlatformIOでESP32-S3向けにビルドできることと、カレンダー解析、タイムゾーン、設定、レイアウトの94項目のテストに合格することを確認しました。このページの画像は、ファームウェアのレイアウト処理をPC上で架空の予定を使って描いたものです。Hackshopは実機のStickyではまだ動かしていません。画面の制御手順とピン配置はSeeedのライブラリと、実機で動いたSticky CrossNextに基づいています。実機での向き、スリープ時の電流、両方の画面での動作は未確認です。")],
+      t("The firmware compiles for the ESP32-S3 with PlatformIO. Host tests cover calendar parsing, time zones, privacy, saved feeds, settings and layout. The firmware drew this example on a computer using invented events. Hackshop has not yet run it on a physical Sticky. The panel sequences and pin map come from Seeed's library and the Sticky CrossNext project, which ran on real units; orientation, sleep current and both panel revisions on real hardware are unconfirmed.",
+        "PlatformIOでESP32-S3向けにビルドできることと、カレンダー解析、タイムゾーン、予定名の非表示、保存データ、設定、レイアウトのテストに合格することを確認しました。このページの画像は、ファームウェアのレイアウト処理をPC上で架空の予定を使って描いたものです。Hackshopは実機のStickyではまだ動かしていません。画面の制御手順とピン配置はSeeedのライブラリと、実機で動いたSticky CrossNextに基づいています。実機での向き、スリープ時の電流、両方の画面での動作は未確認です。")],
   ];
   return { steps, questions };
 }

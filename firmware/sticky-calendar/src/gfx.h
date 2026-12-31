@@ -40,9 +40,11 @@ class Canvas {
 
   // UTF-8 text on a baseline. Returns the advance in pixels.
   int text(const Font& f, int x, int baseline, const char* utf8, Color c = BLACK);
-  static int textWidth(const Font& f, const char* utf8);
+  static int textWidth(const Font& f, const char* utf8, bool largeJapanese = false);
   // Like text(), but cuts the string with an ellipsis to fit maxWidth.
-  int textFit(const Font& f, int x, int baseline, int maxWidth, const char* utf8, Color c = BLACK);
+  // The wall title can double just the Japanese bitmap glyphs.
+  int textFit(const Font& f, int x, int baseline, int maxWidth, const char* utf8, Color c = BLACK,
+              bool largeJapanese = false);
   int textRight(const Font& f, int right, int baseline, const char* utf8, Color c = BLACK) {
     return text(f, right - textWidth(f, utf8), baseline, utf8, c);
   }

@@ -13,6 +13,7 @@ struct View {
   int64_t today = 0;      // display-local day number
   int days = 4;           // today plus the next days-1
   bool clock24 = false;
+  bool japanese = false;
   const Event* events = nullptr;
   int count = 0;
   Instant updated = 0;    // when the calendar was last downloaded, 0 = never
@@ -26,4 +27,4 @@ void renderCalendar(Canvas& c, const View& v);
 void renderMessage(Canvas& c, const View& v, const char* headline, const char* body);
 
 // "5:30 pm" or "17:30" for local seconds since 1970.
-void formatClock(char* out, size_t cap, int64_t localSeconds, bool clock24);
+void formatClock(char* out, size_t cap, int64_t localSeconds, bool clock24, bool japanese = false);

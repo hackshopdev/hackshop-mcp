@@ -1,5 +1,9 @@
 .render { margin:0; }
-.render img { display:block; width:100%; height:auto; border:10px solid var(--hs-line); border-radius:14px; background:#fff; image-rendering:pixelated; }
+.render img { display:block; width:100%; height:auto; border:10px solid var(--hs-line); border-radius:14px; background:#fff; image-rendering:auto; }
+.fullSize { display:block; text-align:right; cursor:zoom-in; }
+.fullSize span { display:inline-block; padding-top:10px; font-size:.95rem; }
+.fullSize:focus-visible { outline:2px solid var(--orange); outline-offset:5px; }
+@media print { .fullSize span { display:none; } }
 .render figcaption { margin-top:12px; font-size:.9rem; color:var(--hs-muted); }
 .evidence { margin-top:22px !important; font-size:.95rem !important; color:#f5cfb3 !important; border-left:2px solid #ff873f; padding-left:14px; }
 .prompt { max-height:420px; overflow:auto; }

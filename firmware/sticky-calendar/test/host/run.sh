@@ -17,5 +17,8 @@ if echo 'int main(){}' | "$CXX" -x c++ -fsanitize=address,undefined -o "$BIN/pro
 fi
 "$CXX" $FLAGS -o "$BIN/test_ics" test/host/test_ics.cpp $SRC
 "$BIN/test_ics"
+"$CXX" $FLAGS -o "$BIN/test_feed_cache" test/host/test_feed_cache.cpp
+"$BIN/test_feed_cache"
 "$CXX" $FLAGS -o "$BIN/render" test/host/render.cpp $SRC
 "$BIN/render" test/host/demo.ics "$OUT"
+"$BIN/render" test/host/tokyo.ics "$OUT" tokyo

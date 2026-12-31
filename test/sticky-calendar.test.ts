@@ -90,3 +90,69 @@ describe("Sticky Calendar guide", () => {
     for (const file of ["llms.txt", "agents.md"]) expect(readFileSync(publicFile("/" + file), "utf8")).toContain(guide);
   });
 });
+
+describe("Japanese Sticky build", () => {
+  it("delivers a Tokyo settings file with fictitious values matching the pasted commands and structured guide", () => {
+    const html = renderToStaticMarkup(createElement(StickyGuide, { locale: "ja" }));
+    expect(html).toContain('/sticky-calendar/config.example.ja.txt');
+    expect(html).not.toContain('timezone = America/Chicago');
+    const settings = readFileSync(publicFile("/sticky-calendar/config.example.ja.txt"), "utf8");
+    expect(settings).toBe(readFileSync(join(firmware, "config.example.ja.txt"), "utf8"));
+    for (const line of ["language = ja", "timezone = Asia/Tokyo", "clock = 24h", "title = 家族の予定"]) {
+      expect(settings).toContain(line);
+      expect(html.split(line).length).toBeGreaterThanOrEqual(3);
+    }
+    expect(settings).toMatch(/ics_url = https:\/\/calendar\.example\.com\//);
+    expect(brief(true)).toContain("config.example.ja.txt");
+  });
+
+  it("uses output from both firmware demos, explains the font coverage and cautions about offline data", () => {
+    for (const locale of ["en", "ja"] as const) {
+      const html = renderToStaticMarkup(createElement(StickyGuide, { locale }));
+      const path = "/sticky-calendar/host-render" + (locale === "ja" ? "-ja" : "") + ".png";
+      expect(html).toContain('src="' + path + '"');
+      expect(html).toContain("https://www.hackshop.dev" + path);
+      expect(html).toContain("JIS X 0208");
+      expect(html).not.toMatch(/ラテン文字のみ|Latin letters only|94 host checks|94項目/);
+      expect(html).toMatch(locale === "ja" ? /暗号化され/ : /unencrypted/);
+      expect(html).toMatch(locale === "ja" ? /再取得|再接続|再読み込み/ : /refresh|reconnect/);
+      const png = readFileSync(publicFile(path));
+      expect(png.readUInt32BE(16)).toBe(800);
+      expect(png.readUInt32BE(20)).toBe(480);
+    }
+  });
+
+  it("includes both firmware fixtures and the offline cache tests in the host runner", () => {
+    const runner = readFileSync(join(firmware, "test/host/run.sh"), "utf8");
+    for (const part of ["test_ics.cpp", "test_feed_cache.cpp", "tokyo.ics", "demo.ics"]) expect(runner).toContain(part);
+  });
+});
+
+
+it("gives a copyable, secret-free starting prompt and separates verification from device writes", () => {
+  for (const locale of ["ja", "en"] as const) {
+    const html = renderToStaticMarkup(createElement(StickyGuide, { locale }));
+    const commands = [...html.matchAll(/<pre\b[^>]*><code>([\s\S]*?)<\/code><\/pre>/g)].map(m => m[1]);
+    expect(html).toContain(locale === "ja" ? "依頼文をコピー" : "Copy build prompt");
+    expect(commands.some(step => step.includes("pio run") && step.includes("git clone"))).toBe(true);
+    expect(commands.find(s => s.includes("git clone"))).not.toContain("-t upload");
+    expect(commands.find(s => s.includes("write-flash"))).not.toContain("rsync");
+    expect(html).not.toContain("--delete");
+    expect(html).toContain('data-agent-danger');
+    expect(html).toContain(locale === "ja" ? "/ja/displays/kitchen-calendar#sample" : "/displays/kitchen-calendar#sample");
+    expect(html).toContain('href="#config"');
+    expect(html).toContain("Busy");
+    expect(html).toContain('href="#use"');
+  }
+});
+
+it("lets narrow screens inspect the matching calendar preview at its original resolution", () => {
+  for (const locale of ["en", "ja"] as const) {
+    const path = "/sticky-calendar/host-render" + (locale === "ja" ? "-ja" : "") + ".png";
+    const html = renderToStaticMarkup(createElement(StickyGuide, { locale }));
+    expect(html).toContain('<a href="' + path + '"');
+    expect(html).toContain(locale === "ja" ? "原寸で見る" : "View at full size");
+    const xml = sitemap().find(row => row.url.endsWith((locale === "ja" ? "/ja" : ".dev") + guide));
+    expect(xml?.images).toContain("https://www.hackshop.dev" + path);
+  }
+});
