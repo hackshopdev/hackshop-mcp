@@ -1,4 +1,6 @@
+import { JAPANESE_STARTER_SLUG } from "../kits/editions";
 import originalSlugs from "./original-slugs.json";
+import { isUseCaseSlug } from "../use-cases/slugs";
 
 // Articles written for the Japanese edition have no English page to pair with.
 const japaneseOnly = new Set(originalSlugs.map((slug) => `/ja/resources/${slug}`));
@@ -16,6 +18,8 @@ export function languagePaths(pathname: string | null) {
   const en = (pathname.replace(/^\/ja(?=\/|$)/, "").replace(/\/$/, "").replace(/^\/index$/, "") || "/");
   if (en !== "/" && en !== "/displays/kitchen-calendar" && en !== "/displays/sticky-calendar" && !/^\/(?:about|contact|privacy|terms|store|learn|inventory|search|templates|displays|gallery|gadgets|studio|body|new)$/.test(en)
     && !/^\/(?:devices|projects|community|ideas|models|resources|firmware|reverse-engineering|muse|tools|uses)(?:\/[a-zA-Z0-9_-]+)?$/.test(en)
+    && en !== "/kits" && en !== "/kits/" + JAPANESE_STARTER_SLUG
+    && en !== "/use-cases" && !isUseCaseSlug(/^\/use-cases\/([^/]+)$/.exec(en)?.[1])
     && !/^\/guides(?:\/(?:twin-arm-table|camera-rover|voice-assistant|tracking-camera|3d-scanner|plant-caretaker))?$/.test(en)
     && !/^\/build\/[a-zA-Z0-9_-]+$/.test(en)
     && !/^\/community\/builds\/[a-z0-9-]+$/.test(en)

@@ -1,4 +1,4 @@
-import type { BuildPlan } from "../build-plan/types";
+import type { ProjectBuildPlan } from "../uses/build";
 import type { Project } from "../projects/types";
 import { projectStatusLabel } from "./labels";
 
@@ -85,14 +85,18 @@ export function buildAnchor(hash: string): string | null {
  * between different uses of the same board or surface a cached account copy. */
 export function matchingBuild(
   projects: readonly Project[],
-  { plan, source, idea }: { plan: BuildPlan; source: string; idea?: string },
+  { plan, source, idea }: { plan: ProjectBuildPlan; source: string; idea?: string },
 ) {
   if (!source || (idea?.length ?? 0) > 2000) return null;
   const origin = (value: string) => value.slice(0, 40).replace(/^start_(top|end):/, "guide:");
+  // A repeat start can happen in another language or from an older draft
+  // with no seeded idea. Never treat a person's own text as a default.
+  const matchesIdea = (value: string) => value === (idea ?? "") ||
+    (!idea && plan.useCase?.source === source && plan.useCase.defaultGoals.includes(value));
   const project = projects
     .filter(row => !row.synced && row.status !== "done" &&
       row.device_ids.length === 1 && row.device_ids[0] === plan.device_id &&
-      row.platform_id === plan.platform_id && row.idea === (idea ?? "") &&
+      row.platform_id === plan.platform_id && matchesIdea(row.idea) &&
       origin(row.source ?? "") === origin(source))
     .sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))[0];
   if (!project) return null;

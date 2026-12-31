@@ -16,8 +16,19 @@ import {
 import { coreToolDefinitions } from "../src/core/tools.js";
 import { loadReverseEngineeringExamples } from "../src/reverse-engineering/load.js";
 import { loadCoreContext } from "../site/lib/mcp/context";
+import { recordDescription } from "../site/app/ja/reverse-engineering/ContentEvidence";
 
 describe("reverse-engineering example catalog", () => {
+  it("distinguishes the K151 listening pose from conversational motion in both languages", () => {
+    const example = loadReverseEngineeringExamples().find(item => item.id === "m5stack-stackchan-muse-body")!;
+    expect(example.summary).toMatch(/holds .*while listening/i);
+    const idea = example.design_ideas?.[0];
+    expect(idea?.description).toMatch(/listening.*(hold|keep)/i);
+    expect(idea?.description).toMatch(/tilt.*think.*nod.*speak/i);
+    expect(recordDescription(example)).toMatch(/聞いている間.*保ち.*考え.*かしげ.*うなず/);
+    expect(example.sources.some(item => item.url.endsWith("/devices/m5stack-stackchan.md"))).toBe(true);
+  });
+
   it("loads the shared file with defaults and valid catalog links", () => {
     const examples = loadReverseEngineeringExamples();
     const siteExamples = loadCoreContext().reverseEngineeringExamples ?? [];

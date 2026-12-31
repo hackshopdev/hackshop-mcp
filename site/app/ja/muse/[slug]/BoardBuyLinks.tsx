@@ -1,4 +1,5 @@
 import styles from "@/components/japanese/japanese.module.css";
+import { retailerLabel, sellerSelection } from "@/lib/store-links";
 import { japaneseDate, japaneseSellersFor, overseasStoreLabel, yen } from "@/lib/japanese-sellers";
 
 /** Where to buy a board, for Japanese readers: domestic shops first, then the catalog seller in USD. */
@@ -8,11 +9,13 @@ export function BoardBuyLinks({ deviceId, buyUrl, priceLabel }: {
   priceLabel: string | null;
 }) {
   const domestic = japaneseSellersFor(deviceId);
+  const hint = sellerSelection(deviceId, "ja");
   if (domestic.length === 0 && !buyUrl) return null;
-  const usd = priceLabel && priceLabel !== "Price unknown" ? priceLabel.replace(/\$/g, "US$") : null;
+  const usd = buyUrl && retailerLabel(buyUrl) !== "Amazon" && priceLabel && priceLabel !== "Price unknown"
+    ? priceLabel.replace(/\$/g, "US$") : null;
   return (
-    <section className={styles.section} aria-labelledby="where-to-buy" id="where-to-buy">
-      <h2 id="where-to-buy">購入先</h2>
+    <section className={styles.section} aria-labelledby="where-to-buy-title" id="where-to-buy">
+      <h2 id="where-to-buy-title">購入先</h2>
       {domestic.length > 0 && (
         <>
           <h3>国内ショップ（円・税込）</h3>
@@ -33,6 +36,7 @@ export function BoardBuyLinks({ deviceId, buyUrl, priceLabel }: {
       {buyUrl && (
         <>
           <h3>海外ショップ（米ドル表示）</h3>
+          {hint && <p>{hint}</p>}
           <p>
             <a href={buyUrl} target="_blank" rel="noreferrer" data-shop-device={deviceId} data-buy-link="overseas">{overseasStoreLabel(buyUrl)} ↗</a>
             {usd && <span className={styles.meta}> ボード参考価格 {usd}（米ドル）</span>}

@@ -7,10 +7,10 @@ import { clerkEnabled } from "@/lib/auth-config";
 import { MAX_PHOTOS, photoUrl, type MyBuild, type PublicBuild } from "@/lib/device-builds/validation";
 import panel from "../device-feedback/devices.module.css";
 import styles from "./device-builds.module.css";
-import { shrinkPhoto } from "./shrink";
+import { MIN_EDGE, shrinkPhoto } from "./shrink";
 
 type Locale = "en" | "ja";
-type Picked = { key: string; blob: Blob; preview: string };
+type Picked = { key: string; blob: Blob };
 
 const copy = {
   en: {
@@ -19,7 +19,7 @@ const copy = {
     failedLoad: "Reader builds could not be loaded.", retry: "Try again",
     open: "I built this", signIn: "Sign in to show your build", noSignIn: "Sign-in is currently unavailable.",
     intro: "Add one to three photos of the real thing. We look at every build before it goes on this page.",
-    photos: "Photos", photosHint: `JPEG, PNG or WebP, up to ${MAX_PHOTOS}. Location data is removed.`, remove: "Remove",
+    photos: "Photos", photosHint: `Up to ${MAX_PHOTOS} JPEG, PNG or WebP photos. Each side must be at least ${MIN_EDGE} pixels after resizing. Location data is removed.`, remove: "Remove",
     title: "What did you make?", titleHint: "A desk clock that shows my next meeting",
     body: "How did it go? (optional)", bodyHint: "What you changed, what was hard, what you'd do differently",
     maker: "Name to show (optional)", link: "Link to your post or code (optional)",
@@ -27,7 +27,7 @@ const copy = {
     send: "Send for review", sending: "Sending…", preparing: "Preparing photos…",
     sent: "Thank you! We'll check your build, and then it will appear on this page.",
     needPhoto: "Add at least one photo.", tooMany: `You can add up to ${MAX_PHOTOS} photos.`,
-    badPhoto: "That photo could not be read. Try a JPEG or PNG, at least 200 pixels on each side.",
+    badPhoto: `Try a JPEG, PNG or WebP with at least ${MIN_EDGE} pixels on each side. Crop very long or wide photos first.`,
     e400: "Check the fields. Keep links out of the text and use the link field for an https address.",
     e401: "Please sign in again.", e413: "Those photos are too large. Try fewer or smaller ones.",
     e429: "You've sent several builds today. Please try again tomorrow.", other: "Could not send your build. Please try again.", offline: "Check your connection and try again.",
@@ -42,7 +42,7 @@ const copy = {
     failedLoad: "読者の作品を読み込めませんでした。", retry: "再読み込み",
     open: "完成した作品を投稿する", signIn: "ログインして作品を投稿する", noSignIn: "ログインは現在利用できません。",
     intro: "実物の写真を1〜3枚添えてください。編集部が確認してから、このページに掲載します。",
-    photos: "写真", photosHint: `JPEG・PNG・WebP、${MAX_PHOTOS}枚まで。位置情報は削除されます。`, remove: "削除",
+    photos: "写真", photosHint: `JPEG・PNG・WebP、${MAX_PHOTOS}枚まで。縮小後も縦横ともに${MIN_EDGE}ピクセル以上の写真を選んでください。位置情報は削除されます。`, remove: "削除",
     title: "何を作りましたか？", titleHint: "次の予定を表示する卓上時計",
     body: "作ってみた感想（任意）", bodyHint: "変更した点、苦労した点、次に作るなら変えたい点など",
     maker: "表示する名前（任意）", link: "作品の記事やコードのURL（任意）",
@@ -50,7 +50,7 @@ const copy = {
     send: "確認に送る", sending: "送信中…", preparing: "写真を準備中…",
     sent: "ありがとうございます。編集部で確認したあと、このページに掲載します。",
     needPhoto: "写真を1枚以上追加してください。", tooMany: `写真は${MAX_PHOTOS}枚まで追加できます。`,
-    badPhoto: "写真を読み込めませんでした。縦横200ピクセル以上のJPEGまたはPNGをお試しください。",
+    badPhoto: `縦横ともに${MIN_EDGE}ピクセル以上のJPEG・PNG・WebPをお試しください。細長い写真は先にトリミングしてください。`,
     e400: "入力内容を確認してください。本文にはリンクを入れず、URL欄に https のアドレスを入力してください。",
     e401: "もう一度ログインしてください。", e413: "写真のサイズが大きすぎます。枚数を減らすか、小さい写真をお試しください。",
     e429: "本日の投稿数の上限に達しました。明日もう一度お試しください。", other: "送信できませんでした。再度お試しください。", offline: "接続を確認して再度お試しください。",
@@ -77,9 +77,25 @@ function BuildCard({ build, locale }: { build: PublicBuild; locale: Locale }) {
   </li>;
 }
 
+// A pending decode may finish after sign-out. Only mounted previews own URLs.
+function PhotoPreview({ blob, alt }: { blob: Blob; alt: string }) {
+  const [src, setSrc] = useState<string>();
+  useEffect(() => {
+    const url = URL.createObjectURL(blob);
+    setSrc(url);
+    return () => URL.revokeObjectURL(url);
+  }, [blob]);
+  return src ? <img src={src} alt={alt} /> : null;
+}
+
 export function DeviceBuilds({ id, locale }: { id: string; locale: Locale }) {
+  const { userId } = useUser();
+  // Never carry a private photo draft, consent or review list across sessions.
+  return <BuildsPanel key={`${id}:${userId ?? ""}`} id={id} locale={locale} isSignedIn={Boolean(userId)} />;
+}
+
+function BuildsPanel({ id, locale, isSignedIn }: { id: string; locale: Locale; isSignedIn: boolean }) {
   const t = copy[locale];
-  const { isSignedIn } = useUser();
   const url = "/api/devices/" + encodeURIComponent(id) + "/builds";
   const [builds, setBuilds] = useState<PublicBuild[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -120,14 +136,13 @@ export function DeviceBuilds({ id, locale }: { id: string; locale: Locale }) {
     for (const file of files.slice(0, room)) {
       try {
         const blob = await shrinkPhoto(file);
-        added.push({ key: crypto.randomUUID(), blob, preview: URL.createObjectURL(blob) });
+        added.push({ key: crypto.randomUUID(), blob });
       } catch { setMessage(t.badPhoto); }
     }
     setPicked(current => [...current, ...added]);
     setBusy("");
   }
   function unpick(photo: Picked) {
-    URL.revokeObjectURL(photo.preview);
     setPicked(current => current.filter(item => item !== photo));
   }
 
@@ -148,7 +163,6 @@ export function DeviceBuilds({ id, locale }: { id: string; locale: Locale }) {
         return;
       }
       track("finished_build_sent", { device_id: id, locale, photo_count: picked.length });
-      picked.forEach(photo => URL.revokeObjectURL(photo.preview));
       setPicked([]); form.reset(); setMessage(t.sent); reloadMine(v => v + 1);
     } catch { setMessage(t.offline); }
     finally { setBusy(""); }
@@ -184,7 +198,7 @@ export function DeviceBuilds({ id, locale }: { id: string; locale: Locale }) {
             aria-describedby="built-this-photos" /></label>
           <small id="built-this-photos">{t.photosHint}</small>
           {picked.length > 0 && <ul className={styles.picked}>{picked.map((photo, i) => <li key={photo.key}>
-            <img src={photo.preview} alt={`${t.photos} ${i + 1}`} />
+            <PhotoPreview blob={photo.blob} alt={`${t.photos} ${i + 1}`} />
             <button type="button" onClick={() => unpick(photo)} aria-label={`${t.remove}: ${t.photos} ${i + 1}`}>{t.remove}</button></li>)}</ul>}
           <label>{t.title}<input name="title" required minLength={3} maxLength={100} placeholder={t.titleHint} /></label>
           <label>{t.body}<textarea name="body" rows={4} maxLength={1200} placeholder={t.bodyHint} /></label>

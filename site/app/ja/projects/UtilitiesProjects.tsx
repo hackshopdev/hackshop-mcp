@@ -17,15 +17,16 @@ import { JAPANESE_SETUP_GUIDES } from "@/lib/start-here";
 import { useEffect, useRef, useState } from "react";
 import type { Project, PartStatus, ProjectStatus } from "@/lib/projects/types";
 import { CopyButton } from "@/components/CopyButton";
-import { appendProjectNotesToBrief, attachPlanToProject, projectMilestones } from "@/lib/projects/build";
+import { appendProjectNotesToBrief, attachPlanToProject, projectMilestoneProperties, projectMilestones } from "@/lib/projects/build";
 import { watchLocalProjects } from "@/lib/projects/local";
-import { saveInBrowser } from "@/lib/projects/store";
-import { openedFromReminder } from "@/lib/reminders/client";
-import { listProjectsFor, removeProjectFor, getProjectFor, saveProjectFor, useSyncAuth } from "@/lib/ui/project-sync";
+import { beginProjectSave } from "@/lib/projects/store";
+import { openedFromReminder } from "@/lib/reminders/guide";
+import { listProjectsFor, removeProjectFor, getProjectFor, useSyncAuth } from "@/lib/ui/project-sync";
 import { buildPlanForDevice, buildPlanForProject, platformBuildDeviceIds, deviceNameFor } from "@/lib/build-plan-data";
 import { track } from "@/lib/analytics";
 import { JapaneseListTotal, JapanesePartOffers } from "@/components/japanese/JapanesePartOffers";
 import { japaneseListText, japaneseShoppingList } from "@/lib/japanese/shopping-list";
+import { reviewParts } from "@/lib/projects/parts-review";
 import styles from "@/components/japanese/japanese.module.css";
 import own from "./project.module.css";
 
@@ -34,45 +35,56 @@ const partStates: Record<PartStatus, string> = { need: "未入手", ordered: "�
 
 function projectSteps(project: Project) {
   const device = project.device_ids[0];
-  const plan = device ? buildPlanForProject(device, project.source) : null;
+  const plan = device ? buildPlanForProject(device, project.source, "ja") : null;
   const bench = benchProjects.find(item => item.slug === project.source && item.device === device);
   const jaBench = bench ? japaneseBench(bench) : null;
-  const tasks = (plan?.steps ?? []).map((step, i) => ({
-    id: step.id,
-    title: jaBench?.steps[i]?.title ?? stepName(step, "ja"),
-    detail: jaBench?.steps[i]?.text ?? hardwareSteps[step.id]?.[1],
-  }));
+  const task = plan?.useCase;
+  const tasks = (plan?.steps ?? []).map((step, i) => {
+    const id = step.id;
+    if (id === task?.step.id || (task?.stand && id === "print")) {
+      return { id, title: step.title, detail: step.body_md };
+    }
+    const title = jaBench?.steps[i]?.title ?? stepName(step, "ja");
+    if (task?.stand && id === "assemble") return { id, title, detail: task.stand.placement };
+    if (task && id === "try") return { id, title, detail: `Museに「${task.trial}」と頼み、画面に文字が表示されるか確かめます。` };
+    return { id, title, detail: jaBench?.steps[i]?.text ?? hardwareSteps[id]?.[1] };
+  });
   return { plan, bench, jaBench, tasks };
 }
 
 export function ResumeProjectJa({ project }: { project: Project }) {
-  const { tasks } = projectSteps(project);
+  const { tasks, plan } = projectSteps(project);
   if (!tasks.length) return null;
   const { stepsDone, stepsTotal, nextStep, continueHref, reviewStatus } = summarizeProject(project, tasks);
   return <div className={own.resume}>
+    {plan?.useCase && project.title !== plan.useCase.title && <span>{plan.useCase.title}</span>}
     <span>{`完了した工程 ${stepsDone} / ${stepsTotal}`}</span>
     {(nextStep || reviewStatus) && <Link href={`/ja${continueHref}`} prefetch={false} scroll={false}
       onClick={() => track("build_next_step_clicked", { locale: "ja", cta_surface: "projects_list", destination: reviewStatus ? "status" : "step" })}>
-      {nextStep ? `続きから始める · ${nextStep.number}. ${stepName(tasks[nextStep.number - 1], "ja")}` : "進行状況を確認する"} →
+      {nextStep ? `続きから始める · ${nextStep.number}. ${nextStep.title}` : "進行状況を確認する"} →
     </Link>}
   </div>;
 }
 
 export function UtilitiesProjects() {
   const auth = useSyncAuth();
+  return <ProjectsList key={auth.owner} auth={auth} />;
+}
+
+function ProjectsList({ auth }: { auth: ReturnType<typeof useSyncAuth> }) {
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
     if (!auth.ready) return;
     let active = true;
-    const refresh = () => listProjectsFor(auth.signedIn).then(list => { if (active) setProjects(list); }).catch(() => { if (active) setError(true); });
+    const refresh = () => listProjectsFor(auth.signedIn, auth.owner).then(list => { if (active) setProjects(list); }).catch(() => { if (active) setError(true); });
     void refresh();
-    const unsubscribe = watchLocalProjects(setProjects);
+    const unsubscribe = watchLocalProjects(setProjects, auth.owner);
     return () => {
       active = false;
       unsubscribe();
     };
-  }, [auth.ready, auth.signedIn]);
+  }, [auth.ready, auth.signedIn, auth.owner]);
   return <section className={styles.section}>
     {error && <p role="alert">保存内容を更新できませんでした。接続を確認してください。</p>}
     {!projects ? <p>読み込み中…</p> : !projects.length ? <p>保存した工作はまだありません。テンプレートから工作を選ぶと、ここで部品と進み具合を管理できます。</p> :
@@ -80,7 +92,7 @@ export function UtilitiesProjects() {
         <ResumeProjectJa project={p} />
         <button type="button" data-agent-danger="true" onClick={async () => {
           if (!window.confirm(`「${p.title}」を削除しますか？`)) return;
-          try { await removeProjectFor(p.id, auth.signedIn); setProjects(await listProjectsFor(auth.signedIn)); }
+          try { await removeProjectFor(p.id, auth.signedIn, auth.owner); setProjects(await listProjectsFor(auth.signedIn, auth.owner)); }
           catch { setError(true); }
         }}>削除</button></article>)}
   </section>;
@@ -92,18 +104,28 @@ const NOT_SAVED = "保存できませんでした。ブラウザーの空き容�
 
 export function UtilitiesProject({ id }: { id: string }) {
   const auth = useSyncAuth();
+  const openedId = useRef<string | null>(null);
+  return <ProjectEditor key={`${id}:${auth.owner ?? ""}`} id={id} auth={auth} openedId={openedId} />;
+}
+
+function ProjectEditor({ id, auth, openedId }: {
+  id: string; auth: ReturnType<typeof useSyncAuth>; openedId: { current: string | null };
+}) {
   const [project, setProject] = useState<Project | null>();
   const lastSaved = useRef<Project | null>(null);
   const lastMeasured = useRef<Project | null>(null);
   const [message, setMessage] = useState("");
-  const unsynced = useRef<Project | null>(null);
+  const unsynced = useRef<ReturnType<typeof beginProjectSave> | null>(null);
   useEffect(() => {
     if (!auth.ready) return;
     let active = true;
-    getProjectFor(id, auth.signedIn).then(p => {
+    getProjectFor(id, auth.signedIn, auth.owner).then(p => {
       if (!active) return;
-      if (p?.device_ids.length && lastSaved.current?.id !== p.id) track("saved_build_opened", buildOpenProperties(p, "ja"));
-      if (p && lastSaved.current?.id !== p.id && openedFromReminder()) track("build_reminder_opened", { locale: "ja", found: true });
+      if (p && openedId.current !== id) {
+        openedId.current = id;
+        if (p.device_ids.length) track("saved_build_opened", buildOpenProperties(p, "ja"));
+        if (openedFromReminder(p, "ja")) track("build_reminder_opened", { locale: "ja", found: true });
+      }
       lastSaved.current = lastMeasured.current = p;
       setProject(p);
       if (p) setMessage(p.synced ? SAVED_ACCOUNT : SAVED_LOCAL);
@@ -111,20 +133,23 @@ export function UtilitiesProject({ id }: { id: string }) {
       if (active) setMessage("読み込めませんでした。接続を確認してください。");
     });
     return () => { active = false; };
-  }, [id, auth.ready, auth.signedIn]);
+  }, [id, auth.ready, auth.signedIn, auth.owner, openedId]);
 
   // Saves like the English page (ProjectDetailClient): the browser copy at
   // once, the account copy when typing pauses.
   useEffect(() => {
-    if (!project || JSON.stringify(project) === JSON.stringify(lastSaved.current)) return;
+    if (!project || project === lastSaved.current) return;
     const settle = (saved: Project, synced: boolean) => {
       if (lastMeasured.current) {
-        const plan = buildPlanForProject(saved.device_ids[0] ?? "", saved.source);
-        for (const event of projectMilestones(lastMeasured.current, saved, plan?.steps)) track(event, { locale: "ja", synced });
+        const plan = buildPlanForProject(saved.device_ids[0] ?? "", saved.source, "ja");
+        for (const event of projectMilestones(lastMeasured.current, saved, plan?.steps)) {
+          track(event, projectMilestoneProperties(plan, "ja", synced));
+        }
       }
       lastMeasured.current = saved;
     };
-    const local = saveInBrowser(project);
+    const pending = beginProjectSave(project, auth.owner);
+    const { local } = pending;
     if (local.error === "invalid" || (!auth.signedIn && !local.persisted)) {
       unsynced.current = null;
       if (local.error !== "invalid") track("project_save_failed", { cta_surface: "project_edit_ja" });
@@ -138,12 +163,16 @@ export function UtilitiesProject({ id }: { id: string }) {
       return;
     }
     setMessage("保存中…");
-    unsynced.current = project;
+    unsynced.current = pending;
     let active = true;
     const timer = window.setTimeout(async () => {
       unsynced.current = null;
-      const result = await saveProjectFor(project, true);
+      const result = await pending.sync();
       if (!active) return;
+      if (result.error === "superseded") {
+        setMessage("別の画面でこの工作が変更されました。編集を続ける前に再読み込みしてください。");
+        return;
+      }
       if (!result.persisted) {
         track("project_save_failed", { cta_surface: "project_edit_ja" });
         setMessage(NOT_SAVED);
@@ -155,12 +184,12 @@ export function UtilitiesProject({ id }: { id: string }) {
       setMessage(result.synced ? SAVED_ACCOUNT : "同期できなかったため、このブラウザーにのみ保存しました。");
     }, 600);
     return () => { active = false; window.clearTimeout(timer); };
-  }, [project, auth.signedIn]);
+  }, [project, auth.signedIn, auth.owner]);
 
   // Leaving during that pause still syncs the last change.
   useEffect(() => () => {
-    if (unsynced.current) void saveProjectFor(unsynced.current, true);
-  }, []);
+    void unsynced.current?.sync();
+  }, [auth.owner]);
 
   if (!project) return <>
     <p role="status">{message || (project === null ? "この工作が見つかりません。保存したブラウザーまたはアカウントで開いてください。" : "読み込み中…")}</p>
@@ -170,20 +199,27 @@ export function UtilitiesProject({ id }: { id: string }) {
   const { plan, bench, jaBench, tasks } = projectSteps(project);
   const change = (patch: Partial<Project>) => setProject(current => current && { ...current, ...patch });
   const list = plan && japaneseShoppingList(plan);
+  const { missing, required, have, ordered } = reviewParts(list?.items ?? [], project.parts);
+  const filter = !jaBench && missing.size ? missing : undefined;
   return <div className={own.form} role="group" aria-label="製作の部品と手順">
     {plan && list ? <>
-      <section className={own.panel}><h2>{jaBench?.title ?? plan.name}</h2>
-        <BuildProgress project={project} steps={tasks} locale="ja"
+      <section className={own.panel}><h2>{jaBench?.title ?? plan.useCase?.title ?? plan.name}</h2>
+        {plan.useCase && <p>
+          <Link href={plan.useCase.path}>{plan.name}の活用例を見る →</Link>{" "}{plan.useCase.goal}
+        </p>}
+        <BuildProgress project={project} steps={tasks} locale="ja" localizedTitles
+          parts={list.items} onPartStatus={(id, status) => change({ parts: { ...project.parts, [id]: status } })}
           onPartsReady={parts => change({ checklist: { ...project.checklist, parts } })} />
         <Checkpoint plan={plan} steps={tasks} project={project} locale="ja" />
         <p className={own.links}>
           {!jaBench && device && JAPANESE_SETUP_GUIDES[device] && <Link href={JAPANESE_SETUP_GUIDES[device]}>日本語のセットアップ手順を読む →</Link>}
           <Link href={jaBench ? `/ja/reverse-engineering/${jaBench.slug}` : `/ja/build/${device}`}>組み立て手順と注意事項を見る →</Link>
-          <SharePublic path={jaBench ? `/ja/reverse-engineering/${jaBench.slug}` : `/ja/build/${plan.device_id}`} label="公開ガイドだけを共有" />
+          <SharePublic path={plan.useCase?.path ?? (jaBench ? `/ja/reverse-engineering/${jaBench.slug}` : `/ja/build/${plan.device_id}`)} label="公開ガイドだけを共有" />
         </p>
       </section>
       <BuildReminder project={project} stepIds={tasks.map(step => step.id)} locale="ja" />
       <section className={own.panel} id="parts"><h2>部品をそろえる</h2>
+        <p aria-live="polite">必須部品のうち手元にあるもの {have} / {required} 個{ordered > 0 && `・注文済み ${ordered} 個`}{missing.size > 0 && `・未入手 ${required - have - ordered} 個`}</p>
         <JapaneseListTotal list={list} />
         <ul className={own.rows}>{list.items.map(item =>
           <li key={item.id}>
@@ -192,7 +228,10 @@ export function UtilitiesProject({ id }: { id: string }) {
             <select aria-label={`${item.name}の状態`} value={project.parts[item.id] ?? "need"} onChange={e => change({ parts: { ...project.parts, [item.id]: e.target.value as PartStatus } })}>{Object.entries(partStates).map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select>
           </li>)}</ul>
         {tasks[0]?.id === "parts" && <p className={own.links}><a href="#step-1">部品の確認に戻る ↑</a></p>}
-        <div className={own.copy}><CopyButton text={jaBench ? jaBench.parts.map(p => `1 × ${p.name}${p.unitPrice === undefined ? "" : ` · US${formatUsd(p.unitPrice)}`}\n${p.source}`).join("\n\n") : japaneseListText(plan)} label="買い物リストをコピー" copiedLabel="コピーしました" onCopied={() => track("parts_list_copied", { locale: "ja" })} /></div>
+        <div className={own.copy}><CopyButton
+          text={jaBench ? jaBench.parts.map(p => `1 × ${p.name}${p.unitPrice === undefined ? "" : ` · US${formatUsd(p.unitPrice)}`}\n${p.source}`).join("\n\n") : japaneseListText(plan, filter)}
+          label={filter ? "未入手の必須部品をコピー" : "部品表をすべてコピー"} copiedLabel="コピーしました"
+          onCopied={() => track("parts_list_copied", { locale: "ja" })} /></div>
       </section>
       <section className={own.panel}><h2>工程のチェックリスト</h2>
         {tasks[0]?.id === "parts" && <a href="#step-1">1. 部品の確認{project.checklist.parts ? " ✓" : ""} ↑</a>}
@@ -208,6 +247,8 @@ export function UtilitiesProject({ id }: { id: string }) {
               {i + 1}. {step.title}
             </label>
             {step.detail && <p className={own.detail}>{step.detail}</p>}
+            {plan.useCase?.step.id === step.id && plan.useCase.step.links.map(link =>
+              <Link key={link.url} href={new URL(link.url).pathname}>{link.label} →</Link>)}
             {step.id === "sd-card" && JAPANESE_SETUP_GUIDES[device] && <Link href={JAPANESE_SETUP_GUIDES[device]}>書き込み手順を確認する →</Link>}
           </li>)}</ul>
       </section>

@@ -128,9 +128,13 @@ export function sellerClick(href: string, pathname: string, device?: string | nu
   } catch { return null; }
 }
 
+const PLAN_PREVIEWS = new Set([
+  "top", "end", "planner", "model", "gallery", "gallery_inspector", "gadget_wall", "device", "new", "template",
+]);
+
 /** The public plan preview can be useful even if a visitor never saves a project. */
 export function previewClick(href: string, placement: string | null) {
-  if (placement !== "top" && placement !== "end" && placement !== "planner" && placement !== "model") return null;
+  if (!placement || !PLAN_PREVIEWS.has(placement)) return null;
   const match = /^(\/ja)?\/build\/([a-z0-9-]{1,85})$/.exec(href);
   if (!match) return null;
   return { device_id: match[2], cta_surface: placement, locale: match[1] ? "ja" : "en" };
@@ -156,11 +160,17 @@ export function visibleActions(send: NavSend, pathname: string) {
       return;
     }
     const surface = element.getAttribute("data-public-share");
-    if (surface && /^(build|tools|resources|muse|reverse-engineering|uses|gallery)$/.test(surface)) {
+    if (surface && /^(build|tools|resources|muse|reverse-engineering|uses|use-cases|gallery)$/.test(surface)) {
       const key = "share:" + surface;
       if (seen.has(key)) return;
       seen.add(key);
       send("share_control_viewed", { surface, locale: /^\/ja(?:\/|$)/.test(pathname) ? "ja" : "en" });
+      return;
+    }
+    if (element.getAttribute("data-agenda-preview") === "yes" && /^(?:\/ja)?\/use-cases\/print-your-calendar$/.test(pathname)) {
+      if (seen.has("agenda")) return;
+      seen.add("agenda");
+      send("agenda_preview_viewed", { locale: pathname.startsWith("/ja/") ? "ja" : "en" });
       return;
     }
     const device = element.getAttribute("data-shop-device");

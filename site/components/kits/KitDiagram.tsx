@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { DIAGRAM, layoutDiagram, shorten, type DiagramIcon } from "@/lib/kits/diagram";
 import type { KitConnection, KitPart } from "@/lib/kits/types";
+import { diagramLinksJa, diagramNodesJa } from "@/lib/kits/japanese";
 import styles from "./kits.module.css";
 
 // Server-rendered SVG of a kit's connections: cards are parts (dashed for
@@ -44,10 +45,12 @@ export function KitDiagram({
   parts,
   connections,
   title,
+  ja = false,
 }: {
   parts: ReadonlyArray<KitPart>;
   connections: ReadonlyArray<KitConnection>;
   title: string;
+  ja?: boolean;
 }) {
   const layout = layoutDiagram(parts, connections);
   if (!layout) return null;
@@ -66,7 +69,7 @@ export function KitDiagram({
         data-kit-diagram=""
         fontFamily="system-ui, -apple-system, Segoe UI, sans-serif"
       >
-        <title id={labelId}>{`How the parts of ${title} connect`}</title>
+        <title id={labelId}>{ja ? `${title}の接続図` : `How the parts of ${title} connect`}</title>
         <g data-kit-edges="">
           {layout.edges.map((edge, index) => (
             <path
@@ -78,18 +81,21 @@ export function KitDiagram({
               strokeLinecap="round"
               data-kit-edge={`${edge.from}->${edge.to}`}
             >
-              <title>{`${edge.from} to ${edge.to}${edge.via ? ` via ${edge.via}` : ""}`}</title>
+              <title>{ja
+                ? `${diagramNodesJa[edge.from] ?? edge.from} → ${diagramNodesJa[edge.to] ?? edge.to}${edge.via ? `（${diagramLinksJa[edge.via] ?? edge.via}）` : ""}`
+                : `${edge.from} to ${edge.to}${edge.via ? ` via ${edge.via}` : ""}`}</title>
             </path>
           ))}
         </g>
         <g data-kit-nodes="">
           {layout.nodes.map((node) => {
-            const firstY = node.y + nodeHeight / 2 - ((node.lines.length - 1) * lineHeight) / 2;
+            const lines = ja && diagramNodesJa[node.id] ? [diagramNodesJa[node.id]] : node.lines;
+            const firstY = node.y + nodeHeight / 2 - ((lines.length - 1) * lineHeight) / 2;
             const tile = 40;
             const inset = (nodeHeight - tile) / 2;
             return (
               <g key={node.id} data-kit-node={node.id}>
-                <title>{node.label}</title>
+                <title>{ja ? diagramNodesJa[node.id] ?? node.label : node.label}</title>
                 {node.isPart ? (
                   <rect x={node.x} y={node.y + 2} width={nodeWidth} height={nodeHeight} rx={14} fill="#5d7067" opacity={0.35} />
                 ) : null}
@@ -117,7 +123,7 @@ export function KitDiagram({
                 >
                   {ICONS[node.icon]}
                 </g>
-                {node.lines.map((line, index) => (
+                {lines.map((line, index) => (
                   <text
                     key={index}
                     x={node.x + inset + tile + 12}
@@ -148,8 +154,8 @@ export function KitDiagram({
         <g data-kit-labels="">
           {layout.edges.map((edge, index) => {
             if (!edge.via) return null;
-            const text = shorten(edge.via, DIAGRAM.viaMaxChars);
-            const width = Math.max(28, text.length * 6.5 + 20);
+            const text = shorten(ja ? diagramLinksJa[edge.via] ?? edge.via : edge.via, DIAGRAM.viaMaxChars);
+            const width = Math.max(28, text.replace(/[^\x00-\x7f]/g, "xx").length * 6.5 + 20);
             return (
               <g key={`label-${index}`}>
                 <rect

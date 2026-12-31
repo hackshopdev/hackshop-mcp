@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { GadgetPlanner } from "@/components/GadgetPlanner";
 import { HomeProjects } from "@/components/home/HomeProjects";
+import { UseCaseLinks } from "@/components/use-cases/UseCases";
 import { TellMyAgent } from "@/components/TellMyAgent";
 import { RotatingHero } from "@/components/hero/RotatingHero";
 import { heroCopy, heroItems } from "@/components/hero/hero-items";
@@ -32,15 +33,16 @@ export default function JapaneseHome() {
         accessible={heroCopy.ja.accessible}
         labels={{ pause: heroCopy.ja.pause, play: heroCopy.ja.play, list: heroCopy.ja.listLabel, see: heroCopy.ja.see }}
         lang="ja"
-        before={<p className={styles.eyebrow}>Muse Gadgets SDK で始める電子工作</p>}
+        before={<Link className={styles.eyebrow} href="/ja/gadgets">ガジェットを画像で探す →</Link>}
       >
-        <p className={home.lede}>置きたい場所を選ぶだけ。Hackshop が使えるボード、必要な部品、組み立て手順を探し、コーディングエージェントに渡せる指示書も用意します。Meta の Muse に対応した {esp32.boards.length} 種類の ESP32 ボードと Raspberry Pi に対応しています。</p>
+        <p className={home.lede}>作例を選ぶと、おすすめのボード、部品表、組み立て手順、AIに渡せる指示書が見つかります。</p>
         <div className={styles.actions}>
-          <a className={styles.primary} href="#start">条件からボードを探す</a>
-          <Link className={styles.secondary} href="/ja/uses">プロジェクトをすべて見る</Link>
+          <a className={styles.primary} href="#start">ボードを探す</a>
+          <Link className={styles.secondary} href="/ja/uses">作例を見る</Link>
         </div>
         <p className={styles.meta}>無料・オープンソース。アカウントなしで始められます。</p>
       </RotatingHero>
+      <UseCaseLinks locale="ja" source="home" />
       <HomeProjects locale="ja" />
       <NewArrivals locale="ja" />
       <section className={styles.section}>
@@ -53,6 +55,7 @@ export default function JapaneseHome() {
       </section>
       <section className={styles.section} id="boards">
         <h2>作りたいものからボードを見る</h2>
+        <p>Museで使える{esp32.boards.length}種類のESP32ボードと<Link href="/ja/muse#linux">対応するRaspberry Pi</Link>を比較できます。</p>
         <div className={styles.grid}>
           {examples.map(({ id, title }) => {
             const row = esp32.boards.find(({ device }) => device.id === id);

@@ -11,6 +11,11 @@ const top = (query: string, locale: "en" | "ja" = "en", count = 3) =>
 const all = (query: string) => search(pages.en, query).entries;
 
 describe("site search", () => {
+  it("locates a buildable watering light in the requested language", () => {
+    expect(top("plant thirst light")).toContain("/kits/plant-thirst-light");
+    expect(top("水やり", "ja")).toContain("/ja/kits/plant-thirst-light");
+    expect(top("土壌水分", "ja")).toContain("/ja/kits/plant-thirst-light");
+  });
   it("finds a board by its name, however it is typed", () => {
     for (const query of ["StickS3", "stick s3", "m5stack sticks3", "STICKS3"]) {
       expect(top(query), query).toContain("/muse/sticks3");

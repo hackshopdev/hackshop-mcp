@@ -1,10 +1,10 @@
 import "server-only";
 import { affiliateTagsFromEnv } from "../affiliate";
-import { affiliateUrl, ebayNewestUrl, ebayQueryFor, retailerLabel } from "../build-plan/buy-links";
+import { affiliateUrl, ebayNewestUrl, ebayQueryFor, retailerLabel, sellerCapacity, sellerSelection } from "../build-plan/buy-links";
 import { loadCatalog } from "../catalog";
 import { usesForDevice } from "../device-uses";
 import popular from "../gallery-popular.json";
-import { japaneseSellersFor, yen } from "../japanese-sellers";
+import { japaneseDate, japaneseSellersFor, yen } from "../japanese-sellers";
 import { storeLabelJa } from "../japanese/store-labels";
 import type { DeviceEntry } from "../types";
 import { boardPriceRange } from "../ui/price";
@@ -82,11 +82,15 @@ const SELLER_NAMES: Record<string, string> = {
   "shop.geekmagic.cc": "GeekMagic", "ulanzi.com": "Ulanzi", "pishop.us": "PiShop",
 };
 
-function shopping(device: DeviceEntry, locale: WallLocale): Pick<WallItem, "price" | "note" | "buy"> {
+function shopping(device: DeviceEntry, locale: WallLocale): Pick<WallItem, "price" | "note" | "buy" | "alternateBuy"> {
   const ja = locale === "ja";
   const shop = ja ? japaneseSellersFor(device.id).find((entry) => entry.inStock) : undefined;
   if (shop) {
-    return { price: `${yen(shop.priceJpy)}（税込）`, buy: { href: shop.url, seller: shop.seller, label: `${shop.seller}で見る`, paid: false } };
+    return {
+      price: `${yen(shop.priceJpy)}（税込）`,
+      note: `${shop.product}（${japaneseDate(shop.checked)}確認）`,
+      buy: { href: shop.url, seller: shop.seller, label: `${shop.seller}で見る`, paid: false },
+    };
   }
   const range = boardPriceRange(device.est_used_price_usd_min, device.est_used_price_usd_max);
   const price = range ? (ja ? range.replace("$", "US$") : range) : undefined;
@@ -101,13 +105,18 @@ function shopping(device: DeviceEntry, locale: WallLocale): Pick<WallItem, "pric
   const seller = SELLER_NAMES[known] ?? known;
   const href = affiliateUrl(device.buy_url, tags);
   const out = device.stock?.status;
+  const capacity = sellerCapacity(device.id);
+  const selection = sellerSelection(device.id, locale);
+  const stock = out === "end_of_life" ? (ja ? "販売終了" : "No longer made")
+    : out ? (ja ? "前回の確認時は在庫切れ" : "Sold out when last checked") : undefined;
+  const shopLink = (name: string) => ja ? `${seller}で${name}版を見る` : `View ${name} at ${seller}`;
   return {
     // Amazon only allows prices that come from its own API beside its links.
     price: seller === "Amazon" ? undefined : price,
-    note: out === "end_of_life" ? (ja ? "販売終了" : "No longer made")
-      : out ? (ja ? "前回の確認時は在庫切れ" : "Sold out when last checked") : undefined,
+    note: [stock, capacity ? undefined : selection].filter(Boolean).join(" · ") || undefined,
     buy: { href, seller, paid: href !== device.buy_url,
-      label: ja ? `${seller}（海外）で見る` : out ? `See it at ${seller}` : `Buy at ${seller}` },
+      label: capacity ? shopLink(capacity.primary) : ja ? `${seller}（海外）で見る` : out || selection ? `See it at ${seller}` : `Buy at ${seller}` },
+    alternateBuy: capacity && { href: capacity.url, seller, label: shopLink(capacity.alternate), paid: false },
   };
 }
 
@@ -119,7 +128,11 @@ export function wallItems(locale: WallLocale): WallItem[] {
     const uses = usesForDevice(device.id, locale);
     const name = shortHardwareName(device.name, locale);
     const links = [
-      ...projectsForDevice(device.id).map(({ useCase }) => ({ label: useCase.projectTitle[locale], href: usePath(useCase.slug, locale) })),
+      { label: locale === "ja" ? "この機種の製作計画・部品表" : "Build plan & parts", href: `${root}/build/${device.id}` },
+      ...projectsForDevice(device.id).map(({ useCase, featured }) => ({
+        label: useCase.projectTitle[locale] + (featured ? "" : locale === "ja" ? "（別の機種での作例）" : " (alternative hardware)"),
+        href: usePath(useCase.slug, locale),
+      })),
       ...(uses?.pages ?? []).map((page) => ({ label: page.title, href: page.href })),
     ];
     return {
@@ -129,7 +142,7 @@ export function wallItems(locale: WallLocale): WallItem[] {
       cell: place.get(device.id) ?? null,
       spins: place.has(device.id) && !still.has(device.id),
       tags: tagsFor(device),
-      links: links.length ? links.slice(0, 3) : [{ label: locale === "ja" ? "この機器で作る計画を見る" : "Plan a build with it", href: `${root}/build/${device.id}` }],
+      links: links.slice(0, 3),
       builds: uses?.builds.length ?? 0,
       ...shopping(device, locale),
     };

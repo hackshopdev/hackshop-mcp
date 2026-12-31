@@ -1,13 +1,17 @@
 import buildGuides from "@/build-guides.json";
 import { firmwareTitle } from "@/app/ja/firmware/ContentFirmware";
+import { editorialCopy } from "@/app/ja/resources/ContentEditorial";
 import { categories, recordTitle } from "@/app/ja/reverse-engineering/ContentEvidence";
 import { toolCopy } from "@/app/ja/tools/UtilitiesDirectory";
 import { boardPath } from "@/lib/board-slugs";
 import { loadCatalog } from "@/lib/catalog";
-import { buildHref, COMMUNITY_BUILDS } from "@/lib/community/builds";
+import { buildHref, buildLevel, COMMUNITY_BUILDS } from "@/lib/community/builds";
 import { SETUPS_JA } from "@/lib/community/setups-ja";
 import { categoryName } from "@/lib/device-categories";
+import { editorialPosts } from "@/lib/editorial";
 import { allFirmwarePlaybooks } from "@/lib/firmware-pages";
+import { guideShortcuts } from "@/lib/japanese/guide-shortcuts";
+import { japaneseOriginals } from "@/lib/japanese/originals";
 import { allReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
 import { copyFor, guides } from "@/lib/robot-guides";
 import { SEO_SITE_URL } from "@/lib/seo-schema";
@@ -17,17 +21,19 @@ import { originalTile, setupTile } from "@/lib/tile-media";
 import { TOOLS } from "@/lib/tools/catalog";
 import { formatUsdRange } from "@/lib/tools/sources";
 import type { Locale } from "@/lib/ui/nav";
+import { guideImage, guideList, PUBLISHED } from "@/lib/use-cases/guides";
 import { KITS, kitPath, posterUrl } from "@/lib/workbench";
 import added from "./added.json";
 
 // What was added to the library, newest first: the /new page, its RSS feeds
-// and the strip on the home page. Dates are in added.json, written by
-// scripts/stamp-added.mjs when `npm run sync-data` runs.
+// and the strip on the home page. Articles and tools have publication dates.
+// scripts/stamp-added.mjs records the rest in added.json during sync-data.
 
 export const KINDS = {
   device: { en: "Device", ja: "機器" },
   hack: { en: "Teardown or hack", ja: "分解・解析事例" },
   guide: { en: "Build guide", ja: "製作ガイド" },
+  article: { en: "Field guide", ja: "解説記事" },
   tool: { en: "Free tool", ja: "無料ツール" },
   firmware: { en: "Firmware playbook", ja: "ファームウェア資料" },
   community: { en: "Community build", ja: "みんなの作例" },
@@ -43,10 +49,12 @@ export interface NewItem {
   /** Site path in the page's language. */
   href: string;
   text: string;
+  /** Only full community setups have individual pages with steps. */
+  level?: string;
   /** Set on the Japanese page when the title or text only exists in English. */
   titleLang?: "en";
   textLang?: "en";
-  picture?: { src: string; srcSet?: string; width: number; height: number };
+  picture?: { src: string; srcSet?: string; width: number; height: number; concept?: boolean; credit?: { href: string; label: string } };
 }
 
 const DAY = 86_400_000;
@@ -59,7 +67,7 @@ function lead(text: string): string {
   return first.length > 170 ? first.slice(0, 169).replace(/[\s,;:]+\S*$/, "") + "…" : first;
 }
 
-function dateOf(kind: Exclude<NewKind, "tool">, id: string): string | undefined {
+function dateOf(kind: keyof typeof added, id: string): string | undefined {
   return (added[kind] as Record<string, string>)[id];
 }
 
@@ -123,6 +131,41 @@ function tools(locale: Locale): Undated[] {
   }));
 }
 
+function useCases(locale: Locale): NewItem[] {
+  return guideList(locale).map(({ slug, href, title, text }) => {
+    const { poster, posterWidth, width, height, credit } = guideImage(slug);
+    return {
+      kind: "article", id: slug, added: PUBLISHED, title, href, text,
+      picture: { src: poster, width: posterWidth, height: posterWidth * height / width, concept: true,
+        credit: credit && { href: credit.href, label: credit.text[locale] } },
+    };
+  });
+}
+
+function articles(locale: Locale): NewItem[] {
+  const ja = locale === "ja";
+  const shared = editorialPosts.map((post): NewItem => {
+    const copy = ja ? editorialCopy(post) : undefined;
+    return {
+      kind: "article", id: post.slug, added: post.publishedAt,
+      href: `${ja ? "/ja" : ""}/resources/${post.slug}`,
+      title: copy?.title ?? post.title, text: copy?.summary ?? post.description,
+    };
+  });
+  if (!ja) return shared;
+  const originals = japaneseOriginals.map((post): NewItem => {
+    const href = "/ja/resources/" + post.slug;
+    // Use the pictured board only where the guide links a specific build plan.
+    const plan = guideShortcuts.get(href)?.links.find((link) => link.choice === "plan");
+    const device = plan?.href.match(/^\/ja\/build\/([\w-]+)$/)?.[1];
+    return {
+      kind: "article", id: post.slug, added: post.publishedAt, href,
+      title: post.title, text: post.summary, picture: device ? originalTile(device) : undefined,
+    };
+  });
+  return [...originals, ...shared];
+}
+
 function firmware(locale: Locale): Undated[] {
   const ja = locale === "ja";
   return allFirmwarePlaybooks().map((playbook) => ({
@@ -140,17 +183,19 @@ function community(locale: Locale): Undated[] {
     kind: "community", id: build.id, added: dateOf("community", build.id),
     title: (ja && SETUPS_JA[build.id]?.title) || build.title,
     href: buildHref(build, locale),
-    text: ja ? build.keywords_ja.slice(0, 2).join("・") : lead(build.summary),
+    text: ja ? SETUPS_JA[build.id]?.result ?? build.keywords_ja.slice(0, 2).join("・") : build.setup?.result ?? lead(build.summary),
+    level: build.setup ? buildLevel(build, locale) : undefined,
     picture: setupTile(build.id),
     ...(ja && !SETUPS_JA[build.id] ? { titleLang: "en" as const } : {}),
   }));
 }
 
-/** Everything in the library, newest first. Same-day entries go device, hack, guide, tool, firmware, community. */
-export function newItems(locale: Locale): NewItem[] {
-  return [devices, hacks, buildGuideItems, tools, firmware, community]
+/** Published entries only. Stable ties follow the order of the collections. */
+export function newItems(locale: Locale, now = new Date()): NewItem[] {
+  const today = isoDay(now.getTime());
+  return [useCases, devices, hacks, buildGuideItems, articles, tools, firmware, community]
     .flatMap((list) => list(locale))
-    .filter((item): item is NewItem => item.added !== undefined)
+    .filter((item): item is NewItem => item.added !== undefined && item.added <= today)
     .sort((a, b) => (a.added < b.added ? 1 : a.added > b.added ? -1 : 0));
 }
 
@@ -159,8 +204,9 @@ export function newestAdded(): string {
 }
 
 export interface NewWeek {
-  /** The Monday the week starts on. */
+  /** Monday to Sunday, clipped to avoid overlap with the rolling seven days. */
   start: string;
+  end: string;
   items: NewItem[];
 }
 
@@ -169,15 +215,25 @@ const WEEKS_SHOWN = 8;
 /** The last seven days, then the calendar weeks before that, back to eight weeks ago. */
 export function groupByWeek(items: NewItem[], now: Date): { thisWeek: NewItem[]; earlier: NewWeek[] } {
   const today = day(isoDay(now.getTime()));
-  const age = (item: NewItem) => (today - day(item.added)) / DAY;
-  const weeks = new Map<string, NewItem[]>();
+  const first = today - (WEEKS_SHOWN * 7 - 1) * DAY;
+  const thisWeek: NewItem[] = [];
+  const weeks = new Map<number, NewWeek>();
   for (const item of items) {
-    if (age(item) <= 7 || age(item) > WEEKS_SHOWN * 7) continue;
     const time = day(item.added);
-    const monday = isoDay(time - ((new Date(time).getUTCDay() + 6) % 7) * DAY);
-    weeks.set(monday, [...(weeks.get(monday) ?? []), item]);
+    if (time > today || time < first) continue;
+    if (time > today - 7 * DAY) {
+      thisWeek.push(item);
+      continue;
+    }
+    const monday = time - ((new Date(time).getUTCDay() + 6) % 7) * DAY;
+    if (!weeks.has(monday)) {
+      weeks.set(monday, {
+        start: isoDay(Math.max(monday, first)), end: isoDay(Math.min(monday + 6 * DAY, today - 7 * DAY)), items: [],
+      });
+    }
+    weeks.get(monday)!.items.push(item);
   }
-  return { thisWeek: items.filter((item) => age(item) <= 7), earlier: [...weeks].map(([start, list]) => ({ start, items: list })) };
+  return { thisWeek, earlier: [...weeks.values()] };
 }
 
 const formatter = (locale: Locale) =>
@@ -188,8 +244,8 @@ export function dayLabel(iso: string, locale: Locale): string {
 }
 
 /** "December 14 to 20" or "12月14日～20日"; both months when the week spans two. */
-export function weekLabel(start: string, locale: Locale): string {
-  const end = isoDay(day(start) + 6 * DAY);
+export function weekLabel(start: string, locale: Locale, end = isoDay(day(start) + 6 * DAY)): string {
+  if (start === end) return dayLabel(start, locale);
   const last = start.slice(0, 7) === end.slice(0, 7)
     ? `${Number(end.slice(8))}${locale === "ja" ? "日" : ""}` : dayLabel(end, locale);
   return `${dayLabel(start, locale)}${locale === "ja" ? "～" : " to "}${last}`;

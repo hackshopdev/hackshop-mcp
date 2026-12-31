@@ -1,0 +1,76 @@
+.demo {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: clamp(24px, 4vw, 56px);
+  margin: 32px 0 40px;
+  padding: clamp(20px, 3vw, 38px);
+  border: 1px solid var(--hs-line);
+  border-radius: 20px;
+  background: var(--hs-panel);
+  scroll-margin-top: 8px;
+}
+.demo .tools { min-width: 0; align-self: center; }
+.tools h2 { margin: 0 0 14px; line-height: 1.22; font-size: clamp(24px, 3vw, 34px); }
+.tools p { margin: 0; color: var(--hs-soft); line-height: 1.65; }
+.formats { margin: 20px 0; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; min-width: 0; border: none; }
+.formats legend { padding: 0; margin-bottom: 8px; color: var(--hs-muted); font-size: 14px; }
+.formats label {
+  display: flex; align-items: center; min-height: 44px; gap: 6px; padding: 6px 12px;
+  font-size: 15px; cursor: pointer; background: var(--hs-bg); border-radius: 8px; border: 1px solid var(--hs-line-strong);
+}
+.formats input { accent-color: var(--hs-accent); margin: 0; }
+.formats .chosen { border-color: var(--hs-accent); background: var(--hs-accent-soft); color: var(--hs-accent-text); }
+.edit { margin-bottom: 18px; margin-top: -4px; }
+.edit summary { padding: 10px 0; cursor: pointer; font-size: 16px; font-weight: 600; }
+.edit label, .edit p, .tools .note { color: var(--hs-muted); font-size: 14px; line-height: 1.55; }
+.edit textarea {
+  display: block; width: 100%; margin: 6px 0; padding: 10px 14px; font-size: 16px; line-height: 1.6;
+  color: var(--hs-text); background: var(--hs-bg); border-radius: 8px; border: 1px solid var(--hs-line-strong); resize: vertical;
+}
+.reset { color: var(--hs-accent-text); font: inherit; background: none; border: 0; cursor: pointer; padding: 10px 0; }
+.print { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 18px; font-size: 16px; font-weight: 700;
+  border: 0; color: #17120d; background: var(--hs-accent); border-radius: 10px; cursor: pointer; }
+.print:hover { background: var(--hs-accent-hover); }
+.print:disabled { opacity: .62; cursor: default; }
+.tools .note { margin-top: 12px; }
+.stage {
+  position: relative; display: grid; align-items: center; justify-items: center; min-width: 0;
+  background: radial-gradient(#39443b .8px, transparent 1px) 0 0/14px 14px, #0d110e;
+  border-radius: 12px; padding: 30px 16px;
+}
+.stage .sheet {
+  background: #fffdf4; color: #142118; width: min(100%, 340px); font: 16px/1.5 system-ui, sans-serif;
+  padding: 24px; overflow-wrap: anywhere; box-shadow: 0 7px 16px #0007; border-radius: 2px;
+}
+.stage[data-paper="58"] .sheet { width: min(100%, 200px); padding: 18px 14px; font-size: 13px; }
+.stage[data-paper="80"] .sheet { width: min(100%, 264px); padding: 20px 16px; font-size: 14px; }
+.sheet .topline { font-size: .77em; letter-spacing: .14em; font-weight: 700; }
+.stage .sheet h3 { color: inherit; font-size: 1.6em; letter-spacing: -.025em; line-height: 1.3; margin: 2px 0 14px; }
+.stage .sheet ol { margin: 0; padding: 0; list-style: none; }
+.stage .sheet li { display: flex; gap: .9em; margin: 0; padding: .58em 0; border-top: 1px dashed #8e988e; break-inside: avoid; }
+.sheet li span { min-width: 0; }
+.stage .sheet strong { color: inherit; font-variant-numeric: tabular-nums; flex: none; }
+.notes { font-size: .85em; border-block: 1px solid; padding: .55em 0 2em; margin-top: .8em; }
+@media (max-width: 760px) {
+  .demo { grid-template-columns: minmax(0,1fr); padding: 18px; gap: 16px; }
+  .formats label { padding: 6px 8px; font-size: 14px; }
+  .stage { padding: 16px 10px; }
+  .stage .sheet { padding: 16px; font-size: 14px; }
+}
+@media print {
+  /* Only this document's agenda, across both app layouts. Leave everything
+     else printable as usual when this component isn't mounted. */
+  :global(body):has(.sheet) :global(*):not(:has(.sheet)):not(.sheet):not(.sheet *) { display: none !important; }
+  :global(html):has(.sheet), :global(body):has(.sheet), :global(body) :global(*):has(.sheet) {
+    display: block !important; background: white !important; border: 0 !important; padding: 0 !important;
+    position: static !important; overflow: visible !important; min-height: 0 !important; height: auto !important;
+    width: 100% !important; max-width: none !important; margin: 0 !important;
+  }
+  .stage .sheet, .stage[data-paper] .sheet {
+    width: 100%; color: black; background: white; box-shadow: none; padding: 0; font-size: 14pt;
+  }
+  .stage[data-paper="58"] .sheet { width: min(100%, 46mm); font-size: 9pt; }
+  .stage[data-paper="80"] .sheet { width: min(100%, 68mm); font-size: 10pt; }
+  .sheet h3, .sheet .topline { break-after: avoid; }
+  .sheet .notes { break-inside: avoid; }
+}

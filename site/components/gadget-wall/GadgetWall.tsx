@@ -189,7 +189,7 @@ function Card({ open, sheet, locale, close, hold }: { open: Open; sheet: Sheet; 
     return () => clearTimeout(seen);
   }, [item.id, locale]);
 
-  const more = !item.links[0]?.href.includes("/build/");
+  const more = item.links.length > 1;
   return (
     <div ref={box} className={open.sheet ? styles.sheet : styles.card} style={open.sheet ? undefined : { width: open.width }}
       role={open.sheet ? "dialog" : undefined} aria-label={open.sheet ? item.name : undefined}
@@ -202,13 +202,16 @@ function Card({ open, sheet, locale, close, hold }: { open: Open; sheet: Sheet; 
         </div>
         {item.note ? <p className={styles.note}>{item.note}</p> : null}
         <div className={styles.links}>
-          {item.links.map((link) => <Link key={link.href} href={link.href} prefetch={false}>{link.label}</Link>)}
+          {item.links.map((link) => <Link key={link.href} href={link.href} prefetch={false}
+            data-plan-preview={link.href.includes("/build/") ? "gadget_wall" : undefined}>{link.label}</Link>)}
           {item.builds ? <Link className={styles.dim} href={`${item.href}#uses`} prefetch={false}>{copy.builds(item.builds, more)}</Link> : null}
         </div>
-        <a className={styles.buy} href={item.buy.href} target="_blank" rel={item.buy.paid ? "sponsored noopener" : "noopener nofollow"} data-shop-device={item.id}
-          onClick={() => track("store_link_clicked", { kind: "gadget_wall", seller: item.buy.seller, device_id: item.id })}>
-          {item.buy.label}
-        </a>
+        {[item.buy, item.alternateBuy].map(buy => buy && (
+          <a key={buy.href} className={styles.buy} href={buy.href} target="_blank" rel={buy.paid ? "sponsored noopener" : "noopener nofollow"} data-shop-device={item.id}
+            onClick={() => track("store_link_clicked", { kind: "gadget_wall", seller: buy.seller, device_id: item.id })}>
+            {buy.label}
+          </a>
+        ))}
         {item.buy.paid ? <p className={styles.note}>{copy.paid}</p> : null}
       </div>
       {open.sheet ? (

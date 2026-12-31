@@ -1,4 +1,5 @@
 import {makeTracker} from './tracker.js'
+import {cameraPixelRatio,monitorCamera,foregroundOnly,worktopClip} from './quality.mjs'
 import {makeField} from './field.js'
 import {zipSync,unzipSync} from 'three/addons/libs/fflate.module.js'
 import shotsByName from './cameras.json'
@@ -17,7 +18,8 @@ window.addEventListener('hashchange',()=>location.reload())
 async function start(){
 const scene=new T.Scene(), cam=new T.PerspectiveCamera(36,1,.0025,22)
 const gl=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:true})
-gl.setPixelRatio(Math.min(1.75,devicePixelRatio))
+let compact=false,drew=false
+const monitor=monitorCamera()
 gl.toneMapping=T.ACESFilmicToneMapping
 gl.shadowMap.autoUpdate=false;gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFShadowMap
 const canvas=gl.domElement
@@ -30,7 +32,7 @@ const pmrem=new T.PMREMGenerator(gl),env=new RoomEnvironment()
 scene.environment=pmrem.fromScene(env,.03).texture
 pmrem.dispose();env.dispose()
 let work,field,tracker,dirty=3
-const mark=()=>{dirty=3}
+const mark=()=>{dirty=compact?1:3}
 controls.addEventListener('change',mark)
 document.addEventListener('click',mark);document.addEventListener('input',mark)
 const [{scene:room},docs]=await Promise.all([
@@ -41,16 +43,19 @@ const [{scene:room},docs]=await Promise.all([
 const stills=Object.fromEntries(Object.keys(shotsByName).map(name=>[name,'/studio-assets/gallery/'+name+'.jpg']))
 
 scene.add(room)
-const props=[],parts=[],pick=[],byMesh=new Map()
+const props=[],parts=[],pick=[],byMesh=new Map(),furniture=[]
 room.traverse(m=>{
  if(m.userData.kind)parts.push(m)
  if(!m.isMesh)return
+ furniture.push(m)
  const a=m.material
+ if(a.name==='Waxed walnut')a.clippingPlanes=[worktopClip(T)]
  if(a.name.toLowerCase().includes('magnifying')){a.transmission=0;a.transparent=true;a.opacity=.14;a.depthWrite=false}
  if(a.map)a.map.anisotropy=8
  m.castShadow=!['Concrete','Kiln brick','Daylight','Wash','Glowing skylight','Translucent glass'].includes(a.name)&&!a.transparent
  m.receiveShadow=true
 })
+const focusBench=foregroundOnly(furniture)
 const key=new T.DirectionalLight(),fill=new T.HemisphereLight(0xc9e6ff,0xf7cf9f,.6)
 scene.add(key,key.target,fill)
 key.castShadow=true;key.shadow.mapSize.set(2048,2048)
@@ -124,6 +129,7 @@ function go(n,now=false){
 for(const [n,name] of Object.entries(shots)){const el=document.createElement('button');el.id=n;el.textContent=name;el.onclick=()=>go(n);$('shots').appendChild(el)}
 controls.addEventListener('start',()=>{flight=null})
 function resize(){
+ gl.setPixelRatio(cameraPixelRatio(innerWidth,innerHeight,devicePixelRatio,compact))
  mark();cam.aspect=innerWidth/innerHeight;gl.setSize(innerWidth,innerHeight);if(tracker?.active())tracker.frame();else if(field?.active())field.frame();else if(work?.active())work.camera();else go(active,true)
 }
 window.addEventListener('resize',resize);resize()
@@ -282,7 +288,17 @@ window.addEventListener('keydown',e=>{
  if(!tracker.active()&&!field.active()&&!work.active()&&+k>=1&&+k<=9)go(Object.keys(shots)[+k-1])
 })
 function animate(now){
- tracker?.tick(now)
+ const inGuide=tracker.active()||field.active()
+ const overBudget=monitor(now,drew&&inGuide&&!document.hidden)
+ if(compact!==(overBudget&&inGuide)){
+    compact=overBudget&&inGuide
+    focusBench(compact)
+    gl.localClippingEnabled=compact
+    gl.shadowMap.enabled=!compact;gl.shadowMap.needsUpdate=true
+    gl.setPixelRatio(cameraPixelRatio(innerWidth,innerHeight,devicePixelRatio,compact))
+    mark()
+ }
+ tracker.tick(now,compact)
  work.tick(now)
  let dt=Math.min(.088,(now-last)/1000);last=now
  if(flight){
@@ -302,7 +318,8 @@ function animate(now){
         root.position.copy(rb.translation());root.quaternion.copy(rb.rotation())
     }
  }
- if(dirty>0||flight){dirty--;gl.render(scene,cam)}requestAnimationFrame(animate)
+ drew=dirty>0||!!flight
+ if(drew){dirty--;gl.render(scene,cam)}requestAnimationFrame(animate)
 }
 work=await makeBench({
  T,loader:new GLTFLoader(),scene,cam,gl,controls,

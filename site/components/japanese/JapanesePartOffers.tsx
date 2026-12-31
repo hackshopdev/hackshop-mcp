@@ -2,12 +2,15 @@
 
 import type { ReactNode } from "react";
 import { track } from "@/lib/analytics";
+import { sellerCapacity, sellerSelection } from "@/lib/store-links";
 import { overseasStoreLabel, yen } from "@/lib/japanese-sellers";
 import { offerDetail, type JapaneseList, type JapaneseListItem } from "@/lib/japanese/shopping-list";
 import styles from "./part-offers.module.css";
 
 /** Where one part can be bought: checked Japanese shops, else an Amazon.co.jp search, then the overseas store. */
 export function JapanesePartOffers({ item, deviceId, surface }: { item: JapaneseListItem; deviceId: string; surface: string }) {
+  const hint = item.kind === "board" && sellerSelection(deviceId, "ja");
+  const capacity = item.kind === "board" ? sellerCapacity(deviceId) : undefined;
   const link = (href: string, retailer: "jp" | "amazon_jp" | "overseas", children: ReactNode) => (
     <a href={href} target="_blank" rel="noreferrer" data-shop-device={deviceId}
       onClick={() => track("part_link_clicked", { device_id: deviceId, kind: item.kind, retailer, cta_surface: surface })}>
@@ -26,7 +29,11 @@ export function JapanesePartOffers({ item, deviceId, surface }: { item: Japanese
         </p>
       ))}
       {item.searchUrl && <p>{link(item.searchUrl, "amazon_jp", "Amazon.co.jpで探す")}<span>検索結果は未確認です。型番と販売元を確かめてください。</span></p>}
-      {item.overseasUrl && <p className={styles.overseas}>{link(item.overseasUrl, "overseas", overseasStoreLabel(item.overseasUrl))}</p>}
+      {item.overseasUrl && <p className={styles.overseas}>
+        {link(item.overseasUrl, "overseas", overseasStoreLabel(item.overseasUrl) + (capacity ? " · " + capacity.primary : ""))}
+        {capacity && <> / {link(capacity.url, "overseas", capacity.alternate)}</>}
+        {!capacity && hint && <span>{hint}</span>}
+      </p>}
       {item.offers.length === 0 && !item.searchUrl && !item.overseasUrl && <p>購入先は未登録です。</p>}
     </div>
   );

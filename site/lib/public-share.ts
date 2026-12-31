@@ -1,4 +1,5 @@
 import { track } from "./analytics";
+import { isUseCaseSlug } from "./use-cases/slugs";
 
 type ShareClient = {
   share?: (data: ShareData) => Promise<void>;
@@ -12,8 +13,9 @@ export function publicShareTarget(path: string) {
   const board = /^\/ja\/muse\/stopwatch#project-(counter|trackpad|globe)$/.test(path)
     ? "/ja/muse/stopwatch" : path;
   const route = /^(?:\/ja)?\/(?:(build|tools|resources|muse|reverse-engineering)\/[a-z0-9][a-z0-9-]*|(uses)(?:\/[a-z0-9-]+)?|(gallery)(?:#view=[a-z0-9-]+)?)$/.exec(board);
-  if (!route) return null;
-  const surface = route[1] ?? route[2] ?? route[3];
+  const article = /^(?:\/ja)?\/use-cases\/([a-z0-9-]+)$/.exec(path);
+  if (!route && !isUseCaseSlug(article?.[1])) return null;
+  const surface = route ? route[1] ?? route[2] ?? route[3] : "use-cases";
   const url = new URL(path, "https://www.hackshop.dev");
   // A shared link can be recognized on arrival without tying a recipient to the sender.
   url.search = new URLSearchParams({ utm_source: "hackshop_share", utm_medium: "referral", utm_campaign: surface }).toString();

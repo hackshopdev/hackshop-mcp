@@ -20,3 +20,37 @@
 .play button:hover { border-color: var(--hs-accent); }
 .play span { color: var(--hs-muted); font-size: 13px; }
 .player { display: block; width: 100%; aspect-ratio: 16 / 9; margin-bottom: 10px; border: 0; border-radius: 10px; }
+
+.jump, .devices { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+.jump a, .devices a, .back a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--hs-accent-text); font-size: 15px; font-weight: 600; }
+.jump a, .devices a { border: 1px solid var(--hs-line-strong); border-radius: 10px; padding: 8px 14px; text-decoration: none; }
+.jump a:hover, .devices a:hover { background: var(--hs-accent-soft); border-color: var(--hs-accent); }
+.devices li { min-width: 0; }
+.devices a { overflow-wrap: anywhere; line-height: 1.4; }
+.back { margin: 32px 0 0; }
+.safety { max-width: 78ch; border-inline-start: 3px solid var(--hs-accent); padding: 16px clamp(12px, 3vw, 24px); background: var(--hs-panel); border-radius: 0 12px 12px 0; }
+.safety p:last-child { margin-bottom: 0; }
+.safety a, .checklist a { color: var(--hs-accent-text); text-underline-offset: 3px; }
+.checklist { max-width: 78ch; overflow-wrap: anywhere; }
+.privacy, .unavailable { margin: 0 0 14px; font-size: 15px; line-height: 1.55; color: var(--hs-soft); }
+.unavailable { color: var(--hs-accent-text); }
+.options { min-width: 0; margin: 0 0 14px; padding: 0; border: none; }
+.options legend { margin: 0 0 6px; padding: 0; font-weight: 600; }
+.options label { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; margin: 4px 8px 4px 0; padding: 6px 12px; border: 1px solid var(--hs-line-strong); border-radius: 10px; font-size: 15px; cursor: pointer; }
+.options label:has(:checked) { background: var(--hs-accent-soft); border-color: var(--hs-accent); }
+.progress { display: flex; flex-wrap: wrap; gap: 8px 16px; min-height: 44px; align-items: center; margin: 16px 0; font-size: 16px; font-variant-numeric: tabular-nums; }
+.progress progress { flex: 1 1 120px; min-width: 80px; height: 12px; accent-color: var(--hs-accent); }
+.progress a, .stepLinks a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-weight: 600; }
+.steps { list-style: none; margin: 0; padding: 0; }
+.steps li { scroll-margin-top: 92px; padding: 4px 16px 12px; margin-top: 12px; border: 1px solid var(--hs-line); border-radius: 12px; background: var(--hs-panel); }
+.steps li:target { border-color: var(--hs-accent); }
+/* A bookmarked instruction is always readable, even on a different saved path. */
+.excluded:not(:target) { display: none; }
+.stepLinks { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; font-size: 14px; }
+.steps label { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; line-height: 1.6; }
+.steps label:has(:enabled) { cursor: pointer; }
+.checklist input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--hs-accent); cursor: inherit; }
+.steps input { margin-top: 4px; }
+.steps span { min-width: 0; }
+.steps label:has(:checked) span { color: var(--hs-soft); }
+.checklist input:focus-visible, .steps li:focus-visible { outline: 2px solid var(--hs-accent); outline-offset: 3px; }

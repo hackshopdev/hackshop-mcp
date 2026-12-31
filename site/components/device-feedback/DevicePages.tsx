@@ -14,6 +14,7 @@ import { loadCatalog } from "@/lib/catalog";
 import { boardPath } from "@/lib/board-slugs";
 import { deviceReference } from "@/lib/device-reference";
 import { deviceBuildAlternates } from "@/lib/devices/canonical";
+import { directoryItems } from "@/lib/devices/identifiers";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
 import { pageMetadata } from "@/lib/page-metadata";
 import { DeviceDirectory } from "./DeviceDirectory";
@@ -45,7 +46,7 @@ export function deviceMetadata(id: string, locale: Locale) {
 }
 
 export function DeviceIndex({ locale }: { locale: Locale }) {
-  const devices = loadCatalog().devices.map(({ id, name, category }) => ({ id, name, category })).sort((a,b) => a.name.localeCompare(b.name));
+  const devices = directoryItems(locale);
   return <Shell locale={locale}><h1 className={styles.title}>{titles[locale]}</h1><p className={styles.intro}>{intros[locale]}</p>
     <div className={styles.actions}>
       <Link href={locale === "ja" ? "/ja/gallery" : "/gallery"}>{locale === "ja" ? "3Dギャラリーを見る" : "Browse the 3D gallery"}</Link>
@@ -71,7 +72,7 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
         <DeviceFacts reference={reference} />
         <h1 className={styles.title}>{device.name}</h1>
         <div className={styles.actions}>
-          <Link href={base + "/build/" + id}>{ja ? "製作計画・部品表" : "Build plan & parts"}</Link>
+          <Link href={base + "/build/" + id} data-plan-preview="device">{ja ? "製作計画・部品表" : "Build plan & parts"}</Link>
           {maker && <Link href={makerProjectPath(maker, locale)}>{maker[locale].title}</Link>}
           {board && <Link href={base + board}>{ja ? "ボードの詳細" : "Board guide"}</Link>}
           {id === "seeed-reterminal-sticky" && <Link href={base + "/displays/sticky-calendar"}>{ja ? "家族カレンダーを作る" : "Make a family calendar"}</Link>}

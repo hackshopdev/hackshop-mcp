@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { BuildPlan } from "@/lib/build-plan/types";
+import type { ProjectBuildPlan as BuildPlan } from "@/lib/uses/build";
 import { track } from "@/lib/analytics";
 import { buildChatHandoffUrl } from "@/lib/projects/build";
 import { musePreflight } from "@/lib/projects/checkpoint";
@@ -151,7 +151,7 @@ function McpPanel({ plan, resource }: { plan: BuildPlan; resource?: string }) {
         </div>
       ))}
       <p className={styles.muted}>
-        Then ask: <code>{resource ? `Read ${resource} and the linked project brief. Walk me through its acceptance check.` : `Use hackshop get_build_plan for ${plan.device_id} and walk me through it.`}</code>
+        Then ask: <code>{plan.useCase && plan.useCase.brief + "\n"}{resource ? `Read ${resource} and the linked project brief. Walk me through its acceptance check.` : `Use hackshop get_build_plan for ${plan.device_id} and walk me through it.`}</code>
       </p>
     </div>
   );

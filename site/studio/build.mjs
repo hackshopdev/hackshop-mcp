@@ -1,5 +1,7 @@
 // Build only browser assets. Source guides and fabrication files stay in their existing locations.
 import assert from "node:assert/strict";
+import { gunzipSync } from "node:zlib";
+import { motionIndices } from "./motion.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -50,6 +52,9 @@ const projects = [
 });
 
 fs.writeFileSync(path.join(out, "projects.json"), JSON.stringify(projects));
+const trackerMesh = fs.readFileSync(path.join(site, "public/robot-guides/tracking-camera/model.bin"));
+const motion = await motionIndices(JSON.parse(gunzipSync(trackerMesh)));
+fs.writeFileSync(path.join(out, "motion.json"), JSON.stringify(motion));
 const html = read("index.html")
   .replace("/* panels */", () => read("field.css") + read("tracker.css"))
   .replace("<!-- panels -->", () => read("field.html") + read("tracker.html"));

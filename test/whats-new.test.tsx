@@ -1,9 +1,14 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createElement } from "../site/node_modules/react";
 import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
 import { describe, expect, it } from "vitest";
 import { SOURCES, stampAdded } from "../scripts/stamp-added.mjs";
-import { WhatsNew } from "../site/components/whats-new/WhatsNew";
+import { NewArrivals, WhatsNew } from "../site/components/whats-new/WhatsNew";
+import { arrivalTarget } from "../site/components/whats-new/ArrivalTracking";
+import { SETUP_BUILDS, buildLevel } from "../site/lib/community/builds";
+import { SETUPS_JA } from "../site/lib/community/setups-ja";
+import { allBuildDeviceIds } from "../site/lib/build-plan-data";
+import { japaneseOriginals } from "../site/lib/japanese/originals";
 import { groupByWeek, newItems, weekLabel, type NewItem } from "../site/lib/whats-new";
 import { newRss } from "../site/lib/whats-new/rss";
 
@@ -34,19 +39,32 @@ describe("added dates", () => {
 });
 
 describe("the feed", () => {
+  it("measures public item IDs and rejects page text, queries and private paths", () => {
+    expect(arrivalTarget("device:esp32-c5")).toEqual({ arrival_kind: "device", arrival_id: "esp32-c5" });
+    expect(arrivalTarget("browse:all")).toEqual({ arrival_kind: "browse", arrival_id: "all" });
+    for (const value of [null, "device:/projects/private", "community:write something", "device:id?token=abc", "guide:x@y.com"]) {
+      expect(arrivalTarget(value)).toBeNull();
+    }
+  });
+
   it("splits the last seven days from earlier calendar weeks and stops after eight weeks", () => {
-    const items = ["2026-12-30", "2026-12-23", "2026-12-22", "2026-12-21", "2026-12-20", "2026-10-01"].map((d) => item(d));
+    const items = ["2026-12-31", "2026-12-30", "2026-12-24", "2026-12-23", "2026-12-22", "2026-12-21",
+      "2026-12-20", "2026-11-05", "2026-11-04"].map((d) => item(d));
     const { thisWeek, earlier } = groupByWeek(items, new Date("2026-12-30T23:00:00Z"));
-    expect(thisWeek.map((i) => i.added)).toEqual(["2026-12-30", "2026-12-23"]);
-    expect(earlier.map((week) => [week.start, week.items.length])).toEqual([["2026-12-21", 2], ["2026-12-14", 1]]);
+    expect(thisWeek.map((i) => i.added)).toEqual(["2026-12-30", "2026-12-24"]);
+    expect(earlier.map((week) => [week.start, week.end, week.items.length])).toEqual([
+      ["2026-12-21", "2026-12-23", 3], ["2026-12-14", "2026-12-20", 1], ["2026-11-05", "2026-11-08", 1],
+    ]);
+    expect(weekLabel("2026-12-21", "ja", "2026-12-21")).toBe("12月21日");
     expect(weekLabel("2026-12-14", "en")).toBe("December 14 to 20");
     expect(weekLabel("2026-12-28", "en")).toBe("December 28 to January 3");
     expect(weekLabel("2026-12-14", "ja")).toBe("12月14日～20日");
   });
 
-  it("lists the same entries in both languages, newest first, with Japanese pages for the Japanese edition", () => {
+  it("lists shared entries in both languages, newest first, with Japanese pages for the Japanese edition", () => {
     const en = newItems("en");
-    const ja = newItems("ja");
+    const originals = new Set(japaneseOriginals.map((post) => "/ja/resources/" + post.slug));
+    const ja = newItems("ja").filter((i) => !originals.has(i.href));
     expect(ja.map((i) => i.kind + i.id)).toEqual(en.map((i) => i.kind + i.id));
     expect(new Set(en.map((i) => i.kind + i.id)).size).toBe(en.length);
     en.forEach((entry, i) => {
@@ -55,6 +73,83 @@ describe("the feed", () => {
       expect(entry.href, entry.id).toMatch(/^\/(?!ja)/);
       expect(ja[i].href, entry.id).toBe(entry.href.startsWith("/workbench") ? entry.href : "/ja" + entry.href);
     });
+  });
+
+  it("includes Japanese originals on publication, never on an edit date or in English", () => {
+    const now = new Date("2026-12-31T00:00Z");
+    const en = newItems("en", now);
+    const ja = newItems("ja", now);
+    for (const post of japaneseOriginals.filter((post) => post.publishedAt <= "2026-12-31")) {
+      const found = ja.find((i) => i.href === "/ja/resources/" + post.slug);
+      expect(found).toMatchObject({ title: post.title, text: post.summary, added: post.publishedAt });
+      expect(en.some((i) => i.href === "/resources/" + post.slug)).toBe(false);
+    }
+    expect(ja.find((i) => i.id === "sticks3-muse")?.picture?.src).toBe("/renders/m5stack-sticks3/poster.webp");
+    expect(newRss("ja", now)).toContain("/ja/resources/sticks3-muse</link>");
+    expect(newRss("ja", new Date("2026-12-29T23:59Z"))).not.toContain("/ja/resources/sticks3-muse");
+  });
+
+  it("offers a localized outcome and real setup steps for each full project", () => {
+    for (const locale of ["en", "ja"] as const) {
+      const feed = newItems(locale);
+      for (const build of SETUP_BUILDS) {
+        const setup = feed.find((i) => i.id === build.id);
+        expect(setup, build.id).toMatchObject({
+          href: (locale === "ja" ? "/ja" : "") + "/community/builds/" + build.id,
+          level: buildLevel(build, locale),
+          text: locale === "ja" ? SETUPS_JA[build.id].result : build.setup.result,
+        });
+      }
+    }
+  });
+
+  it("serves every local poster and responsive image variant linked by both editions", () => {
+    const files = new Set<string>();
+    for (const entry of [...newItems("en"), ...newItems("ja")]) {
+      if (!entry.picture) continue;
+      files.add(entry.picture.src);
+      for (const variant of entry.picture.srcSet?.split(",") ?? []) files.add(variant.trim().split(" ")[0]);
+    }
+    expect(files.size).toBeGreaterThan(0);
+    expect([...files].filter((src) => !existsSync("site/public" + src))).toEqual([]);
+  });
+
+  it("links the picture and title together and keeps discovery links in the selected language", () => {
+    for (const locale of ["en", "ja"] as const) {
+      const prefix = locale === "ja" ? "/ja" : "";
+      const now = new Date("2026-12-31T00:00Z");
+      const page = renderToStaticMarkup(createElement(WhatsNew, { locale, now }));
+      const home = renderToStaticMarkup(createElement(NewArrivals, { locale }));
+      for (const path of ["/gallery", "/gadgets", "/uses", "/new/feed.xml", "/devices#suggest"]) {
+        expect(page).toContain(`href="${prefix}${path}"`);
+      }
+      expect(home).toContain(`href="${prefix}/new"`);
+      expect(page).toContain(`href="${prefix}/build/waveshare-esp32-c5-touch-lcd-3-5"`);
+      const planIds = new Set(allBuildDeviceIds());
+      for (const [, id] of page.matchAll(/href="(?:\/ja)?\/build\/([^"]+)"/g)) expect(planIds.has(id)).toBe(true);
+      expect(page).toContain('data-plan-preview="new"');
+      expect(page).toContain('data-arrival="community:esp-claw-chat-programmed-board"');
+      expect(home).toContain('data-arrival="browse:all"');
+      const schema = JSON.parse(page.match(/<script type="application\/ld\+json">(.+?)<\/script>/)?.[1] ?? "{}");
+      const current = groupByWeek(newItems(locale, now), now).thisWeek;
+      expect(schema["@type"]).toBe("ItemList");
+      expect(schema.itemListElement.map((entry: { url: string }) => entry.url))
+        .toEqual(current.map((item) => "https://www.hackshop.dev" + item.href));
+      expect(page).toContain(locale === "ja" ? "製作手順を見る" : "See setup steps");
+      expect(page).toContain(locale === "ja" ? "3Dレンダリング" : "3D render");
+      for (const html of [page, home]) {
+        const links = html.match(/<a [^>]+>[\s\S]*?<\/a>/g) ?? [];
+        expect(links.some((link) => link.includes("<img ") && link.includes("<h3"))).toBe(true);
+      }
+    }
+  });
+
+  it("still offers the last dated cards when all eight weeks were quiet", () => {
+    const now = new Date(Date.parse(newItems("en")[0].added) + 65 * 86_400_000);
+    const html = renderToStaticMarkup(createElement(WhatsNew, { locale: "en", now }));
+    expect(html).toContain("Nothing was added");
+    expect(html).toContain("Most recent additions");
+    expect(html).toContain(newItems("en")[0].href);
   });
 
   it("says so when a week was quiet, and still shows earlier additions", () => {

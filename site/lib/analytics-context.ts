@@ -1,4 +1,6 @@
 import useSlugs from "./uses/slugs.json";
+import setupSlugs from "./community/setup-slugs.json";
+import { isUseCaseSlug } from "./use-cases/slugs";
 import { getGoogleAnalyticsMeasurementId } from "./googleAnalytics";
 
 const SITE = "www.hackshop.dev";
@@ -53,7 +55,7 @@ const SOURCES = new Set([
   "chatgpt", "perplexity", "claude", "gemini", "hackshop_share", "other", "direct",
 ]);
 const CAMPAIGNS = new Set([
-  "build", "muse", "uses", "tools", "gallery", "resources", "reverse-engineering", "uses_index", "none",
+  "build", "muse", "uses", "use-cases", "tools", "gallery", "resources", "reverse-engineering", "uses_index", "none",
   ...useSlugs.map(slug => "uses_" + slug),
 ]);
 
@@ -118,6 +120,12 @@ export function analyticsPath(pathname: string) {
   const [, prefix, section, slug] = /^(\/ja)?\/([a-z-]+)(?:\/([^/]+))?/.exec(path) ?? [];
   if (!section) return "/other";
   const base = (prefix || "") + "/" + section;
+  if (section === "gadgets" || section === "new") return base;
+  if (section === "use-cases") return isUseCaseSlug(slug) ? base + "/" + slug : base;
+  if (section === "community" && slug === "builds") {
+    const id = path.slice(base.length + "/builds/".length);
+    return base + "/builds" + (setupSlugs.includes(id) ? "/" + id : "");
+  }
   if (/^(projects|inventory|search|ideas|sign-in|sign-up|account|auth|contact)$/.test(section)) return base;
   if (!/^(resources|devices|tools|build|builds|guides|muse|uses|models|firmware|displays|reverse-engineering|kits|gallery|workbench|body|store|learn|templates|community|studio|privacy|about|terms)$/.test(section)) return "/other";
   if (section === "kits" && slug !== "new") return base;

@@ -1,0 +1,278 @@
+import { pageMetadata } from "../page-metadata";
+import { SEO_SITE_URL } from "../seo-schema";
+import type { Locale } from "../ui/nav";
+import { useCaseFor, type UseSlug } from "../uses/data";
+import { USE_CASE_SLUGS, type UseCaseSlug } from "./slugs";
+
+const t = (en: string, ja: string) => ({ en, ja });
+type Copy = ReturnType<typeof t>;
+type Destination = { label: Copy; href: string; jaHref?: string };
+type Choice = {
+  id: string;
+  fit: Copy;
+  name: Copy;
+  why: Copy;
+  first: Copy;
+  check: Copy;
+  action: Destination;
+  more?: Destination;
+};
+type Guide = {
+  title: Copy;
+  label: Copy;
+  keywords: string;
+  summary: Copy;
+  lead: Copy;
+  scene: UseSlug;
+  choices: Choice[];
+  takeaway: Copy;
+  next: Destination[];
+};
+const link = (href: string, en: string, ja: string, jaHref?: string): Destination => ({ href, label: t(en, ja), jaHref });
+const sample = link("/use-cases/print-your-calendar#sample", "Try the printable agenda", "予定表を試し刷りする");
+const calendar = link("/use-cases/calendar-displays", "Compare calendar displays", "予定を表示する方法を比べる");
+const muse = link("/use-cases/muse-assistant", "Choose a device for Muse", "Museで使う機器を選ぶ");
+const compatible = link("/tools/does-my-board-run-muse", "Check my exact board", "手持ちの型番を調べる");
+
+export const PUBLISHED = "2026-12-31";
+export const LIBRARY = {
+  title: t("One idea, several ways to build it", "作り方を比べる"),
+  description: t("Compare a screen you own, a sheet of paper and a board you can program. Each route starts with something you can try before you buy parts.",
+    "手持ちの画面を使う、紙に印刷する、ボードに書き込む。目的に合った方法を比べて、部品を買う前に小さく試せます。"),
+};
+
+export const GUIDES: Record<UseCaseSlug, Guide> = {
+  "calendar-displays": {
+    title: t("Where should your family calendar live?", "家族のカレンダーをどこに表示する？"),
+    label: t("Calendar displays", "カレンダーを表示"),
+    keywords: "calendar display family calendar kitchen wall digital photo frame e-paper e ink iPad Raspberry Pi Google 共有 カレンダー 表示 家族 電子ペーパー 冷蔵庫 壁掛け タブレット",
+    summary: t("Compare a spare tablet, a kitchen iPad, two e-paper projects and a paper agenda. Test a changed school pickup before committing to a screen.",
+      "余ったタブレット、キッチンのiPad、2種類の電子ペーパー、紙の予定表を比較。お迎えの時間を変えて、使い勝手を試せます。"),
+    lead: t("Suppose pickup moves from 15:00 to 16:00. If someone at home needs to see that change while you’re out, start with a synced screen. If everyone leaves with the plan at breakfast, a small printout may do the whole job.",
+      "お迎えが15時から16時に変わったら？ 外出先で変更した時刻を家族に伝えたいなら、まずは同期できる画面を。朝食のときに一日の予定を確認できれば十分なら、紙一枚で済みます。"),
+    scene: "fridge-calendar",
+    choices: [
+      {
+        id: "tablet", fit: t("Changes during the day", "日中も変更が多い"), name: t("A phone or tablet you already own", "手持ちのスマホやタブレット"),
+        why: t("A calendar app handles changes and lets you test type size, viewing angle and glare before building an enclosure. A shared screen can also reveal private appointments or notifications.",
+          "カレンダーアプリなら予定の変更が反映されます。置き場所や文字の大きさを先に試せるのも利点です。個人の予定や通知が家族に見えないようにしましょう。"),
+        first: t("Create a separate household calendar. Add a made-up pickup, show only that calendar in day view and put the screen where you drop your keys.",
+          "家族用のカレンダーを一つ作り、試しに「15時 お迎え」を登録します。そのカレンダーだけを日表示にして、帰宅したら目に入る場所に置きます。"),
+        check: t("Move pickup to 16:00 from a second device. From the doorway, can you read the new time and tell the old one is gone?",
+          "別の端末で16時に変更します。入口から見て、新しい時刻が読めて、古い時刻が消えたと分かりますか。"),
+        action: link("/displays/kitchen-calendar#sample", "See the sample before mounting anything", "設置する前に見本を見る"),
+      },
+      {
+        id: "kitchen", fit: t("A dedicated weekly view", "一週間をひと目で見たい"), name: t("An iPad mini 4 with a Mac", "iPad mini 4とMacで作る専用画面"),
+        why: t("Hackshop’s kitchen prototype shows one Google calendar in Safari. A Mac serves the page and must stay awake. The printable holder fits specific iPad models.",
+          "試作したキッチン用画面はGoogleカレンダーを一つ、Safariに表示します。配信するMacはスリープさせずに使います。印刷用のスタンドには対応機種があります。"),
+        first: t("Open the sample week. Check your iPad model and test the layout in Safari before you connect a private feed or print a stand.",
+          "見本の週を開き、iPadの型番を確認します。非公開のカレンダーをつないだりスタンドを造形したりする前に、Safariで表示を試します。"),
+        check: t("Check a long event title, a day with no events and a late change. Verify that your host can stay available through dinner.",
+          "長い予定名、予定のない日、直前の変更が見分けられるか試します。夕方までMacから表示を更新できるかも確認します。"),
+        action: link("/displays/kitchen-calendar#build", "Follow the kitchen display steps", "キッチン用の画面を作る"),
+        more: link("/displays/kitchen-calendar#assembly", "Inspect the mount", "取り付け方を見る"),
+      },
+      {
+        id: "sticky", fit: t("An e-paper calendar feed", "電子ペーパーに予定を定期表示"), name: t("Seeed reTerminal Sticky", "Seeed reTerminal Sticky"),
+        why: t("This experimental firmware can read up to three iCal feeds. Its built-in font replaces Japanese text and emoji with question marks. Choose a tablet or printed page for Japanese names today.",
+          "試作ファームウェアはiCalを最大3件読み込みます。現状は日本語や絵文字が「?」になるため、日本語の予定名を表示するならタブレットか紙がおすすめです。"),
+        first: t("Read the recovery notes before flashing. Back up the card and full flash, verify their sizes and identify the panel. Stop if you cannot restore the original software.",
+          "書き込みの前に復旧方法を読み、カードとフラッシュ全体をバックアップします。容量とパネルの種類を確認し、復元の見通しが立たなければそこで止めます。"),
+        check: t("Use a test calendar with “Pickup” in Latin letters. Move the event and check the display after the next scheduled refresh.",
+          "テスト用カレンダーに英字で「Pickup」と登録します。時刻を変え、次の更新後に新しい時刻が表示されるか確認します。"),
+        action: link("/displays/sticky-calendar#backup", "Start with the backup instructions", "バックアップの手順から始める"),
+      },
+      {
+        id: "fridge", fit: t("One useful message", "必要な情報を一つだけ表示"), name: t("Muse on a reTerminal E1001", "MuseとreTerminal E1001"),
+        why: t("The fridge concept is for a brief you ask Muse to show. Pairing a display alone does not connect it to your live calendar. A message can stay visible after it becomes stale.",
+          "冷蔵庫の画面に、Museに頼んで要点を表示する構想です。ペアリングだけでカレンダーと自動同期はされません。古い予定が表示されたままになることもあります。"),
+        first: t("With sample text only, ask Muse to show the date and a pickup time. Ask again with the new time and an updated-at line.",
+          "日付とお迎えの時刻を仮の内容で表示します。次は時刻を変更し、更新時刻を添えてMuseにもう一度表示を頼みます。"),
+        check: t("Can you tell today’s update from yesterday’s at a glance? Test all the characters your household relies on.",
+          "今日の予定と昨日の予定をひと目で区別できますか。普段使う漢字や記号も一通り試します。"),
+        action: link("/uses/fridge-calendar", "Start the fridge calendar plan", "冷蔵庫カレンダーの製作プランを開く"),
+        more: link("/templates#epaper-family-calendar", "See the project template", "テンプレートを見る"),
+      },
+      {
+        id: "paper", fit: t("Take it with you", "外出先に持っていく"), name: t("A printed morning agenda", "朝に印刷する予定表"),
+        why: t("Paper needs no charging. It is a snapshot, so make an explicit plan for last-minute changes.",
+          "紙なら充電は不要ですが、載っているのは印刷した時点の予定です。急に時刻が変わったら、家族にどう伝えるか決めておきましょう。"),
+        first: t("Preview the same day on a full sheet and a receipt roll. Try saving a PDF before using paper.",
+          "同じ日の予定を普通紙とレシート幅で見比べ、紙を使う前にPDFで保存してみます。"),
+        check: t("Fold the page once. The first departure time and last pickup should both still be easy to find.",
+          "一度折りたたんで、朝の出発と最後のお迎えの時刻がすぐ見つかるか確認します。"), action: sample,
+      },
+    ],
+    takeaway: t("Keep the shared calendar small. A time and a label are often enough. Leave meeting links, addresses and private iCal URLs off the display and out of agent prompts.",
+      "家族用の画面は時刻と短い予定名だけでも役立ちます。会議リンク、住所、非公開のiCalのURLは、画面にもAIへの依頼文にも載せないでください。"),
+    next: [sample, link("/displays", "Browse the display guides", "ディスプレイの製作ガイドを見る"), muse],
+  },
+  "print-your-calendar": {
+    title: t("How to print your morning calendar", "朝の予定を印刷するには？"),
+    label: t("Print your day", "朝の予定を印刷"),
+    keywords: "print calendar print your calendar daily agenda receipt printer 58mm 80mm thermal Raspberry Pi Google Apple PDF 紙 手帳 カレンダー 印刷 予定 印刷 スケジュール レシートプリンター 感熱紙",
+    summary: t("Print a sample day on A4, Letter or a receipt roll. Compare a calendar app, a regular printer and an experimental Raspberry Pi setup.",
+      "A4・レター用紙やレシート幅で、一日の予定を試し刷り。カレンダーアプリ、家庭用プリンター、ラズパイでの自動化を比べます。"),
+    lead: t("Try a paper day before adding hardware. A full sheet works on the fridge, a narrow list fits a wallet, and a PDF lets you check the layout without using paper. The preview below starts with made-up events.",
+      "冷蔵庫に貼るなら普通紙、財布に入れるなら細長いメモ。まずは架空の予定で見え方を試しましょう。PDFに保存すれば、紙を使わずに確認できます。"),
+    scene: "morning-printer",
+    choices: [
+      {
+        id: "home-printer", fit: t("One copy today", "今日の一枚がほしい"), name: t("Google Calendar and a regular printer", "Google カレンダーと家庭用プリンター"),
+        why: t("Use Day for a timetable or Schedule for a list. Printing from a desktop browser works without an extra service or a new board.",
+          "時間割なら「日」、一覧なら「スケジュール」を使います。パソコンのブラウザから印刷できるので、新しいボードや別のサービスは不要です。"),
+        first: t("On a computer, hide calendars you don’t want on paper. Select the day, open Settings → Print and adjust the date range, font size and orientation in the preview.",
+          "パソコンで紙に載せたくないカレンダーを非表示にします。日付を選び、設定アイコンから「印刷」を開いて、プレビューで期間、文字サイズ、用紙の向きを調整します。"),
+        check: t("Scan the first and last event for the right date and remove meeting links or locations you don’t want to share. Print one copy or save a PDF.",
+          "最初と最後の予定の日付を見て、共有したくない会議リンクや場所がないか確認します。1部印刷するか、PDFに保存します。"),
+        action: link("https://support.google.com/calendar/answer/41067?hl=en", "Google’s print instructions", "Googleの印刷手順", "https://support.google.com/calendar/answer/41067?hl=ja"),
+      },
+      {
+        id: "mac", fit: t("Several calendars on a Mac", "Macで複数の予定をまとめたい"), name: t("Calendar on Mac", "Macの「カレンダー」"),
+        why: t("Use the list view in the print dialog to make a short running order. Pick just the calendars that belong on the shared copy.",
+          "印刷画面でリスト形式を選ぶと、時刻順のメモを作れます。家族に見せるカレンダーだけを選びましょう。"),
+        first: t("Choose File → Print in Calendar. Set the view and date range, then choose the calendars and details to include.",
+          "「カレンダー」で「ファイル」→「プリント」を開きます。表示形式と期間を設定して、印刷するカレンダーと詳細項目を選びます。"),
+        check: t("Compare the preview with your calendar. Check all-day events, private notes and the page count before printing.",
+          "元のカレンダーと見比べて、終日予定の扱い、個人的なメモの有無、ページ数を確認します。"),
+        action: link("https://support.apple.com/guide/calendar/print-calendars-or-events-icalwr32-printing/16.0/mac/26", "Apple’s Calendar print guide", "Appleのプリントガイド", "https://support.apple.com/ja-jp/guide/calendar/icalwr32-printing/16.0/mac/26"),
+      },
+      {
+        id: "receipt", fit: t("A list for your pocket", "持ち歩けるメモにしたい"), name: t("A 58 mm or 80 mm receipt printer", "58 mm・80 mmのレシートプリンター"),
+        why: t("Roll width and printable width differ. This browser preview needs a printer your system can already print to. A raw command printer may need separate software.",
+          "紙幅と印字できる幅は異なります。この見本はOSの印刷画面から使えるプリンター向けです。専用コマンドで動く機種には別のソフトが必要な場合があります。"),
+        first: t("Choose the roll width above. In the printer driver, select matching paper, turn off browser headers and footers, and check margins before printing a single sample.",
+          "上の見本で紙幅を選び、ドライバーで同じ用紙を指定します。ブラウザのヘッダーとフッターをオフにし、余白を見てから1枚だけ試します。"),
+        check: t("Look at both edges and the longest line. Test Japanese text on the real printer. If you see boxes, try the driver’s graphics mode or a regular printer.",
+          "左右の欠けや長い行の折り返しを確認します。実機で漢字やかなが「□」になる場合は、ドライバーの画像印刷機能か普通紙のプリンターを試します。"),
+        action: sample,
+        more: link("https://www.epson.jp/products/receiptprinter/tmm302sl/spec.htm", "See one model’s paper specifications · Epson Japan", "紙幅の仕様例を見る（エプソンの1機種）"),
+      },
+      {
+        id: "pi", fit: t("A fresh list every morning", "毎朝自動で出したい"), name: t("A Raspberry Pi and a print queue", "ラズパイと印刷キュー"),
+        why: t("Sharing a USB printer and scheduling an agenda are separate jobs. Hackshop’s Zero 2 W concept still needs a device-specific print script and a physical test.",
+          "USBプリンターを共有することと、毎朝決まった時間に予定表を出すことは別の作業です。Zero 2 Wの構想は、機種に合うスクリプトと実機での検証が必要です。"),
+        first: t("Print a test page from the Pi first. Send one fixed sample through the same queue. Next, have a script save a dated PDF locally with printing disabled.",
+          "まずPiからテストページを出し、同じ印刷キューで見本を1部印刷します。次にスクリプトから印刷せず、日付入りPDFを端末内に保存します。"),
+        check: t("Test an empty day, an offline printer and a repeated run. Only add a private calendar and a timer after you can prevent stale or duplicate pages.",
+          "予定のない日、プリンターがオフラインのとき、同じ処理を再実行したときを試します。古い予定や重複の印刷を防げたら、カレンダー連携と定時実行に進みます。"),
+        action: link("/templates#pi-print-server", "Open the print server template", "プリントサーバーのテンプレートを開く"),
+        more: link("/uses/morning-printer", "Explore the morning printer project", "朝のプリンターの構想と作例を見る"),
+      },
+    ],
+    takeaway: t("Start with one good test page. If the plan changes often during the day, keep the printout for departures and use a synced screen for updates.",
+      "まず1枚、読みやすい予定表を作りましょう。変更が多い日は、紙には出発時刻だけを載せ、最新の予定は同期した画面で確認する方法もあります。"),
+    next: [calendar, link("/uses/morning-printer#community", "Community printer projects", "コミュニティのプリンター作例")],
+  },
+  "muse-assistant": {
+    title: t("Which devices can run a Muse assistant?", "Muse対応機器の選び方"),
+    label: t("Muse devices", "Muse対応機器"),
+    keywords: "Muse assistant Muse devices Meta supported hardware Muse 対応 対応機種 対応ボード 音声アシスタント スタックチャン Raspberry Pi ラズパイ AIチャーム M5Stack StopWatch CoreS3 StickS3",
+    summary: t("Compare a push-to-talk remote, a desk companion, a wearable, a fridge display and a Linux host. Check your model before flashing.",
+      "ボタンで話せるリモコン、卓上の相棒、持ち歩ける端末、冷蔵庫の画面、Linux版を比較。書き込みの前に型番を確認できます。"),
+    lead: t("Choose the interaction first. A microphone lets you ask a question, a display lets you read the answer, and a speaker alone does not guarantee a spoken reply. Start with a button and a short text reply. If you own a board, check the full model number first.",
+      "話しかけるにはマイク、返事を読むには画面が必要です。スピーカーがあっても必ず音声で返事が来るとは限りません。まずはボタンを押して質問し、短い返事を画面で読むところから。手持ちの機器があれば型番を末尾まで確認しましょう。"),
+    scene: "desk-buddy",
+    choices: [
+      {
+        id: "remote", fit: t("Press to talk", "ボタンで話しかける"), name: t("M5StickS3", "M5StickS3"),
+        why: t("For a quick question from across the room, a button makes the start and end clear. A similarly named StickC Plus2 needs its own instructions.",
+          "ボタンを押している間だけ話すので、質問の区切りが明確です。よく似た名前のStickC Plus2とは手順が違います。"),
+        first: t("Confirm the label says StickS3. Read the backup and pairing steps, then use push-to-talk for a short question.",
+          "本体の表示がStickS3か確認します。バックアップとペアリングの手順を読み、ボタンを押しながら短い質問をします。"),
+        check: t("Ask two different questions in succession. Does the second answer replace the first?", "違う質問を2回続け、2回目の返事に表示が切り替わるか確認します。"),
+        action: link("/uses/push-to-talk-remote", "Make a push-to-talk remote", "ボタン式リモコンを作る"),
+        more: link("/muse/sticks3", "Check the StickS3", "StickS3のバックアップ手順", "/ja/resources/sticks3-muse#backup"),
+      },
+      {
+        id: "desk", fit: t("Read a reply at your desk", "机で返事を読む"), name: t("CoreS3 or StackChan", "CoreS3とスタックチャン"),
+        why: t("Start with the standalone CoreS3 for a face and captions. The K151 StackChan kit adds motors and has its own firmware target. A bare CoreS3 cannot turn its head.",
+          "表情や字幕ならCoreS3単体から始められます。首を動かしたい場合はモーターを備えたK151のスタックチャンと、専用のファームウェアが必要です。"),
+        first: t("Put the screen where it will sit on your desk. Ask one short question from your normal seat before making a stand.",
+          "画面を実際に使う位置に置きます。スタンドを作る前に、いつもの椅子に座って短く質問します。"),
+        check: t("Read the reply from your seat without picking up the board. Add movement only after this works.", "本体を手に取らなくても返事が読めることを確かめてから、動きを加えます。"),
+        action: link("/uses/desk-buddy", "Build a desk companion", "机の相棒を作る"),
+        more: link("/muse/stackchan", "See the moving K151 kit", "スタックチャンの設定と復旧手順", "/ja/resources/stackchan-muse"),
+      },
+      {
+        id: "pocket", fit: t("Carry it", "ポケットに入れる"), name: t("M5Stack StopWatch or Waveshare 1.75C", "M5Stack StopWatchとWaveshare 1.75C"),
+        why: t("The C152 StopWatch has a case and physical buttons. The round Waveshare charm needs a holder and a power plan. Its project uses the 1.75C, a different board from the 1.75.",
+          "C152のStopWatchにはケースと物理ボタンがあります。丸いチャームは電源と固定具の検討が必要です。使うのは末尾にCが付く1.75Cで、1.75は別機種です。"),
+        first: t("Check the exact suffix on the board. Ask for a one-line reply with the device on your desk.", "基板の末尾の文字まで確認し、机の上で一行の返事を表示してみます。"),
+        check: t("Make sure the round screen leaves both ends of the reply visible before you choose a case.",
+          "丸い画面の左右で文字が切れていないことを確かめてからケースを選びましょう。"),
+        action: link("/uses/muse-stopwatch", "Start with StopWatch", "StopWatchで試す"),
+        more: link("/uses/ai-charm", "Explore the round charm", "丸いチャームで日本語を表示する", "/ja/resources/muse-charm-jisaku#japanese"),
+      },
+      {
+        id: "screen", fit: t("Read from across the kitchen", "キッチンで予定を読む"), name: t("reTerminal E1001", "reTerminal E1001"),
+        why: t("A slow-changing display works well for a short plan. Connect the calendar separately if you need automatic updates.",
+          "ゆっくり変わる画面は、短い予定の表示に向いています。自動更新にはカレンダーとの連携が別途必要です。"),
+        first: t("Ask from your phone for one line on the display. Change the time, then send it again.", "スマホから一行だけ表示を頼み、時刻を変えてもう一度送ります。"),
+        check: t("The new time should be legible, with no old time left behind.", "新しい時刻が読み取れて、古い時刻が残っていないか確認します。"),
+        action: link("/uses/fridge-calendar", "Try the fridge project", "冷蔵庫の画面を試す"), more: calendar,
+      },
+      {
+        id: "linux", fit: t("Write your own integration", "自分で連携を作る"), name: t("Raspberry Pi and the Linux SDK", "Raspberry PiとLinux SDK"),
+        why: t("Use a Pi to control a printer or another peripheral. Hackshop lists the Pi 5, 4B and Zero 2 W as supported Linux hosts. A morning printer still needs a compatible driver, a script and a test on the device.",
+          "プリンターなどをプログラムで動かすならPiが候補です。HackshopでLinux版の対応機種として掲載しているのはPi 5、4B、Zero 2 Wです。毎朝の自動印刷には、別途ドライバーとスクリプトを用意し、実機で試す必要があります。"),
+        first: t("Check the host and OS in the Linux guide. Test the peripheral locally before adding Muse or a scheduled task.", "Linux版の資料で機種とOSを確認し、Museや定時実行を加える前に周辺機器を単体で試します。"),
+        check: t("Send one sample command and verify the result locally. Keep credentials out of prompts and logs.",
+          "テスト用の指示を一度だけ送り、手元で結果を確認します。認証情報は依頼文やログに残しません。"),
+        action: link("/muse#linux", "See Linux hosts", "Linux版の対応機種を見る"),
+        more: link("/resources/muse-on-a-raspberry-pi#setup", "Set up Muse on a Raspberry Pi", "ラズパイにMuseを設定する"),
+      },
+    ],
+    takeaway: t("Check your model, firmware target, recovery instructions and pairing requirements before flashing. Read-back, speech and live calls are separate tests. Use a disposable example before giving a device access to real information.",
+      "書き込みの前に型番、ファームウェアの対象、復旧とペアリングの手順を確認します。画面表示、読み上げ、通話は別々に試し、実際の情報を渡す前に架空の例で動作を確かめましょう。"),
+    next: [compatible, link("/muse#compare", "Compare ESP32 boards", "ESP32の機能を比較する"),
+      link("/muse#sdk-boards", "All SDK board targets and their status", "SDKの全機種と対応状況"),
+      link("/use-cases/print-your-calendar#pi", "Plan a morning printer", "朝の予定表の自動印刷を考える"),
+      link("https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md", "Meta’s ESP32 device notes", "MetaのESP32機器資料（英語）")],
+  },
+};
+
+export const libraryPath = (locale: Locale) => (locale === "ja" ? "/ja" : "") + "/use-cases";
+export const guidePath = (slug: UseCaseSlug, locale: Locale) => libraryPath(locale) + "/" + slug;
+export const guideImage = (slug: UseCaseSlug) => useCaseFor(GUIDES[slug].scene)!.image;
+export const guideList = (locale: Locale) => USE_CASE_SLUGS.map(slug => ({
+  slug, title: GUIDES[slug].title[locale], text: GUIDES[slug].summary[locale],
+  href: guidePath(slug, locale), keywords: GUIDES[slug].keywords, label: GUIDES[slug].label[locale],
+}));
+
+export function destination(link: Destination, locale: Locale) {
+  if (locale === "en") return link.href;
+  return link.jaHref ?? (link.href.startsWith("/") ? "/ja" + link.href : link.href);
+}
+
+export function discoveryMetadata(locale: Locale, slug?: UseCaseSlug) {
+  const { title, description, path } = slug
+    ? { title: GUIDES[slug].title, description: GUIDES[slug].summary, path: guidePath(slug, locale) }
+    : { title: t("Use cases for AI devices, displays and printers", "AI機器・ディスプレイ・プリンターの活用例"),
+      description: LIBRARY.description, path: libraryPath(locale) };
+  const image = guideImage(slug ?? "calendar-displays");
+  return pageMetadata(title[locale] + " · Hackshop", description[locale], path, {
+    url: image.src, width: image.width, height: image.height, alt: image.alt[locale], type: "image/webp",
+  });
+}
+
+/** Plain text for agents, generated from the same choices and checks the reader sees. */
+export function guideMarkdown(slug: UseCaseSlug, locale: Locale) {
+  const guide = GUIDES[slug];
+  const ja = locale === "ja";
+  const url = SEO_SITE_URL + guidePath(slug, locale);
+  const md = (link: Destination) => "- [" + link.label[locale] + "](" + new URL(destination(link, locale), SEO_SITE_URL).href + ")";
+  const check = ja ? "確認" : "Check";
+  return [
+    "# " + guide.title[locale], url, guide.lead[locale],
+    ja ? "希望する使い方と手持ちの機種を聞いてから、方法を一つ選びます。架空のデータを使い、購入、実機への書き込み、個人データへの接続、印刷は、内容を示して本人の許可を得てから進めます。"
+      : "Ask what the person needs and what they already own. Pick one route. Use mock data. Before buying, flashing hardware, connecting private data or printing, show the action and wait for explicit permission.",
+    ...(slug === "print-your-calendar" ? [md(sample)] : []),
+    ...guide.choices.flatMap(c => [
+      "## " + c.name[locale] + " · " + c.fit[locale], c.why[locale], c.first[locale],
+      "**" + check + "** " + c.check[locale], md(c.action), ...(c.more ? [md(c.more)] : []),
+    ]),
+    guide.takeaway[locale], ...guide.next.map(md), "\n",
+  ].join("\n\n");
+}

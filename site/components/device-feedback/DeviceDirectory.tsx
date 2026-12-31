@@ -1,18 +1,18 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { filterDevices, type SearchDevice } from "@/lib/devices/search";
 import { ProductTile } from "../ProductTile";
 import styles from "./devices.module.css";
 
 export function DeviceDirectory({ devices, locale }: {
-  devices: { id: string; name: string; category: string }[]; locale: "en" | "ja";
+  devices: SearchDevice[]; locale: "en" | "ja";
 }) {
   const [query, filter] = useState("");
   const ja = locale === "ja";
-  const search = query.normalize("NFKC").trim().toLowerCase();
-  const results = devices.filter(d => [d.name, d.id, d.category].join(" ").toLowerCase().includes(search));
+  const results = filterDevices(devices, query);
   return <section className={styles.panel}><label htmlFor="device-search">{ja ? "機種名・型番を検索" : "Find a model"}</label>
-    <input id="device-search" className={`${styles.search} ${styles.directorySearch}`} placeholder={ja ? "例：M5Stack" : "Name or brand, such as M5Stack or Kindle"} type="search" value={query} onChange={e => filter(e.target.value)} />
+    <input id="device-search" className={`${styles.search} ${styles.directorySearch}`} placeholder={ja ? "例：M5Stack、C152、ラズパイ" : "Model, brand or code, e.g. M5Stack or C152"} type="search" value={query} onChange={e => filter(e.target.value)} />
     <p role="status">{ja ? `${results.length} 件` : `${results.length} devices`}</p>
     <ul className={`${styles.list} ${styles.directory}`}>{results.map(d => <li key={d.id}>
       <Link href={`${ja ? "/ja" : ""}/devices/${d.id}`} prefetch={false}>

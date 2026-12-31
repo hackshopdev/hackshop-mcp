@@ -43,11 +43,13 @@ export interface ClerkSnapshot {
   clerk: ClerkHandle;
   isLoaded: boolean;
   isSignedIn: boolean;
+  userId: string | null;
 }
 
 interface AuthContextValue {
   isLoaded: boolean;
   isSignedIn: boolean;
+  userId: string | null;
   /** Clerk was asked for and hasn't finished loading. */
   loading: boolean;
   openSignIn(options?: SignInOptions): void;
@@ -59,6 +61,7 @@ interface AuthContextValue {
 const SIGNED_OUT: AuthContextValue = {
   isLoaded: true,
   isSignedIn: false,
+  userId: null,
   loading: false,
   openSignIn: () => undefined,
   warm: () => undefined,
@@ -148,6 +151,7 @@ function LazyClerkAuth({ children }: { children: ReactNode }) {
     return {
       isLoaded: known?.isLoaded ?? false,
       isSignedIn: known?.isSignedIn ?? false,
+      userId: known?.isSignedIn ? snapshot?.userId ?? null : null,
       loading: active && !clerkLoaded,
       openSignIn,
       warm,
@@ -164,9 +168,9 @@ function LazyClerkAuth({ children }: { children: ReactNode }) {
 }
 
 /** Same shape as Clerk's useUser() for the fields this site reads. */
-export function useUser(): { isLoaded: boolean; isSignedIn: boolean } {
-  const { isLoaded, isSignedIn } = useContext(AuthContext);
-  return { isLoaded, isSignedIn };
+export function useUser() {
+  const { isLoaded, isSignedIn, userId } = useContext(AuthContext);
+  return { isLoaded, isSignedIn, userId };
 }
 
 type TriggerProps = {

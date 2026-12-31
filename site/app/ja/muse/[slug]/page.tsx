@@ -65,7 +65,7 @@ export default async function Page({ params }: Props) {
   const sellers = <BoardBuyLinks deviceId={device.id} buyUrl={device.buy_url ?? null} priceLabel={row.priceLabel} />;
   return <HardwarePage title={name} intro={model ? "丸型のAIチャームを作る前に、手元のボードに合うMuse SDKの設定を確認しましょう。" : intro}>
   {model ? <WaveshareModelCheck deviceId={device.id} locale="ja" surface="board" /> : sellers}
-  {JAPANESE_SETUP_GUIDES[device.id] && <p><Link href={JAPANESE_SETUP_GUIDES[device.id]}>{name}の書き込み手順を日本語で読む →</Link></p>}
+  {JAPANESE_SETUP_GUIDES[device.id] && <p><Link href={JAPANESE_SETUP_GUIDES[device.id]}>{name}の{b.features.compute ? "セットアップ" : "書き込み"}手順を日本語で読む →</Link></p>}
   <div className={styles.actions}>
     <StartBuildButton className={styles.primary} deviceId={device.id} projectName={name} source="board_page_ja" locale="ja" label="このビルドを保存" busyLabel="保存中…" />
     <TellMyAgent prompt={prompt} surface="board_page_ja" locale="ja" label="AIに渡す指示をコピー" />

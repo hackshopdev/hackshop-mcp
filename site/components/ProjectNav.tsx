@@ -48,21 +48,22 @@ export function ProjectNav({
 }
 
 function useLocalProjectCount(): number {
+  const { userId } = useUser();
   const [count, setCount] = useState(0);
   useEffect(() => {
-    setCount(listLocalProjects().length);
-    return watchLocalProjects(projects => setCount(projects.length));
-  }, []);
+    setCount(listLocalProjects(userId).length);
+    return watchLocalProjects(projects => setCount(projects.length), userId);
+  }, [userId]);
   return count;
 }
 
 function AuthControls({ variant, locale }: { variant: Variant; locale: "en" | "ja" }) {
-  const { isLoaded, isSignedIn } = useUser();
+  const { isLoaded, isSignedIn, userId } = useUser();
 
   if (isLoaded && isSignedIn) {
     return (
       <>
-        <ImportPrompt locale={locale} />
+        {userId && <ImportPrompt key={userId} locale={locale} owner={userId} />}
         <UserButton />
       </>
     );
@@ -81,18 +82,22 @@ function AuthControls({ variant, locale }: { variant: Variant; locale: "en" | "j
   );
 }
 
-function ImportPrompt({ locale }: { locale: "en" | "ja" }) {
+function ImportPrompt({ locale, owner }: { locale: "en" | "ja"; owner: string }) {
   const [unsynced, setUnsynced] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const refresh = (projects: ReturnType<typeof listLocalProjects>) =>
       setUnsynced(projects.filter((project) => !project.synced).length);
-    refresh(listLocalProjects());
-    return watchLocalProjects(refresh);
-  }, []);
+    refresh(listLocalProjects(owner));
+    return watchLocalProjects(refresh, owner);
+  }, [owner]);
 
   if (unsynced === 0) return null;
+  const label = locale === "ja"
+    ? failed ? `未同期の ${unsynced} 件を再試行` : `この端末の ${unsynced} 件を同期`
+    : `${failed ? "Retry saving" : "Save"} ${unsynced} local build${unsynced === 1 ? "" : "s"}`;
 
   return (
     <button
@@ -101,11 +106,12 @@ function ImportPrompt({ locale }: { locale: "en" | "ja" }) {
       disabled={busy}
       onClick={async () => {
         setBusy(true);
-        await importLocalProjects();
+        const result = await importLocalProjects(owner);
+        setFailed(result.failed);
         setBusy(false);
       }}
     >
-      {locale === "ja" ? `この端末の ${unsynced} 件を同期` : `Save ${unsynced} local build${unsynced === 1 ? "" : "s"}`}
+      {busy ? (locale === "ja" ? "同期中…" : "Saving…") : label}
     </button>
   );
 }

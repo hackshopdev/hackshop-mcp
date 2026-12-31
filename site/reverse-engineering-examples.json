@@ -2226,7 +2226,7 @@
       "Muse Gadget SDK board profile: stackchan"
     ],
     "category": "other",
-    "summary": "StackChan is M5Stack's $99 desk robot: a CoreS3-based head on a two-servo pan/tilt body. M5Stack publishes the robot firmware, remote firmware and server under MIT, and the Muse Gadget SDK has a StackChan build that tilts, nods and lights the body's LEDs while Muse listens, thinks and speaks.",
+    "summary": "M5Stack’s Stack-Chan K151 pairs a CoreS3 with a two-servo base. With the Muse Stack-Chan firmware, the head holds its position while listening, tilts while thinking and can nod while speaking. The LEDs also follow the conversation.",
     "outcome": "The SDK's StackChan page documents the head poses, LED states, servo stall protection, build commands and SDK-token setup, with a photo of the port running. Hackshop has not flashed it on a physical unit. The factory firmware, with its XiaoZhi AI agent and StackChan World app pairing, can be put back with M5Burner.",
     "method": "repurpose",
     "evidence": "documented",
@@ -2251,8 +2251,8 @@
     ],
     "design_ideas": [
       {
-        "title": "A desk buddy that looks at you",
-        "description": "Flash the Muse StackChan build: the head tilts up while Muse listens, sways from side to side while it thinks and nods while it answers. Replies are text on the screen unless you build in voice. The LEDs go dark and the servos relax when it is idle.",
+        "title": "A desk robot that shows when Muse is thinking",
+        "description": "Ask a short question. While listening, the head keeps its last position. Watch for a tilt while Muse thinks and a nod when it speaks. Voice notes get text replies by default. At idle, the head returns to center, the LEDs go dark and the servos relax.",
         "use_case": "ai_interface"
       }
     ],
@@ -2303,7 +2303,7 @@
         "label": "Muse Gadget SDK StackChan board support and setup (Apache-2.0)",
         "url": "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/m5stack-stackchan.md",
         "kind": "repo",
-        "checked_at": "2026-12-17"
+        "checked_at": "2026-12-31"
       },
       {
         "label": "Original open-source Stack-chan project (Apache-2.0)",
@@ -2312,7 +2312,7 @@
         "checked_at": "2026-12-17"
       }
     ],
-    "last_verified": "2026-12-17"
+    "last_verified": "2026-12-31"
   },
   {
     "id": "waveshare-esp32-s3-rlcd-4-2-muse-display",

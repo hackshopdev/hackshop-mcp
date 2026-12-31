@@ -19,6 +19,10 @@ import cards from "./ProjectsIndex.module.css";
 
 export function ProjectsIndexClient() {
   const auth = useSyncAuth();
+  return <ProjectsList key={auth.owner} auth={auth} />;
+}
+
+function ProjectsList({ auth }: { auth: ReturnType<typeof useSyncAuth> }) {
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
 
@@ -26,16 +30,16 @@ export function ProjectsIndexClient() {
     let active = true;
     const refresh = async () => {
       // Signed out (or still loading sign-in): only this browser's builds.
-      const next = await listProjectsFor(auth.ready && auth.signedIn);
+      const next = await listProjectsFor(auth.ready && auth.signedIn, auth.owner);
       if (active) setProjects(next);
     };
     void refresh();
-    const unsubscribe = watchLocalProjects(setProjects);
+    const unsubscribe = watchLocalProjects(setProjects, auth.owner);
     return () => {
       active = false;
       unsubscribe();
     };
-  }, [auth.ready, auth.signedIn]);
+  }, [auth.ready, auth.signedIn, auth.owner]);
 
   return (
     <main className={styles.page}>
@@ -66,8 +70,8 @@ export function ProjectsIndexClient() {
               onAskDelete={() => setPendingDelete(project.id)}
               onCancelDelete={() => setPendingDelete(null)}
               onDelete={async () => {
-                await removeProjectFor(project.id, auth.ready && auth.signedIn);
-                setProjects(await listProjectsFor(auth.ready && auth.signedIn));
+                await removeProjectFor(project.id, auth.ready && auth.signedIn, auth.owner);
+                setProjects(await listProjectsFor(auth.ready && auth.signedIn, auth.owner));
                 setPendingDelete(null);
               }}
             />
@@ -123,6 +127,7 @@ function ProjectCard({
           <span className={`${cards.status} ${cards[`status_${project.status}`] ?? ""}`}>{summary.statusLabel}</span>
         </div>
         <p className={cards.meta}>
+          {plan?.useCase && plan.useCase.title !== project.title && <>{plan.useCase.title} · </>}
           {boardName ?? "Idea · no board yet"}
           {project.synced ? " · Synced" : ""}
         </p>

@@ -61,3 +61,14 @@ it("retains only the three public StopWatch project anchors on a tagged share", 
   expect(publicShareTarget("/ja/muse/stopwatch#project-private")).toBeNull();
   expect(publicShareTarget("/ja/muse/other#project-globe")).toBeNull();
 });
+it("lets an editor share a published guide without leaking a private schedule or fragment", () => {
+  const article = "/ja/use-cases/print-your-calendar";
+  expect(publicShareTarget(article)).toEqual({
+    url: "https://www.hackshop.dev" + article + "?utm_source=hackshop_share&utm_medium=referral&utm_campaign=use-cases",
+    surface: "use-cases", locale: "ja",
+  });
+  expect(publicShareTarget("/use-cases/muse-assistant")?.locale).toBe("en");
+  for (const path of [article + "?events=private", article + "#sample", article + "/guide.md", "/use-cases/unpublished", "/ja/use-cases/123"]) {
+    expect(publicShareTarget(path)).toBeNull();
+  }
+});

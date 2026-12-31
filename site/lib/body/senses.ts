@@ -1,9 +1,8 @@
 // /body and /ja/body: "Give your AI eyes, ears, a voice and a body."
 //
 // Pure data and helpers (no server-only imports) so tests can render them.
-// Which boards already have each sense is derived from platforms.json board
-// features (camera, audio) — see boardsForSense — never typed in by hand,
-// except the one documented hardware-only exception (CORE_S3_CAMERA).
+// Camera and audio come from platforms.json. The motorized kit has its own
+// SDK target, and a standalone CoreS3 has a camera Muse does not drive.
 
 import { RESPEAKER_MODEL_CREDIT, VOICE_PE_MODEL_CREDIT } from "../render-credits";
 
@@ -39,10 +38,16 @@ export interface Sense {
   word: Text;
   /** The hardware that gives it ("Camera"). */
   part: Text;
-  /** What it lets your AI do. */
+  /** Start with a specific project and a check the reader can perform. */
+  first: {
+    title: Text;
+    action: Text;
+    path: `/guides/${string}` | `/uses/${string}` | `/muse/${string}`;
+  };
   does: Text;
-  /** Honest status of this sense with Muse today. */
+  /** Distinguish exposed hardware from what the firmware really supports. */
   status: Text;
+  sdkDoc: string;
   image: SenseImage;
   /** Device whose render is shown, for the caption. */
   imageDevice: Text;
@@ -64,7 +69,7 @@ export interface SenseBoardInput {
 export interface SenseBoard {
   id: string;
   name: string;
-  /** True when Muse uses it today; false when the hardware has it but Muse doesn't yet. */
+  /** For the camera, separate physical presence from Muse capture support. */
   museUses: boolean;
   /** Muse port is official (false = "possible", experimental). */
   official: boolean;
@@ -76,6 +81,8 @@ export interface SenseBoard {
  * test checks the note still says so.
  */
 export const CORE_S3_CAMERA = "m5stack-cores3";
+export const STACKCHAN_KIT = "m5stack-stackchan";
+const SDK = "https://github.com/meta/muse-gadget-sdk/blob/main/esp32";
 
 // Studio renders of each device made from the manufacturer's own 3D model (scripts/blender/photoreal_scenes.py,
 // slugs body-*; sources and licences in docs/scene-asset-credits.md).
@@ -87,14 +94,20 @@ export const SENSES: Sense[] = [
     id: "eyes",
     word: { en: "eyes", ja: "目" },
     part: { en: "Camera", ja: "カメラ" },
+    first: {
+      title: { en: "Track a blue cube", ja: "青いキューブを追いかける" },
+      action: { en: "Open the tracking camera guide", ja: "追尾カメラの製作ガイドを開く" },
+      path: "/guides/tracking-camera",
+    },
     does: {
-      en: "Your AI can look: read a label, check whether a plant is drooping, see who is at the desk or describe what is in front of it.",
-      ja: "AI が見られるようになります。ラベルを読む、植物がしおれていないか確かめる、机の前に誰がいるか、目の前に何があるかを伝える、といったことです。",
+      en: "Try a slow pass in the simulator. Does the cube stay in view? To test color detection on a real desk, the guide pairs a Raspberry Pi 4B with a Waveshare pan-tilt camera.",
+      ja: "まずはシミュレーターでキューブをゆっくり動かし、画面から外れないか確かめます。実物の色を認識させるには、Raspberry Pi 4B と Waveshare の首振りカメラを使います。",
     },
     status: {
-      en: "Camera capture works with Muse today on one board. Other boards need a camera module and your own firmware.",
-      ja: "Muse でカメラ撮影が使えるのは現在 1 機種です。ほかのボードではカメラモジュールと独自ファームウェアが必要です。",
+      en: "For a still image in Muse, use the SenseCAP Watcher. Back up nvsfactory before flashing and enable camera capture in the firmware build. Point it only at your project. The CoreS3 camera is unused by Muse.",
+      ja: "Muse で静止画を撮るなら SenseCAP Watcher です。書き込み前に nvsfactory をバックアップし、ビルド時にカメラ撮影を有効にします。撮影範囲は作品だけに絞りましょう。CoreS3 のカメラは Muse では使えません。",
     },
+    sdkDoc: `${SDK}/devices/README.md#watcher-camera`,
     image: {
       ...bodyRender("camera"),
       alt: {
@@ -120,22 +133,28 @@ export const SENSES: Sense[] = [
         },
       },
     ],
-    uses: ["desk-buddy"],
-    guides: ["tracking-camera", "camera-rover"],
+    uses: [],
+    guides: ["camera-rover"],
     community: [{ title: { en: "Xiaozhi pendant with a camera (XIAO ESP32S3 Sense)", ja: "カメラ付き Xiaozhi ペンダント（XIAO ESP32S3 Sense）" }, by: "Tech Talkies", url: "https://github.com/TechTalkies/YouTube/tree/main/104_Xiaozhi_Pendant" }],
   },
   {
     id: "ears",
     word: { en: "ears", ja: "耳" },
     part: { en: "Microphone", ja: "マイク" },
+    first: {
+      title: { en: "Ask a question with one button", ja: "ボタンを押して質問する" },
+      action: { en: "Build the StickS3 remote", ja: "StickS3 で音声リモコンを作る" },
+      path: "/uses/push-to-talk-remote",
+    },
     does: {
-      en: "Your AI can listen: hold a button and talk to it, dictate a note, or ask a question without reaching for your phone.",
-      ja: "AI が聞けるようになります。ボタンを押して話しかける、メモを口述する、スマホを出さずに質問する、といったことです。",
+      en: "On a paired M5Stack StickS3, hold the talk button, ask “What is one plus one?” and release. Look for 2 on screen. Ask a second question and check that the answer changes.",
+      ja: "ペアリング済みの M5Stack StickS3 で、ボタンを押しながら「1足す1は？」と聞いて離します。画面に「2」と出たら、別の質問をして答えが切り替わるか確かめます。",
     },
     status: {
-      en: "Push-to-talk works with Muse on every board listed here. Muse turns your speech into a text reply.",
-      ja: "ここに挙げたボードはすべて Muse のプッシュトゥトークに対応しています。話した内容に Muse がテキストで返答します。",
+      en: "Voice notes get text replies by default. The pictured reSpeaker Lite with XIAO ESP32-S3 is experimental. Hold BOOT to talk and read the reply in the Muse app.",
+      ja: "音声メモへの返事は標準設定ではテキストです。イメージ画像の reSpeaker Lite（XIAO ESP32-S3 搭載）は試験対応です。BOOT ボタンを押しながら話し、Muse アプリで返事を読みます。",
     },
+    sdkDoc: `${SDK}/devices/seeed-respeaker-lite.md`,
     image: {
       ...bodyRender("microphone"),
       alt: {
@@ -155,7 +174,7 @@ export const SENSES: Sense[] = [
         },
       },
     ],
-    uses: ["push-to-talk-remote", "muse-stopwatch", "ai-charm"],
+    uses: ["muse-stopwatch", "ai-charm"],
     guides: ["voice-assistant"],
     community: [{ title: { en: "Voice Stick: push-to-talk dictation on a StickS3", ja: "Voice Stick: StickS3 で押して話す音声入力" }, by: "78 (xiaozhi-esp32 author)", url: "https://github.com/78/voicestick" }],
   },
@@ -163,14 +182,20 @@ export const SENSES: Sense[] = [
     id: "voice",
     word: { en: "a voice", ja: "声" },
     part: { en: "Speaker", ja: "スピーカー" },
+    first: {
+      title: { en: "Hear a reply on your desk", ja: "卓上アシスタントの声を聞く" },
+      action: { en: "Set up a CoreS3 desk buddy", ja: "CoreS3 で卓上アシスタントを作る" },
+      path: "/uses/desk-buddy",
+    },
     does: {
-      en: "Your AI can answer out loud, chime when something needs you, or read a reminder across the room.",
-      ja: "AI が声で答えたり、用事があるときに音で知らせたり、部屋の向こうまでリマインダーを読み上げたりできます。",
+      en: "On a CoreS3 with live calls enabled, tap the talk button, ask for a short answer and listen for it on the speaker. Press again to end the call. Holding the button sends a voice note instead.",
+      ja: "ライブ通話を有効にした CoreS3 で通話ボタンを短く押します。短い質問をして、スピーカーから答えが聞こえたら、もう一度押して通話を終了します。長押しすると音声メモを送信します。",
     },
     status: {
-      en: "Honest note: Muse replies as text today (captions on the screen). A speaker gives you sounds now; spoken replies need a text-to-speech service you add.",
-      ja: "正直なところ、Muse の返答は現在テキスト（画面の字幕）です。スピーカーで効果音は鳴らせますが、声で返すには音声合成サービスを自分で追加する必要があります。",
+      en: "Live calls are experimental and off by default. They need a compatible firmware build and a Muse account with call access. The list below shows speaker hardware only.",
+      ja: "ライブ通話は試験機能で、初期設定ではオフです。対応ファームウェアと、通話を利用できる Muse アカウントが必要です。下の一覧はスピーカーの搭載状況を示しています。",
     },
+    sdkDoc: `${SDK}/README.md`,
     image: {
       ...bodyRender("speaker"),
       alt: {
@@ -190,22 +215,28 @@ export const SENSES: Sense[] = [
         },
       },
     ],
-    uses: ["old-echo-muse-speaker", "desk-buddy"],
-    guides: ["voice-assistant"],
+    uses: ["old-echo-muse-speaker", "muse-stopwatch"],
+    guides: [],
     community: [{ title: { en: "hey-muse: Muse on an Echo Show 5 with a local wake word", ja: "hey-muse: Echo Show 5 で Muse をウェイクワード起動" }, by: "Robert Soriano (@wobsoriano)", url: "https://github.com/wobsoriano/hey-muse" }],
   },
   {
     id: "body",
     word: { en: "a body", ja: "体" },
     part: { en: "Robot body", ja: "ロボットの体" },
+    first: {
+      title: { en: "Make a desk robot tilt its head", ja: "ロボットに首をかしげてもらう" },
+      action: { en: "Set up Stack-Chan K151", ja: "スタックチャン K151 の設定を見る" },
+      path: "/muse/stackchan",
+    },
     does: {
-      en: "Your AI can move: nod, turn to face you, point a camera, or pick something up and put it back.",
-      ja: "AI が動けるようになります。うなずく、こちらを向く、カメラを向ける、物を持ち上げて戻す、といったことです。",
+      en: "Give the head room to turn. After pairing, ask Stack-Chan a short question. Watch for a tilt while Muse thinks and a return to center when it goes idle.",
+      ja: "首が動く範囲に物を置かず、ペアリング後にスタックチャンに話しかけます。Muse が考えている間に首をかしげ、待機状態で正面に戻るか確認します。",
     },
     status: {
-      en: "No Muse board moves on its own. Add servos to a screen board (the Stack-chan way), build an arm or a rover, or start from an open-source robot.",
-      ja: "Muse 対応ボードだけでは動きません。画面付きボードにサーボを足す（スタックチャン方式）、アームやローバーを作る、オープンソースのロボットから始める、のいずれかです。",
+      en: "M5Stack’s Stack-Chan K151 pairs a CoreS3 with a two-servo base. Choose the Stack-Chan firmware for this kit. A standalone CoreS3 has no motors.",
+      ja: "M5Stack のスタックチャン（K151）は CoreS3 とサーボ 2 個を使った台座のセットです。このキットには Stack-Chan 専用ファームウェアを選びます。CoreS3 単体にはモーターがありません。",
     },
+    sdkDoc: `${SDK}/devices/m5stack-stackchan.md`,
     image: {
       ...bodyRender("robot"),
       alt: {
@@ -231,12 +262,12 @@ export const SENSES: Sense[] = [
         },
       },
     ],
-    uses: ["desk-buddy"],
+    uses: [],
     guides: ["twin-arm-table", "camera-rover"],
     community: [
       { title: { en: "Stack-chan, the open-source desk robot", ja: "スタックチャン（オープンソースの卓上ロボット）" }, by: "stack-chan community", url: "https://github.com/stack-chan/stack-chan" },
-      { title: { en: "AI Stack-chan Ex: full-duplex chat", ja: "AI スタックチャン Ex: 全二重の会話" }, by: "ronron-gh", url: "https://github.com/ronron-gh/AI_StackChan_Ex" },
-      { title: { en: "minimal-embodiment: a breadboard body for Claude", ja: "minimal-embodiment: ブレッドボードで作る Claude の体" }, by: "Oli (@oliviazzzu)", url: "https://github.com/oliviazzzu/minimal-embodiment" },
+      { title: { en: "AI Stack-chan Ex with additional AI services", ja: "対応 AI サービスを増やした AI スタックチャン Ex" }, by: "ronron-gh", url: "https://github.com/ronron-gh/AI_StackChan_Ex" },
+      { title: { en: "A physical feedback loop for a language model", ja: "言語モデルに動作の結果を伝える仕組み" }, by: "Oli (@oliviazzzu)", url: "https://github.com/oliviazzzu/minimal-embodiment" },
     ],
   },
 ];
@@ -246,8 +277,8 @@ export const REACHY_MINI = {
   name: "Reachy Mini",
   maker: { en: "Hugging Face / Pollen Robotics", ja: "Hugging Face / Pollen Robotics" },
   url: "https://pollen-robotics.com/reachy-mini/",
-  // Prices and specs as listed on the official page, read with curl on this date.
-  checked: "2026-12-15",
+  // Date the two kit prices were checked on the manufacturer's page.
+  checked: "2026-12-31",
   // Software is Apache 2.0; the hardware design files are CC BY-NC-SA (reachy_mini README).
   license: { en: "software Apache 2.0, hardware files CC BY-NC-SA", ja: "ソフトウェア Apache 2.0、ハードウェア設計データ CC BY-NC-SA" },
   models: [
@@ -270,6 +301,13 @@ export const REACHY_MINI = {
 
 const AUDIO_IN = new Set(["speaker-mic", "buzzer-mic"]);
 const AUDIO_OUT = new Set(["speaker-mic", "speaker"]);
+// Keep the board in the first project above the fold if it supports this feature.
+const FIRST_BOARD: Record<SenseId, string> = {
+  eyes: "seeed-sensecap-watcher",
+  ears: "m5stack-sticks3",
+  voice: CORE_S3_CAMERA,
+  body: STACKCHAN_KIT,
+};
 
 /** Boards (from platforms.json features) that already have this sense. */
 export function boardsForSense(id: SenseId, rows: SenseBoardInput[]): SenseBoard[] {
@@ -285,41 +323,47 @@ export function boardsForSense(id: SenseId, rows: SenseBoardInput[]): SenseBoard
       if (typeof f.audio === "string" && AUDIO_IN.has(f.audio) && f.push_to_talk === "voice") out.push({ ...base, museUses: true });
     } else if (id === "voice") {
       if (typeof f.audio === "string" && AUDIO_OUT.has(f.audio)) out.push({ ...base, museUses: true });
+    } else if (id === "body" && row.device.id === STACKCHAN_KIT) {
+      out.push({ ...base, museUses: true });
     }
-    // "body": no Muse board moves on its own; see addOns and REACHY_MINI.
   }
-  return out.sort((a, b) => Number(b.museUses) - Number(a.museUses) || Number(b.official) - Number(a.official));
+  return out.sort((a, b) =>
+    Number(b.museUses) - Number(a.museUses)
+    || Number(b.official) - Number(a.official)
+    || Number(b.id === FIRST_BOARD[id]) - Number(a.id === FIRST_BOARD[id]),
+  );
 }
 
 export const bodyCopy = {
   en: {
     title: "Give your AI eyes, ears, a voice and a body · Hackshop",
     description:
-      "What a camera, microphone, speaker or robot body lets your AI do, which Muse boards already have each one, and what to add if yours doesn't.",
+      "Try four AI hardware projects, from tracking a blue cube with a Raspberry Pi camera to making a Stack-Chan robot nod. Compare Muse boards, firmware and build guides.",
     lead: "Give your AI",
     accessible: "Give your AI eyes, ears, a voice and a body.",
     lede:
-      "Each sense is one part: a camera, a microphone, a speaker or motors. Here is what each one lets your AI do, the boards that already have it, and what to add if yours doesn't.",
+      "Track a moving object, ask a question, hear a reply or make a robot nod. Choose a project to see the hardware, the setup and a first test.",
     pause: "Pause",
     play: "Play",
     list: "Senses",
     see: "Jump to it",
-    boardsHave: "Boards that already have it",
-    museUsesNot: "on the board, not used by Muse yet",
+    boardsHave: "Boards with this hardware",
+    speakerOutput: "Boards with speaker output",
+    museUsesNot: "Muse cannot use this camera",
     experimental: "experimental",
-    add: "If your board doesn't have it",
-    related: "Ideas and guides",
+    add: "Build with other parts",
+    related: "More projects",
     useLabel: "Idea",
     guideLabel: "Build guide",
     communityLabel: "Community build",
-    stackchanHeading: "The robot pictured: M5Stack StackChan",
+    stackchanHeading: "Inside the Stack-Chan K151",
     stackchanBody:
-      "StackChan is M5Stack's $99 desk robot: a CoreS3 screen head that turns and nods on a two-servo base. Its firmware is open source (MIT), and the Muse Gadget SDK has a StackChan build that moves while Muse listens and talks.",
-    stackchanLink: "How to make StackChan a Muse body",
-    reachyHeading: "Or a bigger robot: Reachy Mini",
+      "The head holds its position while listening. It can tilt while thinking and nod while speaking. Compare the kit’s base, power and connectors with your hardware before choosing firmware for a custom robot.",
+    stackchanLink: "Read the Stack-Chan hardware notes",
+    reachyHeading: "Another robot to consider · Reachy Mini",
     reachyBody:
-      "Reachy Mini is an open-source desktop robot from Hugging Face and Pollen Robotics: a moving head with antennas on a small base. It isn't a Muse board, but it already has all four senses.",
-    reachySource: "Source: official Reachy Mini page, checked",
+      "Reachy Mini combines a camera, microphones, speaker and moving head. It uses its own software. Choose the wireless kit for standalone operation or Lite if you want to use your computer.",
+    reachySource: "Prices checked on the official Reachy Mini page on",
     reachyLink: "See Reachy Mini on pollen-robotics.com",
     priceNote: "Price on the official page",
     breadcrumbHome: "Hackshop",
@@ -327,31 +371,32 @@ export const bodyCopy = {
   ja: {
     title: "AIに目と耳と声と体を｜カメラ・マイク・スピーカー｜Hackshop",
     description:
-      "カメラ、マイク、スピーカー、ロボットの体で AI にできること、それぞれを最初から備えた Muse 対応ボード、足りない場合に追加する部品をまとめました。",
+      "Raspberry Pi の追尾カメラから、ボタンで話せる Muse 端末、うなずくスタックチャンまで。4 つの作例で必要な部品や対応ボード、組み立て手順、動作確認の方法を紹介します。",
     lead: "AIに",
     accessible: "AIに目と耳と声と体を。",
     lede:
-      "感覚ひとつにつき部品ひとつ。カメラ、マイク、スピーカー、モーターです。それぞれで AI に何ができるか、最初から備えたボード、足りないときに追加するものを紹介します。",
+      "動くものを追うカメラ、話しかけると声で答える端末、うなずくロボット。やりたいことを選ぶと、必要な部品や設定方法、最初に試すことがわかります。",
     pause: "一時停止",
     play: "再生",
     list: "感覚",
     see: "詳しく見る",
-    boardsHave: "最初から備えているボード",
-    museUsesNot: "搭載済み・Muse は未対応",
+    boardsHave: "この部品を搭載したボード",
+    speakerOutput: "スピーカー出力のあるボード",
+    museUsesNot: "Muse では撮影不可",
     experimental: "試験的",
-    add: "ボードに無い場合は",
-    related: "アイデアとガイド",
+    add: "ほかの部品を使う場合",
+    related: "関連する作例",
     useLabel: "アイデア",
     guideLabel: "製作ガイド",
     communityLabel: "コミュニティ作例",
-    stackchanHeading: "写真のロボット: M5Stack StackChan",
+    stackchanHeading: "スタックチャン K151 の仕組み",
     stackchanBody:
-      "StackChan は M5Stack の 99 ドルの卓上ロボットです。CoreS3 の画面が頭になり、2 つのサーボで首を振ったりうなずいたりします。ファームウェアはオープンソース（MIT）で、Muse Gadget SDK には Muse が聞いて話すあいだに動く StackChan 用ビルドがあります。",
-    stackchanLink: "StackChan を Muse の体にする方法",
-    reachyHeading: "もっと大きなロボットなら: Reachy Mini",
+      "話を聞いている間は首の向きを保ち、考えるときに首をかしげ、話すときにうなずきます。自作のロボットに使いたい場合は、台座や電源、端子がキットとどう違うかを先に確認しましょう。",
+    stackchanLink: "スタックチャンの仕様と注意点を読む",
+    reachyHeading: "もう一つの選択肢、Reachy Mini",
     reachyBody:
-      "Reachy Mini は Hugging Face と Pollen Robotics によるオープンソースの卓上ロボットです。アンテナ付きの頭が小さな台座の上で動きます。Muse 対応ボードではありませんが、4 つの感覚をすべて備えています。",
-    reachySource: "出典: Reachy Mini 公式ページ（確認日",
+      "Reachy Mini は、カメラ・マイク・スピーカーと動く頭部を備え、独自のソフトウェアで動きます。単体で使うならワイヤレス版、パソコンにつなぐなら Lite が選べます。",
+    reachySource: "Reachy Mini 公式サイト（価格確認日",
     reachyLink: "pollen-robotics.com で Reachy Mini を見る",
     priceNote: "公式ページの価格",
     breadcrumbHome: "Hackshop",
@@ -369,5 +414,5 @@ export const USE_NAMES: Record<string, Text> = {
   "muse-stopwatch": { en: "Muse Stopwatch in your pocket", ja: "ポケットの Muse ストップウォッチ" },
   "claude-lamp": { en: "Claude desk signal", ja: "Claude 卓上サイン" },
   "push-to-talk-remote": { en: "Push-to-talk remote", ja: "プッシュトゥトーク・リモコン" },
-  "old-echo-muse-speaker": { en: "Muse in an old Echo", ja: "古い Echo で Muse" },
+  "old-echo-muse-speaker": { en: "Echo Show 5, 2nd gen · expert only, brick risk", ja: "Echo Show 5 第2世代（上級者向け・起動しなくなるリスクあり）" },
 };

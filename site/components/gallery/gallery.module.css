@@ -41,7 +41,7 @@
 .cardText > span { color: var(--sub); font-size: .78rem; }
 .cardText h3 { margin: .12rem 0; font-size: clamp(1rem,1.45vw,1.26rem); letter-spacing: -.02em; line-height: 1.35; overflow-wrap: anywhere; }
 .cardText h3 a { color: var(--text); text-decoration: none; }
-.guideLink { color: var(--accent) !important; display: inline-flex; align-items: center; min-height: 40px; font-size: .87rem; }
+.guideLink { color: var(--accent) !important; display: inline-flex; align-items: center; min-height: 44px; font-size: .87rem; }
 .empty { padding: 1rem 0 2rem; }
 .inspector { padding: 0; max-width: min(740px, calc(100% - 20px)); width: 100%; max-height: 92dvh; margin: auto; border: 1px solid #717f72; border-radius: 14px; background: var(--hs-panel-raised); color: var(--text); overscroll-behavior: contain; }
 .inspector::backdrop { background: #050a07cb; }

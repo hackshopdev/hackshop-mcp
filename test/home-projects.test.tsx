@@ -52,6 +52,12 @@ describe("home project cards data", () => {
         const useCase = useCaseFor(card.slug)!;
         expect(card.price).toBe(useCasePriceLabel(useCase, locale));
         const device = catalog.find((d) => d.id === useCase.featured)!;
+        if (useCase.referenceBoard) {
+          // The catalog board in a concept render can differ from the firmware target.
+          expect(card.board).toBe(useCase.referenceBoard);
+          expect(card.buy).toBeNull();
+          continue;
+        }
         const allowed = [device.buy_url, useCase.buy?.url, ...JAPANESE_SELLERS.filter((s) => s.deviceId === useCase.featured).map((s) => s.url)];
         if (card.buy) {
           expect(allowed, card.slug).toContain(card.buy.href);

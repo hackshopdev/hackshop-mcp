@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/lib/page-metadata";
+import { UseCaseLinks } from "@/components/use-cases/UseCases";
 import { CollectionCover } from "@/components/editorial/CollectionCover";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -23,6 +24,7 @@ export default function ResourcesPage() {
             Pick a board, price the parts and find a first project for hardware you already own. Each guide links to the sources behind its recommendations.
           </p>
         </header></CollectionCover>
+        <UseCaseLinks locale="en" source="resources" />
         <Link
           className={`${styles.card} ${styles.pillar}`}
           href="/muse"

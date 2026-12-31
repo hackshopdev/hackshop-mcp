@@ -220,14 +220,7 @@ export const START_HERE: Readonly<Record<string, StartHereCopy>> = {
   },
 };
 
-/** Project pages whose featured board's build plan is the whole project, so the hero can start it. */
-export const STARTABLE_USES: ReadonlySet<string> = new Set([
-  "fridge-calendar",
-  "desk-buddy",
-  "ai-charm",
-  "muse-stopwatch",
-  "push-to-talk-remote",
-]);
+export { STARTABLE_USES } from "./uses/build";
 
 /** The full Japanese setup guide for a board, linked from a saved Japanese build. */
 export const JAPANESE_SETUP_GUIDES: Readonly<Record<string, string>> = {

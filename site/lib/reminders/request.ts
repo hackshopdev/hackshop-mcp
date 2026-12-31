@@ -1,5 +1,6 @@
 import { benchProjects } from "../bench-projects";
 import { buildPlanForProject } from "../build-plan-data";
+import { useBuildForProject } from "../uses/build";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -11,7 +12,8 @@ export function emailLooksValid(email: string): boolean {
 
 /** Keep `source` only when it names a guide; it can otherwise hold anything a page put there. */
 export function guideSource(deviceId: string, source: unknown): string | null {
-  return benchProjects.some((item) => item.slug === source && item.device === deviceId) ? (source as string) : null;
+  const bench = benchProjects.find(item => item.slug === source && item.device === deviceId);
+  return bench?.slug ?? useBuildForProject(deviceId, source)?.source ?? null;
 }
 
 /** Only step ids that exist in this build's plan. */

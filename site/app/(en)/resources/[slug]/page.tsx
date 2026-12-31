@@ -172,6 +172,12 @@ export default async function ResourceArticle({ params }: Props) {
         <BuildShort path={`/resources/${post.slug}`} locale="en" />
         <div className={styles.articleLayout}>
           <article className={styles.article}>
+            {post.slug === "muse-on-a-raspberry-pi" && (
+              <aside>
+                <strong>What will you do with the Pi?</strong>
+                <p>For files and commands, follow the Linux steps below. For a morning printer, <Link href="/use-cases/print-your-calendar#sample">try a sample agenda</Link> before connecting a calendar. For a button and a screen, <Link href="/use-cases/muse-assistant#compare">compare Muse devices</Link>.</p>
+              </aside>
+            )}
             <HardwareGuideMedia slug={post.slug} />
             <div dangerouslySetInnerHTML={{ __html: withArticlePictures(post.slug, post.bodyHtml, "en") }} />
             <div className={styles.convMobileWrap}>

@@ -42,6 +42,43 @@ function validProject(overrides: Record<string, unknown> = {}) {
 }
 
 describe("projects API", () => {
+  function enableAccount() {
+    process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = "pk_test";
+    authMock.mockResolvedValue({ userId: "user_123", getToken: vi.fn(async () => "jwt") });
+    Object.assign(globalThis, { __clerkAuthMock: authMock, __supabaseCreateClientMock: createClientMock });
+  }
+
+  it("distinguishes a confirmed missing record from a failed lookup", async () => {
+    enableAccount();
+    const query = {
+      select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockResolvedValueOnce({ data: null, error: null })
+        .mockResolvedValueOnce({ data: null, error: { message: "unavailable" } }),
+    };
+    createClientMock.mockReturnValue({ from: () => query });
+    const { GET } = await import("../site/app/api/projects/[id]/route");
+    const lookup = () => GET(new Request("https://www.hackshop.dev/api/projects/test"), {
+      params: Promise.resolve({ id: validProject().id }),
+    });
+    const missing = await lookup();
+    expect(missing.status).toBe(404);
+    expect(await missing.json()).toEqual({ error: "project_not_found" });
+    expect(query.eq).toHaveBeenCalledWith("user_id", "user_123");
+    expect((await lookup()).status).toBe(500);
+  });
+
+  it.each([[0, true], [1, false], [null, false]])("requires exact full account count %s to confirm absences", async (count, complete) => {
+    enableAccount();
+    const query = {
+      select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(),
+      order: async () => ({ data: [], count, error: null }),
+    };
+    createClientMock.mockReturnValue({ from: () => query });
+    const { GET } = await import("../site/app/api/projects/route");
+    expect(await (await GET()).json()).toEqual({ projects: [], complete });
+    expect(query.select).toHaveBeenCalledWith("*", { count: "exact" });
+  });
+
   it("returns 503 when sync is disabled", async () => {
     const { POST } = await import("../site/app/api/projects/route");
     const response = await POST(jsonRequest(validProject()));

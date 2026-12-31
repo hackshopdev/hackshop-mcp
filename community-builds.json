@@ -3232,7 +3232,7 @@
       "browser-flashing"
     ],
     "est_cost_usd": null,
-    "cost_note": "We have not checked a total for the breadboard parts. Hackshop’s December 24 price check has the DevKitC-1 at $20 and the ready-made StackChan at $99.",
+    "cost_note": "We have not checked a total for the breadboard parts. Hackshop’s December 24 price check put the ready-made StackChan at $99.",
     "last_activity": "2026-12-30",
     "community": "large",
     "checked_at": "2026-12-30",
@@ -3472,8 +3472,12 @@
       ],
       "steps": [
         {
-          "text": "Install the Omi app on your phone, create an account and allow the permissions it asks for.",
+          "text": "Install the Omi app on your phone, create an account and review the requested permissions.",
           "source_url": "https://help.omi.me/en/articles/13135362-first-steps"
+        },
+        {
+          "text": "Before recording, review how your audio is shared. In Settings, open Developer Settings, then Transcription. To use your own provider, choose it and turn off “Send raw audio to Omi”. Transcripts still go to Omi, as do recordings saved on the pendant away from your phone.",
+          "source_url": "https://docs.omi.me/doc/get_started/byok_and_custom_transcription.md"
         },
         {
           "text": "Charge the pendant and press its button until it vibrates. A red light means it is ready to pair. Scan for it inside the app; the light turns blue when connected.",
@@ -3490,10 +3494,6 @@
         {
           "text": "To connect an agent, open Settings, Connect an Agent, and paste the prompt marked “MCP with sign-in” into Claude Code, Codex or Cursor. Approve the sign-in in your browser.",
           "source_url": "https://docs.omi.me/doc/developer/mcp/setup.md"
-        },
-        {
-          "text": "To keep raw audio off Omi’s servers, open Settings, Developer Settings, Transcription, choose a provider and turn off “Send raw audio to Omi”. Transcripts are still sent.",
-          "source_url": "https://docs.omi.me/doc/get_started/byok_and_custom_transcription.md"
         }
       ],
       "problems": [
@@ -3577,11 +3577,8 @@
     "skills": [
       "desktop-app-install"
     ],
-    "est_cost_usd": [
-      30,
-      42
-    ],
-    "cost_note": "Hackshop’s December 24 price check had the 1.75-inch Waveshare boards at $30 to $42. The app is free and also runs without a device.",
+    "est_cost_usd": null,
+    "cost_note": "The desktop app is free and runs without a board. For a 1.75-inch display, check the price of the B or C variant you plan to use.",
     "last_activity": "2026-12-30",
     "community": "small",
     "checked_at": "2026-12-30",
@@ -3833,7 +3830,7 @@
           "source_url": "https://tinyengineer.dev/build/setup/"
         },
         {
-          "text": "In your coding project’s folder, run npx -y tiny-engineer setup. In Codex, mark the new hooks as trusted.",
+          "text": "In your coding project’s folder, run npx -y tiny-engineer setup. In Codex, review the new hooks before deciding whether to trust them.",
           "source_url": "https://tinyengineer.dev/build/setup/"
         }
       ],
@@ -3991,7 +3988,7 @@
       ],
       "steps": [
         {
-          "text": "Check that your board is the V2 with the CO5300 screen. On a Mac or Linux computer, install ESP-IDF 5.5.6 with ESP32-S3 support.",
+          "text": "Check that your board is the Waveshare ESP32-S3-Touch-AMOLED-1.8 V2 with the CO5300 screen. On a Mac or Linux computer, install ESP-IDF 5.5.6 with ESP32-S3 support.",
           "source_url": "https://github.com/openai/openai-live-esp32/blob/main/examples/waveshare/README.md"
         },
         {
@@ -4162,7 +4159,7 @@
       ],
       "steps": [
         {
-          "text": "Read the version printed on the back. These steps are for V1.1 and V1.2. V1.0 needs four pins swapped, and V2.0 has a newer chip.",
+          "text": "Read the version on the back of your CrowPanel Advanced 9-inch panel. These steps are for V1.1 and V1.2. V1.0 needs four pins swapped, and V2.0 has a newer chip.",
           "source_url": "https://github.com/vespassassina/crowpanel-ha#hardware-versions"
         },
         {
@@ -4335,23 +4332,23 @@
       ],
       "steps": [
         {
-          "text": "Format a microSD card as FAT32 with an MBR partition table, not exFAT, and put it in the device.",
+          "text": "For Inkdeck, back up the microSD card before formatting it as FAT32 with an MBR partition table. Insert the card into the T-Deck Max.",
           "source_url": "https://github.com/hasmeni/inkdeck#what-you-need"
         },
         {
-          "text": "For Inkdeck: plug the T-Deck Max into a computer, open max.mcore.one/inkdeck.html in Chrome or Edge, choose Inkdeck and press Install.",
+          "text": "For Inkdeck, plug the T-Deck Max into a computer, open max.mcore.one/inkdeck.html in Chrome or Edge, choose Inkdeck and press Install.",
           "source_url": "https://github.com/hasmeni/inkdeck#build-and-flash"
         },
         {
-          "text": "Open the Wi-Fi tile and visit http://inkdeck.local on your phone or computer to add books and calendar files.",
+          "text": "In Inkdeck, open the Wi-Fi tile and visit http://inkdeck.local on your phone or computer to add books and calendar files.",
           "source_url": "https://github.com/hasmeni/inkdeck#features"
         },
         {
-          "text": "For Meck instead: download a file starting with meck_max and ending in -merged.bin from its Releases page.",
+          "text": "For Meck, skip the Inkdeck steps. Download a file starting with meck_max and ending in -merged.bin from its Releases page.",
           "source_url": "https://github.com/pelgraine/Meck#flashing-firmware"
         },
         {
-          "text": "Open flasher.meshcore.io, select Custom Firmware, choose that file and press Flash. Do not rename the file.",
+          "text": "For Meck, open flasher.meshcore.io, select Custom Firmware, choose that file and press Flash. Do not rename the file.",
           "source_url": "https://github.com/pelgraine/Meck#first-time-flash-merged-firmware"
         }
       ],
@@ -4485,7 +4482,7 @@
           "source_url": "https://github.com/aklofas/kicad-happy#-install"
         },
         {
-          "text": "Then run /plugin install kicad-happy@kicad-happy. In Codex, ask its skill installer to add the same GitHub address.",
+          "text": "In Claude Code, run /plugin install kicad-happy@kicad-happy. If you use Codex, ask its skill installer to add aklofas/kicad-happy from GitHub.",
           "source_url": "https://github.com/aklofas/kicad-happy#-install"
         },
         {

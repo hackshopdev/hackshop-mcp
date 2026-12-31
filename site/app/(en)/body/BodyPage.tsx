@@ -63,7 +63,9 @@ export function bodyJsonLd(locale: BodyLocale) {
         hasPart: SENSES.map((sense) => ({
           "@type": "WebPageElement",
           name: sense.part[locale],
+          description: sense.does[locale],
           url: `${url}#${sense.id}`,
+          mainEntity: { "@type": "WebPage", name: sense.first.title[locale], url: origin + (locale === "ja" ? "/ja" : "") + sense.first.path },
         })),
       },
     ],
@@ -73,6 +75,7 @@ export function bodyJsonLd(locale: BodyLocale) {
 export function BodyPage({ locale, rows }: { locale: BodyLocale; rows: SenseBoardInput[] }) {
   const copy = bodyCopy[locale];
   const ja = locale === "ja";
+  const prefix = ja ? "/ja" : "";
   const guideBySlug = new Map(guides.map((g) => [g.slug, g]));
 
   return (
@@ -84,34 +87,62 @@ export function BodyPage({ locale, rows }: { locale: BodyLocale; rows: SenseBoar
         accessible={copy.accessible}
         labels={{ pause: copy.pause, play: copy.play, list: copy.list, see: copy.see }}
         lang={locale}
-        before={<p key="eyebrow" className={styles.eyebrow}>{ja ? "カメラ・マイク・スピーカー・モーター" : "Camera · microphone · speaker · motors"}</p>}
+        before={<p className={styles.eyebrow}>{ja ? "AI 工作の入門ガイド" : "AI hardware projects"}</p>}
       >
-        <div key="intro">
         <p className={styles.lede}>{copy.lede}</p>
         <div className={styles.actions}>
-          <Link className={styles.primary} href={ja ? "/ja#start" : "/#start"}>
-            {ja ? "条件からボードを探す" : "Find a board"}
-          </Link>
-          <a className={styles.secondary} href="#stackchan">
-            {ja ? "StackChanロボットを見る" : "See the StackChan robot"}
+          <a className={styles.primary} href="#projects">
+            {ja ? "作例を選ぶ" : "Choose a project"}
           </a>
-        </div>
+          <Link className={styles.secondary} href={`${prefix}/use-cases/muse-assistant`}>
+            {ja ? "Muse 端末を比較する" : "Compare Muse devices"}
+          </Link>
         </div>
       </RotatingHero>
 
+      <nav id="projects" className={styles.projects} aria-labelledby="projects-h">
+        <h2 id="projects-h">{ja ? "最初に何を試したいですか？" : "What would you like to try first?"}</h2>
+        <ul>
+          {SENSES.map(sense => (
+            <li key={sense.id}>
+              <a href={`#${sense.id}`}>
+                <span className={styles.eyebrow}>{sense.part[locale]} <span aria-hidden="true">↓</span></span>
+                <strong>{sense.first.title[locale]}</strong>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <Link className={styles.planner} href={`${prefix}/#start`}>
+          {ja ? "必要な機能や予算からボードを探す" : "Find a board by features and budget"} →
+        </Link>
+      </nav>
+
       {SENSES.map((sense) => {
-        const boards = boardsForSense(sense.id, rows);
+        const firstHref = prefix + sense.first.path;
+        const boards = boardsForSense(sense.id, rows).filter(board => boardHref(board.id, locale) !== firstHref);
         return (
           <section key={sense.id} id={sense.id} className={styles.sense} aria-labelledby={`${sense.id}-h`}>
             <div className={styles.senseHead}>
-              <p className={styles.eyebrow}>{ja ? `${sense.word.ja}` : sense.word.en.replace(/^a /, "")}</p>
-              <h2 id={`${sense.id}-h`}>{sense.part[locale]}</h2>
-              <p className={styles.does}>{sense.does[locale]}</p>
-              <p className={styles.status}>{sense.status[locale]}</p>
+              <div>
+                <p className={styles.eyebrow}>{sense.part[locale]}</p>
+                <h2 id={`${sense.id}-h`}>{sense.first.title[locale]}</h2>
+                <p className={styles.does}>{sense.does[locale]}</p>
+                <Link className={styles.primary} href={firstHref}>
+                  {sense.first.action[locale]} →
+                </Link>
+              </div>
+              <div className={styles.status}>
+                <h3>{ja ? "Muse で使うには" : "Using this with Muse"}</h3>
+                <p>{sense.status[locale]}</p>
+                <a href={sense.sdkDoc} rel="noopener" target="_blank">
+                  {ja ? "Muse SDK の資料（英語）" : "Muse SDK documentation"} ↗
+                </a>
+              </div>
             </div>
+            {sense.id === "body" ? <StackChan locale={locale} /> : null}
             {boards.length ? (
               <div className={styles.boardBlock}>
-                <h3>{copy.boardsHave}</h3>
+                <h3>{sense.id === "voice" ? copy.speakerOutput : copy.boardsHave}</h3>
                 <BoardList boards={boards.slice(0, BOARDS_SHOWN)} locale={locale} />
                 {boards.length > BOARDS_SHOWN ? (
                   <details className={styles.more}>
@@ -166,11 +197,15 @@ export function BodyPage({ locale, rows }: { locale: BodyLocale; rows: SenseBoar
                 </ul>
               </div>
             </div>
-            {sense.id === "body" ? <StackChan locale={locale} /> : null}
             {sense.id === "body" ? <ReachyMini locale={locale} /> : null}
+            <a className={styles.back} href="#projects">↑ {ja ? "作例の一覧に戻る" : "Back to projects"}</a>
           </section>
         );
       })}
+      <nav className={styles.actions} aria-label={ja ? "ほかの作例とガイド" : "More projects and guides"}>
+        <Link className={styles.secondary} href={`${prefix}/uses`}>{ja ? "すべての作例" : "All projects"} →</Link>
+        <Link className={styles.secondary} href={`${prefix}/guides`}>{ja ? "製作ガイド一覧" : "All build guides"} →</Link>
+      </nav>
     </div>
   );
 }
@@ -198,9 +233,12 @@ function StackChan({ locale }: { locale: BodyLocale }) {
     <aside className={styles.reachy} id="stackchan" aria-labelledby="stackchan-h">
       <h3 id="stackchan-h">{copy.stackchanHeading}</h3>
       <p>{copy.stackchanBody}</p>
-      <Link className={styles.secondary} href={`${ja ? "/ja" : ""}/reverse-engineering/m5stack-stackchan-muse-body`}>
-        {copy.stackchanLink} →
-      </Link>
+      <div className={styles.actions}>
+        {ja && <Link className={styles.secondary} href="/ja/resources/stackchan-muse">日本語で導入・復旧手順を読む →</Link>}
+        <Link className={styles.secondary} href={`${ja ? "/ja" : ""}/reverse-engineering/m5stack-stackchan-muse-body`}>
+          {copy.stackchanLink} →
+        </Link>
+      </div>
     </aside>
   );
 }

@@ -25,7 +25,7 @@
   height: 10px;
   accent-color: var(--hs-accent);
 }
-.task { scroll-margin-top: 90px; }
+.task { min-width: 0; scroll-margin-top: 8px; }
 .task label {
   display: flex;
   align-items: center;
@@ -44,6 +44,34 @@
   accent-color: var(--hs-accent);
 }
 .task p { margin: 0; font-size: 0.9rem; color: var(--hs-soft); line-height: 1.55; }
+.board {
+  margin: 6px 0 12px;
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  background: var(--hs-panel);
+  border-radius: 9px;
+  line-height: 1.45;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.board strong { display: block; margin-bottom: 4px; font-weight: 650; }
+.board span { color: var(--hs-accent-text); }
+.board button {
+  padding: 8px 12px;
+  border: 1px solid var(--hs-line-strong);
+  border-radius: 8px;
+  background: var(--hs-panel-raised);
+  color: var(--hs-text);
+  font: inherit;
+  font-weight: 650;
+  min-height: 44px;
+  cursor: pointer;
+}
+.board button:hover { border-color: var(--hs-accent); }
 .panel a {
   display: inline-flex;
   align-items: center;

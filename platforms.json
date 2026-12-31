@@ -1828,7 +1828,7 @@
           "round_display": false,
           "display_in": 2
         },
-        "note": "A CoreS3 on M5Stack's pan/tilt robot base: the head nods and turns with Muse's listening, thinking and speaking states, and 12 RGB LEDs in the base glow with them. PWR is push-to-talk. Servo torque lets go at idle to save the 550 mAh base battery.",
+        "note": "A CoreS3 on M5Stack's motorized base. The head holds its position while listening, tilts while thinking and can nod while speaking. The base has 12 RGB LEDs and a 550 mAh battery. PWR is push-to-talk. At idle, the head centers and the servos release.",
         "difficulty": {
           "level": "green",
           "why": "A USB-C data cable and one flash command over the CoreS3's own USB."

@@ -168,9 +168,12 @@ export function BoardTable({ rows, totals, locale }: { rows: MuseBoardRow[]; tot
                   <td className={styles.short}>{row.imageLabel ? (locale === "ja" ? IMAGE_JA[row.imageLabel] : row.imageLabel) : <NoValue locale={locale} />}</td>
                   <YesNo value={f.touch === true} locale={locale} />
                   <YesNo value={f.camera === true} locale={locale} />
-                  <YesNo value={f.air_sensors === true} locale={locale} />
+                  {f.air_sensors === "temperature-humidity"
+                    ? <td>{locale === "ja" ? "温湿度のみ" : "Temperature and humidity only"}</td>
+                    : <YesNo value={f.air_sensors === true} locale={locale} />}
                   <YesNo value={f.home_tunnel === true} locale={locale} />
-                  <td>{row.printables[0] ? <a href={`#${id}`}>{t.stand}</a> : <NoValue locale={locale} />}</td>
+                  <td>{row.printables.some(part => part.part === "desk-stand")
+                    ? <a href={`#stand-${id}`}>{t.stand}</a> : <NoValue locale={locale} />}</td>
                 </tr>
               );
             })}
@@ -284,7 +287,7 @@ function Printables({ row, locale }: { row: MuseBoardRow; locale: Locale }): Rea
     );
   }
   return row.printables.map((part) => (
-    <div className={styles.print} key={part.urls.fab}>
+    <div className={styles.print} key={part.urls.fab} id={part.part === "desk-stand" ? `stand-${row.device.id}` : undefined}>
       <h4>{t.printable}</h4>
       <img src={part.urls.svg} alt={t.preview(name)} loading="lazy" decoding="async" width={400} height={300} />
       <p className={catalogue.meta}>

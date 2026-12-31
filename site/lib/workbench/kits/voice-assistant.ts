@@ -4,7 +4,7 @@ import type { Kit, Vec3 } from "../types";
 import { COLOR, GROUND_GLOW, numbered, printedParts } from "./shared";
 
 const SEEED = "https://www.seeedstudio.com";
-const KIT = `${SEEED}/ReSpeaker-Lite-Voice-Assistant-Kit-Full-Kit-of-2-Mic-Array-pre-soldered-XIAO-ESP32S3-Mono-Enclosed-Speaker-and-Enclosure.html`;
+const BOARD = `${SEEED}/ReSpeaker-Lite-Voice-Assistant-Kit-p-5929.html`;
 const GUIDE = "/robot-guides/voice-assistant";
 
 // The XIAO hangs upside down under the microphone board, USB-C towards +x.
@@ -46,7 +46,7 @@ export const voice: Kit = {
   printed: printedParts(data.printed),
   skinMm: 0.8,
   bom: [
-    { sku: "BOARD", name: "reSpeaker Lite with pre-soldered XIAO ESP32S3", use: "Microphones, audio chip and controller", need: 1, pack: 1, price: 29.9, url: KIT, checked: "2026-12-24", codes: ["BOARD"] },
+    { sku: "BOARD", name: "reSpeaker Lite with pre-soldered XIAO ESP32S3", use: "Microphones, audio chip and controller", need: 1, pack: 1, price: 29.9, url: BOARD, checked: "2026-12-31", codes: ["BOARD"] },
     { sku: "SPEAKER", name: "Mono enclosed speaker, 4 ohm 5 W", use: "Plugs into the SPK socket", need: 1, pack: 1, price: 2, url: `${SEEED}/Mono-Enclosed-Speaker-4R-5W-p-5931.html`, checked: "2026-10-07", codes: ["SPEAKER"] },
     { sku: "CASE", name: "Acrylic enclosure with studs, screws, foam and feet", use: "The case around the speaker", need: 1, pack: 1, price: 5, url: `${SEEED}/Acrylic-Speaker-DIY-Kit-for-Respeaker-Lite-p-5937.html`, checked: "2026-10-07", codes: ["CASE"] },
   ],

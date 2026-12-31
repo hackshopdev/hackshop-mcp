@@ -1,6 +1,7 @@
 import { SEEED_MODEL_CREDIT } from "../render-credits";
 import type { DifficultyLevel } from "../ui/difficulty";
 import type { UsesLocale } from "./community";
+import { startableUse } from "./build";
 import slugList from "./slugs.json";
 
 // "Put your AI on something": one entry per use case. Each page leads with
@@ -57,7 +58,15 @@ export interface UseCase {
   ai: Text;
   /** Catalog device id of the featured board. */
   featured: string;
-  alternatives: Array<{ device: string; href: string; note: Text }>;
+  /** The catalog model in the image is only a comparison when the reference firmware targets a different board. */
+  referenceBoard?: string;
+  alternatives: Array<{
+    device: string;
+    href: string;
+    note: Text;
+    /** Comparisons explain incompatibility. A prototype is a separate, untested build idea. */
+    fit?: "comparison" | "prototype";
+  }>;
   extras: List;
   difficulty: { level: DifficultyLevel; note: Text };
   /** The catalog's setup time is for the Muse build, not this firmware. */
@@ -134,10 +143,9 @@ const DATA_CABLE: Text = {
 
 export const USE_CASES: UseCase[] = [
   {
-    slug: "fridge-calendar",
+    ...startableUse("fridge-calendar"),
     word: { en: "on your fridge", ja: "冷蔵庫に" },
     title: { en: "Put your AI on your fridge.", ja: "AIを、冷蔵庫に。" },
-    projectTitle: { en: "Make a family calendar", ja: "家族のカレンダーを作る" },
     tagline: {
       en: "A paper-like screen for the family's day that your AI keeps up to date.",
       ja: "家族の一日を、紙のように読める画面に。更新はAIにまかせます。",
@@ -182,7 +190,6 @@ export const USE_CASES: UseCase[] = [
       en: "Muse, Meta's assistant, through the open-source Muse Gadget SDK. Community versions use Claude, Grok or Gemini.",
       ja: "MetaのアシスタントMuse（オープンソースのMuse Gadget SDK経由）。コミュニティではClaude、Grok、Geminiを使った作例もあります。",
     },
-    featured: "seeed-reterminal-e1001",
     alternatives: [
       {
         device: "seeed-reterminal-e1002",
@@ -191,6 +198,7 @@ export const USE_CASES: UseCase[] = [
       },
       {
         device: "seeed-reterminal-sticky",
+        fit: "prototype",
         href: "/displays/sticky-calendar",
         note: {
           en: "The small one: Hackshop's open calendar firmware for the $49.90 Sticky's 3.97-inch e-paper. Compiles and passes parser tests; not yet run on a physical Sticky.",
@@ -199,6 +207,7 @@ export const USE_CASES: UseCase[] = [
       },
       {
         device: "apple-ipad-mini-4",
+        fit: "prototype",
         href: "/displays/kitchen-calendar",
         note: {
           en: "Have an old iPad mini 4? Hackshop's kitchen calendar guide uses Safari and a Mac instead. Digital prototype, not built yet.",
@@ -229,10 +238,9 @@ export const USE_CASES: UseCase[] = [
     related: ["desk-buddy", "muse-stopwatch", "old-echo-muse-speaker"],
   },
   {
-    slug: "desk-buddy",
+    ...startableUse("desk-buddy"),
     word: { en: "on your desk", ja: "机の上に" },
     title: { en: "Put your AI on your desk.", ja: "AIを、机の上に。" },
-    projectTitle: { en: "Build a desk buddy you can talk to", ja: "話しかけられる机の相棒を作る" },
     tagline: {
       en: "A small desk companion you can talk to, with a face on its screen.",
       ja: "話しかけられる小さな相棒を机に。画面に顔が出ます。",
@@ -275,7 +283,6 @@ export const USE_CASES: UseCase[] = [
       en: "Muse through the Muse Gadget SDK. Stack-chan builds below use Claude, Gemini Live or a self-hosted Hermes agent.",
       ja: "Muse Gadget SDK経由のMuse。下のスタックチャンの作例では、Claude、Gemini Live、自前のHermesエージェントが使われています。",
     },
-    featured: "m5stack-cores3",
     alternatives: [
       {
         device: "m5stack-stackchan",
@@ -317,10 +324,9 @@ export const USE_CASES: UseCase[] = [
     related: ["ai-charm", "push-to-talk-remote", "claude-lamp"],
   },
   {
-    slug: "ai-charm",
+    ...startableUse("ai-charm"),
     word: { en: "on your keychain", ja: "キーホルダーに" },
     title: { en: "Put your AI on your keychain.", ja: "Muse Charmのような丸型AIチャームを自作する" },
-    projectTitle: { en: "Hang your AI on your keys", ja: "丸型AIチャームを自作する" },
     tagline: {
       en: "A round, glowing charm with an animated face. Press, talk, and it answers.",
       ja: "Waveshare 1.75Cを使った自作例です。まずは机の上で話しかけて、丸い画面にMuseの返事が出るか確かめます。",
@@ -363,7 +369,6 @@ export const USE_CASES: UseCase[] = [
       en: "Muse through the Muse Gadget SDK. The community charm below uses Gemini.",
       ja: "Muse Gadget SDK経由のMuse。下のコミュニティの作例ではGeminiが使われています。",
     },
-    featured: "waveshare-esp32-s3-touch-amoled-1-75c",
     alternatives: [
       {
         device: "m5stack-stopwatch",
@@ -397,10 +402,9 @@ export const USE_CASES: UseCase[] = [
     related: ["muse-stopwatch", "push-to-talk-remote", "desk-buddy"],
   },
   {
-    slug: "muse-stopwatch",
+    ...startableUse("muse-stopwatch"),
     word: { en: "in your pocket", ja: "ポケットに" },
     title: { en: "Put your AI in your pocket.", ja: "AIを、ポケットに。" },
-    projectTitle: { en: "Carry Muse in your pocket", ja: "Museをポケットに入れて持ち歩く" },
     tagline: {
       en: "A round-screen pocket remote for Muse, with real buttons.",
       ja: "ボタン付きの丸い画面で、Museをポケットに。",
@@ -443,7 +447,6 @@ export const USE_CASES: UseCase[] = [
       en: "Muse through the Muse Gadget SDK. One community build below adds an Irodori TTS voice.",
       ja: "Muse Gadget SDK経由のMuse。下の作例の一つは、声にIrodori TTSを使っています。",
     },
-    featured: "m5stack-stopwatch",
     alternatives: [
       {
         device: "waveshare-esp32-s3-touch-amoled-1-75c",
@@ -475,16 +478,16 @@ export const USE_CASES: UseCase[] = [
     title: { en: "A desk signal that lights up when Claude needs you.", ja: "Claudeに呼ばれたら光って知らせる卓上サイン。" },
     projectTitle: { en: "Know when Claude needs you", ja: "Claudeに呼ばれたらすぐ気づく" },
     tagline: {
-      en: "A tiny desk buddy that shows what Claude is doing and lets you approve a prompt with a button.",
-      ja: "Claudeの作業状況を小さな画面に。確認が必要なときは、ボタンで許可・拒否できます。",
+      en: "Anthropic’s desk signal runs on the original M5StickC Plus. Ports for the pictured Plus2 and the StickS3 are untested.",
+      ja: "Claudeの確認待ちを画面で知らせる初代M5StickC Plus用の作例です。画像のPlus2とStickS3への移植は未検証です。",
     },
     metaTitle: {
-      en: "A desk signal for Claude Code approvals (M5StickC Plus2) · Hackshop",
-      ja: "Claudeの確認待ちを画面で知らせる｜M5StickC Plus2 · Hackshop",
+      en: "Claude Code desk signal for the original M5StickC Plus · Hackshop",
+      ja: "Claudeの確認待ちを画面で知らせる｜初代M5StickC Plus · Hackshop",
     },
     description: {
-      en: "A small stick on your desk whose screen lights up when Claude Code or Cowork needs approval. How Anthropic's open-source buddy works, the board and what to check first.",
-      ja: "Claude CodeやCoworkが許可を求めると、机の上のM5StickC Plus2の画面が点灯して知らせます。Anthropicが公開しているデスクバディの仕組みとボード、始める前に確認することを紹介します。",
+      en: "Check Claude Code or Cowork requests on an original M5StickC Plus. See Anthropic’s firmware and why the Plus2 and StickS3 need separate driver work.",
+      ja: "Claude CodeやCoworkの許可要求を初代M5StickC Plusに表示する仕組みと、AnthropicのサンプルをPlus2やStickS3に移植する際の注意点を紹介します。",
     },
     whatYouGet: {
       en: [
@@ -517,12 +520,20 @@ export const USE_CASES: UseCase[] = [
       ja: "Claude（ClaudeデスクトップアプリのClaude CodeとCowork、Bluetooth LE経由）。Museではありません。",
     },
     featured: "m5stack-stickc-plus2",
+    referenceBoard: "M5StickC Plus",
     untimed: true,
     alternatives: [
       {
+        device: "m5stack-stickc-plus2",
+        fit: "comparison",
+        href: "/muse/stickc-plus2",
+        note: { en: "This is the model in the concept image. It is discontinued and would need different drivers. Its Muse guide covers a different project.", ja: "イメージ画像の機種です。生産終了しており、移植にはドライバーの変更が必要です。リンク先は別の用途のMuse用ガイドです。" },
+      },
+      {
         device: "m5stack-sticks3",
+        fit: "comparison",
         href: "/muse/sticks3",
-        note: { en: "M5Stack's current stick, with a real speaker. It would also need a driver fork for this firmware.", ja: "M5Stackの現行モデルで、スピーカー付き。このファームウェアを使うには、同じくドライバーの差し替えが必要です。" },
+        note: { en: "Using a StickS3 would require a separate driver port. Hackshop has no tested version for it.", ja: "StickS3でもドライバーの移植が必要です。Hackshopで動作を確認したバージョンはありません。" },
       },
     ],
     extras: {
@@ -532,25 +543,24 @@ export const USE_CASES: UseCase[] = [
     caveats: {
       en: [
         "Anthropic's firmware is written for the original M5StickC Plus. The StickC Plus2 needs a fork that swaps the display, motion and button drivers. Hackshop hasn't tested one.",
-        "M5Stack lists the StickC Plus2 as end of life. Buy the StickS3 unless you already own a Plus2.",
-        "Hackshop's StickC Plus2 build installs Muse, not this desk signal. Use its page for the backup and USB steps.",
+        "M5Stack lists the StickC Plus2 as end of life. Check that the firmware supports your exact board before spending money on this project.",
+        "The StickC Plus2 and StickS3 guides on Hackshop install Muse. Use Anthropic’s instructions for the Claude signal.",
       ],
       ja: [
         "Anthropicのファームウェアは初代M5StickC Plus向けです。StickC Plus2では、画面・モーション・ボタンのドライバーを差し替えたフォークが必要で、Hackshopではまだ試していません。",
-        "M5StackはStickC Plus2を生産終了としています。手元にない場合はStickS3を選んでください。",
-        "HackshopのStickC Plus2のビルドはMuse用で、この卓上サインとは別物です。バックアップとUSB接続の手順を確認するときに使ってください。",
+        "StickC Plus2は生産終了です。購入前に、ファームウェアの対象機種と型番が一致するか確認してください。",
+        "HackshopのStickC Plus2とStickS3のガイドはMuse用です。Claudeの卓上サインにはAnthropicの手順を使います。",
       ],
     },
     difficulty: {
       level: "blue",
       note: {
-        en: "PlatformIO, an 8 MB flash backup first, and a driver fork for the Plus2.",
-        ja: "PlatformIOの利用、事前の8MBバックアップ、Plus2用のドライバー差し替えが必要です。",
+        en: "Check the exact model against Anthropic’s instructions. Review backup and recovery before using PlatformIO.",
+        ja: "手元の型番をAnthropicの手順と照合し、PlatformIOを使う前にバックアップと復旧方法を確認します。",
       },
     },
     build: [
-      { href: "https://github.com/anthropics/claude-desktop-buddy", label: { en: "Anthropic's claude-desktop-buddy firmware", ja: "Anthropicのclaude-desktop-buddy（英語）" } },
-      { href: "/muse/stickc-plus2", label: { en: "StickC Plus2 board page: USB setup and backup", ja: "StickC Plus2のページ：USB接続とバックアップ" } },
+      { href: "https://github.com/anthropics/claude-desktop-buddy", label: { en: "Anthropic’s firmware for the original M5StickC Plus", ja: "Anthropicの初代M5StickC Plus用ファームウェア（英語）" } },
       { href: "/tools/esp32-port-finder", label: { en: "Find the stick's USB port", ja: "USBポートを探す" } },
       {
         href: "https://www.autonomous.ai/lamp",
@@ -565,10 +575,9 @@ export const USE_CASES: UseCase[] = [
     related: ["push-to-talk-remote", "desk-buddy", "ai-charm"],
   },
   {
-    slug: "push-to-talk-remote",
+    ...startableUse("push-to-talk-remote"),
     word: { en: "on a button", ja: "ボタンひとつに" },
     title: { en: "Talk to your AI with one button.", ja: "ボタンひとつで、AIと話す。" },
-    projectTitle: { en: "Hold a button to talk to Muse", ja: "ボタンを押してMuseに話しかける" },
     tagline: {
       en: "A pocket stick you hold to talk. Muse answers on its screen.",
       ja: "押して話すだけのポケットリモコン。Museが画面で答えます。",
@@ -611,7 +620,6 @@ export const USE_CASES: UseCase[] = [
       en: "Muse through the Muse Gadget SDK. Community versions below use macOS dictation or a Hermes agent.",
       ja: "Muse Gadget SDK経由のMuse。下の作例では、macOSへの音声入力やHermesエージェントが使われています。",
     },
-    featured: "m5stack-sticks3",
     alternatives: [
       {
         device: "m5stack-stickc-plus2",
@@ -691,11 +699,13 @@ export const USE_CASES: UseCase[] = [
     alternatives: [
       {
         device: "amazon-echo-show-5-1st-gen-techo5",
+        fit: "comparison",
         href: "/firmware/techo5-echo-show-5-1",
         note: { en: "TECHO5 has a playbook for it, but Hey Muse was tested only on the 2nd gen.", ja: "TECHO5の手順はありますが、Hey Museが試されたのは第2世代だけです。" },
       },
       {
         device: "amazon-echo-show-8-1st-gen-techo5",
+        fit: "comparison",
         href: "/firmware/techo5-echo-show-8-1",
         note: { en: "A bigger screen with a TECHO5 playbook. Hey Muse is untested on it.", ja: "画面の大きいモデル。TECHO5の手順はありますが、Hey Museは未確認です。" },
       },
@@ -859,40 +869,40 @@ export const USE_CASES: UseCase[] = [
     title: { en: "Let your AI print your morning.", ja: "AIに、朝の一枚を印刷させる。" },
     projectTitle: { en: "Print your morning", ja: "朝の予定を印刷する" },
     tagline: {
-      en: "A small receipt printer in the kitchen that prints your day: plans, weather and a short to-do list.",
-      ja: "キッチンの小さなレシートプリンターに、今日の予定、天気、短いToDoリストを印刷させます。",
+      en: "Try a sample schedule on your own printer. The automated Raspberry Pi receipt printer is a concept that still needs a printer script and testing.",
+      ja: "まずは手元のプリンターで予定表を試し刷り。Raspberry Piでレシートに自動印刷する仕組みは未検証で、印刷用スクリプトの作成が必要です。",
     },
     metaTitle: {
       en: "AI morning printer on a Raspberry Pi Zero 2 W · Hackshop",
       ja: "AIが朝の予定を印刷｜Raspberry Pi Zero 2 Wとレシートプリンター · Hackshop",
     },
     description: {
-      en: "Have your AI print the day on a thermal receipt printer: a Raspberry Pi Zero 2 W running Muse on Linux, the parts, and printer builds by other makers.",
-      ja: "AIに今日の予定をレシートプリンターで印刷させます。Linux版のMuseを動かすRaspberry Pi Zero 2 W、必要な部品、ほかのメイカーの作例を紹介します。",
+      en: "Print a sample day on your own printer. Explore a Raspberry Pi Zero 2 W receipt printer concept, the extra script it needs and real builds by other makers.",
+      ja: "手元のプリンターで朝の予定表を試し刷り。Raspberry Pi Zero 2 Wとレシートプリンターを使う構想、必要なスクリプト、メイカーの作例も紹介します。",
     },
     whatYouGet: {
       en: [
-        "A strip of paper each morning with the day's plans, the weather and a to-do list, written by your AI.",
+        "A sample day to print from your browser. Check the times, text and margins before using any personal information.",
         "Paper instead of a screen: nothing glows on the counter, and the list goes in your pocket.",
         "A Raspberry Pi Zero 2 W small enough to hide next to the printer.",
       ],
       ja: [
-        "毎朝、今日の予定、天気、ToDoリストをAIがまとめた紙が1枚出てきます。",
+        "ブラウザーから印刷できる架空の一日の予定表です。個人情報を使わずに、時刻や文字、余白を確かめられます。",
         "画面ではなく紙なので、キッチンで光るものはなく、リストはそのままポケットに入れて持ち歩けます。",
         "プリンターの横に隠せる小さなRaspberry Pi Zero 2 W。",
       ],
     },
     howItWorks: {
       en: [
-        "Install Muse's Linux build on the Pi Zero 2 W. Hackshop's build page covers the SD card and the install script.",
+        "Try the sample without a Pi first. If you want to automate printing, the Pi Zero 2 W guide covers the SD card and Muse installation.",
         "Connect a USB thermal printer. The Pi Zero's data port is micro-USB, so the printer needs an OTG adapter.",
-        "Muse on Linux can run commands and read and write files (system.run, file.read, file.write), so it can send your morning text to the printer.",
+        "Write a script for your printer model. Test it with a made-up day first. Check that the times and characters print correctly before connecting any calendar or scheduling a job.",
         "Prefer Claude Code or another agent? The community builds below give an agent a receipt printer directly.",
       ],
       ja: [
-        "Pi Zero 2 WにLinux版のMuseを入れます。SDカードの準備とインストールスクリプトの手順は、Hackshopのビルドページにあります。",
+        "サンプルの印刷にはPiは不要です。自動化したい場合は、Pi Zero 2 Wの手順でSDカードを準備し、Linux版のMuseを入れます。",
         "USB接続のサーマルプリンターをつなぎます。Pi ZeroのデータポートはmicroUSBなので、OTGアダプターが必要です。",
-        "Linux版のMuseはコマンドの実行やファイルの読み書き（system.run、file.read、file.write）ができるので、朝のテキストをプリンターに送れます。",
+        "機種に合う印刷スクリプトを作って架空の予定を印刷します。時刻と日本語が正しく印字できることを確かめてから、カレンダー連携や定時実行を検討します。",
         "Claude Codeなどのエージェントを使いたい場合は、下のコミュニティの作例が、エージェントから直接レシートプリンターを使えるようにしています。",
       ],
     },
@@ -905,8 +915,9 @@ export const USE_CASES: UseCase[] = [
     alternatives: [
       {
         device: "raspberry-pi-4b",
+        fit: "prototype",
         href: "/muse/raspberry-pi-4b",
-        note: { en: "Full-size USB-A ports, so the printer plugs in without an adapter.", ja: "標準サイズのUSB-Aポートがあるので、アダプターなしでプリンターをつなげます。" },
+        note: { en: "The Pi 4 has full-size USB-A ports. Check printer compatibility and test your own script before scheduling a job.", ja: "Pi 4には標準サイズのUSB-Aポートがあります。自動化の前にプリンターの対応状況を調べ、機種に合うスクリプトを試してください。" },
       },
     ],
     extras: {
@@ -939,7 +950,7 @@ export const USE_CASES: UseCase[] = [
       },
     },
     build: [
-      { href: "/build/raspberry-pi-zero-2w", label: { en: "Open the Pi Zero 2 W build", ja: "Pi Zero 2 Wの作り方を見る" } },
+      { href: "/build/raspberry-pi-zero-2w", label: { en: "Set up Muse on a Pi Zero 2 W", ja: "Pi Zero 2 WにMuseを入れる" } },
       { href: "/muse/raspberry-pi-zero-2w", label: { en: "Board specs and Muse support", ja: "ボードの仕様とMuse対応状況" } },
     ],
     image: scene("morning-printer", "a small black receipt printer on a wooden kitchen counter with a printed Good morning list, wired to a Raspberry Pi Zero 2 W beside a mug of coffee (the printer has no maker's name)", "木のキッチンカウンターに置いた小さな黒いレシートプリンターと印刷された「Good morning」のリスト、ケーブルでつないだ Raspberry Pi Zero 2 W、コーヒーのマグカップ（プリンターのメーカー名は省略）"),
@@ -1006,7 +1017,7 @@ export const USE_CASES: UseCase[] = [
       {
         device: "tidbyt-gen1",
         href: "/devices/tidbyt-gen1",
-        note: { en: "A bigger 64 × 32 matrix that runs self-hosted Tronbyt apps. Used only; Hackshop estimates US$120–200.", ja: "64×32ドットの大きなマトリクスで、自前で動かすTronbytのアプリが使えます。中古のみで、Hackshopの推定はUS$120〜200です。" },
+        note: { en: "For a Tidbyt, follow the separate Tronbyt community example below. The AWTRIX instructions here are for the TC001.", ja: "Tidbytには下のコミュニティ作例にあるTronbytを使います。このページのAWTRIXの手順はTC001用です。" },
       },
     ],
     extras: {
@@ -1101,6 +1112,7 @@ export const USE_CASES: UseCase[] = [
     alternatives: [
       {
         device: "freenove-fnk0104b",
+        fit: "comparison",
         href: "/muse/fnk0104b",
         note: { en: "A 2.8-inch ESP32-S3 touch board with a full Muse build. These trackers are written for the CYD, not this board.", ja: "Museに正式対応した2.8インチのESP32-S3タッチボード。上のトラッカーはCYD用で、このボードには対応していません。" },
       },
@@ -1198,6 +1210,7 @@ export const USE_CASES: UseCase[] = [
     alternatives: [
       {
         device: "freenove-fnk0104b",
+        fit: "comparison",
         href: "/muse/fnk0104b",
         note: { en: "A 2.8-inch ESP32-S3 touch board with a full Muse build. These chess builds are written for the CYD, not this board.", ja: "Museに正式対応した2.8インチのESP32-S3タッチボード。下のチェスの作例はCYD用で、このボードには対応していません。" },
       },

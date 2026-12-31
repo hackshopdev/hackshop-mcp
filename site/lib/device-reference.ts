@@ -2,6 +2,7 @@ import "server-only";
 import { firmwareDescription, firmwareTitle } from "../app/ja/firmware/ContentFirmware";
 import { recordDescription, recordTitle } from "../app/ja/reverse-engineering/ContentEvidence";
 import { boardPath } from "./board-slugs";
+import { sellerCapacity, sellerSelection } from "./build-plan/buy-links";
 import { loadCatalog } from "./catalog";
 import renderSources from "./catalog-render-sources.json";
 import { allFirmwarePlaybooks } from "./firmware-pages";
@@ -475,12 +476,20 @@ function museFeatures(board: PlatformBoard, locale: DeviceLocale): string[] {
 export function deviceSources(device: DeviceEntry, listings: PlatformListing[], locale: DeviceLocale): DeviceSource[] {
   const ja = locale === "ja";
   const out: DeviceSource[] = [];
-  const add = (url: string | null | undefined, kind: DeviceSourceKind, kindLabel: string) => {
+  const add = (url: string | null | undefined, kind: DeviceSourceKind, kindLabel: string, version?: string) => {
     if (!url || !/^https?:\/\//.test(url) || out.some((source) => source.url === url)) return;
-    out.push({ url, label: sourceLabel(url), kind, kindLabel });
+    out.push({ url, label: sourceLabel(url) + (version ? " · " + version : ""), kind, kindLabel });
   };
+  // Some catalog products double as the manufacturer's reference. Preserve
+  // the seller label when deduplicating those links.
+  const capacity = sellerCapacity(device.id);
+  const note = sellerSelection(device.id, locale);
+  const seller = SOURCE_KIND.seller[locale];
+  if (capacity) {
+    if (device.buy_url !== capacity.url) add(device.buy_url, "seller", seller, capacity.primary);
+    add(capacity.url, "seller", seller, capacity.alternate);
+  } else add(device.buy_url, "seller", note ? seller + " · " + note : seller);
   for (const url of device.firmware_links) add(url, "firmware", SOURCE_KIND.firmware[locale]);
-  add(device.buy_url, "seller", SOURCE_KIND.seller[locale]);
   add(device.physical?.source_url, "dimensions", SOURCE_KIND.dimensions[locale]);
   for (const { platform, board } of listings) {
     add(board.flash?.source, "flash", SOURCE_KIND.flash[locale]);

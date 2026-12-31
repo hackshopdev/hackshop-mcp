@@ -15,7 +15,7 @@ const ERROR_TEXT: Record<string, string> = {
   rate_limited: "Too many tries in a short time. Wait a bit and try again.",
   daily_limit: "You can share 5 kits a day. Try again tomorrow.",
   sign_in_required: "Your session ended. Sign in again, then share.",
-  kits_unavailable: "Kit sharing isn't switched on yet. Your kit.md is fine; try again later.",
+  kits_unavailable: "Kit sharing is unavailable right now. Keep your kit.md and try again later.",
   too_large: `Keep kit.md under ${KIT_LIMITS.kitChars.toLocaleString("en-US")} characters.`,
   format: "Choose a plain UTF-8 Markdown file ending in .md or .markdown.",
   empty: "This file is empty. Choose a kit with some text.",
@@ -84,8 +84,8 @@ export function KitForm() {
   if (status === "done") {
     return (
       <div className={styles.success} role="status" data-kit-submitted="">
-        <h2 ref={thanks} tabIndex={-1}>Thanks, your kit is in</h2>
-        <p>We&apos;ll review it and publish it soon. It shows up on the kits page once it&apos;s approved.</p>
+        <h2 ref={thanks} tabIndex={-1}>Your kit is awaiting review</h2>
+        <p>If approved, it will appear on the starter kits page.</p>
         <div className={ui.actions}>
           <Link className={ui.btnPrimary} href="/kits">
             Back to kits
@@ -141,7 +141,7 @@ export function KitForm() {
     }
   };
 
-  const issues = serverIssues ?? (result && !result.ok ? result.errors : null);
+  const issues = current ? serverIssues ?? (result && !result.ok ? result.errors : null) : null;
   const kit = current && result?.ok ? result.kit : null;
   const total = kit ? partsTotal(kit) : null;
 
@@ -186,6 +186,7 @@ export function KitForm() {
             setError(null);
           }}
           aria-describedby="kit-md-help"
+          aria-invalid={Boolean(issues?.length)}
         />
       </label>
       <p id="kit-md-help" className={`${ui.muted} ${ui.small}`} style={{ margin: "8px 0 0" }}>
@@ -232,7 +233,7 @@ export function KitForm() {
 function NotAvailable() {
   return (
     <div className={styles.signIn}>
-      <p>Sign-in is not available right now, so kits can&apos;t be shared yet. Your kit.md is valid; keep it for later.</p>
+      <p>Sign-in is unavailable right now. Your kit.md passes the format checks. Keep a copy to share later.</p>
     </div>
   );
 }

@@ -3,7 +3,8 @@
 import { useEffect } from "react";
 import { track } from "@/lib/analytics";
 import { hardwareSteps } from "@/lib/japanese/HardwareSteps";
-import type { Project } from "@/lib/projects/types";
+import type { PartStatus, Project } from "@/lib/projects/types";
+import { reviewParts, type ReviewPart } from "@/lib/projects/parts-review";
 import { restoreBuildAnchor, summarizeProject, type SummaryStep } from "@/lib/ui/project-summary";
 import styles from "./BuildProgress.module.css";
 
@@ -14,16 +15,23 @@ export function stepName(step: SummaryStep, locale: Locale) {
 }
 
 /** Render the real parts task once, at the top. Never infer readiness from an order or a save. */
-export function BuildProgress({ project, steps, locale, onPartsReady }: {
+export function BuildProgress({ project, steps, locale, localizedTitles = false, onPartsReady, parts, onPartStatus }: {
   project: Project;
   steps: SummaryStep[];
   locale: Locale;
+  /** Project-specific titles have already been translated by the project page. */
+  localizedTitles?: boolean;
   onPartsReady: (ready: boolean) => void;
+  parts?: readonly ReviewPart[];
+  onPartStatus?: (id: string, status: PartStatus) => void;
 }) {
   const ja = locale === "ja";
   const { nextStep, stepsDone, stepsTotal, done } = summarizeProject(project, steps);
   const startsWithParts = steps[0]?.id === "parts";
-  const reviewParts = startsWithParts && nextStep?.number === 1;
+  const reviewingParts = startsWithParts && nextStep?.number === 1;
+  const inventory = reviewParts(reviewingParts && parts ? parts : [], project.parts);
+  const { board, required, have, ordered } = inventory;
+  const status = board ? project.parts[board.id] ?? "need" : undefined;
 
   useEffect(() => {
     // Project data arrives after navigation. Let saved links land on the
@@ -59,15 +67,32 @@ export function BuildProgress({ project, steps, locale, onPartsReady }: {
               onChange={event => onPartsReady(event.target.checked)} />
             {ja ? "1. 必要な部品がすべて手元にある" : "1. I have the required parts"}
           </label>
-          {reviewParts && <p>{ja ? "部品表と型番・数量を照らし合わせてからチェックしてください。" : "Check the model and quantity against the list before ticking this box."}</p>}
+          {reviewingParts && board && onPartStatus && (
+            <div className={styles.board} data-board-status={status}>
+              <div>
+                <strong>{board.name}</strong>
+                <p aria-live="polite">
+                  {ja ? `必須部品のうち手元にあるもの ${have} / ${required} 個` : `${have} of ${required} required parts in hand`}
+                  {ordered > 0 && (ja ? `・注文済み ${ordered} 個` : ` · ${ordered} ordered`)}
+                </p>
+              </div>
+              {status === "have"
+                ? <span>{ja ? "ボードあり" : "Board in hand"} ✓</span>
+                : <button type="button" onClick={() => onPartStatus(board.id, "have")}>
+                    {status === "ordered" ? (ja ? "ボードを受け取った" : "I received this board")
+                      : (ja ? "このボードを持っている" : "I have this board")}
+                  </button>}
+            </div>
+          )}
+          {reviewingParts && <p>{ja ? "部品表と型番・数量を照らし合わせてからチェックしてください。" : "Check the model and quantity against the list before ticking this box."}</p>}
         </div>
       )}
       {nextStep ? (
-        <a href={reviewParts ? "#parts" : `#step-${nextStep.number}`}
-          onClick={() => track("build_next_step_clicked", { locale, cta_surface: "project", destination: reviewParts ? "parts" : "step" })}>
-          {reviewParts
+        <a href={reviewingParts ? "#parts" : `#step-${nextStep.number}`}
+          onClick={() => track("build_next_step_clicked", { locale, cta_surface: "project", destination: reviewingParts ? "parts" : "step" })}>
+          {reviewingParts
             ? (ja ? "部品表を確認する" : "Check my parts")
-            : `${ja ? "次の工程" : "Next step"} ${nextStep.number} · ${stepName(steps[nextStep.number - 1], locale)}`} ↓
+            : `${ja ? "次の工程" : "Next step"} ${nextStep.number} · ${localizedTitles ? nextStep.title : stepName(steps[nextStep.number - 1], locale)}`} ↓
         </a>
       ) : done ? project.device_ids[0] && (
         <a href={`${ja ? "/ja" : ""}/devices/${project.device_ids[0]}#built-this`}

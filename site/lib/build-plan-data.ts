@@ -7,6 +7,7 @@ import { buildPlan } from "./build-plan/index";
 import type { BuildPlan, Printable } from "./build-plan/types";
 import { Catalog, type DeviceEntry } from "./types";
 import { Platforms, type Platform, type PlatformBoard } from "./platform-types";
+import { planForUse, useBuildForProject, type ProjectBuildPlan } from "./uses/build";
 
 const DEFAULT_SITE_URL = "https://www.hackshop.dev";
 
@@ -33,6 +34,10 @@ export function buildPlanForDevice(
   deviceId: string,
   siteUrl = DEFAULT_SITE_URL,
 ): BuildPlan | null {
+  return devicePlan(deviceId, siteUrl);
+}
+
+function devicePlan(deviceId: string, siteUrl: string, trial?: string): BuildPlan | null {
   const device = catalog.find((candidate) => candidate.id === deviceId);
   if (!device) return null;
   const { platform, board } = platformAndBoardFor(deviceId);
@@ -40,7 +45,9 @@ export function buildPlanForDevice(
   return buildPlan({
     device: deviceForBuildPlan(device),
     platform,
-    board,
+    // A mock prompt also reaches the agent brief and assembly checks. Never
+    // mutate the catalog board shared with the standalone hardware guide.
+    board: board && trial ? { ...board, try_saying: [trial] } : board,
     printables: printablesForDevice(deviceId, siteUrl),
     playbooks: firmwarePlaybooksJson,
     siteUrl,
@@ -51,9 +58,14 @@ export function buildPlanForDevice(
   });
 }
 
-export function buildPlanForProject(deviceId: string, source?: string | null): BuildPlan | null {
+export function buildPlanForProject(
+  deviceId: string, source?: string | null, locale: "en" | "ja" = "en",
+): ProjectBuildPlan | null {
   const bench = benchProjects.find((item) => item.slug === source && item.device === deviceId);
-  return bench ? planForBench(bench) : buildPlanForDevice(deviceId);
+  if (bench) return planForBench(bench);
+  const useCase = useBuildForProject(deviceId, source, locale);
+  const plan = devicePlan(deviceId, DEFAULT_SITE_URL, useCase?.trial);
+  return plan && useCase ? planForUse(plan, useCase, locale) : plan;
 }
 
 export function allBuildDeviceIds(): string[] {

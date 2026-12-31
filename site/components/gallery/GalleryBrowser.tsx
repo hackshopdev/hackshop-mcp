@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { GalleryItem, GalleryLocale } from "@/lib/gallery";
+import { filterDevices } from "@/lib/devices/search";
 import { track } from "@/lib/analytics";
 import styles from "./gallery.module.css";
 
@@ -48,6 +49,9 @@ function Inspector({ item, locale, close }: { item: GalleryItem; locale: Gallery
         {item.detail && <p lang={item.detailLang}>{item.detail}</p>}
         {item.credit && <p><a href={item.credit.href} rel="license noopener">{item.credit.text}</a></p>}
         <div className={styles.inspectActions}>
+          <Link href={base + "/build/" + item.id} prefetch={false} data-plan-preview="gallery_inspector">
+            {ja ? "製作計画・部品表" : "Build plan & parts"} →
+          </Link>
           <Link href={base + "/devices/" + item.id}>{ja ? "機器の詳細" : "Device profile"} ↗</Link>
           {item.guide && <Link href={base + "/reverse-engineering/" + item.guide}>{ja ? "工作ガイド" : "Build guide"} ↗</Link>}
           <a href={item.image}>{ja ? "画像を原寸で開く" : "Open full-size image"} ↗</a>
@@ -62,7 +66,19 @@ function Inspector({ item, locale, close }: { item: GalleryItem; locale: Gallery
   </dialog>;
 }
 
-function normalize(value: string) { return value.normalize("NFKC").trim().toLowerCase(); }
+export function setGalleryView(history: Pick<History, "state" | "replaceState" | "pushState" | "back">,
+  location: Pick<Location, "pathname" | "search" | "hash">, id?: string) {
+  const page = location.pathname + location.search;
+  if (id) {
+    const galleryView = "#view=" + id;
+    history.pushState({ ...history.state, galleryView }, "", page + galleryView);
+  } else if (location.hash && history.state?.galleryView === location.hash) {
+    // Only pop entries created here. A shared URL can be the tab's first page.
+    history.back();
+  } else {
+    history.replaceState(history.state, "", page);
+  }
+}
 
 export function GalleryBrowser({ items, locale }: { items: GalleryItem[]; locale: GalleryLocale }) {
   const [query, setQuery] = useState("");
@@ -78,22 +94,18 @@ export function GalleryBrowser({ items, locale }: { items: GalleryItem[]; locale
     return () => window.removeEventListener("hashchange", syncHash);
   }, []);
   function inspect(item: GalleryItem) {
-    history.replaceState(history.state, "", location.pathname + location.search + "#view=" + item.id);
+    setGalleryView(history, location, item.id);
     select(item.id);
     track("gallery_device_opened", { device_id: item.id, locale, has_model: Boolean(item.model) });
   }
   function close() {
-    history.replaceState(history.state, "", location.pathname + location.search);
+    setGalleryView(history, location);
     select("");
   }
   const current = items.find(item => item.id === selected);
   const categories = Array.from(new Map(items.map(item => [item.category, item.categoryLabel])).entries())
     .sort((a, b) => a[1].localeCompare(b[1], locale));
-  const terms = normalize(query).split(/\s+/).filter(Boolean);
-  const results = items.filter(item => {
-    const words = normalize([item.id, item.name, item.category, item.categoryLabel, item.modelNumbers].join(" "));
-    return (!category || item.category === category) && terms.every(term => words.includes(term));
-  });
+  const results = filterDevices(items, query).filter(item => !category || item.category === category);
   if (sort === "name") results.sort((a, b) => a.name.localeCompare(b.name, locale, { numeric: true }));
   return <section className={styles.collection} aria-labelledby="gallery-heading">
     <h2 id="gallery-heading">{ja ? "すべての機器" : "All hardware"}</h2>
@@ -120,7 +132,7 @@ export function GalleryBrowser({ items, locale }: { items: GalleryItem[]; locale
     </div>}
     <ul className={styles.grid}>{results.map(item =>
       <li key={item.id} className={styles.card} id={item.id}>
-        <a className={styles.visual} href={item.model ?? item.motion ?? item.image}
+        <a className={styles.visual} href={base + "/gallery#view=" + item.id} id={"view=" + item.id}
           onClick={e => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); inspect(item); } }}
           aria-label={(ja ? item.name + "の" : item.name + ": ") + (item.model ? (ja ? "3Dモデルを見る" : "inspect in 3D") : (ja ? "レンダリングを見る" : "view render"))}>
           <img src={item.poster} width={720} height={540} loading="lazy" alt="" />
@@ -128,7 +140,11 @@ export function GalleryBrowser({ items, locale }: { items: GalleryItem[]; locale
         </a>
         <div className={styles.cardText}><span>{item.categoryLabel}</span>
           <h3><Link prefetch={false} href={base + "/devices/" + item.id}>{item.name}</Link></h3>
-          {item.guide && <Link prefetch={false} className={styles.guideLink} href={base + "/reverse-engineering/" + item.guide}>{ja ? "工作ガイド" : "Build guide"} ↗</Link>}
+          {item.guide
+            ? <Link prefetch={false} className={styles.guideLink} href={base + "/reverse-engineering/" + item.guide}>{ja ? "工作ガイド" : "Build guide"} ↗</Link>
+            : <Link prefetch={false} className={styles.guideLink} href={base + "/build/" + item.id} data-plan-preview="gallery">
+              {ja ? "製作計画・部品表" : "Build plan & parts"} →
+            </Link>}
         </div>
       </li>)}</ul>
     {current && <Inspector key={current.id} locale={locale} item={current} close={close} />}

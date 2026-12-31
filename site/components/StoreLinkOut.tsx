@@ -9,12 +9,14 @@ export function StoreLinkOut({
   href,
   className,
   title,
+  sponsored = false,
   event,
   children,
 }: {
   href: string;
   className?: string;
   title?: string;
+  sponsored?: boolean;
   event: { kind: string; seller: string; device_id?: string };
   children: ReactNode;
 }) {
@@ -24,7 +26,7 @@ export function StoreLinkOut({
       className={className}
       title={title}
       target="_blank"
-      rel="noopener nofollow"
+      rel={sponsored ? "noopener nofollow sponsored" : "noopener nofollow"}
       onClick={() =>
         track("store_link_clicked", {
           kind: event.kind,

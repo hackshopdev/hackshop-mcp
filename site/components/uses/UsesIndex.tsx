@@ -1,3 +1,4 @@
+import { UseCaseLinks } from "@/components/use-cases/UseCases";
 import { withStock } from "@/lib/ui/stock";
 import { BenchProjectLinks } from "@/components/bench/BenchProjectLinks";
 import { GuideShelf } from "@/components/robot-guides/Guides";
@@ -8,7 +9,7 @@ import {
   INDEX_COPY,
   USES_INDEX,
   USE_CASES,
-  hardwareFor,
+  useCaseHardware,
   priceStock,
   useCampaign,
   useCasePriceLabel,
@@ -33,9 +34,10 @@ export function UsesIndex({ locale }: { locale: UsesLocale }) {
         <h1>{copy.title}</h1>
         <p>{copy.intro}</p>
       </div>
+      <UseCaseLinks locale={locale} source="projects" />
       <ul className={styles.grid}>
         {USE_CASES.map((useCase) => {
-          const hardware = hardwareFor(useCase.featured, locale);
+          const hardware = useCaseHardware(useCase, locale);
           // Same price source as the use-case page: checked Japanese shop
           // price on /ja when there is one, otherwise the labelled US$ figure.
           const price = useCasePriceLabel(useCase, locale);
@@ -53,7 +55,7 @@ export function UsesIndex({ locale }: { locale: UsesLocale }) {
                   <span className={styles.cardTitle}>{useCase.title[locale]}</span>
                   <span className={styles.cardTagline}>{useCase.tagline[locale]}</span>
                   <span className={styles.cardMeta}>
-                    {hardware.name} · {withStock(price, priceStock(useCase.featured, locale), locale)} · {DIFFICULTY_TEXT[useCase.difficulty.level][locale]}
+                    {hardware.name} · {useCase.referenceBoard ? price : withStock(price, priceStock(useCase.featured, locale), locale)} · {DIFFICULTY_TEXT[useCase.difficulty.level][locale]}
                   </span>
                 </span>
               </TrackedLink>

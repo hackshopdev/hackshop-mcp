@@ -1,6 +1,7 @@
 import { StockPill } from "@/components/StockPill";
 import { formatUsd } from "@/lib/tools/sources";
 import { HomeProjects } from "@/components/home/HomeProjects";
+import { UseCaseLinks } from "@/components/use-cases/UseCases";
 import { RotatingHero } from "@/components/hero/RotatingHero";
 import { heroCopy, heroItems } from "@/components/hero/hero-items";
 import Link from "next/link";
@@ -78,16 +79,14 @@ export default function Home() {
           labels={{ pause: heroCopy.en.pause, play: heroCopy.en.play, list: heroCopy.en.listLabel, see: heroCopy.en.see }}
           lang="en"
           before={
-            <Link className={styles.newPill} href="/muse">
-              <span>New</span> Meta&apos;s Muse Gadgets SDK →
+            <Link className={styles.newPill} href="/gadgets">
+              <span>Gallery</span> Browse the gadget wall →
             </Link>
           }
         >
           <p className={styles.lede}>
-            Pick a thing you want your AI on. Hackshop finds the board, the
-            parts and the steps, and writes a brief your coding agent can
-            follow. It works with Meta&apos;s Muse on {esp32.length} ESP32
-            boards and any Raspberry Pi.
+            Pick a project. Get a board recommendation, a parts list, build steps
+            and a brief for your coding agent.
           </p>
           <div className={ui.actions}>
             <a className={ui.btnPrimary} href="#start">
@@ -102,6 +101,7 @@ export default function Home() {
           </p>
         </RotatingHero>
 
+        <UseCaseLinks locale="en" source="home" />
         {/* Projects: what you can make, verb first, from the /uses data */}
         <HomeProjects locale="en" />
 
@@ -155,7 +155,7 @@ export default function Home() {
           <div className={ui.sectionHead}>
             <p className={ui.eyebrow}>Hardware</p>
             <h2 id="boards">Popular boards</h2>
-            <p>Four of the {esp32.length} ESP32 boards Hackshop covers for Meta&apos;s Muse. Any Raspberry Pi works too.</p>
+            <p>Four of the {esp32.length} ESP32 boards Hackshop covers for Meta&apos;s Muse. You can also compare <Link href="/muse#linux">supported Raspberry Pi models</Link>.</p>
           </div>
           <div className={`${ui.grid4} ${styles.boardRow}`}>
             {popular.map((row) => (

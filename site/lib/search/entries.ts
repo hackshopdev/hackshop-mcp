@@ -8,6 +8,10 @@ import { buildHref, COMMUNITY_BUILDS } from "@/lib/community/builds";
 import { communityEditorialEntries } from "@/lib/community/editorial";
 import { SETUPS_JA } from "@/lib/community/setups-ja";
 import { DEVICE_NICKNAMES } from "@/lib/core/device-names";
+import { deviceIdentifiers } from "@/lib/devices/identifiers";
+import { guideList } from "@/lib/use-cases/guides";
+import { JAPANESE_STARTER_SLUG } from "@/lib/kits/editions";
+import { starterTitleJa, starterSummaryJa } from "@/lib/kits/japanese";
 import { categoryName } from "@/lib/device-categories";
 import { editorialPosts } from "@/lib/editorial";
 import { ECHO_HUB_PATHS } from "@/lib/firmware-echo-hub";
@@ -40,6 +44,16 @@ export function searchEntries(locale: Locale): SearchEntry[] {
       words: [use.slug, use.title[locale], use.title.en, names.get(use.featured) ?? "", ...(DEVICE_NICKNAMES[use.featured] ?? [])].join(" "),
       picture: use.featured,
     })),
+    ...guideList(locale).map(({ title, text, href, keywords }) => ({
+      kind: "article" as const, title, href, text: short(text), words: keywords,
+    })),
+    {
+      title: ja ? starterTitleJa : "Plant thirst light",
+      href: prefix + "/kits/" + JAPANESE_STARTER_SLUG,
+      kind: "guide",
+      text: ja ? starterSummaryJa : "Wire a moisture sensor to an LED that turns orange when your plant needs water.",
+      words: "plant thirst light watering soil moisture sensor LED XIAO ESPHome 水やり 土壌水分 センサー 植物",
+    },
     ...featured.map((guide) => {
       const copy = copyFor(guide, locale);
       return { title: copy.title, href: guidePath(guide, locale), kind: "guide" as const, text: copy.activity, words: `${guide.slug} ${copy.subject}` };
@@ -62,7 +76,7 @@ export function searchEntries(locale: Locale): SearchEntry[] {
         href: prefix + (board ?? `/devices/${device.id}`),
         kind: board ? "board" as const : "device" as const,
         text: categoryName(device.category, locale),
-        words: [device.id, device.category, ...device.idea_fit_tags, ...(DEVICE_NICKNAMES[device.id] ?? []), board ? "muse" : ""].join(" "),
+        words: [device.id, device.category, ...device.idea_fit_tags, deviceIdentifiers(device.id), board ? "muse" : ""].join(" "),
         picture: device.id,
       };
     }),

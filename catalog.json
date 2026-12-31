@@ -805,13 +805,12 @@
     "hack_difficulty": 2,
     "brick_risk": 2,
     "brick_provenance": "community-reported",
-    "last_verified": "2026-05-06",
+    "last_verified": "2026-12-31",
     "firmware_links": [
-      "https://github.com/GarlicOS/buildroot",
-      "https://github.com/GarlicOS/bootloader_anbernic_rg35xxplus"
+      "https://win.anbernic.com/download/270.html"
     ],
     "community_size_bucket": "active",
-    "notes": "Budget retro handheld with ARM Cortex-A9 (ATM7039S), 256MB RAM. Stock OS is Linux-based but closed-source. GarlicOS by Black Seraph is the primary open-source CFW - provides RetroArch-based emulation with clean UI, sleep mode, overclocking. Install by formatting SD card exFAT, creating /boot folder, copying init script and rootfs. Supports NES, SNES, GB/GBC/GBA, Genesis, PS1, and more. RG35XX community has active Discord and Reddit. Multiple CFW options: GarlicOS, Koriki, Batocera.",
+    "notes": "Original RG35XX with a Cortex-A9 processor and 256 MB of RAM. Check the hardware generation using Anbernic’s series comparison before choosing a system image. The Plus and 2024 editions use different hardware. Use the original RG35XX dual-system support page and preserve your existing card before changing anything.",
     "est_used_price_usd_min": 30,
     "est_used_price_usd_max": 55,
     "est_setup_hours_min": 1,
@@ -2418,7 +2417,7 @@
     "est_used_price_usd_min": 29.9,
     "est_used_price_usd_max": 29.9,
     "price_checked": "2026-12-24",
-    "buy_url": "https://www.seeedstudio.com/ReSpeaker-Lite-Voice-Assistant-Kit-Full-Kit-of-2-Mic-Array-pre-soldered-XIAO-ESP32S3-Mono-Enclosed-Speaker-and-Enclosure.html"
+    "buy_url": "https://www.seeedstudio.com/ReSpeaker-Lite-Voice-Assistant-Kit-p-5929.html"
   },
   {
     "id": "waveshare-esp32-s3-touch-amoled-1-75",

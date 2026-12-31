@@ -30,6 +30,11 @@ export const NAV_GROUPS: NavGroup[] = [
     also: ["/builds"],
     links: [
       {
+        href: "/use-cases",
+        label: { en: "Use cases", ja: "目的から探す" },
+        description: { en: "Compare ways to display, print or talk to AI", ja: "予定の表示・印刷やAIとの会話を機器別に比較" },
+      },
+      {
         href: "/uses",
         label: { en: "All projects", ja: "プロジェクト一覧" },
         description: { en: "Things to put your AI on", ja: "AIを載せて使える身近なもの" },
@@ -52,9 +57,8 @@ export const NAV_GROUPS: NavGroup[] = [
       },
       {
         href: "/kits",
-        label: { en: "Starter kits", ja: "スターターキット（英語）" },
-        description: { en: "Plans other people made", ja: "ほかの人が作ったプラン" },
-        englishOnly: true,
+        label: { en: "Starter kits", ja: "入門キット" },
+        description: { en: "Follow a parts list and wiring diagram", ja: "部品表と配線図を見て組み立てる" },
       },
       {
         href: "/body",

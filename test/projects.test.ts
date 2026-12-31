@@ -89,7 +89,7 @@ describe("project schema", () => {
 });
 
 describe("project local store", () => {
-  it("is SSR-safe and supports create/list/update/delete with a 25 project limit", () => {
+  it("is SSR-safe and preserves every browser draft beyond the API's 25-item batch size", () => {
     Object.defineProperty(globalThis, "window", { value: undefined, configurable: true });
     expect(listLocalProjects()).toEqual([]);
 
@@ -110,7 +110,8 @@ describe("project local store", () => {
     }
 
     const projects = listLocalProjects();
-    expect(projects).toHaveLength(25);
+    expect(projects).toHaveLength(27);
+    expect(projects.at(-1)?.source).toBe("local-0");
     expect(projects[0]?.source).toBe("local-26");
 
     const first = projects[0]!;

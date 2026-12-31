@@ -1,7 +1,21 @@
-import { permanentRedirect } from "next/navigation";
+import { JapaneseKitsFeed } from "@/components/kits/KitsFeed";
+import { KitShell } from "@/components/kits/KitShell";
+import { japaneseMetadata } from "@/lib/japanese/metadata";
+import { listKits } from "@/lib/kits/store";
 
-// Kits are community-written in English for now; send /ja visitors to them.
-// next.config.ts answers these URLs with a 308 first; this is the fallback.
-export default function Page() {
-  permanentRedirect("/kits");
+export const dynamic = "force-dynamic";
+
+export const metadata = japaneseMetadata(
+  "/kits",
+  "電子工作の入門キット",
+  "必要な部品や費用の目安、配線図を見て電子工作を始めましょう。手順ごとの動作チェックと AI に渡せる工作プランを使えます。",
+);
+
+export default async function JapaneseKitsPage() {
+  const { kits, source } = await listKits();
+  return (
+    <KitShell locale="ja">
+      <JapaneseKitsFeed kits={kits} source={source} />
+    </KitShell>
+  );
 }

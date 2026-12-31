@@ -75,6 +75,7 @@ export function recordTitle(p: ReverseEngineeringExample) { return makerProjects
 export function recordDescription(p: ReverseEngineeringExample) {
   const maker = makerProjects.find(item => item.slug === p.id);
   if (maker) return maker.ja.summary;
+  if (p.id === "m5stack-stackchan-muse-body") return "M5Stack のスタックチャン（K151）に専用の Muse ファームウェアを入れると、話を聞いている間は首の向きを保ち、考えるときに首をかしげ、話すときにうなずきます。";
   if (p.id === "ipad-mini-4-browser-dashboard") return "PhilさんのiPad活用例をもとに、A1538・A1550のSafariで時計とショートカットを表示する作例を試せます。";
   return recordTitle(p) + "について、公開資料に記載された対象と裏付けを確認できます。資料の区分は「" + evidence[p.evidence][0] + "」です。";
 }

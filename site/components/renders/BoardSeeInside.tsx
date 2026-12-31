@@ -18,10 +18,10 @@ export function BoardSeeInside({ deviceId, name }: { deviceId: string; name: str
   const still = render.poster ?? render.hero;
   const steps = modelStepsForDevice(deviceId);
   return (
-    <section className={ui.section} aria-labelledby="see-inside" id="see-inside">
+    <section className={ui.section} aria-labelledby="see-inside-heading" id="see-inside">
       <div className={ui.sectionHead}>
         <p className={ui.eyebrow}>See inside</p>
-        <h2 id="see-inside">Take the {name} apart</h2>
+        <h2 id="see-inside-heading">Take the {name} apart</h2>
         <p>
           Drag to turn it, pull the slider to explode it, and tap a part to learn what it does.{" "}
           <Link href={`/models/${deviceId}`}>Open the full 3D view</Link>

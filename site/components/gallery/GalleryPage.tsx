@@ -48,6 +48,9 @@ export function GalleryPage({ locale }: { locale: GalleryLocale }) {
         <h1>{t.title}</h1>
         <p>{ja ? `${items.length}種類の機器を3Dイラストで見比べ、気になる機種の構造や作例を探せます。`
           : `Explore ${items.length} devices in 3D illustrations, from pocket computers to reclaimed displays.`}</p>
+        <Link className={styles.directory} href={base + "/use-cases"}>
+          {ja ? "作りたいものから機器を比較する" : "Compare devices by what you want to build"} →
+        </Link>
       </div>
       <div className={styles.topActions}>
         <a href="#gallery-heading">{ja ? "機器を探す" : "Find a device"} ↓</a>
