@@ -1,7 +1,7 @@
 import { pageMetadata } from "../page-metadata";
 import { SEO_SITE_URL } from "../seo-schema";
 import type { Locale } from "../ui/nav";
-import { useCaseFor, type UseSlug } from "../uses/data";
+import { useCaseFor, type UseCase, type UseSlug } from "../uses/data";
 import { USE_CASE_SLUGS, type UseCaseSlug } from "./slugs";
 
 const t = (en: string, ja: string) => ({ en, ja });
@@ -23,7 +23,7 @@ type Guide = {
   keywords: string;
   summary: Copy;
   lead: Copy;
-  scene: UseSlug;
+  scene: UseSlug | "echo-dot";
   choices: Choice[];
   takeaway: Copy;
   next: Destination[];
@@ -32,13 +32,16 @@ const link = (href: string, en: string, ja: string, jaHref?: string): Destinatio
 const sample = link("/use-cases/print-your-calendar#sample", "Try the printable agenda", "予定表を試し刷りする");
 const calendar = link("/use-cases/calendar-displays", "Compare calendar displays", "予定を表示する方法を比べる");
 const muse = link("/use-cases/muse-assistant", "Choose a device for Muse", "Museで使う機器を選ぶ");
+const speakerTest = link("/use-cases/reuse-an-echo#speaker-test", "Test this speaker", "テスト音で確かめる");
+const amazonHelp = (id: string, en: string, ja: string) =>
+  link("https://digprjsurvey.amazon.com/csad/help/node/" + id, en, ja, "https://digprjsurvey.amazon.co.jp/csad/help/node/" + id);
 const compatible = link("/tools/does-my-board-run-muse", "Check my exact board", "手持ちの型番を調べる");
 
 export const PUBLISHED = "2026-12-31";
 export const LIBRARY = {
   title: t("One idea, several ways to build it", "作り方を比べる"),
-  description: t("Compare a screen you own, a sheet of paper and a board you can program. Each route starts with something you can try before you buy parts.",
-    "手持ちの画面を使う、紙に印刷する、ボードに書き込む。目的に合った方法を比べて、部品を買う前に小さく試せます。"),
+  description: t("Try a calendar, printer, assistant or speaker with equipment you already own. Each route starts with something you can try before you buy parts.",
+    "予定を表示する、紙に印刷する、AIに話しかける、古いEchoを使う。目的に合った方法を比べて、部品を買う前に小さく試せます。"),
 };
 
 export const GUIDES: Record<UseCaseSlug, Guide> = {
@@ -231,11 +234,86 @@ export const GUIDES: Record<UseCaseSlug, Guide> = {
       link("/use-cases/print-your-calendar#pi", "Plan a morning printer", "朝の予定表の自動印刷を考える"),
       link("https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md", "Meta’s ESP32 device notes", "MetaのESP32機器資料（英語）")],
   },
+  "reuse-an-echo": {
+    title: t("What can you do with an old Echo?", "古いEchoを再利用するには？"),
+    label: t("Reuse an Echo", "Echoを再利用"),
+    keywords: "Amazon Echo Dot Echo Show Alexa Bluetooth speaker phone audio test Home Assistant Assist アレクサ エコードット スピーカー スマホ ペアリング テスト音 再利用",
+    summary: t("Keep Alexa for kitchen timers, play phone audio through an Echo, or try Home Assistant on your phone. Check the speaker before buying parts.",
+      "Alexaのタイマーを使う、スマホの音をEchoから流す、Home Assistantをスマホで試す。部品を買う前に音の出る場所を確認できます。"),
+    lead: t("You have an Echo Dot on a shelf. You want to hear a reminder in the kitchen. Start with a 30-second timer or send a test sound from your phone. You can try both with the original software.",
+      "棚で眠っているEcho Dotを、台所で使うなら。まず30秒のタイマーをかけるか、スマホからテスト音を流してみましょう。どちらも本体のソフトを書き換えずに試せます。"),
+    scene: "echo-dot",
+    choices: [
+      {
+        id: "bluetooth", fit: t("Play sound from your phone", "スマホの音を流す"),
+        name: t("Use the Echo as a Bluetooth speaker", "EchoをBluetoothスピーカーにする"),
+        why: t("The phone runs the app. A paired Echo can play its media audio. Your phone may still route alarms, calls or an assistant’s replies differently.",
+          "アプリはスマホで動かし、音声の出力先にEchoを選びます。アラーム、通話、アシスタントの返事は、アプリによって出力先が違うことがあります。"),
+        first: t("On a set-up Echo, use the Alexa app’s Devices tab. Select that Echo, open its settings and look under Bluetooth Devices to pair a new device. Keep your phone’s Bluetooth settings open. If you cannot find pairing, check the instructions for your model.",
+          "設定済みのEchoをAlexaアプリの「デバイス」で選びます。スマホのBluetooth設定を開き、Echoの設定の「Bluetooth」から「新しいデバイスをペアリング」を選びます。項目が見つからない場合は機種別の案内を確認してください。"),
+        check: t("Play the short sound above. Disconnect Bluetooth and play it again. If the sound moves from the Echo to the phone, you’ve verified the output path. Reconnect and try the app you actually want to use.",
+          "上のテスト音を流し、Bluetoothを切ってもう一度流します。音がEchoからスマホに移れば、出力先の切り替えを確認できました。再接続して、使いたいアプリの音でも試します。"),
+        action: speakerTest,
+        more: amazonHelp("GG8S76D3BYTGC424", "Amazon’s pairing steps", "Amazonのペアリング手順"),
+      },
+      {
+        id: "timers", fit: t("Hear an alert while cooking", "料理中に時間を知りたい"),
+        name: t("Keep an Alexa kitchen timer", "キッチンタイマーとして使う"),
+        why: t("If you already use Alexa, a named timer can tell you which pan needs attention. Your phone can stay in another room.",
+          "すでにAlexaを使っているなら、タイマーに料理名を付けると、どの鍋の合図か分かります。スマホを別の部屋に置いたまま使えます。"),
+        first: t("On your configured Echo, ask Alexa for a 30-second pasta timer. Ask how much time remains. Start with an empty counter so nothing depends on the alert.",
+          "設定済みのEchoに「アレクサ、パスタのタイマーを30秒」と話しかけ、残り時間を聞きます。まず調理を始める前に試してください。"),
+        check: t("Listen from where you normally stand. Can you hear the alert and stop the right timer? If yes, the Echo already does the job.",
+          "普段立つ場所から合図が聞こえ、目的のタイマーを止められるか確認します。これで足りれば、追加の機器は不要です。"),
+        action: amazonHelp("GVM2K9GDQKVHBLR4", "Amazon’s timer instructions", "Amazonのタイマーの使い方"),
+      },
+      {
+        id: "assist", fit: t("Ask about your home", "家の状態を確認したい"),
+        name: t("Try Home Assistant Assist from your phone", "スマホでHome AssistantのAssistを試す"),
+        why: t("If you already run Home Assistant, you can try Assist before adding a room microphone. Bluetooth pairing alone does not give Assist access to the Echo’s microphone or turn it into an Assist satellite.",
+          "すでにHome Assistantを使っているなら、部屋にマイクを追加する前にAssistを試せます。Bluetoothで接続しただけではEchoのマイクはAssistで使えず、Echoが専用の音声端末になるわけでもありません。"),
+        first: t("Open your Home Assistant dashboard and choose Assist. Type a question about a light you’ve already made available to it, such as “Is the kitchen light on?”",
+          "Home AssistantのダッシュボードでAssistを開きます。すでにAssistに公開している照明について「台所の照明はついている？」などと入力します。"),
+        check: t("Compare the answer with the actual light. If you want voice, test the phone microphone and spoken replies separately. A successful browser sound test verifies neither.",
+          "実際の照明と答えが合うか確認します。声で使う場合はスマホのマイクと返事の読み上げも別々に確認します。テスト音だけで分かるのは、このブラウザの音の出力先です。"),
+        action: link("https://www.home-assistant.io/voice_control/", "Try Assist on your dashboard", "Assistの公式ガイド（英語）"),
+        more: link("https://www.home-assistant.io/voice_control/android/", "Use Assist on Android", "Androidで試す（英語）"),
+      },
+      {
+        id: "build", fit: t("Make your own desktop device", "自分で音声端末を作りたい"),
+        name: t("Build a separate voice assistant", "卓上の音声アシスタントを組み立てる"),
+        why: t("If you need a dedicated microphone, button and speaker, try the desktop assembly first. The Echo can keep doing its original job.",
+          "専用のマイクやボタン、スピーカーが必要なら、卓上端末の組み立てを画面上で試してみましょう。今あるEchoはそのまま使えます。"),
+        first: t("Open the first assembly step in Studio. Find the microphone and speaker in the parts list and trace where each goes before ordering anything.",
+          "Studioで最初の工程を開きます。注文する前に部品表でマイクとスピーカーを探し、それぞれどこに付けるか確かめます。"),
+        check: t("The 3D assembly shows where the parts fit. To verify sound, you still need to test recording and playback on real hardware.",
+          "3Dで確認できるのは部品の配置です。集音と再生の確認には実機が必要です。"),
+        action: link("/studio#voice-assistant/1", "Try the 3D assembly", "3Dで組み立てを試す"),
+        more: link("/guides/voice-assistant", "Inspect the parts and wiring", "部品と配線を確認"),
+      },
+    ],
+    takeaway: t("Keep the simplest setup that works. If you’re choosing a Muse board, check the reply format too. Some models accept speech and show the reply as text.",
+      "必要なことができる一番手軽な方法を選びましょう。Muse用のボードを選ぶときは返事の形式にも注目してください。音声で質問しても、返事は文字で表示する機種があります。"),
+    next: [muse, link("https://www.home-assistant.io/voice_control/apple/", "Assist on Apple devices", "Apple製品でAssistを使う（英語）"),
+      link("https://github.com/meta/muse-gadget-sdk/blob/main/esp32/README.md", "Muse input and reply modes", "Museの入出力を確認（英語）")],
+  },
 };
 
 export const libraryPath = (locale: Locale) => (locale === "ja" ? "/ja" : "") + "/use-cases";
 export const guidePath = (slug: UseCaseSlug, locale: Locale) => libraryPath(locale) + "/" + slug;
-export const guideImage = (slug: UseCaseSlug) => useCaseFor(GUIDES[slug].scene)!.image;
+export function guideImage(slug: UseCaseSlug): UseCase["image"] {
+  const scene = GUIDES[slug].scene;
+  if (scene !== "echo-dot") return useCaseFor(scene)!.image;
+  // The Echo Show concept depicts modified software. This article starts with
+  // stock hardware, so use the existing computer-rendered 2nd-gen Echo Dot.
+  const base = "/renders/amazon-echo-dot-2nd-gen-echocli/";
+  return {
+    poster: base + "poster.webp", src: base + "hero.webp", large: base + "hero.webp",
+    posterWidth: 720, width: 1280, height: 960,
+    alt: t("Render of a second-generation Echo Dot with four top buttons",
+      "上面に4つのボタンがあるEcho Dot第2世代の3Dイメージ"),
+  };
+}
 export const guideList = (locale: Locale) => USE_CASE_SLUGS.map(slug => ({
   slug, title: GUIDES[slug].title[locale], text: GUIDES[slug].summary[locale],
   href: guidePath(slug, locale), keywords: GUIDES[slug].keywords, label: GUIDES[slug].label[locale],
@@ -269,6 +347,9 @@ export function guideMarkdown(slug: UseCaseSlug, locale: Locale) {
     ja ? "希望する使い方と手持ちの機種を聞いてから、方法を一つ選びます。架空のデータを使い、購入、実機への書き込み、個人データへの接続、印刷は、内容を示して本人の許可を得てから進めます。"
       : "Ask what the person needs and what they already own. Pick one route. Use mock data. Before buying, flashing hardware, connecting private data or printing, show the action and wait for explicit permission.",
     ...(slug === "print-your-calendar" ? [md(sample)] : []),
+    ...(slug === "reuse-an-echo" ? [ja
+      ? "音を出す前に本人に確認し、音量は本人に調整してもらいます。音の出た場所は本人に聞いてください。ブラウザの処理が終わっただけでは、スピーカーから音が出たか分かりません。"
+      : "Let the person choose a low volume and press Play. Ask where they heard the sound. A completed browser test cannot establish which speaker played it."] : []),
     ...guide.choices.flatMap(c => [
       "## " + c.name[locale] + " · " + c.fit[locale], c.why[locale], c.first[locale],
       "**" + check + "** " + c.check[locale], md(c.action), ...(c.more ? [md(c.more)] : []),

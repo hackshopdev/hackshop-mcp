@@ -12,6 +12,12 @@ const search = (query: string, kind?: BuildGuideKind, limit = 10) =>
 
 describe("find_build_guides task comparisons", () => {
   it.each([
+    ["Can I reuse my old Echo Dot as a Bluetooth speaker?", "reuse-an-echo"],
+    ["How do I use an Echo with Home Assistant?", "reuse-an-echo"],
+    ["What can I do with an old Amazon Echo?", "reuse-an-echo"],
+    ["古いEchoをスピーカーにしたい", "reuse-an-echo"],
+    ["エコードットを再利用したい", "reuse-an-echo"],
+    ["Ｅｃｈｏ Ｄｏｔ を再利用", "reuse-an-echo"],
     ["Where should I display my family calendar?", "calendar-displays"],
     ["What devices could I put a calendar on?", "calendar-displays"],
     ["Where should our family calendar live?", "calendar-displays"],
@@ -46,6 +52,8 @@ describe("find_build_guides task comparisons", () => {
   });
 
   it.each([
+    "echo firmware reset", "remove echo from my Bluetooth speaker", "fix Echo Dot Bluetooth",
+    "echo cancellation on a speaker", "スピーカーのエコーを消す", "Echo Dotのファームウェア", "Echo dot pinout",
     "", "calendar", "Muse", "Google Calendar API", "sync a family calendar",
     "Change the calendar display in my React app", "Google カレンダーの表示設定",
     "3D print a calendar stand", "3D print a wall calendar mount",

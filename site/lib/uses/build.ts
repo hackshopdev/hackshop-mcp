@@ -82,6 +82,10 @@ export function startableUse(slug: Slug) {
 export function useEditorial(slug: string, locale: UsesLocale) {
   const ja = locale === "ja";
   const prefix = ja ? "/ja/use-cases/" : "/use-cases/";
+  if (slug === "old-echo-muse-speaker") return {
+    path: prefix + "reuse-an-echo#speaker-test",
+    label: ja ? "書き換える前にスピーカーを試す" : "Try the speaker before changing anything",
+  };
   if (slug === "morning-printer") return {
     path: prefix + "print-your-calendar#sample",
     label: ja ? "サンプルの予定表で印刷を試す" : "Try a sample day on your printer",

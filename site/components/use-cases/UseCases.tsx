@@ -5,6 +5,7 @@ import type { Locale } from "@/lib/ui/nav";
 import { destination, guideImage, guideList, guidePath, GUIDES, LIBRARY, libraryPath, PUBLISHED } from "@/lib/use-cases/guides";
 import type { UseCaseSlug } from "@/lib/use-cases/slugs";
 import { Agenda } from "./Agenda";
+import { SpeakerTest } from "./SpeakerTest";
 import { GuideTracking } from "./GuideTracking";
 import s from "./use-cases.module.css";
 
@@ -12,22 +13,28 @@ const arrow = <span aria-hidden="true">→</span>;
 const sectionName = (l: Locale) => l === "ja" ? "目的から探す" : "Use cases";
 const number = (i: number) => String(i + 1).padStart(2, "0");
 const glyphs = {
+  "reuse-an-echo": <><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></>,
   "calendar-displays": <><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M7 3v4m10-4v4M3 10h18M7 14h2m4 0h4M7 17h2" /></>,
   "print-your-calendar": <><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM9 17h6M17 11.5h1" /></>,
   "muse-assistant": <><rect x="4" y="5" width="16" height="14" rx="5"/><path d="M9 10v2m6-2v2M9 15q3 2 6 0m-3-10V2M4 10H2v4m18-4h2v4"/></>,
 };
 
+function TopicLinks({ locale, shortcut = false }: { locale: Locale; shortcut?: boolean }) {
+  return guideList(locale).map(({ href, label, slug }) => (
+    <Link key={slug} href={href} data-guide-action="article" data-guide-choice={shortcut ? "shortcut" : undefined}
+      data-guide-slug={slug} prefetch={false}>
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.7"
+        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{glyphs[slug]}</svg>
+      {label}
+    </Link>
+  ));
+}
+
 export function UseCaseLinks({ locale, source }: { locale: Locale; source: "home" | "projects" | "resources" }) {
   return <GuideTracking locale={locale} source={source}>
     <nav className={s.rail} aria-label={sectionName(locale)} data-guide-intro data-use-case-links>
       <Link href={libraryPath(locale)} data-guide-action="index">{sectionName(locale)} {arrow}</Link>
-      {guideList(locale).map(({ href, label, slug }) => (
-        <Link key={slug} href={href} data-guide-action="article" data-guide-slug={slug} prefetch={false}>
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.7"
-            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{glyphs[slug]}</svg>
-          {label}
-        </Link>
-      ))}
+      <TopicLinks locale={locale} />
     </nav>
   </GuideTracking>;
 }
@@ -36,7 +43,8 @@ type ArticleProps = { slug: UseCaseSlug; locale: Locale };
 function Scene({ slug, locale, large = false }: ArticleProps & { large?: boolean }) {
   const image = guideImage(slug);
   return <figure className={s.photo}>
-    <img src={image.poster} srcSet={image.poster + " 960w, " + image.src + " 1600w, " + image.large + " 2400w"}
+    <img src={image.poster} srcSet={image.poster + " " + image.posterWidth + "w, " + image.src + " " + image.width + "w"
+      + (image.large !== image.src ? ", " + image.large + " 2400w" : "")}
       width={image.width} height={image.height} alt={image.alt[locale]} loading={large ? "eager" : "lazy"}
       fetchPriority={large ? "high" : "auto"}
       sizes={large ? "(max-width: 760px) 100vw, (max-width: 1120px) 44vw, 480px" : "(max-width: 760px) 96vw, 350px"} />
@@ -63,6 +71,9 @@ export function UseCaseLibrary({ locale }: { locale: Locale }) {
         <h1 data-guide-intro>{LIBRARY.title[locale]}</h1>
         <p>{LIBRARY.description[locale]}</p>
       </header>
+      <nav className={s.rail} data-guide-topics aria-label={ja ? "目的別の記事を開く" : "Choose a topic"}>
+        <TopicLinks locale={locale} shortcut />
+      </nav>
       <div className={s.covers}>
         {list.map(({slug, href, title, text}, i) => (
           <article key={slug} className={s.cover}>
@@ -118,6 +129,8 @@ export function UseCaseArticle({ slug, locale }: ArticleProps) {
           <div className={s.actions}>
             {slug === "print-your-calendar" ?
               <a className={s.primary} href="#sample" data-guide-action="sample">{ja ? "見本で試す" : "Try the sample"} ↓</a>
+              : slug === "reuse-an-echo" ?
+              <a className={s.primary} href="#speaker-test" data-guide-action="sample">{ja ? "スピーカーを試す" : "Test your speaker"} ↓</a>
               : slug === "muse-assistant" ? action(guide.next[0], "start", "checker")
               : <a className={s.primary} href="#tablet" data-guide-action="first">{ja ? "手持ちの画面で試す" : "Try a screen you own"} ↓</a>}
             <a href="#compare" data-guide-action="compare">{ja ? "方法を比較する" : "Compare options"} ↓</a>
@@ -127,6 +140,7 @@ export function UseCaseArticle({ slug, locale }: ArticleProps) {
         <Scene slug={slug} locale={locale} large />
       </header>
       {slug === "print-your-calendar" && <Agenda locale={locale} />}
+      {slug === "reuse-an-echo" && <SpeakerTest locale={locale} />}
       <section className={s.compare} id="compare">
         <h2>{ja ? "どの方法が合う？" : "Which route fits?"}</h2>
         <nav aria-label={ja ? "目的別の選択肢" : "Jump to an option"}>

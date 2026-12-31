@@ -33,6 +33,7 @@ const guidePhrases: Partial<Record<keyof typeof GUIDES, string>> = {
   "calendar-displays": "e-paper calendar 電子ペーパー カレンダー 電子ペーパーカレンダー",
   "print-your-calendar": "予定を印刷 カレンダーを印刷",
   "muse-assistant": "Muse対応ボード",
+  "reuse-an-echo": "Echoを再利用 Echo Dot スピーカーとして使う 古いEcho 再利用 Bluetooth speaker",
 };
 
 /** Every page worth finding, in the order ties are shown. */
