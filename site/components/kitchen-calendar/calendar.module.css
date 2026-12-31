@@ -51,6 +51,24 @@
 .pair h2,.start h2 { margin-bottom:24px; }
 .sample { width:100%; display:block; max-width:600px; margin:auto; aspect-ratio:1.30; border:10px solid var(--hs-line); border-radius:20px; background:#142624; }
 .brief,.step { align-items:start; }
+.copy {
+  padding: .66rem 1rem;
+  min-height: 44px;
+  margin-block: 0 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--cream);
+  background: var(--hs-panel);
+  border: 1px solid var(--hs-line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.copy:hover { border-color: var(--orange); }
+.copy:focus-visible { outline: 2px solid var(--orange); outline-offset: 5px; }
+.sample { min-height: 465px; }
+@media(max-width: 640px) {
+  .sample { min-height: 0; height: calc(76vw + 195px); }
+}
 .brief { grid-template-columns:minmax(0,1.42fr) minmax(0,1fr); margin-top:42px; }
 .brief blockquote { margin:0 0 25px; padding:4px 0 4px 24px; border-left:3px solid var(--orange); font-size:clamp(1.38rem,2.04vw,2rem); line-height:1.34; letter-spacing:-.02em; }
 .brief ul,.refs { list-style:none; padding:0; margin:14px 0; }
