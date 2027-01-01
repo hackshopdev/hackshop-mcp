@@ -23,19 +23,19 @@ import { nextTaskPrompt } from "@/lib/projects/checkpoint";
 import {
   appendProjectNotesToBrief,
   attachPlanToProject,
+  savedIdeaBoard,
   projectMilestoneProperties,
   projectMilestones,
 } from "@/lib/projects/build";
 import { beginProjectSave } from "@/lib/projects/store";
 import { track } from "@/lib/analytics";
-import { difficultyMap } from "@/lib/ui/difficulty";
 import { projectStatusLabel } from "@/lib/ui/labels";
 import { buildOpenProperties } from "@/lib/ui/project-summary";
 import { openedFromReminder } from "@/lib/reminders/guide";
 import { getProjectFor, useSyncAuth } from "@/lib/ui/project-sync";
 import { AgentHandoff } from "./AgentHandoff";
 import { CopyButton } from "./CopyButton";
-import { GadgetPlanner } from "./GadgetPlanner";
+import { SavedIdeaPlanner } from "./SavedIdeaPlanner";
 import { GetPartsPanel } from "./GetPartsPanel";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
@@ -101,6 +101,8 @@ function ProjectEditor({ id, auth, openedId }: {
     }
     const settle = (saved: Project, synced: boolean) => {
       if (lastMeasured.current) {
+        const attached = savedIdeaBoard(lastMeasured.current, saved, plan);
+        if (attached) track("idea_board_saved", { locale: "en", device_id: attached, synced });
         for (const event of projectMilestones(lastMeasured.current, saved, plan?.steps)) {
           track(event, projectMilestoneProperties(plan, "en", synced));
         }
@@ -163,9 +165,8 @@ function ProjectEditor({ id, auth, openedId }: {
         onUseBoard={(deviceId) => {
           const chosen = buildPlanForDevice(deviceId);
           if (!chosen) return;
-          track("idea_board_chosen", { device_id: deviceId });
           setProject((current) => (current ? attachPlanToProject(current, chosen) : current));
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          window.scrollTo({ top: 0, behavior: "instant" });
         }}
       />
     );
@@ -241,6 +242,7 @@ function ProjectEditor({ id, auth, openedId }: {
               <label>
                 <span className={styles.muted}>Idea</span>
                 <textarea
+                  data-private=""
                   className={styles.textarea}
                   value={project.idea}
                   maxLength={2000}
@@ -346,6 +348,8 @@ function ProjectEditor({ id, auth, openedId }: {
           <section className={styles.panel}>
             <h2>Notes</h2>
             <textarea
+              aria-label="Notes"
+              data-private=""
               className={styles.textarea}
               value={project.notes}
               maxLength={5000}
@@ -400,50 +404,31 @@ function IdeaProjectView({
 
       <div className={styles.stepStack} style={{ marginTop: 24 }}>
         <section className={styles.panel}>
-          <h2>Your idea</h2>
-          <div className={styles.formGrid}>
-            <label>
-              <span className={styles.muted}>What should it do?</span>
-              <textarea
-                className={styles.textarea}
-                value={project.idea}
-                maxLength={2000}
-                onChange={(event) => onChange({ idea: event.target.value })}
-              />
-            </label>
-            <label>
-              <span className={styles.muted}>Status</span>
-              <select
-                className={styles.select}
-                value={project.status}
-                onChange={(event) => onChange({ status: event.target.value as ProjectStatus })}
-              >
-                {statuses.map((status) => (
-                  <option key={status} value={status}>
-                    {projectStatusLabel(status)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+          <SavedIdeaPlanner key={project.id} projectId={project.id} locale="en" idea={project.idea}
+            onEdit={idea => onChange({ idea })} onUseBoard={onUseBoard} />
         </section>
 
         <section className={styles.panel}>
-          <GadgetPlanner
-            source="idea_project"
-            mode="attach"
-            autoRun
-            initialIdea={project.idea}
-            heading="Pick a board"
-            subhead="Find boards that can do it, then choose one. Your parts list, steps and checklist appear here."
-            onUseBoard={onUseBoard}
-            difficulties={difficultyMap()}
-          />
+          <label>
+            <span className={styles.muted}>Status</span>
+            <select
+              id="build-status"
+              className={styles.select}
+              value={project.status}
+              onChange={event => onChange({ status: event.target.value as ProjectStatus })}
+            >
+              {statuses.map(status => (
+                <option key={status} value={status}>{projectStatusLabel(status)}</option>
+              ))}
+            </select>
+          </label>
         </section>
 
         <section className={styles.panel}>
           <h2>Notes</h2>
           <textarea
+            aria-label="Notes"
+            data-private=""
             className={styles.textarea}
             value={project.notes}
             maxLength={5000}

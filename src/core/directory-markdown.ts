@@ -1,3 +1,4 @@
+import { waveshareModels } from "./directory-models.js";
 import { directoryEntries, type DirectoryEntry } from "./directory.js";
 import { directoryDetail, DIRECTORY_NOTE, DIRECTORY_ORIGIN } from "./directory-query.js";
 
@@ -68,8 +69,34 @@ export function directoryMarkdown(entries = directoryEntries()): string {
   ].join("\n");
 }
 
+// The two official labels differ by one letter. Show the same mapping even
+// when an assistant retrieved the other record first.
+function exactProfiles(check: ReturnType<typeof directoryDetail>["model_check"]): string[] {
+  if (!check?.other) return [];
+  const profiles = [check.current, check.other];
+  if (!waveshareModels.every(model => profiles.some(profile => profile.id === model.deviceId))) return [];
+  const [withC, plain] = waveshareModels;
+  return [
+    "## Which Waveshare do you have? / 型番の見分け方",
+    "",
+    "Use the exact suffix on the box or order. If it is unclear, ask for the full model before choosing a profile.",
+    "箱か注文履歴の型番を確認してください。末尾が不明なときは、設定を選ぶ前に型番全体を確認してください。",
+    "",
+    ...[plain, withC].map(model => {
+      const row = profiles.find(profile => profile.id === model.deviceId)!;
+      const en = model === plain ? "1.75 (no C)" : "1.75C";
+      const ja = model === plain ? "1.75（Cなし）" : "1.75C";
+      return `- [Waveshare ${en}](${row.profile}) · [${ja} の機種情報](${row.profile_ja}) · ${model.memory} MB flash · Muse SDK \`${model.target}\``;
+    }),
+    "",
+    "[Muse SDK board profiles / 機種別設定（英語）](https://github.com/meta/muse-gadget-sdk/blob/main/esp32/tools/muse/board.sh)",
+    "",
+  ];
+}
+
 export function directoryEntryMarkdown(entry: DirectoryEntry): string {
   const { urls, diagram, lesson, lesson_evidence: evidence, first_example: example, model_check: check, evidence_note } = directoryDetail(entry);
+  const modelLinks = exactProfiles(check);
   const links = [
     ["English", urls.profile], ["日本語", urls.profile_ja], ["JSON", urls.json],
     ["Parts and price checks", urls.comparison],
@@ -87,6 +114,7 @@ export function directoryEntryMarkdown(entry: DirectoryEntry): string {
   return [
     "# " + entry.name,
     "",
+    ...modelLinks,
     links.map(([name, url]) => "[" + name + "](" + url + ")").join(" · "),
     "",
     entry.summary.en,
@@ -106,7 +134,7 @@ export function directoryEntryMarkdown(entry: DirectoryEntry): string {
     "",
     ...(check ? [
       check.note.en, "", check.note.ja, "",
-      ...(check.other ? [
+      ...(check.other && !modelLinks.length ? [
         "[If yours is " + check.other.marking + ", open this profile](" + check.other.profile + ") · "
           + "[" + check.other.marking + "をお持ちの方はこちら](" + check.other.profile_ja + ")",
         "",

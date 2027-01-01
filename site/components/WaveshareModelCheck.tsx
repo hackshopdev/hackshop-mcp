@@ -41,6 +41,9 @@ export function WaveshareModelCheck({ deviceId, locale, surface, firstCheck }: {
       <h2 id="model-check">{ja ? "1.75Cと1.75の違い" : "Waveshare 1.75C or 1.75?"}</h2>
       <p>{firstCheck ?? (ja ? "画面サイズは同じですが、フラッシュ容量と書き込み設定が異なります。箱や注文履歴で型番の末尾を確認してください。"
         : "Both screens are the same size. Check the suffix on the box or order before choosing a firmware profile.")}</p>
+      <p>{ja
+        ? "1.75に1.75C用の設定を使わないでください。型番の末尾が分からない場合は、書き込みを止めてください。"
+        : "Do not use the 1.75C profile on a 1.75. If you can’t confirm the suffix, stop before flashing."}</p>
       <div className={styles.links}>
         {models.map(row => {
           const active = current === row;

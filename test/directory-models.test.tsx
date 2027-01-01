@@ -45,6 +45,9 @@ describe("Exact hardware identity before a first check", () => {
     expect(siteDetail(device)).toEqual(detail);
     const check = detail.model_check!;
     expect(check.marking).toContain(mark);
+    expect(check.current).toEqual({
+      id, marking: check.marking, profile: device.urls.profile, profile_ja: device.urls.profileJa,
+    });
     const other = entry(alternate);
     expect(check.other).toEqual({
       id: alternate, marking: directoryDetail(other).model_check!.marking,
@@ -71,6 +74,31 @@ describe("Exact hardware identity before a first check", () => {
     }
   });
 
+  it("routes both Waveshare labels the same way from either record", () => {
+    const routes = [plain, withC].map(id => {
+      const row = entry(id);
+      const doc = directoryEntryMarkdown(row);
+      const links = doc.split("## First check")[0].split("\n").filter(line => line.startsWith("- [Waveshare "));
+      expect(links).toHaveLength(2);
+      for (const [i, board] of [plain, withC].entries()) {
+        const { profile, profileJa } = entry(board).urls;
+        expect(links[i]).toContain("](" + profile + ")");
+        expect(links[i]).toContain("](" + profileJa + ")");
+        expect(links[i]).not.toContain("](" + row.urls.build + ")");
+      }
+      expect(links[0]).toContain("1.75 (no C)");
+      expect(links[0]).toContain("1.75（Cなし）");
+      expect(links[0]).not.toContain("1.75C");
+      expect(links[1]).toContain("1.75C");
+      expect(doc).toContain("Do not use the 1.75C profile on a 1.75.");
+      expect(doc).toContain("1.75に1.75C用の設定を使わないでください");
+      return links;
+    });
+    expect(routes[0]).toEqual(routes[1]);
+    expect(directoryEntryMarkdown(entry(s3))).not.toContain("1.75C profile");
+    expect(directoryEntryMarkdown(entry(watch))).not.toContain("1.75C profile");
+  });
+
   it("separates touch from physical controls and labels the StopWatch by SKU", () => {
     const model = directoryDetail(entry(watch)).model_check!;
     expect(model.marking).toContain("C152");
@@ -94,6 +122,9 @@ describe("Exact hardware identity before a first check", () => {
     expect(response.evidence_note).toBe(directoryDetail(entry(withC)).evidence_note);
     expect(directoryDetail({ ...entry(withC), support: "reference" }).model_check).toBeNull();
     const schema = JSON.parse(readFileSync("site/public/openapi.json", "utf-8")).components.schemas;
+    const modelShape = schema.DirectoryDetail.allOf[1].properties.model_check;
+    expect(modelShape.required).toContain("current");
+    expect(modelShape.properties.current.required).toEqual(["id", "marking", "profile", "profile_ja"]);
     expect(schema.DirectoryDetail.allOf[1].properties.model_check.type).toEqual(["object", "null"]);
   });
 

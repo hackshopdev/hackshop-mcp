@@ -33,7 +33,7 @@ export function ProjectTitle({ value, locale, onChange }: {
     observer.observe(node);
     return () => observer.disconnect();
   }, [value]);
-  return <textarea ref={field} required rows={1} maxLength={120}
+  return <textarea data-private="" ref={field} required rows={1} maxLength={120}
     aria-label={locale === "ja" ? "工作名" : "Project title"}
     className={styles.input + " " + styles.projectName + " ph-no-capture ph-mask"}
     value={value} onChange={event => onChange(titleValue(event.target.value))}

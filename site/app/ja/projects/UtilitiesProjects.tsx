@@ -1,5 +1,6 @@
 "use client";
 
+import { SavedIdeaPlanner } from "@/components/SavedIdeaPlanner";
 import { BuildElsewhere } from "@/components/BuildElsewhere";
 import { BuildReminder } from "@/components/BuildReminder";
 import { BuildStepLinks } from "@/components/japanese/BuildStepLinks";
@@ -23,12 +24,12 @@ import type { Project, PartStatus, ProjectStatus } from "@/lib/projects/types";
 import { TellMyAgent } from "@/components/TellMyAgent";
 import { generalPromptJa } from "@/lib/japanese/PlannerCopy";
 import { CopyButton } from "@/components/CopyButton";
-import { appendProjectNotesToBrief, attachPlanToProject, projectMilestoneProperties, projectMilestones } from "@/lib/projects/build";
+import { appendProjectNotesToBrief, attachPlanToProject, savedIdeaBoard, projectMilestoneProperties, projectMilestones } from "@/lib/projects/build";
 import { watchLocalProjects } from "@/lib/projects/local";
 import { beginProjectSave } from "@/lib/projects/store";
 import { openedFromReminder } from "@/lib/reminders/guide";
 import { listProjectsFor, removeProjectFor, getProjectFor, useSyncAuth } from "@/lib/ui/project-sync";
-import { buildPlanForDevice, buildPlanForProject, platformBuildDeviceIds, deviceNameFor } from "@/lib/build-plan-data";
+import { buildPlanForDevice, buildPlanForProject } from "@/lib/build-plan-data";
 import { track } from "@/lib/analytics";
 import { JapaneseListTotal, JapanesePartOffers } from "@/components/japanese/JapanesePartOffers";
 import { japaneseListText, japaneseShoppingList } from "@/lib/japanese/shopping-list";
@@ -148,6 +149,8 @@ function ProjectEditor({ id, auth, openedId }: {
     const settle = (saved: Project, synced: boolean) => {
       if (lastMeasured.current) {
         const plan = buildPlanForProject(saved.device_ids[0] ?? "", saved.source, "ja");
+        const attached = savedIdeaBoard(lastMeasured.current, saved, plan);
+        if (attached) track("idea_board_saved", { locale: "ja", device_id: attached, synced });
         for (const event of projectMilestones(lastMeasured.current, saved, plan?.steps)) {
           track(event, projectMilestoneProperties(plan, "ja", synced));
         }
@@ -262,22 +265,30 @@ function ProjectEditor({ id, auth, openedId }: {
           </li>)}</ul>
         <BuildOutcome project={project} plan={plan} locale="ja" onDone={() => change({ status: "done" })} />
       </section>
-    </> :
+    </> : project.device_ids.length === 0 ?
       <section className={own.panel}>
-        <h2>アイデアに合うボードを探す</h2>
+        <h2>保存したアイデアを形にする</h2>
         <p>コピーする依頼文にはアイデアが入ります。チャットのリンクからは、アイデアを送らずに相談を始められます。</p>
         <TellMyAgent locale="ja" surface="idea_project_ja" label="アイデアを含む依頼文をコピー"
           chatPrompt={generalPromptJa}
           prompt={`${generalPromptJa}\n作りたいものは次のとおりです。すでに書いてあることは聞かず、不明な点だけ確認してください。\n${project.idea || project.title}`} />
-        <label className={own.field}><span>この工作に使うボード</span><select defaultValue="" onChange={e => {
-        const chosen = buildPlanForDevice(e.target.value);
-        if (chosen) { change(attachPlanToProject(project, chosen)); track("idea_board_chosen", { device_id: chosen.device_id }); }
-      }}><option value="">選んでください</option>{platformBuildDeviceIds().map(id => <option value={id} key={id}>{deviceNameFor(id) ?? id}</option>)}</select></label></section>}
+        <SavedIdeaPlanner key={project.id} projectId={project.id} locale="ja" idea={project.idea} onEdit={idea => change({ idea })}
+          onUseBoard={id => {
+            const chosen = buildPlanForDevice(id);
+            if (!chosen) return;
+            change(attachPlanToProject(project, chosen));
+            window.scrollTo({ top: 0, behavior: "instant" });
+          }} />
+      </section> :
+      <section className={own.panel}>
+        <h2>この機種の手順を表示できません</h2>
+        <p>工作名とメモはそのまま残ります。<Link href="/ja/muse">ボードの一覧を見る</Link></p>
+      </section>}
     <section className={own.panel}><h2>名前とメモ</h2>
       <label className={own.field}><span>工作名</span><ProjectTitle locale="ja" value={project.title} onChange={title => change({ title })} /></label>
       <label className={own.field}><span>進行状況</span><select id="build-status" value={project.status} onChange={e => change({ status: e.target.value as ProjectStatus })}>{Object.entries(statuses).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
-      <label className={own.field}><span>作りたいもの</span><textarea maxLength={2000} value={project.idea} onChange={e => change({ idea: e.target.value })} /></label>
-      <label className={own.field}><span>作業メモ</span><textarea value={project.notes} maxLength={5000} onChange={e => change({ notes: e.target.value })} /></label>
+      {project.device_ids.length > 0 && <label className={own.field}><span>作りたいもの</span><textarea data-private="" maxLength={2000} value={project.idea} onChange={e => change({ idea: e.target.value })} /></label>}
+      <label className={own.field}><span>作業メモ</span><textarea data-private="" value={project.notes} maxLength={5000} onChange={e => change({ notes: e.target.value })} /></label>
       {plan && <div className={own.copy}><CopyButton text={appendProjectNotesToBrief(bench ? { ...plan, agent_brief_md: japaneseBenchBrief(bench) } : plan, project)} label="作業メモを含む引き継ぎ資料をコピー" copiedLabel="コピーしました" /></div>}
     </section>
     <div className={own.save}><p role="status">{message}</p></div>

@@ -1,4 +1,5 @@
 import { ProjectSchema, type Project } from "./types";
+import { cleanAnswers, type IntakeAnswers } from "../ui/intake";
 
 const KEY = "hackshop.projects.v1";
 export const PROJECTS_CHANGED_EVENT = "hackshop:projects-changed";
@@ -44,6 +45,51 @@ function visibleProject(row: unknown, owner: string | null, includeHidden = fals
   if (account === undefined ? result.data.synced : !owner || account !== owner) return null;
   if (!includeHidden && result.data.synced && missingRevision === result.data.updated_at) return null;
   return result.data;
+}
+
+// Like accountId, the filters belong to the local row alone. ProjectSchema
+// strips them before sync and export. No extra key outlives the project.
+export type DraftOptions = { answers: IntakeAnswers; generated: boolean };
+
+function draftOptions(row: unknown): DraftOptions {
+  const raw = (row as { draftOptions?: DraftOptions })?.draftOptions;
+  const answers = cleanAnswers(raw?.answers ?? {});
+  return { answers, generated: !!Object.keys(answers).length && raw?.generated === true };
+}
+
+export function readDraftOptions(id: string, owner = currentProjectOwner()): DraftOptions {
+  const storage = localStorageOrNull();
+  if (storage) {
+    try {
+      for (const row of readRows(storage)) {
+        const project = visibleProject(row, owner);
+        if (project?.id === id && !project.device_ids.length) return draftOptions(row);
+      }
+    } catch { /* Leave an unreadable cache untouched. */ }
+  }
+  return { answers: {}, generated: false };
+}
+
+export function saveDraftOptions(id: string, next: DraftOptions, owner = currentProjectOwner()) {
+  const storage = localStorageOrNull();
+  if (!storage) return false;
+  try {
+    const rows = readRows(storage);
+    const index = rows.findIndex(row => {
+      const project = visibleProject(row, owner);
+      return project?.id === id && !project.device_ids.length;
+    });
+    if (index < 0) return false;
+    const row = rows[index] as Record<string, unknown>;
+    const clean = draftOptions({ draftOptions: next });
+    if (Object.keys(clean.answers).length) row.draftOptions = clean;
+    else delete row.draftOptions;
+    const value = JSON.stringify(rows);
+    if (storage.getItem(KEY) !== value) storage.setItem(KEY, value);
+    return storage.getItem(KEY) === value;
+  } catch {
+    return false;
+  }
 }
 
 export function listLocalProjects(owner = currentProjectOwner(), selection?: LocalSelection): Project[] {
@@ -127,11 +173,21 @@ function writeProjects(projects: Project[], owner: string | null, remove: string
   if (!storage) return;
   try {
     const changed = new Set([...remove, ...projects.map(p => p.id)]);
+    const filters = new Map<string, DraftOptions>();
     const untouched = readRows(storage).filter(row => {
       const visible = visibleProject(row, owner, true);
-      return !visible || !changed.has(visible.id);
+      if (!visible || !changed.has(visible.id)) return true;
+      if (!visible.device_ids.length) {
+        const options = draftOptions(row);
+        if (Object.keys(options.answers).length) filters.set(visible.id, options);
+      }
+      return false;
     });
-    const rows = owner ? projects.map(project => ({ ...project, accountId: owner })) : projects;
+    const rows = projects.map(project => ({
+      ...project,
+      ...(owner ? { accountId: owner } : {}),
+      ...(!project.device_ids.length && filters.has(project.id) ? { draftOptions: filters.get(project.id) } : {}),
+    }));
     const value = JSON.stringify([...untouched, ...rows]);
     if ((storage.getItem(KEY) ?? "[]") === value) return;
     storage.setItem(KEY, value);

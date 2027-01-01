@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
+import { readDraftOptions, saveDraftOptions } from "@/lib/projects/local";
+import { draftSummary, isGeneratedSummary } from "@/lib/ui/draft-summary";
 import { boardAgentPrompt, japanesePlanPrompt, SITE_URL } from "@/lib/agent-prompts";
 import { boardPromptJa, gapJa, japanesePlanFields, needsJa, optionLabels, plannerExamplesJa, questionLabels, noteSummaryJa, warningSummaryJa } from "@/lib/japanese/PlannerCopy";
 import { boardPath } from "@/lib/board-slugs";
@@ -56,6 +58,8 @@ export function GadgetPlanner({
   source,
   mode = "start",
   initialIdea = "",
+  draftProjectId,
+  onEdit,
   readQuery = false,
   autoRun = false,
   onUseBoard,
@@ -67,6 +71,8 @@ export function GadgetPlanner({
   source: string;
   mode?: "start" | "attach";
   initialIdea?: string;
+  draftProjectId?: string;
+  onEdit?: (text: string) => void;
   readQuery?: boolean;
   locale?: "en" | "ja";
   autoRun?: boolean;
@@ -79,14 +85,20 @@ export function GadgetPlanner({
   const router = useRouter();
   const ja = locale === "ja";
   const idBase = useId();
-  const [idea, setIdea] = useState(initialIdea);
-  const [answers, setAnswers] = useState<IntakeAnswers>({});
+  const [draft, setDraft] = useState(initialIdea);
+  const idea = onEdit ? initialIdea : draft;
+  const setIdea = onEdit ?? setDraft;
+  const [restored] = useState(() => draftProjectId ? readDraftOptions(draftProjectId) : { answers: {}, generated: false });
+  const [answers, setAnswers] = useState<IntakeAnswers>(restored.answers);
+  const [generated, setGenerated] = useState(() => isGeneratedSummary(initialIdea, restored));
+  const [filterError, setFilterError] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [result, setResult] = useState<PlanResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const ideaSave = useProjectSave<"failed">();
   const saving = ideaSave.status === "saving";
   const ranQuery = useRef(false);
+  const submitted = useRef(0);
   const latestRequest = useRef(0);
   const resultsRef = useRef<HTMLDivElement | null>(null);
 
@@ -108,7 +120,7 @@ export function GadgetPlanner({
     setError(null);
     const fromAnswers = planInputFromAnswers(clean);
     const fields = ja ? japanesePlanFields(text, fromAnswers) : fromAnswers;
-    const context = { trigger, locale: ja ? "ja" : "en", cta_surface: source, run_number: Math.min(requestId, 99) };
+    const context = { trigger, locale: ja ? "ja" : "en", cta_surface: source, run_number: Math.min(++submitted.current, 99) };
     const started = performance.now();
     const outcome = () => ({ ...context, elapsed_ms: Math.round(performance.now() - started) });
     track("plan_submitted", {
@@ -122,6 +134,7 @@ export function GadgetPlanner({
         idea: text.length >= 3 ? text : ideaFromAnswers(clean),
         ...fields,
       });
+      if (!resultsRef.current) return;
       if (requestId !== latestRequest.current) {
         track("plan_superseded", outcome());
         return;
@@ -134,10 +147,12 @@ export function GadgetPlanner({
         intake_complete: data.intake?.complete ?? false,
         ...outcome(),
       });
-      window.requestAnimationFrame(() => {
+      if (trigger !== "automatic") window.requestAnimationFrame(() => {
+        if (requestId !== latestRequest.current) return;
         resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
     } catch (err) {
+      if (!resultsRef.current) return;
       if (requestId !== latestRequest.current) {
         track("plan_superseded", outcome());
         return;
@@ -150,9 +165,9 @@ export function GadgetPlanner({
 
   useEffect(() => {
     if (!autoRun || ranQuery.current) return;
-    if (initialIdea.trim().length < 3) return;
+    if (initialIdea.trim().length < 3 && !hasAnswers(restored.answers)) return;
     ranQuery.current = true;
-    void run(initialIdea, {}, "automatic");
+    void run(initialIdea, restored.answers, "automatic");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoRun]);
 
@@ -175,8 +190,7 @@ export function GadgetPlanner({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [readQuery]);
 
-  const selectedSummary = INTAKE_QUESTIONS.map(({ id }) => optionLabels[answers[id] ?? ""]).filter(Boolean).join("、");
-  const savedIdea = idea.trim() || (ja && selectedSummary ? `Muse ガジェット（${selectedSummary}）` : "");
+  const savedIdea = idea.trim() || draftSummary(answers, locale);
 
   const saveIdea = async () => {
     const text = savedIdea;
@@ -189,7 +203,8 @@ export function GadgetPlanner({
       const saved = await ideaSave.save(project);
       if (!saved || !ideaSave.current()) return;
       if (!saved.persisted) throw new Error("storage_unavailable");
-      track("idea_saved", {});
+      const kept = !hasAnswers(answers) || saveDraftOptions(saved.project.id, { answers, generated: !idea.trim() });
+      track("idea_saved", { locale, answers: chipCount, has_text: !!idea.trim(), filters_saved: kept && chipCount > 0 });
       router.push(`${ja ? "/ja" : ""}/projects/${saved.project.id}`);
     } catch {
       if (!ideaSave.current()) return;
@@ -198,22 +213,66 @@ export function GadgetPlanner({
     }
   };
 
+  function refine(next: IntakeAnswers) {
+    setAnswers(next);
+    // A generated brief should keep up with the controls. A typed brief is independent.
+    const text = generated ? draftSummary(next, locale) : idea;
+    if (generated) setIdea(text);
+    if (draftProjectId && ideaSave.current()) setFilterError(!saveDraftOptions(draftProjectId, { answers: next, generated }));
+    if (status !== "idle") void run(text, next, "refine");
+  }
+
   const choose = (questionId: IntakeQuestionId, value: string) => {
     const next = { ...answers };
     if (next[questionId] === value) delete next[questionId];
     else next[questionId] = value;
-    setAnswers(next);
     track("plan_question_answered", {
       question: questionId,
       option: next[questionId] ?? "cleared",
       cta_surface: source,
     });
-    // Results on screen: refine them right away.
-    if (status !== "idle") void run(idea, next, "refine");
+    refine(next);
   };
 
   const chipCount = Object.keys(cleanAnswers(answers)).length;
   const canSubmit = (idea.trim().length >= 3 || chipCount > 0) && status !== "loading";
+
+  const intake = (
+    <fieldset className={styles.intake}>
+      <legend className={ui.srOnly}>{ja ? "用途についての質問（すべて任意）" : "A few quick questions, all optional"}</legend>
+      {INTAKE_QUESTIONS.map((question) => (
+        <div
+          className={styles.question}
+          role="group"
+          aria-labelledby={`${idBase}-${question.id}`}
+          key={question.id}
+          data-intake-question={question.id}
+        >
+          <span className={styles.questionLabel} id={`${idBase}-${question.id}`}>
+            {ja ? questionLabels[question.id] : question.question}
+          </span>
+          <div className={styles.chipRow}>
+            {question.options.map((option) => {
+              const selected = answers[question.id] === option.value;
+              return (
+                <button
+                  type="button"
+                  key={option.value}
+                  className={`${styles.chip} ${selected ? styles.chipOn : ""}`}
+                  aria-pressed={selected}
+                  data-value={option.value}
+                  onClick={() => choose(question.id, option.value)}
+                >
+                  {selected ? <span aria-hidden="true">✓ </span> : null}
+                  {ja ? optionLabels[option.value] ?? option.label : option.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </fieldset>
+  );
 
   return (
     <div className={styles.planner}>
@@ -229,44 +288,21 @@ export function GadgetPlanner({
           if (canSubmit) void run();
         }}
       >
-        <fieldset className={styles.intake}>
-          <legend className={ui.srOnly}>{ja ? "用途についての質問（すべて任意）" : "A few quick questions, all optional"}</legend>
-          {INTAKE_QUESTIONS.map((question) => (
-            <div
-              className={styles.question}
-              role="group"
-              aria-labelledby={`${idBase}-${question.id}`}
-              key={question.id}
-              data-intake-question={question.id}
-            >
-              <span className={styles.questionLabel} id={`${idBase}-${question.id}`}>
-                {ja ? questionLabels[question.id] : question.question}
-              </span>
-              <div className={styles.chipRow}>
-                {question.options.map((option) => {
-                  const selected = answers[question.id] === option.value;
-                  return (
-                    <button
-                      type="button"
-                      key={option.value}
-                      className={`${styles.chip} ${selected ? styles.chipOn : ""}`}
-                      aria-pressed={selected}
-                      data-value={option.value}
-                      onClick={() => choose(question.id, option.value)}
-                    >
-                      {selected ? <span aria-hidden="true">✓ </span> : null}
-                      {ja ? optionLabels[option.value] ?? option.label : option.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </fieldset>
+        {mode === "attach" ? (
+          <details className={styles.filters}>
+            <summary>
+              {ja ? "機能や予算で絞り込む" : "Features and budget"}
+              {chipCount > 0 ? ` (${chipCount})` : ""}
+            </summary>
+            {intake}
+            <p className={styles.optional}>{ja ? "絞り込み条件はこのブラウザに保存されます。" : "Filters are saved in this browser."}</p>
+          </details>
+        ) : intake}
 
+        {filterError && <p role="alert">{ja ? "絞り込み条件を保存できませんでした。" : "Could not save filters in this browser."}</p>}
         <label className={styles.ideaLabel} htmlFor={`planner-idea-${source}`}>
-          {ja ? "作りたいものを自由に書く" : "Describe it in your own words"}{" "}
-          <span className={styles.optional}>{ja ? (chipCount ? "（任意）" : "（または上から選択）") : chipCount > 0 ? "(optional)" : "(or pick answers above)"}</span>
+          {onEdit ? (ja ? "作りたいもの" : "What should it do?") : (ja ? "作りたいものを自由に書く" : "Describe it in your own words")}{" "}
+          {!onEdit && <span className={styles.optional}>{ja ? (chipCount ? "（任意）" : "（または上から選択）") : chipCount > 0 ? "(optional)" : "(or pick answers above)"}</span>}
         </label>
         <textarea
           id={`planner-idea-${source}`}
@@ -275,7 +311,21 @@ export function GadgetPlanner({
           maxLength={2000}
           value={idea}
           placeholder={ja ? "例：冷蔵庫に家族の予定を表示したい" : "e.g. A little screen on the fridge that shows the family calendar"}
-          onChange={(event) => setIdea(event.target.value)}
+          data-private=""
+          aria-label={onEdit ? (ja ? "作りたいもの" : "What should it do?") : undefined}
+          onChange={event => {
+            if (generated) {
+              setGenerated(false);
+              if (draftProjectId && ideaSave.current()) setFilterError(!saveDraftOptions(draftProjectId, { answers, generated: false }));
+            }
+            setIdea(event.target.value);
+            // Never pair old suggestions or an in-flight response with a revised goal.
+            if (status !== "idle") {
+              latestRequest.current++;
+              setResult(null);
+              setStatus("idle");
+            }
+          }}
           onKeyDown={(event) => {
             if (canSubmit && !event.nativeEvent.isComposing && event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
               event.preventDefault();
@@ -285,9 +335,13 @@ export function GadgetPlanner({
         />
         <div className={styles.formRow}>
           <div className={styles.buttons}>
-            <button type="submit" className={ui.btnPrimary} disabled={!canSubmit}>
+            {mode === "attach" && status === "done" && result ? (
+              <a className={ui.btnPrimary} href="#board-suggestions">
+                {ja ? "候補と選定理由を見る ↓" : "Review suggestions ↓"}
+              </a>
+            ) : <button type="submit" className={ui.btnPrimary} disabled={!canSubmit}>
               {status === "loading" ? (ja ? "候補を検索中…" : "Finding boards…") : (ja ? "ボードを探す" : "Find boards")}
-            </button>
+            </button>}
             {mode === "start" ? (
               <button
                 type="button"
@@ -300,10 +354,7 @@ export function GadgetPlanner({
             ) : null}
           </div>
           {chipCount > 0 ? (
-            <button type="button" className={styles.clear} onClick={() => {
-              setAnswers({});
-              if (status !== "idle") void run(idea, {}, "refine");
-            }}>
+            <button type="button" className={styles.clear} onClick={() => refine({})}>
               {ja ? "選択をリセット" : "Clear answers"}
             </button>
           ) : null}
@@ -330,7 +381,7 @@ export function GadgetPlanner({
         </div>
       )}
 
-      <div ref={resultsRef} aria-live="polite" className={styles.resultsAnchor}>
+      <div ref={resultsRef} id={mode === "attach" ? "board-suggestions" : undefined} aria-live="polite" className={styles.resultsAnchor}>
         {status === "loading" ? <Skeletons /> : null}
         {status === "error" ? (
           <div className={styles.notice}>
