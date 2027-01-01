@@ -11,10 +11,12 @@
 .part a { display: inline-flex; align-items: center; min-height: 32px; color: var(--hs-accent-text); }
 .step { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; cursor: pointer; }
 .step input { flex: 0 0 auto; width: 22px; height: 22px; margin: 0; accent-color: var(--hs-accent); }
-.field { display: grid; gap: 6px; margin: 0 0 16px; }
+.panel > div + .field { margin-top: 18px; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 6px; margin: 0 0 16px; }
 .field > span { color: var(--hs-muted); font-size: 14px; }
 .panel :is(select, textarea, .text) { box-sizing: border-box; min-height: 44px; padding: 8px 12px; border: 1px solid var(--hs-line); border-radius: 10px; background: var(--hs-panel-raised); color: var(--hs-text); font: inherit; }
-.panel :is(textarea, .text) { width: 100%; }
+.panel select { max-width: 100%; min-width: 0; }
+.panel :is(textarea, .text), .field select { width: 100%; min-width: 0; }
 .panel textarea[rows="1"] { min-height: 44px; }
 .panel textarea:not([rows="1"]) { min-height: 92px; }
 .copy { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }

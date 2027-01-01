@@ -162,6 +162,8 @@
 
 .body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   align-content: start;
   gap: 5px;
   min-width: 0;
@@ -175,7 +177,7 @@
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: -0.005em;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 /* Padding with an equal negative margin: a 44px tap area, same layout. */
@@ -225,6 +227,15 @@
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
+}
+
+/* Keep the complete stock status and date inside the text column on phones. */
+.body > span,
+.pills > span {
+  max-width: 100%;
+  white-space: normal;
+  text-wrap: balance;
+  border-radius: 10px;
 }
 
 .cardButtons {

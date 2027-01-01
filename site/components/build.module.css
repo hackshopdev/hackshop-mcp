@@ -358,6 +358,9 @@
 
 .codeBlock {
   position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: grid;
   gap: 10px;
   margin: 12px 0;
@@ -369,6 +372,12 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   overflow-x: auto;
+}
+
+.codePreview code,
+.codeBlock pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .partsTable {
@@ -422,11 +431,41 @@
 
 .tabs {
   display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 14px;
 }
 
+.tabs > *,
+.tabs .stepStack > * {
+  min-width: 0;
+}
+
+.tabs code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tabs .codeBlock a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.localSetup summary {
+  min-height: 44px;
+  padding: 10px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .tabButton {
-  min-height: 40px;
+  flex: 1 1 min(45%, 7rem);
+  min-height: 44px;
+  max-width: 100%;
+  font: inherit;
+  font-size: 14px;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--code-bg);

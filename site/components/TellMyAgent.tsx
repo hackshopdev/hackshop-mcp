@@ -1,34 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTextCopy } from "./CopyButton";
 import { track } from "@/lib/analytics";
 import { chatUrl, type ChatTarget } from "@/lib/agent-prompts";
 import styles from "./TellMyAgent.module.css";
 
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    try {
-      const area = document.createElement("textarea");
-      area.value = text;
-      area.setAttribute("readonly", "");
-      area.style.position = "fixed";
-      area.style.opacity = "0";
-      document.body.appendChild(area);
-      area.select();
-      const ok = document.execCommand("copy");
-      document.body.removeChild(area);
-      return ok;
-    } catch {
-      return false;
-    }
-  }
-}
-
 export function TellMyAgent({
   prompt,
+  chatPrompt = prompt,
   surface,
   variant = "button",
   locale = "en",
@@ -42,6 +22,8 @@ export function TellMyAgent({
   className,
 }: {
   prompt: string;
+  /** For private drafts, the chat links use a public prompt. Only the explicit copy action includes the draft. */
+  chatPrompt?: string;
   surface: string;
   variant?: "hero" | "button";
   locale?: "en" | "ja";
@@ -55,20 +37,16 @@ export function TellMyAgent({
   headingLevel?: 2 | 3;
   className?: string;
 }) {
-  const [copied, setCopied] = useState(false);
+  const { copy, copied, pending, manual } = useTextCopy(prompt, () =>
+    track("agent_prompt_copied", { surface, target: "clipboard" }));
   const [menuOpen, setMenuOpen] = useState(false);
   const [promptOpen, setPromptOpen] = useState(false);
-  const timer = useRef<number | null>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    return () => {
-      if (timer.current) window.clearTimeout(timer.current);
-    };
-  }, []);
-
-  useEffect(() => {
     if (!menuOpen) return;
+    menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
     const close = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setMenuOpen(false);
@@ -77,15 +55,6 @@ export function TellMyAgent({
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
   }, [menuOpen]);
-
-  const onCopy = async () => {
-    const ok = await copyText(prompt);
-    if (!ok) return;
-    setCopied(true);
-    track("agent_prompt_copied", { surface, target: "clipboard" });
-    if (timer.current) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setCopied(false), 3000);
-  };
 
   const onOpen = (target: ChatTarget) => {
     track("agent_prompt_opened", { surface, target });
@@ -102,7 +71,7 @@ export function TellMyAgent({
           <p>{blurb}</p>
         </div>
         {showPrompt ? (
-          <pre className={styles.prompt}>
+          <pre className={`${styles.prompt} ph-no-capture`} data-private="">
             <code className={collapsePrompt && !promptOpen ? styles.promptPreview : undefined}>{prompt}</code>
           </pre>
         ) : null}
@@ -112,12 +81,13 @@ export function TellMyAgent({
           </button>
         ) : null}
         <div className={styles.heroActions}>
-          <button type="button" className={styles.primary} onClick={onCopy}>
+          <button type="button" className={styles.primary} data-agent-offer="prompt" aria-live="polite" aria-disabled={pending || undefined} onClick={copy}>
             {copied ? (ja ? "コピーしました" : "Copied. Paste it into your agent.") : (ja ? "依頼文をコピー" : "Copy prompt")}
           </button>
+          {manual}
           <a
             className={styles.secondary}
-            href={chatUrl("claude", prompt)}
+            href={chatUrl("claude", chatPrompt)}
             target="_blank"
             rel="noreferrer"
             onClick={() => onOpen("claude")}
@@ -126,7 +96,7 @@ export function TellMyAgent({
           </a>
           <a
             className={styles.secondary}
-            href={chatUrl("chatgpt", prompt)}
+            href={chatUrl("chatgpt", chatPrompt)}
             target="_blank"
             rel="noreferrer"
             onClick={() => onOpen("chatgpt")}
@@ -144,13 +114,15 @@ export function TellMyAgent({
   const copiedMessage = ja ? "コピーしました" : "Copied. Paste it into your agent.";
   return (
     <div className={`${styles.split} ${className ?? ""}`} ref={menuRef}>
-      <button type="button" className={styles.splitMain} onClick={onCopy}>
+      <button type="button" className={styles.splitMain} data-agent-offer="prompt" aria-live="polite" aria-disabled={pending || undefined} onClick={copy}>
         <AgentIcon />
         {copied ? copiedMessage : label}
       </button>
       <button
         type="button"
+        ref={toggle}
         className={styles.splitCaret}
+        aria-haspopup="menu"
         aria-label={ja ? "AIへの渡し方を選ぶ" : "More ways to tell your agent"}
         aria-expanded={menuOpen}
         onClick={() => setMenuOpen((open) => !open)}
@@ -159,14 +131,35 @@ export function TellMyAgent({
           <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
         </svg>
       </button>
+      {manual}
       {menuOpen ? (
-        <div className={styles.menu} role="menu">
-          <button type="button" role="menuitem" onClick={() => { void onCopy(); setMenuOpen(false); }}>
-            {ja ? "指示をコピー" : "Copy prompt"}
+        <div className={styles.menu} role="menu"
+          aria-label={ja ? "AIへの渡し方" : "Agent options"}
+          onBlur={event => {
+            if (event.relatedTarget && event.relatedTarget !== toggle.current && !event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
+          }}
+          onKeyDown={event => {
+            if (event.key === "Escape") {
+              event.preventDefault();
+              setMenuOpen(false);
+              toggle.current?.focus();
+              return;
+            }
+            const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+            const index = items.indexOf(document.activeElement as HTMLElement);
+            const next = event.key === "ArrowDown" ? (index + 1) % items.length
+              : event.key === "ArrowUp" ? (index + items.length - 1) % items.length
+              : event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : null;
+            if (next === null) return;
+            event.preventDefault();
+            items[next]?.focus();
+          }}>
+          <button type="button" role="menuitem" onClick={() => { toggle.current?.focus(); setMenuOpen(false); void copy(); }}>
+            {chatPrompt !== prompt ? label : ja ? "指示をコピー" : "Copy prompt"}
           </button>
           <a
             role="menuitem"
-            href={chatUrl("claude", prompt)}
+            href={chatUrl("claude", chatPrompt)}
             target="_blank"
             rel="noreferrer"
             onClick={() => onOpen("claude")}
@@ -175,7 +168,7 @@ export function TellMyAgent({
           </a>
           <a
             role="menuitem"
-            href={chatUrl("chatgpt", prompt)}
+            href={chatUrl("chatgpt", chatPrompt)}
             target="_blank"
             rel="noreferrer"
             onClick={() => onOpen("chatgpt")}

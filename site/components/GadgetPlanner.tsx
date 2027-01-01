@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
-import { boardAgentPrompt } from "@/lib/agent-prompts";
+import { boardAgentPrompt, japanesePlanPrompt, SITE_URL } from "@/lib/agent-prompts";
 import { boardPromptJa, gapJa, japanesePlanFields, needsJa, optionLabels, plannerExamplesJa, questionLabels, noteSummaryJa, warningSummaryJa } from "@/lib/japanese/PlannerCopy";
 import { boardPath } from "@/lib/board-slugs";
 import {
@@ -587,6 +587,14 @@ function PickCard({
   const tier = plainTierLabel(pick.tier ?? pick.tier_label);
   const price = boardAndTotalLabel(pick.price_label, pick.est_total_usd);
   const why = humanNote(pick.why);
+  const publicPrompt = ja ? boardPromptJa(pick.name, pick.device_id)
+    : boardAgentPrompt({ name: pick.name, deviceId: pick.device_id });
+  const linkPrompt = ja && encodeURIComponent(publicPrompt).length > 1900
+    ? japanesePlanPrompt({
+        device_id: pick.device_id, platform_id: pick.platform_id,
+        urls: { build_md: `${SITE_URL}/build/${pick.device_id}/build.md` },
+      })
+    : publicPrompt;
   return (
     <article className={`${styles.pick} ${best ? styles.pickBest : ""}`}>
       <ProductTile deviceId={pick.device_id} name={pick.name} alt={ja ? pick.name : undefined} className={styles.pickTile} />
@@ -637,8 +645,9 @@ function PickCard({
           )}
           <TellMyAgent
             locale={ja ? "ja" : "en"}
-            label={ja ? "AI に相談する" : "Ask my agent"}
-            prompt={ja ? boardPromptJa(pick.name, pick.device_id, idea) : boardAgentPrompt({ name: pick.name, deviceId: pick.device_id, idea })}
+            label={idea ? (ja ? "アイデア付きでコピー" : "Copy with my idea") : (ja ? "AI に相談する" : "Ask my agent")}
+            prompt={idea ? `${publicPrompt}\n${ja ? "作りたいもの" : "My idea"}\n${idea}` : publicPrompt}
+            chatPrompt={linkPrompt}
             surface={`planner_${source}`}
           />
           <Link data-plan-preview="planner" className={styles.textLink} href={`${ja ? "/ja" : ""}${pathOf(pick.build_page_url)}`}>

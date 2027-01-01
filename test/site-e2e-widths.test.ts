@@ -2,8 +2,8 @@ import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Browser checks for the QA3 site fixes: no sideways scroll at 375/390/430/1366
-// px on the main path, the header menu works (aria-expanded, Esc, focus), the
+// Signed-out checks at phone, tablet and desktop widths. Exercise English
+// and Japanese menus, keyboard focus, saved builds after a reload, the
 // planner chips send the mapped params, URL prefill, and a clean console on a
 // saved build. They need a running site and Playwright, so they only run when
 // HACKSHOP_E2E_URL is set, e.g.:

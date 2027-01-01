@@ -1,3 +1,5 @@
+import { AgentPageBar } from "@/components/AgentPageBar";
+import { buildPlanToolHint, japanesePlanPrompt } from "@/lib/agent-prompts";
 import { FirstCheck } from "@/components/FirstCheck";
 import { checkExample } from "@/lib/ui/first-examples";
 import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
@@ -58,6 +60,7 @@ export default async function Page({ params }: Props) {
     <p>{research ? "型番や試したことを記録できます。" : "部品表と手順を保存して、進み具合を記録できます。"}ログイン不要です。</p>
     <GalleryDeviceCover ja large deviceId={deviceId} name={name} />
     <div className={styles.actions}>
+      <a href="#agent-handoff">AI に相談する</a>
       <Link href={`/ja/devices/${deviceId}#reviews`}>ユーザーの評価</Link>
       {board && <Link href={`/ja${board}`}>Muse 対応情報</Link>}
       {getBoardModel(deviceId) && <Link href={`/ja/models/${deviceId}`}>3D で見る</Link>}
@@ -91,6 +94,12 @@ export default async function Page({ params }: Props) {
       {plan.terms && !hasStepLink(plan.terms.url) && <p><a href={plan.terms.url}>SDK の利用条件（英語）</a></p>}
     </>}</section>
     {research && parts}
+    <div id="agent-handoff">
+      <AgentPageBar
+        title={name} locale="ja" pageUrl={`/ja/build/${deviceId}`} surface="ja_build"
+        mcpHint={buildPlanToolHint(deviceId)} prompt={japanesePlanPrompt(plan)}
+      />
+    </div>
     <RelatedGuides locale="ja" from="build" device={deviceId} />
   </HardwarePage>;
 }

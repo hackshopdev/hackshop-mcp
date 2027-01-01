@@ -197,6 +197,17 @@ export function visibleActions(send: NavSend, pathname: string, readHash = () =>
   const seen = new Set<string>();
   return (element: AttributeReader, ratio: number) => {
     if (ratio < 0.5) return;
+    const control = element.getAttribute("data-agent-offer");
+    if (control) {
+      if (!["tabs", "prompt", "links"].includes(control)) return;
+      const route = /^(\/ja)?\/(build|projects)\/[^/]+$/.exec(pathname);
+      if (!route || seen.has("agent:" + control)) return;
+      seen.add("agent:" + control);
+      send("agent_handoff_viewed", {
+        surface: route[2] === "build" ? "build" : "saved", locale: route[1] ? "ja" : "en", control,
+      });
+      return;
+    }
     if (element.getAttribute("data-compact-saved") === "yes") {
       const ja = /^\/ja(?:\/|$)/.test(pathname);
       if (seen.has("saved") || element.getAttribute("href") !== (ja ? "/ja/projects" : "/projects")) return;
