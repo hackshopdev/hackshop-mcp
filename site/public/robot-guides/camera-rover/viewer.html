@@ -89,7 +89,7 @@ html:lang(ja) #list span{min-width:0}
 <nav id="links">
   <button id="parts" data-ja="準備リスト">Checklist</button>
   <a id="pdf" data-ja="ガイドPDF ↓">Guide PDF ↓</a>
-  <button id="sim" class="action" data-ja="▶ 実験（英語）">▶ Simulation</button>
+  <button id="sim" class="action" data-ja="▶ 実験">▶ Simulation</button>
 </nav><button class="secondary" id="back" data-ja="← 3D手順に戻る" hidden>← Back to 3D steps</button></header>
 <main><section id="stage">
   <canvas id="model3d" aria-label="3D assembly. Drag to rotate and scroll to zoom." data-aria-ja="組み立ての3Dモデル。ドラッグで回転、スクロールやピンチで拡大・縮小できます。"></canvas>
@@ -112,9 +112,10 @@ html:lang(ja) #list span{min-width:0}
   </div>
 </section>
 <aside><article id="page"></article><footer><div id="steps"></div><div id="actions" class="buttons"></div></footer></aside></main>
-<p id="labNotice" hidden data-ja="英語の物理シミュレーション · 実機では未検証">Physics simulation · No physical test</p>
+<p id="labNotice" hidden data-ja="実機未検証 · 条件の文章は英語入力（例文あり）">Physics simulation · No physical test</p>
 <div id="wait" role="status" hidden style="padding:40px;text-align:center" data-ja="シミュレーションを読み込んでいます…">Loading the physics simulation…</div>
-<iframe id="lab" hidden title="Physics simulation" data-title-ja="物理シミュレーション（英語）" allow="fullscreen"></iframe>
+<button id="retryLab" hidden class="action" style="margin:0 auto;display:block;min-height:44px" data-ja="もう一度読み込む">Retry simulation</button>
+<iframe id="lab" hidden title="Physics simulation" data-title-ja="物理シミュレーション" allow="fullscreen"></iframe>
 <dialog id="modal" aria-labelledby="modalTitle">
   <div class="line"><h2 id="modalTitle" data-ja="部品と工具">Parts and tools</h2><b id="count" role="status"></b><button id="close" aria-label="Close" data-aria-ja="閉じる">×</button></div>
   <div id="list"></div>

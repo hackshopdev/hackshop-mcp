@@ -30,6 +30,7 @@ export function makeField({docs,T,zipSync,unzipSync,loader,scene,cam,controls,pr
  const persist=()=>{try{localStorage.setItem(key,JSON.stringify(saved))}catch{}}
  function toggle(list,k){const i=list.indexOf(k);if(i<0)list.push(k);else list.splice(i,1);persist()}
  const base=()=> 'https://www.hackshop.dev/robot-guides/'+project.slug+'/'
+ const viewer=()=>base()+tr('viewer.html','viewer.ja.html')
  const online=(doc=project)=>'https://www.hackshop.dev'+(ja?'/ja':'')+'/guides/'+doc.slug
  const source=tr('Source','出典'),drawing=tr('Drawing','図面')
  const settings=x=>tr(x.material+' · '+x.layer+' mm layers · '+x.walls+' walls · '+x.infill+'% infill',
@@ -250,7 +251,7 @@ export function makeField({docs,T,zipSync,unzipSync,loader,scene,cam,controls,pr
       tag(tr('PARTS','部品'),parts)+tag(tr('TOOLS','工具'),tools)+
       '<ol>'+s.actions.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ol>'+
       '<div id="gcheck"><small>'+tr('CHECK BEFORE MOVING ON','次に進む前に')+'</small><p>'+esc(s.check)+'</p></div>'+
-      '<div class="links"><button id="drawing">'+drawing+' ⤢</button>'+s.files.map(n=>file(n)).join('')+(s.link?link(s.link[1],s.link[0]):'')+link(base()+'viewer.html#step-'+(index+1),tr('Original 3D step','元の3D手順（英語）'))+'</div>'
+      '<div class="links"><button id="drawing">'+drawing+' ⤢</button>'+s.files.map(n=>file(n)).join('')+(s.link?link(s.link[1],s.link[0]):'')+link(viewer()+'#step-'+(index+1),tr('Original 3D step','この工程を3Dで開く'))+'</div>'
  }
  function checklist(){
    const items=inventory()
@@ -277,7 +278,7 @@ export function makeField({docs,T,zipSync,unzipSync,loader,scene,cam,controls,pr
  }
  function testHTML(){
     return '<small>'+tr('SIMULATION &nbsp; / &nbsp; UNBUILT','シミュレーション　/　実機未製作')+'</small><h2>'+tr('Try the experiment','動きを試す')+'</h2>'+
-    link(base()+'viewer.html#simulate',tr('Open simulation','シミュレーションを開く（英語）'),'id="simulation"')+
+    link(viewer()+'#simulate',tr('Open simulation','シミュレーションを開く'),'id="simulation"')+
     (project.slug==='tracking-camera'?'<p>'+tr('Run the cube tracking experiment in Studio. The results below come from the published guide.','Studioでキューブを追う実験を試せます。以下は公開ガイドの結果です。')+'</p>':
       '<p>'+tr('Runs in the online simulator. The results below come from the published guide.','オンラインのシミュレーターを使います。以下は公開ガイドの結果です。')+'</p>')+
     project.results.map(([name,result,description])=>'<article><small>'+esc(name)+'</small><h3>'+esc(result)+'</h3><p>'+esc(description)+'</p></article>').join('')+

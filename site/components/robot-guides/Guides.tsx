@@ -1,5 +1,6 @@
 import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { guideHardware } from "@/lib/robot-guides/related";
+import { guideOffers } from "@/lib/robot-guides/offers";
 import { BuildShort } from "@/components/shorts/BuildShort";
 import { GuideCardLink } from "./GuideCardLink";
 import { PrintLibrary } from "./PrintLibrary";
@@ -152,6 +153,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
     ? `${ja ? "/ja" : ""}/studio#${g.slug === "tracking-camera" ? "assemble" : g.slug + "/1"}`
     : null;
   const desk = field || g.slug === "voice-assistant" || g.slug === "tracking-camera";
+  const offer = guideOffers(g.slug, g.en.sources);
   const partRows = Object.entries(c.parts)
     .filter(([id]) => id !== "T1")
     .map(([id, [qty, label, description, link]]) => ({
@@ -160,6 +162,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
       description: description!,
       amount: qty!,
       link: link ?? undefined,
+      offer: offer(link),
       optional: id === "B2",
     }));
   const tools = Object.entries(c.tools).map(([id, [label, description]]) => ({
@@ -211,7 +214,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
                   {ja ? "3Dモデルを見る" : "Build in 3D"} ↗
                 </a>
                 <a className={s.secondary} href={viewer + "#simulate"}>
-                  ▶ {ja ? (desk ? "シミュレーションを試す" : "シミュレーション（英語）") : "Try simulation"}
+                  ▶ {ja ? "シミュレーションを試す" : "Try simulation"}
                 </a>
                 {!ja && studio && <a className={s.secondary} href={studio}>Open in Studio →</a>}
                 {g.slug === "voice-assistant" && !ja && <a className={s.secondary} href="/workbench/voice-assistant">Trace the wiring in 3D →</a>}
@@ -248,7 +251,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
               </div>
               <div>
                 <p>{c.note}</p>
-                <a href={c.sources[0][1]} target="_blank" rel="noopener noreferrer">
+                <a href={c.sources[0][1]} {...offer(c.sources[0][1])} target="_blank" rel="noopener noreferrer">
                   {desk
                     ? c.sources[0][0]
                     : arm
@@ -260,6 +263,11 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
                         : "Check the Create 3 mounting plate"}{" "}
                   ↗
                 </a>
+                {arm && (
+                  <a className={s.pair} href={c.sources[1][1]} {...offer(c.sources[1][1])} target="_blank" rel="noopener noreferrer">
+                    {ja ? "リーダーとフォロワー1組の価格を見る" : "Check the price for one leader and follower pair"} ↗
+                  </a>
+                )}
               </div>
             </div>
             <Checklist name={g.slug.charAt(0).toUpperCase() + g.slug.slice(1)} groups={groups} ja={ja} />
@@ -308,7 +316,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
                       <strong>{ja ? "確認" : "Check"}</strong> {step.check}
                     </p>
                     {step.link && (
-                      <a href={step.link[1]} target="_blank" rel="noopener noreferrer">
+                      <a href={step.link[1]} {...offer(step.link[1])} target="_blank" rel="noopener noreferrer">
                         {step.link[0]} ↗
                       </a>
                     )}
@@ -328,7 +336,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
                 <p>{c.scope}</p>
                 {desk && (
                   <p>
-                    <a href={c.sources[2][1]}>
+                    <a href={c.sources[2][1]} {...offer(c.sources[2][1])}>
                       {field ? c.sources[2][0] : ja ? "メーカーのSTEPを入手" : "Download manufacturer STEP"}{" "}
                       ↗
                     </a>{" "}
@@ -393,7 +401,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
                   preload="none"
                   src={v.href}
                   poster={v.poster_href}
-                  aria-label={c.title + " simulation"}
+                  aria-label={c.title + (ja ? "のシミュレーション映像" : " simulation")}
                 />
                 <p className={s.fine}>
                   {v.duration_seconds}
@@ -412,7 +420,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
                 ))}
                 <p>{c.limits}</p>
                 <a href={viewer + "#simulate"} className={s.primary}>
-                  {ja ? (desk ? "自分で試す" : "自分で試す（英語）") : "Run your own test"} ↗
+                  {ja ? "自分で試す" : "Run your own test"} ↗
                 </a>
               </div>
             </div>
@@ -436,7 +444,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
             <h3>{ja ? "資料と出典" : "Sources and credits"}</h3>
             <div className={s.links}>
               {c.sources.map(([text, href]) => (
-                <a key={href} href={href} target="_blank" rel="noopener noreferrer">
+                <a key={href} href={href} {...offer(href)} target="_blank" rel="noopener noreferrer">
                   {text} ↗
                 </a>
               ))}

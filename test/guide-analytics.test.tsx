@@ -288,7 +288,7 @@ describe("3D viewer frame watcher", () => {
 describe("guide pages, server rendered", () => {
   beforeEach(() => track.mockClear());
 
-  it("opens each localized viewer and distinguishes the two English simulation engines", () => {
+  it("opens the Japanese viewer and simulation for all six guides", () => {
     for (const g of guides) {
       const html = renderToStaticMarkup(createElement(Project, { g, locale: "ja" }));
       const direct = html.indexOf('href="/ja/studio#');
@@ -298,7 +298,9 @@ describe("guide pages, server rendered", () => {
       expect(html).toContain('href="' + localized + '#simulate"');
       expect(html).not.toContain('href="' + g.proof.interactive_3d.href);
       expect(original).toBeGreaterThan(0);
-      expect(html.includes("シミュレーション（英語）")).toBe(["camera-rover", "twin-arm-table"].includes(g.slug));
+      expect(html).toContain("シミュレーションを試す");
+      expect(html).not.toContain("シミュレーション（英語）");
+      expect(html).not.toContain("自分で試す（英語）");
       if (["3d-scanner", "plant-caretaker"].includes(g.slug)) {
         expect(direct).toBe(-1);
       } else {

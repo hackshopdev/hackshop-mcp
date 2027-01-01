@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { localizeLabels } from '../../studio/locale.mjs'
 import { translateDrawing } from './player-locale.js'
+import { localizeLab } from './lab-text.js'
 
 const ja = document.documentElement.lang === 'ja'
 const tr = (en, jp) => ja ? jp : en
@@ -144,7 +145,7 @@ function article(n) {
     $('replay').onclick = () => change('model')
     $('actions').innerHTML =
       '<button class="secondary" id="prev">' + tr('← Back', '← 戻る') + '</button><button class="action" id="next">' +
-      (n === 9 ? tr('Open simulation', '実験へ（英語）') : tr('Next step', '次の手順')) +
+      (n === 9 ? tr('Open simulation', '実験へ') : tr('Next step', '次の手順')) +
       ' &nbsp; →</button>'
     $('prev').onclick = () => article(n - 1)
     $('next').onclick = () => (n === 9 ? lab() : article(n + 1))
@@ -213,31 +214,50 @@ $('cover').onclick = () => {
   exitLab()
   article(-1)
 }
-let labURL
+let labResource, detachLab, labVisit = 0
+// When someone returns to the guide during a large transfer, keep the download
+// for the next visit. A late result must never reopen the abandoned frame.
+async function prepareLab() {
+  const data = await read(book.lab).blob()
+  return URL.createObjectURL(new Blob([data], { type: 'text/html;charset=utf-8' }))
+}
 async function lab() {
+  const visit = ++labVisit
   $('back').hidden = false
   $('links').hidden = true
   document.querySelector('main').hidden = true
-  $('lab').hidden = false
+  $('lab').hidden = true
+  $('retryLab').hidden = true
   $('labNotice').hidden = !ja
   window.scrollTo(0, 0)
-  if (!labURL) {
-    $('wait').hidden = false
-    $('wait').textContent = tr('Loading the physics simulation…', 'シミュレーションを読み込んでいます…')
-    let html
-    try { html = await read(book.lab).text() }
-    catch {
-      $('wait').textContent = tr('Simulation failed to load. Go back and retry.', 'シミュレーションを読み込めませんでした。一度戻ってから再試行してください。')
-      return
-    }
-    $('wait').hidden = true
-    labURL = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
+  $('wait').hidden = false
+  $('wait').textContent = tr('Loading the physics simulation…', 'シミュレーションを読み込んでいます…')
+  let url
+  try {
+    labResource ??= prepareLab().catch(error => { labResource = undefined; throw error })
+    url = await labResource
+  } catch {
+    if (visit !== labVisit) return
+    $('wait').textContent = tr('The simulation could not load. Check your connection and try again.', 'シミュレーションを読み込めませんでした。通信状況を確認して、もう一度お試しください。')
+    $('retryLab').hidden = false
+    return
   }
-  if (!$('lab').hidden) {
-    $('lab').src = labURL + (arm ? '' : '#sim')
+  if (visit !== labVisit) return
+  $('wait').hidden = true
+  const frame = $('lab')
+  frame.hidden = false
+  frame.onload = () => {
+    detachLab?.()
+    detachLab = localizeLab(frame.contentDocument, book.labCopy, arm ? book.parts.K1[2] : undefined)
   }
+  frame.src = url + (arm ? '' : '#sim')
 }
 function exitLab() {
+  labVisit++
+  detachLab?.()
+  detachLab = undefined
+  $('lab').onload = null
+  $('retryLab').hidden = true
   $('wait').hidden = true
   $('lab').hidden = true
   $('labNotice').hidden = true
@@ -248,6 +268,7 @@ function exitLab() {
 }
 $('back').onclick = exitLab
 $('sim').onclick = lab
+$('retryLab').onclick = lab
 const V = (x, y, z) => new T.Vector3(x, z, -y)
 const canvas = $('model3d'),
   stage = $('stage')

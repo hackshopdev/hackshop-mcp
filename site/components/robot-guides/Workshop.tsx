@@ -99,6 +99,7 @@ type Item = {
   description: string;
   amount?: string;
   link?: string;
+  offer?: { "data-shop-part"?: string; "data-shop-device"?: string; "data-shop-kind": string };
   optional: boolean;
 };
 export function Checklist({
@@ -169,7 +170,7 @@ export function Checklist({
                   </label>
                   <p>{item.description}</p>
                   {item.link && (
-                    <a href={item.link} target="_blank" rel="noopener noreferrer">
+                    <a href={item.link} {...item.offer} target="_blank" rel="noopener noreferrer">
                       {ja ? "製品・資料を見る" : "See " + item.label} ↗
                     </a>
                   )}

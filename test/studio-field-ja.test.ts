@@ -50,6 +50,9 @@ describe("Studio guide localization", () => {
     const en = await bench(false, store);
     await en.field.launch();
     expect(en.panel("step")).toContain("CHECK BEFORE MOVING ON");
+    expect(en.panel("step")).toContain("/voice-assistant/viewer.html#step-1");
+    expect(en.panel("test")).toContain("/voice-assistant/viewer.html#simulate");
+    en.panel("step");
     en.el("done").onclick();
     en.el("scrollGuide").onchange({ target: { dataset: { item: "part/kit" } } });
     const { field, el, panel, doc } = await bench(true, store);
@@ -60,6 +63,9 @@ describe("Studio guide localization", () => {
     expect(el("choices").innerHTML).not.toContain("STEPS");
     expect(panel("step")).toContain(doc.steps[0].check);
     expect(panel("step")).toContain("次に進む前に");
+    expect(panel("step")).toContain("/voice-assistant/viewer.ja.html#step-1");
+    expect(panel("test")).toContain("/voice-assistant/viewer.ja.html#simulate");
+    expect(panel("test")).not.toContain("（英語）");
     expect(panel("kit")).toContain('data-item="part/kit" checked');
     expect(panel("kit")).toContain("部品");
     expect(panel("print")).toContain("積層");
