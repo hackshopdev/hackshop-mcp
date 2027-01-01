@@ -51,3 +51,20 @@ export function galleryGeometry(model: Object3D, bounds: Box3) {
   }
   return { meshes, pose, pick };
 }
+
+// Only the five authored illustrations have a reviewed visual vocabulary.
+// Never use node names from the legacy library as component names.
+const labeled = new Set(["reachy-mini-wireless", "xgo-duck", "brilliant-labs-halo", "omi-pendant", "seeed-respeaker-clip"]);
+export function galleryDetailNames(model: Object3D, meshes: Mesh[], deviceId: string, locale: "en" | "ja") {
+  if (!labeled.has(deviceId)) return null;
+  const root = model.children.find(node => node.userData.deviceId === deviceId
+    && node.userData.illustration === true && node.userData.labelVersion === 1);
+  if (!root) return null;
+  const names: string[] = [];
+  for (const mesh of meshes) {
+    const name = mesh.userData.illustrationDetail?.[locale];
+    if (typeof name !== "string" || !name.trim() || name.length > 64) return null;
+    names.push(name);
+  }
+  return names;
+}

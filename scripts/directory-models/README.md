@@ -1,6 +1,6 @@
 # Directory illustrations
 
-Hackshop drew these five exterior studies from primitive solids, custom contours and swept curves. Each GLB contains named, selectable shapes and its own materials. The generator runs offline with the repo's Three.js dependency. It imports no photography, textures, manufacturer CAD files, logos or third-party meshes.
+Hackshop drew these five exterior studies from primitive solids, custom contours and swept curves. Each GLB contains selectable shapes, English and Japanese labels for the illustrated details, and its own materials. Repeated details use a sequence number for identification. Those numbers do not indicate an assembly order. The generator runs offline with the repo's Three.js dependency. It imports no photography, textures, manufacturer CAD files, logos or third-party meshes.
 
 From the repo root, run `node scripts/directory-models/build.mjs` to regenerate the models in `site/public/directory-models/<id>/model.glb`. Add `--id=xgo-duck` to build a single model. Use `node scripts/directory-models/build.mjs --check` to regenerate in memory and verify that the published binaries match. The check reloads each binary through GLTFLoader and verifies its header, embedded buffers, material count, named leaf meshes, normals, triangle areas, bounds and separation.
 

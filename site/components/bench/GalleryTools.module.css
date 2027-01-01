@@ -61,7 +61,9 @@
 }
 
 .range span { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
-.tools button.back { margin-top: .4rem; border: 0; padding: 0; background: transparent; color: #c2e5bf; }
+.focus { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin-top: .4rem; }
+.focus strong { overflow-wrap: anywhere; }
+.tools button.back { border: 0; padding: 0; background: transparent; color: #c2e5bf; }
 .tools p { font: inherit; font-size: .83rem; color: var(--hs-soft); margin: .15rem 0 0; }
 .tools [role="status"]:not(:empty) { margin-top: .5rem; }
 .tools a { display: inline-flex; min-height: 44px; align-items: center; color: #c2e5bf; text-underline-offset: .2em; }

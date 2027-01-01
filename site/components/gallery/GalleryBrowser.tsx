@@ -66,7 +66,7 @@ function Inspector({ item, locale, close }: { item: GalleryItem; locale: Gallery
           {item.source && <a href={item.source}>{ja ? "モデルの参考資料" : "Model reference"} ↗</a>}
           <ShareGallery locale={locale} title={item.name} id={item.id} />
         </div>
-        <DeviceInterest deviceId={item.id} locale={locale}/>
+        <DeviceInterest deviceId={item.id} locale={locale} onSignIn={close}/>
       </div>
     </div>
   </dialog>;

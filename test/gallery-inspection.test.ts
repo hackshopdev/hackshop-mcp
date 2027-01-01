@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { Box3, BoxGeometry, Group, Mesh, PerspectiveCamera, Sphere, Vector3, type WebGLRenderer } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { frameFor } from "@/lib/models/fit-viewer";
-import { galleryGeometry } from "@/lib/gallery-geometry";
+import { galleryDetailNames, galleryGeometry } from "@/lib/gallery-geometry";
 import { galleryLineArt } from "@/lib/gallery-line-art";
 import { galleryDrawing, lineFile, traceLineFrame } from "@/lib/gallery-line-download";
 import { CREDITED_DEVICE_IDS, renderCredit } from "@/lib/render-credits";
@@ -35,6 +35,15 @@ describe("gallery illustration", () => {
     expect(board.position.toArray()).toEqual([0, 0, 0]);
     expect(second.position.toArray()).toEqual([0, 0, .2]);
     expect(board.geometry).toBe(second.geometry);
+  });
+
+  it("never exposes legacy asset names as labels", () => {
+    const { model, board } = illustration();
+    board.name = "unreviewed-name";
+    board.userData.illustrationDetail = { en: "untrusted", ja: "未確認" };
+    model.children[0].userData = { ...board.userData, deviceId: "legacy", labelVersion: 1, illustration: true };
+    expect(galleryDetailNames(model, [board], "legacy", "en")).toBeNull();
+    expect(galleryDetailNames(model, [board], "xgo-duck", "en")).toBeNull();
   });
 
   it("picks the nearest visible shape and reframes only the isolated one", () => {
@@ -144,6 +153,13 @@ describe("new directory models", () => {
         : new Vector3(.68, .38, 1).normalize();
       expect(controls.meshes.length).toBeGreaterThan(10);
       expect(controls.meshes.length).toBeLessThanOrEqual(255);
+      const en = galleryDetailNames(scene, controls.meshes, id, "en")!;
+      const ja = galleryDetailNames(scene, controls.meshes, id, "ja")!;
+      expect(new Set(en).size).toBe(controls.meshes.length);
+      expect(new Set(ja).size).toBe(controls.meshes.length);
+      expect(ja.every(name => /[ぁ-んァ-ヶ一-龯]/.test(name))).toBe(true);
+      const svg = galleryDrawing(frame("..1", "..1"), { deviceId:id, label:id, ja:true, isolated:0, total:ja.length, percent:0, detail:ja[0] });
+      expect(svg).toContain(ja[0]);
       const saved = controls.meshes.map(m => m.position.clone());
       for (let index = 0; index < controls.meshes.length; index++) {
         const current = controls.pose(65, index);

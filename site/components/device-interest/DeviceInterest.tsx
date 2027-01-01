@@ -9,14 +9,14 @@ import { isCounts, type Counts, type Interest } from "@/lib/device-interest/type
 import { useDeviceInterests } from "./useDeviceInterests";
 import styles from "./interest.module.css";
 
-type Props = { deviceId: string; locale: "en" | "ja" };
+type Props = { deviceId: string; locale: "en" | "ja"; onSignIn?: () => void };
 
 export function DeviceInterest(props: Props) {
   const { userId } = useUser();
   return <Choices key={`${props.deviceId}/${userId ?? ""}`} {...props} />;
 }
 
-function Choices({ deviceId, locale }: Props) {
+function Choices({ deviceId, locale, onSignIn }: Props) {
   const ja = locale === "ja";
   const hint = useId();
   const { choices, pending, loading, unavailable, qa, account, save, retry } = useDeviceInterests();
@@ -90,7 +90,7 @@ function Choices({ deviceId, locale }: Props) {
     <p id={hint} className={styles.note}>
       {loading ? (ja ? "読み込み中…" : "Loading…") : note}{" "}
       {!loading && !qa && !account && clerkEnabled && <SignInButton mode="modal">
-        <button className={styles.link} type="button">{ja ? "ログイン" : "Sign in"}</button>
+        <button className={styles.link} type="button" onClick={onSignIn}>{ja ? "ログイン" : "Sign in"}</button>
       </SignInButton>}
       {!loading && !qa && !account && clerkEnabled && mine && (ja ? "後に再選択すると集計に加わります。" : " and choose again to count.")}
     </p>

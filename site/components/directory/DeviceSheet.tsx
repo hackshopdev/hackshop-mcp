@@ -15,9 +15,9 @@ const Viewer = dynamic(() => import("../bench/BenchViewer"), {
 });
 type Detail = ReturnType<typeof directoryDetail>;
 const details = new Map<string, Detail>();
-type Props = { item:DirectoryCard; items:DirectoryCard[]; locale:"en"|"ja"; onOpen:(id:string)=>void; compare:ReactNode };
+type Props = { item:DirectoryCard; items:DirectoryCard[]; locale:"en"|"ja"; onOpen:(id:string)=>void; compare:ReactNode; close:()=>void };
 
-export function DeviceSheet({item:d,items,locale,onOpen,compare}:Props) {
+export function DeviceSheet({item:d,items,locale,onOpen,compare,close}:Props) {
   const ja = locale === "ja";
   const root = ja ? "/ja" : "";
   const { id, legacy } = d;
@@ -83,7 +83,7 @@ export function DeviceSheet({item:d,items,locale,onOpen,compare}:Props) {
         {d.build && <a href={d.href}>{ja ? "仕様と評価" : "Specs & reviews"} →</a>}
         {compare}
       </div>
-      <DeviceInterest deviceId={id} locale={locale}/>
+      <DeviceInterest deviceId={id} locale={locale} onSignIn={close}/>
       <Features features={d.features} locale={locale}/>
       {!d.build && detail && <div className={s.start}><h3>{ja ? "まず試すこと" : "Try this first"}</h3><p>{detail.first_step[locale]}</p>
         <p className={s.note}>{ja ? "この機種のHackshop製作計画はまだありません。" : "This model has no Hackshop build plan yet."}</p></div>}

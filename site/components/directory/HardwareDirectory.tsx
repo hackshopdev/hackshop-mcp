@@ -270,7 +270,7 @@ export function HardwareDirectory({ locale, title, items, filters, picture, shee
         </div>
         {comparing ? <div className={s.comparing}><h2 id="directory-heading">{heading}</h2><DeviceCompare items={shown.map(value => items.find(d => d.id === value)!)}
           onOpen={value => view([value])} onRemove={choose} locale={locale} /></div>
-          : current && <DeviceSheet key={current.id} locale={locale} item={current} items={items} onOpen={value => view([value])}
+          : current && <DeviceSheet close={close} key={current.id} locale={locale} item={current} items={items} onOpen={value => view([value])}
             compare={<><button type="button" aria-pressed={selected.includes(id)} onClick={() => choose(id)}>
               {selected.includes(id) ? "✓ " : "+ "}{compareLabel}</button>
               {selected.length>1 && <button type="button" onClick={() => view(selected)}>{ja ? `${selected.length}機種を比較` : `Compare ${selected.length} devices`} →</button>}

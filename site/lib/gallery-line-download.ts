@@ -71,21 +71,21 @@ export function traceLineFrame({ width, height, pixels }: LineFrame) {
 }
 
 export type DrawingInfo = {
-  deviceId: string; label: string; ja: boolean; percent: number; isolated: number; total: number;
+  deviceId: string; label: string; ja: boolean; percent: number; isolated: number; total: number; detail?: string;
 };
 
 function escape(value: string) {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
 
-export function galleryDrawing(frame: LineFrame, { deviceId, label, ja, percent, isolated, total }: DrawingInfo) {
+export function galleryDrawing(frame: LineFrame, { deviceId, label, ja, percent, isolated, total, detail }: DrawingInfo) {
   const d = traceLineFrame(frame);
   if (!d) throw new Error("Empty drawing");
   const { width, height } = frame;
   const page = Math.max(width, 960);
   const credit = renderCredit(deviceId);
   const details = isolated >= 0
-    ? (ja ? `形状 ${isolated + 1} / ${total}` : `Shape ${isolated + 1} of ${total}`)
+    ? detail ?? (ja ? `形状 ${isolated + 1} / ${total}` : `Shape ${isolated + 1} of ${total}`)
     : (ja ? `形状の間隔 ${percent}%` : `Geometry spacing ${percent}%`);
   const note = ja ? "3Dイラストの線画です。分解手順や寸法図ではありません。" : "Illustration only. Do not use for disassembly or measurements.";
   const caption = [`${details}   ·   ${note}`];
@@ -97,7 +97,7 @@ export function galleryDrawing(frame: LineFrame, { deviceId, label, ja, percent,
     return `<text x="32" y="${y}" font-size="${font}">${escape(value)}</text>`;
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${page}" height="${pageHeight}" viewBox="0 0 ${page} ${pageHeight}" xml:lang="${ja ? "ja" : "en"}">
-<title>${escape(label)} · ${details}</title>
+<title>${escape(label)} · ${escape(details)}</title>
 <desc>${note}</desc>
 <rect width="100%" height="100%" fill="#f9faf5"/>
 <path transform="translate(${(page - width) / 2} 0)" d="${d}" fill="none" stroke="#122822" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>

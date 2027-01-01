@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Box3, Object3D, PerspectiveCamera, WebGLRenderer } from "three";
 import { track } from "@/lib/analytics";
-import { galleryGeometry } from "@/lib/gallery-geometry";
+import { galleryDetailNames, galleryGeometry } from "@/lib/gallery-geometry";
 import { galleryLineArt } from "@/lib/gallery-line-art";
 import styles from "./GalleryTools.module.css";
 
@@ -34,6 +34,9 @@ export default function GalleryTools({ session, deviceId, label, ja }: Props) {
   const pending = useRef(0);
   const panel = useRef<HTMLDivElement>(null);
   const locale = ja ? "ja" : "en";
+  const names = useMemo(() => galleryDetailNames(session.model, geometry.meshes, deviceId, locale),
+    [session, geometry, deviceId, locale]);
+  const detail = names?.[isolated];
 
   useLayoutEffect(() => () => {
     cancelAnimationFrame(pending.current);
@@ -138,7 +141,7 @@ export default function GalleryTools({ session, deviceId, label, ja }: Props) {
       const frame = drawing().capture();
       const { galleryDrawing, lineFile } = await import("@/lib/gallery-line-download");
       if (!panel.current) return;
-      const svg = galleryDrawing(frame, { deviceId, label, ja, percent, isolated, total });
+      const svg = galleryDrawing(frame, { deviceId, label, ja, percent, isolated, total, detail });
       const file = await lineFile(svg, format);
       if (!panel.current) return;
       const url = URL.createObjectURL(file);
@@ -159,16 +162,20 @@ export default function GalleryTools({ session, deviceId, label, ja }: Props) {
   }
 
   const hint = isolated < 0
-    ? (ja ? "形状をタップすると単独で表示します。" : "Tap a shape to view it alone.")
+    ? names
+      ? (ja ? "細部をタップすると名前と形状が表示されます。" : "Tap a detail to see its name and shape.")
+      : (ja ? "形状をタップすると単独で表示します。" : "Tap a shape to view it alone.")
     : (ja ? "もう一度タップすると全体に戻ります。" : "Tap again to show all shapes.");
   return <div ref={panel} className={styles.tools}>
     <div className={styles.row}>
       <button type="button" aria-pressed={lines} onClick={() => toggleLines(!lines)}>
         {ja ? "線画" : "Line art"}
       </button>
-      <select aria-label={ja ? "表示する形状" : "Inspect shape"} value={isolated} onChange={e => focus(Number(e.target.value))}>
-        <option value={-1}>{ja ? `すべて（${total}）` : `All ${total} shapes`}</option>
-        {geometry.meshes.map((_, i) => <option key={i} value={i}>{ja ? "形状 " : "Shape "}{i + 1}</option>)}
+      <select aria-label={names ? (ja ? "イラストの細部を選ぶ" : "Inspect illustration detail") : (ja ? "表示する形状" : "Inspect shape")} value={isolated} onChange={e => focus(Number(e.target.value))}>
+        <option value={-1}>{names ? (ja ? "全体を表示" : "Whole model") : (ja ? `すべて（${total}）` : `All ${total} shapes`)}</option>
+        {geometry.meshes.map((_, i) => <option key={i} value={i}>
+          {names?.[i] ?? (ja ? "形状 " : "Shape ") + (i + 1)}
+        </option>)}
       </select>
       <button type="button" onClick={reset}>{ja ? "リセット" : "Reset"}</button>
       <div className={styles.download}>
@@ -184,9 +191,12 @@ export default function GalleryTools({ session, deviceId, label, ja }: Props) {
       <input type="range" min="0" max="100" step="1" value={percent} aria-valuetext={percent + "%"}
         onChange={e => space(e.target.valueAsNumber)} />
       <span aria-hidden="true">{percent}%</span>
-    </label> : <button type="button" className={styles.back} onClick={() => focus(-1)}>
-      ← {ja ? "全体を表示" : "Show all shapes"}
-    </button>}
+    </label> : <div className={styles.focus}>
+      {detail && <strong aria-live="polite">{detail}</strong>}
+      <button type="button" className={styles.back} onClick={() => focus(-1)}>
+        ← {ja ? "全体を表示" : detail ? "Show whole model" : "Show all shapes"}
+      </button>
+    </div>}
     <p>{hint} {ja ? "イラスト上の形状で、実機の分解手順ではありません。" : "Illustration only. Do not use for disassembly."}</p>
     <div role="status">
       {busy && (ja ? "線画を準備中…" : "Preparing line art…")}
