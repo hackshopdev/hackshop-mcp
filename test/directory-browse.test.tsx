@@ -6,7 +6,7 @@ import { DeviceSheet } from "@/components/directory/DeviceSheet";
 import { DeviceDetail } from "@/components/device-feedback/DevicePages";
 import { GadgetWallPage } from "@/components/gadget-wall/GadgetWallPage";
 import { directoryCards } from "@/lib/directory-cards";
-import { directoryResults, resetFilter } from "@/lib/directory-ui";
+import { directoryResults, resetFilter, directoryView, publicDirectoryPath } from "@/lib/directory-ui";
 import { GET as search } from "../site/app/api/directory/route";
 
 vi.mock("../site/node_modules/next/navigation.js", async original => ({
@@ -28,13 +28,32 @@ describe.each(["en", "ja"] as const)("browse and compare in %s", locale => {
     expect(missing).toEqual([]);
   });
 
-  it("offers two layouts for the entire directory without requiring the original wall", () => {
+  it("offers cards, images and a price list for the whole directory", () => {
     const html = renderToStaticMarkup(createElement(GadgetWallPage, { locale }));
     const modes = html.split('aria-label="' + (base ? "表示形式" : "Display layout") + '"')[1]?.split("</div>")[0];
     expect(modes).toContain('aria-pressed="true"');
     expect(modes).toContain('aria-pressed="false"');
+    for (const style of ["cards","images","list"]) expect(modes).toContain('data-layout-mode="' + style + '"');
+    expect(html).toContain('aria-controls="directory-kinds"');
     expect(html.split("data-directory-open=").length - 1).toBe(cards.length);
     expect(html).toContain((base ? "旧ギャラリー" : "Original wall") + " · " + cards.filter(c => c.legacy).length);
+  });
+
+  it("opens the other language with just public choices and the same device or comparison", () => {
+    const params = { ...resetFilter, kind: "glasses", sort: "az", email: "hidden", search: "private", own: "yes" };
+    expect(publicDirectoryPath(locale, params, "list", [halo], false)).toBe(base + "/gadgets?kind=glasses&sort=az&layout=list#view=" + halo);
+    expect(publicDirectoryPath(locale, resetFilter, "images", [stick,halo], false)).toBe(base + "/gadgets?layout=images#compare=" + stick + "," + halo);
+    expect(publicDirectoryPath(locale, resetFilter, "cards", [], false)).toBe(base + "/gadgets");
+    expect(publicDirectoryPath(locale, params, "list", [stick,halo], true)).toBeNull();
+  });
+
+  it("normalizes unknown layouts and encodes controller and brand labels safely", () => {
+    expect(directoryView("list")).toBe("list");
+    expect(directoryView("images")).toBe("images");
+    expect(directoryView(null)).toBe("cards");
+    expect(directoryView("list#view=" + halo)).toBe("cards");
+    expect(publicDirectoryPath(locale, { ...resetFilter, chip:"Wi-Fi + BLE", tags:["camera","cheap"] }, "cards", [], false))
+      .toBe(base + "/gadgets?show=camera,cheap&chip=Wi-Fi+%2B+BLE");
   });
 
   it.each([

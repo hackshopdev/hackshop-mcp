@@ -40,6 +40,25 @@ export const resetFilter: DirectoryFilter = {
   category: "", form: "", brand: "", chip: "", feature: "", kind: "", sort: "", tags: [], budget: "",
 };
 export const specialties = ["robots","glasses","wearables","build","repo","3d","drawing","reference"] as const;
+export const directoryFields = ["category","form","brand","chip","feature","budget"] as const;
+export const directoryQueryKeys = [...directoryFields, "kind", "sort"] as const;
+export type DirectoryView = "cards" | "images" | "list";
+export function directoryView(value: string | null): DirectoryView {
+  return value === "images" || value === "list" ? value : "cards";
+}
+
+// Rebuild from validated catalog options. Never carry through a pasted URL,
+// free-text search, QA or campaign parameters, or a private list selection.
+export function publicDirectoryPath(locale: WallLocale, filter: DirectoryFilter, mode: DirectoryView, ids: readonly string[], privateList: boolean) {
+  if (privateList) return null;
+  const params = new URLSearchParams();
+  if (filter.tags.length) params.set("show",filter.tags.join(","));
+  for (const key of directoryQueryKeys) if (filter[key]) params.set(key,filter[key]);
+  if (mode !== "cards") params.set("layout",mode);
+  const query = params.toString().replaceAll("%2C",",");
+  const fragment = ids.length > 1 ? "#compare=" + ids.join(",") : ids.length ? "#view=" + ids[0] : "";
+  return (locale === "ja" ? "/ja" : "") + "/gadgets" + (query ? "?" + query : "") + fragment;
+}
 export function specialty(d: DirectoryCard, choice: string) {
   switch (choice) {
     case "robots": return ["desktop","humanoid","arm","rover","walker","dog"].includes(d.form);
