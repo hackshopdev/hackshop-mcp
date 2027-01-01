@@ -7,20 +7,6 @@ const revisionAliases: Readonly<Record<string, readonly string[]>> = {
   "m5stack-cardputer-v1-1": ["cardputer v1.1", "cardputer 1.1", "cardputer v1 1", "k132 v11"],
 };
 
-// Keep numeric labels intact before free-text matching removes punctuation.
-// 1.75, 1.75C and 17.5C describe different hardware. Accept "1.75 C".
-export function decimalModels(value: string): string[] {
-  const text = value.normalize("NFKC").toLowerCase()
-    .replace(/(\d\.\d+)[\s‐‑–-]+([a-z])(?![a-z0-9])/g, "$1$2");
-  return text.match(/\d+(?:\.\d+)+(?:[a-z](?![a-z0-9]))?\+?/g) ?? [];
-}
-
-// See the model exclusions in buy-links. Without this check an "H" or "+"
-// suffix is lost by keyword matching or corrected to the original RG35XX.
-export function isLaterRg35xx(value: string): boolean {
-  return /\brg35xx[\s_(‐‑–-]*(?:\+|(?:plus|2024|h|sp)\b)/i.test(value);
-}
-
 // Keep revision punctuation (e.g. "+" and decimals). Treat only separators as
 // interchangeable. Never run fuzzy matching to infer firmware compatibility.
 function normalized(value: string) {

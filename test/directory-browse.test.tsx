@@ -6,6 +6,7 @@ import { DeviceSheet } from "@/components/directory/DeviceSheet";
 import { DeviceDetail } from "@/components/device-feedback/DevicePages";
 import { GadgetWallPage } from "@/components/gadget-wall/GadgetWallPage";
 import { directoryCards } from "@/lib/directory-cards";
+import { directoryResults, resetFilter } from "@/lib/directory-ui";
 import { GET as search } from "../site/app/api/directory/route";
 
 vi.mock("../site/node_modules/next/navigation.js", async original => ({
@@ -18,6 +19,52 @@ describe.each(["en", "ja"] as const)("browse and compare in %s", locale => {
   const cards = directoryCards(locale);
   const halo = "brilliant-labs-halo";
   const stick = "m5stack-sticks3";
+
+  it("finds every visible model by both its name and its exact identifier", () => {
+    const missing: string[] = [];
+    for (const card of cards) for (const label of [card.name, card.id]) {
+      if (!directoryResults(cards, label, resetFilter).some(result => result.id === card.id)) missing.push(label);
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("offers two layouts for the entire directory without requiring the original wall", () => {
+    const html = renderToStaticMarkup(createElement(GadgetWallPage, { locale }));
+    const modes = html.split('aria-label="' + (base ? "表示形式" : "Display layout") + '"')[1]?.split("</div>")[0];
+    expect(modes).toContain('aria-pressed="true"');
+    expect(modes).toContain('aria-pressed="false"');
+    expect(html.split("data-directory-open=").length - 1).toBe(cards.length);
+    expect(html).toContain((base ? "旧ギャラリー" : "Original wall") + " · " + cards.filter(c => c.legacy).length);
+  });
+
+  it.each([
+    ["Anbernic RG35XX H", []],
+    ["RG35XX SP", []],
+    ["RG35XX Plus", []],
+    ["RG35XX 2024", []],
+    ["RG35XX+", []],
+    ["Waveshare １．７５ Ｃ", ["waveshare-esp32-s3-touch-amoled-1-75c"]],
+    ["Waveshare 1.75", ["waveshare-esp32-s3-touch-amoled-1-75"]],
+    ["M5Stack Core2 v1.1", ["m5stack-core2-v1-1"]],
+    ["M5Stack Core2 v1.0", ["m5stack-core2-v1-0"]],
+    ["M5Stack Cardputer v1.1", ["m5stack-cardputer-v1-1"]],
+    ["Raspberry Pi Zero W", []],
+    ["Zero W", []],
+    ["Pi Zero 2 W", ["raspberry-pi-zero-2w"]],
+    ["ラズベリーパイ４モデルＢ", ["raspberry-pi-4b"]],
+    ["ラズパイゼロ２Ｗ", ["raspberry-pi-zero-2w"]],
+    ["スタックチャン", ["m5stack-stackchan"]],
+    ["ストップウォッチ C152", ["m5stack-stopwatch"]],
+    ["CYD", ["sunton-esp32-2432s028r"]],
+    ["Muse orb", ["waveshare-esp32-s3-touch-amoled-1-75c"]],
+    ["HA Voice PE", ["home-assistant-voice-pe"]],
+  ] as const)("shows the right hardware for %s across both layouts", (query, ids) => {
+    expect(directoryResults(cards, query, resetFilter).map(d => d.id)).toEqual(ids);
+  });
+
+  it.each(["スマートグラス", "smart glasses"])("recognizes %s regardless of the display language", query => {
+    expect(directoryResults(cards, query, resetFilter).map(d => d.id)).toEqual(cards.filter(d => d.form === "glasses").map(d => d.id));
+  });
 
   it("lets people reach an annotated device from its card without opening a dialog", () => {
     const html = renderToStaticMarkup(createElement(GadgetWallPage, { locale }));

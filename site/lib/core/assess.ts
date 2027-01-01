@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { decimalModels, directoryReference, isLaterRg35xx, referenceNotice } from "./directory-reference.js";
+import { decimalModels, isLaterRg35xx } from "./directory-terms.js";
+import { directoryReference, referenceNotice } from "./directory-reference.js";
 import { directoryEntries } from "./directory.js";
 import {
   BOARD_SLUGS,

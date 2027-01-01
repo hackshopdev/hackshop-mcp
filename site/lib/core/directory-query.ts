@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { DEVICE_NICKNAMES, raspberryPiModel } from "./device-names.js";
+import { raspberryPiModel } from "./device-names.js";
 import { featureTerms } from "./directory-labels.js";
-import { decimalModels, isLaterRg35xx } from "./directory-reference.js";
-import { directoryEntries, type DirectoryEntry, type HardwareForm } from "./directory.js";
+import { aliasIds, decimalModels, formKeywords, isLaterRg35xx, modelAliases } from "./directory-terms.js";
+import { directoryEntries, type DirectoryEntry } from "./directory.js";
 
 export const DIRECTORY_ORIGIN = "https://www.hackshop.dev";
 const orders = ["name", "price_asc", "price_desc"] as const;
@@ -94,28 +94,6 @@ function featureTerm(value: string): string {
   const key = compact(value);
   return aliases.get(key) ?? key;
 }
-
-const modelAliases: Readonly<Record<string, readonly string[]>> = {
-  ...DEVICE_NICKNAMES,
-  "m5stack-stackchan": ["スタックチャン", "K151"],
-  "m5stack-stopwatch": ["ストップウォッチ", "C152"],
-};
-const aliasIds = new Map(Object.entries(modelAliases).flatMap(([id, names]) =>
-  names.map(name => [fold(name), id] as const)));
-
-// Include Japanese form names even when the short editorial description only
-// explains a project and never repeats the type of device.
-const formKeywords: Record<HardwareForm, string> = {
-  glasses: "wearables smart glasses スマートグラス 眼鏡 メガネ", watch: "wearables watches 腕時計",
-  ring: "wearables rings 指輪 リング", pendant: "wearables pendants ペンダント",
-  earbuds: "wearables イヤホン", clip: "wearables clips クリップ", wristband: "wearables リストバンド",
-  humanoid: "robots ヒューマノイド ロボット", desktop: "desk robots 卓上ロボット",
-  arm: "robots robot arms ロボットアーム", dog: "robots robot dogs 四足歩行ロボット",
-  rover: "robots 移動ロボット", walker: "robots 歩行ロボット", board: "boards 開発ボード",
-  screen: "displays 画面 ディスプレイ", camera: "cameras カメラ", speaker: "speakers スピーカー",
-  keyboard: "keyboards キーボード", handheld: "handhelds 携帯端末", box: "boxes ボックス",
-  sensor: "sensors センサー", other: "その他",
-};
 
 function priceOrder(a: DirectoryEntry, b: DirectoryEntry, sort: DirectoryQuery["sort"]) {
   if (sort === "name" || a.priceUsd === b.priceUsd) return 0;
