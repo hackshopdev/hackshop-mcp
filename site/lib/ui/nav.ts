@@ -119,6 +119,11 @@ export const NAV_GROUPS: NavGroup[] = [
         description: { en: "Pick a board, find a port, fix an upload", ja: "ボード選び、ポート確認、書き込みエラーの解決" },
       },
       {
+        href: "/lessons",
+        label: { en: "Interactive lessons", ja: "操作を体験" },
+        description: { en: "Practice on a Pi, robot or handheld", ja: "ラズパイやロボットを実機なしで試す" },
+      },
+      {
         href: "/learn",
         label: { en: "Learn to build", ja: "工作を始める" },
         description: { en: "Start from zero", ja: "初めての人のための5つのステップ" },

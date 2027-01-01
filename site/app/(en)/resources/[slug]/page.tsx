@@ -1,4 +1,5 @@
 import { SharePublic } from "@/components/SharePublic";
+import { LessonInvite } from "@/components/lessons/LessonLinks";
 import { StartHere } from "@/components/StartHere";
 import { BuildShort } from "@/components/shorts/BuildShort";
 import { withStock } from "@/lib/ui/stock";
@@ -166,6 +167,7 @@ export default async function ResourceArticle({ params }: Props) {
           </div>
         </header>
         </LeadSplit>
+        <LessonInvite locale="en" guide={post.slug} />
         {ARTICLE_PROJECTS[post.slug] ? (
           <MakeThis projects={ARTICLE_PROJECTS[post.slug]} locale="en" surface="article" boardName={null} />
         ) : null}

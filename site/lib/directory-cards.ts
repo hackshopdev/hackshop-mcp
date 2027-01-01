@@ -1,4 +1,5 @@
 import "server-only";
+import { lessonPath } from "./core/hardware-lessons";
 import { directoryEntries, newDevices } from "./directory";
 import type { WallLocale, WallTag } from "./gadget-wall/types";
 import { wallItems } from "./gadget-wall";
@@ -35,6 +36,7 @@ export function directoryCards(locale: WallLocale): DirectoryCard[] {
   return Array.from(ordered.keys(), id => {
     const d = devices.get(id)!;
     const legacy = byId.get(id);
+    const practice = lessonPath(id, locale);
     const tags = legacy ? legacy.tags : (Object.keys(features) as WallTag[]).filter(key => d.features.some(f => features[key]?.test(f)));
     if (!legacy && d.priceUsd != null && d.priceUsd <= 50) tags.push("cheap");
     const formLabel = formName(d.form, locale);
@@ -46,6 +48,7 @@ export function directoryCards(locale: WallLocale): DirectoryCard[] {
       id, name: d.name, title: legacy?.name || d.name, brand: d.brand, category: d.category, form: d.form,
       categoryLabel, formLabel, chip: d.chip, features: d.features, official: d.official,
       modelNumbers, art: illustration(d), href: (locale === "ja" ? "/ja" : "") + "/devices/" + id,
+      ...(practice && { practice }),
       ...(d.urls.model ? { modelPath: new URL(d.urls.model).pathname } : {}),
       ...(d.urls.rotation ? { rotationPath: new URL(d.urls.rotation).pathname } : {}),
       build: d.support === "build", hasModel: d.hasModel, hasExploded: d.hasExploded, repoCount: d.repos.length,

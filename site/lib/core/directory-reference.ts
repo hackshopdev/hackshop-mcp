@@ -1,8 +1,11 @@
 import { directoryEntries, type DirectoryEntry } from "./directory.js";
+import { modelAliases } from "./directory-terms.js";
+import { lessonForDevice } from "./hardware-lessons.js";
 
-// These product names end in a separate order code. The revision alone
-// identifies the hardware, even when a person omits the code or brand.
+// Short product names and exact revision labels can identify a reference
+// even when the person omits the order code or brand.
 const revisionAliases: Readonly<Record<string, readonly string[]>> = {
+  "brilliant-labs-halo": modelAliases["brilliant-labs-halo"]!.map(name => name.toLowerCase()),
   "m5stack-core2-v1-1": ["core2 v1.1", "core2 1.1", "core2 v1 1", "k010 v11"],
   "m5stack-cardputer-v1-1": ["cardputer v1.1", "cardputer 1.1", "cardputer v1 1", "k132 v11"],
 };
@@ -37,7 +40,8 @@ export function directoryReference(value: string, inIdea = false): DirectoryEntr
   if (exact) return exact.support === "reference" ? exact : undefined;
   const words = modelWords(text);
   const shortName = words.replace(/^m5stack /, "");
-  const alias = entries.find(entry => entry.support === "reference" && revisionAliases[entry.id]?.includes(shortName));
+  const alias = entries.find(entry => entry.support === "reference" &&
+    revisionAliases[entry.id]?.includes(entry.id.startsWith("m5stack-") ? shortName : words));
   if (alias) return alias;
   if (!inIdea || /\b(?:like|similar to|alternatives?|instead of|versus|vs|compare|without|avoid|not)\b|代替|みたい|のような|以外|不要|比較/u.test(text)) return;
 
@@ -57,5 +61,7 @@ export function directoryReference(value: string, inIdea = false): DirectoryEntr
 }
 
 export function referenceNotice(id: string): string {
-  return id + " is a reference entry without a Hackshop build plan or hackability assessment. Read hackshop://directory/" + id + " for sources and first checks. Do not apply another model's firmware.";
+  const lesson = lessonForDevice(id);
+  const practice = lesson ? " Browser simulation only · " + lesson.page_url + " · 日本語 " + lesson.page_url_ja + "." : "";
+  return id + " is a reference entry without a Hackshop build plan or hackability assessment. Read hackshop://directory/" + id + " for sources and first checks. Do not apply another model's firmware." + practice;
 }

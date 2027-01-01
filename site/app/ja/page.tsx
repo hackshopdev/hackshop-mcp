@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { GadgetPlanner } from "@/components/GadgetPlanner";
+import { ResumeBuild } from "@/components/home/ResumeBuild";
+import { LessonInvite } from "@/components/lessons/LessonLinks";
 import { HomeProjects } from "@/components/home/HomeProjects";
 import { UseCaseLinks } from "@/components/use-cases/UseCases";
 import { TellMyAgent } from "@/components/TellMyAgent";
@@ -28,6 +30,7 @@ export default function JapaneseHome() {
   const { esp32 } = getMusePageData();
   return (
     <div className={styles.page}>
+      <ResumeBuild locale="ja" />
       <RotatingHero
         items={heroItems("ja")}
         lead={heroCopy.ja.lead}
@@ -43,6 +46,7 @@ export default function JapaneseHome() {
         </div>
         <p className={styles.meta}>無料・オープンソース。アカウントなしで始められます。</p>
       </RotatingHero>
+      <LessonInvite locale="ja" />
       <UseCaseLinks locale="ja" source="home" />
       <HomeProjects locale="ja" />
       <NewArrivals locale="ja" />

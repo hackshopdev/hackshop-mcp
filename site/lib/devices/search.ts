@@ -2,7 +2,7 @@ import { boardPath } from "../board-slugs";
 import { englishQuery } from "../core/japanese-terms";
 import { raspberryPiModel } from "../core/device-names";
 import type { HardwareForm } from "../core/directory";
-import { aliasIds, earlierStickC, formKeywords, isLaterRg35xx } from "../core/directory-terms";
+import { aliasIds, earlierStickC, formKeywords, isLaterRg35xx, lessonSearchIds } from "../core/directory-terms";
 import { decimalModel, normalize } from "../search/match";
 
 export type SearchDevice = {
@@ -32,6 +32,8 @@ export function filterDevices<T extends SearchDevice>(devices: T[], query: strin
   const pi = raspberryPiModel(query);
   // An exact product title may contain "Pi" followed by a year.
   if (pi && pi.status !== "supported") return devices.filter(d => normalize(d.name) === search || normalize(d.id) === search);
+  const orderIds = lessonSearchIds(query);
+  if (orderIds) return devices.filter(d => orderIds.includes(d.id));
   const nickname = aliasIds.get(search);
   if (nickname) return devices.filter(d => d.id === nickname);
   const excludeOriginal = isLaterRg35xx(search);

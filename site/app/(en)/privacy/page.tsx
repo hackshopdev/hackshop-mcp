@@ -94,15 +94,21 @@ const sections: LegalSection[] = [
         </p>
         <h3>Device ratings and suggestions</h3>
         <p>We store your account ID with your rating and optional review so you can update them.
-          Visitors see the score, review and date. We keep your account ID private.
+          Visitors see the score, review, date and any build report you choose to include.
+          A report can include your hardware revision, test date, firmware, results, problems and fixes.
+          Text reviews appear without a photo check. You can remove yours on the device page.
+          We keep your account ID private.
           Suggested models, source links and submission notes go to the editors.
           You can request removal through our <Link href="/contact">contact page</Link>.</p>
         <h3>Finished builds</h3>
         <p>
           Signed-in people can send photos of a build they finished. We store the photos, the title, your
-          notes, the name and link you choose to add, and your account ID. We remove location and camera
-          details from the photos. A build stays private until we review it. Once published, everything except
-          your account ID is public. You can remove your build and its photos from the same device page at any
+          notes, any build report, the name and link you choose to add, and your account ID.
+          We review public links, including optional YouTube or Vimeo demos. Clips open on the provider’s site.
+          We remove location and camera details. We use a file fingerprint to match a reviewed photo to its report.
+          A photo submission stays private until a reviewer publishes it. After publication visitors can see your
+          photos, submitted details, review date and any check of the model markings. Account IDs and file
+          fingerprints stay private. You can remove your build and its photos from the same device page at any
           time.
         </p>
         <h3>Ideas and votes</h3>

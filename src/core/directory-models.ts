@@ -41,6 +41,41 @@ const checks = new Map<string, Identification>([
       ja: "型番K016-P2は、ESP32-PICO-V3-02を搭載したStickC Plus2です。",
     },
   }],
+  ["raspberry-pi-zero-2w", {
+    marking: "Zero 2 W",
+    note: {
+      en: "Look for Zero 2 W on the board. The older Zero W has a similar connector layout.",
+      ja: "基板の「Zero 2 W」の印字を確認してください。旧型のZero Wも端子の配置が似ています。",
+    },
+  }],
+  ["raspberry-pi-4b", {
+    marking: "Raspberry Pi 4 Model B",
+    note: {
+      en: "Read the Raspberry Pi 4 Model B marking. A USB-C power socket alone cannot distinguish the 4B from the Pi 5.",
+      ja: "基板の「Raspberry Pi 4 Model B」の印字を確認してください。USB-C電源端子だけではPi 5と区別できません。",
+    },
+  }],
+  ["raspberry-pi-5", {
+    marking: "Raspberry Pi 5",
+    note: {
+      en: "Look for Raspberry Pi 5 on the board. The 4B also has USB-C power and two micro HDMI ports.",
+      ja: "基板の「Raspberry Pi 5」の印字を確認してください。4BにもUSB-C電源端子とマイクロHDMI端子が2つあります。",
+    },
+  }],
+  ["m5stack-cardputer-adv", {
+    marking: "K132-ADV", alternate: "m5stack-cardputer-v1-1",
+    note: {
+      en: "Check the label for K132-ADV. K132-V11 uses a separate Muse target and has a reference profile here.",
+      ja: "型番K132-ADVを確認します。K132-V11はMuseのビルド対象が異なり、こちらでは機種情報のみを掲載しています。",
+    },
+  }],
+  ["m5stack-stackchan", {
+    marking: "K151",
+    note: {
+      en: "Look for the K151 Stack-Chan kit with the CoreS3 and a motorized base. A standalone CoreS3 has no pan or tilt axis.",
+      ja: "K151はCoreS3と可動台座を組み合わせたスタックチャンのキットです。CoreS3単体では首振り動作はできません。",
+    },
+  }],
   ["m5stack-stopwatch", {
     marking: "StopWatch (C152)",
     note: {
@@ -55,7 +90,7 @@ export function directoryModelCheck(entry: DirectoryEntry, find: (id: string) =>
   const match = checks.get(entry.id);
   if (!match || entry.support !== "build") return null;
   const alternate = match.alternate && find(match.alternate);
-  const other = alternate && checks.get(alternate.id);
+  const other = alternate && (alternate.id === "m5stack-cardputer-v1-1" ? { marking: "K132-V11" } : checks.get(alternate.id));
   return {
     marking: match.marking, note: match.note,
     other: alternate && other ? {

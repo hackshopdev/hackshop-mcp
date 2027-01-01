@@ -1,3 +1,4 @@
+import { LESSON_DEVICE_IDS, lessonPath } from "../src/core/hardware-lessons";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -99,6 +100,9 @@ describe.each(["en","ja"] as const)("hardware directory %s", locale => {
     expect(results("K132-ADV").map(d=>d.id)).toContain("m5stack-cardputer-adv");
     expect(results("スタックチャン").map(d=>d.id)).toContain("m5stack-stackchan");
     expect(results("Halo",{kind:"glasses"}).map(d=>d.id)).toContain("brilliant-labs-halo");
+    const practice = results("",{kind:"lesson"});
+    expect(practice.map(r=>r.id).sort()).toEqual([...LESSON_DEVICE_IDS].sort());
+    for (const row of practice) expect(row.practice).toBe(lessonPath(row.id,locale));
     expect(results("",{kind:"drawing"}).length).toEqual(EXPLODED_MODELS.length);
     expect(results("",{kind:"reference"}).length).toBe(newDevices.length);
     expect(results("",{kind:"build"}).every(d => !!d.legacy)).toBe(true);

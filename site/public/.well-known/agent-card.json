@@ -35,7 +35,8 @@
       "get_firmware_playbook",
       "verify_firmware_artifact",
       "prepare_firmware_job",
-      "search_hardware"
+      "search_hardware",
+      "compare_hardware"
     ],
     "npm_only_tools": [
       "propose_hardware",
@@ -65,6 +66,9 @@
   "links": {
     "hardware_directory": "https://www.hackshop.dev/gadgets",
     "directory_api": "https://www.hackshop.dev/api/directory",
+    "interactive_lessons": "https://www.hackshop.dev/lessons",
+    "interactive_lessons_ja": "https://www.hackshop.dev/ja/lessons",
+    "hardware_comparison": "https://www.hackshop.dev/api/directory/compare?ids=m5stack-cardputer-adv,m5stack-cardputer-v1-1",
     "directory_guide": "https://www.hackshop.dev/directory.md",
     "homepage": "https://www.hackshop.dev",
     "muse": "https://www.hackshop.dev/muse",

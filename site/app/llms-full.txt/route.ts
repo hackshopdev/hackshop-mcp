@@ -90,6 +90,9 @@ function buildLlmsFullText(): string {
   lines.push("");
   lines.push("For a goal, use find_build_guides. For an exact device, use search_hardware with its id. Start with first_step.");
   lines.push("Match model_check.marking before suggesting a demo. If the reader has the other model, follow other.profile or other.profile_ja and look up other.id. Ask when uncertain.");
+  lines.push(`Find browser lessons at ${SITE_URL}/lessons, ${SITE_URL}/ja/lessons or ${SITE_URL}/api/directory?has_lesson=true. Pass has_lesson=true to search_hardware, then use an exact ID for lesson.steps and lesson_evidence. Keep the ?device= query when sharing Pi links. Separate simulated progress from external test reports and any physical build claim.`);
+  lines.push(`Lesson availability is independent of build support. GET ${SITE_URL}/api/directory?has_lesson=true&has_build=false for reference-only practice. Brilliant Labs Halo offers a one-line notice preview at ${SITE_URL}/lessons/halo or ${SITE_URL}/ja/lessons/halo. No text is saved or sent to glasses. Its guide opens the microdisplay illustration, with no Muse setup or firmware steps.`);
+  lines.push(`Compare exact revisions using compare_hardware with an ids array or GET ${SITE_URL}/api/directory/compare?ids=m5stack-cardputer-adv,m5stack-cardputer-v1-1. Keep ownership out of URLs. Filter ${SITE_URL}/api/directory/parts locally for private selections. A subtotal excludes any unpriced items, so disclose gaps and check prices again.`);
   lines.push("When first_example is present, keep the fragment in page_url or page_url_ja. Let the reader start any audio or printing. A preview cannot confirm that a device works.");
   for (const guide of guideList("en")) {
     const en = SITE_URL + guide.href;

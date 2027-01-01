@@ -123,6 +123,7 @@ describe("HS-MCP-003: build resource template", () => {
       "verify_firmware_artifact",
       "prepare_firmware_job",
       "search_hardware",
+      "compare_hardware",
     ]);
     expect(manifest.stateless).toBe(true);
   });

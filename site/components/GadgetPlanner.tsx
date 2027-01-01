@@ -32,6 +32,7 @@ import {
 } from "@/lib/ui/intake";
 import { humanNote, plainTierLabel } from "@/lib/ui/labels";
 import { boardAndTotalLabel } from "@/lib/ui/price";
+import { useProjectSave } from "@/lib/ui/use-project-save";
 import { DifficultyBadge } from "./DifficultyBadge";
 import { ProductTile } from "./ProductTile";
 import { StartBuildButton } from "./StartBuildButton";
@@ -83,8 +84,8 @@ export function GadgetPlanner({
   const [status, setStatus] = useState<Status>("idle");
   const [result, setResult] = useState<PlanResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [saveFailed, setSaveFailed] = useState(false);
+  const ideaSave = useProjectSave<"failed">();
+  const saving = ideaSave.status === "saving";
   const ranQuery = useRef(false);
   const latestRequest = useRef(0);
   const resultsRef = useRef<HTMLDivElement | null>(null);
@@ -179,23 +180,21 @@ export function GadgetPlanner({
 
   const saveIdea = async () => {
     const text = savedIdea;
-    if (text.length < 3 || saving) return;
-    setSaving(true);
-    setSaveFailed(false);
+    if (text.length < 3 || saving || !ideaSave.current()) return;
+    ideaSave.setStatus("saving");
     try {
-      const [{ createIdeaProject }, { saveProjectFor, isSignedInNow }] = await Promise.all([
-        import("@/lib/projects/build"),
-        import("@/lib/ui/project-sync"),
-      ]);
+      const { createIdeaProject } = await import("@/lib/projects/build");
+      if (!ideaSave.current()) return;
       const project = createIdeaProject({ idea: text, source: `idea_${source}` });
-      const saved = await saveProjectFor(project, isSignedInNow());
+      const saved = await ideaSave.save(project);
+      if (!saved || !ideaSave.current()) return;
       if (!saved.persisted) throw new Error("storage_unavailable");
       track("idea_saved", {});
       router.push(`${ja ? "/ja" : ""}/projects/${saved.project.id}`);
     } catch {
+      if (!ideaSave.current()) return;
       track("idea_save_failed", { cta_surface: source });
-      setSaving(false);
-      setSaveFailed(true);
+      ideaSave.setStatus("failed");
     }
   };
 
@@ -293,7 +292,7 @@ export function GadgetPlanner({
               <button
                 type="button"
                 className={ui.btnSecondary}
-                disabled={savedIdea.length < 3 || saving}
+                disabled={!ideaSave.ready || savedIdea.length < 3 || saving}
                 onClick={() => void saveIdea()}
               >
                 {saving ? (ja ? "保存中…" : "Saving…") : (ja ? "アイデアを保存" : "Save idea")}
@@ -309,7 +308,7 @@ export function GadgetPlanner({
             </button>
           ) : null}
         </div>
-        {saveFailed && <p role="alert">{ja ? "アイデアを保存できませんでした。もう一度お試しください。" : "Could not save your idea. Please try again."}</p>}
+        {ideaSave.status === "failed" && <p role="alert">{ja ? "アイデアを保存できませんでした。もう一度お試しください。" : "Could not save your idea. Please try again."}</p>}
       </form>
 
       {mode === "attach" ? null : (

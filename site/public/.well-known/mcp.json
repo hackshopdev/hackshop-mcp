@@ -53,7 +53,11 @@
     },
     {
       "name": "search_hardware",
-      "description": "Filter boards, robots, glasses and wearables by chip, brand, feature, price, repository, build or 3D support. An exact ID returns sources, first checks and assets."
+      "description": "Find boards, robots, glasses and wearables by specifications, price, repository, build, 3D support or interactive lessons. Exact IDs return steps and evidence. Lessons are independent of build support. Halo offers simulated practice only."
+    },
+    {
+      "name": "compare_hardware",
+      "description": "Compare one to three exact IDs, including model checks, required parts, dated USD and Japanese offers, and gaps. Read only."
     }
   ],
   "npm_only_tools": ["propose_hardware", "simulate_assembly"],
@@ -76,6 +80,9 @@
   ],
   "prompts": ["plan-muse-gadget"],
   "directory_api": "https://www.hackshop.dev/api/directory",
+  "interactive_lessons": "https://www.hackshop.dev/lessons",
+  "interactive_lessons_ja": "https://www.hackshop.dev/ja/lessons",
+  "hardware_comparison": "https://www.hackshop.dev/api/directory/compare?ids=m5stack-cardputer-adv,m5stack-cardputer-v1-1",
   "directory_guide": "https://www.hackshop.dev/directory.md",
   "openapi": "https://www.hackshop.dev/openapi.json",
   "npm": "hackshop-mcp",

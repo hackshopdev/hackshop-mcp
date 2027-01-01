@@ -86,7 +86,7 @@ export const CORE_RESOURCES: CoreResource[] = [
     uri: "hackshop://directory",
     name: "hardware-directory",
     title: "Hardware directory",
-    description: "Index of boards, wearables and robots with IDs, forms, pricing and support. Find a shortlist with search_hardware or read hackshop://directory/{id} for one device.",
+    description: "Index of boards, wearables and robots. Use search_hardware with has_lesson=true for English and Japanese practice, compare_hardware for parts and prices, or hackshop://directory/{id} for one exact model.",
     mimeType: "text/markdown",
   },
   ...benchProjects.map((project) => ({

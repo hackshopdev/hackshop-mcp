@@ -2,6 +2,8 @@ import { SharePublic } from "@/components/SharePublic";
 import { StartHere } from "@/components/StartHere";
 import Link from "next/link";
 import { ContentPage, ContentSection } from "@/components/japanese/ContentPage";
+import { BatteryEvidence } from "@/components/lessons/BenchEvidence";
+import { LessonInvite } from "@/components/lessons/LessonLinks";
 import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import { getEditorialPost } from "@/lib/editorial";
 import bodies from "@/lib/japanese/editorial-bodies.json";
@@ -67,6 +69,8 @@ export function OriginalArticle({ article }: { article: JapaneseOriginal }) {
       {article.updatedAt !== article.publishedAt && <> · 更新 <time dateTime={article.updatedAt}>{article.updatedAt}</time></>}
       {" "}<SharePublic path={"/ja/resources/" + article.slug} label="ガイドを共有" />
     </p>
+    <LessonInvite locale="ja" guide={article.slug} />
+    {article.slug === "muse-battery-shouhi" && <BatteryEvidence locale="ja" />}
     {/* Only checked-in editorial HTML from lib/japanese/originals.json. */}
     <div className={styles.body} dangerouslySetInnerHTML={{ __html: article.bodyHtml }} />
     <StartHere path={path} locale="ja" placement="end" />

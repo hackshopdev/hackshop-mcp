@@ -1,3 +1,5 @@
+import { lessonCopy, lessonsRoot } from "../lessons/catalog";
+import { lessonSlugs } from "../lessons/paths";
 import { firmwareTitle } from "@/app/ja/firmware/ContentFirmware";
 import { editorialCopy } from "@/app/ja/resources/ContentEditorial";
 import { recordDescription, recordTitle } from "@/app/ja/reverse-engineering/ContentEvidence";
@@ -146,6 +148,11 @@ export function searchEntries(locale: Locale): SearchEntry[] {
     { title: ja ? "Amazon Echo の対応機種" : "Which Echo models are supported", href: ECHO_HUB_PATHS[locale], kind: "firmware", text: "", words: "amazon echo dot show alexa techo5" },
     { title: ja ? "iPadで作るキッチンカレンダー" : "iPad kitchen calendar", href: `${prefix}/displays/kitchen-calendar`, kind: "guide", text: "", words: "ipad mini calendar tablet kitchen" },
     { title: ja ? "Stickyで作る家族カレンダー" : "Family calendar on a Sticky", href: `${prefix}/displays/sticky-calendar`, kind: "guide", text: "", words: "sticky calendar epaper seeed" },
+    ...lessonSlugs.map((slug) => {
+      const copy = lessonCopy[slug];
+      return { title: copy.title[locale], href: lessonsRoot(locale) + "/" + slug, kind: "guide" as const,
+        text: copy.description[locale], words: [copy.name, copy.search, "interactive lesson 練習 操作 体験"].join(" ") };
+    }),
   ];
   return list;
 }

@@ -27,6 +27,8 @@ import {
   type AffiliateTags,
   type BuyOption,
 } from "./buy-links.js";
+import { lessonForDevice } from "../core/hardware-lessons.js";
+import { lessonEvidence } from "../core/lesson-evidence.js";
 import { firstCheck, modelRequirement } from "./first-check.js";
 import { referenceTitle } from "./references.js";
 
@@ -112,8 +114,11 @@ export function buildPlan(input: {
     printables: input.printables,
     trySaying,
   });
+  const lesson = lessonForDevice(input.device.id);
   const planBase = {
     device_id: input.device.id,
+    ...(lesson ? { lesson, lesson_evidence: lessonEvidence(input.device.id) } : {}),
+    comparison_url: normalizeSiteUrl(input.siteUrl) + "/api/directory/compare?ids=" + encodeURIComponent(input.device.id),
     name: input.device.name,
     platform_id: input.platform?.id ?? null,
     tier_label: tierLabel,
@@ -311,6 +316,7 @@ export function buildShoppingList(args: {
     currency: "USD",
     price_checked: PRICE_CHECKED,
     board_price_checked: args.device.price_checked ?? null,
+    ...(args.device.stock ? { board_stock: args.device.stock } : {}),
     purchase_policy: PURCHASE_POLICY,
     notes,
     store_url: `${STORE_SITE_URL}/store${args.board ? `#${boardSlug(args.device.id) ?? args.device.id}` : ""}`,
@@ -1581,6 +1587,17 @@ function buildAgentBrief(args: Omit<BuildPlan, "agent_brief_md"> & {
     ...(args.warnings.length > 0
       ? ["## Warnings (read before flashing)", ...args.warnings.map((warning) => `- ${warning}`), ""]
       : []),
+    ...(args.lesson ? [
+      "## Optional browser practice",
+      "[" + args.lesson.label.en + "](" + args.lesson.page_url + ") · [" + args.lesson.label.ja + "](" + args.lesson.page_url_ja + ")",
+      args.lesson.note.en,
+      "This simulation does not verify the physical build.",
+      ...(args.lesson_evidence ? [
+        "External report by " + args.lesson_evidence.source.publisher + " · " + args.lesson_evidence.source.url,
+        "Hackshop has not repeated that test. " + args.lesson_evidence.conditions.en,
+      ] : []),
+      "",
+    ] : []),
     "## Hardware",
     ...args.parts.map((part) => `- ${hardwareBriefLine(part)}`),
     "",
@@ -1588,6 +1605,7 @@ function buildAgentBrief(args: Omit<BuildPlan, "agent_brief_md"> & {
     ...args.shopping_list.items.map((item) => `- ${shoppingBriefLine(item)}`),
     `- Estimated total: ${args.shopping_list.est_total_usd === null ? "unknown" : formatUsd(args.shopping_list.est_total_usd)} (parts price review ${args.shopping_list.price_checked})`,
     ...args.shopping_list.notes.slice(1).map((note) => `- ${note}`),
+    ...(args.comparison_url ? ["- Catalog estimates may cover a different package. [Check the exact variant, parts and dated offers](" + args.comparison_url + ") before quoting a price. An estimate does not confirm stock."] : []),
     `- Purchase policy: ${args.shopping_list.purchase_policy}`,
     "",
     "## Constraints",

@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import type { GalleryItem, GalleryLocale } from "@/lib/gallery";
 import { filterDevices } from "@/lib/devices/search";
 import { modelGuideFor } from "@/lib/search/match";
+import { LessonLink } from "@/components/lessons/LessonLinks";
 import { track } from "@/lib/analytics";
 import { Turntable } from "./Turntable";
 import styles from "./gallery.module.css";
@@ -53,6 +54,7 @@ function Inspector({ item, locale, close }: { item: GalleryItem; locale: Gallery
         {item.detail && <p lang={item.detailLang}>{item.detail}</p>}
         {item.credit && <p><a href={item.credit.href} rel="license noopener">{item.credit.text}</a></p>}
         <div className={styles.inspectActions}>
+          <LessonLink id={item.id} locale={locale} surface="gallery" />
           {item.exploded && <><a href={base + "/models/" + item.id}>{ja ? "部品名と解説" : "Annotated parts"} ↗</a>
             <a href={base + "/models/" + item.id + "#drawing"}>{ja ? "分解図を保存" : "Export drawing"} ↓</a></>}
           {!item.reference && <Link href={base + "/build/" + item.id} prefetch={false} data-plan-preview="gallery_inspector">
@@ -174,7 +176,9 @@ export function GalleryBrowser({ items, locale }: { items: GalleryItem[]; locale
         </a>
         <div className={styles.cardText}><span>{item.categoryLabel}</span>
           <h3><Link prefetch={false} href={base + "/devices/" + item.id}>{item.name}</Link></h3>
-          {item.reference ?
+          {item.id === "brilliant-labs-halo" ?
+            <Link prefetch={false} className={styles.guideLink} href={base + "/models/" + item.id + "#drawing=microdisplay"}>{ja ? "表示部の分解図を見る" : "Find the microdisplay"} →</Link>
+            : item.reference ?
             <Link prefetch={false} className={styles.guideLink} href={base + "/devices/" + item.id}>{ja ? "資料と使い方" : "Sources & first steps"} →</Link>
             : item.guide
             ? <Link prefetch={false} className={styles.guideLink} href={base + "/reverse-engineering/" + item.guide}>{ja ? "工作ガイド" : "Build guide"} ↗</Link>

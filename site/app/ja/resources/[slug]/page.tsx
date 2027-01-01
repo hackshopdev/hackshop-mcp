@@ -1,4 +1,5 @@
 import { SharePublic } from "@/components/SharePublic";
+import { LessonInvite } from "@/components/lessons/LessonLinks";
 import { StartHere } from "@/components/StartHere";
 import { BuildShort } from "@/components/shorts/BuildShort";
 import { LanguageSwitchLink } from "@/components/lang/LanguageSwitchLink";
@@ -80,6 +81,7 @@ export default async function Page({ params }: Props) {
     <p className={styles.dateline}>原文更新 <time dateTime={post.updatedAt}>{post.updatedAt}</time> · <LanguageSwitchLink href={path} to="en">English</LanguageSwitchLink>{" "}
       <SharePublic path={"/ja" + path} label="ガイドを共有" />
     </p>
+    <LessonInvite locale="ja" guide={post.slug} />
     {post.slug === "muse-on-a-raspberry-pi" && (
       <div className={styles.body}>
         <aside>

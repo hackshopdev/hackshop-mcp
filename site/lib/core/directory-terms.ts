@@ -5,6 +5,9 @@ import type { HardwareForm } from "./directory.js";
 
 export const modelAliases: Readonly<Record<string, readonly string[]>> = {
   ...DEVICE_NICKNAMES,
+  "brilliant-labs-halo": ["Halo", "Brilliant Halo", "Halo glasses", "ハロー"],
+  "m5stack-cardputer-adv": ["K132-ADV", "カードピューターADV"],
+  "m5stack-cardputer-v1-1": ["K132-V11", "カードピューターv1.1"],
   "m5stack-stackchan": ["スタックチャン", "K151"],
   "m5stack-stopwatch": ["ストップウォッチ", "C152"],
   "m5stack-sticks3": ["K150", "M5StickS3"],
@@ -12,6 +15,53 @@ export const modelAliases: Readonly<Record<string, readonly string[]>> = {
 };
 export const aliasIds = new Map(Object.entries(modelAliases).flatMap(([id, names]) =>
   names.map(name => [name.normalize("NFKC").toLowerCase(), id] as const)));
+
+// Exact order labels can resolve a plan, but must never enter fuzzy matching.
+// For example, K151-R and K151 are distinct product packages.
+const lessonLabels = new Map<string, string>();
+function orderLabel(value: string) {
+  return value.normalize("NFKC").toLowerCase().replace(/[\s_()‐‑–-]+/gu, "").replace(/^m5stack/, "");
+}
+export const CARDPUTER_IDS = ["m5stack-cardputer-adv", "m5stack-cardputer-v1-1"] as const;
+export function cardputerFamily(value: string) {
+  const label = orderLabel(value);
+  return label === "cardputer" || label === "カードピューター";
+}
+
+for (const [id, code, names] of [
+  [CARDPUTER_IDS[0], "K132-ADV", ["Cardputer", "Cardputer ADV", "カードピューター", "カードピューターADV"]],
+  [CARDPUTER_IDS[1], "K132-V11", ["Cardputer", "Cardputer v1.1", "カードピューター", "カードピューターv1.1"]],
+  ["m5stack-stackchan", "K151", ["Stack-Chan", "Stack-Chan CoreS3 Edition", "スタックチャン"]],
+  ["m5stack-stopwatch", "C152", ["StopWatch", "ストップウォッチ"]],
+] as const) {
+  lessonLabels.set(orderLabel(code), id);
+  for (const name of names) {
+    lessonLabels.set(orderLabel(name + code), id);
+    lessonLabels.set(orderLabel(code + name), id);
+    // Bare English slugs are handled by the existing slug resolver.
+    if (!cardputerFamily(name) && (/^Cardputer /.test(name) || /[ぁ-んァ-ヶ]/u.test(name))) {
+      lessonLabels.set(orderLabel(name), id);
+    }
+  }
+}
+
+export function lessonOrderLabel(value: string): string | null | undefined {
+  const label = orderLabel(value);
+  const id = lessonLabels.get(label);
+  if (id) return id;
+  // A precise but unsupported suffix or conflicting combination must not fall
+  // back to a name-only match for an otherwise similar device.
+  return /(?:k132|k151|c152)/.test(label) ? null : undefined;
+}
+
+// A reference entry can mention ADV in a warning. Do not mistake the warning
+// for a model match, or narrow an unspecified family to a single revision.
+export function lessonSearchIds(value: string): readonly string[] | undefined {
+  if (cardputerFamily(value)) return CARDPUTER_IDS;
+  const exact = lessonOrderLabel(value);
+  if (exact) return [exact];
+  if (exact === null) return [];
+}
 
 // Include Japanese form names even when the short editorial description only
 // explains a project and never repeats the type of device.

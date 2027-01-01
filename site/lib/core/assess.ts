@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { decimalModels, isLaterRg35xx } from "./directory-terms.js";
+import { CARDPUTER_IDS, cardputerFamily, decimalModels, isLaterRg35xx, lessonOrderLabel } from "./directory-terms.js";
 import { directoryReference, referenceNotice } from "./directory-reference.js";
 import { directoryEntries } from "./directory.js";
 import {
@@ -47,6 +47,7 @@ export interface DeviceSuggestion {
   slug?: string;
 }
 
+type RevisionHint = { text: string; try_instead: string };
 export type DeviceResolution =
   | {
     status: "matched";
@@ -55,11 +56,13 @@ export type DeviceResolution =
   }
   | {
     status: "ambiguous";
+    revision?: RevisionHint;
     candidates: DeviceSuggestion[];
     pi?: UnresolvedPi;
   }
   | {
     status: "not_found";
+    revision?: RevisionHint;
     reference_id?: string;
     candidates: DeviceSuggestion[];
     pi?: UnresolvedPi;
@@ -186,14 +189,39 @@ export function resolveDevice(
   const lower = trimmed.toLowerCase();
   const reference = directoryReference(query);
   if (reference) return { status: "not_found", reference_id: reference.id, candidates: [] };
+  // 1. Exact canonical device_id (case-insensitive).
+  const exactId = catalog.find((device) => device.id.toLowerCase() === lower);
+  if (exactId) return { status: "matched", device: exactId, matched_by: "id" };
+
+  if (cardputerFamily(trimmed)) {
+    return {
+      status: "ambiguous", candidates: [],
+      revision: {
+        text: "Check the Cardputer order label. Only K132-ADV has a Hackshop plan. K132-V11 is a reference profile and uses its own target. Do not assume compatibility with other revisions.",
+        try_instead: "compare_hardware " + JSON.stringify({ ids: CARDPUTER_IDS }),
+      },
+    };
+  }
+  const requested = lessonOrderLabel(trimmed);
+  if (requested === null) {
+    return {
+      status: "not_found", candidates: [],
+      revision: {
+        text: "No exact match for this order label. Check the complete model and suffix before selecting firmware. Do not substitute a similar board.",
+        try_instead: 'search_hardware {"brand":"M5Stack"}',
+      },
+    };
+  }
+  if (requested !== undefined) {
+    const device = catalog.find(entry => entry.id === requested);
+    if (device) return { status: "matched", device, matched_by: "name" };
+    const record = directoryEntries().find(entry => entry.id === requested && entry.support === "reference");
+    return { status: "not_found", ...(record ? { reference_id: record.id } : {}), candidates: [] };
+  }
   const target = norm(trimmed);
   if (trimmed.length === 0 || target.length === 0) {
     return { status: "not_found", candidates: [] };
   }
-
-  // 1. Exact canonical device_id (case-insensitive).
-  const exactId = catalog.find((device) => device.id.toLowerCase() === lower);
-  if (exactId) return { status: "matched", device: exactId, matched_by: "id" };
 
   if (isLaterRg35xx(lower)) return { status: "not_found", candidates: [] };
 
@@ -374,6 +402,9 @@ export function assessHackability(
 ): AssessOutput {
   const resolution = resolveDevice(input.device_name, ctx.catalog);
 
+  if (resolution.status !== "matched" && resolution.revision) {
+    return { found: false, message: resolution.revision.text + " Try " + resolution.revision.try_instead + "." };
+  }
   if (resolution.status !== "matched" && resolution.pi) {
     return { found: false, message: piGuidance(piNotice(resolution.pi, ctx.siteUrl)) };
   }

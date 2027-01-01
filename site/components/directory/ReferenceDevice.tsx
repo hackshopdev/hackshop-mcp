@@ -6,6 +6,9 @@ import { AgentLinks } from "./AgentLinks";
 import { DeviceActions, DeviceSources, Features } from "./DeviceSources";
 import { DeviceInterest } from "../device-interest/DeviceInterest";
 import { DeviceReviews } from "../device-feedback/FeedbackForms";
+import { DeviceBuilds } from "../device-builds/DeviceBuilds";
+import { comparisonForLessonModel } from "@/lib/lessons/paths";
+import { LessonLink } from "../lessons/LessonLinks";
 import { SharePublic } from "../SharePublic";
 import s from "./device.module.css";
 
@@ -36,12 +39,14 @@ export function ReferenceDevice({device:d,locale}: {device: DirectoryEntry;local
       <div className={s.media}>
         <div className={s.picture}><img src={img} width="640" height="480" alt={d.name} fetchPriority="high" /></div>
         <p className={s.note}>{ja ? "外観のイラストです。寸法と正確な仕様は製品資料をご覧ください。" : "Illustration of the exterior. Check the manufacturer’s documentation for dimensions and specifications."}</p>
+        <LessonLink id={d.id} locale={locale} surface="first_check"/>
         <DeviceActions id={d.id} locale={locale} model={d.hasModel} exploded={d.hasExploded} build={false}/>
       </div>
       <div className={s.info}>
         <p className={s.description}>{d.summary[locale]}</p>
         <div className={s.actions}>
-          <a className={s.primary} href={base + "/gadgets#pick=" + d.id}>{ja ? "ほかの機種と比較" : "Compare devices"} →</a>
+          <a className={s.primary} href={base + "/gadgets" + (comparisonForLessonModel(d.id) ?? "#pick=" + d.id)}>{ja ? "ほかの機種と比較" : "Compare devices"} →</a>
+          <a href="#built-this">{ja ? "読者の完成作品" : "Built by readers"}</a>
           <a href="#reviews">{ja ? "ユーザーの評価" : "Owner reviews"}</a>
           <SharePublic path={base+"/devices/"+d.id} />
         </div>
@@ -59,6 +64,7 @@ export function ReferenceDevice({device:d,locale}: {device: DirectoryEntry;local
     </div>
     {related.length>0 && <div className={s.related}><h2>{ja?"関連する機器":"Related devices"}</h2><div>{related.map(item =>
       <a key={item.id} href={base + "/devices/" + item.id}><img src={illustration(item)} alt="" loading="lazy" width="240" height="180"/>{item.name}</a>)}</div></div>}
+    <DeviceBuilds id={d.id} locale={locale} deviceName={d.name} />
     <DeviceReviews id={d.id} locale={locale} />
     <a href={base + "/devices#suggest"}>{ja ? "機器を提案する" : "Suggest a device"}</a>
   </>;

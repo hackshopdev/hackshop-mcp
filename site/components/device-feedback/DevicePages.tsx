@@ -1,4 +1,5 @@
 import { makerProjects, makerProjectPath } from "@/lib/maker-projects";
+import { comparisonForLessonModel } from "@/lib/lessons/paths";
 import { FirstCheck } from "../FirstCheck";
 import { DeviceBuilds } from "../device-builds/DeviceBuilds";
 import { DeviceUses } from "../device-uses/DeviceUses";
@@ -91,7 +92,7 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
     <DeviceJsonLd reference={reference} />
     <div className={styles.actions}>
       <Link href={base + "/devices"}>{titles[locale]}</Link>
-      <Link href={base + "/gadgets#pick=" + id}>{ja ? "図鑑で比較する" : "Compare in the directory"} ↗</Link>
+      <Link href={base + "/gadgets" + (comparisonForLessonModel(id) ?? "#pick=" + id)}>{ja ? "図鑑で比較する" : "Compare in the directory"} ↗</Link>
     </div>
     <header className={styles.deviceHero}>
       <div>
@@ -133,7 +134,7 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
     </section>}
     <MakeThis deviceIds={[id]} locale={locale} surface="device_page" />
     <DeviceUses uses={uses} locale={locale} />
-    <DeviceBuilds id={id} locale={locale} />
+    <DeviceBuilds id={id} locale={locale} deviceName={device.name} />
     <DeviceEditorial deviceId={id} locale={locale} />
     <DeviceSpecs reference={reference} locale={locale} />
     <DeviceRelated reference={reference} locale={locale} />

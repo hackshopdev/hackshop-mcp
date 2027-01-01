@@ -12,8 +12,10 @@ export function currentProjectOwner(): string | null {
 
 // The account fetch also updates this cache. Its listeners must read the
 // resulting browser copy instead of starting another account fetch.
-export function watchLocalProjects(onChange: (projects: Project[]) => void, owner = currentProjectOwner()) {
-  const refresh = () => onChange(listLocalProjects(owner));
+interface LocalSelection { accountOnly?: boolean }
+
+export function watchLocalProjects(onChange: (projects: Project[]) => void, owner = currentProjectOwner(), selection?: LocalSelection) {
+  const refresh = () => onChange(listLocalProjects(owner, selection));
   const otherTab = (event: StorageEvent) => {
     if (event.key === KEY || event.key === null) refresh();
   };
@@ -44,11 +46,16 @@ function visibleProject(row: unknown, owner: string | null, includeHidden = fals
   return result.data;
 }
 
-export function listLocalProjects(owner = currentProjectOwner()): Project[] {
+export function listLocalProjects(owner = currentProjectOwner(), selection?: LocalSelection): Project[] {
   const storage = localStorageOrNull();
   if (!storage) return [];
   try {
-    return readRows(storage).flatMap(row => visibleProject(row, owner) ?? []).sort(compareUpdatedDesc);
+    return readRows(storage).flatMap(row => {
+      // Browser drafts remain available for explicit import, but only an account's
+      // own local records are eligible for automatic suggestions while signed in.
+      if (selection?.accountOnly && (!owner || (row as {accountId?: string} | null)?.accountId !== owner)) return [];
+      return visibleProject(row, owner) ?? [];
+    }).sort(compareUpdatedDesc);
   } catch {
     return [];
   }

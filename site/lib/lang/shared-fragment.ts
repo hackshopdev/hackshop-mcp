@@ -7,6 +7,9 @@ export function sharedFragment(path: string, hash: string, hasSection: (id: stri
     return /^#kit-(?:what|how|parts|steps|wiring|diagram|agent|software|safety|tips)$/.test(hash)
       && hasSection(hash.slice(1)) ? hash : "";
   }
+  if (/^\/(?:ja\/)?lessons\/[a-z-]+$/.test(path)) {
+    return (hash === "#on-hardware" || hash === "#practice") && hasSection(hash.slice(1)) ? hash : "";
+  }
   if (!/^\/(?:ja\/)?(?:templates|use-cases\/[a-z-]+|community\/builds\/[a-z0-9-]+|guides\/[a-z0-9-]+|body|muse)$/.test(path)) return "";
   if (!/^#[a-z][a-z0-9-]{0,85}$/.test(hash)) return "";
   return hasSection(hash.slice(1)) ? hash : "";

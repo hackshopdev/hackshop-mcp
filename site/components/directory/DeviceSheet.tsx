@@ -7,6 +7,7 @@ import type { DirectoryCard } from "@/lib/directory-ui";
 import type { directoryDetail } from "@/lib/core/directory-query";
 import { DeviceInterest } from "../device-interest/DeviceInterest";
 import { DeviceModelHint } from "../DeviceModelHint";
+import { LessonLink } from "@/components/lessons/LessonLinks";
 import { FirstExampleLink } from "../FirstExampleLink";
 import { Turntable } from "../gallery/Turntable";
 import { AgentLinks } from "./AgentLinks";
@@ -110,6 +111,7 @@ export function DeviceSheet({item:d,items,locale,onOpen,onStep,compare,close,pri
       <div className={s.actions}>
         {d.build ? <a className={s.primary} data-plan-preview={privateView ? undefined : "gadget_wall"} href={root + "/build/" + id}>{ja ? "製作計画・部品表" : "Build plan & parts"} →</a> :
           <a className={s.primary} href={d.href}>{ja ? "機器の詳細と手順" : "Profile & first step"} →</a>}
+        <LessonLink id={id} locale={locale} surface="directory" privateView={privateView} />
         {d.build && <a href={d.href}>{ja ? "仕様と評価" : "Specs & reviews"} →</a>}
         {compare}
       </div>

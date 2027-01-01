@@ -192,3 +192,111 @@
 @media (prefers-reduced-motion: no-preference) {
   .viewport { scroll-behavior: smooth; }
 }
+
+/* A parallel cost view keeps the same columns and scroll controls. */
+.tools { row-gap: .5rem; }
+.switcher {
+  display: inline-flex;
+  min-width: 0;
+  border: 1px solid var(--hs-line-strong);
+  border-radius: .7rem;
+  padding: 2px;
+}
+.switcher button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 .8rem;
+  font-weight: 600;
+  border-radius: .5rem;
+}
+.switcher button[aria-pressed="true"] { color: var(--hs-bg); background: var(--hs-text); }
+.switcher button[aria-pressed="false"]:hover { color: var(--hs-accent-text); }
+.planNote, .presets {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: .9rem;
+}
+.planNote {
+  font-size: .88rem;
+  color: var(--hs-soft);
+  padding: .35rem 0 .65rem;
+  justify-content: space-between;
+}
+.planNote button {
+  min-height: 44px;
+  text-underline-offset: .22em;
+  text-decoration: underline;
+  color: var(--hs-accent-text);
+}
+.planNote button:disabled { text-decoration: none; color: var(--hs-muted); cursor: default; }
+.estimate {
+  display: grid;
+  gap: .25rem;
+  font-variant-numeric: tabular-nums;
+  font-size: .86rem;
+  color: var(--hs-soft);
+}
+.estimate strong {
+  font-size: clamp(1.1rem,3.3cqi,1.55rem);
+  color: var(--hs-accent-text);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -.02em;
+}
+.estimate .covered { color: #a3e2ba; }
+.matrix .source {
+  display: block;
+  width: fit-content;
+  padding: .7rem 0;
+  min-height: 44px;
+  color: #c4e7c4;
+  font-size: .84rem;
+  text-decoration: underline;
+  text-underline-offset: .19em;
+  line-height: 1.4;
+}
+.matrix .source:hover { color: var(--hs-accent-text); }
+.modelCheck { text-wrap: pretty; }
+.modelCheck:lang(ja) { line-height: 1.65; }
+.parts { list-style: none; margin: 0; padding: 0; }
+.parts li + li { border-top: 1px solid var(--hs-line); margin-top: .4rem; padding-top: .9rem; }
+.parts time, .partLabel small, .parts .stock {
+  display: block;
+  font-weight: 450;
+  font-size: .8rem;
+  color: var(--hs-muted);
+}
+.partLabel { font-weight: 600; }
+.partPrice { margin-top: .28rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.partPrice[data-owned="true"] { color: var(--hs-muted); text-decoration: line-through; }
+.parts .stock { color: var(--hs-accent-text); }
+.parts .boxNote { display: block; font-size: .84rem; color: var(--hs-soft); margin-bottom: .5rem; }
+.have {
+  display: flex;
+  align-items: center;
+  column-gap: .45rem;
+  min-height: 44px;
+  font-size: .9rem;
+  cursor: pointer;
+}
+.have input {
+  margin: 0;
+  accent-color: var(--hs-accent);
+  flex: none;
+  width: 19px;
+  height: 19px;
+}
+.have:hover, .have:focus-within { color: var(--hs-accent-text); }
+@container comparison (max-width: 37rem) {
+  .switcher button { padding: 0 .6rem; }
+  .planNote, .estimate, .matrix .source, .have { font-size: .82rem; }
+  .planNote { padding-bottom: .35rem; }
+  .presets { column-gap: .85rem; }
+  .parts time, .partLabel small, .parts .stock { font-size: .78rem; }
+}
+@container comparison (max-width: 21rem) {
+  .tools { column-gap: .25rem; }
+  .switcher button { padding: 0 .38rem; }
+  .presets { column-gap: .65rem; }
+}

@@ -79,7 +79,7 @@ describe("header", () => {
     expect(NAV_GROUPS.map((group) => group.links.map((link) => link.href))).toEqual([
       ["/use-cases", "/uses", "/guides", "/workbench", "/templates", "/kits", "/body"],
       ["/muse", "/gadgets", "/store", "/devices", "/gallery", "/displays", "/new"],
-      ["/tools", "/learn", "/resources", "/reverse-engineering", "/firmware"],
+      ["/tools", "/lessons", "/learn", "/resources", "/reverse-engineering", "/firmware"],
     ]);
     for (const link of NAV_GROUPS.flatMap((group) => group.links)) {
       for (const locale of LOCALES) {

@@ -5,11 +5,17 @@ import { useEffect, useId, useRef, useState } from "react";
 import { EagerImage } from "@/components/renders/EagerImage";
 import { featureLabel } from "@/lib/directory-labels";
 import type { DirectoryCard } from "@/lib/directory-ui";
+import type { Interest } from "@/lib/device-interest/types";
+import { track } from "@/lib/analytics";
+import { ComparisonCostRows, useComparisonCost, type Market } from "./ComparisonCost";
 import styles from "./Compare.module.css";
 
 type Props = {
   items: DirectoryCard[];
   locale: "en" | "ja";
+  privateView?: boolean;
+  saved?: ReadonlyMap<string, Interest>;
+  scope?: string | null;
   onOpen: (id: string) => void;
   onRemove: (id: string) => void;
 };
@@ -40,16 +46,23 @@ function specs(items: DirectoryCard[], locale: Props["locale"], differences: boo
   return differences ? rows.filter(row => new Set(row.values).size > 1) : rows;
 }
 
-export function DeviceCompare({ items, locale, onOpen, onRemove }: Props) {
+export function DeviceCompare({ items, locale, onOpen, onRemove, privateView = false, saved, scope = null }: Props) {
   const ja = locale === "ja";
   const [differences, setDifferences] = useState(false);
+  const [showCost, setShowCost] = useState(false);
+  const [market, setMarket] = useState<Market>(ja ? "JPY" : "USD");
+  const cost = useComparisonCost(items.map(item => item.id), showCost, privateView, saved, scope);
+  function selectCost(next: boolean) {
+    if (next && !showCost && !privateView) track("directory_cost_viewed", { count: items.length, locale });
+    setShowCost(next);
+  }
   const [edge, setEdge] = useState<"none" | "left" | "right" | "middle">("none");
   const scroller = useRef<HTMLDivElement>(null);
   const removeButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const scrollHint = useId();
   const tableId = useId();
   const overflow = edge !== "none";
-  const filtered = differences && items.length > 1;
+  const filtered = !showCost && differences && items.length > 1;
   const rows = specs(items, locale, filtered);
   const missing = ja ? "記載なし" : "Not listed";
 
@@ -83,7 +96,19 @@ export function DeviceCompare({ items, locale, onOpen, onRemove }: Props) {
   if (!items.length) return null;
   return <section className={styles.root} aria-label={ja ? "機器の比較表" : "Device comparison"}>
     <div className={styles.tools}>
-      {items.length > 1 && <label className={styles.toggle}>
+      <div className={styles.switcher} role="group" aria-label={ja ? "比較項目" : "Compare by"}>
+        <button type="button" aria-pressed={!showCost} aria-controls={tableId} data-comparison-mode="specs"
+          onClick={() => selectCost(false)}>{ja ? "仕様" : "Specs"}</button>
+        <button type="button" aria-pressed={showCost} aria-controls={tableId} data-comparison-mode="cost"
+          onClick={() => selectCost(true)}>{ja ? "部品と費用" : "Parts & cost"}</button>
+      </div>
+      {showCost && <div className={styles.switcher} role="group" aria-label={ja ? "販売地域と通貨" : "Choose market and currency"}>
+        <button type="button" aria-pressed={market === "USD"} aria-controls={tableId} data-market="USD"
+          onClick={() => setMarket("USD")}>US$</button>
+        <button type="button" aria-pressed={market === "JPY"} aria-controls={tableId} data-market="JPY"
+          onClick={() => setMarket("JPY")}>{ja ? "国内 ¥" : "JP ¥"}</button>
+      </div>}
+      {!showCost && items.length > 1 && <label className={styles.toggle}>
         <input type="checkbox" checked={filtered} aria-controls={tableId}
           onChange={event => setDifferences(event.currentTarget.checked)} />
         {ja ? "違いだけ表示" : "Differences only"}
@@ -96,10 +121,26 @@ export function DeviceCompare({ items, locale, onOpen, onRemove }: Props) {
           aria-controls={tableId} onClick={() => move(1)}>→</button>
       </div>}
     </div>
-    <div ref={scroller} className={styles.viewport} role="region" aria-label={ja ? "機器の仕様" : "Device specifications"}
+    {showCost && <div className={styles.planNote} data-private="" aria-live="polite">
+      {cost.loading ? <span role="status">{ja ? "部品と価格を読み込んでいます…" : "Loading parts and prices…"}</span>
+        : cost.failed ? <><span>{ja ? "価格を取得できませんでした。機器のページもご参照ください。" : "Prices are unavailable. You can still open the device pages."}</span>
+          <button type="button" onClick={cost.retry}>{ja ? "再試行" : "Retry"}</button></> : <>
+          <span>{ja ? "手元にある部品にチェック。保存済みのリストは変わりません。"
+            : "Check what you have. Changes here leave your saved lists untouched."}</span>
+          <div className={styles.presets}>
+            <button type="button" disabled={!cost.hasOwned} data-cost-reset="empty"
+              onClick={() => cost.reset(false)}>{ja ? "すべて購入" : "Start from scratch"}</button>
+            <button type="button" disabled={!cost.changed} data-cost-reset="saved"
+              onClick={() => cost.reset(true)}>{ja ? "保存時に戻す" : "Use saved items"}</button>
+          </div>
+        </>}
+    </div>}
+    <div ref={scroller} className={styles.viewport} role="region" aria-label={showCost
+      ? (ja ? "部品と費用" : "Parts and costs") : (ja ? "機器の仕様" : "Device specifications")}
       tabIndex={overflow ? 0 : undefined} aria-describedby={overflow ? scrollHint : undefined}>
       <table id={tableId} className={styles.matrix} data-devices={items.length}>
-        <caption className="sr-only">{ja ? "機器ごとの仕様と対応状況" : "Specifications and Hackshop support by device"}</caption>
+        <caption className="sr-only">{showCost ? (ja ? "本体・部品の費用" : "Hardware and parts costs") + " · " + market
+          : ja ? "機器ごとの仕様と対応状況" : "Specifications and Hackshop support by device"}</caption>
         <thead>
           <tr>
             <th scope="col" className={styles.key}><span>{ja ? "機種" : "Device"}</span></th>
@@ -123,8 +164,11 @@ export function DeviceCompare({ items, locale, onOpen, onRemove }: Props) {
             })}
           </tr>
         </thead>
+        {showCost && cost.rows.length > 0 && <tbody className="ph-no-capture ph-mask" data-private="">
+          <ComparisonCostRows rows={cost.rows} market={market} locale={locale} edit={cost.edit} />
+        </tbody>}
         <tbody>
-          {rows.map(row => <tr key={row.key}>
+          {!showCost && rows.map(row => <tr key={row.key}>
             <th scope="row" className={styles.key}><span>{row.label}</span></th>
             {items.map((item, i) => <td key={item.id} className={styles.cell} data-spec={row.key}>
               <span className={styles.mobileLabel} aria-hidden>{row.label}</span>
@@ -156,6 +200,9 @@ export function DeviceCompare({ items, locale, onOpen, onRemove }: Props) {
       </table>
     </div>
     <p role="status" className={styles.note}>
+      {showCost && (market === "JPY"
+        ? (ja ? "円は確認日に在庫のあった国内店の税込価格です。送料と任意部品を除きます。 " : "Yen estimates use in-stock Japanese listings on the dates shown, including tax. Shipping and optional extras are excluded. ")
+        : (ja ? "米ドルは不足する必須部品の価格です。税・送料・任意部品を除きます。 " : "USD estimates cover missing essentials before tax and shipping. Optional extras are excluded. "))}
       {!rows.length && filtered && (ja ? "仕様に違いはありません。 " : "All listed specifications match. ")}
       {ja ? "価格は目安です。最新の価格と在庫は販売元でご確認ください。" : "Check current prices and stock with the seller."}
     </p>
