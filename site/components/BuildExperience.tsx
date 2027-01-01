@@ -159,7 +159,9 @@ function buildNextSteps(plan: BuildPlan, guide: ReturnType<typeof buildGuide>, h
 
   if (guide.research) {
     const reference = plan.steps.find(step => step.id === "research")?.links[0];
-    if (reference?.url.startsWith("https://")) {
+    // The reference is already in the research step. When a project and a
+    // model are available, reserve the last of the three cards for the model.
+    if (reference?.url.startsWith("https://") && (!has3dModel || items.length < 2)) {
       const url = new URL(reference.url);
       const playbook = url.origin === "https://www.hackshop.dev" && url.pathname.startsWith("/firmware/");
       items.push({
