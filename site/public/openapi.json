@@ -1513,7 +1513,8 @@
                     "role": {
                       "type": "string",
                       "enum": ["firmware", "sdk", "hardware", "examples", "community", "app", "driver", "software"]
-                    }
+                    },
+                    "archived_as_of": { "type": "string", "format": "date", "description": "Date when the repository was observed as archived. Omission does not certify active support." }
                   }
                 }
               },

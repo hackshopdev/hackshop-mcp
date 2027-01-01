@@ -1,3 +1,4 @@
+import { cameraManual, referenceTitle } from "@/lib/build-plan/references";
 import { loadCatalog } from "@/lib/catalog";
 import catalogNotes from "./catalog-notes.json";
 import styles from "./device-editorial.module.css";
@@ -85,13 +86,16 @@ export function DeviceEditorial({ deviceId, locale = "en" }: { deviceId: string;
   if (!entry || !notes[deviceId]) return null;
   const ja = locale === "ja";
   const dispatch = dispatches[deviceId];
-  const sources = (entry.firmware_links ?? []).filter(url => /^https?:\/\//.test(url)).slice(0, 2);
+  const references = (entry.firmware_links ?? []).filter(url => /^https?:\/\//.test(url));
+  // Show a manual for every variant, with both languages in the full list.
+  const manuals = references.filter(url => cameraManual(url)?.japanese === ja);
+  const sources = manuals.length ? manuals : references.slice(0, 2);
   return <section className={styles.editorial} aria-labelledby="device-editorial-title">
     <div>
       <h2 id="device-editorial-title">{ja ? "編集部の見立て" : "Hackshop’s take"}</h2>
       <p>{notes[deviceId][locale]}</p>
       {sources.length > 0 && <div className={styles.sources}><span>{ja ? "機種の参考資料" : "Device references"}</span>
-        {sources.map(url => <a key={url} href={url}>{sourceLabel(url)}</a>)}</div>}
+        {sources.map(url => <a key={url} href={url}>{referenceTitle(url, locale) ?? sourceLabel(url)}</a>)}</div>}
     </div>
     {dispatch && <aside className={styles.dispatch}>
       <div className={styles.dateline}>{ja ? "開発者の記録" : "From the makers"} <time dateTime={dispatch.date}>{dispatch.date}</time></div>

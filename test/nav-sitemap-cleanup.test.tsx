@@ -400,13 +400,23 @@ describe("sitemap", () => {
     }
   });
 
-  it("dates device pages from the catalog's last_verified", () => {
+  it("dates device pages from the catalog or a later editorial change, without changing the hardware checks", () => {
+    const revised = new Set([
+      "gopro-hero4", "gopro-hero567", "lifx-a19-aiolifx", "m5stack-stickc-plus2",
+      "pimoroni-hyperpixel-4", "remarkable-1-toltec", "remarkable-2",
+    ]);
     for (const device of catalog.filter((d) => !duplicatesBuildPage(d.id))) {
       const entry = entries.find((e) => e.url === `${site}/devices/${device.id}`);
-      expect(entry?.lastModified, device.id).toEqual(new Date(`${device.last_verified}T00:00:00Z`));
+      const date = revised.has(device.id) && device.last_verified < "2027-01-01" ? "2027-01-01" : device.last_verified;
+      expect(entry?.lastModified, device.id).toEqual(new Date(`${date}T00:00:00Z`));
+      if (revised.has(device.id)) {
+        expect(entries.find(e => e.url === `${site}/ja/devices/${device.id}`)?.lastModified).toEqual(entry?.lastModified);
+      }
     }
-    const latest = catalog.map((d) => d.last_verified).sort().at(-1);
-    expect(entries.find((e) => e.url === site + "/devices")?.lastModified).toEqual(new Date(`${latest}T00:00:00Z`));
+    const latest = ["2027-01-01", ...catalog.map((d) => d.last_verified)].sort().at(-1);
+    for (const path of ["/devices", "/gadgets"]) {
+      expect(entries.find((e) => e.url === site + path)?.lastModified).toEqual(new Date(`${latest}T00:00:00Z`));
+    }
   });
 
   it("dates edited stories by edition, separately from hardware verification", () => {

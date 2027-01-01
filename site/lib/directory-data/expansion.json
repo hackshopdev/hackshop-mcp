@@ -70,6 +70,14 @@
       {
         "url": "https://github.com/m5stack/M5Dial-UserDemo",
         "role": "examples"
+      },
+      {
+        "url": "https://github.com/m5stack/M5Unified",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/m5stack/M5GFX",
+        "role": "driver"
       }
     ],
     "checked": "2026-12-31"
@@ -231,6 +239,10 @@
       {
         "url": "https://github.com/m5stack/M5Unified",
         "role": "sdk"
+      },
+      {
+        "url": "https://github.com/m5stack/M5GFX",
+        "role": "driver"
       }
     ],
     "checked": "2026-12-31"
@@ -347,6 +359,10 @@
       {
         "url": "https://github.com/m5stack/M5Core2",
         "role": "sdk"
+      },
+      {
+        "url": "https://github.com/m5stack/M5GFX",
+        "role": "driver"
       }
     ],
     "checked": "2026-12-31",

@@ -32,6 +32,12 @@
 .related a { display: inline-flex; align-items: center; min-height: 44px; color: var(--hs-text); font-weight: 650; line-height: 1.35; text-decoration: underline; text-underline-offset: .2em; }
 .related p { margin: .2rem 0 0; color: var(--hs-soft); font-size: .9rem; line-height: 1.55; overflow-wrap: anywhere; }
 
+@media (pointer: coarse), (max-width: 40rem) {
+  .sources li { display: grid; justify-items: start; gap: 0; }
+  .sources li + li { border-top: 1px solid var(--hs-line); padding-top: .65rem; }
+  .sources a { display: flex; align-items: center; min-height: 44px; max-width: 100%; }
+}
+
 @media (max-width: 30rem) {
   .group dl > div { grid-template-columns: 1fr; }
 }

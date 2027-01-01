@@ -45,6 +45,8 @@
   overflow-wrap: anywhere;
 }
 
+.links a > span { text-wrap: balance; }
+
 .links small {
   color: var(--hs-soft);
   font-size: .8rem;
