@@ -13,6 +13,9 @@ import {
 // the only place their traffic is visible.
 function trackAgentFile(request: NextRequest, event: NextFetchEvent): void {
   const { pathname } = request.nextUrl;
+  // The device sheet uses this public API too. Its UI event already describes
+  // the open, so exclude those browser reads from agent discovery counts.
+  if (pathname.startsWith("/api/directory/") && request.headers.get("x-hackshop-surface") === "directory-sheet") return;
   // Record one fixed route per format. Unknown IDs and query text stay private.
   const path = pathname.startsWith("/api/directory/")
     ? (pathname.endsWith(".md") ? "/api/directory/{id}.md" : "/api/directory/{id}.json")
@@ -22,6 +25,7 @@ function trackAgentFile(request: NextRequest, event: NextFetchEvent): void {
     path !== "/llms-full.txt" &&
     path !== "/agents.md" &&
     path !== "/directory.md" &&
+    path !== "/directory.json" &&
     path !== "/api/directory" &&
     !path.startsWith("/api/directory/") &&
     !path.startsWith("/.well-known/")
@@ -99,6 +103,7 @@ export const config = {
     "/llms-full.txt",
     "/agents.md",
     "/directory.md",
+    "/directory.json",
     "/.well-known/:path*",
     "/((?!_next|mcp(?:/|$)|api/plan(?:/|$)|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
   ],

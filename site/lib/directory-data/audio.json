@@ -1,0 +1,776 @@
+[
+  {
+    "id": "xiaomi-ai-glasses-pro",
+    "name": "Xiaomi AI Glasses Pro",
+    "brand": "Xiaomi",
+    "category": "glasses",
+    "form": "glasses",
+    "chip": "Qualcomm AR1+",
+    "features": [
+      "wearable",
+      "camera",
+      "recording",
+      "bluetooth",
+      "microphone",
+      "voice",
+      "battery"
+    ],
+    "summary": {
+      "en": "Xiaomi angles the main camera down by ten degrees for first-person video. A separate sensing camera supports opt-in contextual features.",
+      "ja": "手元を撮りやすいように、メインカメラは水平から10度下向きです。周囲の状況を読み取る機能には、利用者が有効にしたときだけ別のカメラを使います。"
+    },
+    "firstStep": {
+      "en": "Place a ruler on your workbench and film a few seconds to see how much of the lower edge stays in frame.",
+      "ja": "作業台に定規を置いて数秒間撮影し、画面の下端にどこまで目盛りが収まるか確かめましょう。"
+    },
+    "official": "https://www.mi.com/prod/xiaomi-ai-glasses-pro",
+    "docs": "https://www.mi.com/prod/xiaomi-ai-glasses-pro/specs",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "meta-muse-charm",
+    "name": "Meta Muse Charm",
+    "brand": "Meta",
+    "category": "audio",
+    "form": "handheld",
+    "features": [
+      "camera",
+      "microphone",
+      "speaker",
+      "voice",
+      "display",
+      "oled",
+      "touchscreen"
+    ],
+    "summary": {
+      "en": "Meta pairs a square OLED with front and rear cameras for showing an assistant what you see. A round button starts an interaction and doubles as a fingerprint sensor.",
+      "ja": "正方形のOLED画面と前後のカメラを備え、目の前のものについてアシスタントに質問できます。対話を始める丸いボタンは指紋センサーも兼ねます。"
+    },
+    "firstStep": {
+      "en": "Use the rear camera on an object you own and check the spoken description against details you can see.",
+      "ja": "自分の持ち物を背面カメラに映し、音声で説明された特徴が実物と合っているか比べてみましょう。"
+    },
+    "official": "https://www.meta.com/muse-charm/charm/",
+    "docs": "https://www.meta.com/en-gb/help/muse-charm/1841581116861280/",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 299,
+    "priceSource": "https://www.meta.com/muse-charm/charm/"
+  },
+  {
+    "id": "genspark-secondbrain-voicepad",
+    "name": "Genspark SecondBrain VoicePad",
+    "brand": "Genspark",
+    "category": "audio",
+    "form": "keyboard",
+    "features": [
+      "voice",
+      "microphone",
+      "keyboard",
+      "bluetooth",
+      "battery",
+      "usb-c",
+      "buttons"
+    ],
+    "summary": {
+      "en": "This five-key pad has two microphones. You can assign separate keys to dictation, an app or a task in Genspark on Mac or PC.",
+      "ja": "マイクを2基内蔵した5キーのキーパッドです。MacやPCのGensparkアプリで、キーごとに音声入力やアプリの起動などを割り当てられます。"
+    },
+    "firstStep": {
+      "en": "Assign one key to dictation, hold it down and describe a part in a blank document. Check whether it keeps the model number intact.",
+      "ja": "キーを1つ音声入力に割り当て、長押ししながら部品の説明を空の文書に入力します。型番が正しく残るか確認しましょう。"
+    },
+    "official": "https://shop.genspark.ai/pages/voicepad",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 119,
+    "priceSource": "https://shop.genspark.ai/pages/voicepad"
+  },
+  {
+    "id": "pocketalk-z",
+    "name": "Pocketalk Z",
+    "brand": "Pocketalk",
+    "category": "audio",
+    "form": "screen",
+    "features": [
+      "display",
+      "microphone",
+      "translation",
+      "offline",
+      "local-ai"
+    ],
+    "summary": {
+      "en": "Pocketalk plans an eight-inch translator that processes speech offline. Its microphone can listen to a group around a table or focus on the people in front.",
+      "ja": "ポケトークが発表した、オフラインで音声を翻訳する8インチ端末です。マイクはテーブルを囲む全員の声を拾うモードと、正面に絞るモードを選べます。"
+    },
+    "firstStep": {
+      "en": "Draw the seating plan for your conversation and check whether a 180-degree pickup would cover everyone.",
+      "ja": "話す人の座る位置を描き、正面180度の集音範囲に全員が入るか確認してみましょう。"
+    },
+    "official": "https://pocketalk.com/pt-z",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "withecho-ai-pendant",
+    "name": "WithEcho AI Pendant",
+    "brand": "WithEcho",
+    "category": "wearable",
+    "form": "pendant",
+    "chip": "BES2710",
+    "features": [
+      "wearable",
+      "microphone",
+      "bluetooth",
+      "recording",
+      "battery"
+    ],
+    "summary": {
+      "en": "WithEcho's 10 g pendant syncs speech for processing into searchable event cards. The app prepares these after transfer, so it suits later recall.",
+      "ja": "重さ10 gのペンダントで音声を記録します。転送後にアプリで検索可能な出来事のカードに整理されるので、後から話を振り返るときに向いています。"
+    },
+    "firstStep": {
+      "en": "Describe a project using an unusual part name and try finding that name after the event card appears.",
+      "ja": "珍しい部品名を入れて工作の内容を話し、カードが作成されたらその部品名で検索してみましょう。"
+    },
+    "official": "https://www.withecho.cn/",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "wyndme-o1-pro",
+    "name": "WYNDME O1 Pro",
+    "brand": "WYNDME",
+    "category": "robot",
+    "form": "rover",
+    "features": [
+      "robot",
+      "camera",
+      "microphone",
+      "wifi",
+      "voice"
+    ],
+    "summary": {
+      "en": "A two-wheeled companion robot with a camera and microphone. WYNDME documents a 2.4 GHz Wi-Fi setup and separate controls for camera, microphone and cloud access.",
+      "ja": "カメラとマイクを備えた2輪のコンパニオンロボットです。公式ガイドでは2.4 GHzのWi-Fiでの設定と、カメラやマイク、クラウド機能の権限を案内しています。"
+    },
+    "firstStep": {
+      "en": "Confirm that your network offers 2.4 GHz, then review the camera and microphone permissions in the app before first use.",
+      "ja": "2.4 GHzのWi-Fiが使えることを確認し、初めて動かす前にアプリでカメラとマイクの権限を見直しましょう。"
+    },
+    "official": "https://wyndmebot.com/about",
+    "docs": "https://wyndmebot.com/support",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "actra-mag-4g",
+    "name": "ACTRA MAG 4G",
+    "brand": "ACTRA",
+    "category": "wearable",
+    "form": "pendant",
+    "features": [
+      "wearable",
+      "microphone",
+      "lte",
+      "esim",
+      "gps",
+      "sensors",
+      "bluetooth",
+      "voice"
+    ],
+    "summary": {
+      "en": "ACTRA's dual-microphone pendant can work away from a phone with an active 4G eSIM and coverage. The magnetic fitting accepts several wearable mounts.",
+      "ja": "マイクを2基備えたペンダントです。4GのeSIM契約が有効で電波が届く場所では、スマホから離れても使えます。磁石で装着方法を切り替えられます。"
+    },
+    "firstStep": {
+      "en": "Check whether the plan includes 4G, then compare the collar clip and necklace positions for microphone clearance.",
+      "ja": "契約プランに4G通信が含まれるか確認し、襟と首掛けのどちらなら布がマイクを覆わないか比べてみましょう。"
+    },
+    "official": "https://actra.ai/",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "sutyo-cue",
+    "name": "Sutyo Cue",
+    "brand": "Sutyo",
+    "category": "glasses",
+    "form": "glasses",
+    "features": [
+      "wearable",
+      "microphone",
+      "voice",
+      "recording",
+      "transcription"
+    ],
+    "summary": {
+      "en": "Sutyo's preorder glasses capture spoken notes. Sutyo AI can search earlier conversations for a quote, decision or deadline.",
+      "ja": "会話を記録し、後から発言や決定事項、締切をSutyo AIで検索できるメガネです。公式サイトでは予約を受け付けています。"
+    },
+    "firstStep": {
+      "en": "Prepare two sample decisions with different due dates and use them to test whether a search returns the right one.",
+      "ja": "締切の異なる決定事項を2件用意し、検索結果に対応する日付が出るか試してみましょう。"
+    },
+    "official": "https://sutyo.ai/",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "notta-memo-pro",
+    "name": "Notta Memo Pro",
+    "brand": "Notta",
+    "category": "audio",
+    "form": "handheld",
+    "features": [
+      "display",
+      "wifi",
+      "microphone",
+      "recording",
+      "transcription"
+    ],
+    "summary": {
+      "en": "Memo Pro shows recording status on a 0.95-inch color screen and can sync to Notta over Wi-Fi. One press marks a moment for review.",
+      "ja": "0.95インチのカラー画面で録音状況を確認でき、Wi-FiでNottaに同期します。後で聞き直したいところにボタン1つで印を付けられます。"
+    },
+    "firstStep": {
+      "en": "Mark one sentence while reading a short note aloud and locate it after Wi-Fi sync.",
+      "ja": "短いメモを読み上げながら1文に印を付け、Wi-Fi同期後にその文を探してみましょう。"
+    },
+    "official": "https://shop.notta.ai/en-us/products/notta-memo-pro-ai-voice-recorder",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 189,
+    "priceSource": "https://shop.notta.ai/en-us/products/notta-memo-pro-ai-voice-recorder"
+  },
+  {
+    "id": "yandex-pin",
+    "name": "Yandex Pin",
+    "brand": "Yandex",
+    "category": "wearable",
+    "form": "clip",
+    "features": [
+      "wearable",
+      "voice",
+      "microphone",
+      "recording",
+      "buttons",
+      "transcription"
+    ],
+    "summary": {
+      "en": "Yandex's round recorder can hang from a lanyard or clip to clothing. Double-pressing the button flags a thought in the transcript and saves it to favorites.",
+      "ja": "服に留めたりストラップで下げたりできる円形レコーダーです。ボタンを2回押すと、その発言が文字起こしで強調され、お気に入りにも残ります。"
+    },
+    "firstStep": {
+      "en": "Review the recording indicator first, then double-press on a key sentence in a solo test and check favorites.",
+      "ja": "まず録音ランプの見え方を確認します。自分の声で試し録りし、大事な文で2回押してお気に入りを開きましょう。"
+    },
+    "official": "https://alice.yandex.ru/wearables/pin",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "lynse-spark-card",
+    "name": "Lynse Spark Card",
+    "brand": "Lynse",
+    "category": "audio",
+    "form": "handheld",
+    "features": [
+      "recording",
+      "microphone",
+      "transcription",
+      "magnetic"
+    ],
+    "summary": {
+      "en": "A 64 GB recorder that attaches to a phone. Its four microphones pick up speakerphone audio, so the other caller must be audible in the room.",
+      "ja": "スマホに取り付ける64 GBのレコーダーです。4基のマイクがスピーカーフォンの音を拾うため、相手の声が室内に聞こえる状態で使います。"
+    },
+    "firstStep": {
+      "en": "Play your own recorded phrase through the phone speaker and compare pickup with the card attached and on the table.",
+      "ja": "自分の声をスマホのスピーカーから再生し、カードをスマホに付けたときと机に置いたときで音の拾い方を比べましょう。"
+    },
+    "official": "https://lynse.ai/products/sparkcard",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 139,
+    "priceSource": "https://lynse.ai/products/sparkcard"
+  },
+  {
+    "id": "anker-soundcore-work-for-notta",
+    "name": "Anker Soundcore Work for Notta",
+    "brand": "Anker",
+    "category": "wearable",
+    "form": "clip",
+    "features": [
+      "wearable",
+      "recording",
+      "microphone",
+      "battery",
+      "transcription"
+    ],
+    "summary": {
+      "en": "This Notta edition pairs a clip-on microphone with a charging case. The mic has its own recording button and the case confirms the initial app connection.",
+      "ja": "服に留めるマイクに充電ケースが付属するNotta連携モデルです。録音ボタンはマイク側、アプリとの初回接続を確認するボタンはケース側にあります。"
+    },
+    "firstStep": {
+      "en": "Use the case button only when the app prompts you, then start and stop a short test using the microphone button.",
+      "ja": "アプリの案内が出たらケース側のボタンを押し、次にマイク側のボタンで短い試し録りを始めて停止します。"
+    },
+    "official": "https://www.notta.ai/anker",
+    "docs": "https://support.notta.ai/hc/en-us/articles/58608249312539-Using-Anker-Soundcore-Work-for-Notta",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "pocketalk-x",
+    "name": "Pocketalk X",
+    "brand": "Pocketalk",
+    "category": "audio",
+    "form": "screen",
+    "features": [
+      "display",
+      "microphone",
+      "translation",
+      "sensors"
+    ],
+    "summary": {
+      "en": "A countertop translator with a screen for each side of a conversation. Pocketalk's announced design can detect a visitor and wake the display.",
+      "ja": "窓口で使う対面翻訳機で、係員と来訪者がそれぞれ画面を見られます。ポケトークの発表では、センサーが来訪者を検知すると画面が点灯します。"
+    },
+    "firstStep": {
+      "en": "Sketch the two viewing positions at your counter and check where each microphone would sit without blocking the displays.",
+      "ja": "カウンターの両側で画面を見る位置を描き、表示を遮らずにマイクを置ける場所を探しましょう。"
+    },
+    "official": "https://pocketalk.com/pt-x",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "plaud-note-pro-flow",
+    "name": "Plaud Note Pro Flow Edition",
+    "brand": "Plaud",
+    "category": "audio",
+    "form": "handheld",
+    "features": [
+      "microphone",
+      "display",
+      "recording",
+      "transcription",
+      "battery"
+    ],
+    "summary": {
+      "en": "The Flow Edition puts four microphones and a status display into a thin card. It can distinguish room conversations from phone calls.",
+      "ja": "4基のマイクと状態表示用の画面を薄いカードに収めたモデルです。対面の会話と通話を自動で判別できます。"
+    },
+    "firstStep": {
+      "en": "Hold to start a solo recording, tap to mark a design change and check the status screen before you stop.",
+      "ja": "長押しで自分の声を録音し、設計変更について話すところで短く押して印を付けます。停止前に画面の表示を確認しましょう。"
+    },
+    "official": "https://eu.plaud.ai/products/plaud-note-pro",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "iflytek-ai-recorder-ring",
+    "name": "iFLYTEK AI Recorder Ring",
+    "brand": "iFLYTEK",
+    "category": "audio",
+    "form": "other",
+    "features": [
+      "recording",
+      "microphone",
+      "bluetooth",
+      "wifi",
+      "battery",
+      "usb-c",
+      "bone-conduction"
+    ],
+    "summary": {
+      "en": "This 61 mm recording disc combines a bone-conduction pickup with four microphones. Its single button controls recording and marks moments in the audio.",
+      "ja": "直径61 mmの円盤型レコーダーです。骨伝導マイクと4基のマイクを備え、1つのボタンで録音操作と目印の追加ができます。"
+    },
+    "firstStep": {
+      "en": "Check the 61 mm footprint against the available space on your phone before positioning the included magnetic ring.",
+      "ja": "付属の磁気リングを取り付ける前に、スマホの背面に直径61 mmの円が収まるか確かめましょう。"
+    },
+    "official": "https://iflyrecorder.com/ring",
+    "docs": "https://iflyrecorder.com/Goods_parms/1/609.html",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "hidock-p1",
+    "name": "HiDock P1",
+    "brand": "HiDock",
+    "category": "audio",
+    "form": "handheld",
+    "features": [
+      "microphone",
+      "recording",
+      "bluetooth",
+      "usb-c",
+      "magnetic",
+      "touch"
+    ],
+    "summary": {
+      "en": "P1 can record in-room speech on its own or connect to a laptop for meetings with Bluetooth earphones. The USB-C cable includes touch controls.",
+      "ja": "P1は単体で室内の声を録音できます。パソコンに接続するとBluetoothイヤホンでの会議にも使え、USB-Cケーブルのタッチ部分で操作できます。"
+    },
+    "firstStep": {
+      "en": "Use a private test meeting to check that the cable's mute and highlight controls produce different results.",
+      "ja": "一人だけのテスト会議を開き、ケーブルでミュートとハイライトを操作して、それぞれの結果を確かめましょう。"
+    },
+    "official": "https://www.hidock.com/products/hidock-p1-ai-voice-recorder",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 199,
+    "priceSource": "https://www.hidock.com/products/hidock-p1-ai-voice-recorder"
+  },
+  {
+    "id": "guangfan-ai-earphones",
+    "name": "Guangfan AI Earphones",
+    "brand": "Guangfan",
+    "category": "audio",
+    "form": "earbuds",
+    "features": [
+      "wearable",
+      "camera",
+      "speaker",
+      "voice",
+      "esim",
+      "gps",
+      "lte"
+    ],
+    "summary": {
+      "en": "Guangfan puts a 2 MP fixed-focus camera on each ear hook for visual questions. The accompanying wearable system supports a 4G eSIM and positioning.",
+      "ja": "左右のイヤーフックに固定焦点式の200万画素カメラを1基ずつ備え、見ているものについて質問できます。連携するウェアラブル機器は4GのeSIMと測位に対応します。"
+    },
+    "firstStep": {
+      "en": "Try identifying one of your own tools on a clear workbench, then check how the answer changes when you turn your head.",
+      "ja": "作業台に工具を1つだけ置いて名前を聞き、顔を少し横に向けたときに答えがどう変わるか比べてみましょう。"
+    },
+    "official": "https://www.guangfan.com/",
+    "docs": "https://www.guangfan.com/qa",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "glidic-ai-plus-u-buds",
+    "name": "GLIDiC AI +u Buds",
+    "brand": "GLIDiC",
+    "category": "audio",
+    "form": "earbuds",
+    "features": [
+      "wearable",
+      "microphone",
+      "speaker",
+      "recording",
+      "transcription"
+    ],
+    "summary": {
+      "en": "GLIDiC offers three ways to capture a conversation with the earbuds, a slim recorder or a phone app. The app can summarize the audio and give feedback on communication.",
+      "ja": "イヤホン、薄型レコーダー、スマホアプリの3通りで録音できます。アプリでは要約に加え、話し方や会話の進め方へのアドバイスも確認できます。"
+    },
+    "firstStep": {
+      "en": "Read one technical phrase into the recorder and the phone app, then compare which transcript keeps the terminology intact.",
+      "ja": "専門用語を含む一文を薄型レコーダーとスマホアプリで録音し、文字起こしで用語が正しく残るか比べましょう。"
+    },
+    "official": "https://prtimes.jp/main/html/rd/p/000001072.000022656.html",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "iflytek-air2611",
+    "name": "iFLYTEK AI Recorder Card AIR2611",
+    "brand": "iFLYTEK",
+    "category": "audio",
+    "form": "handheld",
+    "features": [
+      "display",
+      "oled",
+      "microphone",
+      "recording",
+      "bluetooth",
+      "wifi",
+      "usb-c",
+      "battery",
+      "bone-conduction"
+    ],
+    "summary": {
+      "en": "A 4 mm recorder card with a small OLED and 16 GB of storage. Three omnidirectional microphones accompany the bone-conduction pickup.",
+      "ja": "厚さ4 mmのカード型レコーダーで、小型OLEDと16 GBのストレージを内蔵します。骨伝導マイクに加え、3基の無指向性マイクを備えます。"
+    },
+    "firstStep": {
+      "en": "Check that the OLED shows the recording state in your intended mounting position before making a longer recording.",
+      "ja": "長時間の録音を始める前に、取り付けたい位置からOLEDの録音表示が見えるか確認しましょう。"
+    },
+    "official": "https://iflyrecorder.com/card",
+    "docs": "https://iflyrecorder.com/Goods_parms/1/607.html",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "hidock-p1-mini",
+    "name": "HiDock P1 mini",
+    "brand": "HiDock",
+    "category": "audio",
+    "form": "handheld",
+    "features": [
+      "usb-c",
+      "bluetooth",
+      "recording",
+      "voice"
+    ],
+    "summary": {
+      "en": "The P1 mini draws power from its USB-C host. HiDock lists iPhone 15 and later and USB-C Android phones with OTG for mobile use.",
+      "ja": "USB-Cで接続した機器から電力を受け取るレコーダーです。スマホではiPhone 15以降とUSB OTG対応のUSB-C搭載Android端末をサポートします。"
+    },
+    "firstStep": {
+      "en": "Check the connector and, on Android, verify USB OTG support before trying a private test call.",
+      "ja": "端子の形と、AndroidならUSB OTGの対応状況も調べてから、テスト用の通話で試しましょう。"
+    },
+    "official": "https://www.hidock.com/products/hidock-p1-mini",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 79,
+    "priceSource": "https://www.hidock.com/products/hidock-p1-mini"
+  },
+  {
+    "id": "iflytek-recorder-magic",
+    "name": "iFLYTEK AI Recorder Magic",
+    "brand": "iFLYTEK",
+    "category": "audio",
+    "form": "handheld",
+    "features": [
+      "microphone",
+      "speaker",
+      "display",
+      "oled",
+      "touchscreen",
+      "wifi",
+      "bluetooth",
+      "battery",
+      "recording",
+      "dictation"
+    ],
+    "summary": {
+      "en": "Magic has a narrow OLED touchscreen and a separate mark button. Its desktop companion supports dictation on Windows and Mac.",
+      "ja": "縦長のOLEDタッチ画面と専用のマークボタンを備えたレコーダーです。パソコン用のアプリではWindowsとMacで音声入力もできます。"
+    },
+    "firstStep": {
+      "en": "On a Mac, check the processor under About This Mac and match the app download to Apple silicon or Intel.",
+      "ja": "Macでは「このMacについて」でチップを確認し、Appleシリコン用かIntel用のアプリを選びましょう。"
+    },
+    "official": "https://iflyrecorder.com/magic",
+    "docs": "https://iflyrecorder.com/Goods_parms/1/601.html",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "iflytek-s6-plus",
+    "name": "iFLYTEK AI Recorder S6 Plus",
+    "brand": "iFLYTEK",
+    "category": "audio",
+    "form": "handheld",
+    "features": [
+      "camera",
+      "display",
+      "touchscreen",
+      "recording",
+      "microphone",
+      "speaker",
+      "wifi",
+      "bluetooth",
+      "battery",
+      "ocr"
+    ],
+    "summary": {
+      "en": "The S6 Plus combines two directional and six omnidirectional microphones with cameras for documents and slides. Its 5.05-inch screen can show the results.",
+      "ja": "指向性マイク2基と無指向性マイク6基を内蔵し、書類やスライドの読み取りに使えるカメラも備えています。結果は5.05インチの画面で確認できます。"
+    },
+    "firstStep": {
+      "en": "Photograph your own parts list and compare the recognized text with the original, especially zeros and the letter O.",
+      "ja": "自分の部品表を撮影して文字認識の結果と元の表を照らし合わせ、特に数字の0と英字のOを確認しましょう。"
+    },
+    "official": "https://iflyrecorder.com/s6-plus",
+    "docs": "https://iflyrecorder.com/Goods_parms/1/603.html",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "bee-eclipse",
+    "name": "Bee Eclipse",
+    "brand": "Bee",
+    "category": "audio",
+    "form": "handheld",
+    "features": [
+      "recording",
+      "voice",
+      "battery",
+      "magnetic",
+      "buttons",
+      "transcription"
+    ],
+    "summary": {
+      "en": "Eclipse attaches to the back of a phone with magnets. A white light indicates active capture, and the button has separate gestures for notes and bookmarks.",
+      "ja": "スマホの背面に磁石で取り付ける端末です。記録中は白いランプが点灯し、ボタンの押し方でメモの作成とブックマークを使い分けます。"
+    },
+    "firstStep": {
+      "en": "Long-press to leave yourself a note and compare it in the Bee app with a moment you bookmarked by double-pressing.",
+      "ja": "長押しで自分用のメモを作り、2回押して残したブックマークとBeeアプリ上での見え方を比べましょう。"
+    },
+    "official": "https://bee.computer/products/eclipse",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "qwen-glasses-n1",
+    "name": "Qwen AI Glasses N1",
+    "brand": "Qwen",
+    "category": "glasses",
+    "form": "glasses",
+    "features": [
+      "wearable",
+      "camera",
+      "voice"
+    ],
+    "summary": {
+      "en": "Qwen positions the N1 around first-person imaging and its own AI apps. Its hardware portal describes how developers can test a skill on a physical device.",
+      "ja": "一人称視点での撮影とQwenのAIアプリを中心にしたスマートグラスです。公式の開発者向けサイトではスキルを実機でテストする流れを紹介しています。"
+    },
+    "firstStep": {
+      "en": "Pick one object-identification task and confirm the N1 grants the required image access before building a skill.",
+      "ja": "識別したい物を1つ決め、スキルを作る前にN1で必要な画像へのアクセスが認められるか確認しましょう。"
+    },
+    "official": "https://device.qianwen.com/",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "qwen-glasses-n1-pro",
+    "name": "Qwen AI Glasses N1 Pro",
+    "brand": "Qwen",
+    "category": "glasses",
+    "form": "glasses",
+    "features": [
+      "wearable",
+      "camera",
+      "sensors",
+      "eye-tracking"
+    ],
+    "summary": {
+      "en": "The N1 Pro adds gaze interaction to Qwen's imaging glasses. That makes it a candidate for choosing one item among several without reaching for a phone.",
+      "ja": "Qwenの撮影用スマートグラスに視線での操作を加えたモデルです。スマホを手に取らずに、並んだものから1つを選ぶ使い方を検討できます。"
+    },
+    "firstStep": {
+      "en": "Check which apps support gaze input and test selection with two distinct objects on an otherwise empty desk.",
+      "ja": "視線入力に対応するアプリを確認し、机に形の違うものを2つだけ置いて、意図した方を選べるか試してみましょう。"
+    },
+    "official": "https://device.qianwen.com/",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "qwen-clip",
+    "name": "Qwen Clip",
+    "brand": "Qwen",
+    "category": "audio",
+    "form": "earbuds",
+    "features": [
+      "wearable",
+      "speaker",
+      "voice",
+      "translation"
+    ],
+    "summary": {
+      "en": "Qwen's clip-on earphones pair Bose-tuned audio with an assistant for spoken translation. They leave the ear canal open.",
+      "ja": "Boseが音を調整した耳をふさがないクリップ型イヤホンです。Qwenのアシスタントで、外国語の聞き取りや翻訳を補助します。"
+    },
+    "firstStep": {
+      "en": "Choose a language pair you understand and compare a short translation in a quiet room and beside a running fan.",
+      "ja": "自分で意味を確認できる言語の組み合わせを選び、静かな部屋と扇風機を回した部屋で短い文の翻訳を比べましょう。"
+    },
+    "official": "https://device.qianwen.com/",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "boya-notra-neo",
+    "name": "BOYA Notra Neo",
+    "brand": "BOYA",
+    "category": "audio",
+    "form": "handheld",
+    "features": [
+      "recording",
+      "microphone",
+      "wifi",
+      "bluetooth",
+      "transcription"
+    ],
+    "summary": {
+      "en": "Notra Neo detects room audio, calls and Bluetooth earbud audio. BOYA supports transferring recordings by Wi-Fi or Bluetooth for later transcription.",
+      "ja": "室内の声、通話、Bluetoothイヤホンの音声を判別するレコーダーです。録音をWi-FiまたはBluetoothで転送して文字起こしできます。"
+    },
+    "firstStep": {
+      "en": "Make one room recording and one private headset test, then check that the two files preserve the sound you expected.",
+      "ja": "室内での試し録りと自分だけのヘッドセットテストを1回ずつ行い、意図した音がそれぞれのファイルに入っているか確認しましょう。"
+    },
+    "official": "https://store.boyamic.com/products/boya-notra-neo",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 141,
+    "priceSource": "https://store.boyamic.com/products/boya-notra-neo"
+  },
+  {
+    "id": "tozo-aivu",
+    "name": "TOZO AIVU",
+    "brand": "TOZO",
+    "category": "glasses",
+    "form": "glasses",
+    "features": [
+      "wearable",
+      "display",
+      "camera",
+      "bluetooth",
+      "recording",
+      "translation"
+    ],
+    "summary": {
+      "en": "AIVU uses optical waveguides to put information in front of both eyes. It also handles photos, video and Bluetooth audio.",
+      "ja": "左右のレンズに光導波路を使い、両眼に情報を表示するスマートグラスです。写真や動画の撮影とBluetoothオーディオにも対応します。"
+    },
+    "firstStep": {
+      "en": "Check the app's supported languages and try translating a short printed caption before relying on longer passages.",
+      "ja": "アプリの対応言語を確認し、まず印刷した短い説明文で翻訳の読みやすさを試してみましょう。"
+    },
+    "official": "https://www.tozostore.com/products/tozo-aivu",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 479.99,
+    "priceSource": "https://www.tozostore.com/products/tozo-aivu"
+  },
+  {
+    "id": "newyes-as1505",
+    "name": "NEWYES AS1505",
+    "brand": "NEWYES",
+    "category": "audio",
+    "form": "handheld",
+    "features": [
+      "translation",
+      "scanner",
+      "dictionary"
+    ],
+    "summary": {
+      "en": "NEWYES announced a pen that scans text, recognizes objects and looks up words in context. It can help decode short labels in another language.",
+      "ja": "NEWYESが発表した、文字のスキャンと物体認識、文脈に合わせた辞書検索に対応するペンです。外国語で書かれた短いラベルを読むときに役立ちます。"
+    },
+    "firstStep": {
+      "en": "Scan the same word in two different sentences and check whether the dictionary suggests the right meaning for each.",
+      "ja": "同じ単語を違う意味で使った例文を2つ読み取り、辞書が文脈に合う意味を示すか比べてみましょう。"
+    },
+    "official": "https://www.linkedin.com/posts/newyes-group-limited_ai-translation-innovation-activity-7369561460554813445-jgAm",
+    "repos": [],
+    "checked": "2026-12-31"
+  }
+]

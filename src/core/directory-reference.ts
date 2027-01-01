@@ -6,6 +6,22 @@ function normalized(value: string) {
   return value.normalize("NFKC").toLowerCase().replace(/[\s_‐‑–-]+/gu, " ").trim();
 }
 
+// Apply the same punctuation rules to the complete idea and to each model
+// name. Keep decimals and "+" revisions, including in mixed-script names.
+function modelWords(text: string) {
+  return text.replace(/(?<!\d)\.|\.(?!\d)/g, " ").replace(/[^\p{L}\p{N}+.]+/gu, " ").trim();
+}
+
+function mentions(words: string, key: string) {
+  // Japanese particles may touch the model directly. Do not strip characters
+  // from the middle of a name, which can turn two different models into one.
+  const boundary = (ch: string | undefined) => !ch || /[ \p{Script=Hiragana}]/u.test(ch);
+  for (let at = words.indexOf(key); at !== -1; at = words.indexOf(key, at + 1)) {
+    if (boundary(words[at - 1]) && boundary(words[at + key.length])) return true;
+  }
+  return false;
+}
+
 export function directoryReference(value: string, inIdea = false): DirectoryEntry | undefined {
   const text = normalized(value);
   if (!text) return;
@@ -16,16 +32,12 @@ export function directoryReference(value: string, inIdea = false): DirectoryEntr
 
   // Require a specific ID or sufficiently long name in a sentence. Short generic product
   // names such as "Flip" should never prevent a person planning a new gadget.
-  const words = " " + text.replace(/[^\p{L}\p{N}+.]+/gu, " ").replace(/\.(?=\s|$)/g, "") + " ";
-  // A Japanese particle may touch a Latin model number without a space.
-  const latinWords = words.replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+/gu, " ");
+  const words = modelWords(text);
   const hits = entries.flatMap((entry) => {
     if (entry.support !== "reference") return [];
-    const keys = [entry.id, entry.name].map(normalized).filter((key) => key.length >= 6 || (key.length >= 5 && key.includes(" ")));
-    return keys.flatMap((key) => {
-      const phrase = " " + key + " ";
-      return words.includes(phrase) || latinWords.includes(phrase) ? [{ entry, phrase }] : [];
-    });
+    const keys = [entry.id, entry.name].map(normalized).map(modelWords)
+      .filter((key) => key.length >= 6 || (key.length >= 5 && key.includes(" ")));
+    return keys.flatMap((key) => mentions(words, key) ? [{ entry, phrase: " " + key + " " }] : []);
   });
   // A full revision such as Rokid Glasses 2 is more specific than its family.
   const specific = hits.filter(({ phrase }) => !hits.some((other) =>

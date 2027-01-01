@@ -38,6 +38,7 @@ export interface DirectoryEntry {
   priceSource: string | null;
   priceKind: "reference" | "estimated" | "unknown";
   support: "build" | "reference";
+  modelCredit?: { text: DirectoryText; href: string };
   hasModel: boolean;
   hasExploded: boolean;
   urls: {

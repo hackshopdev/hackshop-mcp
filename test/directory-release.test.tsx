@@ -23,7 +23,7 @@ const files = (path:string) => resolve("site/public/"+path);
 const slugs = new Set(directoryParams().map(d => d.id));
 const urls = new Set(sitemap().map(e => e.url));
 it("has unique, safe IDs, cited prices and original art for every new entry", () => {
-  expect(all.length).toBeGreaterThan(222);
+  expect(newDevices.length).toBeGreaterThanOrEqual(239);
   expect(slugs.size).toBe(all.length);
   for (const d of all) {
     expect(d.id).toMatch(/^[a-z0-9][a-z0-9-]{0,119}$/);

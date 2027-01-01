@@ -1,0 +1,67 @@
+[
+  {
+    "id": "sharp-poketomo-sr-c02m-h",
+    "name": "Sharp Poketomo Oresama (おれさまタイプ, SR-C02M-H)",
+    "brand": "Sharp",
+    "category": "robot",
+    "form": "desktop",
+    "chip": "Qualcomm Snapdragon 662",
+    "features": [
+      "robot",
+      "servo",
+      "camera",
+      "microphone",
+      "speaker",
+      "voice",
+      "buttons",
+      "led",
+      "wifi",
+      "bluetooth",
+      "gps",
+      "battery",
+      "usb"
+    ],
+    "summary": {
+      "en": "Sharp’s second Poketomo robot uses four servos to move its head and arms. In Japan, conversation and memory require a monthly COCORO Plan for Poketomo.",
+      "ja": "ポケとも第2弾の「おれさまタイプ」は、4個のサーボで顔と腕を動かします。日本で会話や記憶の機能を使うには、月額の「ココロプラン for ポケとも」への加入が必要です。"
+    },
+    "firstStep": {
+      "en": "Use pages 3–4 of the manual to find the side switch and rear USB-C port. Sliding the switch down silences speech. Check microphone settings separately in the app.",
+      "ja": "説明書の3〜4ページで側面のマナースイッチと背面のUSB-C端子を確認しましょう。スイッチを下げると発話が止まります。マイクの設定はアプリで別に確認できます。"
+    },
+    "official": "https://corporate.jp.sharp/news/261112-a.html",
+    "docs": "https://jp.sharp/restricted/support/manual/poketomo/src02m_dmn.pdf",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "folotoy-bobo-f-801",
+    "name": "FoloToy Bobo (旅伴博博, F-801)",
+    "brand": "FoloToy",
+    "category": "speaker",
+    "form": "handheld",
+    "features": [
+      "voice",
+      "microphone",
+      "speaker",
+      "buttons",
+      "touch",
+      "nfc",
+      "cellular",
+      "wifi",
+      "battery",
+      "usb"
+    ],
+    "summary": {
+      "en": "This plush museum companion has a talk button by its left ear and uses NFC cards to switch activities. It can turn exhibit questions into a trip journal that families can revisit in the companion mini program.",
+      "ja": "左耳の近くに会話ボタンがあり、NFCカードでモードを切り替えられるぬいぐるみです。博物館で展示について話した内容を見学日記にまとめ、ミニプログラムで読み返せます。"
+    },
+    "firstStep": {
+      "en": "Review microphone and journal permissions with a guardian. Then hold the museum card near the marked NFC area and wait for feedback before asking about an object’s shape.",
+      "ja": "保護者と一緒にマイクと記録の権限を確認しましょう。見学用カードをNFCマークに近づけ、反応があったら展示品の形について質問してみます。"
+    },
+    "official": "https://folotoy.com/zh/products/bobo/",
+    "repos": [],
+    "checked": "2026-12-31"
+  }
+]

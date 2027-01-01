@@ -33,11 +33,12 @@ export function DeviceSheet({item:d,items,locale,onOpen,compare,close}:Props) {
   const model = detail?.urls.model && new URL(detail.urls.model).pathname;
   const folder = model?.split("/").at(-2) || id;
   useEffect(() => {
-    if (details.has(id)) return;
+    const saved = details.get(id);
+    if (saved) { setDetail(saved); return; }
     const controller = new AbortController();
     async function get() {
       try {
-        const response = await fetch("/api/directory/"+id+".json",{signal:controller.signal, credentials:"omit"});
+        const response = await fetch("/api/directory/"+id+".json",{signal:controller.signal, credentials:"omit", headers:{"x-hackshop-surface":"directory-sheet"}});
         if (!response.ok) throw new Error();
         const entry: Detail = await response.json();
         if (entry.id !== id || !entry.summary || !entry.urls || !Array.isArray(entry.repos)) throw new Error();

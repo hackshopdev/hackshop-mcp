@@ -36,6 +36,12 @@ export function directoryParams(request: Request) {
   if (searchParams.getAll("qa").length === 1 && ["1", "true"].includes(searchParams.get("qa") ?? "")) {
     searchParams.delete("qa");
   }
+  if (searchParams.getAll("pb_traffic_type").length === 1 && searchParams.get("pb_traffic_type") === "qa") {
+    searchParams.delete("pb_traffic_type");
+    if (searchParams.getAll("pb_qa_run").length === 1 && /^[a-z0-9_-]{1,80}$/i.test(searchParams.get("pb_qa_run") ?? "")) {
+      searchParams.delete("pb_qa_run");
+    }
+  }
   return searchParams;
 }
 

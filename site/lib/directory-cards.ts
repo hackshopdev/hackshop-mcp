@@ -2,6 +2,7 @@ import "server-only";
 import { directoryEntries, newDevices } from "./directory";
 import type { WallLocale, WallTag } from "./gadget-wall/types";
 import { wallItems } from "./gadget-wall";
+import { featureLabel } from "./directory-labels";
 import { categoryName } from "./device-categories";
 import { deviceIdentifiers } from "./devices/identifiers";
 import { displayReferencePrice, formName, illustration, type DirectoryCard } from "./directory-ui";
@@ -40,7 +41,7 @@ export function directoryCards(locale: WallLocale): DirectoryCard[] {
     const categoryLabel = categoryName(d.category, locale);
     const modelNumbers = [d.brand,d.chip,formLabel,d.form,...d.features,
       legacy ? deviceIdentifiers(id) : "",id === "m5stack-stackchan" ? "スタックチャン" : "",
-      id === "brilliant-labs-halo" ? "AI glasses メガネ AI眼鏡" : "", d.category === "robot" ? "ロボット" : ""].join(" ");
+      d.form === "glasses" ? "AI glasses メガネ AI眼鏡 AIグラス" : "", d.category === "robot" ? "ロボット" : "", ...d.features.map(f => featureLabel(f,"ja"))].join(" ");
     return {
       id, name: d.name, title: legacy?.name || d.name, brand: d.brand, category: d.category, form: d.form,
       categoryLabel, formLabel, chip: d.chip, features: d.features, official: d.official,

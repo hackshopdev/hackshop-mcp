@@ -1,0 +1,513 @@
+[
+  {
+    "id": "heltec-wifi-lora-32-v4-r8",
+    "name": "Heltec WiFi LoRa 32 V4.3 R8 (OLED)",
+    "brand": "Heltec",
+    "category": "board",
+    "form": "board",
+    "chip": "ESP32-S3R8 + SX1262",
+    "features": [
+      "wifi",
+      "bluetooth",
+      "lora",
+      "oled",
+      "display",
+      "usb"
+    ],
+    "summary": {
+      "en": "The R8 board adds separate solar and GNSS connectors. The protected OLED makes a compact readout for battery level and the age of the last sensor reading.",
+      "ja": "R8にはソーラーパネル用とGNSS用の端子が別々にあります。保護カバー付きの有機EL画面に、電池残量とセンサーの最終更新からの経過時間を並べられます。"
+    },
+    "firstStep": {
+      "en": "Check for the R8 marking and fitted screen. Lay out a battery icon and elapsed time on a mock screen before choosing the enclosure.",
+      "ja": "基板のR8表記と画面の有無を確認します。ケースを選ぶ前に、電池のアイコンと経過時間を画面の原寸図に配置してみましょう。"
+    },
+    "official": "https://heltec.org/project/wifi-lora-32-v4",
+    "repos": [
+      {
+        "url": "https://github.com/HelTecAutomation/Heltec_ESP32",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 24.9,
+    "priceSource": "https://heltec.org/project/wifi-lora-32-v4?variant=01a17b540b3d7044bc68c59c986506c3"
+  },
+  {
+    "id": "lilygo-t-embed-cc1101-k230",
+    "name": "LILYGO T-Embed CC1101 K230",
+    "brand": "LILYGO",
+    "category": "handheld",
+    "form": "handheld",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "input",
+      "buttons",
+      "wifi",
+      "bluetooth",
+      "arduino"
+    ],
+    "summary": {
+      "en": "A rotary encoder next to a 170 × 320 color screen makes a good one-handed timer. Turn to choose a preset, press to start and keep the countdown in large digits.",
+      "ja": "170×320ピクセルのカラー画面の横に回転式のつまみがあります。片手で時間を選び、押して開始し、残り時間を大きく表示するタイマーに向きます。"
+    },
+    "firstStep": {
+      "en": "Check the K230 label. Sketch three timer presets and one cancel action that can all be reached with the dial.",
+      "ja": "型番がK230であることを確認します。つまみだけで選べる3種類の時間設定と取り消し操作を紙に描いてみましょう。"
+    },
+    "official": "https://lilygo.cc/products/t-embed-cc1101",
+    "repos": [
+      {
+        "url": "https://github.com/Xinyuan-LilyGO/T-Embed-CC1101",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 49.38,
+    "priceSource": "https://lilygo.cc/products/t-embed-cc1101?variant=44661193539765"
+  },
+  {
+    "id": "lilygo-t-echo",
+    "name": "LILYGO T-Echo",
+    "brand": "LILYGO",
+    "category": "handheld",
+    "form": "handheld",
+    "chip": "nRF52840 + SX1262",
+    "features": [
+      "eink",
+      "display",
+      "gnss",
+      "gps",
+      "lora",
+      "bluetooth",
+      "battery"
+    ],
+    "summary": {
+      "en": "The square 200 × 200 e-paper panel keeps a checklist legible in daylight. The built-in GNSS receiver could supply a local clock for a field notebook.",
+      "ja": "200×200ピクセルの正方形の電子ペーパーに、屋外でも読みやすいチェックリストを表示できます。内蔵GNSS受信機の時刻を使えば、野外観察の記録にも役立ちます。"
+    },
+    "firstStep": {
+      "en": "Check the region and sensor variant on the box. Test a four-item checklist at 200 × 200 before relying on optional temperature data.",
+      "ja": "箱に記載された対象地域とセンサーの有無を確認します。温度表示はオプションなので、まずは200×200ピクセルに4項目のチェックリストを収めてみましょう。"
+    },
+    "official": "https://lilygo.cc/products/t-echo-lilygo",
+    "repos": [
+      {
+        "url": "https://github.com/Xinyuan-LilyGO/T-Echo",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 44.61,
+    "priceSource": "https://lilygo.cc/products/t-echo-lilygo?variant=44875727372469"
+  },
+  {
+    "id": "heltec-wifi-lora-32-v3",
+    "name": "Heltec WiFi LoRa 32 V3",
+    "brand": "Heltec",
+    "category": "board",
+    "form": "board",
+    "chip": "ESP32-S3FN8 + SX1262",
+    "features": [
+      "wifi",
+      "bluetooth",
+      "lora",
+      "oled",
+      "display",
+      "usb"
+    ],
+    "summary": {
+      "en": "The V3 fits a 128 × 64 OLED and USB-C on a board about 50 mm long. There is room for a bold sensor value and one small trend line.",
+      "ja": "長さ約50mmの基板に128×64ピクセルの有機EL画面とUSB-Cを搭載。センサーの数値を大きく表示し、下に小さな推移グラフを添えられます。"
+    },
+    "firstStep": {
+      "en": "Match the V3 marking and OLED to the product photos. Plot ten sample readings in the lower half of a 128 × 64 canvas.",
+      "ja": "V3の表記と有機EL画面を製品写真と照合します。128×64ピクセルの画像を作り、下半分に10個のサンプル値を描いてみましょう。"
+    },
+    "official": "https://heltec.org/project/wifi-lora-32-v3",
+    "repos": [
+      {
+        "url": "https://github.com/HelTecAutomation/Heltec_ESP32",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 18.9,
+    "priceSource": "https://heltec.org/project/wifi-lora-32-v3"
+  },
+  {
+    "id": "elgato-stream-deck-module-15-classic",
+    "name": "Elgato Stream Deck Module (15 Classic Keys)",
+    "brand": "Elgato",
+    "category": "input",
+    "form": "keyboard",
+    "features": [
+      "display",
+      "input",
+      "buttons",
+      "usb",
+      "usb-c"
+    ],
+    "summary": {
+      "en": "Fifteen LCD keys fit into a custom instrument panel. Give each stage of a recording session its own five-key row so the controls stay in the same place.",
+      "ja": "15個の液晶キーを自作の操作盤に組み込めます。収録前、収録中、収録後に使う操作を5個ずつ横一列に割り当てると、指が迷いません。"
+    },
+    "firstStep": {
+      "en": "Look for SKU 10GBT9901. Mock up one row of 72 × 72 icons, then check the USB-C cable clearance behind the panel.",
+      "ja": "SKUが10GBT9901か確認します。72×72ピクセルのアイコンを1列分作って並べ、パネルの裏にUSB-Cケーブルを通す余裕があるか測ります。"
+    },
+    "official": "https://www.elgato.com/us/en/p/stream-deck-module-15-keys",
+    "docs": "https://docs.elgato.com/streamdeck/sdk/introduction/getting-started/",
+    "repos": [
+      {
+        "url": "https://github.com/elgatosf/streamdeck",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 129.99,
+    "priceSource": "https://www.elgato.com/us/en/p/stream-deck-module-15-keys"
+  },
+  {
+    "id": "lilygo-t-beam-supreme",
+    "name": "LILYGO T-Beam Supreme",
+    "brand": "LILYGO",
+    "category": "board",
+    "form": "board",
+    "chip": "ESP32-S3FN8 + SX1262",
+    "features": [
+      "oled",
+      "display",
+      "wifi",
+      "bluetooth",
+      "lora",
+      "imu",
+      "gnss",
+      "gps",
+      "buttons",
+      "arduino"
+    ],
+    "summary": {
+      "en": "The Supreme puts a six-axis motion sensor and a 1.3-inch OLED on the same board. A portable level can show the angle and mark the moment a shelf is square.",
+      "ja": "6軸の慣性センサーと1.3インチの有機EL画面を載せた基板です。棚の傾きを角度で示し、水平になると印が出る携帯用の水準器に使えます。"
+    },
+    "firstStep": {
+      "en": "Identify the GNSS variant and look for the QMI8658 in the board documentation. Compare a flat reference position with a known tilt.",
+      "ja": "GNSSの種類を確認し、資料でQMI8658の記載を探します。水平な面に置いた場合と、角度が分かっている斜面に置いた場合を比べましょう。"
+    },
+    "official": "https://lilygo.cc/products/t-beam-supreme",
+    "repos": [
+      {
+        "url": "https://github.com/Xinyuan-LilyGO/LilyGo-LoRa-Series",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 37.12,
+    "priceSource": "https://lilygo.cc/products/t-beam-supreme"
+  },
+  {
+    "id": "heltec-vision-master-e290",
+    "name": "Heltec Vision Master E290",
+    "brand": "Heltec",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3R8",
+    "features": [
+      "eink",
+      "display",
+      "wifi",
+      "bluetooth",
+      "arduino"
+    ],
+    "summary": {
+      "en": "The 2.9-inch monochrome screen gives a long shelf label room for a part number, a bin location and the last count. The base configuration omits the optional LoRa module.",
+      "ja": "2.9インチの白黒画面を横長の棚札にすると、部品番号、保管場所、前回の棚卸し数を並べられます。基本構成にはオプションのLoRaモジュールが付属しません。"
+    },
+    "firstStep": {
+      "en": "Confirm the HT-VME290 identifier. Draw a 296 × 128 label and print it at 67 × 29 mm to judge readability from the aisle.",
+      "ja": "型番がHT-VME290か確認します。296×128ピクセルで棚札を作り、67×29mmで印刷して、通路から読めるか確かめましょう。"
+    },
+    "official": "https://heltec.org/project/vision-master-e290",
+    "repos": [
+      {
+        "url": "https://github.com/HelTecAutomation/Heltec_ESP32",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 19.9,
+    "priceSource": "https://heltec.org/project/vision-master-e290?variant=01a181dfe82379cbb450b4e1266c2d9d"
+  },
+  {
+    "id": "heltec-wireless-paper",
+    "name": "Heltec Wireless Paper",
+    "brand": "Heltec",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3FN8 + SX1262",
+    "features": [
+      "eink",
+      "display",
+      "wifi",
+      "bluetooth",
+      "lora"
+    ],
+    "summary": {
+      "en": "A 2.13-inch e-paper board can keep a meeting room’s next opening visible between updates. Include the last refresh time so people can spot a stale schedule.",
+      "ja": "2.13インチの電子ペーパーなら、次に会議室が空く時刻を更新の合間も表示できます。最終更新時刻を添えると、古い予定が残っていても気づけます。"
+    },
+    "firstStep": {
+      "en": "Use a fictional booking at 250 × 122 pixels. Cover the lower line to check that the next opening still reads clearly.",
+      "ja": "架空の予約を使い、250×122ピクセルで表示案を作ります。下の行を隠しても、次に空く時刻がひと目で読めるか確認します。"
+    },
+    "official": "https://heltec.org/project/wireless-paper",
+    "repos": [
+      {
+        "url": "https://github.com/HelTecAutomation/Heltec_ESP32",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 20.9,
+    "priceSource": "https://heltec.org/project/wireless-paper"
+  },
+  {
+    "id": "seeed-recomputer-j4012",
+    "name": "Seeed Studio reComputer J4012 (110110145)",
+    "brand": "Seeed Studio",
+    "category": "compute",
+    "form": "box",
+    "chip": "NVIDIA Jetson Orin NX 16GB",
+    "features": [
+      "local-ai",
+      "gpu",
+      "usb",
+      "ethernet",
+      "hdmi",
+      "m2",
+      "camera-connector"
+    ],
+    "summary": {
+      "en": "This original J4012 pairs the 16 GB Orin NX with a 128 GB NVMe drive. It can sort a folder of workshop photos locally. The separate J4012 Super has a different performance profile.",
+      "ja": "初代J4012は16GBのOrin NXと128GBのNVMeドライブを搭載。作業台で撮った写真を本体だけで分類できます。J4012 Superとは性能の仕様が異なります。"
+    },
+    "firstStep": {
+      "en": "Check SKU 110110145 and the installed JetPack version before selecting a Seeed example. Use a few sample images first. Super Mode is unavailable on this SKU.",
+      "ja": "SKUが110110145か確認し、導入済みのJetPackのバージョンに合うSeeedのサンプルを選びます。最初は数枚のテスト画像を使いましょう。この型番はSuper Modeに対応していません。"
+    },
+    "official": "https://www.seeedstudio.com/reComputer-J4012-p-5586.html",
+    "docs": "https://wiki.seeedstudio.com/reComputer_J4012_Flash_Jetpack/",
+    "repos": [
+      {
+        "url": "https://github.com/Seeed-Projects/jetson-examples",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 1399,
+    "priceSource": "https://www.seeedstudio.com/reComputer-J4012-p-5586.html"
+  },
+  {
+    "id": "arduino-portenta-h7",
+    "name": "Arduino Portenta H7 (ABX00042)",
+    "brand": "Arduino",
+    "category": "board",
+    "form": "board",
+    "chip": "STM32H747XI",
+    "features": [
+      "arduino",
+      "wifi",
+      "bluetooth",
+      "usb-c",
+      "gpio"
+    ],
+    "summary": {
+      "en": "The M7 and M4 cores can split a job. A sampling loop on one core can keep time while the other prepares a graph for a dashboard.",
+      "ja": "M7とM4の2つのコアで処理を分担できます。片方で一定間隔のサンプリングを続けながら、もう片方でダッシュボード用のグラフを作れます。"
+    },
+    "firstStep": {
+      "en": "Match ABX00042 to the pinout. Start with a sample counter and decide how often the two cores need to exchange a value.",
+      "ja": "ABX00042のピン配置を確認します。まずはサンプル数を数える例で、2つのコアがどれくらいの間隔で値を受け渡すか決めましょう。"
+    },
+    "official": "https://store.arduino.cc/products/portenta-h7",
+    "docs": "https://docs.arduino.cc/hardware/portenta-h7/",
+    "repos": [
+      {
+        "url": "https://github.com/arduino/ArduinoCore-mbed",
+        "role": "software"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 114,
+    "priceSource": "https://store-usa.arduino.cc/products/portenta-h7"
+  },
+  {
+    "id": "orange-pi-o1",
+    "name": "Orange Pi O1",
+    "brand": "Orange Pi",
+    "category": "sbc",
+    "form": "board",
+    "chip": "SOPHGO BM1688",
+    "features": [
+      "local-ai",
+      "ethernet",
+      "hdmi",
+      "usb",
+      "gpio",
+      "m2",
+      "camera-connector"
+    ],
+    "summary": {
+      "en": "The BM1688 gives this single-board computer an onboard inference engine and the O1 has an M.2 slot for NVMe storage. A local photo sorter can keep both its model and its image library on the board.",
+      "ja": "BM1688に推論用の演算器を内蔵し、基板にはNVMeストレージ用のM.2スロットがあります。写真の分類に使うモデルと画像ライブラリの両方を本体に保存できます。"
+    },
+    "firstStep": {
+      "en": "Confirm O1 and BM1688 in the board configuration. Check the RAM option and the model format your runtime accepts before copying a dataset.",
+      "ja": "基板設定にO1とBM1688と記載されているかを確認します。データを移す前に、メモリ容量と推論環境が読み込めるモデル形式を照合しましょう。"
+    },
+    "official": "https://github.com/orangepi-xunlong/orangepi-build/blob/7f24222b928eab94780f2af03289ce527e07241e/external/config/boards/orangepio1.conf",
+    "repos": [
+      {
+        "url": "https://github.com/orangepi-xunlong/orangepi-build",
+        "role": "software"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "asus-ugen300-usb-8gb",
+    "name": "ASUS UGen300 USB 8GB",
+    "brand": "ASUS",
+    "category": "compute",
+    "form": "box",
+    "chip": "Hailo-10H",
+    "features": [
+      "local-ai",
+      "usb",
+      "usb-c"
+    ],
+    "summary": {
+      "en": "The USB version puts a Hailo-10H and 8 GB of memory in an external enclosure. It gives a small computer a way to run local vision models without opening the case.",
+      "ja": "USB版は外付けの筐体にHailo-10Hと8GBのメモリを搭載。小型PCのケースを開けずに、画像認識モデルを手元で動かせます。"
+    },
+    "firstStep": {
+      "en": "Check for the 8 GB USB model and a 10 Gbps host port. Use the same sample image for a first comparison of host and accelerator latency.",
+      "ja": "8GBのUSB版か、PC側の端子が10Gbps対応かを確認します。同じサンプル画像でPC単体とアクセラレーター使用時の処理時間を比べましょう。"
+    },
+    "official": "https://www.asus.com/motherboards-components/ai-accelerator/ugen/ugen300-usb-8g/",
+    "repos": [
+      {
+        "url": "https://github.com/Asus-UGen-Series/Ugen-Utility",
+        "role": "software"
+      },
+      {
+        "url": "https://github.com/Asus-UGen-Series/UGen300-Series-11-Ready-to-run-AI-Demos-for-Windows",
+        "role": "examples"
+      },
+      {
+        "url": "https://github.com/TakuroFukamizu/asus-ugen300-usb-sample",
+        "role": "community"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "asus-ugen200-m2-bm",
+    "name": "ASUS UGen200 M.2 B+M",
+    "brand": "ASUS",
+    "category": "compute",
+    "form": "board",
+    "chip": "Hailo-8L",
+    "features": [
+      "local-ai",
+      "m2"
+    ],
+    "summary": {
+      "en": "The UGen200 brings a Hailo-8L to a 2280 M.2 slot. It is a compact option for a vision workstation with a spare PCIe connection.",
+      "ja": "UGen200はHailo-8Lを載せたM.2 2280サイズのモジュールです。PCIe接続の空きスロットがある小型の画像処理用PCに向きます。"
+    },
+    "firstStep": {
+      "en": "Read the host manual for B+M key clearance, 80 mm mounting and PCIe support. A slot wired only for SATA will not carry this module’s PCIe traffic.",
+      "ja": "PCの説明書でB+Mキーの形状、80mmの固定位置、PCIe対応を確認します。SATA専用のスロットではこのモジュールを使えません。"
+    },
+    "official": "https://www.asus.com/motherboards-components/ai-accelerator/ugen/ugen200-640ksr-m2/",
+    "docs": "https://github.com/hailo-ai/hailort/tree/hailo8",
+    "repos": [
+      {
+        "url": "https://github.com/hailo-ai/hailort",
+        "role": "driver"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "synaptics-coralboard-sr",
+    "name": "Synaptics Coralboard SR",
+    "brand": "Synaptics",
+    "category": "board",
+    "form": "board",
+    "chip": "Astra SR250 series + Coral NPU",
+    "features": [
+      "local-ai",
+      "npu",
+      "microphone",
+      "imu",
+      "camera-connector",
+      "wifi",
+      "bluetooth",
+      "thread",
+      "gpio",
+      "usb-c"
+    ],
+    "summary": {
+      "en": "The preliminary SR design combines a Coral NPU with a six-axis IMU. A useful first experiment is telling a stationary object from a moving one using recorded motion samples.",
+      "ja": "SRの暫定仕様にはCoral NPUと6軸の慣性センサーがあります。最初の実験には、記録済みの加速度データから静止中と移動中を区別する課題が向きます。"
+    },
+    "firstStep": {
+      "en": "Use the SR preliminary datasheet and check availability before planning a purchase. Keep the SL software and pin assignments separate.",
+      "ja": "購入を予定に入れる前に、SR用の暫定データシートと提供状況を確認しましょう。SL用のソフトウェアやピン配置との混同に注意します。"
+    },
+    "official": "https://www.synaptics.com/company/news/synaptics-and-google-research-expand-the-coralboard-ecosystem",
+    "docs": "https://developer.synaptics.com/docs/developer-kits/coralboard/sr/datasheet",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "viewe-esp32-s31-43-ues31s043h800v480c-u",
+    "name": "VIEWE ESP32-S31 4.3″ Touch Display",
+    "brand": "VIEWE",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S31",
+    "features": [
+      "display",
+      "touchscreen",
+      "wifi",
+      "wifi-6",
+      "bluetooth",
+      "uart",
+      "usb",
+      "gpio"
+    ],
+    "summary": {
+      "en": "The 800 × 480 IPS display combines capacitive touch with an ESP32-S31. Its landscape layout suits a workshop timer with a large control on one side and a timeline on the other.",
+      "ja": "800×480ピクセルのIPS画面に静電容量式タッチパネルとESP32-S31を組み合わせています。片側に大きな操作ボタン、もう片側に経過時間を置く作業用タイマーに向きます。"
+    },
+    "firstStep": {
+      "en": "Verify UES31S043H800V480C-U and the GT911 touch controller. Mock up a full-size 800 × 480 screen and check the spacing between Start and Reset.",
+      "ja": "型番がUES31S043H800V480C-UでタッチコントローラーがGT911かを確認します。800×480ピクセルの実寸画面で、開始とリセットの間隔を確かめましょう。"
+    },
+    "official": "https://viewedisplay.com/product/4-3-inch-800x480-esp32-s31-wifi6-touch-smart-hmi-uart-display/",
+    "repos": [
+      {
+        "url": "https://github.com/VIEWESMART/PLCM-UES31S043H800V480C-U",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 38.99,
+    "priceSource": "https://viewedisplay.com/product/4-3-inch-800x480-esp32-s31-wifi6-touch-smart-hmi-uart-display/"
+  }
+]

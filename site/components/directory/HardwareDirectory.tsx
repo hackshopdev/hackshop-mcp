@@ -163,6 +163,9 @@ export function HardwareDirectory({ locale, title, items, filters, picture, shee
   const compareLabel = ja ? "比較" : "Compare";
   const clear = ja ? "リセット" : "Clear";
   const limitCopy = ja ? "比較できるのは3機種までです。" : "Remove a device to compare a different one.";
+  const myFilters = (["own","want"] as const).map(k => <button type="button" key={k} data-private="" className="ph-no-capture ph-mask" aria-pressed={privateView === k}
+    onClick={() => { setPrivate(privateView === k ? "" : k); if (filter.kind) refresh({kind:""}); }}>
+    {k === "own" ? (ja ? "持っている" : "I own") : (ja ? "ほしい" : "I want")}</button>);
   const reset = <button type="button" className={s.clear} onClick={() => refresh({},true)}>{ja ? "絞り込みを解除" : "Clear filters"}</button>;
   const box = <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"><path d="m10 1.5 8 4.7v8.1l-8 4.2-8-4.2V6.2zM2 6.2l8 4.5 8-4.5m-8 4.5v7.8"/></svg>;
   return <div className={s.root}>
@@ -184,7 +187,7 @@ export function HardwareDirectory({ locale, title, items, filters, picture, shee
       <div className={s.toolsRow}>
         <label className={s.find}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" strokeWidth="2" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
           <input type="search" value={query} autoComplete="off" className="ph-no-capture ph-mask" data-private=""
-            placeholder={ja ? "機種名、型番、メーカー、チップで検索" : "Search devices, model numbers, brands or chips"}
+            placeholder={ja ? "機種名・型番・チップ" : "Model, brand or chip"}
             aria-label={ja ? "機器を検索" : "Search hardware"} maxLength={120} onChange={e => setQuery(e.target.value)} />
         </label>
         <button type="button" className={s.options} aria-expanded={more} aria-controls="more-hardware" onClick={() => setMore(!more)}>
@@ -199,12 +202,11 @@ export function HardwareDirectory({ locale, title, items, filters, picture, shee
         {specialties.map((kind,i) => <button type="button" key={kind} aria-pressed={filter.kind === kind && !privateView}
           onClick={() => { setPrivate(""); refresh({kind:filter.kind === kind ? "" : kind}); }}>{l.kinds[i]}</button>)}
         <span className={s.rule}/>
-        {(["own","want"] as const).map(k => <button type="button" key={k} data-private="" className="ph-no-capture ph-mask" aria-pressed={privateView === k}
-          onClick={() => { setPrivate(privateView === k ? "" : k); if (filter.kind) refresh({kind:""}); }}>
-          {k === "own" ? (ja ? "持っている" : "I own") : (ja ? "ほしい" : "I want")}</button>)}
+        {myFilters}
       </div>
     </section>
     <div id="more-hardware" className={s.more} hidden={!more}>
+      <div className={s.mobileChoices} data-private="" ><span>{ja?"保存した機器":"My devices"}</span>{myFilters}</div>
       <div className={s.fields}>{fields.map((key,i) => <label key={key}>{l.option[i]}
         <select value={filter[key]} onChange={e => refresh({ [key]: e.target.value })}><option value="">{l.all}</option>
           {options[key].map(([k,v]) => <option value={k} key={k}>{v}</option>)}</select>
@@ -214,6 +216,7 @@ export function HardwareDirectory({ locale, title, items, filters, picture, shee
     </div>
     <div className={s.count}>
       <span role="status" className={privateView ? "ph-no-capture ph-mask" : undefined}>{ja ? `${results.length}機種` : `${results.length} device${results.length === 1 ? "" : "s"}`}</span>
+      {privateView && <span data-private="" className="ph-no-capture ph-mask">{privateView==="own" ? (ja?"持っている":"I own") : (ja?"ほしい":"I want")}</span>}
       {Boolean(query || filter.kind || extra || privateView) && reset}
       <a href={root + "/devices#suggest"}>{ja ? "機器を提案" : "Suggest a device"} ↗</a>
     </div>
@@ -236,16 +239,20 @@ export function HardwareDirectory({ locale, title, items, filters, picture, shee
             {d.hasModel && <span className={s.badge}>{box}{d.hasExploded ? (ja ? "分解図" : "Exploded") : "3D"}</span>}
           </div>
           <div className={s.text}><div className={s.type}>{d.form === "other" ? d.categoryLabel : d.formLabel}</div>
-            <h2>{d.title}</h2><p>{d.chip || d.brand}</p>
+            <h2>{d.title}</h2><p>{d.chip || (d.title.startsWith(d.brand) ? (d.features[0] ? featureLabel(d.features[0],locale) : d.categoryLabel) : d.brand)}</p>
           </div>
         </a>
-        <div className={s.bottom}><span>{d.price || (d.repoCount ? (ja ? "コードあり" : "Code available") : (ja ? "資料あり" : "Reference"))}</span>
+        <div className={s.bottom}><span>{d.price || (d.repoCount ? (ja ? "コード " + d.repoCount + "件" : d.repoCount + (d.repoCount === 1 ? " repo" : " repos")) : (ja ? "資料あり" : "Reference"))}</span>
         <button type="button" aria-pressed={selected.includes(d.id)} aria-label={compareLabel + " " + d.title} onClick={() => choose(d.id)}>
           <b aria-hidden="true">{selected.includes(d.id) ? "✓" : "+"}</b>{compareLabel}</button></div>
       </li>)}</ul>}
     </div>}
     <p className={s.caption}>{ja ? "価格は参考価格または概算です。掲載画像には説明用のイラストが含まれます。正確な仕様と価格は各機種の出典をご確認ください。" :
       "Prices are estimates or dated listings. Images are illustrations. Check each device’s sources for current pricing and specifications."}</p>
+    <p className={s.dataLinks}>
+      <a href="/directory.json" download="hackshop-directory.json">{ja ? "全機種のJSONをダウンロード" : "Download all devices (JSON)"}</a>
+      <a href="/directory.md" hrefLang="en">{ja ? "APIの使い方（英語）" : "API examples"}</a>
+    </p>
     {!!selected.length && <div className={s.tray}>
       <div className={s.chosen}>{selected.map(value => {
         const d = items.find(x => x.id === value)!;

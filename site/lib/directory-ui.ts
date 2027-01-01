@@ -81,5 +81,5 @@ export function illustration(item: Pick<DirectoryEntry, "support" | "id">) {
   return item.support === "build" ? "/renders/" + item.id + "/poster.webp" : "/directory-art/" + item.id + ".svg";
 }
 export function displayReferencePrice(item: Pick<DirectoryEntry, "priceUsd">, locale: WallLocale) {
-  return item.priceUsd == null ? null : (locale === "ja" ? "US$" : "$") + item.priceUsd.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  return item.priceUsd == null ? null : (locale === "ja" ? "US$" : "$") + item.priceUsd.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(item.priceUsd) ? 0 : 2, maximumFractionDigits: 2 });
 }

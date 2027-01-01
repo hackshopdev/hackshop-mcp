@@ -3,7 +3,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const root = new URL("../../site/public/directory-art/", import.meta.url);
-const records = JSON.parse(readFileSync(new URL("../../site/lib/directory-data/wearables.json", import.meta.url), "utf8"));
+const records = ["wearables", "audio"].flatMap(name =>
+  JSON.parse(readFileSync(new URL(`../../site/lib/directory-data/${name}.json`, import.meta.url), "utf8")));
 const drawings = new Map();
 
 // Coordinates are in a 640×480 studio. Light comes from the upper left.
@@ -289,7 +290,7 @@ watch("memoket-gem","@band",
   path("M-10 -66L46 -105Q51 -96 51 -81V84L46 104L-10 60Z","#1f2126") +
   path("M-64 104L-10 60L46 104Q42 121 20 121H-45Q-57 119 -64 104Z","#17191e") +
   rect(59,-43,9,45,4,"@steel") + line("M-10 -66V55",white,1,.14), -21,true);
-render("voicetack-1",group("translate(307 222) rotate(-21) skewY(10) scale(1.04 .96)",
+render("voicetack-1",group("translate(307 222) rotate(-21) skewY(10) scale(1.17 1.08)",
   rect(-109,-42,248,191,68,"@rubber",black,3) +
   plinth(-123,-122,249,248,53,"@nickel","@steel",24,18) +
   rect(-114,-113,232,230,46,"@glass",black,2) +
@@ -411,7 +412,7 @@ function wave(n, gap, color) {
     return rect((i-(n-1)/2)*gap - 1.6,-h/2,3.2,h,1.6,color);
   });
 }
-render("seeed-respeaker-clip",group("translate(307 258) rotate(-18) skewY(7)",
+render("seeed-respeaker-clip",group("translate(307 258) rotate(-18) skewY(7) scale(.95)",
   line("M-4 -139L-68 -201Q-90 -251 -29 -230Q24 -206 17 -140","@rubber",11) +
   line("M-5 -144L-64 -203Q-79 -244 -34 -228Q19 -205 14 -140","#676873",1.7) +
   rect(-18,-173,48,37,13,"@ink",black,2) +
@@ -427,12 +428,12 @@ render("seeed-respeaker-clip",group("translate(307 258) rotate(-18) skewY(7)",
   repeat(2,i=>dot(5,-120+i*240,5,"#05080e","#777f81",1)) +
   rect(149,-40,19,67,8,"@graphite","#16191b",1.4)),[323,411,193,40,-5]);
 function chain(sign) {
-  const points = Array.from({length: 21}, (_, i) => [q(sign*(i*4 + i*i*.16)),q(174-6.6*i)]);
+  const points = Array.from({length: 21}, (_, i) => [q(sign*(i*4 + i*i*.16)),q(174-6.05*i)]);
   const d = "M"+points.map(([x,y])=>`${x} ${y}`).join("L");
   return line(d,"@steel",6.8) + points.map(([x,y],i) =>
     move(x,y,oval(0,0,i%2?3:4,6.4,"none","@steel",2.2),sign*(29+i*.86))).join("");
 }
-render("omi-pendant",move(309,0,
+render("omi-pendant",move(309,8,
   chain(1)+chain(-1) +
   oval(4,172,15,23,"none","@steel",10) +
   rect(-10,169,21,33,9,"@frost","#948f8c",1.6) +
@@ -454,7 +455,7 @@ render("flic-cue",group("translate(303 230) rotate(22) skewY(-10)",
   oval(-1,81,42,45,"@paper",white,1.4) + status(0,-145,"#edb78c",3.1) +
   dot(0,146,2.1,"#898478") + rect(103,-5,8,42,4,"@titanium")),
   [303,408,156,31,1]);
-render("switchbot-ai-mindclip",group("translate(313 239) rotate(-16) skewY(6)",
+render("switchbot-ai-mindclip",group("translate(313 244) rotate(-16) skewY(6) scale(.92)",
   plinth(-94,-127,184,292,55,"@capsule","@ink",13,23) +
   line("M-40 55C-88 10 -62 -153 -42 -176C-25 -196 15 -203 33 -168Q48 -141 47 -117","@nickel",51) +
   line("M-42 48C-88 10 -64 -149 -44 -174C-27 -194 14 -198 31 -167Q44 -145 46 -123","@resin",44) +
@@ -509,7 +510,7 @@ function headset(id, gold) {
       rect(-37,-85,29,69,10,"@steel",black,1) +
       camera(37,-37,9.1) + rect(-19,78,37,7,3,black)) +
     line("M-37 -50Q-65 5 -30 61",white,1.4,.17));
-  render(id, group(`translate(320 234) rotate(${gold ? -7:6}) scale(1.02 .92)`,yoke+cushion+cup),
+  render(id, group(`translate(320 234) rotate(${gold ? -7:6}) scale(1.02 ${gold ? .92:.89})`,yoke+cushion+cup),
     [324,404,235,40,0]);
 }
 headset("tacit-founder-edition",true);
@@ -543,7 +544,7 @@ function bud({clear = false, navy = false, blackShell = false, tip = true, short
 function duo(config, width, y, angle, scale = 1, stagger = 0) {
   return repeat(2,i=>group(`translate(${i?width:-width} ${y+stagger*i}) rotate(${i?angle:-angle}) scale(${i?-scale:scale} ${scale})`,bud(config)));
 }
-render("openearable-2",group("translate(316 218) rotate(-11)",
+render("openearable-2",group("translate(316 218) rotate(-11) scale(.96)",
   repeat(2,i=>group(`translate(${i?101:-102} ${i?-24:41}) rotate(${i?22:14}) scale(${i?-1.15:1.15} 1.15)`,
     rect(-14,-47,91,185,33,"@mint","@silverCase",2) +
     repeat(5,j=>rect(52,-3+23*j,19,15,2,"@steel",black,.4)) +
@@ -598,6 +599,316 @@ render("timekettle-w4-plus",group("translate(313 229) rotate(-13)",
   rect(151,67,19,85,6,"@rim") + rect(155,90,11,34,4,black) +
   move(4,-52,group("scale(.77)",bud({blackShell:true,tip:false})), -19) +
   move(126,-91,group("scale(-.79 .79)",bud({blackShell:true,tip:false})),31)), [310,390,202,44,-3]);
+
+// Camera glasses and open-ear devices. The shell follows the primary product's frame or hook.
+material("umber","33251f 77594c b99b7f 674d3a 2c221c",38);
+material("jade","114447 359992 2f7474 063440",48);
+material("lavender","f1e2ff c5bed9 aa9fbc 7a7188 635966",37);
+rims.mi = "M3 11Q91 -3 155 14Q188 23 175 71Q158 141 90 139Q22 143 11 93Q0 49 3 11Z";
+rims.sutyo = "M1 34Q11 13 88 10Q159 6 175 31Q185 69 166 102Q146 126 64 123Q10 121 4 84Z";
+rims.qwen = "M2 24Q65 -11 141 11Q182 23 177 56Q161 146 78 137Q11 136 2 24Z";
+rims.qpro = "M3 18Q100 -10 160 18Q185 29 176 81Q170 139 89 140Q16 140 7 77Z";
+rims.tozoAR = "M2 25Q20 6 95 7L149 11Q183 12 178 42Q169 127 91 135Q13 135 2 25Z";
+eyewear("xiaomi-ai-glasses-pro","mi",{
+  frame:"@rim",width:14,arm:27,angle:-12,
+  outer:camera(1,1,8.4) + dot(14,0,2,"#474f5b"),bridge:camera(197,20,6),
+  hinge:rect(-24,-6,54,12,5,"@nickel") + rect(26,-7,11,14,3,"#15181d")
+});
+eyewear("sutyo-cue","sutyo",{
+  frame:"@graphite",width:3.5,arm:11,angle:4,mirrored:true,
+  bridge:line("M164 33Q193 19 228 32","@brass",2.1),outer:rect(-4,-2,12,7,2,"@nickel"),
+  hinge:rect(3,-6,59,13,4,"@rubber") + dot(12,0,1.5,"#bdb4a4")
+});
+eyewear("qwen-glasses-n1","qwen",{
+  frame:"@ink",width:10,arm:20,angle:4,
+  outer:camera(0,1,8.6),hinge:rect(-16,-6,61,12,5,"@rim") + dot(32,0,2,"#81878e")
+});
+eyewear("qwen-glasses-n1-pro","qpro",{
+  frame:"@umber",width:9,arm:19,angle:-3,mirrored:true,
+  bridge:camera(198,20,5.3),outer:camera(0,0,7.4),hinge:rect(-27,-3,18,7,2,"@brass")+
+    repeat(4,j=>dot(j*5+26,0,1.4,"#201813"))
+});
+eyewear("tozo-aivu","tozoAR",{
+  frame:"@graphite",width:13,arm:29,angle:1,mirrored:true,
+  outer:camera(0,1,7),hinge:rect(-29,-10,51,19,5,"@titanium")+rect(-9,-7,6,14,2,"@graphite"),
+  eye:repeat(4,i=>rect(38,42+i*9,76+i*6,3,1.5,"#5fcc92",null,1,.61))
+});
+function hook(whiteBody) {
+  const rim = whiteBody ? "@pearl" : "@ink";
+  const arc = whiteBody ? "M25 86C114 54 101 -130 7 -125Q-76 -117 -53 5" :
+    "M39 65C118 22 77 -115 -8 -112Q-78 -106 -60 -7";
+  return line(arc,whiteBody?"#868886":"#090b0d",39) + line(arc,rim,36) +
+    move(-5,-1,line(arc,white,.9,.63)) +
+    (whiteBody ?
+      path("M5 73Q83 7 86 -46Q120 42 40 115Q14 104 5 73Z","@paper","@titanium",1.3) +
+      path("M-60 -44Q-32 -40 -26 -8L9 17Q13 40 -10 42L-68 27Q-89 14 -77 -13Z","@graphite","@steel",4) +
+      rect(-67,-31,9,50,4,"@titanium") + status(-49,-26,"#d98a6f",3) :
+      move(41,66,plinth(-25,-46,51,96,24,"@resin","@rim",5,4) + line("M-16 -9V23",white,1,.3),26) +
+      move(-59,5,plinth(-31,-54,64,112,28,"@pearl","@nickel",5,5) +
+        camera(1,28,18) + repeat(4,i=>rect(-14+i*8,-35,3,15,1.5,"#5c5e64")),-6));
+}
+render("glidic-ai-plus-u-buds",move(323,227,
+  move(-115,15,hook(true),-18) + group("translate(115 -14) rotate(12) scale(-1 1)",hook(true)) +
+  move(25,119,plinth(-110,-34,220,66,20,"@pearl","@titanium",8,4)+
+    rect(-84,-14,35,25,10,"@graphite") + dot(-66,-2,5,"#bb5640") + status(74,-3,"#7cceaf",2.4), -8)),
+  [319,397,218,35,-5]);
+render("guangfan-ai-earphones",group("translate(316 220) rotate(-6) scale(1.06)",
+  move(-118,-4,hook(false),-10) + group("translate(115 4) rotate(3) scale(-1 1)",hook(false)) +
+  move(0,107,plinth(-119,-33,244,71,30,"@pearl","@titanium",13,5) +
+    rect(-97,-21,204,42,19,"@frost","#b6c0c1",1.1) + status(0,4,"#69ce91",3.3))),
+  [331,381,226,41,-3]);
+function clipEar() {
+  const d = "M26 -50Q-3 -142 -60 -84Q-111 -17 -51 45";
+  return line(d,"#565566",35) + line(d,"@lavender",31) + move(-3,-6,line(d,white,1.4,.58)) +
+    move(38,-15,oval(0,0,49,77,"@lavender","@titanium",2.2) +
+      oval(-7,-6,43,69,"@shine") + dot(1,-56,2.5,"#504951"),-18) +
+    move(-33,55,oval(0,0,43,48,"@lavender","@nickel",1.2)+
+      oval(6,-7,34,37,"@lavender",white,1,.76) + oval(19,4,9,16,"@rubber","@silverCase",1.6), -31);
+}
+render("qwen-clip",group("translate(320 214) rotate(-6) scale(1.08)",
+  move(-114,34,clipEar(),-18) + group("translate(100 -4) rotate(17) scale(-1 1)",clipEar())),
+  [318,379,231,33,-2]);
+
+// Desktop devices and translators.
+material("pumpkin","ffab67 ed8735 ba5522 7c3919",72);
+material("screenSmoke","788b8d 44505b 213040 11191f",38);
+material("charcoal","474951 26292f 10171c 1d2429",48);
+function keypad(x,y,w,h) {
+  return move(x,y,plinth(0,0,w,h,11,"@resin","@rubber",5,3) +
+    rect(3,2,w-6,h-6,9,"#2f3034","#666870",.9) + rect(5,5,w-11,h-10,7,"@shine"));
+}
+render("genspark-secondbrain-voicepad",group("translate(317 227) rotate(-24) skewY(10)",
+  plinth(-106,-178,212,353,18,"@titanium","@silverCase",11,21) +
+  rect(-101,-174,202,344,16,"@paper","#e5e2d5",1.8) +
+  repeat(7,j=>repeat(26,i=>dot(-87+i*6.9,-159+j*7.6,2.2,"#23272b"))) +
+  repeat(2,j=>repeat(2,i=>keypad(-90+i*93,-97+90*j,83,79))) +
+  keypad(-90,84,176,76) + rect(115,-26,9,52,4,"@graphite")),
+  [334,401,201,38,-4]);
+render("meta-muse-charm",group("translate(313 225) rotate(-17) skewY(5) scale(1.46 1.2)",
+  rect(-129,-76,263,198,87,"@rubber",black,2) +
+  plinth(-133,-114,265,216,70,"@nickel","@rim",20,8) +
+  rect(-126,-111,251,207,66,"@glass","#888e92",1.7) +
+  rect(-112,-103,221,191,57,"@shine") +
+  rect(-96,-88,191,161,47,"#121b23","#414950",1.2) +
+  dot(0,-5,62,"@bloom",null,1,.21) + move(0,-6,group("scale(1.15 2.4)",wave(17,5,"#a2bde8"))) +
+  camera(0,-82,6.5) +
+  rect(131,-56,10,44,5,"@steel",black,1.3) + rect(131,3,11,52,5,"@graphite",black) +
+  rect(-28,107,55,17,8,"@silverCase",black) + rect(-22,111,43,9,4,"#14191d") +
+  repeat(7,i=>dot(-85+i*7,104,1.9,"#121417")) +
+  path("M-123 -36Q-119 -106 -60 -109H61L-78 83Q-124 71 -123 11Z",white,null,1,.049)),
+  [321,380,209,50,0]);
+function conversation(start, accent, panel) {
+  return rect(0,0,163,180,12,panel) +
+    dot(20,19,7,accent) + rect(35,16,61,6,3,"#d5dedc",null,1,.74) +
+    repeat(4,i=>rect(15,46+i*17,[127,92,118,61][i],7,3,i===start?accent:"#dce1df",null,1,.8)) +
+    rect(12,132,139,33,11,accent,null,1,.18) + move(82,149,wave(17,6,accent));
+}
+render("pocketalk-z",group("translate(306 243) rotate(-12) skewY(6)",
+  path("M-139 99H90L164 146H-73Z","@graphite",black,1.2) +
+  plinth(-209,-121,419,245,22,"@ink","@graphite",12,19) +
+  rect(-196,-111,394,224,13,"@glass","#1f2429") +
+  move(-172,-89,conversation(2,"#a0cfeb","#202933")) +
+  move(8,-89,conversation(0,"#deb371","#222831")) +
+  rect(-2,-75,2,154,1,"#596068") +
+  repeat(7,i=>dot(218,-48+i*12,2.5,black)) +
+  rect(214,50,10,31,4,"#0a0b0d","#757a7b",1)),
+  [324,389,218,41,-1]);
+function counterMic(x,y) {
+  return move(x,y,oval(0,0,43,13,"@nickel",black,1.6) + oval(-1,-5,42,12,"@resin","#5e686d",1.2) +
+    line("M0 -5 Q0 -92 22 -131","#161c21",11) +
+    line("M-3 -6 Q-3 -92 19 -131","#6e747b",1.8) +
+    move(20,-138,rect(-15,-37,30,61,14,"@resin",black,1.5)+
+      repeat(5,i=>rect(-10,-27+i*6,20,3,1,black)) + rect(-14,7,28,4,1,"#83cfc6"),19));
+}
+render("pocketalk-x",group("translate(313 246) rotate(-4)",
+  plinth(-138,66,308,63,27,"@rim","@ink",9,7) +
+  path("M-78 -116L-25 -140L179 -107L181 85L113 101Z","@rubber","#32373a",2) +
+  group("translate(-23 -154) skewY(9) scale(.96 .79)",
+    plinth(0,0,218,224,22,"@ink","@nickel",7,13) +
+    rect(15,17,185,171,17,"@resin",black,1) + repeat(9,i=>rect(43+i*15,99,5,65,2,"#17191c"))) +
+  group("translate(-139 -98) skewY(-7) scale(1.22 .95)",
+    plinth(0,0,211,222,18,"@ink","@graphite",7,9) +
+    move(24,21,conversation(1,"#74c6cd","@glass")) + camera(106,11,6)) +
+  counterMic(-201,128) + counterMic(196,155)),
+  [327,394,255,41,1]);
+function wheel(x,y) {
+  return move(x,y,oval(20,0,39,56,"@rubber",black,1.5) +
+    rect(-4,-55,34,110,11,"@resin") +
+    repeat(15,i=>line(`M-8 ${i*7-47}l29 4`,"#101115",2.6)) +
+    oval(-5,0,37,55,"@leather",black,1.5) +
+    oval(-5,0,29,45,"@resin","#363b42",1.1) + oval(-4,1,13,20,"@nickel",black,1.1));
+}
+render("wyndme-o1-pro",group("translate(306 222) rotate(-8) skewY(4)",
+  wheel(-74,132) + wheel(87,128) +
+  rect(-69,-10,171,150,32,"@ink",black,2) +
+  rect(-30,-98,79,111,13,"@nickel",black,2) +
+  plinth(-103,-48,182,137,14,"@pumpkin","@umber",14,46) +
+  repeat(19,i=>line(`M${-83+i*7} -12l12 44`,"#2d2522",3.8)) +
+  rect(-94,59,166,17,3,"@rubber") + oval(113,20,37,53,"@ink",black,3) +
+  oval(116,18,21,35,"@pumpkin","#1b2528",2) +
+  oval(118,18,13,25,"@nickel") +
+  move(99,49,rect(-12,-45,29,88,11,"@graphite",black,1),-22) +
+  group("translate(0 -124) rotate(4)",
+    plinth(-126,-53,243,106,24,"@pumpkin","@umber",15,39) +
+    rect(-112,-39,214,78,19,"@rim",black,1.7) + camera(-66,0,33) +
+    camera(56,0,33) + camera(-6,-11,6) + line("M120 -37V29","#662f16",1.7) +
+    repeat(3,i=>screw(133,1+i*10,2.5)))),[325,414,183,34,-2]);
+
+// Card recorders vary in panel, microphone placement, finish, buttons, display and proportions.
+material("slab","48474a 323337 27292c 101316",43);
+material("citron","f7f6a5 e8ef93 d5dc6e aab347",39);
+material("cream","f8f6e6 f7edca e4dab0 b7ac83",34);
+material("flute","484e56 5c6268 676c72 4a4f56 393b43",0);
+function voiceCard(id,w,h,r,angle,face,metal,detail,slope=6) {
+  render(id,group(`translate(316 230) rotate(${angle}) skewY(${slope})`,
+    plinth(-w/2,-h/2,w,h,r,face,metal,8,13) +
+    line(`M${-w/2+6} ${-h/2+r}V${h/2-r}`,white,1.25,.33) +
+    move(-w/2,-h/2,detail)), [329,402,188,36,-4]);
+}
+function monitor(width,height) {
+  return rect(0,0,width,height,8,"#0b1013","#161718",1.7) +
+    dot(12,height/2,3.5,"#e18168") +
+    move(width/2,height/2,wave(11,6,"#d6e8e9")) +
+    rect(width-16,height/2-4,9,7,1,"#a9d3bd");
+}
+voiceCard("notta-memo-pro",229,324,15,-17,"@slab","@graphite",
+  rect(11,19,207,69,11,"@nickel","#111318",2) + move(21,30,monitor(134,46)) +
+  dot(187,51,24,"@ink",black,1.7) + dot(187,51,7,"#a15144") +
+  path("M28 106L200 106L216 121V287L197 309H32L12 285V124Z","@ink","#16171b",3) +
+  line("M29 110H201L209 118",white,1.3,.5) +
+  repeat(4,i=>screw(i%2?218:12,i<2?9:314,3.6)));
+voiceCard("lynse-spark-card",218,347,13,18,"@graphite","@nickel",
+  rect(5,4,208,338,10,"@slab") + rect(55,17,106,26,13,"@glass","#1a1a1d",2) +
+  move(108,30,wave(12,5,"#d0dbce")) + dot(27,30,15,"@graphite",black,1.3) +
+  dot(27,30,5.5,"#ca664c") + dot(188,30,14,"@ink","#19191a",1.1) +
+  repeat(3,i=>dot(224,70+i*12,2,black)), -10);
+voiceCard("plaud-note-pro-flow",220,355,17,-19,"@ink","@nickel",
+  rect(5,6,210,60,11,"@slab") + move(15,20,monitor(126,32)) +
+  dot(185,35,18,"@resin","#282a31",.95) +
+  repeat(10,i=>rect(5+i*21,67,21,281,5,"@flute")) +
+  line("M8 67H212","#828286",1.1,.41));
+voiceCard("iflytek-air2611",224,346,14,25,"@titanium","@steel",
+  rect(5,5,214,65,10,"@glass",black,2) + move(18,18,monitor(128,37)) +
+  dot(182,37,24,"@nickel","#050606",1.8) + dot(182,37,18,"@rim","#9a9d9e",1.1) +
+  rect(5,76,214,264,8,"@graphite","#ced5da",1,.66) +
+  repeat(2,i=>dot(229,38+i*12,2,black)), -10);
+voiceCard("bee-eclipse",218,351,37,-22,"@cream","@brass",
+  dot(42,42,21,"#beae86","#faf2ce",1.8) + dot(42,42,18.4,"@cream") +
+  status(84,41,"#f4fffb",3.4) +
+  rect(223,76,7,49,3,"@brass") + rect(219,257,8,33,3,"@graphite","#a9a58d",1) +
+  repeat(6,i=>dot(222,211+5*i,1.5,"#4e463b")));
+voiceCard("boya-notra-neo",286,314,55,-14,"@citron","@titanium",
+  rect(29,27,230,47,22,"none","#9ea447",1,.82) +
+  rect(31,29,226,43,21,"none","#fbf9ca",1) +
+  oval(231,48,19,20,"@citron","#8b913e",1.4) + dot(58,49,4,"#f0faf3") +
+  repeat(7,i=>dot(291,112+i*7,1.9,"#44472f")) +
+  rect(289,216,7,40,3,"@graphite"),1);
+
+// Wearable pucks and their attachment hardware.
+material("spun","303e53 8996b0 435671 303f51 63708a 223148",54);
+material("porcelain","f4edea f0f2ec fcfcf8 c6cdcd",38);
+material("curve","4d535b 2c3038 151920 2b2f36",65);
+render("withecho-ai-pendant",move(309,0,
+  line("M-175 43Q-79 166 -7 178Q61 164 183 46","@rubber",10) +
+  line("M-175 39Q-79 162 -7 174Q61 160 183 42","#65656a",1.8) +
+  rect(-29,154,42,43,12,"none","@steel",9) +
+  move(-6,289,plinth(-114,-116,228,232,78,"@porcelain","@titanium",9,22) +
+    rect(-96,-98,192,196,61,"@frost",white,1.4) +
+    rect(-32,-101,55,8,4,"@silverCase") + status(-6,-68,"#81cbf3",3.4) +
+    rect(124,-35,9,58,4,"@pearl"),-6)),
+  [320,409,166,31,2]);
+function roundDevice(id,top,rim,detail,depth,rot) {
+  render(id,group(`translate(313 227) rotate(${rot}) scale(1.06 .92)`,
+    dot(depth,depth,165,rim,"#22262c",1.2) +
+    dot(depth*.55,depth*.55,165,rim) +
+    dot(0,0,165,top,rim,2.4) +
+    dot(0,0,160,"none",white,1.2,.48) +
+    detail),[329,388,191,38,0]);
+}
+roundDevice("actra-mag-4g","@pearl","@steel",
+  dot(0,0,146,"@porcelain","@steel",2.8) + dot(0,0,134,"@paper",white,2.8) +
+  dot(0,-112,3,black) + status(0,111,"#acd8ec",3.5) +
+  repeat(2,i=>dot(-12+i*24,156,3,black)) + move(119,131,
+    rect(-22,-5,56,9,4,"@graphite"),-45),24,17);
+roundDevice("yandex-pin","@curve","@ringSS",
+  dot(0,0,145,"@nickel","#14171b",1.5) + dot(0,0,128,"@porcelain","@steel",3) +
+  dot(0,-46,4,"#bd574d") +
+  repeat(8,i=>turn(i*3.5-7,dot(1,180,2.7,"#24272a"))) +
+  move(141,116,rect(-22,-6,50,13,6,"@steel","#17191a",1),-49),26,-21);
+roundDevice("iflytek-ai-recorder-ring","@nickel","@graphite",
+  dot(0,0,151,"@spun","#37445c",1.5) +
+  repeat(24,i=>turn(i*15,
+    path("M0 0L-13 -146L-6 -147Z",i%2?white:black,null,1,.045))) +
+  repeat(12,i=>dot(0,0,27+i*10,"none",white,.55,.09)) +
+  dot(0,-91,26,"@nickel","#7890a9",1.6) + dot(0,-91,22,"@spun") +
+  status(0,129,"#87ccf3",3.4) + rect(-20,162,54,9,4,black),12,-15);
+render("anker-soundcore-work-for-notta",group("translate(314 232) rotate(-17) skewY(6)",
+  plinth(-184,-70,250,223,46,"@resin","@nickel",14,13) +
+  rect(-176,-64,237,202,38,"@slab") +
+  oval(-57,38,89,80,"@rim","#68717b",1.2) +
+  oval(-55,35,79,69,"@rubber","#3d4147",.8) +
+  repeat(3,i=>dot(-9+i*10,40,2,"@brass")) +
+  group("translate(109 -68) rotate(3)",
+    rect(-8,-28,108,64,19,"@nickel",black,1.1) +
+    rect(26,-22,66,48,11,"@rubber") + dot(15,14,90,"@nickel","#16171b",2.1) +
+    dot(0,0,88,"@curve",black,1.6) + dot(-1,0,80,"@leather","#505660",1) +
+    dot(0,0,67,"@ink","#343941",1.1) + status(3,56,"#d89676",3.7) +
+    repeat(5,i=>dot(i*8-17,-59,2.7,black)))), [314,396,251,39,-4]);
+
+// Handheld controls. Small plated cuts, vents and ribs carry the material across the side faces.
+function recorder(id,width,height,angle,face,side,body) {
+  render(id, group(`translate(311 229) rotate(${angle}) skewY(${-angle/3})`,
+    plinth(-width/2,-height/2,width,height,14,face,side,9,19) +
+    move(-width/2,-height/2,body)),[339,399,156,35,-3]);
+}
+recorder("hidock-p1",115,367,-26,"@slab","@graphite",
+  rect(10,12,95,28,5,"#32383b","#818184",1.3) +
+  rect(14,16,87,19,3,"@shade") +
+  repeat(2,i=>rect(12,48+11*i,92,7,3,"#101416")) +
+  dot(94,82,9,"#ca493d","#1e2024",1.5) +
+  dot(57,131,40,"@ringBK",black,1.8) + dot(56,126,38,"@graphite","#1e262a",1.3) +
+  rect(2,199,111,36,4,"#888c92",null,1,.58) +
+  repeat(4,i=>move(5+(i%2)*53,239+(i>1?63:0),
+    rect(0,0,51,60,2,"@ink","#15181f",.9) + dot(26,30,6,"none","#999ea1",1))) +
+  rect(120,251,8,47,3,"#11151a","#868890",.9));
+render("hidock-p1-mini",group("translate(316 235) rotate(29) skewY(-8)",
+  plinth(-57,-172,114,344,9,"@graphite","@rim",5,31) +
+  rect(-57,-171,115,102,9,"@slab") + rect(-57,-73,115,7,2,"#11161b") +
+  group("translate(-119 -24)",
+    plinth(0,0,61,51,9,"@steel","@nickel",6,4) +
+    rect(1,2,14,48,6,"@nickel",black,1.1) + rect(48,-4,13,65,5,"#14181e")) +
+  rect(67,-25,15,61,6,"@steel","#141719",1) + rect(69,-19,10,51,4,black) +
+  status(28,-45,"#4fd6b3",3.2) + repeat(4,i=>dot(73,69+i*8,2,black))),
+  [313,394,129,33,0]);
+recorder("iflytek-recorder-magic",117,370,21,"@spun","@nickel",
+  rect(13,6,92,42,14,"@steel",black,1.3) +
+  repeat(5,j=>repeat(12,i=>dot(24+i*6.2,13+j*6.2,1.9,"#2c3b45"))) +
+  rect(5,46,107,318,13,"@glass","#111722",1.8) +
+  rect(14,59,89,289,6,"#111b26") + move(58,146,wave(13,5,"#8faaca")) +
+  repeat(9,i=>rect(25,204+i*11,[39,49,58,57,42,54,67,49,29][i],3,1,"#596b80")) +
+  rect(124,76,7,48,3,"@steel") + rect(122,164,9,31,3,"@graphite",black) +
+  status(81,77,"#87decb",2.5));
+recorder("iflytek-s6-plus",173,354,-17,"@ink","@graphite",
+  rect(6,5,161,24,4,"@brass") +
+  repeat(3,j=>repeat(25,i=>dot(14+i*6.1,9+j*7,1.7,"#4d403b"))) +
+  rect(10,35,153,307,4,"@glass",black,1.2) +
+  move(85,83,group("scale(1.08 1.5)",wave(19,6,"#83a8da"))) +
+  rect(19,109,135,177,6,"@paper") +
+  repeat(11,i=>rect(31,122+i*14,113-i%4*11,5,2,i===3?"#6794ae":"#9dabb6")) +
+  repeat(3,i=>rect(25+i*44,301,35,19,6,"@ink","#545963",1)) +
+  dot(86,310,6,"#db6153") + rect(181,94,7,46,4,"@nickel",black));
+render("newyes-as1505",group("translate(312 221) rotate(28) skewY(-9)",
+  plinth(-53,-182,106,334,39,"@rim","@nickel",7,16) +
+  rect(-47,-175,95,310,29,"@glass","#0c161a",1.6) +
+  rect(-40,-166,80,291,26,"none","#4cceb9",2) +
+  repeat(4,j=>move(0,-122+j*60,
+    rect(-25,-23,50,48,14,["@jade","@orb","@pumpkin","@spun"][j]) +
+    dot(0,0,10,"none",white,2.7,.76))) +
+  rect(62,-101,8,62,3,"@jade") + rect(61,27,10,32,4,"@graphite") +
+  path("M-43 137L-30 188H33L45 137Z","@silverCase","#1f2a2b",2) +
+  rect(-30,175,62,24,6,"@jade",black,1.4) + rect(-20,182,42,10,4,"#0d1b20") +
+  repeat(2,i=>dot(-23+i*52,159,3,black))),
+  [304,404,132,36,-5]);
 
 if (drawings.size !== records.length || records.some(r => !drawings.has(r.id))) {
   throw new Error("Wearable records and illustrations differ");

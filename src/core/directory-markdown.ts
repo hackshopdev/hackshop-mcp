@@ -30,6 +30,8 @@ export function directoryMarkdown(entries = directoryEntries()): string {
     "",
     "Browse " + entries.length + " devices in [English](" + DIRECTORY_ORIGIN + "/gadgets) or [日本語](" + DIRECTORY_ORIGIN + "/ja/gadgets).",
     "",
+    "[Download the complete bilingual JSON dataset](" + DIRECTORY_ORIGIN + "/directory.json), or use the filters below for smaller responses.",
+    "",
     "## Find hardware",
     "",
     "[Robots](" + api + "?q=robots) · [Smart glasses](" + api + "?form=glasses) · [Wearables](" + api + "?q=wearables) · [Exploded views](" + api + "?has_exploded=true)",
@@ -66,7 +68,7 @@ export function directoryEntryMarkdown(entry: DirectoryEntry): string {
   const { urls } = directoryDetail(entry);
   const links = [
     ["English", urls.profile], ["日本語", urls.profile_ja], ["JSON", urls.json],
-    ["Gallery", urls.gallery], ["3D model", urls.model], ["Exploded view", urls.exploded],
+    ["Image", urls.image], ["Gallery", urls.gallery], ["3D model", urls.model], ["Exploded view", urls.exploded],
     ["Drawing", urls.drawing], ["Build", urls.build], ["Plan JSON", urls.plan],
   ].filter(([, url]) => url);
   const references = [
@@ -101,6 +103,7 @@ export function directoryEntryMarkdown(entry: DirectoryEntry): string {
     "",
     "## Sources / 参照先",
     "",
+    ...(entry.modelCredit ? ["- [" + entry.modelCredit.text.en + "](" + entry.modelCredit.href + ")"] : []),
     ...references.map(([label, url]) => "- [" + label + "](" + url + ")"),
     ...(!references.length ? ["No external source is listed."] : []),
     "",

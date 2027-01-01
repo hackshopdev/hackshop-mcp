@@ -1,3 +1,5 @@
+import { newDevices } from "../directory";
+import { illustration } from "../directory-ui";
 import buildGuides from "@/build-guides.json";
 import { firmwareTitle } from "@/app/ja/firmware/ContentFirmware";
 import { editorialCopy } from "@/app/ja/resources/ContentEditorial";
@@ -49,6 +51,8 @@ export interface NewItem {
   /** Site path in the page's language. */
   href: string;
   text: string;
+  /** An exterior study with no compatible build plan. */
+  referenceModel?: boolean;
   /** Only full community setups have individual pages with steps. */
   level?: string;
   /** Set on the Japanese page when the title or text only exists in English. */
@@ -72,6 +76,20 @@ function dateOf(kind: keyof typeof added, id: string): string | undefined {
 }
 
 type Undated = Omit<NewItem, "added"> & { added: string | undefined };
+
+/** Feature the five interactive studies without flooding the feed with every
+ * reference profile released the same day. Verification dates are separate. */
+function newModels(locale: Locale): Undated[] {
+  const featured = ["reachy-mini-wireless", "brilliant-labs-halo", "seeed-respeaker-clip", "omi-pendant", "xgo-duck"];
+  return featured.flatMap(id => {
+    const d = newDevices.find(item => item.id === id && item.hasModel);
+    return d ? [{
+      kind:"device" as const, referenceModel:true, id:d.id, added:"2026-12-31", title:d.name, text:d.summary[locale],
+      href:(locale === "ja" ? "/ja" : "") + "/devices/" + id,
+      picture:{src:illustration(d),width:640,height:480,concept:true},
+    }] : [];
+  });
+}
 
 function devices(locale: Locale): Undated[] {
   return loadCatalog().devices.map((device) => {
@@ -193,7 +211,7 @@ function community(locale: Locale): Undated[] {
 /** Published entries only. Stable ties follow the order of the collections. */
 export function newItems(locale: Locale, now = new Date()): NewItem[] {
   const today = isoDay(now.getTime());
-  return [useCases, devices, hacks, buildGuideItems, articles, tools, firmware, community]
+  return [newModels, useCases, devices, hacks, buildGuideItems, articles, tools, firmware, community]
     .flatMap((list) => list(locale))
     .filter((item): item is NewItem => item.added !== undefined && item.added <= today)
     .sort((a, b) => (a.added < b.added ? 1 : a.added > b.added ? -1 : 0));

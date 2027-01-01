@@ -142,9 +142,12 @@ export function directoryDetail(entry: DirectoryEntry) {
   const summary = directorySummary(entry);
   return {
     ...summary, summary: entry.summary, first_step: entry.firstStep,
+    model_credit: entry.modelCredit ?? null,
     official: entry.official, docs: entry.docs, repos: entry.repos, price_source: entry.priceSource,
     urls: {
       ...summary.urls,
+      image: DIRECTORY_ORIGIN + (entry.support === "build"
+        ? "/renders/" + entry.id + "/poster.webp" : "/directory-art/" + entry.id + ".svg"),
       gallery: entry.urls.gallery, model: entry.urls.model, exploded: entry.urls.exploded,
       drawing: entry.urls.drawing, build: entry.urls.build, plan: entry.urls.plan,
     },

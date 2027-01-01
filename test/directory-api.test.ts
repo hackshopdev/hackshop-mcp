@@ -11,6 +11,7 @@ import { executeCoreTool } from "../src/core/tools.js";
 import { createToolRunner } from "../src/server.js";
 import { GET as search, OPTIONS } from "../site/app/api/directory/route";
 import { GET as product } from "../site/app/api/directory/[id]/route";
+import { GET as dataset } from "../site/app/directory.json/route";
 import { GET as markdown } from "../site/app/directory.md/route";
 import { POST as hosted } from "../site/app/mcp/route";
 import { GET as plan } from "../site/app/api/plan/route";
@@ -59,6 +60,19 @@ afterEach(() => {
 });
 
 describe("public directory API", () => {
+  it("exports the same bilingual records, image URLs and applicable model credits as the standalone server", async () => {
+    const response = dataset();
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    const data = await response.json();
+    expect(data.total).toBe(entries.length);
+    expect(data.devices).toEqual(entries.map(directoryDetail));
+    expect(data.devices.find((item: {id:string}) => item.id === "home-assistant-voice-pe").model_credit.text.en).toContain("CC BY");
+    expect(await markdown().text()).toContain("/directory.json");
+    for (const item of data.devices) {
+      expect(new URL(item.urls.image).origin).toEqual("https://www.hackshop.dev");
+      expect(readFileSync("site/public" + new URL(item.urls.image).pathname).length).toBeGreaterThan(100);
+    }
+  });
   it("pages through every entry exactly once and keeps links on Hackshop", async () => {
     expect(OPTIONS().headers.get("access-control-allow-methods")).toBe("GET, HEAD, OPTIONS");
     expect((await search(new Request(base)).json()).limit).toBe(20);
@@ -192,6 +206,16 @@ describe("API, local and hosted MCP directory contract", () => {
     expect(JSON.stringify(capture.mock.calls)).not.toContain(secret);
     const wrong = executeCoreTool("search_hardware", { has_repo: "false" }, ctx);
     expect(wrong).toMatchObject({ isError: true, error_kind: "invalid_input", invalid_fields: ["has_repo"] });
+  });
+
+  it("matches parenthesized and Japanese names without erasing revision digits", () => {
+    const fixture = { ...reference, id: "example-jp-v43", name: "電装計 4.3 (改)" };
+    vi.spyOn(directory, "directoryEntries").mockReturnValue([...entries, fixture]);
+    expect(directoryReference("私の電装計 ４.３（改）で音声操作したい", true)?.id).toBe(fixture.id);
+    expect(directoryReference("Try 電装計 4.3 (改).", true)?.id).toBe(fixture.id);
+    for (const other of ["43", "4.31", "4.3+", "4 3"]) {
+      expect(directoryReference("電装計 " + other + " (改)で音声操作したい", true)).toBeUndefined();
+    }
   });
 
   it("keeps each published reference out of build and firmware handoffs", () => {

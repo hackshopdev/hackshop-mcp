@@ -485,6 +485,33 @@
         }
       }
     },
+    "/directory.json": {
+      "get": {
+        "operationId": "getHardwareDirectoryDataset",
+        "summary": "Download all bilingual device profiles for offline use",
+        "description": "A single public snapshot of the searchable directory. Keep model_credit with any redistributed model or image. Use /api/directory for smaller, filtered pages.",
+        "responses": {
+          "200": {
+            "description": "Complete directory snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["schema_version", "total", "currency", "devices", "evidence_note"],
+                  "properties": {
+                    "schema_version": { "type": "integer", "const": 1 },
+                    "total": { "type": "integer", "minimum": 0 },
+                    "currency": { "type": "string", "const": "USD" },
+                    "devices": { "type": "array", "items": { "$ref": "#/components/schemas/DirectoryDetail" } },
+                    "evidence_note": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/directory.md": {
       "get": {
         "operationId": "getHardwareDirectoryGuide",
@@ -1424,7 +1451,7 @@
           { "$ref": "#/components/schemas/DirectorySummary" },
           {
             "type": "object",
-            "required": ["summary", "first_step", "official", "docs", "repos", "price_source", "urls", "evidence_note"],
+            "required": ["summary", "first_step", "official", "docs", "repos", "price_source", "model_credit", "urls", "evidence_note"],
             "properties": {
               "summary": { "$ref": "#/components/schemas/DirectoryText" },
               "first_step": { "$ref": "#/components/schemas/DirectoryText" },
@@ -1445,10 +1472,19 @@
                 }
               },
               "price_source": { "type": ["string", "null"], "format": "uri" },
+              "model_credit": {
+                "type": ["object", "null"],
+                "required": ["text", "href"],
+                "properties": {
+                  "text": { "$ref": "#/components/schemas/DirectoryText" },
+                  "href": { "type": "string", "format": "uri" }
+                }
+              },
               "urls": {
                 "type": "object",
-                "required": ["gallery", "model", "exploded", "drawing", "build", "plan"],
+                "required": ["image", "gallery", "model", "exploded", "drawing", "build", "plan"],
                 "properties": {
+                  "image": { "type": "string", "format": "uri" },
                   "gallery": { "type": ["string", "null"], "format": "uri" },
                   "model": { "type": ["string", "null"], "format": "uri" },
                   "exploded": { "type": ["string", "null"], "format": "uri" },

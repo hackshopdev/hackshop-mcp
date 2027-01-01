@@ -1,0 +1,280 @@
+[
+  {
+    "id": "guition-jc4827w543c-i",
+    "name": "Guition JC4827W543C_I",
+    "brand": "Guition",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3R8",
+    "features": [
+      "display",
+      "touchscreen",
+      "capacitive-touch",
+      "wifi",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "Guition’s model table identifies the 4.3-inch C_I as capacitive (CTP) and the R_I as resistive (RTP). The C_I product page conflicts with that table.",
+      "ja": "Guitionの型番一覧では4.3インチのC_Iを静電容量式（CTP）、R_Iを抵抗膜式（RTP）としています。C_Iの商品ページには一覧と異なる記載があります。"
+    },
+    "firstStep": {
+      "en": "Read the full suffix and touch controller marking on your board before picking a driver, then check all four corners in the touch demo.",
+      "ja": "基板の型番末尾とタッチコントローラーの刻印を確認してドライバーを選び、タッチのデモで画面の四隅を試します。"
+    },
+    "official": "https://www.guition.com/esp32-display-module/serial-hmi-display",
+    "docs": "https://www.guition.com/model-selection",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "guition-jc4827w543n-i",
+    "name": "Guition JC4827W543N_I",
+    "brand": "Guition",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3R8",
+    "features": [
+      "display",
+      "wifi",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "The N_I is the 4.3-inch display-only version of the JC4827W543. It suits a bench timer that cycles through task names and elapsed times automatically.",
+      "ja": "JC4827W543のN_Iは4.3インチの表示専用モデルです。作業名と経過時間を自動で切り替える卓上タイマーに向いています。"
+    },
+    "firstStep": {
+      "en": "Check for N_I on the board and sketch a screen that can advance without touch input, then try a full-screen test pattern.",
+      "ja": "基板のN_I表記を確認し、画面に触れずに進められる表示を設計してから、全面にテストパターンを表示します。"
+    },
+    "official": "https://www.guition.com/esp32-display-module/micropython-display",
+    "docs": "https://www.guition.com/model-selection",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "guition-esp32-8048s070n",
+    "name": "Guition ESP32-8048S070N",
+    "brand": "Guition",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "wifi",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "The 7-inch N model uses an 800 × 480 panel without touch input. Its wide screen can show a queue of jobs alongside the time remaining on the current one.",
+      "ja": "7インチのNモデルは800×480画素のタッチ機能なしのパネルです。横長の画面に作業の待ち行列と進行中の作業の残り時間を並べて表示できます。"
+    },
+    "firstStep": {
+      "en": "Preview a three-row schedule at 800 × 480 and check the longest job name from the planned mounting distance.",
+      "ja": "800×480画素で3行の予定表を試作し、設置予定の距離から最も長い作業名が読めるか確かめます。"
+    },
+    "official": "https://www.guition.com/esp32-display-module/iot-development-screen",
+    "docs": "https://www.guition.com/model-selection",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "sipeed-licheerv-nano-b",
+    "name": "Sipeed LicheeRV Nano B",
+    "brand": "Sipeed",
+    "category": "sbc",
+    "form": "board",
+    "chip": "SOPHGO SG2002",
+    "features": [
+      "local-ai",
+      "microphone",
+      "usb"
+    ],
+    "summary": {
+      "en": "The B is the base SG2002 board without a network module. Its microphone and 256 MB of memory make it a candidate for classifying short sounds locally.",
+      "ja": "Bはネットワーク用の機器が付属しないSG2002搭載の基本モデルです。内蔵マイクと256MBのメモリを使い、短い音を端末内で分類する実験に向いています。"
+    },
+    "firstStep": {
+      "en": "Identify the B board in the package guide and compare the input level in a quiet room with the level of a single hand clap.",
+      "ja": "開封ガイドでB版を確認し、静かな部屋でのマイク入力レベルと手を1回たたいたときの値を比べます。"
+    },
+    "official": "https://wiki.sipeed.com/hardware/en/lichee/RV_Nano/1_intro.html",
+    "docs": "https://wiki.sipeed.com/hardware/en/lichee/RV_Nano/2_unbox.html",
+    "repos": [
+      {
+        "url": "https://github.com/sipeed/LicheeRV-Nano-Build",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "sipeed-licheerv-nano-e",
+    "name": "Sipeed LicheeRV Nano E",
+    "brand": "Sipeed",
+    "category": "sbc",
+    "form": "board",
+    "chip": "SOPHGO SG2002",
+    "features": [
+      "local-ai",
+      "microphone",
+      "usb",
+      "ethernet"
+    ],
+    "summary": {
+      "en": "The E adds 100 Mbps Ethernet to the LicheeRV Nano. A fixed workbench can send readings over a cable while the SG2002 handles inference on the board.",
+      "ja": "Eは100Mbpsの有線LANに対応したLicheeRV Nanoです。作業台に固定し、SG2002で推論しながら測定結果をケーブル経由で送れます。"
+    },
+    "firstStep": {
+      "en": "Confirm the E suffix and locate the Ethernet connector in the unboxing guide, then check for a wired link on your own bench network.",
+      "ja": "末尾のEとLAN端子の位置を開封ガイドで確認し、手元の作業用ネットワークに有線で接続できるか試します。"
+    },
+    "official": "https://wiki.sipeed.com/hardware/en/lichee/RV_Nano/1_intro.html",
+    "docs": "https://wiki.sipeed.com/hardware/en/lichee/RV_Nano/2_unbox.html",
+    "repos": [
+      {
+        "url": "https://github.com/sipeed/LicheeRV-Nano-Build",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "sipeed-licheerv-nano-w",
+    "name": "Sipeed LicheeRV Nano W",
+    "brand": "Sipeed",
+    "category": "sbc",
+    "form": "board",
+    "chip": "SOPHGO SG2002",
+    "features": [
+      "local-ai",
+      "microphone",
+      "usb",
+      "wifi"
+    ],
+    "summary": {
+      "en": "The W pairs the SG2002 with onboard Wi-Fi 6 and leaves out the Ethernet module. It can report a count over a wireless network without streaming the original sensor data.",
+      "ja": "WはSG2002とWi-Fi 6モジュールを搭載し、有線LANモジュールは付属しません。センサーの生データを配信せずに集計結果だけを無線で送れます。"
+    },
+    "firstStep": {
+      "en": "Check that the wireless module matches the W photo, then send a sample count over your local Wi-Fi before adding a sensor.",
+      "ja": "無線モジュールをW版の写真と照合し、センサーを追加する前に手元のWi-Fiでテスト用の件数を送信します。"
+    },
+    "official": "https://wiki.sipeed.com/hardware/en/lichee/RV_Nano/1_intro.html",
+    "docs": "https://wiki.sipeed.com/hardware/en/lichee/RV_Nano/2_unbox.html",
+    "repos": [
+      {
+        "url": "https://github.com/sipeed/LicheeRV-Nano-Build",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "asus-ugen300-m2-2gb",
+    "name": "ASUS UGen300 M.2 2GB",
+    "brand": "ASUS",
+    "category": "compute",
+    "form": "board",
+    "chip": "Hailo-10H",
+    "features": [
+      "local-ai",
+      "m2",
+      "pcie"
+    ],
+    "summary": {
+      "en": "The UGen300-M2-2G puts a Hailo-10H and 2 GB of LPDDR4X on a 2280 Key-M card. Its dedicated memory sets a useful limit when choosing a small vision model.",
+      "ja": "UGen300-M2-2GはHailo-10Hと2GBのLPDDR4Xを搭載したM.2 2280のKey-Mカードです。小型の画像認識モデルを選ぶ際は専用メモリの容量が目安になります。"
+    },
+    "firstStep": {
+      "en": "Verify a PCIe 3.0 ×4 Key-M slot and an 80 mm mounting point in the host manual, then check the model’s memory requirement.",
+      "ja": "ホスト機の説明書でPCIe 3.0 ×4対応のKey-Mスロットと80mmの固定位置を確認し、使いたいモデルの必要メモリを調べます。"
+    },
+    "official": "https://www.asus.com/motherboards-components/ai-accelerator/ugen/ugen300-m2-2g/",
+    "docs": "https://www.asus.com/motherboards-components/ai-accelerator/ugen/ugen300-m2-2g/techspec/",
+    "repos": [
+      {
+        "url": "https://github.com/hailo-ai/hailort",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "asus-ugen300-m2-8gb",
+    "name": "ASUS UGen300 M.2 8GB",
+    "brand": "ASUS",
+    "category": "compute",
+    "form": "board",
+    "chip": "Hailo-10H",
+    "features": [
+      "local-ai",
+      "m2",
+      "pcie"
+    ],
+    "summary": {
+      "en": "The UGen300-M2-8G has 8 GB of dedicated LPDDR4 and a PCIe 3.0 ×4 interface. It fits a system with an internal M.2 2280 Key-M slot for local vision or language inference.",
+      "ja": "UGen300-M2-8Gは8GBの専用LPDDR4とPCIe 3.0 ×4接続を備えます。M.2 2280のKey-MスロットがあるPCで画像認識や言語モデルの推論を実行できます。"
+    },
+    "firstStep": {
+      "en": "Match the M2-8G label and slot type, then use a Hailo-10 compatible runtime to check that the host sees the accelerator before loading a model.",
+      "ja": "M2-8Gの表記とスロット形状を確認し、モデルを読み込む前にHailo-10対応のランタイムでホストがカードを認識するか確かめます。"
+    },
+    "official": "https://www.asus.com/motherboards-components/ai-accelerator/ugen/ugen300-m2-8g/",
+    "docs": "https://www.asus.com/motherboards-components/ai-accelerator/ugen/ugen300-m2-8g/techspec/",
+    "repos": [
+      {
+        "url": "https://github.com/hailo-ai/hailort",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "trustkernel-plugmate-4gb-128gb",
+    "name": "TrustKernel PlugMate 4GB / 128GB",
+    "brand": "TrustKernel",
+    "category": "compute",
+    "form": "box",
+    "chip": "MediaTek Helio G80",
+    "features": [
+      "android",
+      "usb"
+    ],
+    "summary": {
+      "en": "This PlugMate runs Android 14–based PlugOS on a Helio G80 with 4 GB of RAM and 128 GB of storage. A compatible USB-C host supplies the screen for a portable app workspace.",
+      "ja": "PlugMateはHelio G80、4GBのメモリ、128GBのストレージを搭載し、Android 14ベースのPlugOSで動作します。対応するUSB-C接続の端末を画面として使えます。"
+    },
+    "firstStep": {
+      "en": "Check the exact host model against TrustKernel’s compatibility list and open a sample document in PlugOS before adding accounts.",
+      "ja": "TrustKernelの対応表で接続先の型番を確認し、アカウントを追加する前にPlugOSでサンプル文書を開きます。"
+    },
+    "official": "https://plugos.net/plugmate/",
+    "docs": "https://shop.plugos.net/products/plugmate?variant=51843350561057",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 199,
+    "priceSource": "https://shop.plugos.net/products/plugmate?variant=51843350561057"
+  },
+  {
+    "id": "flipper-zero",
+    "name": "Flipper Zero",
+    "brand": "Flipper Devices",
+    "category": "handheld",
+    "form": "handheld",
+    "features": [
+      "display",
+      "buttons"
+    ],
+    "summary": {
+      "en": "The directional pad, OK and Back buttons make a compact game controller. A three-lane driving game is a quick way to study how much feedback a small screen needs.",
+      "ja": "方向キーと決定・戻るボタンで遊べる小型ゲーム端末として使えます。3車線を走るゲームで、小さな画面でも操作の結果がわかるか確かめられます。"
+    },
+    "firstStep": {
+      "en": "In Race Game from the Flipper Lab catalog, try a lane change with the left and right buttons and press Back to pause.",
+      "ja": "Flipper LabのカタログにあるRace Gameで左右のボタンによる車線変更を試し、戻るボタンで一時停止します。"
+    },
+    "official": "https://docs.flipper.net/zero/basics/control",
+    "docs": "https://lab.flipper.net/apps/race_game",
+    "repos": [],
+    "checked": "2026-12-31"
+  }
+]

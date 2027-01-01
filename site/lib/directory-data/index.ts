@@ -1,6 +1,7 @@
 // Source for both the website and the standalone MCP package (npm run sync-directory).
 // Keep components, environment variables and server-only modules out of this file.
 import catalog from "../../catalog.json";
+import { renderCredit } from "../render-credits";
 import notes from "../../components/editorial/catalog-notes.json";
 import tags from "../gadget-wall/tags.json";
 import { EXPLODED_MODELS } from "../models/boards";
@@ -9,6 +10,13 @@ import additions from "./enrichment.json";
 import robots from "./robots.json";
 import wearables from "./wearables.json";
 import makergear from "./makergear.json";
+import boards from "./boards.json";
+import companions from "./companions.json";
+import optics from "./optics.json";
+import expansion from "./expansion.json";
+import audio from "./audio.json";
+import desk from "./desk.json";
+import variants from "./variants.json";
 
 type Extra = Partial<Pick<DiscoveryRecord, "brand"|"chip"|"docs"|"official"|"repos"|"features">>;
 const extras = additions as Record<string, Extra>;
@@ -58,6 +66,7 @@ function buildDevice(d: (typeof catalog)[number]): DirectoryRecord {
     docs: data.docs ?? d.firmware_links.find(link => !repoRoot(link) && link !== data.official) ?? null,
     checked: d.last_verified, priceUsd: offer, priceMaxUsd: d.est_used_price_usd_max ?? offer,
     priceSource: null, priceKind: offer == null ? "unknown" : "estimated",
+    modelCredit: renderCredit(d.id) ?? undefined,
     support: "build", hasModel: true, hasExploded: EXPLODED_MODELS.some(m => m.deviceId === d.id),
   };
 }
@@ -75,5 +84,5 @@ function reference(record: DiscoveryRecord): DirectoryRecord {
 
 export const records: readonly DirectoryRecord[] = [
   ...catalog.map(buildDevice),
-  ...([...robots, ...wearables, ...makergear] as DiscoveryRecord[]).map(reference),
+  ...([...robots, ...wearables, ...makergear, ...boards, ...companions, ...optics, ...expansion, ...audio, ...desk, ...variants] as DiscoveryRecord[]).map(reference),
 ];

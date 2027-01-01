@@ -1,0 +1,1090 @@
+[
+  {
+    "id": "ai-maker-lab-hachimodock-wifi6",
+    "name": "HachimoDock WiFi6",
+    "brand": "AI Maker Lab",
+    "category": "display",
+    "form": "desktop",
+    "chip": "ESP32-P4",
+    "features": [
+      "display",
+      "touchscreen",
+      "microphone",
+      "voice",
+      "joystick",
+      "wifi",
+      "wifi-6",
+      "bluetooth",
+      "usb-c"
+    ],
+    "summary": {
+      "en": "The WiFi6 build gives a coding agent a 2.8-inch desk display, three keys and a joystick. The computer handles speech recognition and sends the device updates.",
+      "ja": "WiFi6版は2.8インチの画面、3つのキー、ジョイスティックを備え、コーディングエージェントの作業状況を机の上に表示します。音声認識や状態の更新はパソコンが担当します。"
+    },
+    "firstStep": {
+      "en": "Identify the WiFi6 base and the P4 chip revision separately. The WiFi6 and Pico images differ, and a full install erases existing data.",
+      "ja": "WiFi6ベース基板とP4チップのリビジョンを別々に確認します。Pico版とはイメージが異なり、全体を書き込むと既存のデータが消えます。"
+    },
+    "official": "https://github.com/ai-maker-lab/HachimoDock",
+    "docs": "https://github.com/ai-maker-lab/HachimoDock/blob/main/firmware/BUILD.md",
+    "repos": [
+      {
+        "url": "https://github.com/ai-maker-lab/HachimoDock",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "m5stack-dial-k130",
+    "name": "M5Stack Dial K130",
+    "brand": "M5Stack",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "touchscreen",
+      "rotary-encoder",
+      "rfid",
+      "buzzer",
+      "wifi",
+      "bluetooth",
+      "rtc"
+    ],
+    "summary": {
+      "en": "The K130 combines a rotating ring, a 1.28-inch round touchscreen and RFID. Turn the ring to select a scene and tap to preview it. M5Stack marks this model as discontinued.",
+      "ja": "K130は回転リング、1.28インチの丸型タッチ画面、RFIDを組み合わせた生産終了品です。リングでシーンを選び、タップしてプレビューする操作を試せます。"
+    },
+    "firstStep": {
+      "en": "Turn the ring slowly in the encoder example. Note the raw counts per click, then map each click to one menu item.",
+      "ja": "エンコーダーのサンプルでリングをゆっくり回し、1クリックあたりのカウント数を調べます。その値を使って、クリックごとにメニューが1項目進むようにします。"
+    },
+    "official": "https://shop.m5stack.com/products/m5stack-dial-esp32-s3-smart-rotary-knob-w-1-28-round-touch-screen",
+    "docs": "https://docs.m5stack.com/en/core/M5Dial",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/M5Dial",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/m5stack/M5Dial-UserDemo",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "zectrix-note4",
+    "name": "ZECTRIX NOTE4 Standard",
+    "brand": "ZECTRIX",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "eink",
+      "microphone",
+      "speaker",
+      "battery",
+      "nfc",
+      "button",
+      "wifi",
+      "bluetooth",
+      "usb-c"
+    ],
+    "summary": {
+      "en": "The standard NOTE4 shows a 400 × 300 monochrome note. Its factory software can accept an image on your local network, which makes a desk agenda possible without replacing the firmware.",
+      "ja": "通常版のNOTE4は400×300のモノクロ電子ペーパーです。標準ソフトのローカル送信機能を使うと、ファームウェアを入れ替えずに卓上の予定表を作れます。"
+    },
+    "firstStep": {
+      "en": "Check for NOTE4 firmware 3.7.2 or later. Try Local Push with a 400 × 300 test image over the same Wi-Fi network.",
+      "ja": "ファームウェアが3.7.2以降か確認します。同じWi-Fiに接続し、Local Pushで400×300のテスト画像を送ります。"
+    },
+    "official": "https://www.zectrix.com/en/note4.html",
+    "docs": "https://wiki.zectrix.com/en/software/local-push",
+    "repos": [
+      {
+        "url": "https://github.com/itopinion/zectrix-local-push-sdk",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 69,
+    "priceSource": "https://www.zectrix.com/en/note4.html"
+  },
+  {
+    "id": "m5stack-papers3-c139",
+    "name": "M5Stack PaperS3 C139",
+    "brand": "M5Stack",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "eink",
+      "touchscreen",
+      "wifi",
+      "bluetooth",
+      "battery",
+      "microsd",
+      "sensors",
+      "rtc"
+    ],
+    "summary": {
+      "en": "This discontinued 4.7-inch touch tablet has a 960 × 540 e-paper panel. A large page and two touch targets are enough for a pocket field checklist.",
+      "ja": "生産終了した4.7インチのタッチ端末です。960×540の電子ペーパーに手順を大きく表示し、画面の左右をタップして進む携帯用チェックリストを作れます。"
+    },
+    "firstStep": {
+      "en": "Confirm C139 on the case. In the PaperS3 demo, check touch alignment at all four corners before placing controls near the edge.",
+      "ja": "ケースのC139の表記を確認します。PaperS3デモで四隅のタッチ位置を確かめてから、端の近くにボタンを配置します。"
+    },
+    "official": "https://shop.m5stack.com/products/m5papers3-esp32s3-development-kit",
+    "docs": "https://docs.m5stack.com/en/core/PaperS3",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/M5PaperS3-UserDemo",
+        "role": "examples"
+      },
+      {
+        "url": "https://github.com/m5stack/M5Unified",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "zectrix-note4c-devkit",
+    "name": "ZECTRIX NOTE4C DevKit",
+    "brand": "ZECTRIX",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "eink",
+      "color-eink",
+      "microphone",
+      "speaker",
+      "battery",
+      "nfc",
+      "wifi",
+      "bluetooth",
+      "usb-c"
+    ],
+    "summary": {
+      "en": "A 4.2-inch color e-paper panel uses black, white, red and yellow. A full refresh can take over ten seconds, so it suits a daily schedule with one item highlighted.",
+      "ja": "4.2インチの電子ペーパーは黒、白、赤、黄の4色です。全面更新に10秒以上かかることがあり、その日の予定で重要な項目だけ色を変える使い方に向いています。"
+    },
+    "firstStep": {
+      "en": "Check the NOTE4C label and use its four-color demo. Show four large swatches and wait for the refresh to finish. The monochrome NOTE4 uses a different firmware target.",
+      "ja": "本体のNOTE4C表記を確認し、専用デモで4色の大きな色見本を表示します。更新が終わるまで待ちます。モノクロのNOTE4とは用いるファームウェアが異なります。"
+    },
+    "official": "https://www.zectrix.com/en/note4c.html",
+    "docs": "https://wiki.zectrix.com/en/hardware/note4c/quick-start",
+    "repos": [
+      {
+        "url": "https://github.com/LazyYoun/youn-ink-fourcolor-firmware",
+        "role": "firmware"
+      },
+      {
+        "url": "https://github.com/fiedoruk/emini-home",
+        "role": "community"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 59,
+    "priceSource": "https://www.zectrix.com/en/note4c.html"
+  },
+  {
+    "id": "m5stack-atoms3-c123",
+    "name": "M5Stack AtomS3 C123",
+    "brand": "M5Stack",
+    "category": "board",
+    "form": "board",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "button",
+      "infrared",
+      "sensors",
+      "imu",
+      "wifi",
+      "bluetooth",
+      "usb-c"
+    ],
+    "summary": {
+      "en": "The discontinued C123 puts a button under its 0.85-inch color screen and carries a motion sensor. You can switch a status tile by pressing the screen or tilting the cube.",
+      "ja": "生産終了品のC123は0.85インチのカラー画面の下にボタンがあり、モーションセンサーも内蔵しています。画面を押したり、本体を傾けたりして表示を切り替えられます。"
+    },
+    "firstStep": {
+      "en": "Use the AtomS3 button example to change the background color on each press. Check the C123 marking before selecting the board.",
+      "ja": "基板のC123の表記を確認し、AtomS3のボタンサンプルで画面を押すたびに背景色を変えます。"
+    },
+    "official": "https://shop.m5stack.com/products/atoms3-dev-kit-w-0-85-inch-screen",
+    "docs": "https://docs.m5stack.com/en/core/AtomS3",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/M5AtomS3",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/m5stack/M5Unified",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "m5stack-cardputer-v1-1",
+    "name": "M5Stack Cardputer v1.1 K132-V11",
+    "brand": "M5Stack",
+    "category": "handheld",
+    "form": "handheld",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "keyboard",
+      "microphone",
+      "speaker",
+      "battery",
+      "microsd",
+      "wifi",
+      "bluetooth",
+      "infrared",
+      "usb-c"
+    ],
+    "summary": {
+      "en": "K132-V11 has a 56-key keyboard, a 1.14-inch display and a microSD slot. M5Stack lists it as discontinued. Its keyboard wiring differs from Cardputer-Adv.",
+      "ja": "K132-V11は56キーのキーボード、1.14インチの画面、microSDスロットを備えた生産終了品です。Cardputer-Advとはキーボードの配線が異なります。"
+    },
+    "firstStep": {
+      "en": "Read the label under the unit. Choose the original Cardputer keyboard example for K132-V11 and test each row before saving a note.",
+      "ja": "底面の型番を読み、K132-V11なら初代Cardputer用のキーボードサンプルを選びます。メモを保存する前に各列のキーを確認します。"
+    },
+    "official": "https://shop.m5stack.com/products/m5stack-cardputer-with-m5stamps3-v1-1",
+    "docs": "https://docs.m5stack.com/en/core/Cardputer_v1.1",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/M5Cardputer",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "waveshare-esp32-s3-touch-lcd-1-28",
+    "name": "Waveshare ESP32-S3-Touch-LCD-1.28",
+    "brand": "Waveshare",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "touchscreen",
+      "round-display",
+      "imu",
+      "sensors",
+      "wifi",
+      "bluetooth",
+      "usb-c"
+    ],
+    "summary": {
+      "en": "The 1.28-inch circular LCD combines 240 × 240 pixels, capacitive touch and a six-axis IMU. A tilt-controlled level makes use of both the round screen and the motion sensor.",
+      "ja": "直径1.28インチの丸型液晶は240×240画素で、静電容量式タッチと6軸IMUを搭載しています。傾きに合わせて円の中で点を動かすと、水準器を試作できます。"
+    },
+    "firstStep": {
+      "en": "Check for SKU 25098. In the motion demo, set the board flat, note the center value and slowly raise one edge.",
+      "ja": "型番25098を確認します。モーションデモを開いて水平な机の上で基準値を記録し、片側をゆっくり持ち上げます。"
+    },
+    "official": "https://www.waveshare.com/esp32-s3-touch-lcd-1.28.htm",
+    "docs": "https://docs.waveshare.com/ESP32-S3-Touch-LCD-1.28",
+    "repos": [
+      {
+        "url": "https://github.com/waveshareteam/ESP32-S3-Touch-LCD-1.28",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 21.99,
+    "priceSource": "https://www.waveshare.com/esp32-s3-touch-lcd-1.28.htm"
+  },
+  {
+    "id": "m5stack-core2-v1-1",
+    "name": "M5Stack Core2 v1.1 K010-V11",
+    "brand": "M5Stack",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32",
+    "features": [
+      "display",
+      "touchscreen",
+      "microphone",
+      "speaker",
+      "battery",
+      "sensors",
+      "imu",
+      "rtc",
+      "wifi",
+      "bluetooth",
+      "microsd"
+    ],
+    "summary": {
+      "en": "The v1.1 revision pairs a 2-inch touchscreen with AXP2101 power management and an INA3221 monitor. It can show how screen brightness affects current draw.",
+      "ja": "v1.1は2インチのタッチ画面に、電源管理用のAXP2101と電流監視用のINA3221を組み合わせています。画面の明るさと消費電流の関係を観察できます。"
+    },
+    "firstStep": {
+      "en": "Confirm K010-V11 and check the power chip in the board documentation. Examples written for the original Core2 target the older AXP192.",
+      "ja": "K010-V11の型番と資料の電源ICを確認します。初代Core2の電源制御サンプルは旧型のAXP192を対象にしています。"
+    },
+    "official": "https://shop.m5stack.com/products/m5stack-core2-esp32-iot-development-kit-v1-1",
+    "docs": "https://docs.m5stack.com/en/core/Core2_v1.1",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/M5Unified",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/m5stack/M5Core2",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 46.9,
+    "priceSource": "https://shop.m5stack.com/products/m5stack-core2-esp32-iot-development-kit-v1-1"
+  },
+  {
+    "id": "elecrow-crowpanel-advance-7",
+    "name": "Elecrow CrowPanel Advance 7.0",
+    "brand": "Elecrow",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "touchscreen",
+      "wifi",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "The 7-inch Advance panel gives an ESP32-S3 an 800 × 480 capacitive touchscreen. A room display could put the current reading on one side and a history chart on the other.",
+      "ja": "7インチのAdvanceはESP32-S3と800×480の静電容量式タッチ画面を組み合わせています。室内の測定値と履歴グラフを左右に並べられます。"
+    },
+    "firstStep": {
+      "en": "Match the board revision to the Advance 7.0 example and test the four corners. The base price excludes optional radio modules.",
+      "ja": "基板の版に合うAdvance 7.0のサンプルを選び、画面の四隅でタッチを確認します。基本価格に追加の無線モジュールは含まれません。"
+    },
+    "official": "https://www.elecrow.com/crowpanel-advance-7-hmi-esp32-ai-display-800x480-ai-ips-touch-screen.html",
+    "repos": [
+      {
+        "url": "https://github.com/Elecrow-RD/CrowPanel-Advance-7-HMI-ESP32-S3-AI-Powered-IPS-Touch-Screen-800x480",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 36.9,
+    "priceSource": "https://www.elecrow.com/crowpanel-advance-7-hmi-esp32-ai-display-800x480-ai-ips-touch-screen.html"
+  },
+  {
+    "id": "guition-esp32-4848s040c-i",
+    "name": "Guition ESP32-4848S040C_I",
+    "brand": "Guition",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3R8",
+    "features": [
+      "display",
+      "touchscreen",
+      "wifi",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "A square 4-inch panel with a 480 × 480 capacitive touchscreen suits a four-room dashboard. The model suffix identifies the hardware fitted behind the glass.",
+      "ja": "4インチ、480×480の正方形の静電容量式タッチ画面です。4部屋の状態を1画面にまとめられます。背面の構成は型番末尾で識別します。"
+    },
+    "firstStep": {
+      "en": "Read the full rear label and sketch four 240-pixel tiles offline. Leave installed mains wiring and relay work to a qualified electrician.",
+      "ja": "背面の型番を末尾まで読み、240ピクセル四方のタイルを4枚、パソコン上に配置します。商用電源への接続やリレーの配線は有資格者に依頼してください。"
+    },
+    "official": "https://www.guition.com/esp32-display-module/4-inch-esp32s3-display-module",
+    "docs": "https://www.guition.com/icms/upload/fb081940d6fc11f09850077a33e1404f/FTPData/UEditor/file/2026121/1768961092477/ESP32-4848S040%20Specifications-EN.pdf",
+    "repos": [
+      {
+        "url": "https://github.com/kroon040/HA-Panel-GUITION",
+        "role": "community"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "lilygo-t-deck-h666",
+    "name": "LILYGO T-Deck H666",
+    "brand": "LILYGO",
+    "category": "handheld",
+    "form": "handheld",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "keyboard",
+      "trackball",
+      "speaker",
+      "microphone",
+      "wifi",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "H666 is the white base T-Deck with a 2.8-inch color display, keyboard and trackball. This configuration ships without a LoRa radio and works well as a Wi-Fi message pad.",
+      "ja": "H666は白いキーボード、トラックボール、2.8インチのカラー画面を備えた標準T-Deckです。LoRaモジュールを搭載しない構成で、Wi-Fiのメッセージ端末に向いています。"
+    },
+    "firstStep": {
+      "en": "Select H666 in the parts list. Try entering a line of text and moving the cursor with the trackball before adding any network service.",
+      "ja": "部品表でH666を選びます。ネットワークに接続する前に1行入力し、トラックボールでカーソルを移動してみます。"
+    },
+    "official": "https://lilygo.cc/products/t-deck",
+    "docs": "https://wiki.lilygo.cc/products/t-deck-series/t-deck/",
+    "repos": [
+      {
+        "url": "https://github.com/Xinyuan-LilyGO/T-Deck",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 43.08,
+    "priceSource": "https://lilygo.cc/products/t-deck?variant=43087936356533"
+  },
+  {
+    "id": "lilygo-t-qt-pro-h579",
+    "name": "LILYGO T-QT Pro H579",
+    "brand": "LILYGO",
+    "category": "board",
+    "form": "board",
+    "chip": "ESP32-S3FN4R2",
+    "features": [
+      "display",
+      "wifi",
+      "bluetooth",
+      "usb-c"
+    ],
+    "summary": {
+      "en": "A 0.85-inch LCD and two buttons fit on this tiny ESP32-S3 board. One bold color and a moving bar are enough to show whether a long task is progressing.",
+      "ja": "小型のESP32-S3基板に0.85インチの液晶と2つのボタンを搭載。色とプログレスバーだけで、長い処理が進んでいるか確認できます。"
+    },
+    "firstStep": {
+      "en": "Check the H579 code and S3FN4R2 chip. Use the T-QT display example to draw a border so you can see any offset.",
+      "ja": "型番H579とS3FN4R2の表記を確認します。T-QTの画面サンプルで外周に枠を描き、表示位置のずれを確認します。"
+    },
+    "official": "https://lilygo.cc/products/t-qt-pro",
+    "repos": [
+      {
+        "url": "https://github.com/Xinyuan-LilyGO/T-QT",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 9.05,
+    "priceSource": "https://lilygo.cc/products/t-qt-pro?variant=42383267823797"
+  },
+  {
+    "id": "guition-jc2432w328c",
+    "name": "Guition JC2432W328C",
+    "brand": "Guition",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32",
+    "features": [
+      "display",
+      "touchscreen",
+      "wifi",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "The C suffix selects the 2.8-inch capacitive version. Its 320 × 240 ST7789 display can fit a simple touch pad with six large actions.",
+      "ja": "末尾Cは2.8インチの静電容量式タッチ対応版です。ST7789を使う320×240の画面で、6つの大きな操作ボタンを試作できます。"
+    },
+    "firstStep": {
+      "en": "Confirm the C suffix before selecting a touch example. Draw a dot under each tap and check the axes after rotation.",
+      "ja": "タッチ用のサンプルを選ぶ前に、型番末尾のCを確認します。タップした場所に点を描き、画面を回転したときの座標軸を確かめます。"
+    },
+    "official": "https://www.guition.com/esp32-display-module/esp32-display-lcd",
+    "repos": [
+      {
+        "url": "https://github.com/OldNKrusty/Guition-JC2432W328C-Configuration-and-Setup",
+        "role": "community"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "guition-jc4827w543r-i",
+    "name": "Guition JC4827W543R_I",
+    "brand": "Guition",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3R8",
+    "features": [
+      "display",
+      "touchscreen",
+      "resistive-touch",
+      "wifi",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "The R_I panel has a 4.3-inch resistive touchscreen and 480 × 272 pixels. Its wide layout leaves room for a history plot beside a vertical control strip.",
+      "ja": "R_I版は4.3インチ、480×272の抵抗膜式タッチ画面です。横長の画面を生かし、履歴グラフの隣に縦一列の操作ボタンを置けます。"
+    },
+    "firstStep": {
+      "en": "Match the R_I marking on the PCB. Use a resistive-touch calibration screen and test the center and all four corners.",
+      "ja": "基板のR_I表記を確認します。抵抗膜式タッチの校正画面で中央と四隅の反応を試します。"
+    },
+    "official": "https://www.guition.com/esp32-display-module/hmi-interactive-interface",
+    "repos": [
+      {
+        "url": "https://github.com/vldmr-d/Guition-ESP32-S3-JC4827W543R_I",
+        "role": "community"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "soldered-inkplate-6",
+    "name": "Soldered Inkplate 6 (333232)",
+    "brand": "Soldered",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32",
+    "features": [
+      "display",
+      "eink",
+      "wifi",
+      "bluetooth",
+      "microsd"
+    ],
+    "summary": {
+      "en": "The original Inkplate 6 pairs an ESP32 with a reclaimed 800 × 600 e-reader panel. A page of grayscale charts stays visible between updates.",
+      "ja": "初代Inkplate 6は、電子書籍端末から再利用した800×600のパネルとESP32を組み合わせた基板です。更新の合間もグレースケールのグラフを表示し続けます。"
+    },
+    "firstStep": {
+      "en": "Choose Inkplate 6 in the Arduino library. Sketch a full page, then change a small rectangular area using the partial-refresh example.",
+      "ja": "ArduinoライブラリでInkplate 6を選択します。まずページ全体を描き、次に部分更新のサンプルで小さな長方形の部分だけを変更します。"
+    },
+    "official": "https://soldered.com/products/inkplate-6",
+    "docs": "https://docs.soldered.com/inkplate/6/overview/",
+    "repos": [
+      {
+        "url": "https://github.com/SolderedElectronics/Inkplate-Arduino-library",
+        "role": "driver"
+      },
+      {
+        "url": "https://github.com/SolderedElectronics/Soldered-Inkplate-6-hardware-design",
+        "role": "hardware"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "guition-esp32-8048s070c",
+    "name": "Guition ESP32-8048S070C",
+    "brand": "Guition",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "touchscreen",
+      "wifi",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "Guition’s 7-inch board has an 800 × 480 display and capacitive touch. The exposed mounting holes make it a candidate for a custom desktop stand.",
+      "ja": "Guitionの7インチ基板は800×480表示と静電容量式タッチに対応しています。四隅の取り付け穴を使い、専用の卓上スタンドを設計できます。"
+    },
+    "firstStep": {
+      "en": "Match the Guition label and final C to the manufacturer sheet. Compare the mounting outline with a paper template before designing an enclosure.",
+      "ja": "Guitionの表記と型番末尾のCをメーカー資料と照合します。筐体を設計する前に、紙の型で取り付け位置を確認します。"
+    },
+    "official": "https://www.guition.com/esp32-display-module/7-inch-esp32s3-display-module",
+    "docs": "https://www.guition.com/icms/upload/fb081940d6fc11f09850077a33e1404f/FTPData/UEditor/file/2026121/1768961093014/ESP32-8048S070%20Specifications-EN.pdf",
+    "repos": [
+      {
+        "url": "https://github.com/espressif/esp-idf",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "waveshare-esp32-s3-touch-lcd-1-54-en",
+    "name": "Waveshare ESP32-S3-Touch-LCD-1.54-EN",
+    "brand": "Waveshare",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3R8",
+    "features": [
+      "display",
+      "touchscreen",
+      "microphone",
+      "wifi",
+      "bluetooth",
+      "usb-c"
+    ],
+    "summary": {
+      "en": "SKU 33868 puts a square 240 × 240 touch panel and dual microphones in a small enclosure. A tap-to-record indicator is a useful first interface.",
+      "ja": "型番33868は小さな筐体に240×240の正方形のタッチ画面とデュアルマイクを搭載。録音状態をタップで切り替える表示の試作に向いています。"
+    },
+    "firstStep": {
+      "en": "Confirm Touch and EN on the label, then try the CST816 touch example. Toggle a visible indicator with the microphone still disabled.",
+      "ja": "型番のTouchとENを確認し、CST816のタッチサンプルを試します。マイクは無効のまま、タップで画面の表示だけを切り替えます。"
+    },
+    "official": "https://www.waveshare.com/esp32-s3-lcd-1.54.htm?sku=33868",
+    "docs": "https://docs.waveshare.com/ESP32-S3-Touch-LCD-1.54",
+    "repos": [
+      {
+        "url": "https://github.com/waveshareteam/ESP32-S3-Touch-LCD-1.54",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 16.99,
+    "priceSource": "https://www.waveshare.com/esp32-s3-lcd-1.54.htm?sku=33868"
+  },
+  {
+    "id": "trmnl-bwry-white",
+    "name": "TRMNL BWRY (white frame)",
+    "brand": "TRMNL",
+    "category": "display",
+    "form": "screen",
+    "features": [
+      "display",
+      "eink",
+      "color-eink",
+      "wifi",
+      "battery",
+      "usb-c"
+    ],
+    "summary": {
+      "en": "The 7.5-inch BWRY uses black, white, red and yellow. Its slow refresh favors a daily plan or weather card with a single alert color. The white frame was sold out when checked.",
+      "ja": "7.5インチのBWRYは黒、白、赤、黄の4色です。更新に時間がかかるため、重要な予定や天気の警告だけを色で強調する表示に向いています。確認時点で白いフレームは売り切れでした。"
+    },
+    "firstStep": {
+      "en": "Preview a four-color design first. In firmware projects, check for the trmnl_4clr target before touching a device.",
+      "ja": "まず4色のデザインをプレビューします。ファームウェアを開発する場合は、実機で作業する前に対象がtrmnl_4clrか確認します。"
+    },
+    "official": "https://shop.trmnl.com/products/trmnl-bwry?variant=52799908872497",
+    "repos": [
+      {
+        "url": "https://github.com/usetrmnl/trmnl-firmware",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 139,
+    "priceSource": "https://shop.trmnl.com/products/trmnl-bwry?variant=52799908872497"
+  },
+  {
+    "id": "wireless-tag-wt32-sc01-plus",
+    "name": "Wireless-Tag WT32-SC01 Plus",
+    "brand": "Wireless-Tag",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "touchscreen",
+      "wifi",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "The Plus model pairs a 3.5-inch IPS display with capacitive multi-touch. Its 320 × 480 portrait layout fits a small status board with a vertical list of actions.",
+      "ja": "Plus版は3.5インチのIPS液晶と静電容量式マルチタッチを搭載しています。320×480の縦画面に、ステータスと操作項目を一覧表示できます。"
+    },
+    "firstStep": {
+      "en": "Confirm the Plus label and FT6336U touch controller. Pick the ESP32-S3 example, then compare reported coordinates with the four corners.",
+      "ja": "Plusの表記とFT6336Uのタッチコントローラーを確認します。ESP32-S3用のサンプルを選び、四隅で座標を照合します。"
+    },
+    "official": "https://shop.wireless-tag.com/products/wt32-sc01-plus-esp32-s3-touch-screen",
+    "docs": "https://en.wireless-tag.com/product-item-26.html",
+    "repos": [
+      {
+        "url": "https://github.com/sukesh-ak/BSP-IDF5-ESP_LCD-LVGL9",
+        "role": "driver"
+      },
+      {
+        "url": "https://github.com/SubCoderHUN/WT32-SC01-PLUS",
+        "role": "community"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 31,
+    "priceSource": "https://shop.wireless-tag.com/products/wt32-sc01-plus-esp32-s3-touch-screen"
+  },
+  {
+    "id": "m5stack-atoms3r-chatbot-k147",
+    "name": "M5Stack AtomS3R AI Chatbot K147",
+    "brand": "M5Stack",
+    "category": "speaker",
+    "form": "speaker",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "voice",
+      "microphone",
+      "speaker",
+      "sensors",
+      "imu",
+      "wifi",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "The original K147 pairs an AtomS3R screen with an Atomic Voice Base. M5Stack marks the kit as discontinued. This version has a display where the K147-CAM has a camera.",
+      "ja": "初代K147は画面付きのAtomS3RとAtomic Voice Baseを組み合わせた生産終了品です。K147-CAMでカメラがある位置に画面があります。"
+    },
+    "firstStep": {
+      "en": "Read the full SKU and check that the screen is present. Use a local level meter to test the microphone before connecting any voice service.",
+      "ja": "型番を末尾まで読み、画面があることを確認します。音声サービスを接続する前に、ローカルのレベルメーターでマイクを試します。"
+    },
+    "official": "https://shop.m5stack.com/products/atoms3r-ai-chatbot-kit-8mb-psram",
+    "docs": "https://docs.m5stack.com/en/core/AtomS3R-AI_Chatbot",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/M5Atomic-EchoBase",
+        "role": "driver"
+      },
+      {
+        "url": "https://github.com/m5stack/M5Unified",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "lilygo-t5-e-paper-basic-h822",
+    "name": "LILYGO T5 e-Paper Basic H822",
+    "brand": "LILYGO",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "eink",
+      "wifi",
+      "bluetooth",
+      "microsd"
+    ],
+    "summary": {
+      "en": "The H822 uses a 4.7-inch e-paper panel and a TF card slot. A rotating set of saved reference cards makes a useful offline desk companion.",
+      "ja": "H822は4.7インチの電子ペーパーとTFカードスロットを備えています。資料を画像として保存しておけば、オフラインでめくれる卓上カード集になります。"
+    },
+    "firstStep": {
+      "en": "Confirm H822, then start with the Basic display example and one bitmap. Keep older T5 board definitions separate.",
+      "ja": "H822の表記を確認し、Basic用の表示サンプルでビットマップ画像を1枚表示します。以前のT5向けの基板定義とは区別します。"
+    },
+    "official": "https://lilygo.cc/products/t5-e-paper-basic",
+    "docs": "https://wiki.lilygo.cc/products/t5-series/t5-e-paper-basic/",
+    "repos": [
+      {
+        "url": "https://github.com/Xinyuan-LilyGO/T5-E-Paper-Basic",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 34.04,
+    "priceSource": "https://lilygo.cc/products/t5-e-paper-basic?variant=53532550430901"
+  },
+  {
+    "id": "wireless-tag-wt32p4c5-43s",
+    "name": "Wireless-Tag WT32P4C5-43S",
+    "brand": "Wireless-Tag",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-P4 + ESP32-C5",
+    "features": [
+      "display",
+      "touchscreen",
+      "wifi",
+      "wifi-6",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "The P4 handles the 4.3-inch, 800 × 480 interface while a separate C5 handles wireless traffic. This lets a panel keep drawing local data while the network reconnects.",
+      "ja": "4.3インチ、800×480の画面をP4が、無線通信を別のC5が担当します。ネットワークの再接続中もローカルのデータを描画する操作盤を試作できます。"
+    },
+    "firstStep": {
+      "en": "Confirm WT32P4C5-43S on the board. Test a local color grid and touch points before adding a service that needs Wi-Fi.",
+      "ja": "基板上のWT32P4C5-43Sを確認します。Wi-Fiを使うサービスを追加する前に、色の格子とタッチ位置をローカルでテストします。"
+    },
+    "official": "https://shop.wireless-tag.com/products/wt32p4c5-43s-4-3-inch-p4-c5-display",
+    "repos": [
+      {
+        "url": "https://github.com/espressif/esp-idf",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 37,
+    "priceSource": "https://shop.wireless-tag.com/products/wt32p4c5-43s-4-3-inch-p4-c5-display"
+  },
+  {
+    "id": "m5stack-toughc5-k162",
+    "name": "M5Stack ToughC5 K162",
+    "brand": "M5Stack",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-C5",
+    "features": [
+      "display",
+      "touchscreen",
+      "wifi",
+      "wifi-6",
+      "bluetooth",
+      "zigbee",
+      "thread",
+      "buzzer",
+      "rtc",
+      "microsd"
+    ],
+    "summary": {
+      "en": "K162 combines a rugged housing, a 2-inch touchscreen, a buzzer and dual-band Wi-Fi 6. A workshop status light can use both color and sound to call for attention.",
+      "ja": "K162は丈夫な筐体、2インチのタッチ画面、ブザー、デュアルバンドWi-Fi 6を備えています。作業場のステータス表示を色と音で知らせる用途に使えます。"
+    },
+    "firstStep": {
+      "en": "Check the K162 label and read the enclosure notes before mounting. Test the screen and buzzer indoors and keep the unit out of standing water.",
+      "ja": "設置前にK162の表記と筐体の注意事項を確認します。画面とブザーは屋内で試し、本体を水に浸さないでください。"
+    },
+    "official": "https://shop.m5stack.com/products/m5stack-toughc5-iot-dev-kit-esp32-c5",
+    "docs": "https://docs.m5stack.com/en/core/ToughC5",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/M5Unified",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/m5stack/M5GFX",
+        "role": "driver"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 49.9,
+    "priceSource": "https://shop.m5stack.com/products/m5stack-toughc5-iot-dev-kit-esp32-c5"
+  },
+  {
+    "id": "seeed-xiao-esp32-s3-plus-1-47-touch",
+    "name": "XIAO ESP32-S3 Plus 1.47″ Touch Display (100069905)",
+    "brand": "Seeed Studio",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3R8",
+    "features": [
+      "display",
+      "microphone",
+      "sensors",
+      "imu",
+      "button",
+      "bluetooth",
+      "wifi",
+      "touchscreen",
+      "microsd"
+    ],
+    "summary": {
+      "en": "A touch dashboard that fits in a pocket. The ESP32-S3 can fetch updates over Wi-Fi, and the 172 × 320 IPS panel leaves room for a graph and a thumb-sized control.",
+      "ja": "Wi-Fiで取得した最新データをポケットサイズの端末に表示できます。172×320のIPS画面には、グラフと指で押せる大きさのボタンが収まります。"
+    },
+    "firstStep": {
+      "en": "Select the 1.47-inch ESP32-S3 profile in Seeed_GFX2. Draw one button and check its touch coordinates before adding network requests.",
+      "ja": "Seeed_GFX2で1.47インチのESP32-S3用設定を選びます。まずボタンを1個描いてタッチ座標を確認し、それから通信処理を加えます。"
+    },
+    "official": "https://www.seeedstudio.com/1-47-Inch-Touch-Display-Powered-by-XIAO-ESP32-S3-Plus-p-6996.html",
+    "docs": "https://wiki.seeedstudio.com/getting_started_1.47_inch_touch_display_esp32s3/",
+    "repos": [
+      {
+        "url": "https://github.com/Seeed-Studio/Seeed_GFX2",
+        "role": "driver"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 19.9,
+    "priceSource": "https://www.seeedstudio.com/1-47-Inch-Touch-Display-Powered-by-XIAO-ESP32-S3-Plus-p-6996.html"
+  },
+  {
+    "id": "seeed-xiao-nrf52840-plus-1-47-touch",
+    "name": "XIAO nRF52840 Plus 1.47″ Touch Display (100004242)",
+    "brand": "Seeed Studio",
+    "category": "display",
+    "form": "screen",
+    "chip": "nRF52840",
+    "features": [
+      "display",
+      "microphone",
+      "sensors",
+      "imu",
+      "button",
+      "bluetooth",
+      "touchscreen",
+      "microsd"
+    ],
+    "summary": {
+      "en": "This 172 × 320 touch panel pairs the nRF52840 with an IMU and a microSD slot. Try a motion recorder with a tap-to-mark button and a Bluetooth link to a phone.",
+      "ja": "172×320のタッチ画面にnRF52840、IMU、microSDスロットを搭載。動きを記録しながらタップで目印を付け、Bluetoothでスマートフォンに送る端末に向いています。"
+    },
+    "firstStep": {
+      "en": "Start with the nRF52840 touch example. Plot a dot for each tap, then add the current accelerometer reading next to the dot.",
+      "ja": "nRF52840用のタッチ例を使い、タップした場所に点を描きます。次に、その時点の加速度を点の横に表示してみましょう。"
+    },
+    "official": "https://www.seeedstudio.com/1-47-Inch-Touch-Display-Powered-by-XIAO-nRF52840-Plus-p-6995.html",
+    "docs": "https://wiki.seeedstudio.com/getting_started_1.47_inch_touch_display_nrf52840/",
+    "repos": [
+      {
+        "url": "https://github.com/Seeed-Studio/Seeed_GFX2",
+        "role": "driver"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 19.9,
+    "priceSource": "https://www.seeedstudio.com/1-47-Inch-Touch-Display-Powered-by-XIAO-nRF52840-Plus-p-6995.html"
+  },
+  {
+    "id": "seeed-xiao-esp32-s3-plus-1-14",
+    "name": "XIAO ESP32-S3 Plus 1.14″ Display (100086099)",
+    "brand": "Seeed Studio",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3R8",
+    "features": [
+      "display",
+      "microphone",
+      "sensors",
+      "imu",
+      "button",
+      "bluetooth",
+      "wifi",
+      "grove",
+      "i2c"
+    ],
+    "summary": {
+      "en": "Three buttons and a Grove I²C connector make this 135 × 240 screen a good fit for a Wi-Fi sensor reader. The ST7789 panel has no touch input.",
+      "ja": "135×240のST7789画面に3個のボタンとGrove I²C端子を備え、Wi-Fi対応のセンサー端末を作れます。画面はタッチ非対応です。"
+    },
+    "firstStep": {
+      "en": "Use the 1.14-inch ESP32-S3 display profile. Bind one button to rotate through the three axes of the built-in IMU.",
+      "ja": "1.14インチのESP32-S3用設定で表示を確認します。ボタンを押すたびに内蔵IMUのX、Y、Z軸の値を順に切り替えてみましょう。"
+    },
+    "official": "https://www.seeedstudio.com/1-14-Inch-Display-Powered-by-XIAO-ESP32-S3-Plus-p-6991.html",
+    "docs": "https://wiki.seeedstudio.com/display_gadgets/",
+    "repos": [
+      {
+        "url": "https://github.com/Seeed-Studio/Seeed_GFX2",
+        "role": "driver"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 16.9,
+    "priceSource": "https://www.seeedstudio.com/1-14-Inch-Display-Powered-by-XIAO-ESP32-S3-Plus-p-6991.html"
+  },
+  {
+    "id": "seeed-xiao-nrf52840-plus-1-14",
+    "name": "XIAO nRF52840 Plus 1.14″ Display (100069374)",
+    "brand": "Seeed Studio",
+    "category": "display",
+    "form": "screen",
+    "chip": "nRF52840",
+    "features": [
+      "display",
+      "microphone",
+      "sensors",
+      "imu",
+      "button",
+      "bluetooth",
+      "grove",
+      "i2c"
+    ],
+    "summary": {
+      "en": "Read a Grove I²C sensor on a 135 × 240 IPS screen and send the result over Bluetooth. This nRF52840 version uses three physical buttons for navigation.",
+      "ja": "Grove I²Cセンサーの値を135×240のIPS画面で確認し、Bluetoothで送信できます。nRF52840版は3個の物理ボタンで操作します。"
+    },
+    "firstStep": {
+      "en": "Test the three buttons on the 1.14-inch nRF52840 board. Assign them to previous reading, hold and next reading before connecting a sensor.",
+      "ja": "1.14インチのnRF52840版で3個のボタンの反応を確かめます。センサーをつなぐ前に、前の値、表示の固定、次の値の操作を割り当てます。"
+    },
+    "official": "https://www.seeedstudio.com/1-14-Inch-Display-Powered-by-XIAO-nRF52840-Plus-p-6994.html",
+    "docs": "https://wiki.seeedstudio.com/display_gadgets/",
+    "repos": [
+      {
+        "url": "https://github.com/Seeed-Studio/Seeed_GFX2",
+        "role": "driver"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 16.9,
+    "priceSource": "https://www.seeedstudio.com/1-14-Inch-Display-Powered-by-XIAO-nRF52840-Plus-p-6994.html"
+  },
+  {
+    "id": "seeed-xiao-esp32-s3-plus-0-96",
+    "name": "XIAO ESP32-S3 Plus 0.96″ Display (100037468)",
+    "brand": "Seeed Studio",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3R8",
+    "features": [
+      "display",
+      "microphone",
+      "sensors",
+      "imu",
+      "button",
+      "bluetooth",
+      "wifi"
+    ],
+    "summary": {
+      "en": "An 80 × 160 IPS strip and two buttons suit a single-purpose Wi-Fi indicator. A short sparkline can show a service slowing down without fitting a whole dashboard on screen.",
+      "ja": "80×160の細長いIPS画面と2個のボタンで、Wi-Fi対応の小型表示器を作れます。サービスの応答時間の変化を小さな折れ線グラフで示すのに向いています。"
+    },
+    "firstStep": {
+      "en": "Set the ESP32-S3 display profile to 0.96 inch. Draw a border and one sample trace in landscape, then check that neither edge is cropped.",
+      "ja": "ESP32-S3の0.96インチ用設定を選び、横向きに枠と折れ線を描きます。両端が欠けていないか確認しましょう。"
+    },
+    "official": "https://www.seeedstudio.com/0-96-Inch-Display-Powered-by-XIAO-ESP32-S3-Plus-p-6993.html",
+    "docs": "https://wiki.seeedstudio.com/display_gadgets/",
+    "repos": [
+      {
+        "url": "https://github.com/Seeed-Studio/Seeed_GFX2",
+        "role": "driver"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 15.9,
+    "priceSource": "https://www.seeedstudio.com/0-96-Inch-Display-Powered-by-XIAO-ESP32-S3-Plus-p-6993.html"
+  },
+  {
+    "id": "seeed-xiao-nrf52840-plus-0-96",
+    "name": "XIAO nRF52840 Plus 0.96″ Display (100063377)",
+    "brand": "Seeed Studio",
+    "category": "display",
+    "form": "screen",
+    "chip": "nRF52840",
+    "features": [
+      "display",
+      "microphone",
+      "sensors",
+      "imu",
+      "button",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "A small Bluetooth controller with two buttons, a six-axis IMU and an 80 × 160 screen. A tilt indicator fits without needing a touch layer.",
+      "ja": "2個のボタン、6軸IMU、80×160の画面を搭載した小型のBluetooth端末です。画面に触れず、本体の傾きで操作するコントローラーに使えます。"
+    },
+    "firstStep": {
+      "en": "Select the 0.96-inch nRF52840 profile. Move a marker across the screen with the accelerometer, then set a button to reset the center point.",
+      "ja": "nRF52840の0.96インチ用設定を選び、加速度に合わせて画面のマーカーを動かします。次にボタンで中心位置をリセットできるようにします。"
+    },
+    "official": "https://www.seeedstudio.com/0-96-Inch-Display-Powered-by-XIAO-nRF52840-Plus-p-6992.html",
+    "docs": "https://wiki.seeedstudio.com/display_gadgets/",
+    "repos": [
+      {
+        "url": "https://github.com/Seeed-Studio/Seeed_GFX2",
+        "role": "driver"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 15.9,
+    "priceSource": "https://www.seeedstudio.com/0-96-Inch-Display-Powered-by-XIAO-nRF52840-Plus-p-6992.html"
+  }
+]
