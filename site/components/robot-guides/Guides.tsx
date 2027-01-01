@@ -17,6 +17,7 @@ import {
 import { jsonForScript, SEO_SITE_URL } from "@/lib/seo-schema";
 import { WorkbenchBand } from "@/components/workbench/WorkbenchBand";
 import { Checklist, Workshop, StudioView } from "./Workshop";
+import { ContinueAssembly, OpenStudio, StepAction } from "./AssemblyProgress";
 import s from "./guides.module.css";
 
 export function GuideShelf({ locale, index = false }: { locale: Locale; index?: boolean }) {
@@ -158,6 +159,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
     .filter(([id]) => id !== "T1")
     .map(([id, [qty, label, description, link]]) => ({
       id,
+      supply: "part/" + id,
       label: label!,
       description: description!,
       amount: qty!,
@@ -169,6 +171,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
     // Old checklists use bare IDs. Only disambiguate collisions, such as
     // the 3D scanner's printed part and access to a printer.
     id: Object.hasOwn(c.parts, id) ? "tool-" + id : id,
+    supply: "tool/" + id,
     label,
     description,
     optional: arm && ["saw", "driver", "drill", "ppe"].includes(id),
@@ -197,7 +200,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonForScript(guideSchema(g, l)) }}
       />
-      <Workshop viewer={viewer} label={ja ? "ガイドに戻る" : "Back to guide"} guide={g.slug} locale={l}>
+      <Workshop viewer={viewer} label={ja ? "ガイドに戻る" : "Back to guide"} guide={g.slug} locale={l} total={c.steps.length}>
         <article className={s.inner}>
           <div className={s.crumb}>
             <a href={indexPath(l)}>← {indexTitle[l]}</a>
@@ -208,15 +211,16 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
               <span className={s.eyebrow}>{c.subject}</span>
               <h1>{c.title}</h1>
               <p>{c.activity}</p>
+              <ContinueAssembly />
               <div className={s.buttons}>
-                {ja && studio && <a className={s.primary} href={studio}>日本語で組み立てる →</a>}
+                {ja && studio && <OpenStudio href={studio} />}
                 <a className={ja && studio ? s.secondary : s.primary} href={viewer}>
                   {ja ? "3Dモデルを見る" : "Build in 3D"} ↗
                 </a>
                 <a className={s.secondary} href={viewer + "#simulate"}>
                   ▶ {ja ? "シミュレーションを試す" : "Try simulation"}
                 </a>
-                {!ja && studio && <a className={s.secondary} href={studio}>Open in Studio →</a>}
+                {!ja && studio && <OpenStudio href={studio} />}
                 {g.slug === "voice-assistant" && !ja && <a className={s.secondary} href="/workbench/voice-assistant">Trace the wiring in 3D →</a>}
               </div>
               <small>
@@ -270,7 +274,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
                 )}
               </div>
             </div>
-            <Checklist name={g.slug.charAt(0).toUpperCase() + g.slug.slice(1)} groups={groups} ja={ja} />
+            <Checklist name={g.slug} groups={groups} ja={ja} />
           </section>
           <PrintLibrary g={g} ja={ja} />
           <section id="assembly" className={s.section}>
@@ -320,6 +324,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
                         {step.link[0]} ↗
                       </a>
                     )}
+                    <StepAction step={i + 1} />
                   </div>
                 </div>
               </details>

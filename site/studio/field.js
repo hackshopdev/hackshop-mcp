@@ -1,4 +1,5 @@
 import {ja,tr} from './locale.mjs'
+import {readProgress,saveProgress,shelfKey,supplyKeys} from './guide-progress.mjs'
 import {gunzipSync} from "three/addons/libs/fflate.module.js"
 
 export function makeField({docs,T,zipSync,unzipSync,loader,scene,cam,controls,props,start,finish,dirty,report=()=>{}}){
@@ -11,24 +12,28 @@ export function makeField({docs,T,zipSync,unzipSync,loader,scene,cam,controls,pr
  const link=(url,text,attr='')=>'<a '+attr+' href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(text)+' ↗</a>'
  let on=false,project=null,model=null,pane='step',index=0,full=true,separate=false,seq=0
  const saved={}
- const key='hackshop-workshop-projects-1'
- let stored
- try{stored=JSON.parse(localStorage.getItem(key))}catch{}
- // Persist only the three original progress fields. A local checklist must
- // never override a project identifier, document URL or physical-test status.
- for(const doc of docs){
-   const row=stored?.[doc.slug]
-   if(!row)continue
-   const items=[...Object.keys(doc.parts).map(k=>'part/'+k),...Object.keys(doc.tools).map(k=>'tool/'+k)]
-   saved[doc.slug]={
-     packed:Array.isArray(row.packed)?items.filter(k=>row.packed.includes(k)):[],
-     checkedSteps:Array.isArray(row.checkedSteps)?doc.steps.map((_,i)=>i+1).filter(n=>row.checkedSteps.includes(n)):[],
-     last:Number.isInteger(row.last)&&row.last>=0&&row.last<doc.steps.length?row.last:0,
+ function refresh(){
+   for(const doc of docs){
+     const row=readProgress(doc.slug,supplyKeys(doc.parts,doc.tools),doc.steps.length)
+     const prev=saved[doc.slug]
+     saved[doc.slug]=row
+     if(model&&on&&project===doc&&prev&&
+       (prev.checkedSteps.join()!==row.checkedSteps.join()||prev.packed.join()!==row.packed.join())){
+       const top=area.scrollTop
+       update()
+       area.scrollTop=top
+     }
    }
  }
- const progress=()=>saved[project.slug]??={packed:[],checkedSteps:[],last:0}
- const persist=()=>{try{localStorage.setItem(key,JSON.stringify(saved))}catch{}}
- function toggle(list,k){const i=list.indexOf(k);if(i<0)list.push(k);else list.splice(i,1);persist()}
+ refresh()
+ globalThis.addEventListener?.('storage',e=>{if(e.key===shelfKey||e.key===null)refresh()})
+ globalThis.addEventListener?.('pageshow',e=>{if(e.persisted)refresh()})
+ const progress=()=>saved[project.slug]
+ function toggle(field,k){
+   const list=progress()[field],i=list.indexOf(k)
+   if(i<0)list.push(k);else list.splice(i,1)
+   saveProgress(project.slug,{[field]:list})
+ }
  const base=()=> 'https://www.hackshop.dev/robot-guides/'+project.slug+'/'
  const viewer=()=>base()+tr('viewer.html','viewer.ja.html')
  const online=(doc=project)=>'https://www.hackshop.dev'+(ja?'/ja':'')+'/guides/'+doc.slug
@@ -302,7 +307,8 @@ export function makeField({docs,T,zipSync,unzipSync,loader,scene,cam,controls,pr
  }
  function chooseStep(i){
    if(!model)return
-   index=Math.max(0,Math.min(9,i));progress().last=index;persist()
+   index=Math.max(0,Math.min(9,i))
+   if(progress().last!==index){progress().last=index;saveProgress(project.slug,{last:index})}
    full=false;separate=false;pane='step';update();pose()
  }
  function close(){
@@ -358,12 +364,12 @@ export function makeField({docs,T,zipSync,unzipSync,loader,scene,cam,controls,pr
  $('gNext').onclick=()=>{if(index<9)chooseStep(index+1);else{pane='test';update()}}
  $('done').onclick=()=>{
    const checks=progress().checkedSteps
-   toggle(checks,index+1);update()
+   toggle('checkedSteps',index+1);update()
    if(checks.includes(index+1))report('check',project.slug,index+1)
    if(checks.length===project.steps.length)report('checklist',project.slug)
  }
  area.onclick=e=>{if(e.target.dataset.local)oneFile(project,e.target.dataset.local);if(e.target.id==='fieldPack')pack(project);if(e.target.hasAttribute('data-stage'))chooseStep(+e.target.dataset.stage);if(e.target.id==='drawing')drawSheet();if(e.target.id==='packStep'){pane='kit';update()}if(e.target.id==='makeList')saveList()}
- area.onchange=e=>{if(e.target.dataset.item){toggle(progress().packed,e.target.dataset.item);$('missing').textContent=summary()}}
+ area.onchange=e=>{if(e.target.dataset.item){toggle('packed',e.target.dataset.item);$('missing').textContent=summary()}}
  $('sheetBtn').onclick=drawSheet;$('closeDrawing').onclick=()=>$('gPlan').close();$('planImage').onclick=()=>$('planImage').classList.toggle('zoomed')
  $('handoff').onclick=()=>{
     const doc={slug:project.slug,project:project.title,guide:online(),revision:'b7ec7a7',...progress(),resumeStep:index+1,physicallyVerified:false,

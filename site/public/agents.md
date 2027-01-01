@@ -35,6 +35,8 @@ On a supported guide, open `studio_url` or `studio_url_ja` to try assembly in [S
 
 ## Interactive build guides
 
+Link to `#checklist` for supplies or `#step-1` through `#step-10` for a specific instruction on the English or Japanese guide. For example, [open the first voice assistant check](https://www.hackshop.dev/guides/voice-assistant#step-1) or [日本語で工程1を開く](https://www.hackshop.dev/ja/guides/voice-assistant#step-1). When storage is available, the guide and its Studio project share checks in the same browser, across both languages. Keep checks for work the person explicitly confirms. Reading a step, completing a simulation or downloading a file does not verify a physical build.
+
 [Guide library](https://www.hackshop.dev/guides) · [日本語](https://www.hackshop.dev/ja/guides)
 
 - [Desktop 3D scanner](https://www.hackshop.dev/guides/3d-scanner) uses the OpenScan Mini V1, pinned STL files and a printable scale gauge.
