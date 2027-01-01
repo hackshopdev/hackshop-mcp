@@ -1,30 +1,78 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { track } from "@/lib/analytics";
+import styles from "./copy-button.module.css";
 
-async function copyText(text: string): Promise<boolean> {
+export async function copyText(text: string, current = () => true): Promise<boolean> {
   try {
-    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
+    await navigator.clipboard.writeText(text);
+    return true;
   } catch {
-    // Fall through to textarea fallback for browsers/webviews blocking Clipboard API.
+    // Some webviews still allow the legacy command on a user gesture.
   }
+  // A denied permission prompt may return after someone edited or left the page.
+  if (!current() || typeof document === "undefined") return false;
+  const previous = document.activeElement as HTMLElement | null;
+  const area = document.createElement("textarea");
   try {
-    const area = document.createElement("textarea");
-    area.value = text;
+    area.className = "ph-no-capture";
+    area.setAttribute("data-private", "");
     area.setAttribute("readonly", "");
     area.style.position = "fixed";
     area.style.opacity = "0";
+    area.value = text;
     document.body.appendChild(area);
     area.select();
-    const ok = document.execCommand("copy");
-    document.body.removeChild(area);
-    return ok;
+    return document.execCommand("copy");
   } catch {
     return false;
+  } finally {
+    area.remove();
+    previous?.focus?.({ preventScroll: true });
   }
+}
+
+type Feedback = { text: string; state: "pending" | "copied" | "manual"; ja: boolean };
+
+export function useTextCopy(text: string, onCopied?: () => void) {
+  const [feedback, setFeedback] = useState<Feedback>();
+  const attempt = useRef(0);
+  // Reset on input changes, even when the same draft is restored before a write settles.
+  if (feedback && feedback.text !== text) setFeedback(undefined);
+  const result = feedback?.text === text ? feedback : undefined;
+  useEffect(() => () => { attempt.current++; }, [text]);
+  useEffect(() => {
+    if (result?.state !== "copied") return;
+    const timer = window.setTimeout(() => setFeedback(undefined), 1800);
+    return () => window.clearTimeout(timer);
+  }, [result]);
+
+  async function copy() {
+    if (result?.state === "pending") return;
+    const id = ++attempt.current;
+    const ja = document.documentElement.lang.startsWith("ja");
+    setFeedback({ text, state: "pending", ja });
+    const ok = await copyText(text, () => id === attempt.current);
+    if (id !== attempt.current) return;
+    setFeedback({ text, state: ok ? "copied" : "manual", ja });
+    if (ok) onCopied?.();
+    else track("copy_manual_offered", { locale: ja ? "ja" : "en" });
+  }
+  const manual = result?.state === "manual" && (
+    <span className={styles.manual}>
+      <span role="status">{result.ja
+        ? "自動でコピーできませんでした。下のテキストを選択してコピーしてください。"
+        : "Copy was blocked. Select the text below and copy it manually."}</span>
+      <textarea
+        className="ph-no-capture" data-private=""
+        aria-label={result.ja ? "手動でコピーするテキスト" : "Text to copy manually"}
+        readOnly autoFocus value={text}
+        onFocus={event => event.currentTarget.select()}
+      />
+    </span>
+  );
+  return { copy, copied: result?.state === "copied", pending: result?.state === "pending", manual };
 }
 
 export function CopyButton({
@@ -40,29 +88,14 @@ export function CopyButton({
   className?: string;
   onCopied?: () => void;
 }) {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timer.current !== null) window.clearTimeout(timer.current);
-    };
-  }, []);
-
+  const { copy, copied, pending, manual } = useTextCopy(text, onCopied);
   return (
-    <button
-      type="button"
-      className={className}
-      onClick={async () => {
-        const ok = await copyText(text);
-        if (!ok) return;
-        setCopied(true);
-        onCopied?.();
-        if (timer.current !== null) window.clearTimeout(timer.current);
-        timer.current = window.setTimeout(() => setCopied(false), 1500);
-      }}
-    >
-      {copied ? copiedLabel : label}
-    </button>
+    <>
+      <button type="button" className={className} aria-live="polite"
+        aria-disabled={pending || undefined} onClick={copy}>
+        {copied ? copiedLabel : label}
+      </button>
+      {manual}
+    </>
   );
 }

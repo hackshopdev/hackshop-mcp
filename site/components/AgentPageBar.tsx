@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { CopyButton } from "./CopyButton";
 import { track } from "@/lib/analytics";
 import { chatUrl, SITE_URL, type ChatTarget } from "@/lib/agent-prompts";
 import styles from "./AgentPageBar.module.css";
@@ -14,28 +14,6 @@ export type AgentPageBarProps = {
   className?: string;
   locale?: "en" | "ja";
 };
-
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    try {
-      const area = document.createElement("textarea");
-      area.value = text;
-      area.setAttribute("readonly", "");
-      area.style.position = "fixed";
-      area.style.opacity = "0";
-      document.body.appendChild(area);
-      area.select();
-      const ok = document.execCommand("copy");
-      document.body.removeChild(area);
-      return ok;
-    } catch {
-      return false;
-    }
-  }
-}
 
 export function resolvePageUrl(pageUrl: string): string {
   if (/^https?:\/\//i.test(pageUrl)) return pageUrl;
@@ -69,40 +47,11 @@ export function AgentPageBar({
   locale = "en",
 }: AgentPageBarProps) {
   const ja = locale === "ja";
-  const [copiedKind, setCopiedKind] = useState<"prompt" | "url" | null>(null);
-  const timer = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timer.current) window.clearTimeout(timer.current);
-    };
-  }, []);
-
   const absoluteUrl = resolvePageUrl(pageUrl);
   const resolvedPrompt =
     prompt && prompt.trim().length > 0
       ? prompt
       : buildDefaultAgentPagePrompt({ title, pageUrl: absoluteUrl, mcpHint });
-
-  const markCopied = (kind: "prompt" | "url") => {
-    setCopiedKind(kind);
-    if (timer.current) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setCopiedKind(null), 2200);
-  };
-
-  const onCopyPrompt = async () => {
-    const ok = await copyText(resolvedPrompt);
-    if (!ok) return;
-    markCopied("prompt");
-    track("agent_prompt_copied", { surface, target: "clipboard" });
-  };
-
-  const onCopyUrl = async () => {
-    const ok = await copyText(absoluteUrl);
-    if (!ok) return;
-    markCopied("url");
-    track("agent_page_url_copied", { surface });
-  };
 
   const onOpen = (target: ChatTarget) => {
     track("agent_prompt_opened", { surface, target });
@@ -123,13 +72,19 @@ export function AgentPageBar({
         ) : null}
       </div>
 
-      <div className={styles.actions}>
-        <button type="button" className={styles.primary} onClick={onCopyPrompt}>
-          {copiedKind === "prompt" ? (ja ? "コピーしました" : "Prompt copied") : (ja ? "依頼文をコピー" : "Copy prompt")}
-        </button>
-        <button type="button" className={styles.secondary} onClick={onCopyUrl}>
-          {copiedKind === "url" ? (ja ? "URLをコピーしました" : "URL copied") : (ja ? "URLをコピー" : "Copy URL")}
-        </button>
+      <div className={styles.actions} data-agent-offer="links">
+        <CopyButton
+          className={styles.primary} text={resolvedPrompt}
+          label={ja ? "依頼文をコピー" : "Copy prompt"}
+          copiedLabel={ja ? "コピーしました" : "Prompt copied"}
+          onCopied={() => track("agent_prompt_copied", { surface, target: "clipboard" })}
+        />
+        <CopyButton
+          className={styles.secondary} text={absoluteUrl}
+          label={ja ? "URLをコピー" : "Copy URL"}
+          copiedLabel={ja ? "URLをコピーしました" : "URL copied"}
+          onCopied={() => track("agent_page_url_copied", { surface })}
+        />
         <a
           className={styles.secondary}
           href={chatUrl("claude", resolvedPrompt)}

@@ -18,7 +18,7 @@ import { buildPlanForDevice, buildPlanForProject } from "@/lib/build-plan-data";
 import { clerkEnabled } from "@/lib/auth-config";
 import type { BuildPlan } from "@/lib/build-plan/types";
 import type { Project, ProjectStatus } from "@/lib/projects/types";
-import { ideaAgentPrompt } from "@/lib/agent-prompts";
+import { GENERAL_AGENT_PROMPT, ideaAgentPrompt } from "@/lib/agent-prompts";
 import { nextTaskPrompt } from "@/lib/projects/checkpoint";
 import {
   appendProjectNotesToBrief,
@@ -390,8 +390,10 @@ function IdeaProjectView({
           {saveLabel}
         </p>
         <div className={styles.actions} style={{ marginTop: 14 }}>
-          <TellMyAgent prompt={ideaAgentPrompt(project.idea || project.title)} surface="idea_project" />
+          <TellMyAgent prompt={ideaAgentPrompt(project.idea || project.title, "clipboard")}
+            chatPrompt={GENERAL_AGENT_PROMPT} label="Copy prompt with my idea" surface="idea_project" />
         </div>
+        <p className={styles.muted}>Only the copy includes your idea. Chat links open the general planner.</p>
       </header>
 
       <SignedOutBanner />

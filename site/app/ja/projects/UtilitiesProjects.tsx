@@ -20,6 +20,8 @@ import Link from "next/link";
 import { JAPANESE_SETUP_GUIDES } from "@/lib/start-here";
 import { useEffect, useRef, useState } from "react";
 import type { Project, PartStatus, ProjectStatus } from "@/lib/projects/types";
+import { TellMyAgent } from "@/components/TellMyAgent";
+import { generalPromptJa } from "@/lib/japanese/PlannerCopy";
 import { CopyButton } from "@/components/CopyButton";
 import { appendProjectNotesToBrief, attachPlanToProject, projectMilestoneProperties, projectMilestones } from "@/lib/projects/build";
 import { watchLocalProjects } from "@/lib/projects/local";
@@ -261,7 +263,13 @@ function ProjectEditor({ id, auth, openedId }: {
         <BuildOutcome project={project} plan={plan} locale="ja" onDone={() => change({ status: "done" })} />
       </section>
     </> :
-      <section className={own.panel}><label className={own.field}><span>この工作に使うボード</span><select defaultValue="" onChange={e => {
+      <section className={own.panel}>
+        <h2>アイデアに合うボードを探す</h2>
+        <p>コピーする依頼文にはアイデアが入ります。チャットのリンクからは、アイデアを送らずに相談を始められます。</p>
+        <TellMyAgent locale="ja" surface="idea_project_ja" label="アイデアを含む依頼文をコピー"
+          chatPrompt={generalPromptJa}
+          prompt={`${generalPromptJa}\n作りたいものは次のとおりです。すでに書いてあることは聞かず、不明な点だけ確認してください。\n${project.idea || project.title}`} />
+        <label className={own.field}><span>この工作に使うボード</span><select defaultValue="" onChange={e => {
         const chosen = buildPlanForDevice(e.target.value);
         if (chosen) { change(attachPlanToProject(project, chosen)); track("idea_board_chosen", { device_id: chosen.device_id }); }
       }}><option value="">選んでください</option>{platformBuildDeviceIds().map(id => <option value={id} key={id}>{deviceNameFor(id) ?? id}</option>)}</select></label></section>}

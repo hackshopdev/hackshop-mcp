@@ -56,6 +56,11 @@
 }
 
 /* collapsePrompt: five lines, three on phones. */
+.prompt code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .promptPreview {
   display: -webkit-box;
   overflow: hidden;
@@ -109,7 +114,8 @@
 }
 
 .primary {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
   border: 1px solid var(--hs-accent);
   background: var(--hs-accent-soft);
   color: var(--hs-accent-text);
@@ -142,7 +148,10 @@
 /* Compact split button */
 .split {
   position: relative;
-  display: inline-flex;
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  row-gap: 8px;
+  min-width: 0;
   align-items: stretch;
   max-width: 100%;
 }
@@ -172,7 +181,7 @@
 
 .splitCaret {
   justify-content: center;
-  width: 36px;
+  width: 44px;
   padding: 0;
   border-left: 0;
   border-radius: 0 10px 10px 0;
@@ -190,7 +199,8 @@
   z-index: 40;
   display: flex;
   flex-direction: column;
-  min-width: 220px;
+  width: min(100%, 260px);
+  overflow-wrap: anywhere;
   padding: 6px;
   border: 1px solid var(--hs-line);
   border-radius: 14px;
@@ -200,6 +210,7 @@
 
 .menu a,
 .menu button {
+  min-height: 44px;
   padding: 10px 12px;
   border: 0;
   border-radius: 10px;

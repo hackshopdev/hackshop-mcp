@@ -138,8 +138,8 @@ export function projectAgentPrompt(input: {
   return boardAgentPrompt(input) + (notes ? ` My notes: ${notes}` : "");
 }
 
-export function ideaAgentPrompt(idea: string): string {
-  return `${GENERAL_AGENT_PROMPT} What I want my AI to do (so skip that question): ${fitForUrl(idea, 2 * IDEA_URL_BUDGET)}`;
+export function ideaAgentPrompt(idea: string, target: "link" | "clipboard" = "link"): string {
+  return `${GENERAL_AGENT_PROMPT} What I want my AI to do (so skip that question): ${target === "clipboard" ? idea : fitForUrl(idea, 2 * IDEA_URL_BUDGET)}`;
 }
 
 export type ChatTarget = "claude" | "chatgpt";
@@ -165,6 +165,15 @@ function fitForUrl(text: string, budget: number): string {
 function encodedLength(text: string): number {
   // A lone surrogate from a cut emoji would make encodeURIComponent throw.
   return encodeURIComponent(text.replace(/\p{Surrogate}/gu, "")).length;
+}
+
+/** Both URLs and the question are public. Keep saved projects and personal notes out of chat links. */
+export function japanesePlanPrompt(plan: { device_id: string; platform_id: string | null; urls: { build_md: string } }): string {
+  const page = `${SITE_URL}/ja/build/${plan.device_id}`;
+  const task = plan.platform_id === null
+    ? "Muse への対応は未確認です。型番とリビジョンを照合し、標準機能で試せることを一つ教えてください。"
+    : "本体の型番と必要な部品を照合し、最初に試せることを一つ、その手順と成功の目安とともに教えてください。";
+  return `${page} と ${plan.urls.build_md} を読み、日本語で案内してください。${task}購入、改造、書き込みは行わず、確認が必要な点は先に私に質問してください。`;
 }
 
 export function buildPlanToolHint(deviceId: string): string {
