@@ -30,9 +30,9 @@
   font:500 14px/1.35 var(--font-body,system-ui,sans-serif);
 }
 .notice span:only-child { padding:6px 8px 6px 0; }
-.notice button {
+.feedback .notice button {
   flex:none; min-height:44px; min-width:64px; border:none; border-radius:7px; padding:6px 12px;
-  color:#100e08; background:#ff941b; cursor:pointer; font:inherit; font-weight:700;
+  color:#100e08; background:var(--hs-accent,#ff7a00); cursor:pointer; font:inherit; font-weight:700;
 }
-.notice button:hover { background:#ffb051; }
-.notice button:focus-visible { outline:2px solid white; outline-offset:2px; }
+.feedback .notice button:hover { background:#ffb051; }
+.feedback .notice button:focus-visible { outline:2px solid white; outline-offset:2px; }
