@@ -426,13 +426,13 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
       onKeyDown={e => {
         if (!current || pool.length < 2 || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
         if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-        if ((e.target as HTMLElement).closest("input,textarea,select,canvas,[contenteditable],[role=slider],[data-gallery-inspector]")) return;
+        if ((e.target as HTMLElement).closest("input,textarea,select,canvas,video,[contenteditable],[role=slider],[data-gallery-inspector]")) return;
         e.preventDefault();
         step(e.key === "ArrowRight" ? 1 : -1);
       }}
       onClick={e => { if (e.target === e.currentTarget) close(); }}>
       <div className={s.inner}>
-        <div className={s.dialogBar}>
+        <div className={s.dialogBar} data-directory-toolbar="">
           <div className={s.nav}>{!comparing && <>
             <button type="button" aria-label={ja?"前の機器":"Previous device"} disabled={pool.length===1} onClick={() => step(-1)}>‹</button>
             <span>{index+1} / {pool.length}</span>

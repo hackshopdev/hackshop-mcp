@@ -7,6 +7,7 @@ import type { DirectoryCard } from "@/lib/directory-ui";
 import type { directoryDetail } from "@/lib/core/directory-query";
 import { DeviceInterest } from "../device-interest/DeviceInterest";
 import { FirstExampleLink } from "../FirstExampleLink";
+import { Turntable } from "../gallery/Turntable";
 import { AgentLinks } from "./AgentLinks";
 import { DeviceSources, Features } from "./DeviceSources";
 import s from "./device.module.css";
@@ -61,40 +62,43 @@ export function DeviceSheet({item:d,items,locale,onOpen,onStep,compare,close,pri
       <div className={s.meta}><span>{d.brand}</span>{d.chip && <span>{d.chip}</span>}{d.price && <strong>{d.price}</strong>}</div>
     </div>
     <div className={s.media}>
-      {live && model ? <Viewer file={model} folder={folder} label={d.name} ja={ja} deviceId={id} gallery privateView={privateView}/> :
-        <div className={s.picture} onPointerDown={event => {
-          start.current = onStep && event.pointerType === "touch" && event.isPrimary
-            ? { id:event.pointerId, x:event.clientX, y:event.clientY } : null;
-        }} onPointerCancel={() => { start.current = null; }} onPointerUp={event => {
-          const down = start.current;
-          start.current = null;
-          if (!down || down.id !== event.pointerId) return;
-          const dx = event.clientX - down.x;
-          if (Math.abs(dx) > Math.max(48, 1.6 * Math.abs(event.clientY - down.y))) {
-            onStep?.(dx < 0 ? 1 : -1);
-          }
-        }}>
-          {model ? <button type="button" className={s.openModel} onClick={() => {
-            setLive(true);
-            if (!privateView) track("directory_inspection_started", { device_id:id, locale });
+      <Turntable deviceId={id} name={d.name} locale={locale} surface="directory_sheet"
+        clip={d.build ? "/renders/" + id + "/turntable.mp4" : undefined} poster={"/renders/" + id + "/hero.webp"}
+        privateView={privateView} model={live}>
+        {live && model ? <Viewer file={model} folder={folder} label={d.name} ja={ja} deviceId={id} gallery privateView={privateView}/> :
+          <div className={s.picture} onPointerDown={event => {
+            start.current = onStep && event.pointerType === "touch" && event.isPrimary
+              ? { id:event.pointerId, x:event.clientX, y:event.clientY } : null;
+          }} onPointerCancel={() => { start.current = null; }} onPointerUp={event => {
+            const down = start.current;
+            start.current = null;
+            if (!down || down.id !== event.pointerId) return;
+            const dx = event.clientX - down.x;
+            if (Math.abs(dx) > Math.max(48, 1.6 * Math.abs(event.clientY - down.y))) {
+              onStep?.(dx < 0 ? 1 : -1);
+            }
           }}>
-            {still}
-            <span className={s.load}>
-              <svg width="18" height="18" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round">
-                <path d="m10 1.5 8 4.7v8.1l-8 4.2-8-4.2V6.2zM2 6.2l8 4.5 8-4.5m-8 4.5v7.8"/>
-              </svg>{ja ? "3Dで見る" : "Inspect in 3D"}
-            </span>
-          </button> : still}
-        </div>}
+            {model ? <button type="button" className={s.openModel} onClick={() => {
+              setLive(true);
+              if (!privateView) track("directory_inspection_started", { device_id:id, locale });
+            }}>
+              {still}
+              <span className={s.load}>
+                <svg width="18" height="18" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round">
+                  <path d="m10 1.5 8 4.7v8.1l-8 4.2-8-4.2V6.2zM2 6.2l8 4.5 8-4.5m-8 4.5v7.8"/>
+                </svg>{ja ? "3Dで見る" : "Inspect in 3D"}
+              </span>
+            </button> : still}
+          </div>}
+        {live && <div className={s.actions}><button type="button" onClick={() => setLive(false)}>{ja ? "画像に戻る" : "Show image"}</button></div>}
+      </Turntable>
       <p className={s.note}>{d.hasModel ? (ja ? "説明用の3Dモデルです。寸法や内部構造は実機の資料でご確認ください。" : "Illustrative model. Check the original documentation for dimensions and internal layout.")
         : (ja ? "機器の特徴を示すイラストです。正確な形状は製品資料でご確認ください。" : "Product illustration. See the source for exact appearance.")}
         {credit && <> <a href={credit.href} rel="license">{credit.text[locale]}</a></>}</p>
       {d.hasModel && <div className={s.actions}>
-        {live && <button type="button" onClick={() => setLive(false)}>{ja ? "画像に戻る" : "Show image"}</button>}
         {d.hasExploded && <><a href={root + "/models/" + id}>{ja?"部品を分解表示":"Explore parts"} ↗</a>
         <a href={root + "/models/" + id + "#drawing"}>{ja?"分解図を開く":"Open drawing"} ↗</a></>}
         {model && <a href={model} download onClick={() => { if (!privateView) track("project_model_downloaded",{device_id:id,locale,cta_surface:"directory"}); }}>GLB ↓</a>}
-        {d.build && <a href={"/renders/" + id + "/turntable.mp4"}>{ja?"回転動画":"Watch rotation"} ↗</a>}
       </div>}
     </div>
     <div className={s.info}>
