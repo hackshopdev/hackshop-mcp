@@ -6,6 +6,7 @@ import { renderCredit } from "@/lib/render-credits";
 import type { DirectoryCard } from "@/lib/directory-ui";
 import type { directoryDetail } from "@/lib/core/directory-query";
 import { DeviceInterest } from "../device-interest/DeviceInterest";
+import { FirstExampleLink } from "../FirstExampleLink";
 import { AgentLinks } from "./AgentLinks";
 import { DeviceSources, Features } from "./DeviceSources";
 import s from "./device.module.css";
@@ -110,7 +111,8 @@ export function DeviceSheet({item:d,items,locale,onOpen,onStep,compare,close,pri
       <DeviceInterest deviceId={id} locale={locale} onSignIn={close}/>
       <Features features={d.features} locale={locale}/>
       {detail && <div className={s.start} data-first-check={id}><h3>{ja ? "まず試すこと" : "Try this first"}</h3><p>{detail.first_step[locale]}</p>
-        {!d.build && <p className={s.note}>{ja ? "この機種のHackshop製作計画はまだありません。" : "This model has no Hackshop build plan yet."}</p>}
+        {d.build ? <FirstExampleLink id={id} locale={locale} privateView={privateView}/>
+          : <p className={s.note}>{ja ? "この機種のHackshop製作計画はまだありません。" : "This model has no Hackshop build plan yet."}</p>}
       </div>}
       {legacy && <>
         {legacy.links.length > 1 && <div className={s.projects}>{legacy.links.slice(1).map((link,i) => <a href={link.href} key={link.href+i}>{link.label} →</a>)}</div>}
