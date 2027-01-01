@@ -1,6 +1,9 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from "react";
-import { cleanIds, directoryResults, resetFilter, specialties, type DirectoryCard, type DirectoryFilter } from "@/lib/directory-ui";
+import {
+  cleanIds, directoryFields as fields, directoryQueryKeys as queryFields, directoryResults, directoryView,
+  publicDirectoryPath, resetFilter, specialties, type DirectoryCard, type DirectoryFilter, type DirectoryView,
+} from "@/lib/directory-ui";
 import type { DirectoryOptions } from "@/lib/directory-facets";
 import { featureLabel } from "@/lib/directory-labels";
 import { readFilters, toggle } from "@/lib/gadget-wall/filter";
@@ -11,6 +14,7 @@ import { piGuideFor } from "@/lib/search/match";
 import { GadgetWall } from "../gadget-wall/GadgetWall";
 import { useDeviceInterests } from "../device-interest/useDeviceInterests";
 import { SharePublic } from "../SharePublic";
+import { LanguageSwitchLink } from "../lang/LanguageSwitchLink";
 import { DeviceCompare } from "./DeviceCompare";
 import { DeviceSheet } from "./DeviceSheet";
 import s from "./directory.module.css";
@@ -21,10 +25,8 @@ const copy = {
   ja: { all: "すべて", kinds: ["ロボット","スマートグラス","ウェアラブル","製作計画","コード","3Dモデル","分解図","資料のみ"],
     option: ["カテゴリー","形状","メーカー","チップ","機能","予算（米ドル）"], sort: ["おすすめ順","名前順","価格の安い順","価格の高い順","確認日の新しい順","リポジトリ数順"] },
 };
-const fields = ["category","form","brand","chip","feature","budget"] as const;
 const sorts = ["","az","price","high","recent","repos"];
 type Entry = "link" | "history" | "card" | "browse" | "comparison" | "related";
-const queryFields = [...fields, "kind","sort"] as const;
 
 function spin(event: PointerEvent<HTMLAnchorElement>, id: string) {
   if (event.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
@@ -48,7 +50,10 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
   const [listOwner, setListOwner] = useState<string | null>(null);
   const [more, setMore] = useState(false);
   const [classic, setClassic] = useState(false);
-  const [images, setImages] = useState(false);
+  const [mode, setMode] = useState<DirectoryView>("cards");
+  const images = mode === "images";
+  const [kindsOpen, setKindsOpen] = useState(false);
+  const tabStrip = useRef<HTMLDivElement>(null);
   const [linksOpen, setLinksOpen] = useState(false);
   const [picks, setSelected] = useState<string[]>([]);
   const [shown, setShown] = useState<string[]>([]);
@@ -101,12 +106,26 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
     if (grid.current && publicGridCount) return observeDirectoryCards(grid.current, filtered, locale, cardsReported.current);
   }, [publicGridCount, filtered, locale]);
   const share = root + "/gadgets" + (comparing ? "#compare=" + shown.join(",") : current ? "#view=" + id : "");
+  const otherLocale = ja ? "en" : "ja";
+  const translation = open ? publicDirectoryPath(otherLocale,filter,mode,shown,!!privateView) : null;
+
+  useEffect(() => {
+    const strip = tabStrip.current;
+    const active = strip?.querySelector<HTMLElement>('button[aria-pressed="true"]');
+    if (!strip || !active || kindsOpen) return;
+    const bounds = strip.getBoundingClientRect();
+    const choice = active.getBoundingClientRect();
+    // Move horizontally only. A shared link should not jump past the heading.
+    if (choice.left < bounds.left + 8 || choice.right > bounds.right - 8) {
+      strip.scrollLeft += choice.left - bounds.left - (bounds.width - choice.width) / 2;
+    }
+  }, [filter.kind, privateView, kindsOpen, classic]);
 
   useEffect(() => {
     function sync(event?: Event) {
       entry.current = event && history.state?.directoryDialog ? "history" : "link";
       const url = new URL(location.href);
-      setImages(url.searchParams.get("layout") === "images");
+      setMode(directoryView(url.searchParams.get("layout")));
       const chosen = cleanIds(url.hash, items);
       setShown(chosen);
       if (chosen.length > 1) setSelected(chosen);
@@ -157,10 +176,10 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
     if (modal) modal.scrollTop = 0;
     if (current && !privateView) track("directory_device_opened", {
       device_id: current.id, locale, has_model: current.hasModel, has_build: current.build,
-      entry: entry.current, device_form: current.form, layout: images ? "images" : "cards",
+      entry: entry.current, device_form: current.form, layout: mode,
     });
     if (comparing && !privateView) track("directory_comparison_opened", { count: shown.length, locale, entry: entry.current });
-  }, [id, open, current, comparing, shown.length, locale, privateView, images]);
+  }, [id, open, current, comparing, shown.length, locale, privateView, mode]);
 
   // The toolbar sticks while its panel and the first row scroll away.
   // Move only for a direct choice so Back can restore the reader's place.
@@ -171,14 +190,14 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
       if (start.isConnected) start.scrollIntoView({ block: "start", behavior: "instant" });
     });
   }
-  function layout(compact: boolean) {
-    if (compact === images) return;
-    setImages(compact);
+  function layout(value: DirectoryView) {
+    if (value === mode) return;
+    setMode(value);
     const url = new URL(location.href);
-    if (compact) url.searchParams.set("layout", "images");
+    if (value !== "cards") url.searchParams.set("layout", value);
     else url.searchParams.delete("layout");
     history.replaceState(history.state, "", url.pathname + url.search + url.hash);
-    if (!privateView && !query) track("directory_layout_changed", { locale, layout: compact ? "images" : "cards" });
+    if (!privateView && !query) track("directory_layout_changed", { locale, layout: value });
   }
   function refresh(patch: Partial<DirectoryFilter>, all = false) {
     if (!more || all || "kind" in patch || "sort" in patch) revealStart();
@@ -273,14 +292,17 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
         </label>
         <button type="button" className={more && privateView ? s.options + " ph-no-capture ph-mask" : s.options}
           aria-expanded={more} aria-controls="more-hardware"
-          onClick={() => { setMore(!more); revealStart(true); }}>
+          onClick={() => { setKindsOpen(false); setMore(!more); revealStart(true); }}>
           <svg width="18" height="18" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M2 6h8m4 0h4M2 14h4m4 0h8"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></svg>
           {more ? resultLabel : filterLabel}</button>
         <select value={filter.sort} aria-label={ja ? "並べ替え" : "Sort devices"} onChange={e => refresh({sort:e.target.value})}>
           {sorts.map((k,i) => <option value={k} key={k}>{l.sort[i]}</option>)}
         </select>
       </div>
-      <div className={s.tabs}>
+      <div className={s.kinds} data-expanded={kindsOpen}>
+      <div className={s.tabs} ref={tabStrip} id="directory-kinds" onClick={e => {
+        if ((e.target as Element).closest("button")) setKindsOpen(false);
+      }}>
         <button type="button" aria-pressed={!filter.kind && !privateView} onClick={() => { setPrivate(""); refresh({kind:""}); }}>{l.all}</button>
         {specialties.map((kind,i) => <button type="button" key={kind} aria-pressed={filter.kind === kind && !privateView}
           onClick={() => { setPrivate(""); refresh({kind:filter.kind === kind ? "" : kind}); }}>
@@ -288,6 +310,14 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
         </button>)}
         <span className={s.rule}/>
         {myFilters}
+      </div>
+      <button className={s.expand} type="button" aria-controls="directory-kinds" aria-expanded={kindsOpen}
+        aria-label={kindsOpen ? (ja ? "分類を閉じる" : "Collapse categories") : (ja ? "分類をすべて表示" : "Show all categories")}
+        onClick={() => { setKindsOpen(!kindsOpen); setMore(false); revealStart(); }}>
+        <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" fill="none" aria-hidden="true">
+          <path d={kindsOpen ? "M5 12l5-5 5 5" : "M5 8l5 5 5-5"} />
+        </svg>
+      </button>
       </div>
     </section>
     <div id="more-hardware" className={s.more} hidden={!more}>
@@ -320,15 +350,20 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
       {privateView && <span data-private="" className="ph-no-capture ph-mask">{privateView==="own" ? (ja?"持っている":"I own") : (ja?"ほしい":"I want")}</span>}
       {Boolean(query || filter.kind || extra || privateView) && reset}
       <div className={s.layouts} role="group" aria-label={ja ? "表示形式" : "Display layout"}>
-        <button type="button" aria-pressed={!images} onClick={() => layout(false)}>
+        <button type="button" data-layout-mode="cards" aria-pressed={mode === "cards"} onClick={() => layout("cards")}>
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
             <rect x="1" y="2" width="6" height="8" rx="1"/><rect x="9" y="2" width="6" height="8" rx="1"/><path d="M1 13h6m2 0h6"/>
-          </svg>{ja ? "カード" : "Cards"}
+          </svg><span>{ja ? "カード" : "Cards"}</span>
         </button>
-        <button type="button" aria-pressed={images} onClick={() => layout(true)}>
+        <button type="button" data-layout-mode="images" aria-pressed={images} onClick={() => layout("images")}>
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
             <path d="M1 1h4v4H1zM6 1h4v4H6zM11 1h4v4h-4zM1 6h4v4H1zM6 6h4v4H6zM11 6h4v4h-4zM1 11h4v4H1zM6 11h4v4H6zM11 11h4v4h-4z"/>
-          </svg>{ja ? "画像" : "Images"}
+          </svg><span>{ja ? "画像" : "Images"}</span>
+        </button>
+        <button type="button" data-layout-mode="list" aria-pressed={mode === "list"} onClick={() => layout("list")}>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
+            <path d="M1 3h3m2 0h9M1 8h3m2 0h9M1 13h3m2 0h9"/>
+          </svg><span>{ja ? "リスト" : "List"}</span>
         </button>
       </div>
     </div>
@@ -340,7 +375,7 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
       {help ? <p>{help.message} <a href={help.href}>{help.label}</a></p> :
         <p>{privateView && !query && !extra ? (ja ? "機器の詳細で「持っている」または「ほしい」を選ぶと、ここに表示されます。" : "Open a device and choose “I own this” or “I want this” to save it here.") :
         (ja ? "条件に合う機器がありません。" : "No devices match these filters.")}</p>}{reset}
-    </div> : <ul className={images ? s.grid + " " + s.images : s.grid} ref={grid}>{results.map((d,n) =>
+    </div> : <ul className={mode === "cards" ? s.grid : s.grid + " " + s[mode]} ref={grid}>{results.map((d,n) =>
       <li className={s.tile} key={d.id} data-id={d.id} data-chosen={selected.includes(d.id) || undefined}>
         <a href={d.href} onClick={e => inspect(e,d.id)} aria-haspopup="dialog" data-directory-open={d.id}
           onPointerMove={d.legacy?.spins ? e => spin(e,d.id) : undefined}
@@ -361,7 +396,7 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
         </div>}
         {!images && <div className={s.bottom}><span>{d.price || (d.repoCount ? (ja ? "コード " + d.repoCount + "件" : d.repoCount + (d.repoCount === 1 ? " repo" : " repos")) : (ja ? "資料あり" : "Reference"))}</span>
         <button type="button" aria-pressed={selected.includes(d.id)} aria-label={compareLabel + " " + d.title} onClick={() => choose(d.id)}>
-          <b aria-hidden="true">{selected.includes(d.id) ? "✓" : "+"}</b>{compareLabel}</button></div>}
+          <b aria-hidden="true">{selected.includes(d.id) ? "✓" : "+"}</b><span>{compareLabel}</span></button></div>}
       </li>)}</ul>}
     </div>}
     <p className={s.caption}>{ja ? "価格は参考価格または概算です。掲載画像には説明用のイラストが含まれます。正確な仕様と価格は各機種の出典をご確認ください。" :
@@ -396,6 +431,9 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
             <button type="button" aria-label={ja?"前の機器":"Previous device"} disabled={pool.length===1} onClick={() => step(-1)}>‹</button>
             <span>{index+1} / {pool.length}</span>
             <button type="button" aria-label={ja?"次の機器":"Next device"} disabled={pool.length===1} onClick={() => step(1)}>›</button></>}</div>
+          {translation && <LanguageSwitchLink className={s.language} to={otherLocale} href={translation}>
+            {ja ? "EN" : "日本語"}
+          </LanguageSwitchLink>}
           <SharePublic path={share} />
           <button autoFocus type="button" aria-label={ja?"閉じる":"Close"} onClick={close}>×</button>
         </div>
