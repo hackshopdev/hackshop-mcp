@@ -22,7 +22,7 @@ export function BoardBuyLinks({ deviceId, buyUrl, priceLabel }: {
           <ul className={styles.list}>
             {domestic.map((entry) => (
               <li key={entry.url}>
-                <a href={entry.url} target="_blank" rel="noreferrer" data-shop-device={deviceId} data-buy-link="jp">
+                <a href={entry.url} target="_blank" rel="noreferrer" data-shop-device={deviceId} data-shop-kind="board" data-buy-link="jp">
                   {entry.seller}で見る：{entry.product} ↗
                 </a>
                 <span className={styles.meta}>
@@ -38,7 +38,7 @@ export function BoardBuyLinks({ deviceId, buyUrl, priceLabel }: {
           <h3>海外ショップ（米ドル表示）</h3>
           {hint && <p>{hint}</p>}
           <p>
-            <a href={buyUrl} target="_blank" rel="noreferrer" data-shop-device={deviceId} data-buy-link="overseas">{overseasStoreLabel(buyUrl)} ↗</a>
+            <a href={buyUrl} target="_blank" rel="noreferrer" data-shop-device={deviceId} data-shop-kind="board" data-buy-link="overseas">{overseasStoreLabel(buyUrl)} ↗</a>
             {usd && <span className={styles.meta}> ボード参考価格 {usd}（米ドル）</span>}
           </p>
         </>

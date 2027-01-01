@@ -75,15 +75,20 @@ export function GetPartsPanel({
                   {part.required ? null : <span className={styles.optional}> (optional)</span>}
                 </div>
                 <p className={styles.note}>{part.note}</p>
-                {url ? (
+                {url && part.kind === "printed" ? (
+                  <a className={styles.link} href={url} download
+                    onClick={() => track("stand_downloaded", { device_id: plan.device_id, format: "stl" })}>
+                    Download STL
+                  </a>
+                ) : url ? (
                   <a
                     className={styles.link}
-                    href={url} data-shop-device={plan.device_id}
+                    href={url} data-shop-device={plan.device_id} data-shop-kind={part.kind}
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => track("part_link_clicked", { device_id: plan.device_id, kind: part.kind })}
                   >
-                    {capacity?.primary ?? (part.kind === "printed" ? "Print files" : part.buy_url ? "View" : "Find")} on {hostOf(url)}
+                    {capacity?.primary ?? (part.buy_url ? "View" : "Find")} on {hostOf(url)}
                   </a>
                 ) : part.kind === "printed" ? (
                   <a className={styles.link} href="#step-print">
@@ -91,7 +96,7 @@ export function GetPartsPanel({
                   </a>
                 ) : null}
                 {capacity && <> · <a href={capacity.url} className={styles.link} target="_blank" rel="noreferrer"
-                  data-shop-device={plan.device_id} onClick={() => track("part_link_clicked", { device_id: plan.device_id, kind: part.kind })}>
+                  data-shop-device={plan.device_id} data-shop-kind="board" onClick={() => track("part_link_clicked", { device_id: plan.device_id, kind: part.kind })}>
                   {capacity.alternate} on {hostOf(capacity.url)}
                 </a></>}
               </div>

@@ -128,6 +128,29 @@ export function sellerClick(href: string, pathname: string, device?: string | nu
   } catch { return null; }
 }
 
+// A kit may show a standalone cable or adapter alongside boards. Those are
+// public catalog accessories, never a viewer's own inventory or search text.
+const KIT_PARTS = new Set(["usb-c-data-cable", "cp2102-usb-uart-adapter"]);
+
+export function sellerOffer(element: AttributeReader, pathname: string): Properties | null {
+  const href = element.getAttribute("href") ?? "";
+  const device = element.getAttribute("data-shop-device");
+  const part = element.getAttribute("data-shop-part");
+  const kind = element.getAttribute("data-shop-kind");
+  if (part && (!KIT_PARTS.has(part) || device || kind !== "part")) return null;
+  const seller = sellerClick(href, pathname, device);
+  if (!seller) return null;
+  const props: Properties = { ...seller };
+  if (part) props.part_id = part;
+  if (kind === "part" || kind === "board") {
+    props.offer_kind = kind;
+    const path = new URL(href).pathname;
+    props.link_type = (seller.seller.startsWith("amazon") && /^\/s(?:\/|$)/.test(path))
+      || (seller.seller === "ebay" && /^\/sch(?:\/|$)/.test(path)) ? "search" : "listing";
+  }
+  return props;
+}
+
 const PLAN_PREVIEWS = new Set([
   "top", "end", "planner", "model", "gallery", "gallery_inspector", "gadget_wall", "device", "new", "template", "board_checker",
 ]);
@@ -152,6 +175,13 @@ export function visibleActions(send: NavSend, pathname: string) {
   const seen = new Set<string>();
   return (element: AttributeReader, ratio: number) => {
     if (ratio < 0.5) return;
+    if (element.getAttribute("data-compact-saved") === "yes") {
+      const ja = /^\/ja(?:\/|$)/.test(pathname);
+      if (seen.has("saved") || element.getAttribute("href") !== (ja ? "/ja/projects" : "/projects")) return;
+      seen.add("saved");
+      send("saved_builds_link_viewed", { locale: ja ? "ja" : "en", cta_surface: "compact_header" });
+      return;
+    }
     const offer = element.getAttribute("data-checklist-offer");
     if (offer) {
       const route = /^(\/ja)?\/(devices|build)\/([a-z0-9-]{1,85})$/.exec(pathname);
@@ -183,13 +213,11 @@ export function visibleActions(send: NavSend, pathname: string) {
       send("agenda_preview_viewed", { locale: pathname.startsWith("/ja/") ? "ja" : "en" });
       return;
     }
-    const device = element.getAttribute("data-shop-device");
-    if (!device) return;
-    const props = sellerClick(element.getAttribute("href") ?? "", pathname, device);
-    if (!props?.device_id) return;
-    const key = props.seller + ":" + props.device_id;
+    const props = sellerOffer(element, pathname);
+    if (!props || !(props.device_id || props.part_id)) return;
+    const key = [props.seller, props.device_id, props.part_id, props.offer_kind, props.link_type].join(":");
     if (seen.has(key)) return;
     seen.add(key);
-    send("seller_link_viewed", { ...props, device_id: props.device_id });
+    send("seller_link_viewed", props);
   };
 }

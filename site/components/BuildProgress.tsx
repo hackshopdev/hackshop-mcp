@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { PiStartup } from "./PiStartup";
+import { WavesharePartsCheck } from "./WaveshareModelCheck";
 import { track } from "@/lib/analytics";
 import { hardwareSteps } from "@/lib/japanese/HardwareSteps";
 import type { PartStatus, Project } from "@/lib/projects/types";
@@ -79,6 +80,9 @@ export function BuildProgress({ project, steps, locale, localizedTitles = false,
             <div className={styles.board} data-board-status={status}>
               <div>
                 <strong>{board.name}</strong>
+                {project.device_ids.length === 1 && (
+                  <WavesharePartsCheck deviceId={project.device_ids[0]} locale={locale} />
+                )}
                 <p aria-live="polite">
                   {ja ? `必須部品のうち手元にあるもの ${have} / ${required} 個` : `${have} of ${required} required parts in hand`}
                   {ordered > 0 && (ja ? `・注文済み ${ordered} 個` : ` · ${ordered} ordered`)}

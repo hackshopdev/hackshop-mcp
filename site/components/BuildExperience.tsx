@@ -389,7 +389,7 @@ function PartLink({
     return (
       <a
         className={compact ? styles.smallButton : styles.secondaryButton}
-        href={url}
+        href={url} download
         onClick={() => track("stand_downloaded", { device_id: plan.device_id, format: "stl" })}
       >
         STL file
@@ -408,7 +408,7 @@ function PartLink({
       href={href}
       target="_blank"
       rel="noreferrer"
-      data-shop-device={plan.device_id}
+      data-shop-device={plan.device_id} data-shop-kind={part.kind}
       onClick={() => track("part_link_clicked", { device_id: plan.device_id, kind: part.kind })}
     >
       {text}

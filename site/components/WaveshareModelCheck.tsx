@@ -12,6 +12,27 @@ export function waveshareModel(deviceId: string) {
   return models.find(row => row.deviceId === deviceId) ?? null;
 }
 
+/** A save from a guide can skip the board comparison entirely. Keep the
+ * saved checklist intact when a reader previews the other model. */
+export function WavesharePartsCheck({ deviceId, locale }: { deviceId: string; locale: "en" | "ja" }) {
+  const current = waveshareModel(deviceId);
+  if (!current) return null;
+  const other = models.find(row => row.deviceId !== current.deviceId);
+  if (!other) return null;
+  const ja = locale === "ja";
+  return (
+    <p data-model-preflight={current.suffix}>
+      {ja
+        ? `箱や販売ページで型番の末尾を確認します。この手順は「${current.suffix}」（フラッシュ${current.memory} MB）用です。`
+        : `Check the model suffix on the box or listing. This plan is for the ${current.suffix} (${current.memory} MB flash).`}
+      <br />
+      <Link href={(ja ? "/ja" : "") + "/build/" + other.deviceId} prefetch={false} data-plan-preview="model">
+        {ja ? `末尾が「${other.suffix}」ならこちらの手順へ` : `Ends in ${other.suffix}? See that plan`} →
+      </Link>
+    </p>
+  );
+}
+
 export function WaveshareModelCheck({ deviceId, locale, surface }: {
   deviceId: string;
   locale: "en" | "ja";

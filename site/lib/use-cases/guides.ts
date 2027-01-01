@@ -196,7 +196,7 @@ export const GUIDES: Record<UseCaseSlug, Guide> = {
           "画面を実際に使う位置に置きます。スタンドを作る前に、いつもの椅子に座って短く質問します。"),
         check: t("Read the reply from your seat without picking up the board. Add movement only after this works.", "本体を手に取らなくても返事が読めることを確かめてから、動きを加えます。"),
         action: link("/uses/desk-buddy", "Build a desk companion", "机の相棒を作る"),
-        more: link("/muse/stackchan", "See the moving K151 kit", "スタックチャンの設定と復旧手順", "/ja/resources/stackchan-muse"),
+        more: link("/muse/stackchan", "Check K151 hardware and setup", "スタックチャンの設定と復旧手順", "/ja/resources/stackchan-muse"),
       },
       {
         id: "pocket", fit: t("Carry it", "ポケットに入れる"), name: t("M5Stack StopWatch or Waveshare 1.75C", "M5Stack StopWatchとWaveshare 1.75C"),
@@ -276,7 +276,7 @@ export const GUIDES: Record<UseCaseSlug, Guide> = {
           "Home AssistantのダッシュボードでAssistを開きます。すでにAssistに公開している照明について「台所の照明はついている？」などと入力します。"),
         check: t("Compare the answer with the actual light. If you want voice, test the phone microphone and spoken replies separately. A successful browser sound test verifies neither.",
           "実際の照明と答えが合うか確認します。声で使う場合はスマホのマイクと返事の読み上げも別々に確認します。テスト音だけで分かるのは、このブラウザの音の出力先です。"),
-        action: link("https://www.home-assistant.io/voice_control/", "Try Assist on your dashboard", "Assistの公式ガイド（英語）"),
+        action: link("https://www.home-assistant.io/voice_control/", "Read the Assist setup guide", "Assistの公式ガイド（英語）"),
         more: link("https://www.home-assistant.io/voice_control/android/", "Use Assist on Android", "Androidで試す（英語）"),
       },
       {

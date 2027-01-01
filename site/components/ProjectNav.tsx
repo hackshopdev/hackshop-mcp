@@ -16,18 +16,18 @@ type Variant = "inline" | "panel";
 // "My builds" (with a count of builds saved in this browser) and Sign in.
 // Rendered in the header row and again in the mobile menu panel.
 export function ProjectNav({
+  count,
   className,
   variant = "inline",
   onNavigate,
   locale = "en",
 }: {
+  count: number;
   className?: string;
   variant?: Variant;
   onNavigate?: () => void;
   locale?: "en" | "ja";
 }) {
-  const count = useLocalProjectCount();
-
   return (
     <div className={`${variant === "panel" ? styles.projectPanel : styles.projectInline} ${className ?? ""}`}>
       <Link
@@ -47,14 +47,29 @@ export function ProjectNav({
   );
 }
 
-function useLocalProjectCount(): number {
+// One subscription for the desktop row, compact shortcut and menu.
+export function useLocalProjectCount(pathname: string | null) {
   const { userId } = useUser();
-  const [count, setCount] = useState(0);
+  const [builds, setBuilds] = useState({ count: 0, atEntry: false });
   useEffect(() => {
-    setCount(listLocalProjects(userId).length);
-    return watchLocalProjects(projects => setCount(projects.length), userId);
-  }, [userId]);
-  return count;
+    const refresh = () => {
+      const count = listLocalProjects(userId).length;
+      setBuilds({ count, atEntry: count > 0 });
+    };
+    refresh();
+    // A first save writes to storage just before navigating to the new
+    // checklist. Update the menu count, but don't flash a return link.
+    const unsubscribe = watchLocalProjects(projects => setBuilds(previous => ({
+      count: projects.length,
+      atEntry: previous.atEntry && projects.length > 0,
+    })), userId);
+    window.addEventListener("pageshow", refresh);
+    return () => {
+      unsubscribe();
+      window.removeEventListener("pageshow", refresh);
+    };
+  }, [userId, pathname]);
+  return builds;
 }
 
 function AuthControls({ variant, locale }: { variant: Variant; locale: "en" | "ja" }) {

@@ -132,7 +132,10 @@
   "fitbit-versa": {
     "detail": "First-generation Versa with its rounded cushion case, left back button and two right buttons.",
     "detailJa": "初代 Fitbit Versa。丸みのある正方形のケース、左側面の戻るボタン、右側面の2個のボタンを再現しています。",
-    "source": "https://www.fitbit.com/content/assets/help/manuals/manual_versa_en_US.pdf"
+    "source": "https://storage.googleapis.com/support-kms-prod/aPbS6cdkChepr3Xoz8DQ3B5hbFEj7Sh0Bo3l",
+    "sourceJa": "https://storage.googleapis.com/support-kms-prod/IgJmm6CXhS07xhO75VVWEqrkPiAr5pIE2MCe",
+    "sourceLabel": "Fitbit Versa user manual (PDF)",
+    "sourceLabelJa": "Fitbit Versa ユーザーマニュアル（PDF）"
   },
   "freenove-fnk0104b": {
     "detail": "FNK0104B with four exposed mounting holes, a 2.8-inch capacitive LCD, rear microSD and an etched PCB antenna. The 4:3 sensor log is illustrative.",

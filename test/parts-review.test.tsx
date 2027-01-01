@@ -19,6 +19,34 @@ const sample = [
 const fail = () => { throw new Error("no automatic state changes"); };
 
 describe("One first action after a save", () => {
+  it.each(["ja", "en"] as const)("checks the exact Waveshare suffix on the first saved task without changing parts in %s", locale => {
+    const family = "waveshare-esp32-s3-touch-amoled-1-75";
+    for (const cased of [true, false]) {
+      const device = family + (cased ? "c" : "");
+      const other = family + (cased ? "" : "c");
+      const plan = buildPlanForDevice(device)!;
+      const project = createProjectFromPlan({ plan, idea: "private description" });
+      const render = (row: Project) => renderToStaticMarkup(createElement(BuildProgress, {
+        project: row, steps: plan.steps, locale, onPartsReady: fail, parts: plan.parts, onPartStatus: fail,
+      }));
+      const plain = render(project);
+      const alternate = (locale === "ja" ? "/ja" : "") + "/build/" + other;
+      const own = cased ? "1.75C" : "1.75";
+      expect(plain).toContain(`data-model-preflight="${own}"`);
+      expect(plain).toContain(cased ? "32 MB" : "16 MB");
+      expect(plain).toContain(locale === "ja" ? "型番の末尾" : "model suffix");
+      expect(plain).toContain('href="' + alternate + '"');
+      expect(plain).toContain('data-plan-preview="model"');
+      expect(plain).not.toContain('href="' + (locale === "ja" ? "/ja" : "") + "/build/" + device + '"');
+      expect(plain.indexOf("data-model-preflight")).toBeLessThan(plain.indexOf('<button type="button"'));
+      expect(plain).not.toContain("private description");
+      expect(plain).not.toContain('checked=""');
+      expect(plain).not.toContain("board.sh");
+      expect(render({ ...project, parts: { board: "ordered" } })).toContain(`data-model-preflight="${own}"`);
+      expect(render({ ...project, checklist: { ...project.checklist, parts: true } })).not.toContain("data-model-preflight");
+    }
+  });
+
   it("counts the quantities in the current plan, excluding retired and optional items and keeping orders distinct", () => {
     const r = reviewParts(sample, { board: "ordered", retired: "have", case: "have" });
     expect(r).toMatchObject({ required: 3, have: 0, ordered: 1, board: sample[0] });
@@ -36,6 +64,7 @@ describe("One first action after a save", () => {
     }));
     const open = render(draft);
     expect(open).toContain("Model X");
+    expect(open).not.toContain("data-model-preflight");
     expect(open).toContain('data-board-status="need"');
     expect(open).toContain('href="#parts"');
     expect(open).not.toContain("private description");

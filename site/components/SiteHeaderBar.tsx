@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type PointerEvent } from "react";
 import {
   COMMUNITY_LINK,
+  compactSavedHref,
   HEADER_CTA,
   NAV_GROUPS,
   navCurrent,
@@ -17,7 +18,7 @@ import {
 import { navLinkAttrs } from "@/lib/ui/nav-analytics";
 import { dismissOnEscapeOrOutside, hoverPanel, leavePanel, pressPanel, type OpenPanel } from "@/lib/ui/nav-disclosure";
 import { LanguageLink } from "./japanese/LanguageLink";
-import { ProjectNav } from "./ProjectNav";
+import { ProjectNav, useLocalProjectCount } from "./ProjectNav";
 import styles from "./SiteHeader.module.css";
 
 type NavMode = "inline" | "menu";
@@ -48,6 +49,9 @@ export function SiteHeaderBar({ locale, showCta }: { locale: Locale; showCta: bo
   const pathname = usePathname();
   const copy = COPY[locale];
   const [mode, setMode] = useState<NavMode | null>(null);
+  const builds = useLocalProjectCount(pathname);
+  const { count } = builds;
+  const saved = compactSavedHref(locale, pathname, builds, showCta && mode === "menu");
   const [open, setOpen] = useState<OpenPanel>(null);
   const openId = open?.id ?? null;
   const headerRef = useRef<HTMLElement | null>(null);
@@ -126,7 +130,7 @@ export function SiteHeaderBar({ locale, showCta }: { locale: Locale; showCta: bo
 
   return (
     <header className={styles.header} data-site-header ref={headerRef}>
-      <div className={styles.inner} ref={innerRef} data-nav={mode ?? undefined}>
+      <div className={styles.inner} ref={innerRef} data-nav={mode ?? undefined} data-saved-link={saved ? "yes" : undefined}>
         <Link className={styles.brand} href={locale === "ja" ? "/ja" : "/"} aria-label={copy.home} onClick={closeAll} data-header-brand>
           <span className={styles.mark} aria-hidden="true" />
           hackshop
@@ -175,7 +179,7 @@ export function SiteHeaderBar({ locale, showCta }: { locale: Locale; showCta: bo
           </nav>
           <div className={styles.utilities} data-header-utilities>
             <LanguageLink to={locale === "ja" ? "en" : "ja"} />
-            <ProjectNav locale={locale} />
+            <ProjectNav locale={locale} count={count} />
           </div>
         </div>
         <Link
@@ -189,16 +193,35 @@ export function SiteHeaderBar({ locale, showCta }: { locale: Locale; showCta: bo
         >
           <SearchIcon />
         </Link>
+        {saved && (
+          <Link
+            href={saved}
+            onClick={closeAll}
+            prefetch={false}
+            data-compact-saved="yes"
+            className={styles.saved}
+            aria-label={locale === "ja" ? "保存済みの工作" : "Saved builds"}
+            {...navLinkAttrs("header", "Saved builds", locale)}
+          >
+            {locale === "ja" ? "保存済み" : "Saved"}
+          </Link>
+        )}
         {showCta ? (
           <Link
             className={styles.cta}
             href={navHref(HEADER_CTA, locale)}
             onClick={closeAll}
+            aria-label={saved ? HEADER_CTA.label[locale] : undefined}
             data-testid="header-start-build"
             data-header-cta
             {...navLinkAttrs("header", HEADER_CTA.label.en, locale)}
           >
-            {HEADER_CTA.label[locale]}
+            {saved ? (
+              <>
+                <span className={styles.startFull}>{HEADER_CTA.label[locale]}</span>
+                <span className={styles.startShort}>{locale === "ja" ? "始める" : "Start"}</span>
+              </>
+            ) : HEADER_CTA.label[locale]}
           </Link>
         ) : null}
         <button
@@ -218,7 +241,7 @@ export function SiteHeaderBar({ locale, showCta }: { locale: Locale; showCta: bo
       <div id="site-menu" ref={menuRef} className={styles.menu} hidden={openId !== MENU} data-disclosure={MENU} data-header-menu>
         <nav aria-label={copy.menu} className={styles.menuNav}>
           <div className={styles.menuUtilities}>
-            <ProjectNav locale={locale} variant="panel" onNavigate={closeAll} />
+            <ProjectNav locale={locale} count={count} variant="panel" onNavigate={closeAll} />
             <LanguageLink to={locale === "ja" ? "en" : "ja"} />
           </div>
           <div className={styles.menuGroups}>

@@ -28,7 +28,7 @@ export function TrackedLink({
   const data = { "data-uses-cta": cta, ...(target ? { "data-uses-target": target } : {}) };
   if (isExternal(href)) {
     return (
-      <a href={href} data-shop-device={cta === "buy" ? deviceId : undefined} className={className} rel="noopener" {...data}>
+      <a href={href} data-shop-device={cta === "buy" ? deviceId : undefined} data-shop-kind={cta === "buy" ? "board" : undefined} className={className} rel="noopener" {...data}>
         {children}
       </a>
     );
