@@ -250,7 +250,7 @@ function BoardCard({ row }: { row: MuseBoardRow }) {
       <div className={ui.pillRow}>
         <span className={row.tier === "full-ui" ? ui.pillAccent : ui.pill}>{plainTierLabel(row.tier) ?? row.tierLabel}</span>
         <span className={ui.pill}>{row.priceLabel}</span>
-        <StockPill stock={row.device.stock} short />
+        <StockPill stock={row.device.stock} deviceId={row.device.id} short />
       </div>
       <p className={styles.boardFeatures}>{featureChips(row).join(" · ") || "Status light and button"}</p>
     </article>

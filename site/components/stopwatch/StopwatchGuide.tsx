@@ -8,6 +8,7 @@ import { StartBuildButton } from "@/components/StartBuildButton";
 import { TellMyAgent } from "@/components/TellMyAgent";
 import { buildWithAgentPrompt } from "@/lib/agent-prompts";
 import { pageMetadata } from "@/lib/page-metadata";
+import { japaneseBoardOffer, japaneseDate, yen } from "@/lib/japanese-sellers";
 import { StopwatchLink } from "./StopwatchLink";
 import { StopwatchProjects } from "./StopwatchProjects";
 import { StopwatchProjectsVideo } from "./StopwatchProjectsVideo";
@@ -20,10 +21,13 @@ const deviceId = "m5stack-stopwatch";
 const paths = { en: "/muse/stopwatch", ja: "/ja/muse/stopwatch" };
 const image = "/renders/m5stack-stopwatch/hero.webp";
 const build = "/build/m5stack-stopwatch";
-const jpShop = "https://www.switch-science.com/products/11200";
+const localListing = japaneseBoardOffer(deviceId)!;
+const jpShop = localListing.url;
+const localDate = new Intl.DateTimeFormat("en-US", {
+  day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+}).format(new Date(localListing.checked));
 const m5Shop = "https://shop.m5stack.com/products/m5stack-stopwatch-dev-kit-esp32-s3";
-// Both seller pages checked on this date: M5Stack US$45.00 in stock (JSON-LD),
-// Switch Science ¥8,404 tax included, sold out. Keep in step with catalog.json notes.
+// Date of the M5Stack listing in catalog.json. The local shop has its own check.
 export const STOPWATCH_PRICE_CHECKED = "2026-12-15";
 const cad = "https://github.com/m5stack/M5_Hardware/tree/58c395cc375090179de89389dbd74b2b558e4f3c/Products/C152_StopWatch/Structures";
 
@@ -74,14 +78,14 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
           <BoardFirstLook id={deviceId} locale={locale} />
           <div className={styles.buyBox} id="buy">
             {ja ? <>
-              <p className={styles.buyPrice}>国内参考価格 ¥8,404<small>（税込）</small></p>
+              <p className={styles.buyPrice}>国内参考価格 {yen(localListing.priceJpy)}<small>（税込）</small></p>
               <StopwatchLink action="part_link_clicked" locale={locale} className={styles.buyPrimary} href={jpShop}>スイッチサイエンスで見る ↗</StopwatchLink>
-              <p className={styles.buyNote}>2026年12月15日時点で<strong>在庫切れ</strong>。入荷待ちの間は、M5Stack公式ストア（海外発送・米ドル表示）で US$45、在庫あり（同日確認）。</p>
+              <p className={styles.buyNote}>{japaneseDate(localListing.checked)}時点で<strong>{localListing.inStock ? "在庫あり" : "在庫切れ"}</strong>。M5Stack公式ストア（海外発送・米ドル表示）では US$45（{japaneseDate(STOPWATCH_PRICE_CHECKED)}確認）。</p>
               <StopwatchLink action="part_link_clicked" locale={locale} className={styles.buySecondary} href={m5Shop}>M5Stack公式ストアで見る（米ドル表示・海外ショップ） ↗</StopwatchLink>
             </> : <>
               <p className={styles.buyPrice}>$45<small> board only</small></p>
               <StopwatchLink action="part_link_clicked" locale={locale} className={styles.buyPrimary} href={m5Shop}>Buy from M5Stack ↗</StopwatchLink>
-              <p className={styles.buyNote}>M5Stack price and stock checked Dec 15, 2026. Cable and shipping extra. In Japan: <a href={jpShop} hrefLang="ja">Switch Science</a> lists it at ¥8,404 but was sold out on the same date.</p>
+              <p className={styles.buyNote}>M5Stack price and stock checked Dec 15, 2026. Cable and shipping extra. In Japan, <a href={jpShop} hrefLang="ja" data-shop-device={deviceId} data-shop-kind="board">Switch Science</a> listed this model at {yen(localListing.priceJpy)} ({localListing.inStock ? "in stock" : "sold out"} on {localDate}).</p>
             </>}
           </div>
           <p>{ja ? "標準のWi-Fi版では右上の青ボタンを押して話し、丸い画面でMuseの返事を読めます。通話版やBLE版では左上の黄ボタンで話します。" : "Hold blue at the top right to talk on the standard Wi-Fi build, or yellow at the top left on live-call and BLE builds. Read Muse’s reply on the round touchscreen."}</p>

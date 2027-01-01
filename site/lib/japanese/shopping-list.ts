@@ -5,13 +5,17 @@ import { amazonJapanSearch, japaneseDate, japanesePartSellersFor, japaneseSeller
 
 export type JapaneseOffer = JapaneseSeller | JapanesePartSeller;
 
+function countedOffer(offer: JapaneseOffer): boolean {
+  return offer.inStock && !("alternative" in offer && offer.alternative);
+}
+
 export interface JapaneseListItem {
   id: string;
   name: string;
   qty: number;
   required: boolean;
   kind: "board" | "part" | "printed";
-  /** Checked Japanese shops, in stock and cheapest first. */
+  /** The specified item comes first. Other packages are disclosed separately. */
   offers: JapaneseOffer[];
   /** Amazon.co.jp search, only when no Japanese shop was checked. Results unchecked. */
   searchUrl: string | null;
@@ -47,11 +51,11 @@ export function japaneseShoppingList(plan: BuildPlan): JapaneseList {
     };
   });
   const required = items.filter((item) => item.required);
-  const missing = required.filter((item) => !item.offers[0]?.inStock);
+  const missing = required.filter((item) => !item.offers.some(countedOffer));
   return {
     items,
     missing: missing.map((item) => item.name),
-    totalJpy: missing.length ? null : required.reduce((sum, item) => sum + item.offers[0].priceJpy * item.qty, 0),
+    totalJpy: missing.length ? null : required.reduce((sum, item) => sum + item.offers.find(countedOffer)!.priceJpy * item.qty, 0),
   };
 }
 
@@ -64,13 +68,13 @@ export function offerDetail(offer: JapaneseOffer): string {
 export function japaneseListText(plan: BuildPlan, missing?: ReadonlySet<string>): string {
   const { items, totalJpy } = japaneseShoppingList(plan);
   const rows = items.filter(item => !missing || missing.has(item.id)).map((item) => {
-    const lines = item.offers.map((offer) => `  ${offer.seller}：${offer.product} ${offerDetail(offer)}\n  ${offer.url}`);
+    const lines = item.offers.map((offer) => `  ${"alternative" in offer && offer.alternative ? "別仕様（合計に含めない） " : ""}${offer.seller}：${offer.product} ${offerDetail(offer)}\n  ${offer.url}`);
     if (item.searchUrl) lines.push(`  Amazon.co.jpで検索：${item.searchUrl}`);
     if (item.searchUrl && !item.overseasUrl && item.kind === "board") {
       const selection = sellerSelection(plan.device_id, "ja");
       if (selection) lines.push("  " + selection);
     }
-    if (!item.offers.some(offer => offer.inStock) && item.overseasUrl) {
+    if (!item.offers.some(countedOffer) && item.overseasUrl) {
       const capacity = item.kind === "board" ? sellerCapacity(plan.device_id) : undefined;
       const hint = item.kind === "board" && sellerSelection(plan.device_id, "ja");
       if (capacity) lines.push(`  ${capacity.primary}：${item.overseasUrl}`, `  ${capacity.alternate}：${capacity.url}`);

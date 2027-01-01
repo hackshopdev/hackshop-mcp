@@ -38,6 +38,7 @@ import { useProjectSave } from "@/lib/ui/use-project-save";
 import { DifficultyBadge } from "./DifficultyBadge";
 import { ProductTile } from "./ProductTile";
 import { StartBuildButton } from "./StartBuildButton";
+import { JapanListing } from "./japanese/JapanListing";
 import { StockPill } from "./StockPill";
 import { TellMyAgent } from "./TellMyAgent";
 import styles from "./GadgetPlanner.module.css";
@@ -513,7 +514,8 @@ export function RequestedBoard({ board, ja, onUseBoard, start }: {
       <Link data-plan-preview="planner" className={styles.textLink} href={pathOf(ja ? board.build_page_url_ja : board.build_page_url)}>
         {board.name}{ja ? " の部品と手順" : " parts and steps"}
       </Link>{" "}
-      <StockPill stock={board.stock} ja={ja} />
+      <StockPill stock={board.stock} deviceId={board.device_id} ja={ja} />
+      {ja && <JapanListing id={board.device_id} surface="named" />}
       {!board.selected && <p>{ja
         ? "最初の候補は別の機種です。必要な機能、予算、在庫を比べてから選んでください。"
         : "The first suggestion is a different board. Compare features, budget and stock before switching."}</p>}
@@ -560,8 +562,8 @@ export function PlanExplanation({ result, ja }: { result: PlanResponse; ja: bool
     }}>
       <summary>{ja ? `最初の候補は${total}つの条件のうち${met}つに対応。選定の基準は？` : `The first board covers ${met} of ${total} requested ${total === 1 ? "feature" : "features"}. Why this order?`}</summary>
       <p>{ja
-        ? "まず必須の機能を優先します。対応できる数が同じなら、手持ちのボード、部品込みの予算、前回確認した在庫を順に考慮します。公式サポートや設置場所との相性も比べます。見積もりは米ドルです。購入前に販売店で価格と在庫をご確認ください。"
-        : "Required features come first. When boards tie on those, we favor hardware you own, then options that fit your budget including parts, then boards without a stock warning. We also weigh support and size. Estimates are in US dollars. Check current prices and stock with the seller."}</p>
+        ? "まず必須の機能を優先します。対応できる数が同じなら、手持ちのボード、部品込みの予算、海外の掲載店で確認した在庫を順に考慮します。国内の価格と在庫は参考情報です。公式サポートや設置場所との相性も比べます。見積もりは米ドルです。購入前に販売店で価格と在庫をご確認ください。"
+        : "Required features come first. When boards tie on those, we favor hardware you own, then options that fit your budget including parts, then boards without a stock warning at the listed seller. We also weigh support and size. Estimates are in US dollars. Check current prices and stock with the seller."}</p>
     </details>
   );
 }
@@ -686,11 +688,12 @@ function PickCard({
           {tier ? <span className={ui.pill}>{ja ? ({ "Screen and voice": "画面・音声", "Status screen": "状態表示", "Linux box": "Linux 端末", "voice-ui": "音声操作", "voice-satellite": "音声端末" }[tier] ?? tier) : tier}</span> : null}
           {pick.within_budget === true ? <span className={ui.pillOk}>{ja ? "予算内" : "Within budget"}</span> : null}
           {pick.within_budget === false ? <span className={ui.pillWarn}>{ja ? "予算超過" : "Over budget"}</span> : null}
-          <StockPill stock={pick.stock} ja={ja} />
+          <StockPill stock={pick.stock} deviceId={pick.device_id} ja={ja} />
           {ja && difficulty ? <span className={ui.pill}>{{ green: "初級", blue: "中級", black: "上級" }[difficulty.level]}</span> : <DifficultyBadge difficulty={difficulty} />}
         </div>
         <h3>{pick.name}</h3>
         {price ? <p className={styles.price}>{ja ? price.replace("Board ", "ボード本体 ").replace(/about /i, "部品込みで約 ").replace(" with cable/parts", "") : price}</p> : null}
+        {ja && <JapanListing id={pick.device_id} surface="suggested" />}
         {ja && pick.needs_met?.includes("voice") && pick.platform_id.startsWith("muse-") ? <p className={styles.why}>標準の音声メモには文字で返答します。音声で会話したい場合は、ライブ音声通話への対応をご確認ください。</p> : null}
         {why ? (ja ? <details className={styles.why}><summary>選定理由とボードの補足（英語）</summary><p lang="en">{why}</p></details> : <p className={styles.why}>{why}</p>) : null}
         {pick.needs_met && pick.needs_met.length > 0 ? (

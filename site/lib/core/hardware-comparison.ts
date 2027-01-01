@@ -2,7 +2,7 @@ import type { BuildPlan, ShoppingList } from "../build-plan/types.js";
 import { firstCheck, modelRequirement } from "../build-plan/first-check.js";
 import { sellerSelection } from "../build-plan/buy-links.js";
 import type { DirectoryEntry, DirectoryText } from "./directory.js";
-import { japanesePartSellersFor, japaneseSellersFor } from "./hardware-comparison-japan.js";
+import { japanesePartSellersFor, japaneseBoardOffer } from "./hardware-comparison-japan.js";
 import { partNameJa } from "./hardware-comparison-parts.js";
 import { applyOwnership, type ComparisonPart, type HardwareComparison } from "./hardware-comparison-pricing.js";
 export { applyOwnership, type ComparisonPart, type HardwareComparison } from "./hardware-comparison-pricing.js";
@@ -122,11 +122,7 @@ function buyerCheck(device: Device) {
 
 function japanOffer(deviceId: string, board: boolean, part: string): ComparisonPart["japan"] {
   // Do not substitute a different package solely because it is in stock.
-  const offer = board ? japaneseSellersFor(deviceId).find(item => {
-    if (deviceId === "m5stack-stackchan") return !item.product.includes("K151-R");
-    if (deviceId === "raspberry-pi-zero-2w") return !item.product.includes("2 WH");
-    return true;
-  }) : japanesePartSellersFor(part)[0];
+  const offer = board ? japaneseBoardOffer(deviceId) : japanesePartSellersFor(part)[0];
   if (!offer || !link(offer.url)) return null;
   return {
     seller: offer.seller, product: offer.product, price_jpy: offer.priceJpy, in_stock: offer.inStock,

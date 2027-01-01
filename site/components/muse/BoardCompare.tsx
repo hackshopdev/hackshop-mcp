@@ -155,7 +155,7 @@ export function BoardTable({ rows, totals, locale }: { rows: MuseBoardRow[]; tot
                   <td className={row.priceLabel === "Price unknown" ? styles.dim : styles.price}>
                     {priceText(row, locale)}
                     {total ? <span className={styles.total}>{t.withPartsShort(total)}</span> : null}
-                    <StockPill stock={row.device.stock} ja={locale === "ja"} short />
+                    <StockPill stock={row.device.stock} deviceId={row.device.id} ja={locale === "ja"} short />
                   </td>
                   <td>
                     <span className={catalogue.pills}>
@@ -218,7 +218,7 @@ export function BoardCard({ row, total, locale }: { row: MuseBoardRow; total: nu
         <p className={catalogue.meta}>
           {[tierText(row, locale), row.board.eol && !row.device.stock ? (ja ? "生産終了" : "End of life") : null, level].filter(Boolean).join(" · ")}
         </p>
-        <StockPill stock={row.device.stock} ja={ja} />
+        <StockPill stock={row.device.stock} deviceId={row.device.id} ja={ja} />
       </div>
       <More
         label={

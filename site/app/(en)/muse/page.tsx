@@ -232,7 +232,7 @@ export default function MusePage() {
               <ul>
                 {data.linux.officialBoards.map((row) => (
                   <li key={row.device.id}>
-                    <Link href={boardPath(row.device.id) ?? `/build/${row.device.id}`}>{row.device.name}</Link> · {withStock(row.priceLabel, row.device.stock)} · {humanNote(row.board.note) || row.board.note}
+                    <Link href={boardPath(row.device.id) ?? `/build/${row.device.id}`}>{row.device.name}</Link> · {withStock(row.priceLabel, row.device.stock, "en", row.device.id)} · {humanNote(row.board.note) || row.board.note}
                   </li>
                 ))}
               </ul>
@@ -240,7 +240,7 @@ export default function MusePage() {
               <ul>
                 {data.linux.possibleBoards.map((row) => (
                   <li key={row.device.id}>
-                    <Link href={boardPath(row.device.id) ?? `/build/${row.device.id}`}>{row.device.name}</Link> · {withStock(row.priceLabel, row.device.stock)} · {row.board.note}
+                    <Link href={boardPath(row.device.id) ?? `/build/${row.device.id}`}>{row.device.name}</Link> · {withStock(row.priceLabel, row.device.stock, "en", row.device.id)} · {row.board.note}
                   </li>
                 ))}
               </ul>

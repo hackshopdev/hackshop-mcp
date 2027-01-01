@@ -81,7 +81,7 @@ function resolveConversionBoards(boardIds: string[]): ConversionBoardCard[] {
     cards.push({
       deviceId,
       name: shortBoardName(deviceId, device.name),
-      priceLabel: withStock(formatCatalogPrice(device.est_used_price_usd_min, device.est_used_price_usd_max), device.stock),
+      priceLabel: withStock(formatCatalogPrice(device.est_used_price_usd_min, device.est_used_price_usd_max), device.stock, "en", device.id),
       note: boardConversionNote(deviceId, device.notes),
       href: boardPath(deviceId) ?? `/build/${deviceId}`,
     });
