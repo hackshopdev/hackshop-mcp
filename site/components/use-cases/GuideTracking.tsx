@@ -7,6 +7,34 @@ import type { UseCaseSlug } from "@/lib/use-cases/slugs";
 
 type Surface = "home" | "resources" | "projects" | "library" | "article" | "teardown" | "firmware";
 
+/** Give deep links and article introductions the same threshold. */
+export function observeGuide(target: Element | null | undefined, report: () => void) {
+  if (!target || typeof IntersectionObserver === "undefined") return;
+  let timer = 0;
+  let inView = false;
+  let seen = false;
+  function update() {
+    window.clearTimeout(timer);
+    if (!inView || seen || document.visibilityState !== "visible") return;
+    timer = window.setTimeout(() => {
+      if (!inView || !target?.isConnected || document.visibilityState !== "visible") return;
+      seen = true;
+      report();
+    }, 750);
+  }
+  const observer = new IntersectionObserver(([entry]) => {
+    inView = entry.intersectionRatio >= 0.5;
+    update();
+  }, { threshold: [0.5] });
+  observer.observe(target);
+  document.addEventListener("visibilitychange", update);
+  return () => {
+    window.clearTimeout(timer);
+    document.removeEventListener("visibilitychange", update);
+    observer.disconnect();
+  };
+}
+
 /** Track the published choice, never the reader's schedule, query or a URL. */
 export function GuideTracking({ children, locale, source, guide }: {
   children: ReactNode; locale: Locale; source: Surface; guide?: UseCaseSlug;
@@ -14,30 +42,7 @@ export function GuideTracking({ children, locale, source, guide }: {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const target = ref.current?.querySelector("[data-guide-intro]");
-    if (!target || typeof IntersectionObserver === "undefined") return;
-    let timer = 0;
-    let inView = false;
-    let seen = false;
-    function update() {
-      window.clearTimeout(timer);
-      if (!inView || seen || document.visibilityState !== "visible") return;
-      timer = window.setTimeout(() => {
-        if (!inView || document.visibilityState !== "visible") return;
-        seen = true;
-        track("use_case_guide_viewed", { locale, source, guide: guide ?? "index" });
-      }, 750);
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      inView = entry.intersectionRatio >= 0.5;
-      update();
-    }, { threshold: [0.5] });
-    observer.observe(target);
-    document.addEventListener("visibilitychange", update);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", update);
-      observer.disconnect();
-    };
+    return observeGuide(target, () => track("use_case_guide_viewed", { locale, source, guide: guide ?? "index" }));
   }, [locale, source, guide]);
 
   function follow(e: MouseEvent) {

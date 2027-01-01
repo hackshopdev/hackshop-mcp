@@ -35,6 +35,8 @@ Open [Use cases](https://www.hackshop.dev/use-cases) or [目的から探す](htt
 - [Reuse an Echo](https://www.hackshop.dev/use-cases/reuse-an-echo/guide.md) · [古いEchoを再利用](https://www.hackshop.dev/ja/use-cases/reuse-an-echo/guide.md)
 - [Choose a Muse device](https://www.hackshop.dev/use-cases/muse-assistant/guide.md) · [Muse対応機器](https://www.hackshop.dev/ja/use-cases/muse-assistant/guide.md)
 
+The [Muse reply examples](https://www.hackshop.dev/use-cases/muse-assistant#reply-desk) and [日本語の返事の見本](https://www.hackshop.dev/ja/use-cases/muse-assistant#reply-charm) use scripted text in the browser. They demonstrate five project ideas. Ask before saving a checklist and confirm the actual hardware separately.
+
 Let the person press play for the optional speaker test. Only they can confirm where they heard the sound. Playback ending does not verify the device.
 
 Each Markdown guide includes the human page, exact model notes, limitations and next steps. The [print sample](https://www.hackshop.dev/use-cases/print-your-calendar#sample) uses fictional events. Keep private calendar URLs, names and schedules out of prompts. Get explicit permission for printing and follow the purchase policy for orders. Leave destructive firmware writes to the person.

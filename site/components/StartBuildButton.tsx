@@ -25,8 +25,8 @@ export function StartBuildButton({
   idea?: string;
   projectName?: string;
   source: string;
-  /** A reminder can reopen a use-case guide without being a new visit to it. */
-  entrySurface?: "reminder_email";
+  /** A visitor can save the same project directly from another surface. */
+  entrySurface?: "reminder_email" | "muse_example";
   className?: string;
   style?: CSSProperties;
   label?: string;

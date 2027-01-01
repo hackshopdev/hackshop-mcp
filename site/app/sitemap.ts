@@ -1,6 +1,6 @@
 import { guides, guidePath, guideVideo, viewerUpdated } from "../lib/robot-guides";
 import { languagePaths } from "../lib/japanese/paths";
-import { guideImage, guideList, PUBLISHED } from "@/lib/use-cases/guides";
+import { guideImage, guideList, guideUpdated, PUBLISHED } from "@/lib/use-cases/guides";
 import type { MetadataRoute } from "next";
 import { allBoardSlugs } from "@/lib/board-slugs";
 import { allBuildDeviceIds, platformBuildDeviceIds } from "@/lib/build-plan-data";
@@ -108,7 +108,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: site, lastModified: HOME_UPDATED, changeFrequency: "weekly", priority: 1 },
     { url: site + "/use-cases", lastModified: new Date(PUBLISHED), changeFrequency: "weekly", priority: 0.85 },
     ...guideList("en").map(({ slug, href }) => ({
-      url: site + href, lastModified: new Date(PUBLISHED), changeFrequency: "monthly" as const,
+      url: site + href, lastModified: new Date(guideUpdated(slug)), changeFrequency: "monthly" as const,
       priority: 0.8, images: [site + guideImage(slug).src],
     })),
     { url: `${site}/muse`, lastModified: MUSE_UPDATED, changeFrequency: "weekly", priority: 0.9 },

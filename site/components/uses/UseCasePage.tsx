@@ -3,6 +3,7 @@ import { BuildShort } from "@/components/shorts/BuildShort";
 import Link from "next/link";
 import { StartBuildButton } from "@/components/StartBuildButton";
 import { StartHere } from "@/components/StartHere";
+import { replyFor } from "@/lib/use-cases/replies";
 import { useBuildForProject, useEditorial } from "@/lib/uses/build";
 import { japaneseDate, japaneseSellersFor, yen } from "@/lib/japanese-sellers";
 import { jsonForScript } from "@/lib/seo-schema";
@@ -46,6 +47,7 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
   // Hackshop has its own build page only when the primary link is one.
   const hackshopBuild = primary.href.startsWith("/build/") || primary.href.startsWith("/muse/");
   const task = useBuildForProject(useCase.featured, `use_page:${useCase.slug}`, locale);
+  const reply = task && replyFor(useCase.slug);
   const editorial = useEditorial(useCase.slug, locale);
   const sample = useCase.slug === "morning-printer" || useCase.slug === "old-echo-muse-speaker" ? editorial : null;
   const t = (en: string, jp: string) => (ja ? jp : en);
@@ -114,6 +116,11 @@ export function UseCasePage({ useCase, locale }: { useCase: UseCase; locale: Use
             <a href="#need" className={styles.secondary}>{t("What you need ↓", "必要なもの ↓")}</a>
           </div>
           {task ? <p className={styles.startNote}>{t("Opens a parts list and a step-by-step checklist. Free, no account needed.", "部品リストと手順のチェックリストが開きます。無料、登録は不要です。")}</p> : null}
+          {reply && (
+            <TrackedLink cta="sample" className={styles.editorialLink} href={(ja ? "/ja" : "") + "/use-cases/muse-assistant#reply-" + reply.id}>
+              {t("Preview a reply without a board", "機器なしで返事の見本を試す")}
+            </TrackedLink>
+          )}
         </div>
       </section>
 

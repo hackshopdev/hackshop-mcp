@@ -6,6 +6,7 @@ import { japaneseSellersFor, yen } from "../japanese-sellers";
 import { pageMetadata, type ShareImage } from "../page-metadata";
 import { SEO_SITE_URL } from "../seo-schema";
 import { communityCredit, type CommunityCredit, type UsesLocale } from "./community";
+import { replyFor, REPLIES_ADDED } from "../use-cases/replies";
 import { USE_CASES, useCaseFor, type UseCase, type UseSlug, type UsesLink } from "./data";
 
 const usd = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
@@ -431,10 +432,10 @@ export function usesIndexJsonLd(locale: UsesLocale) {
 
 const PROJECTS_UPDATED = "2026-12-31";
 const revisedArticles: readonly UseSlug[] = [
-  "fridge-calendar", "desk-buddy", "ai-charm", "muse-stopwatch", "push-to-talk-remote",
   "morning-printer", "claude-lamp", "old-echo-muse-speaker", "agent-status-board", "plane-radar", "touchscreen-chess",
 ];
-const articleUpdated = (slug: UseSlug) => revisedArticles.includes(slug) ? PROJECTS_UPDATED : USES_PUBLISHED;
+const articleUpdated = (slug: UseSlug) => replyFor(slug)
+  ? REPLIES_ADDED : revisedArticles.includes(slug) ? PROJECTS_UPDATED : USES_PUBLISHED;
 
 export function useCaseJsonLd(useCase: UseCase, locale: UsesLocale) {
   const url = SEO_SITE_URL + usePath(useCase.slug, locale);

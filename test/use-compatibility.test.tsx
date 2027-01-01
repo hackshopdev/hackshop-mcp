@@ -74,7 +74,8 @@ describe.each(["en", "ja"] as const)("Use-case compatibility (%s)", locale => {
     for (const useCase of USE_CASES) {
       const article = useCaseJsonLd(useCase, locale)["@graph"][0];
       const entry = sitemap.find(row => row.url === article.url);
-      const date = ["pocket-muse-phone", "room-air-sensor"].includes(useCase.slug) ? "2026-12-15" : "2026-12-31";
+      const hasReply = ["desk-buddy", "ai-charm", "push-to-talk-remote", "muse-stopwatch", "fridge-calendar"].includes(useCase.slug);
+      const date = hasReply ? "2027-01-01" : ["pocket-muse-phone", "room-air-sensor"].includes(useCase.slug) ? "2026-12-15" : "2026-12-31";
       expect(article.dateModified, useCase.slug).toBe(date);
       expect(entry?.lastModified).toEqual(new Date(date));
     }
