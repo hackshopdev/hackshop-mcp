@@ -39,6 +39,14 @@ describe.each(["en", "ja"] as const)("browse and compare in %s", locale => {
     expect(html).toContain((base ? "旧ギャラリー" : "Original wall") + " · " + cards.filter(c => c.legacy).length);
   });
 
+  it("shows a language switch alongside the directory title before opening a device", () => {
+    const page = renderToStaticMarkup(createElement(GadgetWallPage, { locale }));
+    const beforeSearch = page.split("</h1>")[1].split('<input type="search"')[0];
+    const link = beforeSearch.match(/<a [^>]*data-language-switch="(ja|en)"[^>]*>/)?.[0];
+    expect(link).toContain(`href="${base ? "" : "/ja"}/gadgets"`);
+    expect(link?.toLowerCase()).toContain(`hreflang="${base ? "en" : "ja"}"`);
+  });
+
   it("opens the other language with just public choices and the same device or comparison", () => {
     const params = { ...resetFilter, kind: "glasses", sort: "az", email: "hidden", search: "private", own: "yes" };
     expect(publicDirectoryPath(locale, params, "list", [halo], false)).toBe(base + "/gadgets?kind=glasses&sort=az&layout=list#view=" + halo);
