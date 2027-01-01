@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { gunzipSync } from "node:zlib";
 import { motionIndices } from "./motion.mjs";
+import { workshopFile } from "./guide-file.mjs";
 import { japaneseEdition } from "./guide-editions.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -43,17 +44,25 @@ const projects = [
     for (const ext of ["3mf", "step", "stl"]) files.add(id + "." + ext);
   }
   const packFiles = [...files];
-  const pack = Object.fromEntries(packFiles.map(name => {
-    assert(/^[a-z0-9_.-]+$/i.test(name), name);
-    return [name, new Uint8Array(file(name))];
-  }));
-  fs.writeFileSync(path.join(out, slug + ".zip"), zipSync(pack, { level: 5, mtime: new Date(2026,11,15) }));
+  for (const ja of [false, true]) {
+    const pack = Object.fromEntries(packFiles.map(name => {
+      assert(/^[a-z0-9_.-]+$/i.test(name), name);
+      return [name, new Uint8Array(file(workshopFile(name, ja)))];
+    }));
+    const mtime = ja ? new Date(2027, 0, 1) : new Date(2026, 11, 15);
+    fs.writeFileSync(path.join(out, slug + (ja ? ".ja.zip" : ".zip")), zipSync(pack, { level: 5, mtime }));
+  }
   return { ...copy, slug, title: title ?? copy.title, subject: subject ?? copy.subject,
     prints, diagrams, packFiles, image: url + "poster.jpg", notices: file("notices.txt").toString() };
 });
 
 fs.writeFileSync(path.join(out, "projects.json"), JSON.stringify(projects));
-const translations = await Promise.all(projects.map(p => japaneseEdition(p, guides(p.slug), printing)));
+const translations = await Promise.all(projects.map(async p => {
+  const edition = await japaneseEdition(p, guides(p.slug), printing);
+  const diagrams = Object.fromEntries(Object.keys(p.diagrams).map(key =>
+    [key, "/robot-guides/" + p.slug + "/" + workshopFile(key + ".svg", true)]));
+  return { ...edition, diagrams };
+}));
 fs.writeFileSync(path.join(out, "projects.ja.json"), JSON.stringify(translations));
 const trackerMesh = fs.readFileSync(path.join(site, "public/robot-guides/tracking-camera/model.bin"));
 const motion = await motionIndices(JSON.parse(gunzipSync(trackerMesh)));

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg xml:lang="ja" role="img" width="1040" height="620" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>P.05 週間の水量</title>
+	<desc>P.05 週間の水量。寸法の確認には実寸型紙を使ってください。</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1040" height="620"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-620)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="1" y="1" width="1038" height="618" style="stroke: rgb(100%,100%,100%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="40" y="562" style="font-family: 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 700; font-size: 31px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,1124) scale(1,-1)">P.05 水入れの残量</text>
+			<text x="776" y="564" style="font-family: 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 700; font-size: 17px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,1128) scale(1,-1)">HACKSHOP / 単位 mm</text>
+			<path d="M 40,532 L 1000,532 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 40,80 L 1000,80 Z" style="stroke: rgb(25%,36%,40%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="40" y="40" style="font-family: 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 700; font-size: 18px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,80) scale(1,-1)">計算例。土の水分量を108 mL、しきい値を45%とし、毎日水分が減った後に判定します。</text>
+			<text x="88" y="472" style="font-family: 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 700; font-size: 21px;fill: rgb(1%,41%,38%); stroke:none;" transform="translate(0,944) scale(1,-1)">使える水の残量 / mL</text>
+			<path d="M 96,156 L 947,156 Z" style="stroke: rgb(7%,16%,19%); stroke-linecap: butt; stroke-width: 2;"/>
+			<rect x="110" y="156" width="69" height="236.0" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<text x="127.32" y="412.0" style="font-family: 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 700; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,824) scale(1,-1)">100</text>
+			<text x="122.656" y="122" style="font-family: 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 700; font-size: 16px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,244) scale(1,-1)">0日目</text>
+			<rect x="215" y="156" width="69" height="236.0" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<text x="232.32" y="412.0" style="font-family: 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 700; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,824) scale(1,-1)">100</text>
+			<text x="227.656" y="122" style="font-family: 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 700; font-size: 16px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,244) scale(1,-1)">1日目</text>
+			<rect x="320" y="156" width="69" height="177.0" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<text x="342.88" y="353.0" style="font-family: 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 700; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,706) scale(1,-1)">75</text>
+			<text x="332.656" y="122" style="font-family: 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 700; font-size: 16px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,244) scale(1,-1)">2日目</text>
+			<rect x="425" y="156" width="69" height="177.0" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<text x="447.88" y="353.0" style="font-family: 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 700; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,706) scale(1,-1)">75</text>
+			<text x="437.656" y="122" style="font-family: 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 700; font-size: 16px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,244) scale(1,-1)">3日目</text>
+			<rect x="530" y="156" width="69" height="118.0" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<text x="552.88" y="294.0" style="font-family: 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 700; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,588) scale(1,-1)">50</text>
+			<text x="542.656" y="122" style="font-family: 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 700; font-size: 16px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,244) scale(1,-1)">4日目</text>
+			<rect x="635" y="156" width="69" height="59.0" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<text x="657.88" y="235.0" style="font-family: 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 700; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,470) scale(1,-1)">25</text>
+			<text x="647.656" y="122" style="font-family: 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 700; font-size: 16px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,244) scale(1,-1)">5日目</text>
+			<rect x="740" y="156" width="69" height="59.0" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<text x="762.88" y="235.0" style="font-family: 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 700; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,470) scale(1,-1)">25</text>
+			<text x="752.656" y="122" style="font-family: 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 700; font-size: 16px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,244) scale(1,-1)">6日目</text>
+			<rect x="845" y="156" width="69" height="1" style="stroke: rgb(1%,41%,38%); stroke-linecap: butt; stroke-width: 2.5; fill: rgb(1%,41%,38%); fill-rule: evenodd;"/>
+			<text x="873.44" y="176.0" style="font-family: 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 700; font-size: 20px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,352) scale(1,-1)">0</text>
+			<text x="857.656" y="122" style="font-family: 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 700; font-size: 16px;fill: rgb(25%,36%,40%); stroke:none;" transform="translate(0,244) scale(1,-1)">7日目</text>
+			<text x="556" y="472" style="font-family: 'Noto Sans CJK JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 700; font-size: 19px;fill: rgb(7%,16%,19%); stroke:none;" transform="translate(0,944) scale(1,-1)">給水量25 mL / 毎日16 mL減少</text>
+		</g>
+	</g>
+</svg>

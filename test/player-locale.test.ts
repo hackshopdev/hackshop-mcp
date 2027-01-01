@@ -57,7 +57,7 @@ describe("standalone guide viewer", () => {
     expect(get("page").textContent).not.toContain(book.intro);
     expect(get("cover").getAttribute("aria-label")).toMatch(/ガイド/);
     expect(get("tag").textContent).toContain("静止画");
-    expect(get("pdf").download).toBe(book.slug + ".pdf");
+    expect(get("pdf").download).toBe(book.slug + ".ja.pdf");
     expect(get("start").textContent).toContain("組み立て");
     click("start");
     expect(get("stitle").textContent).toBe(book.steps[0].title);
@@ -103,14 +103,16 @@ describe("standalone guide viewer", () => {
   it("shares the saved checklist between English and Japanese and resolves both aliased files", async () => {
     const store = new Map<string, string>();
     const en = await viewer("camera-rover", false, "#checklist", store);
+    expect(en.get("pdf").href).toBe("guide.pdf");
     expect(en.get("parts").textContent).toBe("Checklist");
     expect(en.get("start").textContent).toContain("Start assembly");
     en.get("list").onchange({ target: { value: "R1", checked: true } });
     const { get } = await viewer("camera-rover", true, "#checklist", store);
+    expect(get("pdf").href).toBe("guide.ja.pdf");
     expect(get("modal").open).toBe(true);
     expect(get("list").querySelector('input[value="R1"]').hasAttribute("checked")).toBe(true);
     expect(get("count").textContent).toContain("確認");
-    expect(get("list").querySelectorAll("a[download]").map((a: any) => a.getAttribute("href"))).toEqual(["checklist.csv", "template.pdf"]);
+    expect(get("list").querySelectorAll("a[download]").map((a: any) => a.getAttribute("href"))).toEqual(["checklist.ja.csv", "template.pdf"]);
   });
 
   it("renders translated labels as text and ignores old or unrelated checklist keys", async () => {

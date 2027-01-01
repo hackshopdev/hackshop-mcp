@@ -1,3 +1,4 @@
+import { workshopFile } from "../../studio/guide-file.mjs";
 import { guideSteps, picks, viewOf } from "./guide-steps.js";
 import { guideFrames, motionDetail, waitForModelView } from "./guide-frames.js";
 import { experiment, fieldColors } from "./field_lab.js";
@@ -9,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 localizeViewer();
 const downloads =
   '<a href="print.zip" download>' + tr("Print files ↓", "造形データ ↓") +
-  '</a><a href="guide.pdf" download>' + tr("Guide PDF ↓", "ガイドPDF（英語）↓") + "</a>";
+  '</a><a href="' + workshopFile("guide.pdf", ja) + '" download>' + tr("Guide PDF ↓", "ガイドPDF（日本語）↓") + "</a>";
 const book = await fetch(ja ? "sequence.ja.json" : "sequence.json")
   .then((r) => {
     if (!r.ok) throw Error("Missing sequence");
@@ -257,7 +258,7 @@ function setMode(next, n = 0) {
   $("paper").hidden = !drawing;
   if (drawing) {
     const page = step || book.steps[0];
-    $("paper").src = page.plate + ".svg";
+    $("paper").src = workshopFile(page.plate + ".svg", ja);
     $("paper").alt = tr("Dimensioned drawing · ", "寸法入り図面・") + page.title;
   }
   $("view").hidden = drawing || unavailable;
@@ -293,7 +294,7 @@ function setMode(next, n = 0) {
       ? "<p>" +
         step.tools.map((t) => book.tools[t][0]).join(" · ") +
         "</p>" +
-        step.files.map((f) => '<a download href="' + f + '">' + f + " ↓</a>").join("") +
+        step.files.map((f) => '<a download href="' + workshopFile(f, ja) + '">' + f + " ↓</a>").join("") +
         (step.link
           ? '<a target="_blank" rel="noopener" href="' + step.link[1] + '">' + step.link[0] + " ↗</a>"
           : "")

@@ -1,4 +1,5 @@
 import {ja,tr} from './locale.mjs'
+import {workshopFile} from './guide-file.mjs'
 import {readProgress,saveProgress,shelfKey,supplyKeys} from './guide-progress.mjs'
 import {gunzipSync} from "three/addons/libs/fflate.module.js"
 
@@ -35,12 +36,13 @@ export function makeField({docs,T,zipSync,unzipSync,loader,scene,cam,controls,pr
    saveProgress(project.slug,{[field]:list})
  }
  const base=()=> 'https://www.hackshop.dev/robot-guides/'+project.slug+'/'
+ const localized=name=>workshopFile(name,ja)
  const viewer=()=>base()+tr('viewer.html','viewer.ja.html')
  const online=(doc=project)=>'https://www.hackshop.dev'+(ja?'/ja':'')+'/guides/'+doc.slug
  const source=tr('Source','出典'),drawing=tr('Drawing','図面')
  const settings=x=>tr(x.material+' · '+x.layer+' mm layers · '+x.walls+' walls · '+x.infill+'% infill',
    x.material+' · 積層ピッチ '+x.layer+' mm · 外周 '+x.walls+'周 · 充填率 '+x.infill+'%')
- const file=(name,label=name)=>project.packFiles.includes(name)?'<button data-local="'+esc(name)+'">'+esc(label)+' ↓</button>':link(base()+name,label)
+ const file=(name,label=name)=>project.packFiles.includes(name)?'<button data-local="'+esc(name)+'">'+esc(label)+' ↓</button>':link(base()+localized(name),label)
  const encode=text=>new TextEncoder().encode(text)
  function saveBytes(name,data){
    const a=document.createElement('a')
@@ -50,8 +52,8 @@ export function makeField({docs,T,zipSync,unzipSync,loader,scene,cam,controls,pr
  function oneFile(doc,name){
    if(!doc.packFiles.includes(name))return
    const a=document.createElement("a")
-   a.href='/robot-guides/'+doc.slug+'/'+name
-   a.download=doc.slug+'-'+name
+   a.href='/robot-guides/'+doc.slug+'/'+localized(name)
+   a.download=doc.slug+'-'+localized(name)
    a.click()
  }
  async function pack(doc,testLog) {
@@ -61,7 +63,7 @@ export function makeField({docs,T,zipSync,unzipSync,loader,scene,cam,controls,pr
    button.disabled=true
    button.textContent=tr('Packing…','ZIPを作成中…')
    try{
-     const response=await fetch('./'+doc.slug+'.zip')
+     const response=await fetch('./'+doc.slug+tr('.zip','.ja.zip'))
      if(!response.ok)throw Error('Download failed')
      buildPack(doc,testLog,unzipSync(new Uint8Array(await response.arrayBuffer())))
      report('pack',doc.slug)
@@ -80,7 +82,7 @@ export function makeField({docs,T,zipSync,unzipSync,loader,scene,cam,controls,pr
     tr('Digital prototype. Check the exact hardware revision against the linked source before assembly.',
        'デジタル試作段階で、実機では未検証です。組み立てる前に、手元の機器の型番と基板の版を出典と照合してください。'),
     tr('Open guide.pdf first. The A4 template, print files, checklist, connection table and step drawings are in this folder. Use your slicer to confirm clearances before printing. External resources and supplier pages require a connection.',
-       'この手順と guide.pdf を見ながら進めてください。A4型紙、造形データ、チェックリスト、接続表、各手順の図面を同梱しています。造形前にスライサーで隙間を確認してください。外部資料や販売サイトの閲覧にはネット接続が必要です。'),
+       'この手順と日本語版の guide.pdf を見ながら進めてください。チェックリスト、接続表、図面も日本語です。実寸型紙（英語）はA4で100%の倍率で印刷し、100 mmの基準線を測ってください。造形前にスライサーで隙間を確認してください。外部資料や販売サイトの閲覧にはネット接続が必要です。'),
     tr('## Parts','## 部品'),...Object.entries(doc.parts).map(([k,[n,title,note,url]])=>'- ['+(status.packed.includes('part/'+k)?'x':' ')+'] '+n+' × '+title+' — '+note+(url?' ['+source+']('+url+')':'')),
     tr('## Tools','## 工具'),...Object.entries(doc.tools).map(([k,[title,note]])=>'- ['+(status.packed.includes('tool/'+k)?'x':' ')+'] '+title+' — '+note),
     tr('## Build','## 組み立て'),...doc.steps.flatMap((s,i)=>['### '+(i+1)+'. '+s.title,...s.actions,
@@ -229,9 +231,9 @@ export function makeField({docs,T,zipSync,unzipSync,loader,scene,cam,controls,pr
       tr('## Unchecked essentials','## 未確認の必須品'),...missing().map(row),
       tr('## Checked or optional items','## 確認済みのものと任意のもの'),...inventory().filter(x=>x.optional||checked.includes(x.key)).map(row),
       tr('## Print settings','## 造形設定'),...project.prints.map(x=>'### '+x.quantity+' × '+x.copy[0]+'\n'+settings(x)+'\n\n'+x.copy[1]+' '+x.copy[2]+'\n\n'+['3mf','step','stl'].map(ext=>'['+ext.toUpperCase()+']('+base()+x.id+'.'+ext+')').join(' · ')),
-      tr('## Fit checks','## 各手順の確認事項'),...project.steps.map((s,i)=>'- ['+(progress().checkedSteps.includes(i+1)?'x':' ')+'] '+(i+1)+'. ['+s.title+']('+online()+'#step-'+(i+1)+') — '+s.check+' ['+drawing+']('+base()+s.plate+'.svg)'),
+      tr('## Fit checks','## 各手順の確認事項'),...project.steps.map((s,i)=>'- ['+(progress().checkedSteps.includes(i+1)?'x':' ')+'] '+(i+1)+'. ['+s.title+']('+online()+'#step-'+(i+1)+') — '+s.check+' ['+drawing+']('+base()+localized(s.plate+'.svg')+')'),
       tr('## Open questions','## 実物で確認する点'),project.match,project.limits,
-      tr('## Files','## ファイル'),...['guide.pdf','connections.csv','template.pdf','kit.zip','print.zip'].map(x=>'['+x+']('+base()+x+')')]
+      tr('## Files','## ファイル'),...['guide.pdf','checklist.csv','connections.csv','template.pdf','kit.zip','print.zip'].map(x=>'['+x+']('+base()+localized(x)+')')]
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out.join('\n\n')],{type:'text/markdown;charset=utf-8'}))
    a.download=project.slug+'-bench-list.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
  }
@@ -276,7 +278,7 @@ export function makeField({docs,T,zipSync,unzipSync,loader,scene,cam,controls,pr
  }
  function printHTML(){
    return '<small>'+tr('FABRICATION','3Dプリント')+'</small><h2>'+tr('Print and check','造形と寸法の確認')+'</h2><p>'+esc(project.match)+'</p>'+
-      '<div class="links">'+file('print.zip',tr('All print files','造形データ一式'))+file('template.pdf',tr('A4 template','A4型紙'))+'</div>'+
+      '<div class="links">'+file('print.zip',tr('All print files','造形データ一式'))+file('template.pdf',tr('A4 template','A4型紙（英語）'))+'</div>'+
       project.prints.map(x=>'<article data-print="'+esc(x.id)+'"><h3>'+esc(x.quantity)+' × '+esc(x.copy[0])+'</h3><p>'+esc(settings(x))+'</p><p>'+esc(x.copy[1])+'</p>'+
         '<p><small>'+tr('FIT CHECK','仮合わせ')+'</small><br>'+esc(x.copy[2])+'</p><div class="links">'+['3mf','stl','step'].map(ext=>file(x.id+'.'+ext,ext.toUpperCase())).join('')+'</div></article>').join('')+
       '<p>'+tr('Reference slices only. No physical print has been checked.','スライス設定は参考値です。実際に造形した部品では未検証です。')+'</p>'
@@ -288,7 +290,7 @@ export function makeField({docs,T,zipSync,unzipSync,loader,scene,cam,controls,pr
       '<p>'+tr('Runs in the online simulator. The results below come from the published guide.','オンラインのシミュレーターを使います。以下は公開ガイドの結果です。')+'</p>')+
     project.results.map(([name,result,description])=>'<article><small>'+esc(name)+'</small><h3>'+esc(result)+'</h3><p>'+esc(description)+'</p></article>').join('')+
     '<h3>'+tr('What remains untested','未検証の点')+'</h3><p>'+esc(project.limits)+'</p><p>'+esc(project.scope)+'</p>'+
-    '<div class="links">'+file('demo.mp4',tr('Film','動画'))+file('guide.pdf',tr('Full PDF','ガイドPDF'))+'</div>'+
+    '<div class="links">'+file('demo.mp4',tr('Film','動画'))+file('guide.pdf',tr('Full PDF','製作ガイド（日本語PDF）'))+'</div>'+
     '<details><summary>'+tr('Sources and notices','出典と注意事項（原文）')+'</summary><p lang="en" style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(project.notices)+'</p></details>'
  }
  function update(){
@@ -373,9 +375,9 @@ export function makeField({docs,T,zipSync,unzipSync,loader,scene,cam,controls,pr
  $('sheetBtn').onclick=drawSheet;$('closeDrawing').onclick=()=>$('gPlan').close();$('planImage').onclick=()=>$('planImage').classList.toggle('zoomed')
  $('handoff').onclick=()=>{
     const doc={slug:project.slug,project:project.title,guide:online(),revision:'b7ec7a7',...progress(),resumeStep:index+1,physicallyVerified:false,
-      progressSource:tr('Self-reported checklist in a digital prototype','デジタル試作のチェックリスト（自己申告）'),inventory:inventory(),missing:missing(),steps:project.steps.map((s,i)=>({...s,step:i+1,drawing:base()+s.plate+'.svg',files:s.files.map(f=>base()+f)})),
+      progressSource:tr('Self-reported checklist in a digital prototype','デジタル試作のチェックリスト（自己申告）'),inventory:inventory(),missing:missing(),steps:project.steps.map((s,i)=>({...s,step:i+1,drawing:base()+localized(s.plate+'.svg'),files:s.files.map(f=>base()+localized(f))})),
       print:project.prints,sources:project.sources,simulations:project.results,limitations:project.limits,
-      downloads:['guide.pdf','template.pdf','kit.zip','print.zip','connections.csv','checklist.csv'].map(n=>base()+n)}
+      downloads:['guide.pdf','template.pdf','kit.zip','print.zip','connections.csv','checklist.csv'].map(n=>base()+localized(n))}
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}));a.download=project.slug+'-build-plan.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000)
  }
  async function tracking(){
