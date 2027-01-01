@@ -1,4 +1,9 @@
 export const examples = {
+  desk: { href: "/use-cases/muse-assistant#reply-desk", en: "Try a one-line reply", ja: "一行の返事を試す" },
+  charm: { href: "/use-cases/muse-assistant#reply-charm", en: "Try a round screen", ja: "丸い画面であいさつを試す" },
+  pocket: { href: "/use-cases/muse-assistant#reply-pocket", en: "Try a weekday display", ja: "曜日の表示を試す" },
+  remote: { href: "/use-cases/muse-assistant#reply-remote", en: "Try a short reply", ja: "短い返事を試す" },
+  fridge: { href: "/use-cases/muse-assistant#reply-fridge", en: "Change a sample time", ja: "予定の時刻を変えてみる" },
   pi: { href: "/resources/muse-on-a-raspberry-pi#setup", en: "Check the Pi setup", ja: "ラズパイの設定手順" },
   compare: { href: "/use-cases/muse-assistant#compare", en: "Compare Muse setups", ja: "Museの構成を比較" },
   calendar: { href: "/displays/kitchen-calendar#sample", en: "Open a sample day", ja: "予定表の見本を開く" },
@@ -16,6 +21,11 @@ const devices = new Map<string, CheckExample>();
 function show(key: CheckExample, ids: string[]) {
   for (const id of ids) devices.set(id, key);
 }
+show("desk", ["m5stack-cores3"]);
+show("charm", ["waveshare-esp32-s3-touch-amoled-1-75c"]);
+show("pocket", ["m5stack-stopwatch"]);
+show("remote", ["m5stack-sticks3"]);
+show("fridge", ["seeed-reterminal-e1001"]);
 show("pi", ["raspberry-pi-4b", "raspberry-pi-5", "raspberry-pi-zero-2w"]);
 show("compare", [
   "dell-wyse-5070", "hp-t620-plus", "intel-nuc", "lenovo-thinkcentre-tiny",
@@ -32,7 +42,7 @@ show("calendar", [
   "google-nexus-5x",
 ]);
 show("paper", [
-  "seeed-reterminal-e1001", "seeed-reterminal-e1002", "seeed-reterminal-e1003",
+  "seeed-reterminal-e1002", "seeed-reterminal-e1003",
   "seeed-reterminal-sticky",
 ]);
 show("displays", [

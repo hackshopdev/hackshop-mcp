@@ -2,6 +2,7 @@ import { pageMetadata } from "../page-metadata";
 import { SEO_SITE_URL } from "../seo-schema";
 import type { Locale } from "../ui/nav";
 import { useCaseFor, type UseCase, type UseSlug } from "../uses/data";
+import { REPLIES, REPLIES_ADDED } from "./replies";
 import { USE_CASE_SLUGS, type UseCaseSlug } from "./slugs";
 
 const t = (en: string, ja: string) => ({ en, ja });
@@ -38,6 +39,7 @@ const amazonHelp = (id: string, en: string, ja: string) =>
 const compatible = link("/tools/does-my-board-run-muse", "Check my exact board", "手持ちの型番を調べる");
 
 export const PUBLISHED = "2026-12-31";
+export const guideUpdated = (slug: UseCaseSlug) => slug === "muse-assistant" ? REPLIES_ADDED : PUBLISHED;
 export const LIBRARY = {
   title: t("One idea, several ways to build it", "作り方を比べる"),
   description: t("Try a calendar, printer, assistant or speaker with equipment you already own. Each route starts with something you can try before you buy parts.",
@@ -346,6 +348,15 @@ export function guideMarkdown(slug: UseCaseSlug, locale: Locale) {
     "# " + guide.title[locale], url, guide.lead[locale],
     ja ? "希望する使い方と手持ちの機種を聞いてから、方法を一つ選びます。架空のデータを使い、購入、実機への書き込み、個人データへの接続、印刷は、内容を示して本人の許可を得てから進めます。"
       : "Ask what the person needs and what they already own. Pick one route. Use mock data. Before buying, flashing hardware, connecting private data or printing, show the action and wait for explicit permission.",
+    ...(slug === "muse-assistant" ? [
+      ja ? "## 画面で返事を試す" : "## Try a sample reply",
+      ja ? "返事はあらかじめ用意した見本です。実機の表示や接続は確認できません。機種を選んで2つの返事を見比べ、本人が希望した場合にだけ手順を保存します。"
+        : "These scripted replies run in the browser. Compare both answers and check again on a real device. Save the checklist only if the person asks.",
+      ...REPLIES.map(({ id, model, pair }) => {
+        const [a, b] = pair[locale];
+        return "- [" + model + "](" + url + "#reply-" + id + ") · " + a.join(" → ") + " / " + b.join(" → ");
+      }),
+    ] : []),
     ...(slug === "print-your-calendar" ? [md(sample)] : []),
     ...(slug === "reuse-an-echo" ? [ja
       ? "音を出す前に本人に確認し、音量は本人に調整してもらいます。音の出た場所は本人に聞いてください。ブラウザの処理が終わっただけでは、スピーカーから音が出たか分かりません。"

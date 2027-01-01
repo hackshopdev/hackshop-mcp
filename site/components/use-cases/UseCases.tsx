@@ -2,8 +2,9 @@ import Link from "next/link";
 import { SharePublic } from "@/components/SharePublic";
 import { jsonForScript, SEO_SITE_URL } from "@/lib/seo-schema";
 import type { Locale } from "@/lib/ui/nav";
-import { destination, guideImage, guideList, guidePath, GUIDES, LIBRARY, libraryPath, PUBLISHED } from "@/lib/use-cases/guides";
+import { destination, guideImage, guideList, guidePath, guideUpdated, GUIDES, LIBRARY, libraryPath, PUBLISHED } from "@/lib/use-cases/guides";
 import type { UseCaseSlug } from "@/lib/use-cases/slugs";
+import { ReplyPreview } from "./ReplyPreview";
 import { Agenda } from "./Agenda";
 import { SpeakerTest } from "./SpeakerTest";
 import { GuideTracking } from "./GuideTracking";
@@ -107,7 +108,7 @@ export function UseCaseArticle({ slug, locale }: ArticleProps) {
     url: SEO_SITE_URL + url, mainEntityOfPage: SEO_SITE_URL + url,
     headline: guide.title[locale], description: guide.summary[locale],
     author: { "@type": "Organization", name: "Hackshop", url: SEO_SITE_URL },
-    datePublished: PUBLISHED, dateModified: PUBLISHED, image: SEO_SITE_URL + image.src, inLanguage: locale,
+    datePublished: PUBLISHED, dateModified: guideUpdated(slug), image: SEO_SITE_URL + image.src, inLanguage: locale,
   };
   function action(link: typeof guide.next[number], choice: string, role: string) {
     const href = destination(link, locale);
@@ -131,18 +132,24 @@ export function UseCaseArticle({ slug, locale }: ArticleProps) {
               <a className={s.primary} href="#sample" data-guide-action="sample">{ja ? "見本で試す" : "Try the sample"} ↓</a>
               : slug === "reuse-an-echo" ?
               <a className={s.primary} href="#speaker-test" data-guide-action="sample">{ja ? "スピーカーを試す" : "Test your speaker"} ↓</a>
-              : slug === "muse-assistant" ? action(guide.next[0], "start", "checker")
+              : slug === "muse-assistant" ?
+              <a className={s.primary} href="#reply-desk" data-guide-action="sample">{ja ? "返事の見本を試す" : "Try a sample reply"} ↓</a>
               : <a className={s.primary} href="#tablet" data-guide-action="first">{ja ? "手持ちの画面で試す" : "Try a screen you own"} ↓</a>}
+            {slug === "muse-assistant" && action(guide.next[0], "start", "checker")}
             <a href="#compare" data-guide-action="compare">{ja ? "方法を比較する" : "Compare options"} ↓</a>
             <SharePublic path={url} label={ja ? "ガイドだけを共有" : "Share guide only"} />
           </div>
         </div>
         <Scene slug={slug} locale={locale} large />
       </header>
+      {slug === "muse-assistant" && <ReplyPreview locale={locale} />}
       {slug === "print-your-calendar" && <Agenda locale={locale} />}
       {slug === "reuse-an-echo" && <SpeakerTest locale={locale} />}
       <section className={s.compare} id="compare">
         <h2>{ja ? "どの方法が合う？" : "Which route fits?"}</h2>
+        {slug === "muse-assistant" && <a className={s.previewLink} href="#reply-desk" data-guide-action="sample" data-guide-choice="comparison">
+          {ja ? "5つの画面で返事を試す" : "Try the five sample screens"} ↑
+        </a>}
         <nav aria-label={ja ? "目的別の選択肢" : "Jump to an option"}>
           {guide.choices.map((choice, i) => (
             <a key={choice.id} href={"#" + choice.id} data-guide-action="jump" data-guide-choice={choice.id}>
