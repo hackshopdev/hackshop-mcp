@@ -215,8 +215,24 @@
   color: var(--hs-text);
 }
 
+.filters {
+  min-width: 0;
+}
+
+.filters > summary {
+  min-height: 44px;
+  padding-block: 10px;
+  cursor: pointer;
+  color: var(--hs-accent-text);
+  font-weight: 600;
+}
+
+.filters[open] > summary {
+  margin-bottom: 10px;
+}
+
 .resultsAnchor {
-  scroll-margin-top: 84px;
+  scroll-margin-top: 110px;
 }
 
 .askMore {

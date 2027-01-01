@@ -101,8 +101,12 @@ describe.each(["build", "idea"] as const)("%s owner isolation", view => {
     expect(save).toHaveBeenCalledWith(expect.any(Object), false, null);
     expect(push).toHaveBeenCalledWith("/projects/" + save.mock.calls[0][0].id);
     expect(track).toHaveBeenCalledWith(view === "idea" ? "idea_saved" : "project_saved",
-      view === "idea" ? {} : { device_id: plan.device_id, synced: false, cta_surface: "hardware_lesson" });
-    expect(JSON.stringify(track.mock.calls)).not.toContain("private idea");
+      view === "idea"
+        ? { locale: "en", answers: 0, has_text: true, filters_saved: false }
+        : { device_id: plan.device_id, synced: false, cta_surface: "hardware_lesson" });
+    const captured = JSON.stringify(track.mock.calls);
+    expect(captured).not.toContain("private idea");
+    expect(captured).not.toContain(save.mock.calls[0][0].id);
   });
 
   it("cancels during a lazy import even if Clerk changes before React updates", async () => {

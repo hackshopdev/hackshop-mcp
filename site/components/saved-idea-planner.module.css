@@ -1,0 +1,53 @@
+.choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  margin-top: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.choice > details {
+  scroll-margin-block: 90px;
+  min-width: 0;
+  padding: 0 14px;
+  border: 1px solid var(--hs-line);
+  border-radius: 12px;
+  background: var(--hs-panel-raised);
+}
+.choice > details summary {
+  min-height: 46px;
+  padding: 12px 0;
+  color: var(--hs-accent-text);
+  font-weight: 650;
+  cursor: pointer;
+}
+.choice > details label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 8px 0 14px;
+}
+.choice > details select, .choice > details button {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font: inherit;
+}
+.choice > details select {
+  color: var(--hs-text);
+  background: var(--hs-bg);
+  border: 1px solid var(--hs-line-strong);
+}
+.choice > details p { margin: 0 0 12px; }
+.choice > details strong { display: block; }
+.choice > details button {
+  margin-bottom: 14px;
+  background: var(--hs-accent);
+  color: #111;
+  border: 1px solid var(--hs-accent);
+  cursor: pointer;
+  font-weight: 650;
+}

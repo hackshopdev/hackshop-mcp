@@ -121,6 +121,13 @@ export function attachPlanToProject(project: Project, plan: BuildPlan): Project 
   };
 }
 
+/** Count the transition only after a saved revision has the chosen plan.
+ * Never include a project identifier or draft in the returned value. */
+export function savedIdeaBoard(previous: Project, saved: Project, plan: BuildPlan | null) {
+  if (!plan || previous.id !== saved.id || previous.device_ids.length || saved.device_ids.length !== 1) return null;
+  return saved.device_ids[0] === plan.device_id ? plan.device_id : null;
+}
+
 /** Only the public, board-matched task can provide attribution. The saved
  * project itself may contain a private source, title, idea or notes. */
 export function projectMilestoneProperties(plan: ProjectBuildPlan | null, locale: "en" | "ja", synced: boolean) {

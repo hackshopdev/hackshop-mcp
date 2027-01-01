@@ -76,7 +76,18 @@ describe("A saved build can travel from a phone to the bench", () => {
     const file = readFileSync("site/components/ProjectDetailClient.tsx", "utf8");
     expect(file).toContain("nextTaskPrompt(plan, plan.steps, project");
     expect(file).not.toContain("projectAgentPrompt(");
-    expect(file).not.toContain("idea={project.idea}");
+    // Only the private editor needs the saved draft. Chat links, shopping
+    // actions and shared pages must stay public even on a saved project.
+    const editors = file.match(/<SavedIdeaPlanner\b[\s\S]*?\/>/g) ?? [];
+    expect(editors).toHaveLength(1);
+    expect(editors[0]).toContain("idea={project.idea}");
+    expect(file.replace(editors[0], "")).not.toMatch(/idea=\{\s*project\.idea\s*\}/);
+    expect(file).toContain("chatPrompt={GENERAL_AGENT_PROMPT}");
+    const planner = readFileSync("site/components/GadgetPlanner.tsx", "utf8");
+    expect(planner).toContain("chatPrompt={linkPrompt}");
+    const links = planner.slice(planner.indexOf("const publicPrompt ="), planner.indexOf(": publicPrompt;") + 15);
+    expect(links).toContain("boardAgentPrompt");
+    expect(links).not.toMatch(/\bidea\b/);
     const full = readFileSync("site/components/AgentHandoff.tsx", "utf8");
     expect(full).toContain("Copy brief with idea and notes");
   });

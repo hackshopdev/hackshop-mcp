@@ -1728,10 +1728,20 @@
               "model_check": {
                 "type": ["object", "null"],
                 "description": "Match the label to this exact device before suggesting an activity. If it matches the other model, look up that ID instead. Ask when uncertain.",
-                "required": ["marking", "note", "other"],
+                "required": ["marking", "note", "current", "other"],
                 "properties": {
                   "marking": { "type": "string" },
                   "note": { "$ref": "#/components/schemas/DirectoryText" },
+                  "current": {
+                    "type": "object",
+                    "required": ["id", "marking", "profile", "profile_ja"],
+                    "properties": {
+                      "id": { "type": "string" },
+                      "marking": { "type": "string" },
+                      "profile": { "type": "string", "format": "uri" },
+                      "profile_ja": { "type": "string", "format": "uri" }
+                    }
+                  },
                   "other": {
                     "type": ["object", "null"],
                     "required": ["id", "marking", "profile", "profile_ja"],

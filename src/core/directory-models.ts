@@ -16,15 +16,15 @@ const checks = new Map<string, Identification>([
   [withC.deviceId, {
     marking: withC.suffix, alternate: plain.deviceId,
     note: {
-      en: `This is the 1.75C with ${withC.memory} MB of flash. If the label ends in 1.75 without a C, use the other guide.`,
-      ja: `こちらは末尾にCが付く「1.75C」（フラッシュ${withC.memory} MB）用です。「1.75」で終わる場合は、Cなしの手順を開いてください。`,
+      en: `The 1.75C profile requires the final C (${withC.memory} MB flash). Do not use the 1.75C profile on a 1.75.`,
+      ja: `末尾にCが付く1.75C（フラッシュ${withC.memory} MB）用です。1.75に1.75C用の設定を使わないでください。`,
     },
   }],
   [plain.deviceId, {
     marking: plain.suffix, alternate: withC.deviceId,
     note: {
-      en: `Use this page if the label ends in 1.75 without a C (${plain.memory} MB flash). The 1.75C uses different settings.`,
-      ja: `型番が「1.75」で終わり、末尾にCがなければこのページです（フラッシュ${plain.memory} MB）。「1.75C」とは設定が異なります。`,
+      en: `The 1.75 has no final C (${plain.memory} MB flash). Do not use the 1.75C profile on a 1.75.`,
+      ja: `末尾にCが付かない1.75（フラッシュ${plain.memory} MB）用です。1.75に1.75C用の設定を使わないでください。`,
     },
   }],
   [s3, {
@@ -93,6 +93,10 @@ export function directoryModelCheck(entry: DirectoryEntry, find: (id: string) =>
   const other = alternate && (alternate.id === "m5stack-cardputer-v1-1" ? { marking: "K132-V11" } : checks.get(alternate.id));
   return {
     marking: match.marking, note: match.note,
+    current: {
+      id: entry.id, marking: match.marking,
+      profile: entry.urls.profile, profile_ja: entry.urls.profileJa,
+    },
     other: alternate && other ? {
       id: alternate.id, marking: other.marking,
       profile: alternate.urls.profile, profile_ja: alternate.urls.profileJa,
