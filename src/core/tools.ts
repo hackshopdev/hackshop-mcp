@@ -27,6 +27,7 @@ import {
 } from "./plan-gadget.js";
 import { DIFFICULTY_LEVELS } from "./difficulty.js";
 import { referenceNotice } from "./directory-reference.js";
+import { compareHardware, compareHardwareQuery, compareHardwareSchema } from "./directory-compare.js";
 import { directoryInputSchema, directoryQuery, searchDirectory } from "./directory-query.js";
 import { piGuidance, piNotice } from "./device-names.js";
 import { USE_CASE_SLUGS, USE_CASE_VALUES, useCaseSummary, type UseCaseSummary } from "./use-cases.js";
@@ -108,6 +109,7 @@ export interface CoreTool<Input, Output> {
     | "get_build_plan"
     | "find_build_guides"
     | "search_hardware"
+    | "compare_hardware"
     | "assess_hackability"
     | "find_reverse_engineering_examples"
     | "find_firmware_playbooks"
@@ -273,7 +275,7 @@ export const CORE_TOOLS = [
     name: "get_build_plan",
     title: "Get a build plan",
     description:
-      "Return the complete deterministic build plan for a hardware board: difficulty, board-specific flash warnings, parts, shopping list with buy_options, prices checked date and purchase policy, steps, machine-readable assembly with verify checks, commands, links, caveats and an agent-ready brief. Input: `device_id` (1-200 chars) accepts canonical catalog ids, board slugs (e.g. sensecap-watcher, waveshare-amoled-1-75c, sticks3), display names, or close fuzzy matches; optional `platform` selects between muse-esp32, muse-linux, esphome-voice, muse-beken or muse-zephyr when a board supports multiple platforms.",
+      "Return the complete deterministic build plan, including any exact-model browser lesson and its evidence, for a hardware board: difficulty, board-specific flash warnings, parts, shopping list with buy_options, prices checked date and purchase policy, steps, machine-readable assembly with verify checks, commands, links, caveats and an agent-ready brief. Input: `device_id` (1-200 chars) accepts canonical catalog ids, board slugs (e.g. sensecap-watcher, waveshare-amoled-1-75c, sticks3), display names, or close fuzzy matches; optional `platform` selects between muse-esp32, muse-linux, esphome-voice, muse-beken or muse-zephyr when a board supports multiple platforms.",
     inputSchema: {
       type: "object",
       properties: {
@@ -558,12 +560,25 @@ export const CORE_TOOLS = [
     name: "search_hardware",
     title: "Search the hardware directory",
     description:
-      "Search boards, robots, glasses and wearables in English or Japanese. Combine keywords, brand, chip, form, features, starting price, repository, build plan and 3D view filters. An exact id returns sources, first checks and available assets. Where present, first_example has English and Japanese links to try the idea. For has_exploded=true it includes numbered diagram.parts and sourced dimensions. For has_rotation=true see urls.rotation on the exact record for a silent MP4 render. Reference entries have no build plan.",
+      "Search boards, robots, glasses and wearables in English or Japanese. Combine keywords, brand, chip, form, features, starting price, repository, build plan and 3D view filters. Use has_lesson=true to find practice in English and Japanese. Check has_build separately. Halo has only a simulated notice and a reference profile. An exact id returns lesson steps, sources, first checks and available assets. Where present, first_example has English and Japanese links to try the idea. For has_exploded=true it includes numbered diagram.parts and sourced dimensions. For has_rotation=true see urls.rotation on the exact record for a silent MP4 render. Reference entries have no build plan.",
     inputSchema: directoryInputSchema,
     outputSchema: OBJECT_OUTPUT_SCHEMA,
     zodSchema: directoryQuery,
     run: (input) => searchDirectory(input),
   } satisfies CoreTool<z.infer<typeof directoryQuery>, ReturnType<typeof searchDirectory>>,
+  {
+    name: "compare_hardware",
+    title: "Compare hardware and missing parts",
+    description:
+      "Compare one to three exact IDs from search_hardware. See the model check, required and optional parts, price sources and dates, USD estimates, Japanese offers, and any matching lessons. Give owned only with exact ownership_key values for parts in hand. It changes this calculation only. Null totals are incomplete. Reference profiles have no plan. No purchases or account access.",
+    inputSchema: compareHardwareSchema,
+    outputSchema: OBJECT_OUTPUT_SCHEMA,
+    zodSchema: compareHardwareQuery,
+    run: (input, ctx) => compareHardware(input, (device_id) => {
+      const result = getBuildPlan({ device_id }, ctx);
+      return "isError" in result ? null : result;
+    }),
+  } satisfies CoreTool<z.infer<typeof compareHardwareQuery>, ReturnType<typeof compareHardware>>,
 ] as const;
 
 function observedDeviceProperties() {
@@ -722,6 +737,13 @@ export function getBuildPlan(
   ctx: CoreContext,
 ): BuildPlan | CoreToolError {
   const resolution = resolveDevice(input.device_id, ctx.catalog);
+  if (resolution.status !== "matched" && resolution.revision) {
+    return {
+      isError: true,
+      error_kind: resolution.status === "ambiguous" ? "ambiguous_device" : "unknown_device",
+      ...resolution.revision,
+    };
+  }
   if (resolution.status !== "matched" && resolution.pi) {
     return {
       isError: true,

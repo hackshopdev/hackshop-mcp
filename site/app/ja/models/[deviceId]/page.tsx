@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { ExplodedViewerLazy } from "@/components/exploded/ExplodedViewerLazy";
+import { LessonLink } from "@/components/lessons/LessonLinks";
 import { HardwareLink, HardwarePage } from "@/components/japanese/HardwareUI";
 import styles from "@/components/japanese/japanese.module.css";
 import { EXPLODED_MODELS, getBoardModel } from "@/lib/models/boards";
@@ -30,6 +31,7 @@ export default async function Page({ params }: Props) {
   const device = directoryDevice(deviceId);
   return <HardwarePage title={`${model.name} の 3D モデル`}
     intro={intro + (schematic ? "画面表示は一例です。実機を分解する手順は示していません。" : "一部の説明は英語です。")}>
+    <LessonLink id={deviceId} locale="ja" surface="model" />
     <p><a href="#drawing">部品番号付きの線画を開く</a></p>
     <div id="drawing"><ExplodedViewerLazy model={model} steps={modelStepsForDevice(deviceId)} /></div>
     {schematic && <section className={styles.section}><h2>各部品の役割</h2>

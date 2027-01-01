@@ -1,10 +1,12 @@
 import { z } from "zod";
 import { boardSlug } from "../build-plan/buy-links.js";
+import { lessonEvidence } from "./lesson-evidence.js";
+import { lessonForDevice, lessonPath } from "./hardware-lessons.js";
 import { directoryModelCheck } from "./directory-models.js";
 import { checkExample, examples, exampleNote } from "./first-examples.js";
 import { raspberryPiModel } from "./device-names.js";
 import { featureTerms } from "./directory-labels.js";
-import { aliasIds, decimalModels, earlierStickC, formKeywords, isLaterRg35xx, modelAliases } from "./directory-terms.js";
+import { aliasIds, decimalModels, earlierStickC, formKeywords, isLaterRg35xx, lessonSearchIds, modelAliases } from "./directory-terms.js";
 import { directoryEntries, type DirectoryEntry } from "./directory.js";
 
 export const DIRECTORY_ORIGIN = "https://www.hackshop.dev";
@@ -36,6 +38,7 @@ export const directoryQuery = z.object({
   has_model: toggle,
   has_exploded: toggle,
   has_rotation: toggle,
+  has_lesson: toggle,
   currency: z.literal("USD").optional(),
   price_min: price.optional(),
   price_max: price.optional(),
@@ -73,6 +76,7 @@ export const directoryInputSchema = {
     has_model: { ...flag, description: "Interactive exterior model available." },
     has_exploded: { ...flag, description: "Annotated exploded view available." },
     has_rotation: { ...flag, description: "Silent MP4 rotation of the rendered device available." },
+    has_lesson: { ...flag, description: "Interactive English and Japanese browser lesson for this exact model. Check has_build separately, including for reference-only Halo." },
     currency: { type: "string", enum: ["USD"], description: "Only USD is available. No currency conversion." },
     price_min: { ...usd, description: "Inclusive minimum starting price in USD. Excludes unknown prices." },
     price_max: { ...usd, description: "Inclusive maximum starting price in USD. Excludes unknown prices." },
@@ -80,7 +84,7 @@ export const directoryInputSchema = {
     limit: { type: "integer", minimum: 1, maximum: 100, default: 20 },
     offset: { type: "integer", minimum: 0, maximum: Number.MAX_SAFE_INTEGER, default: 0 },
   } satisfies Record<keyof DirectoryQuery, object>,
-  examples: [{ q: "ESP32", has_repo: true, limit: 3 }, { id: "m5stack-sticks3" }],
+  examples: [{ q: "ESP32", has_repo: true, limit: 3 }, { id: "m5stack-sticks3" }, { has_lesson: true }, { has_lesson: true, has_build: false }],
 };
 
 function fold(value: string): string {
@@ -115,6 +119,8 @@ function byName(a: DirectoryEntry, b: DirectoryEntry): number {
 
 function directorySummary(entry: DirectoryEntry) {
   const base = DIRECTORY_ORIGIN + "/api/directory/" + encodeURIComponent(entry.id);
+  // A local illustration can offer practice even without a supported build.
+  const activity = lessonForDevice(entry.id);
   return {
     id: entry.id, name: entry.name, brand: entry.brand, category: entry.category, form: entry.form,
     chip: entry.chip, features: entry.features,
@@ -122,9 +128,11 @@ function directorySummary(entry: DirectoryEntry) {
     checked: entry.checked, support: entry.support,
     has_repo: entry.repos.length > 0, has_build: entry.support === "build",
     has_model: entry.hasModel, has_exploded: entry.hasExploded,
-    has_rotation: !!entry.urls.rotation,
+    has_rotation: !!entry.urls.rotation, has_lesson: !!activity,
     urls: {
       profile: entry.urls.profile, profile_ja: entry.urls.profileJa,
+      lesson: activity?.page_url ?? null, lesson_ja: activity?.page_url_ja ?? null,
+      comparison: DIRECTORY_ORIGIN + "/api/directory/compare?ids=" + encodeURIComponent(entry.id),
       json: base + ".json", markdown: base + ".md", resource: "hackshop://directory/" + entry.id,
     },
   };
@@ -153,6 +161,8 @@ export function directoryDetail(entry: DirectoryEntry) {
     ...summary, summary: entry.summary, first_step: entry.firstStep,
     model_check: directoryModelCheck(entry, findDirectoryEntry),
     first_example: directoryExample(entry),
+    lesson: summary.has_lesson ? lessonForDevice(entry.id) : null,
+    lesson_evidence: summary.has_lesson ? lessonEvidence(entry.id) ?? null : null,
     model_credit: entry.modelCredit ?? null,
     diagram: entry.diagram ? {
       ...entry.diagram,
@@ -190,6 +200,7 @@ export function searchDirectory(input: DirectoryQuery, entries = directoryEntrie
   // Keep a bare "Zero" useful for other makers. Explicit Pi models must
   // match the same board as setup, even if other devices mention the host.
   const pi = query === "zero" ? undefined : raspberryPiModel(query);
+  const orderIds = lessonSearchIds(query);
   const aliasId = aliasIds.get(query);
   const previous = earlierStickC(query);
   const terms = query.split(/\s+/u).filter(Boolean);
@@ -199,6 +210,7 @@ export function searchDirectory(input: DirectoryQuery, entries = directoryEntrie
     // A complete product name such as "myCobot 280 Pi 2023" takes priority.
     if (pi && (pi.status !== "supported" || pi.deviceId !== entry.id) && fold(entry.name) !== query && entry.id !== query) return false;
     if (entry.id === "anbernic-rg35xx" && isLaterRg35xx(query)) return false;
+    if (orderIds && !orderIds.includes(entry.id)) return false;
     if (aliasId && entry.id !== aliasId) return false;
     if (brand && fold(brand) !== fold(entry.brand)) return false;
     if (category && fold(category) !== fold(entry.category)) return false;
@@ -209,12 +221,13 @@ export function searchDirectory(input: DirectoryQuery, entries = directoryEntrie
     if (input.has_model !== undefined && entry.hasModel !== input.has_model) return false;
     if (input.has_exploded !== undefined && entry.hasExploded !== input.has_exploded) return false;
     if (input.has_rotation !== undefined && !!entry.urls.rotation !== input.has_rotation) return false;
+    if (input.has_lesson !== undefined && !!lessonPath(entry.id, "en") !== input.has_lesson) return false;
     if (price_min !== undefined && (entry.priceUsd === null || entry.priceUsd < price_min)) return false;
     if (price_max !== undefined && (entry.priceUsd === null || entry.priceUsd > price_max)) return false;
     if (!required.length && !terms.length) return true;
     const keys = new Set(entry.features.map(featureTerm));
     if (!required.every((key) => keys.has(key))) return false;
-    if (!terms.length) return true;
+    if (!terms.length || orderIds) return true;
     const fields = [
       entry.id, entry.name, entry.brand, entry.form, formKeywords[entry.form], entry.category, entry.chip ?? "",
       boardSlug(entry.id) ? "muse" : "", ...(modelAliases[entry.id] ?? []), ...entry.features, entry.summary.en, entry.summary.ja,

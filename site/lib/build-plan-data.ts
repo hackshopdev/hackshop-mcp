@@ -1,4 +1,5 @@
 import { benchProjects, planForBench } from "./bench-projects";
+import { japaneseBench, japaneseBenchBrief } from "./japanese/BenchJapanese";
 import catalogJson from "../catalog.json";
 import platformsJson from "../platforms.json";
 import firmwarePlaybooksJson from "../firmware-playbooks.json";
@@ -62,6 +63,11 @@ export function buildPlanForProject(
   deviceId: string, source?: string | null, locale: "en" | "ja" = "en",
 ): ProjectBuildPlan | null {
   const bench = benchProjects.find((item) => item.slug === source && item.device === deviceId);
+  if (bench && locale === "ja") {
+    // Save the translated parts and steps with the same checklist IDs. The
+    // reminder and project views add /ja themselves to the canonical URL.
+    return { ...planForBench(japaneseBench(bench)), agent_brief_md: japaneseBenchBrief(bench) };
+  }
   if (bench) return planForBench(bench);
   const useCase = useBuildForProject(deviceId, source, locale);
   const plan = devicePlan(deviceId, DEFAULT_SITE_URL, useCase?.trial);

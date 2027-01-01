@@ -1,0 +1,28 @@
+.fields, .report { min-width: 0; max-width: 40rem; color: var(--hs-text); overflow-wrap: anywhere; }
+.fields { border-block: 1px solid var(--hs-line); padding: .45rem 0 .9rem; }
+.fields[data-report-form] label.toggle { display: flex; align-items: center; gap: .7rem; min-height: 44px; cursor: pointer; font-weight: 650; }
+.fields .toggle input[type="checkbox"] { min-width: 22px; width: 22px; height: 22px; margin: 0; accent-color: var(--hs-accent); }
+.fields .hint, .details p, .report .scope { font-size: .93rem; line-height: 1.55; color: var(--hs-soft); margin: .25rem 0; }
+.details { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; padding: .85rem 0 .25rem; }
+.details label, .details input, .details textarea { min-width: 0; width: 100%; box-sizing: border-box; }
+.details input { min-height: 46px; }
+.details textarea { resize: vertical; }
+.fields .limit { color: var(--hs-accent-text); }
+.report { border-left: 2px solid var(--hs-line); padding: 0 0 0 1rem; margin: 1.25rem .25rem; }
+.report[data-report-evidence="photo_checked"] { border-color: #9cd4ab; }
+.report .evidence { color: var(--hs-soft); font-size: .92rem; font-weight: 650; margin: 0; }
+.report[data-report-evidence="photo_checked"] .evidence { color: #a4ddb2; }
+.report dl { margin: .85rem 0 0; }
+.report dt { margin: .65rem 0 .15rem; line-height: 1.4; font-size: .86rem; color: var(--hs-muted); }
+.report dd { font-size: 1rem; line-height: 1.55; margin: 0; white-space: pre-wrap; }
+.report dd time { margin: 0; font-size: inherit; color: inherit; }
+.reportLink { display: flex; width: fit-content; max-width: 100%; align-items: center; color: var(--hs-accent-text); min-height: 44px; margin-block: .4rem; text-underline-offset: .2em; overflow-wrap: anywhere; }
+.inbox { overflow-wrap: anywhere; }
+.decisions { min-width: 0; width: 100%; border: 1px solid var(--hs-line); border-radius: 8px; padding: .25rem 1rem; margin: 0; }
+.decisions label { display: flex; gap: .6rem; align-items: center; min-height: 44px; cursor: pointer; }
+.decisions input { flex: none; width: 20px; height: 20px; accent-color: var(--hs-accent); }
+@media (min-width: 42rem) {
+  .details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .details > * { grid-column: 1/-1; }
+  .details > label:nth-of-type(1), .details > label:nth-of-type(2) { grid-column: auto; }
+}

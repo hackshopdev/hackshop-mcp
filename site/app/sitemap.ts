@@ -1,4 +1,5 @@
 import { guides, guidePath, guideVideo, viewerUpdated } from "../lib/robot-guides";
+import { lessonSlugs } from "@/lib/lessons/paths";
 import { languagePaths } from "../lib/japanese/paths";
 import { guideImage, guideList, guideUpdated, PUBLISHED } from "@/lib/use-cases/guides";
 import type { MetadataRoute } from "next";
@@ -164,7 +165,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${site}/community`, lastModified: COMMUNITY_UPDATED, changeFrequency: "weekly", priority: 0.75 },
     { url: `${site}/community/builds`, lastModified: SETUP_STEPS_UPDATED, changeFrequency: "monthly", priority: 0.7 },
     ...SETUP_BUILDS.map((build) => ({ url: site + buildHref(build, "en"), lastModified: latest([SETUP_STEPS_UPDATED, new Date(build.checked_at)]), changeFrequency: "monthly" as const, priority: 0.7 })),
-    { url: `${site}/learn`, lastModified: HOME_UPDATED, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${site}/learn`, lastModified: new Date(FIRST_CHECKS_UPDATED), changeFrequency: "monthly", priority: 0.8 },
+    ...["/lessons", ...lessonSlugs.map(slug => "/lessons/" + slug)].map(path => ({
+      url: site + path, lastModified: new Date(FIRST_CHECKS_UPDATED), changeFrequency: "monthly" as const, priority: 0.8,
+    })),
     ...communityEditorialEntries().map((entry) => ({
       url: `${site}/community/${entry.slug}`,
       lastModified: COMMUNITY_UPDATED,

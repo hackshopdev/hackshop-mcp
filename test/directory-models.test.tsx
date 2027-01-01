@@ -81,7 +81,9 @@ describe("Exact hardware identity before a first check", () => {
   });
 
   it("does not suggest an unrelated board or mislabel a supported product as a reference", () => {
-    const specific = new Set([watch, ...pairs.map(p => p.id)]);
+    const specific = new Set([watch, ...pairs.map(p => p.id),
+      "raspberry-pi-zero-2w", "raspberry-pi-4b", "raspberry-pi-5", "m5stack-stackchan", "m5stack-cardputer-adv",
+    ]);
     for (const d of entries) {
       const detail = directoryDetail(d);
       if (!specific.has(d.id)) expect(detail.model_check, d.id).toBeNull();

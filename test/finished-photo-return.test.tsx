@@ -1,7 +1,7 @@
 import { createElement, type ReactNode } from "../site/node_modules/react";
 import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { DeviceBuilds } from "@/components/device-builds/DeviceBuilds";
+import { BuildCard, DeviceBuilds } from "@/components/device-builds/DeviceBuilds";
 import { photoSignIn } from "@/lib/device-builds/photo-sign-in";
 
 const auth = vi.hoisted(() => ({ isLoaded: true, userId: null as string | null }));
@@ -29,6 +29,9 @@ describe("Return from signing in to share a reader photo", () => {
     const out = renderToStaticMarkup(createElement(DeviceBuilds, { id, locale }));
     expect(out).toContain(`data-return="${path}#built-this-form"`);
     expect(out).not.toContain('type="file"');
+    expect(out).toContain("data-clip-help");
+    expect(out).toContain("YouTube");
+    expect(out).toContain("Vimeo");
     auth.userId = "synthetic-user";
     const signedIn = renderToStaticMarkup(createElement(DeviceBuilds, { id, locale }));
     expect(signedIn).toContain('id="built-this"');
@@ -36,8 +39,36 @@ describe("Return from signing in to share a reader photo", () => {
     expect(signedIn).not.toMatch(/<details[^>]*\bopen\b|\bchecked=|synthetic-user/);
     expect(signedIn).toContain('name="consent"');
     expect(signedIn).toContain('type="file"');
+    expect(signedIn).toContain('aria-describedby="built-this-link"');
+    expect(signedIn).toContain(locale === "ja" ? "一般公開の HTTPS リンク" : "One public HTTPS link");
+    expect(signedIn).not.toMatch(/<video|<iframe|video\//);
     auth.isLoaded = false;
     expect(renderToStaticMarkup(createElement(DeviceBuilds, { id, locale }))).not.toContain('id="built-this-form"');
+  });
+  it.each(["en", "ja"] as const)("renders author, model, date and reader clip without implying a verified result in %s", locale => {
+    const build = {
+      id: "test", maker_name: "Aki", title: "Desk timer", body: "Works", locale,
+      link_url: "https://youtu.be/abc1234_-xy?si=discard", photos: [{ w: 480, h: 360 }],
+      reviewed_at: "2026-12-15T14:00:00.000Z",
+      report: { revision: "C152 Rev. 2", tested_on: "2026-12-11", worked: "Ready", firmware: "", issue: "", fix: "" },
+    };
+    const props = { build, locale, deviceName: "M5Stack StopWatch" };
+    const html = renderToStaticMarkup(createElement(BuildCard, props));
+    expect(html).toContain("Aki");
+    expect(html).toContain("M5Stack StopWatch");
+    expect(html).toContain("C152 Rev. 2");
+    expect(html).toContain(build.report.tested_on);
+    expect(html).toContain(build.reviewed_at);
+    expect(html).toContain(locale === "ja" ? "掲載日" : "Published");
+    expect(html).toContain(locale === "ja" ? "YouTube で投稿者の動画を見る" : "Watch the reader’s clip on YouTube");
+    expect(html).toContain('data-build-clip="youtube"');
+    expect(html).toContain('data-report-evidence="reader"');
+    expect(html).toContain('rel="nofollow ugc noopener noreferrer"');
+    expect(html).not.toMatch(/<iframe|<video|discard|photo_checked|verified|確認済み/);
+    build.link_url = "https://workshop.example/bench";
+    const page = renderToStaticMarkup(createElement(BuildCard, props));
+    expect(page).toContain(build.link_url);
+    expect(page).not.toContain("data-build-clip");
   });
   it.each(["en", "ja"] as const)("returns to the form once in %s with keyboard focus on the summary", locale => {
     const path = `${locale === "ja" ? "/ja" : ""}/devices/${id}`;

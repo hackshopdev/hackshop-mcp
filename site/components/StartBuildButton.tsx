@@ -2,11 +2,13 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import type { CSSProperties } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import styles from "./ResumeBuild.module.css";
 import { track } from "@/lib/analytics";
 import { createProjectFromPlan, startBuildRecovery, type StartBuildFailure } from "@/lib/projects/build";
+import { listLocalProjects } from "@/lib/projects/local";
+import { useProjectSave } from "@/lib/ui/use-project-save";
 
 export function StartBuildButton({
   deviceId,
@@ -26,7 +28,7 @@ export function StartBuildButton({
   projectName?: string;
   source: string;
   /** A visitor can save the same project directly from another surface. */
-  entrySurface?: "reminder_email" | "muse_example";
+  entrySurface?: "reminder_email" | "muse_example" | "hardware_lesson";
   className?: string;
   style?: CSSProperties;
   label?: string;
@@ -39,38 +41,38 @@ export function StartBuildButton({
   const startButton = useRef<HTMLButtonElement>(null);
   const onJapanesePage = /^\/ja(?:\/|$)/.test(usePathname() ?? "");
   const japanese = locale === "ja" || onJapanesePage;
-  const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState<StartBuildFailure | null>(null);
+  const { ready, signedIn, status, setStatus, current, save } =
+    useProjectSave<StartBuildFailure | { href: string; step: number | null }>();
+  const busy = status === "saving";
+  const existing = typeof status === "object" ? status : null;
+  const failure = typeof status === "string" && status !== "idle" && status !== "saving" ? status : null;
   const recovery = failure && startBuildRecovery(failure, deviceId, japanese);
 
   const language = japanese ? "ja" : "en";
-  const checklist = source === "device_page" || source === "build_page" || source === "ja_build";
-  const [existing, setExisting] = useState<{ href: string; step: number | null } | null>(null);
+  const checklist = entrySurface !== "hardware_lesson" && (source === "device_page" || source === "build_page" || source === "ja_build");
 
   async function start(separate: boolean) {
-    setBusy(true);
-    setFailure(null);
+    if (busy || !current()) return;
+    setStatus("saving");
     let reason: StartBuildFailure = "load_error";
     try {
       // Loaded on click so pages with this button don't ship the catalog up front.
-      const [{ buildPlanForProject }, { saveProjectFor, isSignedInNow }, { listLocalProjects }, { matchingBuild }] =
+      const [{ buildPlanForProject }, { matchingBuild }] =
         await Promise.all([
           import("@/lib/build-plan-data"),
-          import("@/lib/ui/project-sync"),
-          import("@/lib/projects/local"),
           import("@/lib/ui/project-summary"),
         ]);
+      if (!current()) return;
       const plan = buildPlanForProject(deviceId, source, language);
       if (!plan) {
         reason = "missing_plan";
         throw new Error(reason);
       }
       // Check only after an explicit start. Don't load personal content onto public pages.
-      if (!separate && !isSignedInNow()) {
-        const match = matchingBuild(listLocalProjects(), { plan, source, idea });
+      if (!separate && !signedIn) {
+        const match = matchingBuild(listLocalProjects(null), { plan, source, idea });
         if (match) {
-          setExisting(match);
-          setBusy(false);
+          setStatus(match);
           track("build_resume_offered", { locale: language });
           return;
         }
@@ -79,14 +81,15 @@ export function StartBuildButton({
       const project = createProjectFromPlan({ plan, idea, source });
       if (japanese && !plan.useCase) project.title = `製作：${projectName ?? plan.name}`.slice(0, 120);
       reason = "storage_unavailable";
-      const result = await saveProjectFor(project, isSignedInNow());
+      const result = await save(project);
+      if (!result || !current()) return;
       if (!result.persisted) throw new Error("storage_unavailable");
       track("project_saved", { synced: result.synced, device_id: deviceId, cta_surface: entrySurface ?? source });
       router.push(`${japanese ? "/ja" : ""}/projects/${result.project.id}`);
     } catch {
+      if (!current()) return;
       track("project_save_failed", { cta_surface: entrySurface ?? source, reason });
-      setBusy(false);
-      setFailure(reason);
+      setStatus(reason);
     }
   }
 
@@ -99,7 +102,7 @@ export function StartBuildButton({
         type="button"
         className={className}
         style={style}
-        disabled={busy}
+        disabled={!ready || busy}
         aria-label={busy ? undefined : accessibleLabel}
         onClick={() => void start(false)}
       >
@@ -108,17 +111,18 @@ export function StartBuildButton({
       {existing && createPortal(
         <ResumeChoice ja={japanese} step={existing.step}
           cancel={() => {
-            setExisting(null);
+            setStatus("idle");
             startButton.current?.focus({ preventScroll: true });
           }}
           resume={() => {
+            if (!current()) return;
             track("build_resume_selected", { locale: language });
-            setExisting(null);
+            setStatus("idle");
             router.push((japanese ? "/ja" : "") + existing.href, { scroll: false });
           }}
           separate={() => {
+            if (!current()) return;
             track("build_separate_selected", { locale: language });
-            setExisting(null);
             void start(true);
           }}
         />, document.body,

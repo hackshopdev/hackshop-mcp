@@ -1,10 +1,12 @@
 import { z } from "zod";
 import { moderateIdea } from "../ideas/moderation";
+import type { BuildReport } from "../device-builds/report";
+import { noteFields, noteFits } from "../device-builds/report-validation";
 
 export const reviewSchema = z.object({
   rating: z.number().int().min(1).max(5),
-  body: z.string().trim().max(1200),
-}).strict().refine(value => moderateIdea({ title: "", body: value.body }).ok);
+  ...noteFields,
+}).strict().refine(noteFits);
 
 export const suggestionSchema = z.object({
   model: z.string().trim().min(2).max(140),
@@ -18,5 +20,5 @@ export const suggestionSchema = z.object({
   }),
 }).strict().refine(value => moderateIdea({ title: value.model, body: value.reason }).ok);
 
-export type Review = { rating: number; body: string; updated_at: string };
+export type Review = { rating: number; body: string; updated_at: string; report?: BuildReport };
 export type ReviewPage = { count: number; average: number | null; items: Review[] };

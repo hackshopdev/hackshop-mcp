@@ -44,7 +44,10 @@ describe("Japanese sellers on /ja/uses", () => {
   it("is honest that the StopWatch was out of stock when checked", () => {
     const stopwatch = USE_CASES.find((u) => u.slug === "muse-stopwatch")!;
     const html = renderToStaticMarkup(createElement(UseCasePage, { useCase: stopwatch, locale: "ja" }));
-    expect(html).toContain("在庫切れ（2026年12月30日確認）");
+    const c152 = japaneseSellersFor(stopwatch.featured).find(seller => seller.product.includes("M5STACK-C152"));
+    expect(c152).toMatchObject({ inStock: false, priceJpy: 8404 });
+    expect(c152?.checked).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(html).toContain(`在庫切れ（${japaneseDate(c152!.checked)}確認）`);
     expect(html).not.toContain("2026年12月11日確認）。在庫は");
   });
 

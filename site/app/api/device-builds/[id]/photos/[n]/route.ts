@@ -4,7 +4,7 @@ import { isBuildId } from "@/lib/device-builds/validation";
 export const dynamic = "force-dynamic";
 type Context = { params: Promise<{ id: string; n: string }> };
 
-/** Photos of published builds only. The short cache lets a removed photo disappear within the hour. */
+/** Recheck publication and photo identity after a takedown or replacement. */
 export async function GET(_req: Request, ctx: Context) {
   const { id, n } = await ctx.params;
   const missing = () => new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
@@ -15,7 +15,7 @@ export async function GET(_req: Request, ctx: Context) {
     return new Response(photo, { headers: {
       "Content-Type": "image/webp",
       "X-Content-Type-Options": "nosniff",
-      "Cache-Control": "public, max-age=600, s-maxage=3000",
+      "Cache-Control": "no-store",
     } });
   } catch { return new Response("Unavailable", { status: 503, headers: { "Cache-Control": "no-store" } }); }
 }

@@ -51,6 +51,9 @@ export function WaveshareModelCheck({ deviceId, locale, surface, firstCheck }: {
                 data-plan-preview="model">{label} {ja ? "の手順" : "plan"} →</Link>;
         })}
       </div>
+      <a className={styles.source} href={(ja ? "/ja" : "") + "/gadgets#compare=" + models.map(row => row.deviceId).join(",")}>
+        {ja ? "2機種の部品と費用を比較" : "Compare both parts lists and costs"} →
+      </a>{" "}
       <a className={styles.source} href="https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md"
         target="_blank" rel="noreferrer">{ja ? "Muse SDKの機種一覧（英語）↗" : "Muse SDK device list ↗"}</a>
     </section>

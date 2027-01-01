@@ -362,6 +362,13 @@
             "schema": { "type": "boolean" }
           },
           {
+            "name": "has_lesson",
+            "in": "query",
+            "required": false,
+            "description": "Interactive English and Japanese browser lesson for this exact model. Check has_build separately, including for reference-only Halo.",
+            "schema": { "type": "boolean" }
+          },
+          {
             "name": "currency",
             "in": "query",
             "required": false,
@@ -410,6 +417,64 @@
           "400": {
             "description": "Check filter names, values and bounds. Use each filter once.",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectoryError" } } }
+          }
+        }
+      }
+    },
+    "/api/directory/compare": {
+      "get": {
+        "operationId": "compareHardware",
+        "summary": "Compare exact hardware, parts, lessons and dated prices",
+        "description": "Returns one to three models in the order requested. Keep inventory out of URLs. A null total is incomplete. Recheck availability, shipping and taxes before using estimates.",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "required": true,
+            "style": "form",
+            "explode": false,
+            "description": "One to three distinct IDs from searchHardware, separated by commas.",
+            "example": ["m5stack-cardputer-adv", "m5stack-cardputer-v1-1"],
+            "schema": {
+              "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 120 }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The compared models with shopping guidance, price gaps and any relevant practice.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HardwareComparisonPage" } } }
+          },
+          "400": {
+            "description": "Use the ids parameter exactly once with one to three distinct IDs.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectoryError" } } }
+          },
+          "404": {
+            "description": "At least one model ID is unknown. No partial results or substitutions.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectoryError" } } }
+          }
+        }
+      }
+    },
+    "/api/directory/parts": {
+      "get": {
+        "operationId": "downloadHardwareParts",
+        "summary": "Download public parts and prices for private comparisons",
+        "description": "Fetch once without parameters and filter locally. Ownership is always false in the public response.",
+        "responses": {
+          "200": {
+            "description": "A public comparison record per directory entry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object", "required": ["devices"],
+                  "properties": {
+                    "devices": { "type": "array", "items": { "$ref": "#/components/schemas/HardwareComparison" } }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1417,6 +1482,7 @@
           "has_model",
           "has_exploded",
           "has_rotation",
+          "has_lesson",
           "urls"
         ],
         "properties": {
@@ -1437,15 +1503,19 @@
           "has_model": { "type": "boolean" },
           "has_exploded": { "type": "boolean" },
           "has_rotation": { "type": "boolean" },
+          "has_lesson": { "type": "boolean" },
           "urls": {
             "type": "object",
-            "required": ["profile", "profile_ja", "json", "markdown", "resource"],
+            "required": ["profile", "profile_ja", "json", "markdown", "resource", "lesson", "lesson_ja", "comparison"],
             "properties": {
               "profile": { "type": "string", "format": "uri" },
               "profile_ja": { "type": "string", "format": "uri" },
               "json": { "type": "string", "format": "uri" },
               "markdown": { "type": "string", "format": "uri" },
-              "resource": { "type": "string", "format": "uri" }
+              "resource": { "type": "string", "format": "uri" },
+              "lesson": { "type": ["string", "null"], "format": "uri" },
+              "lesson_ja": { "type": ["string", "null"], "format": "uri" },
+              "comparison": { "type": "string", "format": "uri" }
             }
           }
         }
@@ -1454,6 +1524,151 @@
         "type": "object",
         "required": ["en", "ja"],
         "properties": { "en": { "type": "string" }, "ja": { "type": "string" } }
+      },
+      "HardwareLesson": {
+        "type": ["object", "null"],
+        "description": "Simulated practice for this exact device. A reference profile such as Brilliant Labs Halo can offer a lesson without a build plan. Preserve the full page URL, including its device query. A simulation cannot attest to physical operation.",
+        "required": ["id", "device_id", "kind", "label", "steps", "note", "page_url", "page_url_ja", "guide_url", "guide_url_ja", "sources"],
+        "properties": {
+          "id": { "type": "string", "enum": ["raspberry-pi", "cardputer", "stack-chan", "stopwatch", "halo"] },
+          "device_id": { "type": "string" },
+          "kind": { "type": "string", "const": "simulation" },
+          "label": { "$ref": "#/components/schemas/DirectoryText" },
+          "steps": { "type": "array", "items": { "$ref": "#/components/schemas/DirectoryText" } },
+          "note": { "$ref": "#/components/schemas/DirectoryText" },
+          "page_url": { "type": "string", "format": "uri" },
+          "page_url_ja": { "type": "string", "format": "uri" },
+          "guide_url": { "type": "string", "format": "uri" },
+          "guide_url_ja": { "type": "string", "format": "uri" },
+          "sources": { "type": "array", "items": { "type": "string", "format": "uri" } }
+        }
+      },
+      "LessonCitation": {
+        "type": "object",
+        "required": ["publisher", "url", "label"],
+        "properties": {
+          "publisher": { "type": "string" },
+          "url": { "type": "string", "format": "uri" },
+          "label": { "$ref": "#/components/schemas/DirectoryText" }
+        }
+      },
+      "LessonEvidence": {
+        "type": ["object", "null"],
+        "description": "External hardware report with its conditions, separate demo and manufacturer guidance. The checked date refers to source review.",
+        "required": ["checked", "hackshop_hardware_test", "kind", "model", "title", "observation", "conditions", "recovery", "demo", "source", "guide"],
+        "properties": {
+          "checked": { "type": "string", "format": "date" },
+          "hackshop_hardware_test": { "type": "boolean", "const": false },
+          "kind": { "type": "string", "enum": ["power_measurement", "developer_report", "manufacturer_reference"] },
+          "model": { "type": "string" },
+          "title": { "$ref": "#/components/schemas/DirectoryText" },
+          "observation": { "$ref": "#/components/schemas/DirectoryText" },
+          "conditions": { "$ref": "#/components/schemas/DirectoryText" },
+          "recovery": { "$ref": "#/components/schemas/DirectoryText" },
+          "demo": { "$ref": "#/components/schemas/LessonCitation" },
+          "source": { "$ref": "#/components/schemas/LessonCitation" },
+          "guide": { "$ref": "#/components/schemas/LessonCitation" }
+        }
+      },
+      "ComparisonPart": {
+        "type": "object",
+        "required": ["part_id", "ownership_key", "name", "quantity", "required", "owned", "price_usd", "max_price_usd", "price_kind", "unavailable", "unavailable_reason", "stock_checked", "variant", "in_box", "checked", "source", "japan"],
+        "properties": {
+          "part_id": { "type": "string" },
+          "ownership_key": { "type": "string", "description": "Use locally or with compare_hardware in MCP. Never send ownership in URLs." },
+          "name": { "$ref": "#/components/schemas/DirectoryText" },
+          "quantity": { "type": "integer", "minimum": 1 },
+          "required": { "type": "boolean" },
+          "owned": { "type": "boolean" },
+          "price_usd": { "type": ["number", "null"], "minimum": 0, "description": "Unit price or the low end of a range." },
+          "max_price_usd": { "type": ["number", "null"], "minimum": 0 },
+          "price_kind": { "type": "string", "enum": ["seller", "estimate", "unknown"] },
+          "unavailable": { "type": "boolean", "description": "The USD price is historical only when unavailable. Exclude it from totals." },
+          "unavailable_reason": { "type": ["string", "null"], "enum": ["out_of_stock", "end_of_life", null] },
+          "stock_checked": { "type": ["string", "null"], "format": "date" },
+          "variant": { "type": ["string", "null"], "description": "The specific package selected at the linked seller." },
+          "in_box": {
+            "description": "For a new kit, the accessory may already be suitable. Explain what to check and show both ends of the USD estimate.",
+            "anyOf": [{ "$ref": "#/components/schemas/DirectoryText" }, { "type": "null" }]
+          },
+          "checked": { "type": ["string", "null"], "format": "date" },
+          "source": { "type": ["string", "null"], "format": "uri" },
+          "japan": {
+            "type": ["object", "null"],
+            "required": ["seller", "product", "price_jpy", "in_stock", "checked", "source"],
+            "properties": {
+              "seller": { "type": "string" },
+              "product": { "type": "string" },
+              "price_jpy": { "type": "integer", "minimum": 0 },
+              "in_stock": { "type": "boolean" },
+              "checked": { "type": "string", "format": "date" },
+              "source": { "type": "string", "format": "uri" }
+            }
+          }
+        }
+      },
+      "HardwareComparison": {
+        "type": "object",
+        "required": ["device_id", "support", "scope", "check", "check_source", "setup_time", "items", "required_missing", "unpriced_missing", "known_subtotal_usd", "estimated_total_usd", "estimated_max_total_usd", "japan_unpriced_missing", "japan_known_subtotal_jpy", "japan_estimated_total_jpy", "japan_estimated_max_total_jpy"],
+        "properties": {
+          "device_id": { "type": "string" },
+          "support": { "type": "string", "enum": ["build", "reference"] },
+          "scope": { "type": "string", "enum": ["listed_parts", "device_only", "reference"] },
+          "check": { "$ref": "#/components/schemas/DirectoryText" },
+          "check_source": { "type": ["string", "null"], "format": "uri" },
+          "setup_time": { "anyOf": [{ "$ref": "#/components/schemas/DirectoryText" }, { "type": "null" }] },
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/ComparisonPart" } },
+          "required_missing": { "type": "integer", "minimum": 0 },
+          "unpriced_missing": { "type": "integer", "minimum": 0 },
+          "known_subtotal_usd": { "type": ["number", "null"], "minimum": 0 },
+          "estimated_total_usd": { "type": ["number", "null"], "minimum": 0 },
+          "estimated_max_total_usd": { "type": ["number", "null"], "minimum": 0, "description": "When present, show the range from estimated_total_usd to this upper bound, including potential accessory costs." },
+          "japan_unpriced_missing": { "type": "integer", "minimum": 0 },
+          "japan_known_subtotal_jpy": { "type": ["integer", "null"], "minimum": 0 },
+          "japan_estimated_total_jpy": { "type": ["integer", "null"], "minimum": 0 },
+          "japan_estimated_max_total_jpy": { "type": ["integer", "null"], "minimum": 0, "description": "If present, show the range from japan_estimated_total_jpy to this amount. Check the in_box note for any replacement." }
+        }
+      },
+      "HardwareComparisonPage": {
+        "type": "object",
+        "required": ["devices", "page_url", "page_url_ja", "pricing_note", "purchase_policy"],
+        "properties": {
+          "devices": {
+            "type": "array", "minItems": 1, "maxItems": 3,
+            "items": {
+              "type": "object",
+              "required": ["id", "name", "support", "form", "chip", "features", "model_check", "lesson", "lesson_evidence", "comparison", "urls"],
+              "properties": {
+                "id": { "type": "string" },
+                "name": { "type": "string" },
+                "support": { "type": "string", "enum": ["build", "reference"] },
+                "form": { "type": "string" },
+                "chip": { "type": ["string", "null"] },
+                "features": { "type": "array", "items": { "type": "string" } },
+                "model_check": { "$ref": "#/components/schemas/DirectoryDetail/allOf/1/properties/model_check" },
+                "lesson": { "$ref": "#/components/schemas/HardwareLesson" },
+                "lesson_evidence": { "$ref": "#/components/schemas/LessonEvidence" },
+                "comparison": { "$ref": "#/components/schemas/HardwareComparison" },
+                "urls": {
+                  "type": "object",
+                  "required": ["profile", "profile_ja", "json", "plan", "build", "build_ja"],
+                  "properties": {
+                    "profile": { "type": "string", "format": "uri" },
+                    "profile_ja": { "type": "string", "format": "uri" },
+                    "json": { "type": "string", "format": "uri" },
+                    "plan": { "type": ["string", "null"], "format": "uri" },
+                    "build": { "type": ["string", "null"], "format": "uri" },
+                    "build_ja": { "type": ["string", "null"], "format": "uri" }
+                  }
+                }
+              }
+            }
+          },
+          "page_url": { "type": "string", "format": "uri" },
+          "page_url_ja": { "type": "string", "format": "uri" },
+          "pricing_note": { "$ref": "#/components/schemas/DirectoryText" },
+          "purchase_policy": { "type": "string" }
+        }
       },
       "DirectoryMeasurement": {
         "type": "object",
@@ -1506,7 +1721,7 @@
           { "$ref": "#/components/schemas/DirectorySummary" },
           {
             "type": "object",
-            "required": ["summary", "first_step", "official", "docs", "repos", "price_source", "model_credit", "diagram", "urls", "evidence_note"],
+            "required": ["summary", "first_step", "lesson", "lesson_evidence", "official", "docs", "repos", "price_source", "model_credit", "diagram", "urls", "evidence_note"],
             "properties": {
               "summary": { "$ref": "#/components/schemas/DirectoryText" },
               "first_step": { "$ref": "#/components/schemas/DirectoryText" },
@@ -1529,6 +1744,8 @@
                   }
                 }
               },
+              "lesson": { "$ref": "#/components/schemas/HardwareLesson" },
+              "lesson_evidence": { "$ref": "#/components/schemas/LessonEvidence" },
               "first_example": {
                 "type": ["object", "null"],
                 "description": "An optional activity for this exact device. Open the matching language URL with its fragment. Let the reader start any sound. A preview does not verify hardware or complete a task.",

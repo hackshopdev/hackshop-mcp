@@ -1,3 +1,4 @@
+import { LessonShelf } from "@/components/lessons/LessonShelf";
 import { GuideShelf } from "@/components/robot-guides/Guides";
 import { CopyButton } from "@/components/CopyButton";
 import Link from "next/link";
@@ -18,7 +19,7 @@ const steps = [
 const prompt = "手元の機種で最初に確認する動作を一つ決めたいです。型番とリビジョン、必要な部品、公式資料、期待する結果を一緒に整理してください。実機で観察したことと未確認の点を分けて HARDWARE.md に記録します。";
 
 export default function Page() {
-  return <HardwarePage title={title} intro={intro}><ol className={styles.list}>{steps.map(([heading,body,href,label]) =>
+  return <HardwarePage title={title} intro={intro}><LessonShelf locale="ja" /><ol className={styles.list}>{steps.map(([heading,body,href,label]) =>
     <li className={styles.section} key={heading}><h2>{heading}</h2><p>{body}</p><Link href={href}>{label}</Link></li>)}</ol>
     <section className={styles.section}><h2>AI に相談するための文例</h2><p>{prompt}</p>
       <CopyButton className={styles.secondary} text={prompt} label="文例をコピー" copiedLabel="コピーしました" />

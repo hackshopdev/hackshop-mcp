@@ -9,6 +9,7 @@ import { MakeThis } from "@/components/uses/MakeThis";
 import { makerProjects } from "@/lib/maker-projects";
 import { IpadMiniDashboard, ipadDashboardSlug } from "@/components/editorial/IpadMiniDashboard";
 import { pageMetadata } from "@/lib/page-metadata";
+import { LessonInvite } from "@/components/lessons/LessonLinks";
 import { BenchProjectGuide } from "@/components/bench/BenchProjectGuide";
 import { benchProjects, benchResourceUri } from "@/lib/bench-projects";
 import { AgentPageBar } from "@/components/AgentPageBar";
@@ -171,6 +172,7 @@ export default async function ReverseEngineeringDetailPage({ params }: Props) {
         <DeviceUsesLinks deviceIds={example.catalog_device_ids} locale="en" from={`/reverse-engineering/${example.id}`} />
         <BuildShort path={`/reverse-engineering/${example.id}`} locale="en" />
 
+        <LessonInvite locale="en" guide={example.id} />
         {project && <BenchProjectGuide project={project} />}
         {slug === ipadDashboardSlug && <IpadMiniDashboard locale="en" />}
 

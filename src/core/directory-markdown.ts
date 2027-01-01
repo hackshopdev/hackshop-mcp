@@ -38,7 +38,9 @@ export function directoryMarkdown(entries = directoryEntries()): string {
     "",
     "- GET " + api + "?q=ESP32&has_repo=true&limit=3 or use the search_hardware MCP tool with the same filters.",
     "- Search q in English or Japanese. All keywords must match. Combine brand, category, form, chip or a comma-separated feature list. Each feature must be present.",
-    "- Use true or false for has_repo, has_build, has_model, has_exploded and has_rotation. A model is an exterior view. An exploded view has labeled parts.",
+    "- Use true or false for has_repo, has_build, has_model, has_exploded, has_rotation and has_lesson. A model is an exterior view. An exploded view has labeled parts.",
+    "- [Find bilingual lessons](" + api + "?has_lesson=true) or pass has_lesson=true to search_hardware. Follow urls.lesson or urls.lesson_ja. Read the exact record for steps and sources. A browser simulation cannot validate hardware. Check has_build separately. [Halo](" + api + "/brilliant-labs-halo.json) offers a local notice preview with no Hackshop build plan.",
+    "- [Compare exact models](" + api + "/compare?ids=m5stack-cardputer-adv,m5stack-cardputer-v1-1) with one to three comma-separated IDs. In MCP call compare_hardware with an ids array. An unknown total stays null. Keep inventory out of URLs.",
     "- Browse [silent rotations](" + api + "?has_rotation=true). Request the exact id for the MP4 link in urls.rotation. These are rendered illustrations. They do not demonstrate physical operation.",
     "- price_min and price_max filter the starting price in USD, inclusive. Unknown prices (?) drop out of price filters. Estimates and references are not quotes.",
     "- Sort by name (default), price_asc or price_desc. Unknown prices sort last. Set limit from 1 to 100 (default 20). Continue with next_offset or follow next_url until null.",
@@ -67,9 +69,10 @@ export function directoryMarkdown(entries = directoryEntries()): string {
 }
 
 export function directoryEntryMarkdown(entry: DirectoryEntry): string {
-  const { urls, diagram, first_example: example, model_check: check, evidence_note } = directoryDetail(entry);
+  const { urls, diagram, lesson, lesson_evidence: evidence, first_example: example, model_check: check, evidence_note } = directoryDetail(entry);
   const links = [
     ["English", urls.profile], ["日本語", urls.profile_ja], ["JSON", urls.json],
+    ["Parts and price checks", urls.comparison],
     ["Image", urls.image], ["Gallery", urls.gallery], ["3D model", urls.model], ["Exploded view", urls.exploded],
     ["Silent rotation (MP4 render) · 回転動画", urls.rotation],
     ["Drawing", urls.drawing], ["Build", urls.build], ["Plan JSON", urls.plan],
@@ -121,6 +124,39 @@ export function directoryEntryMarkdown(entry: DirectoryEntry): string {
         "Let the reader start the tone and confirm where the sound came from. / 再生は本人に任せ、どこから音が出たか確認してもらいます。",
         "",
       ] : []),
+    ] : []),
+    ...(lesson ? [
+      "## Browser simulation / ブラウザーで練習",
+      "",
+      "[" + lesson.label.en + "](" + lesson.page_url + ") · [" + lesson.label.ja + "](" + lesson.page_url_ja + ")",
+      "",
+      lesson.note.en, "", lesson.note.ja, "",
+      ...lesson.steps.map((step, index) => (index + 1) + ". " + step.en + " / " + step.ja), "",
+      lesson.id === "halo"
+        ? "[Locate the microdisplay](" + lesson.guide_url + ") · [小型ディスプレイの位置を見る](" + lesson.guide_url_ja + ")"
+        : "[Open the guide](" + lesson.guide_url + ") · [手順を読む](" + lesson.guide_url_ja + ")", "",
+      ...lesson.sources.map((url, index) => "- [Lesson source " + (index + 1) + "](" + url + ")"), "",
+    ] : []),
+    ...(evidence ? [
+      ...(evidence.kind === "manufacturer_reference" ? [
+        "## Manufacturer documentation / メーカー資料",
+        "",
+        "Sources reviewed " + evidence.checked + ". Hackshop has not tested this device.",
+        "出典確認日 " + evidence.checked + "。Hackshopでは実機を検証していません。",
+      ] : [
+        "## External hardware report / 外部の実機レポート",
+        "",
+        "Sources reviewed " + evidence.checked + ". Hackshop has not reproduced this test.",
+        "出典確認日 " + evidence.checked + "。Hackshopで追試した結果ではありません。",
+      ]),
+      "",
+      "**" + evidence.title.en + "** · **" + evidence.title.ja + "**", "",
+      evidence.observation.en, "", evidence.observation.ja, "",
+      evidence.conditions.en, "", evidence.conditions.ja, "",
+      evidence.recovery.en, "", evidence.recovery.ja, "",
+      ...[evidence.demo, evidence.source, evidence.guide].map(link =>
+        "- " + link.publisher + " · [" + link.label.en + " / " + link.label.ja + "](" + link.url + ")"),
+      "",
     ] : []),
     evidence_note,
     "3Dモデルや製作計画は実機での動作を保証するものではありません。作業前に型番、注意事項、バックアップ手順を確認してください。",

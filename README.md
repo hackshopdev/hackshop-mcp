@@ -8,7 +8,7 @@ You describe a project. The agent surfaces 3-5 hackable hardware options you wou
 
 A tinkerer has an idea. The idea would be cooler with the right piece of hardware attached: an old screen, an abandoned smart speaker, a bricked frame, a hackable handheld. The tinkerer doesn't know what hardware exists, what's hackable, or what would creatively *fit* the idea. So the idea stays purely software, or gets paired with a Raspberry Pi.
 
-This is a hardware-knowledge layer on top of LLMs. Thirteen tools, seven build guides, four Conjure Anything digital prototypes, 55 third-party community builds (not tested by Hackshop), 131 researched devices, 15 curated firmware playbooks, 60 source-linked reverse-engineering examples, one closed-set tag vocabulary, and safety rules that fail closed when brick risk or exact firmware compatibility is unknown. `simulate_assembly` drops a proposed robot into a MuJoCo physics world and tells you, honestly, whether it would actually move.
+This is a hardware-knowledge layer on top of LLMs. Thirteen hosted tools plus two local tools in this checkout, seven build guides, four Conjure Anything digital prototypes, 55 third-party community builds (not tested by Hackshop), 131 researched devices, 15 curated firmware playbooks, 60 source-linked reverse-engineering examples, one closed-set tag vocabulary, and safety rules that fail closed when brick risk or exact firmware compatibility is unknown. `simulate_assembly` drops a proposed robot into a MuJoCo physics world and tells you, honestly, whether it would actually move.
 
 hackshop knows Meta's Muse Gadgets SDK: ESP32 boards, Linux machines and the experimental Beken BK7258 and Zephyr (Seeed XIAO nRF54L15 Sense) Bluetooth gadgets that can become a physical body for Muse, Meta's personal AI agent. Muse recommendations include the SDK tier, a ski-style difficulty level, board-specific flash warnings, setup path, supported features, printable stand/enclosure links when available, and the required terms caveat: personal, non-commercial use only, at most 50 devices per token, no selling or public marketplace listing, and revocable access.
 
@@ -114,11 +114,19 @@ Returns 3-5 hardware proposals, each with:
 
 Free-form proposals need an LLM: MCP client sampling, or `ANTHROPIC_API_KEY` in the server's env. Without either, `propose_hardware` doesn't guess from catalog tags; it returns `degraded: true`, a `note` saying so, and `plan`, the deterministic `plan_gadget` result for the idea (picks with an honest `fit`, `out_of_scope` and `see_also`). Only planner picks that meet a recognised need become `proposals`.
 
+### `compare_hardware(ids, owned?)`
+
+Compare one to three exact IDs from `search_hardware`. Try `{"ids":["m5stack-cardputer-adv","m5stack-cardputer-v1-1"]}` or [compare the two models over HTTP](https://www.hackshop.dev/api/directory/compare?ids=m5stack-cardputer-adv,m5stack-cardputer-v1-1). The response keeps their order and distinguishes build plans from reference profiles. It returns required and optional parts, price sources and dates, and any matching practice links. A null total is incomplete. If `estimated_max_total_usd` is present, show the full range and explain any `in_box` checks. A build plan’s catalog estimate may cover a different variant. Use the dated parts record before quoting a total and check the seller again.
+
+In MCP, the optional `owned` array accepts exact `ownership_key` values from the returned items. Include a key only when the full quantity is on hand. The calculation never updates saved stock. Avoid sending private inventory in URLs. To compare privately, download the [public parts dataset](https://www.hackshop.dev/api/directory/parts) once and filter locally.
+
 ### `search_hardware`
 
 Search the [hardware directory](https://www.hackshop.dev/gadgets) in English or [Japanese](https://www.hackshop.dev/ja/gadgets). Use hosted MCP or build this checkout for stdio. Check `tools/list` for availability on older installs.
 
 - Try `{"q":"ESP32","has_repo":true,"limit":3}` or the [equivalent HTTP request](https://www.hackshop.dev/api/directory?q=ESP32&has_repo=true&limit=3).
+- Try `{"has_lesson":true}` to [find bilingual exercises](https://www.hackshop.dev/api/directory?has_lesson=true). Keep the exact query string in `urls.lesson` and `urls.lesson_ja`. Request an exact ID for `lesson.steps` and `lesson_evidence`. A browser exercise cannot verify physical hardware. Credit external reports and keep their conditions attached.
+- Filter `{"has_lesson":true,"has_build":false}` for practice without a build plan. For example, the [Halo lesson](https://www.hackshop.dev/lessons/halo) and [日本語版](https://www.hackshop.dev/ja/lessons/halo) show a one-line notice on a local illustration. The page never saves the notice or transfers it to glasses.
 - Combine `brand`, `category`, `form`, `chip` and a comma-separated `feature` list. Each feature must be present. Use `has_model` for exterior models or `has_exploded` for annotated views.
 - `price_min` and `price_max` filter the starting USD estimate or reference price. Unknown prices drop out of price filters. Read the upper estimate before treating a range as affordable.
 - Use the exact ID, for example `{"id":"m5stack-sticks3"}`, for sources, repository roles, first checks and available views. The [directory index](https://www.hackshop.dev/directory.md) lists every ID. Each entry also has [JSON](https://www.hackshop.dev/api/directory/m5stack-sticks3.json) and [Markdown](https://www.hackshop.dev/api/directory/m5stack-sticks3.md).

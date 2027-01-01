@@ -95,7 +95,8 @@ describe.each(["", "/ja"])("%s/templates discovery", prefix => {
     ["muse-printer-watcher", ["camera", "voice"]],
     ["muse-linux-mini-pc", ["linux"]],
   ] as const)("passes the actual %s hardware requirements through the planner", (slug, requirements) => {
-    const href = card(slug).match(/href="([^"]*\?idea=[^"]+)"/)?.[1]!;
+    const href = card(slug).match(/href="([^"]*\?idea=[^"]+)"/)?.[1];
+    if (!href) throw new Error("Missing planner handoff for " + slug);
     const url = new URL(href.replaceAll("&amp;", "&"), "https://www.hackshop.dev");
     const { idea, answers } = intakeFromSearchParams(url.searchParams);
     const selected = planInputFromAnswers(answers);

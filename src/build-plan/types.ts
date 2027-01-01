@@ -1,3 +1,5 @@
+import type { HardwareLesson } from "../core/hardware-lessons.js";
+import type { LessonEvidence } from "../core/lesson-evidence.js";
 import type { BoardDifficulty, DifficultySummary } from "../core/difficulty.js";
 
 export type FeatureValue = boolean | string | number | null;
@@ -235,6 +237,7 @@ export interface ShoppingList {
   price_checked: string;
   /** Individual board review, where available. */
   board_price_checked?: string | null;
+  board_stock?: DeviceEntry["stock"];
   purchase_policy: string;
   notes: string[];
   store_url: string;
@@ -243,6 +246,10 @@ export interface ShoppingList {
 
 export interface BuildPlan {
   device_id: string;
+  /** Optional browser practice. Its completion never verifies the physical build. */
+  lesson?: HardwareLesson;
+  lesson_evidence?: LessonEvidence;
+  comparison_url?: string;
   name: string;
   platform_id: string | null;
   tier_label: string | null;

@@ -13,11 +13,12 @@ import {
 // the only place their traffic is visible.
 function trackAgentFile(request: NextRequest, event: NextFetchEvent): void {
   const { pathname } = request.nextUrl;
-  // The device sheet uses this public API too. Its UI event already describes
-  // the open, so exclude those browser reads from agent discovery counts.
+  // The device sheet and compare view also read this public API. Exclude
+  // those first-party requests from agent discovery counts.
   if (pathname.startsWith("/api/directory/") && request.headers.get("x-hackshop-surface") === "directory-sheet") return;
   // Record one fixed route per format. Unknown IDs and query text stay private.
-  const path = pathname.startsWith("/api/directory/")
+  const collection = pathname === "/api/directory/compare" || pathname === "/api/directory/parts";
+  const path = !collection && pathname.startsWith("/api/directory/")
     ? (pathname.endsWith(".md") ? "/api/directory/{id}.md" : "/api/directory/{id}.json")
     : pathname;
   if (

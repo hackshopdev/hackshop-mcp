@@ -10,6 +10,7 @@ import { MakeThis } from "@/components/uses/MakeThis";
 import { makerProjects } from "@/lib/maker-projects";
 import { IpadMiniDashboard, ipadDashboardSlug } from "@/components/editorial/IpadMiniDashboard";
 import Link from "next/link";
+import { LessonInvite } from "@/components/lessons/LessonLinks";
 import { BenchProjectGuide } from "@/components/bench/BenchProjectGuide";
 import { benchProjects } from "@/lib/bench-projects";
 import { japaneseBench } from "@/lib/japanese/BenchJapanese";
@@ -79,6 +80,7 @@ export default async function Page({ params }: Props) {
         ? p.warnings.map(warning => <li key={warning} lang={warningCopy[warning] ? undefined : "en"}>{warningCopy[warning] ?? warning}</li>)
         : <li>機器を変更する前に、型番、基板のリビジョン、ファームウェアを照合し、検証できるバックアップを取ってください。</li>}</ul>
     </section>
+    <LessonInvite locale="ja" guide={p.id} />
     {bench && <BenchProjectGuide project={japaneseBench(bench)} locale="ja" />}
     {p.id === ipadDashboardSlug && <IpadMiniDashboard locale="ja" />}
     <ContentSection title="資料が扱う機器"><p>{p.device_name}</p>

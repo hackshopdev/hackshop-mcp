@@ -403,7 +403,7 @@ describe("header nav (item 14)", () => {
     expect(NAV_GROUPS.map((group) => group.links.map((link) => [link.label.en, link.href]))).toEqual([
       [["Use cases", "/use-cases"], ["All projects", "/uses"], ["Build guides", "/guides"], ["3D workbench", "/workbench"], ["Templates", "/templates"], ["Starter kits", "/kits"], ["Eyes & ears", "/body"]],
       [["Muse boards", "/muse"], ["AI hardware directory", "/gadgets"], ["Parts & sellers", "/store"], ["All devices", "/devices"], ["3D gallery", "/gallery"], ["Displays", "/displays"], ["New this week", "/new"]],
-      [["Free tools", "/tools"], ["Learn to build", "/learn"], ["Field guides", "/resources"], ["Teardowns & hacks", "/reverse-engineering"], ["Firmware playbooks", "/firmware"]],
+      [["Free tools", "/tools"], ["Interactive lessons", "/lessons"], ["Learn to build", "/learn"], ["Field guides", "/resources"], ["Teardowns & hacks", "/reverse-engineering"], ["Firmware playbooks", "/firmware"]],
     ]);
     expect(COMMUNITY_LINK.href).toBe("/community");
     expect(HEADER_CTA.label.en).toBe("Start a build");

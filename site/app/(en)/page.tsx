@@ -1,5 +1,7 @@
 import { StockPill } from "@/components/StockPill";
 import { formatUsd } from "@/lib/tools/sources";
+import { ResumeBuild } from "@/components/home/ResumeBuild";
+import { LessonInvite } from "@/components/lessons/LessonLinks";
 import { HomeProjects } from "@/components/home/HomeProjects";
 import { UseCaseLinks } from "@/components/use-cases/UseCases";
 import { HomeLinks } from "@/components/hero/HomeLinks";
@@ -73,6 +75,7 @@ export default function Home() {
 
       <div className={ui.shell}>
         {/* Hero */}
+        <ResumeBuild locale="en" />
         <RotatingHero
           items={heroItems("en")}
           lead={heroCopy.en.lead}
@@ -98,6 +101,7 @@ export default function Home() {
           </p>
         </RotatingHero>
 
+        <LessonInvite locale="en" />
         <UseCaseLinks locale="en" source="home" />
         {/* Projects: what you can make, verb first, from the /uses data */}
         <HomeProjects locale="en" />

@@ -21,9 +21,9 @@ import { DeviceSheet } from "./DeviceSheet";
 import s from "./directory.module.css";
 
 const copy = {
-  en: { all: "All", kinds: ["Robots","Smart glasses","Wearables","Build plans","Code","3D models","Parts diagrams","Rotations","Reference only"],
+  en: { all: "All", kinds: ["Robots","Smart glasses","Wearables","Interactive lessons","Build plans","Code","3D models","Parts diagrams","Rotations","Reference only"],
     option: ["Category","Form","Brand","Chip","Feature","Up to (USD)"], sort: ["Featured","Name A–Z","Price ↑","Price ↓","Last checked","Most repos"] },
-  ja: { all: "すべて", kinds: ["ロボット","スマートグラス","ウェアラブル","製作計画","コード","3Dモデル","分解図","回転動画","資料のみ"],
+  ja: { all: "すべて", kinds: ["ロボット","スマートグラス","ウェアラブル","体験講座","製作計画","コード","3Dモデル","分解図","回転動画","資料のみ"],
     option: ["カテゴリー","形状","メーカー","チップ","機能","予算（米ドル）"], sort: ["おすすめ順","名前順","価格の安い順","価格の高い順","確認日の新しい順","リポジトリ数順"] },
 };
 const sorts = ["","az","price","high","recent","repos"];
@@ -81,6 +81,7 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
   const counts = useMemo(() => ({
     "3d": items.filter(item => item.hasModel).length,
     drawing: items.filter(item => item.hasExploded).length,
+    lesson: items.filter(item => item.practice).length,
     rotation: items.filter(item => item.rotationPath).length,
   }), [items]);
   const wall = useMemo(() => items.flatMap(d => d.legacy ? [d.legacy] : []), [items]);
@@ -311,9 +312,9 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
         if ((e.target as Element).closest("button")) setKindsOpen(false);
       }}>
         <button type="button" aria-pressed={!filter.kind && !privateView} onClick={() => { setPrivate(""); refresh({kind:""}); }}>{l.all}</button>
-        {specialties.map((kind,i) => <button type="button" key={kind} aria-pressed={filter.kind === kind && !privateView}
+        {specialties.map((kind,i) => <button type="button" key={kind} data-directory-kind={kind} aria-pressed={filter.kind === kind && !privateView}
           onClick={() => { setPrivate(""); refresh({kind:filter.kind === kind ? "" : kind}); }}>
-          {l.kinds[i]}{(kind === "3d" || kind === "drawing" || kind === "rotation") && !query && !extra && <span className={s.total}>{counts[kind]}</span>}
+          {l.kinds[i]}{(kind === "3d" || kind === "drawing" || kind === "rotation" || kind === "lesson") && !query && !extra && <span className={s.total}>{counts[kind]}</span>}
         </button>)}
         <span className={s.rule}/>
         {myFilters}
@@ -401,7 +402,9 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
             <span className="sr-only"> {d.name}</span>
           </a>
         </div>}
-        {!images && <div className={s.bottom}><span>{d.price || (d.repoCount ? (ja ? "コード " + d.repoCount + "件" : d.repoCount + (d.repoCount === 1 ? " repo" : " repos")) : (ja ? "資料あり" : "Reference"))}</span>
+        {!images && <div className={s.bottom}>{filter.kind === "lesson" && d.practice ?
+          <a className={s.try} data-start-practice={d.id} href={d.practice}>{ja ? "体験する" : "Start lesson"} <span aria-hidden="true">→</span></a> :
+          <span>{d.price || (d.repoCount ? (ja ? "コード " + d.repoCount + "件" : d.repoCount + (d.repoCount === 1 ? " repo" : " repos")) : (ja ? "資料あり" : "Reference"))}</span>}
         <button type="button" aria-pressed={selected.includes(d.id)} aria-label={compareLabel + " " + d.title} onClick={() => choose(d.id)}>
           <b aria-hidden="true">{selected.includes(d.id) ? "✓" : "+"}</b><span>{compareLabel}</span></button></div>}
       </li>)}</ul>}
@@ -409,6 +412,7 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
     <p className={s.caption}>{ja ? "価格は参考価格または概算です。掲載画像には説明用のイラストが含まれます。正確な仕様と価格は各機種の出典をご確認ください。" :
       "Prices are estimates or dated listings. Images are illustrations. Check each device’s sources for current pricing and specifications."}</p>
     <p className={s.dataLinks}>
+      <a href={root + "/lessons"}>{ja ? "実機なしで試せる講座" : "Interactive hardware lessons"}</a>
       <a href="/directory.json" download="hackshop-directory.json">{ja ? "全機種のJSONをダウンロード" : "Download all devices (JSON)"}</a>
       <a href="/directory.md" hrefLang="en">{ja ? "APIの使い方（英語）" : "API examples"}</a>
     </p>
@@ -444,7 +448,7 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
           <SharePublic path={share} />
           <button autoFocus type="button" aria-label={ja?"閉じる":"Close"} onClick={close}>×</button>
         </div>
-        {comparing ? <div className={s.comparing}><h2 id="directory-heading">{heading}</h2><DeviceCompare items={shown.map(value => items.find(d => d.id === value)!)}
+        {comparing ? <div className={s.comparing}><h2 id="directory-heading">{heading}</h2><DeviceCompare privateView={!!privateView} saved={choices} scope={scope} items={shown.map(value => items.find(d => d.id === value)!)}
           onOpen={value => view([value], "comparison")} onRemove={choose} locale={locale} /></div>
           : current && <>
             {selected.length > 1 && <button className={s.back} type="button" onClick={() => view(selected, "comparison")}>

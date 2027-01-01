@@ -9,6 +9,7 @@ import { ExplodedViewerLazy } from "@/components/exploded/ExplodedViewerLazy";
 import { KIND_LABELS, MODEL_NOTE, formatOuter } from "@/components/exploded/labels";
 import { NextStepBar, type NextStepItem } from "@/components/NextStepBar";
 import { SiteFooter } from "@/components/SiteFooter";
+import { LessonLink } from "@/components/lessons/LessonLinks";
 import { SiteHeader } from "@/components/SiteHeader";
 import { StartBuildButton } from "@/components/StartBuildButton";
 import { StoreLinkOut } from "@/components/StoreLinkOut";
@@ -100,6 +101,7 @@ export default async function ModelPage({ params }: Props) {
             {" "}Outer size {formatOuter(model)}.
           </p>
           <div className={`${ui.actions} ${styles.heroActions}`}>
+            <LessonLink id={deviceId} locale="en" surface="model" />
             <Link href={`/devices/${deviceId}#reviews`}>Owner reviews</Link>
             {plan ? <>
             <StartBuildButton className={ui.btnPrimary} deviceId={deviceId} source="model_page" />

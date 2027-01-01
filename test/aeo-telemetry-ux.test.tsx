@@ -40,6 +40,7 @@ const ALL_TOOLS = [
   "verify_firmware_artifact",
   "prepare_firmware_job",
   "search_hardware",
+  "compare_hardware",
   "propose_hardware",
   "simulate_assembly",
 ] as const;
@@ -224,7 +225,7 @@ describe("Item 4: AEO .well-known discovery and /llms-full.txt", () => {
       read("site", "public", ".well-known", "mcp", "server-card.json"),
     );
 
-    expect(expectedTools).toHaveLength(12);
+    expect(expectedTools).toHaveLength(13);
     expect(mcp.resources).toEqual(listCoreResources().map(({ uri }) => uri));
     expect(mcp.resource_templates).toHaveLength(4);
 
