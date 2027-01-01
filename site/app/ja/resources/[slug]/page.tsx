@@ -1,3 +1,6 @@
+import { FieldContents } from "@/components/editorial/FieldContents";
+import { RoomSign } from "@/components/editorial/RoomSign";
+import { FIELD_NUMBERS, signDevice } from "@/lib/field-guides";
 import { SharePublic } from "@/components/SharePublic";
 import { LessonInvite } from "@/components/lessons/LessonLinks";
 import { StartHere } from "@/components/StartHere";
@@ -26,6 +29,8 @@ type Translation = { bodyHtml: string; faq: { q: string; a: string }[] };
 const translations: Record<string, Translation> = bodies;
 const japanesePublicationDate = "2026-12-11";
 function japaneseUpdate(slug: string) {
+  const post = getEditorialPost(slug);
+  if (post && FIELD_NUMBERS.includes(post.number)) return post.updatedAt;
   return slug === "muse-on-a-raspberry-pi" ? "2026-12-31" : japanesePublicationDate;
 }
 
@@ -58,6 +63,7 @@ export default async function Page({ params }: Props) {
   const post = getEditorialPost(slug);
   if (!post || !translations[post.slug]) notFound();
   const { title, summary } = editorialCopy(post);
+  const sign = signDevice(post.number);
   const translation = translations[post.slug];
   const path = "/resources/" + post.slug;
   const related = post.relatedSlugs.flatMap(slug => translations[slug] ? getEditorialPost(slug) ?? [] : []);
@@ -78,7 +84,7 @@ export default async function Page({ params }: Props) {
   return <ContentPage category={clusters[post.cluster ?? "field-guides"]} title={title} intro={summary} picture={lead && <LeadPicture lead={lead} locale="ja" />}
     action={<StartHere path={path} locale="ja" placement="top" />}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c") }} />
-    <p className={styles.dateline}>原文更新 <time dateTime={post.updatedAt}>{post.updatedAt}</time> · <LanguageSwitchLink href={path} to="en">English</LanguageSwitchLink>{" "}
+    <p className={styles.dateline}>{FIELD_NUMBERS.includes(post.number) ? "更新日" : "原文更新"} <time dateTime={post.updatedAt}>{post.updatedAt}</time> · <LanguageSwitchLink href={path} to="en">English</LanguageSwitchLink>{" "}
       <SharePublic path={"/ja" + path} label="ガイドを共有" />
     </p>
     <LessonInvite locale="ja" guide={post.slug} />
@@ -92,15 +98,20 @@ export default async function Page({ params }: Props) {
         </aside>
       </div>
     )}
+    {sign && <RoomSign locale="ja" device={sign} />}
     {ARTICLE_PROJECTS[post.slug] && <MakeThis projects={ARTICLE_PROJECTS[post.slug]} locale="ja" surface="article" boardName={null} />}
     {/* Only checked-in editorial HTML. The translation process escapes text and retains the source document markup. */}
     <BuildShort path={`/resources/${post.slug}`} locale="ja" />
-    <div className={styles.body} dangerouslySetInnerHTML={{ __html: withArticlePictures(post.slug, translation.bodyHtml, "ja") }} />
+    {FIELD_NUMBERS.includes(post.number) &&
+      <FieldContents locale="ja" guide={post.number} bodyHtml={translation.bodyHtml} />}
+    <div data-field-guide={FIELD_NUMBERS.includes(post.number) ? "" : undefined} className={styles.body} dangerouslySetInnerHTML={{ __html: withArticlePictures(post.slug, translation.bodyHtml, "ja") }} />
     <StartHere path={path} locale="ja" placement="end" />
     {kit && <HardwareKitStrip locale="ja" heading="このガイドで使う部品" intro="まず手持ちの機器で足りるか確認し、足りないものだけ販売店で比べてください。" items={kit} surface={`resource:${post.slug}`} />}
     <RelatedGuides locale="ja" from="resource" article={post} />
     <ContentSection title="記事が参照する資料"><ul>{post.sources.map(({ label, url }) =>
       <li key={url + label}><a href={url}>{label}</a>（原文）</li>)}</ul></ContentSection>
+    {FIELD_NUMBERS.includes(post.number) &&
+      <p><a href={`/ja${path}/guide.md`}>このガイドをMarkdownで読む</a></p>}
     {related.length > 0 && <ContentSection title="関連するガイド"><ul>{related.map(other =>
       <li key={other.slug}><Link href={'/ja/resources/' + other.slug}>{editorialCopy(other).title}</Link></li>)}</ul></ContentSection>}
     <Link href="/ja/resources">ガイド一覧に戻る</Link>

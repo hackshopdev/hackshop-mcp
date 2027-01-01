@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/lib/page-metadata";
+import { ResourceStarts } from "@/components/editorial/ResourceStarts";
 import { UseCaseLinks } from "@/components/use-cases/UseCases";
 import { CollectionCover } from "@/components/editorial/CollectionCover";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -25,21 +26,7 @@ export default function ResourcesPage() {
           </p>
         </header></CollectionCover>
         <UseCaseLinks locale="en" source="resources" />
-        <Link
-          className={`${styles.card} ${styles.pillar}`}
-          href="/muse"
-          style={{ display: "block", marginBottom: 18 }}
-        >
-          <div className={styles.meta}>
-            <span className={styles.pill}>Start here</span>
-            <span className={styles.pill}>Muse gadgets</span>
-          </div>
-          <h2>Give Meta&apos;s Muse a body: every supported board compared</h2>
-          <p>
-            Which ESP32 boards and Raspberry Pis work with Meta&apos;s Muse Gadgets SDK, what each one can do, how hard
-            it is to build, and a build you can start or hand to your agent.
-          </p>
-        </Link>
+        <ResourceStarts locale="en" />
         {EDITORIAL_CLUSTERS.map((cluster) => {
           const posts = postsInCluster(cluster.id);
           if (posts.length === 0) return null;

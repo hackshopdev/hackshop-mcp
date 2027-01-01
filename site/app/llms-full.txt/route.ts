@@ -7,6 +7,7 @@ import {
 } from "../../lib/core/resources";
 import { REVERSE_ENGINEERING_EVIDENCE_NOTE } from "../../lib/core/reverse-engineering";
 import { CORE_TOOLS } from "../../lib/core/tools";
+import { fieldGuides } from "../../lib/field-guides";
 import { GUIDE_SAMPLES, guideList, guidePath } from "../../lib/use-cases/guides";
 import { loadCoreContext } from "../../lib/mcp/context";
 import type { DeviceEntry } from "../../lib/core/types";
@@ -103,6 +104,12 @@ function buildLlmsFullText(): string {
   }
   lines.push("");
 
+  lines.push("## Hardware field guides");
+  for (const post of fieldGuides) {
+    const path = "/resources/" + post.slug;
+    lines.push(`- ${post.title} · ${SITE_URL}${path}/guide.md · 日本語 ${SITE_URL}/ja${path}/guide.md`);
+  }
+  lines.push("");
   lines.push("## MCP Tools, Resources & Prompts");
   lines.push("");
   lines.push("### Hosted MCP Tools");

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ResourceStarts } from "@/components/editorial/ResourceStarts";
 import { UseCaseLinks } from "@/components/use-cases/UseCases";
 import { EDITORIAL_CLUSTERS, postsInCluster } from "@/lib/editorial";
 import { japaneseMetadata } from "@/lib/japanese/metadata";
@@ -14,7 +14,7 @@ export const metadata = japaneseMetadata("/resources", title, intro);
 export default function Page() {
   return <ContentPage cover="resources" category="資料室" title={title} intro={intro}>
     <UseCaseLinks locale="ja" source="resources" />
-    <p className={styles.actions}><Link className={styles.primary} href="/ja/muse">Muse のボードを選ぶ</Link></p>
+    <ResourceStarts locale="ja" />
     {EDITORIAL_CLUSTERS.map(({ id }) => <section key={id} className={styles.section}>
       <h2>{clusters[id]}</h2><div className={styles.grid}>{originalsInCluster(id).map(article =>
         <ContentCard key={article.slug} href={'/ja/resources/' + article.slug} title={article.title}>{article.summary}</ContentCard>)}

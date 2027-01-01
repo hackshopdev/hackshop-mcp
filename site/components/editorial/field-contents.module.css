@@ -1,0 +1,31 @@
+.outline {
+  padding: 0 16px;
+  margin: 16px 0;
+  border-radius: 12px;
+  border: 1px solid var(--hs-line);
+  background: var(--hs-panel);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.outline > strong,
+.outline > summary {
+  padding-block: 12px;
+  min-height: 46px;
+  color: var(--hs-text);
+  font-size: 16px;
+  font-weight: 650;
+}
+.outline > strong { display: block; }
+.outline > summary { cursor: pointer; }
+.outline nav > a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-block: 9px;
+  font-size: 15px;
+  border-top: 1px solid var(--hs-line);
+  color: var(--hs-accent-text);
+  text-decoration: none;
+}
+.outline nav > a:hover { text-decoration: underline; }
+.outline ~ [data-field-guide] h2[id] { scroll-margin-top: 112px; }

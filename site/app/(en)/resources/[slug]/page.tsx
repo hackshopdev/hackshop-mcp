@@ -11,6 +11,9 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { HardwareKitStrip } from "@/components/HardwareKitStrip";
 import { hardwareKitForGuide } from "@/lib/hardware-kits";
+import { FieldContents } from "@/components/editorial/FieldContents";
+import { RoomSign } from "@/components/editorial/RoomSign";
+import { FIELD_NUMBERS, signDevice } from "@/lib/field-guides";
 import { HardwareGuideMedia } from "@/components/hardware/HardwareGuideMedia";
 import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import { LeadPicture, LeadSplit } from "@/components/editorial/LeadPicture";
@@ -93,6 +96,8 @@ export default async function ResourceArticle({ params }: Props) {
     .map(getEditorialPost)
     .filter((value): value is NonNullable<typeof value> => Boolean(value));
   const canonical = `https://www.hackshop.dev/resources/${post.slug}`;
+  const sign = signDevice(post.number);
+  const field = FIELD_NUMBERS.includes(post.number);
   const lead = articleLead(post.slug);
   const pictures = articlePictureUrls(post.slug);
   const reviewed = longDate(post.updatedAt);
@@ -149,8 +154,8 @@ export default async function ResourceArticle({ params }: Props) {
           picture={lead ? <LeadPicture lead={lead} /> : null}
           action={<StartHere path={`/resources/${post.slug}`} locale="en" placement="top" />}
         >
-        <header className={styles.articleHero}>
-          <p className={styles.eyebrow}>{post.pillar ? "Deep guide" : "Field guide"}</p>
+        <header className={sign ? `${styles.articleHero} ${styles.interactiveIntro}` : styles.articleHero}>
+          <p className={styles.eyebrow}>{sign ? "Try a project" : post.pillar ? "Deep guide" : "Field guide"}</p>
           <h1>{post.title}</h1>
           <p>{post.description}</p>
           <div className={styles.articleMeta}>
@@ -158,16 +163,17 @@ export default async function ResourceArticle({ params }: Props) {
             <span>Reviewed {reviewed}</span>
             <SharePublic path={`/resources/${post.slug}`} label="Share guide" />
           </div>
-          <div className={styles.tags}>
+          {!field && <div className={styles.tags}>
             {post.tags.map((tag) => (
               <span className={styles.pill} key={tag}>
                 {tag}
               </span>
             ))}
-          </div>
+          </div>}
         </header>
         </LeadSplit>
         <LessonInvite locale="en" guide={post.slug} />
+        {sign && <RoomSign locale="en" device={sign} />}
         {ARTICLE_PROJECTS[post.slug] ? (
           <MakeThis projects={ARTICLE_PROJECTS[post.slug]} locale="en" surface="article" boardName={null} />
         ) : null}
@@ -180,9 +186,18 @@ export default async function ResourceArticle({ params }: Props) {
                 <p>For files and commands, follow the Linux steps below. For a morning printer, <Link href="/use-cases/print-your-calendar#sample">try a sample agenda</Link> before connecting a calendar. For a button and a screen, <Link href="/use-cases/muse-assistant#compare">compare Muse devices</Link>.</p>
               </aside>
             )}
+            {field && <div className={styles.convMobileWrap}>
+              <FieldContents locale="en" guide={post.number} bodyHtml={post.bodyHtml} />
+            </div>}
             <HardwareGuideMedia slug={post.slug} />
-            <div dangerouslySetInnerHTML={{ __html: withArticlePictures(post.slug, post.bodyHtml, "en") }} />
-            <div className={styles.convMobileWrap}>
+            <div data-field-guide={field ? "" : undefined} dangerouslySetInnerHTML={{ __html: withArticlePictures(post.slug, post.bodyHtml, "en") }} />
+            {field && <>
+              <h2>Sources</h2>
+              <ul>{post.sources.map(({ label, url }) =>
+                <li key={url}><a href={url}>{label}</a></li>)}</ul>
+              <p><a href={`/resources/${post.slug}/guide.md`}>Read this guide as Markdown</a></p>
+            </>}
+            {!field && <div className={styles.convMobileWrap}>
               <ArticleConversionCard
                 kind={conversionKind}
                 slug={post.slug}
@@ -191,10 +206,11 @@ export default async function ResourceArticle({ params }: Props) {
                 includePrintLink={includePrintLink}
                 includePiMuseLink={includePiMuseLink}
               />
-            </div>
+            </div>}
           </article>
           <aside className={styles.sidebar}>
             <div className={styles.convSidebarWrap}>
+              {field ? <FieldContents locale="en" guide={post.number} bodyHtml={post.bodyHtml} sidebar /> :
               <ArticleConversionCard
                 kind={conversionKind}
                 slug={post.slug}
@@ -202,7 +218,7 @@ export default async function ResourceArticle({ params }: Props) {
                 boards={conversionBoards}
                 includePrintLink={includePrintLink}
                 includePiMuseLink={includePiMuseLink}
-              />
+              />}
             </div>
             <h2>Related guides</h2>
             <div className={styles.relatedLinks}>
