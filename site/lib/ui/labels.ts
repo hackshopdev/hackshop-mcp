@@ -49,6 +49,12 @@ export const PART_STATUS_LABELS = {
   have: "Have it",
 } as const;
 
+export const PART_STATUS_LABELS_JA = {
+  need: "未入手",
+  ordered: "注文済み",
+  have: "手元にあり",
+} as const;
+
 export function partStatusLabel(status: string): string {
   return PART_STATUS_LABELS[status as keyof typeof PART_STATUS_LABELS] ?? status;
 }

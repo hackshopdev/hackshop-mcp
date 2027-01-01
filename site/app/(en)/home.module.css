@@ -6,32 +6,6 @@
   line-height: 1.6;
 }
 
-.newPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 5px 14px 5px 5px;
-  border: 1px solid var(--hs-line);
-  border-radius: 999px;
-  background: var(--hs-panel);
-  color: var(--hs-soft);
-  font-size: 14px;
-  text-decoration: none;
-}
-
-.newPill span {
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--hs-accent);
-  color: #111;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.newPill:hover {
-  border-color: var(--hs-line-strong);
-}
-
 .trust {
   margin: 18px 0 0;
   color: var(--hs-muted);

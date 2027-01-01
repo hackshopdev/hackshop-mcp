@@ -7,7 +7,7 @@ import { isGuidePart } from "../robot-guides/offers";
 // pattern). Properties come from attributes the site itself writes on its nav
 // links, never from page text a visitor typed.
 
-export const NAV_LOCATIONS = ["header", "menu", "footer"] as const;
+export const NAV_LOCATIONS = ["header", "menu", "footer", "hero"] as const;
 export type NavLocation = (typeof NAV_LOCATIONS)[number];
 export type NavLocale = "en" | "ja";
 

@@ -189,7 +189,7 @@ export const FACT_SOURCES = {
   museEsp32Agents: "https://github.com/meta/muse-gadget-sdk/blob/main/esp32/AGENTS.md",
   museLinuxReadme: "https://github.com/meta/muse-gadget-sdk/blob/main/linux/README.md",
   pi5Product: "https://www.raspberrypi.com/products/raspberry-pi-5/",
-  pi4Specs: "https://www.raspberrypi.com/products/raspberry-pi-4-model-b/specifications/",
+  pi4Specs: "https://pip.raspberrypi.com/categories/545-raspberry-pi-4-model-b",
   zero2wProduct: ZERO2W_PRODUCT,
   sticks3Shop: "https://shop.m5stack.com/products/m5sticks3-esp32s3-mini-iot-dev-kit",
   waveshare175c: "https://www.waveshare.com/esp32-s3-touch-amoled-1.75c.htm",

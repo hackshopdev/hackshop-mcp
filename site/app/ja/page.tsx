@@ -4,6 +4,7 @@ import { GadgetPlanner } from "@/components/GadgetPlanner";
 import { HomeProjects } from "@/components/home/HomeProjects";
 import { UseCaseLinks } from "@/components/use-cases/UseCases";
 import { TellMyAgent } from "@/components/TellMyAgent";
+import { HomeLinks } from "@/components/hero/HomeLinks";
 import { RotatingHero } from "@/components/hero/RotatingHero";
 import { heroCopy, heroItems } from "@/components/hero/hero-items";
 import { NewArrivals } from "@/components/whats-new/WhatsNew";
@@ -33,7 +34,7 @@ export default function JapaneseHome() {
         accessible={heroCopy.ja.accessible}
         labels={{ pause: heroCopy.ja.pause, play: heroCopy.ja.play, list: heroCopy.ja.listLabel, see: heroCopy.ja.see }}
         lang="ja"
-        before={<Link className={styles.eyebrow} href="/ja/gadgets">ガジェットを画像で探す →</Link>}
+        before={<HomeLinks locale="ja" />}
       >
         <p className={home.lede}>作例を選ぶと、おすすめのボード、部品表、組み立て手順、AIに渡せる指示書が見つかります。</p>
         <div className={styles.actions}>

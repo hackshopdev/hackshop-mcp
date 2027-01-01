@@ -30,12 +30,12 @@ import { buildPlanForDevice, buildPlanForProject, platformBuildDeviceIds, device
 import { track } from "@/lib/analytics";
 import { JapaneseListTotal, JapanesePartOffers } from "@/components/japanese/JapanesePartOffers";
 import { japaneseListText, japaneseShoppingList } from "@/lib/japanese/shopping-list";
+import { PART_STATUS_LABELS_JA } from "@/lib/ui/labels";
 import { reviewParts } from "@/lib/projects/parts-review";
 import styles from "@/components/japanese/japanese.module.css";
 import own from "./project.module.css";
 
 const statuses: Record<ProjectStatus, string> = { draft: "下書き", ordering: "部品を手配中", building: "製作中", done: "完成" };
-const partStates: Record<PartStatus, string> = { need: "未入手", ordered: "注文済み", have: "手元にあり" };
 
 function projectSteps(project: Project) {
   const device = project.device_ids[0];
@@ -229,7 +229,7 @@ function ProjectEditor({ id, auth, openedId }: {
           <li key={item.id}>
             <div className={own.part}><strong>{item.qty} × {item.name}{item.required ? "" : "（任意）"}</strong>
               <JapanesePartOffers item={item} deviceId={plan.device_id} surface="project_page_ja" /></div>
-            <select aria-label={`${item.name}の状態`} value={project.parts[item.id] ?? "need"} onChange={e => change({ parts: { ...project.parts, [item.id]: e.target.value as PartStatus } })}>{Object.entries(partStates).map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select>
+            <select aria-label={`${item.name}の状態`} value={project.parts[item.id] ?? "need"} onChange={e => change({ parts: { ...project.parts, [item.id]: e.target.value as PartStatus } })}>{Object.entries(PART_STATUS_LABELS_JA).map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select>
           </li>)}</ul>
         {tasks[0]?.id === "parts" && <p className={own.links}><a href="#step-1">部品の確認に戻る ↑</a></p>}
         <div className={own.copy}><CopyButton
