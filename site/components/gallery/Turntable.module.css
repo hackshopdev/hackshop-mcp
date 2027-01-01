@@ -20,3 +20,19 @@
 @media(max-width:690px) {
   .group[data-rotation-stage="directory_sheet"] .video { max-height:34dvh; }
 }
+.player { position:relative; }
+.feedback { position:absolute; inset:0; display:grid; align-items:end; }
+.feedback > * { grid-area:1 / 1; }
+.notice {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  z-index:1; max-width:min(92%,26rem); margin:8px auto; padding:5px 6px 5px 12px;
+  color:#fff; background:rgba(10,17,12,.95); border-radius:10px;
+  font:500 14px/1.35 var(--font-body,system-ui,sans-serif);
+}
+.notice span:only-child { padding:6px 8px 6px 0; }
+.notice button {
+  flex:none; min-height:44px; min-width:64px; border:none; border-radius:7px; padding:6px 12px;
+  color:#100e08; background:#ff941b; cursor:pointer; font:inherit; font-weight:700;
+}
+.notice button:hover { background:#ffb051; }
+.notice button:focus-visible { outline:2px solid white; outline-offset:2px; }

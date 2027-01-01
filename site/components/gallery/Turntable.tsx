@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { track } from "@/lib/analytics";
+import { startRotation, type RotationPhase } from "./rotation-playback";
 import styles from "./Turntable.module.css";
 
 type Props = {
@@ -58,7 +59,9 @@ export function Turntable({ children, clip, model, ...props }: Props) {
 function RotationVideo({ deviceId, name, locale, surface, privateView, clip, poster }:
   Omit<Props, "children" | "model"> & { clip: string }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [phase, setPhase] = useState<RotationPhase>("starting");
+  const action = useRef<HTMLButtonElement>(null);
   const sent = useRef(new Set<string>());
   const ja = locale === "ja";
   const label = ja ? name + "の3D回転動画（無音）" : "Silent 3D rotation of " + name;
@@ -67,21 +70,38 @@ function RotationVideo({ deviceId, name, locale, surface, privateView, clip, pos
     sent.current.add(event);
     track(event, { device_id: deviceId, locale, cta_surface: surface });
   }
-  useEffect(() => {
+  // Start in the same interaction as the tap. Retry replaces only the media
+  // element, keeping the device, the selected part and the camera in place.
+  useLayoutEffect(() => {
     const video = ref.current;
     if (!video) return;
     video.focus({ preventScroll: true });
-    // A playback policy can require a second tap. Leave native controls available.
-    void video.play().catch(() => {});
-    return () => video.pause();
-  }, []);
-  if (failed) return <div role="status">
-    <img className={styles.video} src={poster} alt={name}/>
-    <p>{ja ? "動画を再生できません。MP4を保存するか、元の表示に戻ってください。"
-      : "The video couldn’t play. Download the MP4 or go back to the previous view."}</p>
+    return startRotation(video, setPhase);
+  }, [attempt]);
+  useLayoutEffect(() => {
+    if (document.activeElement === ref.current) action.current?.focus({ preventScroll: true });
+  }, [phase]);
+  const blocked = phase === "blocked";
+  const message = phase === "failed"
+    ? (ja ? "動画を再生できません。MP4も保存できます。" : "Video unavailable. You can still save the MP4.")
+    : phase === "slow"
+      ? (ja ? "読み込みに時間がかかっています。" : "The video is taking a while to load.")
+      : blocked ? (ja ? "タップして再生してください。" : "Tap to start the video.")
+        : (ja ? "動画を読み込み中…" : "Loading rotation…");
+  return <div className={styles.player}>
+    <video className={styles.video} ref={ref} key={attempt} controls playsInline muted preload="none"
+      src={clip} poster={poster} aria-label={label}
+      onPlaying={() => record("rotation_played")} onEnded={() => record("rotation_ended")}
+      onError={() => record("rotation_failed")}/>
+    {phase !== "ready" && <div className={styles.feedback} data-rotation-feedback="" role="status">
+      <img className={styles.video} src={poster} alt={name}/>
+      <div className={styles.notice}>
+        <span>{message}</span>
+        {phase !== "starting" && <button type="button" ref={action} data-rotation-retry=""
+          onClick={() => { setPhase("starting"); setAttempt(n => n + 1); }}>
+          {blocked ? (ja ? "再生" : "Play") : (ja ? "再試行" : "Retry")}
+        </button>}
+      </div>
+    </div>}
   </div>;
-  return <video className={styles.video} ref={ref} controls playsInline muted preload="none"
-    src={clip} poster={poster} aria-label={label}
-    onPlaying={() => record("rotation_played")} onEnded={() => record("rotation_ended")}
-    onError={() => { record("rotation_failed"); setFailed(true); }}/>;
 }
