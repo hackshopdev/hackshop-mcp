@@ -25,6 +25,7 @@ export function JapanesePartOffers({ item, deviceId, surface }: { item: Japanese
     <div className={styles.offers}>
       {item.offers.map((offer) => (
         <p key={offer.url}>
+          {"alternative" in offer && offer.alternative && <strong>別仕様（合計に含めない） </strong>}
           {link(offer.url, "jp", `${offer.seller}で見る：${offer.product}`)}
           <span className={offer.inStock ? undefined : styles.soldOut}>{offerDetail(offer)}</span>
         </p>

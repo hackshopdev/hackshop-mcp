@@ -96,7 +96,7 @@ export function StoreCard({
   // Used mini PCs aren't sold new anymore, so lead with eBay for them.
   const usedFirst = board.group === "linux-community" && board.buy[0]?.kind === "search";
   const shops = ja ? japaneseSellersFor(board.device_id) : [];
-  const domestic = shops.map((shop) => ({ label: shop.seller, url: shop.url, kind: "seller" as const, note: shop.product, detail: `${shop.product} ${offerDetail(shop)}` }));
+  const domestic = shops.map((shop) => ({ label: shop.seller, url: shop.url, kind: "seller" as const, note: shop.product, detail: `${shop.alternative ? "別仕様 " : ""}${shop.product} ${offerDetail(shop)}` }));
   // Japanese readers get Amazon.co.jp in place of the Amazon.com search.
   const stores = ja
     ? board.buy.map((link) => (link.kind === "search" ? { ...link, label: "Amazon.co.jp", url: amazonJapanFrom(link.url) } : link))
@@ -142,7 +142,7 @@ export function StoreCard({
         {board.support === "possible" || (board.stock && !shops[0]?.inStock) ? (
           <p className={catalogue.pills}>
             {board.support === "possible" ? <span className={ui.pillWarn}>{t.community}</span> : null}
-            <StockPill stock={shops[0]?.inStock ? null : board.stock} ja={locale === "ja"} />
+            <StockPill deviceId={board.device_id} stock={shops[0]?.inStock ? null : board.stock} ja={locale === "ja"} />
           </p>
         ) : null}
       </div>

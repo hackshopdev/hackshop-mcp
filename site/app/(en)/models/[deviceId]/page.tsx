@@ -91,7 +91,7 @@ export default async function ModelPage({ params }: Props) {
           {priceBadge || difficulty ? (
             <div className={styles.heroBadges}>
               {priceBadge ? <span className={ui.pillAccent}>{priceBadge}</span> : null}
-              <StockPill stock={stock} />
+              <StockPill stock={stock} deviceId={deviceId} />
               {difficulty ? <DifficultyBadge difficulty={difficulty} /> : null}
             </div>
           ) : null}

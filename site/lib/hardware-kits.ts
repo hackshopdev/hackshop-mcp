@@ -162,7 +162,7 @@ export function kitCards(kit: HardwareKit, locale: "en" | "ja", tags: AffiliateT
 /** Japanese readers get a checked Japanese shop first and Amazon.co.jp for the search. */
 function japaneseCard(card: KitCard, item: KitBoard | KitAccessory): KitCard {
   const shops = "id" in item ? (item.part ? japanesePartSellersFor(item.part) : []) : japaneseSellersFor(item.deviceId);
-  const shop = shops.find((entry) => entry.inStock);
+  const shop = shops.find((entry) => entry.inStock && !("alternative" in entry && entry.alternative));
   const query = "id" in item ? item.search : amazonQueryFor(item.deviceId, card.name);
   return {
     ...card,

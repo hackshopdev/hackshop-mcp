@@ -251,6 +251,15 @@
   background: rgba(245, 196, 81, 0.08);
 }
 
+.stockPill {
+  composes: pillWarn;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 12px;
+  text-wrap: balance;
+}
+
 .pillRow {
   display: flex;
   flex-wrap: wrap;

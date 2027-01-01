@@ -132,6 +132,14 @@ export function answersToQuery(answers: IntakeAnswers): string {
   return params.toString();
 }
 
+/** A result link contains only the four published choices. Never copy the
+ * incoming URL, which can also carry campaign tags or private parameters. */
+export function pickerLink(answers: IntakeAnswers, locale: "ja" | "en"): string {
+  const choices = parseAnswers(new URLSearchParams(answersToQuery(answers)));
+  const query = answersToQuery(choices);
+  return "https://www.hackshop.dev" + (locale === "ja" ? "/ja" : "") + "/tools/muse-board-picker" + (query ? "?" + query : "");
+}
+
 export function isComplete(answers: IntakeAnswers): boolean {
   return STEP_IDS.every((id) => Boolean(answers[id]));
 }

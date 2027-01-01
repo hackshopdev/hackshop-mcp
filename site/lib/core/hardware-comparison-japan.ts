@@ -14,25 +14,25 @@ type Offer = {
   checked: string;
 };
 
-export type JapaneseSeller = Offer & { deviceId: string };
+export type JapaneseSeller = Offer & { deviceId: string; alternative?: true };
 /** `part` is the part's name in platforms.json. */
 export type JapanesePartSeller = Offer & { part: string };
 
 export const JAPANESE_SELLERS: readonly JapaneseSeller[] = [
   { deviceId: "m5stack-stopwatch", seller: "スイッチサイエンス", product: "M5Stack Stopwatch開発キット（M5STACK-C152）", url: "https://www.switch-science.com/products/11200", priceJpy: 8404, inStock: false, checked: "2027-01-01" },
   { deviceId: "m5stack-sticks3", seller: "スイッチサイエンス", product: "M5StickS3", url: "https://www.switch-science.com/products/10921", priceJpy: 4334, inStock: true, checked: "2027-01-01" },
-  { deviceId: "m5stack-sticks3", seller: "秋月電子通商", product: "M5StickS3", url: "https://akizukidenshi.com/catalog/g/g131822/", priceJpy: 4900, inStock: true, checked: "2026-12-30" },
+  { deviceId: "m5stack-sticks3", seller: "秋月電子通商", product: "M5StickS3", url: "https://akizukidenshi.com/catalog/g/g131822/", priceJpy: 4900, inStock: true, checked: "2027-01-01" },
   { deviceId: "m5stack-cores3", seller: "スイッチサイエンス", product: "M5Stack CoreS3（M5STACK-K128）", url: "https://www.switch-science.com/products/8960", priceJpy: 11154, inStock: true, checked: "2027-01-01" },
   { deviceId: "m5stack-cardputer-adv", seller: "スイッチサイエンス", product: "M5Stack Cardputer Adv（M5STACK-K132-ADV）", url: "https://www.switch-science.com/products/10737", priceJpy: 6336, inStock: true, checked: "2027-01-01" },
   { deviceId: "m5stack-stackchan", seller: "スイッチサイエンス", product: "M5StackChan（M5STACK-K151）", url: "https://www.switch-science.com/products/11129", priceJpy: 18590, inStock: false, checked: "2027-01-01" },
-  { deviceId: "m5stack-stackchan", seller: "スイッチサイエンス", product: "M5StackChan コントローラー付き（M5STACK-K151-R）", url: "https://www.switch-science.com/products/11131", priceJpy: 22990, inStock: true, checked: "2027-01-01" },
+  { deviceId: "m5stack-stackchan", seller: "スイッチサイエンス", product: "M5StackChan コントローラー付き（M5STACK-K151-R）", url: "https://www.switch-science.com/products/11131", priceJpy: 22990, inStock: true, checked: "2027-01-01", alternative: true },
   { deviceId: "raspberry-pi-5", seller: "秋月電子通商", product: "Raspberry Pi 5 4GB", url: "https://akizukidenshi.com/catalog/g/g129325/", priceJpy: 22330, inStock: true, checked: "2026-12-30" },
   { deviceId: "raspberry-pi-5", seller: "秋月電子通商", product: "Raspberry Pi 5 8GB", url: "https://akizukidenshi.com/catalog/g/g129326/", priceJpy: 36300, inStock: true, checked: "2026-12-30" },
   { deviceId: "raspberry-pi-4b", seller: "秋月電子通商", product: "Raspberry Pi 4 Model B 4GB", url: "https://akizukidenshi.com/catalog/g/g116834/", priceJpy: 20900, inStock: true, checked: "2026-12-30" },
   { deviceId: "raspberry-pi-4b", seller: "スイッチサイエンス", product: "Raspberry Pi 4 Model B 4GB", url: "https://www.switch-science.com/products/5680", priceJpy: 20900, inStock: true, checked: "2027-01-01" },
   { deviceId: "raspberry-pi-4b", seller: "秋月電子通商", product: "Raspberry Pi 4 Model B 8GB", url: "https://akizukidenshi.com/catalog/g/g115450/", priceJpy: 32670, inStock: true, checked: "2026-12-30" },
-  { deviceId: "raspberry-pi-zero-2w", seller: "秋月電子通商", product: "Raspberry Pi Zero 2 W", url: "https://akizukidenshi.com/catalog/g/g117398/", priceJpy: 3250, inStock: false, checked: "2026-12-30" },
-  { deviceId: "raspberry-pi-zero-2w", seller: "秋月電子通商", product: "Raspberry Pi Zero 2 WH（ピンヘッダー付き）", url: "https://akizukidenshi.com/catalog/g/g129607/", priceJpy: 3980, inStock: true, checked: "2026-12-30" },
+  { deviceId: "raspberry-pi-zero-2w", seller: "秋月電子通商", product: "Raspberry Pi Zero 2 W", url: "https://akizukidenshi.com/catalog/g/g117398/", priceJpy: 3250, inStock: false, checked: "2027-01-01" },
+  { deviceId: "raspberry-pi-zero-2w", seller: "秋月電子通商", product: "Raspberry Pi Zero 2 WH（ピンヘッダー付き）", url: "https://akizukidenshi.com/catalog/g/g129607/", priceJpy: 3980, inStock: false, checked: "2027-01-01", alternative: true },
   { deviceId: "espressif-esp32-c5-devkitc-1", seller: "DigiKey 日本", product: "ESP32-C5-DEVKITC-1-N8R8", url: "https://www.digikey.jp/ja/products/detail/espressif-systems/ESP32-C5-DEVKITC-1-N8R8/28718162", priceJpy: 2773, inStock: true, checked: "2026-12-30" },
   { deviceId: "espressif-esp32-c5-devkitc-1", seller: "秋月電子通商", product: "ESP32-C5-DevKitC-1-N8R8", url: "https://akizukidenshi.com/catalog/g/g131642/", priceJpy: 2680, inStock: false, checked: "2026-12-30" },
   { deviceId: "espressif-esp32-c6-devkitc-1", seller: "DigiKey 日本", product: "ESP32-C6-DEVKITC-1-N8", url: "https://www.digikey.jp/ja/products/detail/espressif-systems/ESP32-C6-DEVKITC-1-N8/17728861", priceJpy: 1664, inStock: true, checked: "2026-12-30" },
@@ -71,7 +71,14 @@ const byStockThenPrice = (a: Offer, b: Offer) =>
   Number(b.inStock) - Number(a.inStock) || a.priceJpy - b.priceJpy;
 
 export function japaneseSellersFor(deviceId: string): JapaneseSeller[] {
-  return JAPANESE_SELLERS.filter((entry) => entry.deviceId === deviceId).sort(byStockThenPrice);
+  // The 2 WH adds headers and K151-R adds a controller. Keep these options
+  // visible, but do not quietly swap them in when the original is sold out.
+  return JAPANESE_SELLERS.filter((entry) => entry.deviceId === deviceId).sort((a, b) =>
+    Number(!!a.alternative) - Number(!!b.alternative) || byStockThenPrice(a, b));
+}
+
+export function japaneseBoardOffer(deviceId: string): JapaneseSeller | undefined {
+  return japaneseSellersFor(deviceId).find(entry => !entry.alternative);
 }
 
 export function japanesePartSellersFor(part: string): JapanesePartSeller[] {
@@ -109,7 +116,7 @@ export function overseasStoreLabel(url: string): string {
 export function japaneseSellersSentence(deviceId: string): string {
   const shops = japaneseSellersFor(deviceId);
   if (shops.length === 0) return "";
-  return `国内の取扱店も案内してください：${shops.map((shop) => `${shop.seller} ${shop.product} ${yen(shop.priceJpy)}（税込、${japaneseDate(shop.checked)}時点で${shop.inStock ? "在庫あり" : "在庫切れ"}） ${shop.url} `).join("、")}。`;
+  return `国内の取扱店も案内してください：${shops.map((shop) => `${shop.alternative ? "別仕様（合計に含めない） " : ""}${shop.seller} ${shop.product} ${yen(shop.priceJpy)}（税込、${japaneseDate(shop.checked)}時点で${shop.inStock ? "在庫あり" : "在庫切れ"}） ${shop.url} `).join("、")}。`;
 }
 
 /** Prompt a Japanese reader can paste into their agent for one board. */

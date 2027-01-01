@@ -9,10 +9,20 @@ import {
   isComplete,
   mappedNeeds,
   parseAnswers,
+  pickerLink,
   planRequestFor,
 } from "../site/lib/tools/intake";
 
 describe("board picker intake", () => {
+  it.each(["ja", "en"] as const)("shares only valid answer choices (%s)", locale => {
+    const expected = "https://www.hackshop.dev" + (locale === "ja" ? "/ja" : "") + "/tools/muse-board-picker";
+    const query = "size=pocket&interaction=voice&sensing=none&budget=under-25";
+    const input = new URLSearchParams(query + "&qa=1&token=private&utm_source=ad&idea=secret&email=private");
+    expect(pickerLink(parseAnswers(input), locale)).toBe(expected + "?" + query);
+    expect(pickerLink({ size: "private" as "pocket" }, locale)).toBe(expected);
+    expect(pickerLink({ ...parseAnswers(input), size: "desk" }, locale)).toBe(expected + "?" + query.replace("pocket", "desk"));
+  });
+
   it("uses the planner's option values and mappings", () => {
     const byId = Object.fromEntries(
       INTAKE_STEPS.map((step) => [step.id, Object.fromEntries(step.options.map((o) => [o.value, o]))]),

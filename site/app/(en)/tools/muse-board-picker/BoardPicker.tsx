@@ -3,12 +3,14 @@
 import { partNameJa } from "@/app/(en)/tools/_components/UtilitiesParts";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { CopyButton } from "@/components/CopyButton";
 import { ProductTile } from "@/components/ProductTile";
 import { StartBuildButton } from "@/components/StartBuildButton";
+import { JapanListing } from "@/components/japanese/JapanListing";
 import { StockPill } from "@/components/StockPill";
 import ui from "@/components/ui.module.css";
 import { track } from "@/lib/analytics";
-import { featureGaps, needLabel, pathOf, type PlanPick, type PlanResponse } from "@/lib/plan-api";
+import { PlanRequestError, featureGaps, needLabel, pathOf, requestPlan, type PlanPick, type PlanResponse } from "@/lib/plan-api";
 import { BOARD_PRICES, BOARD_PRICES_CHECKED_LABEL } from "@/lib/tools/board-prices";
 import {
   INTAKE_STEPS,
@@ -17,6 +19,7 @@ import {
   isComplete,
   optionFor,
   parseAnswers,
+  pickerLink,
   planRequestFor,
   type IntakeAnswers,
   type IntakeStepId,
@@ -52,8 +55,9 @@ export function BoardPicker({
   const [step, setStep] = useState(0);
   const [status, setStatus] = useState<Status>("quiz");
   const [result, setResult] = useState<PlanResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [limited, setLimited] = useState(false);
+  const latest = useRef(0);
+  const alertRef = useRef<HTMLDivElement | null>(null);
   const legendRef = useRef<HTMLLegendElement | null>(null);
   const resultsRef = useRef<HTMLHeadingElement | null>(null);
   const moveFocus = useRef(false);
@@ -69,33 +73,24 @@ export function BoardPicker({
   };
 
   const runPlan = useCallback(async (finalAnswers: IntakeAnswers) => {
+    const id = ++latest.current;
     setStatus("loading");
-    setError(null);
+    setLimited(false);
     try {
-      const response = await fetch("/api/plan", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(planRequestFor(finalAnswers)),
-      });
-      if (!response.ok) {
-        let message = `The planner returned ${response.status}.`;
-        try {
-          const data = (await response.json()) as { error?: string };
-          if (data.error) message = data.error;
-        } catch {
-          // keep the status message
-        }
-        throw new Error(message);
-      }
-      const data = (await response.json()) as PlanResponse;
+      const plan = planRequestFor(finalAnswers);
+      const data = await requestPlan({ ...plan, answers: { ...plan.answers } });
+      if (latest.current !== id) return;
       setResult(data);
       setStatus("done");
-      track("tool_result_shown", { tool: "muse_board_picker", picks: data.picks.length, fit: data.fit ?? null });
-    } catch (err) {
-      setError((err as Error).message);
+      track("tool_result_shown", { tool: "muse_board_picker", locale, picks: data.picks.length, fit: data.fit ?? null });
+    } catch (error) {
+      if (latest.current !== id) return;
+      const reason = error instanceof PlanRequestError ? error.reason : "network";
+      setLimited(reason === "rate_limit");
       setStatus("error");
+      track("tool_result_failed", { tool: "muse_board_picker", locale, reason });
     }
-  }, []);
+  }, [locale]);
 
   // Answers in the URL make results shareable: run straight away when complete.
   useEffect(() => {
@@ -105,23 +100,28 @@ export function BoardPicker({
     } catch {
       fromUrl = {};
     }
-    if (Object.keys(fromUrl).length === 0) return;
-    setAnswers(fromUrl);
-    if (isComplete(fromUrl)) {
-      void runPlan(fromUrl);
-    } else {
-      setStep(firstMissingStep(fromUrl));
+    if (Object.keys(fromUrl).length > 0) {
+      setAnswers(fromUrl);
+      if (isComplete(fromUrl)) {
+        void runPlan(fromUrl);
+      } else {
+        setStep(firstMissingStep(fromUrl));
+      }
     }
+    return () => { latest.current++; };
   }, [runPlan]);
 
   useEffect(() => {
-    if (!moveFocus.current) return;
+    if (!moveFocus.current || status === "loading") return;
     moveFocus.current = false;
     if (status === "quiz") legendRef.current?.focus();
     if (status === "done") resultsRef.current?.focus();
+    if (status === "error") alertRef.current?.focus();
   }, [step, status]);
 
   const choose = (id: IntakeStepId, value: string) => {
+    if (!optionFor(id, value)) return;
+    track("board_picker_answer_selected", { locale, step: id, choice: value });
     const next = { ...answers, [id]: value } as IntakeAnswers;
     setAnswers(next);
     syncUrl(next);
@@ -136,6 +136,8 @@ export function BoardPicker({
   };
 
   const edit = (index: number) => {
+    // Keep an old response from replacing a newer choice.
+    latest.current++;
     moveFocus.current = true;
     setStatus("quiz");
     setStep(index);
@@ -148,16 +150,6 @@ export function BoardPicker({
     moveFocus.current = true;
     setStatus("quiz");
     setStep(0);
-  };
-
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      setCopied(false);
-    }
   };
 
   const current = INTAKE_STEPS[Math.min(step, STEP_COUNT - 1)]!;
@@ -243,8 +235,14 @@ export function BoardPicker({
       <div aria-live="polite" aria-busy={status === "loading"}>
         {status === "loading" ? <p className={styles.loading}>{ja ? "条件に合うボードを検索中…" : "Finding the boards that fit…"}</p> : null}
         {status === "error" ? (
-          <div className={shared.notice} role="alert">
-            <strong>{ja ? "候補を取得できませんでした。" : "The planner is unavailable right now."}</strong> {error}{" "}
+          <div className={shared.notice} role="alert" ref={alertRef} tabIndex={-1}>
+            <strong>{limited
+              ? (ja ? "少し時間をおいてからもう一度お試しください。" : "Please wait a little before trying again.")
+              : (ja ? "候補を取得できませんでした。" : "The planner is unavailable right now.")}</strong>{" "}
+            {!limited && <button type="button" className={ui.btnSecondary} onClick={() => {
+              moveFocus.current = true;
+              void runPlan(answers);
+            }}>{ja ? "もう一度試す" : "Try again"}</button>}{" "}
             <Link href={ja ? "/ja/muse#compare" : "/muse#compare"}>{ja ? "ボード一覧で比較する" : "Compare the boards instead"}</Link>
           </div>
         ) : null}
@@ -255,9 +253,11 @@ export function BoardPicker({
                 {result.picks.length > 0 ? (ja ? "おすすめのボード" : "Your top picks") : (ja ? "すべての条件に合うボードはありません" : "No board fits all of that")}
               </h2>
               <div className={ui.actions}>
-                <button type="button" className={`${ui.btnSecondary} ${ui.btnSmall}`} onClick={() => void copyLink()}>
-                  {copied ? (ja ? "コピーしました" : "Link copied") : (ja ? "結果のリンクをコピー" : "Copy link to these results")}
-                </button>
+                <CopyButton className={`${ui.btnSecondary} ${ui.btnSmall}`}
+                  text={pickerLink(answers, locale)}
+                  label={ja ? "結果のリンクをコピー" : "Copy link to these results"}
+                  copiedLabel={ja ? "コピーしました" : "Link copied"}
+                  onCopied={() => track("board_picker_link_copied", { locale })} />
                 <button type="button" className={`${ui.btnSecondary} ${ui.btnSmall}`} onClick={startOver}>
                   {ja ? "最初から選び直す" : "Start over"}
                 </button>
@@ -283,7 +283,7 @@ export function BoardPicker({
               ))}
             </div>
             <p className={styles.fine}>
-              {ja ? "価格は米ドル表示です。合計には必要な部品の概算を含みます。" : <>{BOARD_PRICES_CHECKED_LABEL}. Board prices link to the seller. Totals add hackshop&apos;s estimate
+              {ja ? "米ドルの合計は本体と必要な部品の目安です。国内の税込価格は本体のみで、在庫は販売店ごとに異なります。" : <>{BOARD_PRICES_CHECKED_LABEL}. Board prices link to the seller. Totals add hackshop&apos;s estimate
               for the cable and parts each build needs.</>} <Link href={startHref}>{ja ? "プランナーで条件を調整" : "Refine this in the planner"}</Link>
             </p>
           </div>
@@ -320,19 +320,19 @@ function PickCard({
           {pick.tier_label ? <span className={ui.pill}>{pick.tier_label}</span> : null}
           {pick.within_budget === true ? <span className={ui.pillOk}>{ja ? "予算内" : "Within budget"}</span> : null}
           {pick.within_budget === false ? <span className={ui.pillWarn}>{ja ? "予算超過" : "Over budget"}</span> : null}
-          <StockPill stock={pick.stock} ja={ja} />
+          <StockPill deviceId={pick.device_id} stock={pick.stock} ja={ja} />
         </div>
         <h3>{pick.name}</h3>
         <p className={styles.price}>
           {price ? (
             <>
-              {ja ? "本体" : "Board"} <strong>{price.label}</strong> {ja ? "販売店" : "at"}{" "}
+              {ja ? "本体（米国価格）" : "Board"} <strong>{price.label}</strong> {ja ? "販売店" : "at"}{" "}
               <a href={price.source} target="_blank" rel="noopener noreferrer">
                 {price.seller}
               </a>
             </>
           ) : (
-            <>{ja ? "本体価格は未確認" : "Board price not checked"}</>
+            <>{ja ? "米国価格は未確認" : "Board price not checked"}</>
           )}
           {allIn !== null ? (
             <>
@@ -341,9 +341,10 @@ function PickCard({
             </>
           ) : null}
         </p>
+        {ja && <JapanListing id={pick.device_id} surface="board_picker" />}
         {ja ? <details><summary>選定理由（英語の原文）</summary><p lang="en">{pick.why}</p></details> : <p className={styles.why}>{pick.why}</p>}
         {pick.needs_met && pick.needs_met.length > 0 ? (
-          <ul className={styles.met} aria-label="What it covers">
+          <ul className={styles.met} aria-label={ja ? "対応する条件" : "What it covers"}>
             {pick.needs_met.map((need) => (
               <li key={need}>✓ {ja ? needsJa[need] ?? need : needLabel(need)}</li>
             ))}

@@ -22,7 +22,7 @@ describe("product identity on the Japanese storefront", () => {
   it("names the actual variant offered alongside each dated domestic price", () => {
     const items = wallItems("ja");
     for (const item of items) {
-      const seller = japaneseSellersFor(item.id).find(s => s.inStock);
+      const seller = japaneseSellersFor(item.id).find(s => !s.alternative && s.inStock);
       if (!seller) continue;
       expect(item.buy.href, item.id).toBe(seller.url);
       expect(item.note, item.id).toContain(seller.product);

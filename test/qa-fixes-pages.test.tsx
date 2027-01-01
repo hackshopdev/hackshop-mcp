@@ -55,7 +55,7 @@ describe("Japanese board pages: where to buy", () => {
     expect(markup).toContain("秋月電子通商");
     expect(markup).toContain("¥4,900");
     expect(markup).toContain("在庫あり");
-    expect(markup).toContain("2026年12月30日確認");
+    expect(markup).toContain("2027年1月1日確認");
     expect(markup).toContain("US$21.50（米ドル）");
   });
 

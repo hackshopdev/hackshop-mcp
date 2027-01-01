@@ -360,6 +360,7 @@ function BoardPrice({ useCase, locale }: { useCase: UseCase; locale: UsesLocale 
       <>
         {sellers.map((seller) => (
           <p className={styles.price} key={seller.url}>
+            {seller.alternative && <strong>別仕様 </strong>}
             <TrackedLink href={seller.url} cta="buy" deviceId={useCase.featured}>{`${seller.seller}で見る：${seller.product} ↗`}</TrackedLink>
             <span>{`${yen(seller.priceJpy)}（税込）・${seller.inStock ? "在庫あり" : "在庫切れ"}（${japaneseDate(seller.checked)}確認）。最新の価格と在庫は販売店でご確認ください。`}</span>
           </p>

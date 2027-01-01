@@ -22,6 +22,7 @@ export function BoardBuyLinks({ deviceId, buyUrl, priceLabel }: {
           <ul className={styles.list}>
             {domestic.map((entry) => (
               <li key={entry.url}>
+                {entry.alternative && <strong>別仕様 </strong>}
                 <a href={entry.url} target="_blank" rel="noreferrer" data-shop-device={deviceId} data-shop-kind="board" data-buy-link="jp">
                   {entry.seller}で見る：{entry.product} ↗
                 </a>

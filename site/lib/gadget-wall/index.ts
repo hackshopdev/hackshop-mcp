@@ -4,7 +4,7 @@ import { affiliateUrl, ebayNewestUrl, ebayQueryFor, retailerLabel, sellerCapacit
 import { loadCatalog } from "../catalog";
 import { usesForDevice } from "../device-uses";
 import popular from "../gallery-popular.json";
-import { japaneseDate, japaneseSellersFor, yen } from "../japanese-sellers";
+import { japaneseDate, japaneseBoardOffer, yen } from "../japanese-sellers";
 import { storeLabelJa } from "../japanese/store-labels";
 import type { DeviceEntry } from "../types";
 import { boardPriceRange } from "../ui/price";
@@ -84,8 +84,8 @@ const SELLER_NAMES: Record<string, string> = {
 
 function shopping(device: DeviceEntry, locale: WallLocale): Pick<WallItem, "price" | "note" | "buy" | "alternateBuy"> {
   const ja = locale === "ja";
-  const shop = ja ? japaneseSellersFor(device.id).find((entry) => entry.inStock) : undefined;
-  if (shop) {
+  const shop = ja ? japaneseBoardOffer(device.id) : undefined;
+  if (shop?.inStock) {
     return {
       price: `${yen(shop.priceJpy)}（税込）`,
       note: `${shop.product}（${japaneseDate(shop.checked)}確認）`,

@@ -21,9 +21,11 @@ describe("Japanese parts lists", () => {
     }
   });
 
-  it("puts shops with stock first, then the lowest price", () => {
+  it("puts the requested package first, then prioritizes stock and price", () => {
     expect(japaneseSellersFor("m5stack-sticks3").map((s) => s.seller)).toEqual(["スイッチサイエンス", "秋月電子通商"]);
-    expect(japaneseSellersFor("raspberry-pi-zero-2w").map((s) => s.inStock)).toEqual([true, false]);
+    expect(japaneseSellersFor("espressif-esp32-c5-devkitc-1").map((s) => s.inStock)).toEqual([true, false]);
+    expect(japaneseSellersFor("raspberry-pi-zero-2w").map((s) => s.inStock)).toEqual([false, false]);
+    expect(japaneseSellersFor("m5stack-stackchan").map((s) => s.inStock)).toEqual([false, true]);
   });
 
   it("adds up the required parts in yen, one shop each", () => {
