@@ -18,6 +18,7 @@ import { kitsSitemapXml } from "../site/lib/kits/sitemap";
 import { NOINDEX } from "../site/lib/noindex";
 import { FOOTER_GROUPS } from "../site/lib/ui/footer";
 import { COMMUNITY_LINK, HEADER_CTA, NAV_GROUPS, navCurrent, navGroupFor, navHref, navLabelFor } from "../site/lib/ui/nav";
+import { HomeLinks } from "@/components/hero/HomeLinks";
 import { navClick, navLinkAttrs, notFoundProperties, sendNavClick, sendNotFound } from "../site/lib/ui/nav-analytics";
 import { ARTICLE_PROJECTS, projectsForDevice, USE_CASES } from "../site/lib/uses";
 import { createProjectLinksTracker, usesClick } from "../site/lib/uses/analytics";
@@ -254,6 +255,19 @@ describe("nav_link_clicked", () => {
     const click = navClick(linkWith({ ...attrs, href: "/ja/uses" }));
     sendNavClick(send, click!);
     expect(sent).toEqual([["nav_link_clicked", { location: "header", label: "All projects", href: "/ja/uses", locale: "ja" }]]);
+  });
+
+  it.each(["ja", "en"] as const)("keeps the three home destinations distinct in %s", locale => {
+    const html = renderToStaticMarkup(createElement(HomeLinks, { locale }));
+    const links = html.match(/<a [^>]*>/g) ?? [];
+    expect(links).toHaveLength(3);
+    for (const path of ["/use-cases", "/gadgets", "/gallery"]) {
+      const href = (locale === "ja" ? "/ja" : "") + path;
+      const link = links.find(row => row.includes(`href="${href}"`));
+      expect(link).toBeDefined();
+      const attrs = Object.fromEntries(Array.from(link!.matchAll(/([a-z-]+)="([^"]*)"/g), item => [item[1], item[2]]));
+      expect(navClick(linkWith(attrs))).toEqual({ location: "hero", label: navLabelFor(path), locale, href });
+    }
   });
 
   it("ignores clicks outside nav links and drops queries and unsafe hrefs", () => {

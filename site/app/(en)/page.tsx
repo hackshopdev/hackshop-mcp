@@ -2,6 +2,7 @@ import { StockPill } from "@/components/StockPill";
 import { formatUsd } from "@/lib/tools/sources";
 import { HomeProjects } from "@/components/home/HomeProjects";
 import { UseCaseLinks } from "@/components/use-cases/UseCases";
+import { HomeLinks } from "@/components/hero/HomeLinks";
 import { RotatingHero } from "@/components/hero/RotatingHero";
 import { heroCopy, heroItems } from "@/components/hero/hero-items";
 import Link from "next/link";
@@ -78,11 +79,7 @@ export default function Home() {
           accessible={heroCopy.en.accessible}
           labels={{ pause: heroCopy.en.pause, play: heroCopy.en.play, list: heroCopy.en.listLabel, see: heroCopy.en.see }}
           lang="en"
-          before={
-            <Link className={styles.newPill} href="/gadgets">
-              <span>Gallery</span> Browse the gadget wall →
-            </Link>
-          }
+          before={<HomeLinks locale="en" />}
         >
           <p className={styles.lede}>
             Pick a project. Get a board recommendation, a parts list, build steps

@@ -3,9 +3,9 @@ import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
 import { describe, expect, it } from "vitest";
 import { BuildProgress } from "@/components/BuildProgress";
 import { GetPartsPanel } from "@/components/GetPartsPanel";
-import { buildPlanForDevice } from "@/lib/build-plan-data";
+import { allBuildDeviceIds, buildPlanForDevice } from "@/lib/build-plan-data";
 import { createProjectFromPlan, projectMilestones, shoppingListText } from "@/lib/projects/build";
-import { japaneseListText } from "@/lib/japanese/shopping-list";
+import { japaneseListText, japaneseShoppingList } from "@/lib/japanese/shopping-list";
 import { reviewParts } from "@/lib/projects/parts-review";
 import type { Project } from "@/lib/projects/types";
 
@@ -78,6 +78,60 @@ describe("One first action after a save", () => {
     expect(owned).not.toContain('checked=""');
     expect(projectMilestones(draft, hasBoard, pi.steps)).toEqual(["build_parts_updated"]);
     expect(render({ ...draft, checklist: { parts: true } })).not.toContain("data-board-status");
+  });
+
+  it.each(["ja", "en"] as const)("keeps the remaining required items next to the saved board in %s", locale => {
+    const render = (row: Project, parts: readonly typeof sample[number][] = sample) => renderToStaticMarkup(createElement(BuildProgress, {
+      project: row, steps: pi.steps, locale, onPartsReady: fail, parts, onPartStatus: fail,
+    }));
+    const held = { ...draft, parts: { board: "have" as const, retired: "have" as const } };
+    expect(render(draft)).not.toContain("data-part-review");
+    expect(render({ ...draft, parts: { board: "ordered" } })).not.toContain("data-part-review");
+    expect(render(held, [sample[0]])).not.toContain("data-part-review");
+    const partial = render(held);
+    expect(partial).toContain("data-part-review");
+    expect(partial).toContain("2 × Data cables");
+    expect(partial).not.toMatch(/Case|retired|private description|checked=""/);
+    expect(partial.match(/<select\b/g)).toHaveLength(1);
+    expect(partial).toContain(locale === "ja" ? "手元にあり" : "Have it");
+    expect(partial).toContain('value="need" selected=""');
+    const ordered = render({ ...held, parts: { board: "have", cables: "ordered" } });
+    expect(ordered).toContain('value="ordered" selected=""');
+    expect(ordered).not.toContain("data-confirm-parts");
+    expect(ordered).not.toContain('checked=""');
+    const complete = { ...held, parts: { board: "have" as const, cables: "have" as const } };
+    const ready = render(complete);
+    expect(ready).toContain('value="have" selected=""');
+    expect(ready).toContain("data-confirm-parts");
+    expect(ready).toContain(locale === "ja" ? "工程1" : "step 1");
+    expect(ready).not.toContain('checked=""');
+    expect(projectMilestones(held, complete, pi.steps)).toEqual(["build_parts_updated"]);
+    const confirmed = render({ ...complete, checklist: { parts: true } });
+    expect(confirmed).not.toMatch(/data-part-review|data-confirm-parts/);
+    expect(confirmed).toContain('checked=""');
+  });
+
+  it("uses the same required parts and quantities in both languages for every catalog plan", () => {
+    for (const id of allBuildDeviceIds()) {
+      const plan = buildPlanForDevice(id)!;
+      const project = createProjectFromPlan({ plan });
+      const ja = japaneseShoppingList(plan).items;
+      const requiredItems = plan.parts.filter(p => p.required);
+      const quantities = requiredItems.map(({ id, qty }) => [id, qty]);
+      expect(ja.filter(p => p.required).map(({ id, qty }) => [id, qty]), id).toEqual(quantities);
+      const board = requiredItems.find(p => p.kind === "board");
+      if (!board) continue;
+      const hasList = plan.platform_id !== null && plan.steps[0]?.id === "parts";
+      for (const locale of ["ja", "en"] as const) {
+        const text = renderToStaticMarkup(createElement(BuildProgress, {
+          project: { ...project, parts: { [board.id]: "have" } }, steps: plan.steps, locale,
+          onPartsReady: fail, parts: locale === "ja" ? ja : plan.parts, onPartStatus: fail,
+        }));
+        expect(text.match(/<select\b/g)?.length ?? 0, id).toBe(hasList ? requiredItems.length - 1 : 0);
+        expect(text.includes("data-confirm-parts"), id).toBe(hasList && requiredItems.length === 1);
+        expect(text, id).not.toContain('checked=""');
+      }
+    }
   });
 
   it("filters optional and owned items from the remaining shopping lists in both languages", () => {

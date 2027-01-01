@@ -133,6 +133,10 @@ describe("board models", () => {
     }
   });
 
+  it("points Pi 4 readers to the manufacturer's datasheet and drawing index", () => {
+    expect(model("raspberry-pi-4b").sources).toContain("https://pip.raspberrypi.com/categories/545-raspberry-pi-4-model-b");
+  });
+
   it("takes outer size from the sources table and matches the catalog where it has numbers", () => {
     for (const m of BOARD_MODELS) {
       const dims = DIMENSION_SOURCES[m.deviceId];

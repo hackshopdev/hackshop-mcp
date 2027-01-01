@@ -7,6 +7,7 @@ import { track } from "@/lib/analytics";
 import { hardwareSteps } from "@/lib/japanese/HardwareSteps";
 import type { PartStatus, Project } from "@/lib/projects/types";
 import { reviewParts, type ReviewPart } from "@/lib/projects/parts-review";
+import { PART_STATUS_LABELS, PART_STATUS_LABELS_JA } from "@/lib/ui/labels";
 import { restoreBuildAnchor, summarizeProject, type SummaryStep } from "@/lib/ui/project-summary";
 import styles from "./BuildProgress.module.css";
 
@@ -39,6 +40,13 @@ export function BuildProgress({ project, steps, locale, localizedTitles = false,
   const inventory = reviewParts(reviewingParts && parts ? parts : [], project.parts);
   const { board, required, have, ordered } = inventory;
   const status = board ? project.parts[board.id] ?? "need" : undefined;
+
+  // The inline controls edit the same part IDs as the full list. Keep the
+  // order stable as items arrive so keyboard focus stays on the edited row.
+  const extras = !research && board && status === "have"
+    ? parts?.filter(part => part.required && part.id !== board.id) ?? [] : [];
+  const labels = ja ? PART_STATUS_LABELS_JA : PART_STATUS_LABELS;
+  const ready = !research && required > 0 && have === required;
 
   useEffect(() => {
     // Project data arrives after navigation. Let saved links land on the
@@ -97,7 +105,24 @@ export function BuildProgress({ project, steps, locale, localizedTitles = false,
                   </button>}
             </div>
           )}
-          {reviewingParts && <p>{research
+          {extras.length > 0 && onPartStatus && (
+            <div className={`${styles.extras} ph-no-capture ph-mask`} data-private data-part-review>
+              {extras.map(part => (
+                <label key={part.id}>
+                  <span>{part.qty} × {part.name}</span>
+                  <select value={project.parts[part.id] ?? "need"}
+                    onChange={e => onPartStatus(part.id, e.target.value as PartStatus)}>
+                    {Object.entries(labels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                  </select>
+                </label>
+              ))}
+            </div>
+          )}
+          {ready && <p className={styles.ready} data-confirm-parts role="status">
+            {ja ? "必須部品がそろいました。型番と数量が合っていれば、上の工程1にチェックを入れてください。"
+              : "All required items are listed as in hand. If the model and quantities match, check step 1 above."}
+          </p>}
+          {reviewingParts && !ready && <p>{research
             ? (ja ? "本体のラベルか説明書で、型番とリビジョンを確認します。購入前でも始められます。" : "Find the model and revision on the label or in the manual. You can start before buying anything.")
             : (ja ? "部品表と型番・数量を照らし合わせてからチェックしてください。" : "Check the model and quantity against the list before ticking this box.")}</p>}
         </div>
