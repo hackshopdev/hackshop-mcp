@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { directoryReference, referenceNotice } from "./directory-reference.js";
 import { boardStockNote, buildPlan, flashCommandForBuild, formatUsd, roundMoney } from "../build-plan/index.js";
 import {
   MOVEMENT_DIFFICULTY_NOTE,
@@ -814,14 +815,17 @@ export function planGadget(
   ];
   const plannable = ctx.platforms.flatMap((platform) => platform.boards.map((board) => board.device_id));
   const plannerDevices = ctx.catalog.filter(device => plannable.includes(device.id));
+  // A reference model can contain the whole name of another, supported board.
+  // Preserve alternatives but never prepare that board as an exact handoff.
+  const reference = directoryReference(idea, true);
   const pi = raspberryPiModel(idea);
   const mentioned = mentionedBoards(idea, plannerDevices, pi);
-  const issue = pi && pi.status !== "supported" && !mentioned.ids.some(id => !id.startsWith("raspberry-pi-"))
+  const issue = !reference && pi && pi.status !== "supported" && !mentioned.ids.some(id => !id.startsWith("raspberry-pi-"))
     ? piNotice(pi, ctx.siteUrl) : undefined;
-  const requested = mentioned.uncertain || issue ? undefined : catalogById.get(mentioned.ids[0] ?? "");
+  const requested = reference || mentioned.uncertain || issue ? undefined : catalogById.get(mentioned.ids[0] ?? "");
   const owned = new Set([
     ...(input.owned_device_ids ?? []).filter((id) => catalogById.has(id)),
-    ...namedOwnedBoards(idea, plannerDevices),
+    ...(reference ? [] : namedOwnedBoards(idea, plannerDevices)),
   ]);
   // An idea that describes a use case leads with that project's board when the
   // board does everything the idea named, so the pick matches the linked page.
@@ -950,8 +954,9 @@ export function planGadget(
   }
   // A size or budget says where and how much, not what the gadget does: an
   // idea with no recognised need is never a match, whatever else is given.
-  const unrecognised = !issue && idea.trim().length > 0 && needs.length === 0 && outOfScope.length === 0;
+  const unrecognised = !reference && !issue && idea.trim().length > 0 && needs.length === 0 && outOfScope.length === 0;
   if (issue) warnings.unshift(issue.warning);
+  if (reference) warnings.unshift(referenceNotice(reference.id));
   if (unrecognised) warnings.push(UNKNOWN_IDEA_WARNING);
   // The project runs its own firmware: every pick here would install Muse instead.
   const ownFirmware = chosenUseCase?.own_firmware === true;
@@ -961,7 +966,7 @@ export function planGadget(
   if (ownFirmware || resemblesOwnFirmware) warnings.push(OWN_FIRMWARE_WARNING);
   if (chosenUseCase?.extras_note) warnings.push(chosenUseCase.extras_note);
   // Out of scope and the top pick meets none of the needs: nothing here does the job.
-  const noneMet = Boolean(issue) || ownFirmware || namedAiBoards.length > 0 || (outOfScope.length > 0 &&
+  const noneMet = Boolean(reference) || Boolean(issue) || ownFirmware || namedAiBoards.length > 0 || (outOfScope.length > 0 &&
     !needs.some((need) => selected[0]?.satisfied.includes(need)));
   const fit: PlanFit = unrecognised
     ? "unknown"
@@ -1016,6 +1021,7 @@ export function planGadget(
   // affordable substitute can still be the wrong model, and a feature match
   // may be too large, unavailable or priced in a currency we did not apply.
   const clarify: string[] = [];
+  if (reference) clarify.push("Review " + reference.urls.profile + " with the person. The picks are alternatives. Confirm any change of device before starting a build.");
   if (issue) clarify.push(piGuidance(issue));
   if (confirmModel) {
     clarify.push("Confirm the exact board with the person before starting a build. Explain any differences in the available alternatives.");
@@ -1095,7 +1101,7 @@ export function planGadget(
       max_devices_per_token: platform.terms.max_devices_per_token,
       selling_allowed: platform.terms.selling_allowed,
     })),
-    next_steps: issue ? clarify
+    next_steps: reference || issue ? clarify
       : ownFirmware && useCase
       ? ownFirmwareSteps(useCase)
       : noneMet ? outOfScopeSteps(related)

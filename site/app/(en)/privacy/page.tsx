@@ -83,6 +83,15 @@ const sections: LegalSection[] = [
           Supabase, linked to your account: the title, your idea, the board, status,
           checklist, part statuses and notes. Only you can see them.
         </p>
+        <h3>Devices you own or want</h3>
+        <p>
+          When you choose “I own this” or “I want this” while signed out, your choice stays in
+          this browser. Signing in leaves those choices here. When you choose while signed in,
+          we store your account ID, the device ID and your choice in Supabase so you can see
+          your list across devices. Only the number of members who chose each option is public.
+          These choices are separate from your <Link href="/inventory">private inventory</Link>.
+          Select the same option again to remove it.
+        </p>
         <h3>Device ratings and suggestions</h3>
         <p>We store your account ID with your rating and optional review so you can update them.
           Visitors see the score, review and date. We keep your account ID private.
@@ -162,7 +171,7 @@ const sections: LegalSection[] = [
         </li>
         <li>
           <strong>Supabase</strong>: saved builds, build reminders, ideas, votes, kits, anonymous plan
-          records, device reviews and suggestions, finished builds and their photos.
+          records, device choices, reviews and suggestions, finished builds and their photos.
         </li>
         <li>
           <strong>Resend</strong>: contact form messages, shopping lists and build reminders.
@@ -184,8 +193,8 @@ const sections: LegalSection[] = [
       <>
         <ul>
           <li>
-            <strong>Local storage</strong> keeps your saved builds and your hardware inventory
-            in this browser, and which builds have reminders on.
+            <strong>Local storage</strong> keeps your saved builds, hardware inventory, device choices
+            made while signed out and which builds have reminders on.
           </li>
           <li>
             <strong>Analytics cookies and storage</strong> from Google Analytics and PostHog
@@ -205,6 +214,7 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li>Saved builds stay until you delete them or ask us to delete your account.</li>
+        <li>Account device choices stay until you remove them or request deletion.</li>
         <li>
           Build reminder addresses are deleted 7 days after an unconfirmed request, or 30 days after the last
           reminder, the build is done or you unsubscribe.
@@ -229,7 +239,7 @@ const sections: LegalSection[] = [
         <li>Clear your browser&apos;s site data to remove builds saved only in this browser.</li>
         <li>Turn on Do Not Track or use a blocker to skip analytics.</li>
         <li>
-          Ask us to delete your account, your saved builds, your ideas or your kits, or to send you a
+          Ask us to delete your account, your device choices, your saved builds, your ideas or your kits, or to send you a
           copy of your data, through the <Link href="/contact">contact page</Link>.
         </li>
         <li>
@@ -274,7 +284,7 @@ export default function Page() {
     <LegalPage
       eyebrow="Trust and transparency"
       title="Privacy"
-      updated="December 30, 2026"
+      updated="December 31, 2026"
       intro={
         <p>
           This page explains what hackshop.dev collects, why, and who processes it. hackshop

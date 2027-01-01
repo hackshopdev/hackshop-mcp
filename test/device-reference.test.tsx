@@ -30,7 +30,7 @@ import {
 } from "../site/lib/device-reference";
 import { allFirmwareSlugs } from "../site/lib/firmware-pages";
 import { languagePaths } from "../site/lib/japanese/paths";
-import { MODEL_DEVICE_IDS } from "../site/lib/models/boards";
+import { EXPLODED_MODELS } from "../site/lib/models/boards";
 import { getMusePageData } from "../site/lib/muse-page";
 import { allReverseEngineeringSlugs } from "../site/lib/reverse-engineering-pages";
 import { applyBrickRiskSafety } from "../site/lib/safety";
@@ -259,7 +259,7 @@ describe("pages offered from a device page", () => {
   const hrefs = (id: string, locale: DeviceLocale = "en") => deviceRelatedLinks(id, locale).map((link) => link.href);
 
   it("links the build plan, Muse board page and 3D model only where they exist", () => {
-    expect(hrefs("m5stack-cardputer-adv")).toEqual(["/build/m5stack-cardputer-adv"]);
+    expect(hrefs("m5stack-cardputer-adv")).toEqual(["/build/m5stack-cardputer-adv", "/models/m5stack-cardputer-adv"]);
     expect(hrefs("raspberry-pi-zero-2w")).toEqual([
       "/build/raspberry-pi-zero-2w", "/muse/raspberry-pi-zero-2w", "/models/raspberry-pi-zero-2w",
     ]);
@@ -317,7 +317,10 @@ describe("device structured data", () => {
     expect(page.mainEntity).toEqual({ "@id": entity["@id"] });
     expect(page.primaryImageOfPage.url).toBe("https://www.hackshop.dev/renders/m5stack-cardputer-adv/hero.webp");
     expect(page.primaryImageOfPage.width).toBeGreaterThan(0);
-    expect(page.relatedLink).toEqual(["https://www.hackshop.dev/build/m5stack-cardputer-adv"]);
+    expect(page.relatedLink).toEqual([
+      "https://www.hackshop.dev/build/m5stack-cardputer-adv",
+      "https://www.hackshop.dev/models/m5stack-cardputer-adv",
+    ]);
     expect(entity["@type"]).toBe("Thing");
     // Name and image only: no specification export and no reuse of the page's description.
     expect(entity).toEqual({
@@ -477,7 +480,7 @@ describe("every device page in both languages", () => {
     if (rest.length > 0) return false;
     if (!slug) return ["devices", "gallery"].includes(section) && routeFile(locale, section);
     if (section === "build") return allBuildDeviceIds().includes(slug) && routeFile(locale, "build/[deviceId]");
-    if (section === "models") return MODEL_DEVICE_IDS.includes(slug) && routeFile(locale, "models/[deviceId]");
+    if (section === "models") return EXPLODED_MODELS.some((model) => model.deviceId === slug) && routeFile(locale, "models/[deviceId]");
     if (section === "firmware") return allFirmwareSlugs().includes(slug) && routeFile(locale, "firmware/[slug]");
     if (section === "reverse-engineering") {
       return allReverseEngineeringSlugs().includes(slug) && routeFile(locale, "reverse-engineering/[slug]");
@@ -494,7 +497,9 @@ describe("every device page in both languages", () => {
     expect(routeExists("/build/m5stack-cardputer-adv", "en")).toBe(true);
     expect(routeExists("/ja/build/m5stack-cardputer-adv", "ja")).toBe(true);
     expect(routeExists("/muse/cardputer-adv", "en")).toBe(false);
-    expect(routeExists("/models/m5stack-cardputer-adv", "en")).toBe(false);
+    expect(routeExists("/models/m5stack-cardputer-adv", "en")).toBe(true);
+    expect(routeExists("/ja/models/m5stack-cardputer-adv", "ja")).toBe(true);
+    expect(routeExists("/models/not-a-model", "en")).toBe(false);
     expect(routeExists("/firmware/not-a-playbook", "en")).toBe(false);
     expect(routeExists("/build/m5stack-cardputer-adv", "ja")).toBe(false);
   });

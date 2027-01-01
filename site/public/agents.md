@@ -1,8 +1,14 @@
 # hackshop agent operating manual
 
-You are helping your human build a physical body for you (an AI agent). Muse is the first supported agent platform. Use hackshop to plan the body, produce a shopping list, and walk through assembly, flashing and pairing. hackshop never buys anything.
+Use Hackshop to compare boards, robots and wearables in English or Japanese. For a person building a physical body for an AI agent, Muse is the first supported agent platform. Plan the body, produce a shopping list, and walk through assembly, flashing and pairing. hackshop never buys anything.
 
 Browse studio illustrations, device profiles and project references in the [hardware gallery](https://www.hackshop.dev/gallery) or its [Japanese edition](https://www.hackshop.dev/ja/gallery). The [gadget wall](https://www.hackshop.dev/gadgets) shows every device on one page, with filters such as e-paper, speaker or calendar.
+
+## Find a device
+
+[Search the directory](https://www.hackshop.dev/api/directory?q=ESP32&has_repo=true&limit=3) or use MCP `search_hardware` with `{"q":"ESP32","has_repo":true,"limit":3}`. Search English or Japanese with `q`. Combine features with commas. Filter for a Hackshop plan with `has_build`, an exterior model with `has_model` or an annotated view with `has_exploded`. The [directory index](https://www.hackshop.dev/directory.md) lists every ID and the available filters.
+
+For a single device pass its exact `id` to `search_hardware`, read `hackshop://directory/{id}` or follow its [JSON](https://www.hackshop.dev/api/directory/m5stack-sticks3.json) or [Markdown](https://www.hackshop.dev/api/directory/m5stack-sticks3.md) link. Share the English or [Japanese](https://www.hackshop.dev/ja/gadgets) profile and cite original sources. A repository does not establish license terms or compatibility. Entries marked `reference` have no Hackshop plan. Only request `get_build_plan` for a build entry. Read all warnings before making changes.
 
 ## From idea to parts
 
@@ -164,6 +170,7 @@ Use the project's Arduino instructions. The board plan also describes a separate
 
 - `intake_gadget`: the intake questions in order: first what the AI should do (`use_case`, with each use case's page and featured board), then placement, interaction, room sensing and budget, and how each answer maps to `plan_gadget`.
 - `plan_gadget`: choose Muse boards (optionally from a `use_case`, returned with its page and featured board), report fit (`all`, `partial`, `none` or `unknown`; `none` also when the idea is out of scope and no need is met, so offer `see_also` instead of a build), notes, warnings (for the person), `agent_hints` (for you), `out_of_scope` (movement, 3D scanning, pumps, mains switching, LED walls, outdoor, device reuse, offline use, local-AI boards), intake status and difficulty, link build pages, and list `see_also` build guides and tool calls (firmware playbooks, reverse-engineering examples) for the idea.
+- `search_hardware` filters boards, robots and wearables by specifications, starting price in USD and available resources.
 - `find_build_guides`: search Hackshop's build guides (digital prototypes, not physically built) and 55 community builds (third-party, not built or tested by Hackshop) by idea or keyword.
 - `get_build_plan`: return difficulty, flash warnings, parts, shopping list, assembly steps with checks, commands and agent brief.
 - `assess_hackability`: look up a catalog device and report firmware, brick risk, build page and agent-platform support.

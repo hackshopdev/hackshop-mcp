@@ -3,6 +3,8 @@ const categories: Record<string, [string, string]> = {
   bulb: ["Lighting", "照明"], router: ["Router", "ルーター"], sensor: ["Sensor", "センサー"],
   wearable: ["Wearable", "ウェアラブル"], "mini-pc": ["Mini PC", "ミニPC"],
   handheld: ["Handheld", "携帯機器"], speaker: ["Speaker", "スピーカー"],
+  watch: ["Watch", "腕時計"], robot: ["Robot", "ロボット"], glasses: ["Smart glasses", "スマートグラス"],
+  camera: ["Camera", "カメラ"], compute: ["Compute module", "演算モジュール"], board: ["Board", "開発ボード"], audio: ["Audio", "オーディオ"],
   input: ["Input device", "入力機器"], other: ["Other hardware", "その他の機器"],
 };
 

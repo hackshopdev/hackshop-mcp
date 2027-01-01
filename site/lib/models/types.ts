@@ -17,6 +17,7 @@ export type PartKind =
   | "speaker"
   | "mic"
   | "camera"
+  | "motor"
   | "button"
   | "port"
   | "led"
@@ -49,7 +50,7 @@ export type PartFinish =
   | "led";
 
 /** What a screen part shows in the model. */
-export type ScreenContent = "avatar" | "status" | "epaper-bw" | "epaper-color";
+export type ScreenContent = "avatar" | "status" | "epaper-bw" | "epaper-color" | "robot" | "counter" | "keypad";
 
 /** A hole through a plate, centred at `offset` in the part's x/y plane. */
 export interface Cutout {
@@ -70,11 +71,15 @@ export interface ModelPart {
   size: Vec3;
   /** Centre position in mm when collapsed. */
   position: Vec3;
+  /** In-plane orientation, in degrees, for controls around curved housings. */
+  rotationZ?: number;
   color: string;
   /** Offset in mm applied at 100% explode. */
   explode: Vec3;
   /** 1-3 short, plain sentences. */
   lesson: string;
+  /** Localized annotation where authored for this exact model. */
+  lessonJa?: string;
   /** Size or position is a simplified guess, not a measured value. */
   approx?: boolean;
   /** The part is an optional add-on (sold separately or a variant). */
@@ -94,6 +99,8 @@ export interface ModelPart {
   knurl?: number;
   /** Flush windows and holes drawn on the front face (rounded, in the part's x/y plane). */
   windows?: Array<{ size: [number, number]; offset: [number, number]; color: string }>;
+  /** Repeated keycaps form one selectable keyboard assembly. */
+  keypad?: { rows: number; columns: number; pitch: [number, number]; keySize: Vec3 };
   /** Ports: the axis the socket opens along, when it is not the face nearest the outer box. */
   opens?: "x" | "y" | "z";
   /** Cylinder axis; defaults to z (facing the viewer). */

@@ -1,0 +1,2558 @@
+{
+  "electric-objects-eo1": {
+    "brand": "Electric Objects",
+    "docs": "https://github.com/christianboyle/eo1-workaround",
+    "repos": [
+      {
+        "url": "https://github.com/spalt/EO1",
+        "role": "app"
+      },
+      {
+        "url": "https://github.com/christianboyle/eo1-workaround",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "display",
+      "android",
+      "wifi"
+    ]
+  },
+  "raspberry-pi-4b": {
+    "brand": "Raspberry Pi",
+    "chip": "Broadcom BCM2711",
+    "official": "https://www.raspberrypi.com/products/raspberry-pi-4-model-b/",
+    "docs": "https://www.raspberrypi.com/documentation/computers/sbcs.html",
+    "repos": [
+      {
+        "url": "https://github.com/raspberrypi/rpi-imager",
+        "role": "software"
+      },
+      {
+        "url": "https://github.com/raspberrypi/linux",
+        "role": "software"
+      },
+      {
+        "url": "https://github.com/raspberrypi/firmware",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "gpio",
+      "wifi",
+      "bluetooth",
+      "linux",
+      "ethernet",
+      "camera-connector",
+      "hdmi"
+    ]
+  },
+  "raspberry-pi-zero-2w": {
+    "brand": "Raspberry Pi",
+    "chip": "Raspberry Pi RP3A0",
+    "official": "https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/",
+    "docs": "https://www.raspberrypi.com/documentation/computers/zero.html",
+    "repos": [
+      {
+        "url": "https://github.com/raspberrypi/rpi-imager",
+        "role": "software"
+      },
+      {
+        "url": "https://github.com/raspberrypi/linux",
+        "role": "software"
+      },
+      {
+        "url": "https://github.com/raspberrypi/firmware",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "gpio",
+      "wifi",
+      "bluetooth",
+      "linux",
+      "camera-connector",
+      "hdmi"
+    ]
+  },
+  "tidbyt-gen1": {
+    "brand": "Tidbyt",
+    "chip": "ESP32",
+    "official": "https://tidbyt.com/pages/faq",
+    "docs": "https://help.tidbyt.com/quickstart",
+    "repos": [
+      {
+        "url": "https://github.com/tidbyt/pixlet",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/tronbyt/server",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "display",
+      "led-matrix",
+      "wifi"
+    ]
+  },
+  "barnes-noble-nook-touch": {
+    "brand": "Barnes & Noble",
+    "official": "https://help.barnesandnoble.com/hc/en-us/articles/19894497906715-Retired-NOOK-Devices",
+    "docs": "https://docs.nook.com/uk/en/support/guides/QuickStartGuide_NOOKSimpleTouch_EU.pdf",
+    "repos": [
+      {
+        "url": "https://github.com/usetrmnl/trmnl-nook-simple-touch",
+        "role": "app"
+      },
+      {
+        "url": "https://github.com/TheCase/nook-weather",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "eink",
+      "display",
+      "battery",
+      "touchscreen",
+      "wifi"
+    ]
+  },
+  "amazon-kindle-paperwhite-gen2": {
+    "brand": "Amazon",
+    "official": "https://digprjsurvey.amazon.com/csad/help/node/GK33S847NN4V6Y83",
+    "repos": [
+      {
+        "url": "https://github.com/koreader/koreader",
+        "role": "app"
+      }
+    ],
+    "features": [
+      "eink",
+      "display",
+      "battery",
+      "touchscreen",
+      "wifi"
+    ]
+  },
+  "kobo-clara-hd": {
+    "brand": "Kobo",
+    "official": "https://help.kobo.com/hc/en-us/articles/360019127253-Kobo-Clara-HD",
+    "repos": [
+      {
+        "url": "https://github.com/koreader/koreader",
+        "role": "app"
+      },
+      {
+        "url": "https://github.com/Quill-OS/quill",
+        "role": "app"
+      }
+    ],
+    "features": [
+      "eink",
+      "display",
+      "battery",
+      "touchscreen",
+      "wifi"
+    ]
+  },
+  "ipad-2": {
+    "brand": "Apple",
+    "chip": "Apple A5",
+    "official": "https://support.apple.com/en-us/111990",
+    "docs": "https://support.apple.com/en-us/111795",
+    "repos": [
+      {
+        "url": "https://github.com/ha-dashboard/ios-app",
+        "role": "app"
+      },
+      {
+        "url": "https://github.com/emipanelliok/casio-dashboard",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "battery",
+      "touchscreen",
+      "wifi",
+      "bluetooth",
+      "ios"
+    ]
+  },
+  "philips-hue-go": {
+    "brand": "Philips Hue",
+    "official": "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-go-portable-accent-light/7602031U7",
+    "features": [
+      "zigbee",
+      "battery"
+    ]
+  },
+  "esp32-devkit-c": {
+    "brand": "Espressif",
+    "chip": "ESP32",
+    "official": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html",
+    "docs": "https://docs.espressif.com/projects/esp-idf/en/latest/esp32/",
+    "repos": [
+      {
+        "url": "https://github.com/espressif/esp-idf",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/espressif/esp-dev-kits",
+        "role": "hardware"
+      },
+      {
+        "url": "https://github.com/espressif/arduino-esp32",
+        "role": "sdk"
+      }
+    ],
+    "features": [
+      "gpio",
+      "wifi",
+      "bluetooth"
+    ]
+  },
+  "olimex-esp32-poe": {
+    "brand": "Olimex",
+    "chip": "ESP32",
+    "official": "https://www.olimex.com/Products/IoT/ESP32/ESP32-POE/open-source-hardware",
+    "repos": [
+      {
+        "url": "https://github.com/espressif/esp-idf",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/OLIMEX/ESP32-POE",
+        "role": "hardware"
+      }
+    ],
+    "features": [
+      "ethernet",
+      "poe",
+      "gpio",
+      "wifi",
+      "bluetooth"
+    ]
+  },
+  "tp-link-tl-wr841n": {
+    "brand": "TP-Link",
+    "official": "https://www.tp-link.com/us/home-networking/wifi-router/tl-wr841n/",
+    "repos": [
+      {
+        "url": "https://github.com/openwrt/openwrt",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "wifi",
+      "ethernet"
+    ]
+  },
+  "wyze-cam-v2": {
+    "brand": "Wyze",
+    "official": "https://support.wyze.com/hc/en-us/articles/7990737435547-Wyze-Cam-v1-v2-Pan-Features",
+    "docs": "https://support.wyze.com/hc/en-us/articles/360026245231-Wyze-Cam-RTSP",
+    "repos": [
+      {
+        "url": "https://github.com/openmiko/openmiko",
+        "role": "firmware"
+      },
+      {
+        "url": "https://github.com/HclX/WyzeHacks",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "microphone",
+      "wifi"
+    ]
+  },
+  "pebble-time": {
+    "brand": "Pebble",
+    "chip": "STM32F411",
+    "docs": "https://developer.rebble.io/guides/tools-and-resources/hardware-information/",
+    "repos": [
+      {
+        "url": "https://github.com/clach04/pebble_watchface_framework",
+        "role": "examples"
+      },
+      {
+        "url": "https://github.com/pebble-dev/RebbleOS",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "battery",
+      "bluetooth",
+      "sensors"
+    ]
+  },
+  "chromecast-1st-gen": {
+    "brand": "Google",
+    "official": "https://support.google.com/chromecast/answer/7124014",
+    "repos": [
+      {
+        "url": "https://github.com/home-assistant-libs/pychromecast",
+        "role": "software"
+      }
+    ],
+    "features": [
+      "wifi",
+      "hdmi"
+    ]
+  },
+  "dell-wyse-5070": {
+    "brand": "Dell",
+    "chip": "Intel Pentium Silver J5005 / Celeron J4105",
+    "official": "https://www.dell.com/en-au/shop/wyse-endpoints-and-software/dell-wyse-thin-client-5070/spd/wyse-5070-thin-client",
+    "repos": [
+      {
+        "url": "https://github.com/KCORES/KCORES-5070",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "x86",
+      "linux",
+      "ethernet"
+    ]
+  },
+  "hp-t620-plus": {
+    "brand": "HP",
+    "chip": "AMD GX-420CA",
+    "official": "https://support.hp.com/us-en/product/product-specs/hp-t620-plus-flexible-thin-client/model/5418187",
+    "docs": "https://www.parkytowers.me.uk/thin/hp/t620/plus.shtml",
+    "repos": [
+      {
+        "url": "https://github.com/pfsense/pfsense",
+        "role": "software"
+      }
+    ],
+    "features": [
+      "x86",
+      "linux",
+      "ethernet"
+    ]
+  },
+  "nintendo-3ds": {
+    "brand": "Nintendo",
+    "official": "https://www.nintendo.co.jp/ir/pdf/2010/100929e.pdf",
+    "repos": [
+      {
+        "url": "https://github.com/LumaTeam/Luma3DS",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "battery",
+      "wifi",
+      "touchscreen"
+    ]
+  },
+  "atari-flashback": {
+    "brand": "Atari",
+    "official": "https://www.atgames.us/pages/faq",
+    "features": [
+      "hdmi"
+    ]
+  },
+  "arduino-uno-r3": {
+    "brand": "Arduino",
+    "chip": "ATmega328P",
+    "official": "https://docs.arduino.cc/hardware/uno-rev3",
+    "repos": [
+      {
+        "url": "https://github.com/arduino/ArduinoCore-avr",
+        "role": "sdk"
+      }
+    ],
+    "features": [
+      "gpio",
+      "arduino"
+    ]
+  },
+  "waveshare-7-5-epaper-hat": {
+    "brand": "Waveshare",
+    "official": "https://www.waveshare.com/7.5inch-e-paper-hat.htm",
+    "docs": "https://www.waveshare.com/wiki/7.5inch_e-Paper_HAT_Manual",
+    "repos": [
+      {
+        "url": "https://github.com/waveshareteam/e-Paper",
+        "role": "driver"
+      },
+      {
+        "url": "https://github.com/speedyg0nz/MagInkCal",
+        "role": "examples"
+      }
+    ],
+    "features": [
+      "eink",
+      "display",
+      "spi"
+    ]
+  },
+  "waveshare-10-3-epaper": {
+    "brand": "Waveshare",
+    "official": "https://www.waveshare.com/10.3inch-e-paper-hat.htm",
+    "docs": "https://www.waveshare.com/wiki/10.3inch_e-Paper_HAT",
+    "repos": [
+      {
+        "url": "https://github.com/waveshareteam/IT8951-ePaper",
+        "role": "driver"
+      }
+    ],
+    "features": [
+      "eink",
+      "display",
+      "spi"
+    ]
+  },
+  "pimoroni-inky-impression-7-3": {
+    "brand": "Pimoroni",
+    "official": "https://shop.pimoroni.com/products/inky-impression",
+    "docs": "https://learn.pimoroni.com/article/getting-started-with-inky-impression",
+    "repos": [
+      {
+        "url": "https://github.com/pimoroni/inky",
+        "role": "driver"
+      }
+    ],
+    "features": [
+      "eink",
+      "display",
+      "spi",
+      "color-eink"
+    ]
+  },
+  "remarkable-2": {
+    "brand": "reMarkable",
+    "official": "https://remarkable.com/blog/inside-remarkable-2-chapter-3-the-hardware",
+    "features": [
+      "eink",
+      "display",
+      "battery",
+      "touchscreen",
+      "wifi",
+      "stylus"
+    ]
+  },
+  "pimoroni-hyperpixel-4": {
+    "brand": "Pimoroni",
+    "official": "https://shop.pimoroni.com/products/hyperpixel-4",
+    "repos": [
+      {
+        "url": "https://github.com/pimoroni/hyperpixel4",
+        "role": "driver"
+      }
+    ],
+    "features": [
+      "display"
+    ]
+  },
+  "lilygo-ttgo-t5-epaper": {
+    "brand": "LILYGO",
+    "chip": "ESP32",
+    "official": "https://github.com/Xinyuan-LilyGO/LilyGo-T5-Epaper-Series",
+    "docs": "https://github.com/Xinyuan-LilyGO/LilyGo-T5-Epaper-Series/blob/master/schematic/T5_V2.3.pdf",
+    "repos": [
+      {
+        "url": "https://github.com/Xinyuan-LilyGO/LilyGo-T5-Epaper-Series",
+        "role": "hardware"
+      }
+    ],
+    "features": [
+      "eink",
+      "display",
+      "wifi",
+      "bluetooth"
+    ]
+  },
+  "boox-poke-3": {
+    "brand": "BOOX",
+    "official": "https://onyxboox.com/files/manuals/BOOX_Poke3_User_Manual_%2820211126%29.pdf",
+    "repos": [
+      {
+        "url": "https://github.com/koreader/koreader",
+        "role": "app"
+      },
+      {
+        "url": "https://github.com/koreader/android-luajit-launcher",
+        "role": "software"
+      }
+    ],
+    "features": [
+      "eink",
+      "display",
+      "battery",
+      "touchscreen",
+      "wifi",
+      "bluetooth",
+      "android"
+    ]
+  },
+  "valve-steam-link": {
+    "brand": "Valve",
+    "official": "https://help.steampowered.com/en/faqs/view/7BE7-BB7D-D904-03AE",
+    "repos": [
+      {
+        "url": "https://github.com/ValveSoftware/steamlink-sdk",
+        "role": "sdk"
+      }
+    ],
+    "features": [
+      "ethernet",
+      "hdmi",
+      "wifi"
+    ]
+  },
+  "google-pixel-3a": {
+    "brand": "Google",
+    "chip": "Qualcomm Snapdragon 670",
+    "official": "https://support.google.com/pixelphone/answer/7158570?hl=en",
+    "docs": "https://wiki.lineageos.org/devices/sargo/",
+    "repos": [
+      {
+        "url": "https://github.com/LineageOS/android_device_google_sargo",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "battery",
+      "touchscreen",
+      "wifi",
+      "bluetooth",
+      "android"
+    ]
+  },
+  "oneplus-5t": {
+    "brand": "OnePlus",
+    "chip": "Qualcomm Snapdragon 835",
+    "official": "https://www.oneplus.com/global/5t",
+    "docs": "https://wiki.lineageos.org/devices/dumpling/",
+    "repos": [
+      {
+        "url": "https://github.com/LineageOS/android_device_oneplus_dumpling",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "battery",
+      "touchscreen",
+      "wifi",
+      "bluetooth",
+      "android"
+    ]
+  },
+  "samsung-galaxy-s9": {
+    "brand": "Samsung",
+    "chip": "Samsung Exynos 9810",
+    "official": "https://www.samsung.com/sg/support/mobile-devices/what-are-the-new-samsung-galaxy-s9-and-s9-plus-specs/",
+    "docs": "https://wiki.lineageos.org/devices/starlte/",
+    "repos": [
+      {
+        "url": "https://github.com/LineageOS/android_device_samsung_starlte",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "battery",
+      "touchscreen",
+      "wifi",
+      "bluetooth",
+      "android"
+    ]
+  },
+  "anbernic-rg35xx": {
+    "brand": "Anbernic",
+    "official": "https://anbernic.com/blogs/news/differences-and-similarities-about-rg35xx-series",
+    "docs": "https://win.anbernic.com/download/270.html",
+    "repos": [
+      {
+        "url": "https://github.com/rg35xx-cfw/Koriki",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "display",
+      "battery",
+      "retrogaming"
+    ]
+  },
+  "kindle-paperwhite-7th-gen-koreader": {
+    "brand": "Amazon",
+    "official": "https://digprjsurvey.amazon.com/csad/help/node/GK33S847NN4V6Y83",
+    "repos": [
+      {
+        "url": "https://github.com/koreader/koreader",
+        "role": "app"
+      }
+    ],
+    "features": [
+      "eink",
+      "display",
+      "battery",
+      "touchscreen",
+      "wifi"
+    ]
+  },
+  "wyze-cam-v2-dafang-hacks": {
+    "brand": "Wyze",
+    "official": "https://support.wyze.com/hc/en-us/articles/7990737435547-Wyze-Cam-v1-v2-Pan-Features",
+    "docs": "https://support.wyze.com/hc/en-us/articles/360026245231-Wyze-Cam-RTSP",
+    "repos": [
+      {
+        "url": "https://github.com/EliasKotlyar/Xiaomi-Dafang-Hacks",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "microphone",
+      "wifi"
+    ]
+  },
+  "wyze-cam-v3-wz-mini-hacks": {
+    "brand": "Wyze",
+    "official": "https://www.wyze.com/products/wyze-cam-v3",
+    "docs": "https://support.wyze.com/hc/en-us/articles/360026245231-Wyze-Cam-RTSP",
+    "repos": [
+      {
+        "url": "https://github.com/themactep/thingino-firmware",
+        "role": "firmware"
+      },
+      {
+        "url": "https://github.com/gtxaspec/wz_mini_hacks",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "microphone",
+      "wifi"
+    ]
+  },
+  "philips-hue-a19-diyhue": {
+    "brand": "Philips Hue",
+    "features": [
+      "zigbee"
+    ]
+  },
+  "lifx-a19-aiolifx": {
+    "brand": "LIFX",
+    "official": "https://www.lifx.com/collections/color-a19",
+    "features": [
+      "wifi"
+    ]
+  },
+  "amazon-echo-dot-2nd-gen-echocli": {
+    "brand": "Amazon",
+    "official": "https://digprjsurvey.amazon.com/csad/help/node/T9vK1qIZkTSG7LX8JT",
+    "repos": [
+      {
+        "url": "https://github.com/HuskerMinion/techo5",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "microphone",
+      "bluetooth",
+      "wifi",
+      "voice"
+    ]
+  },
+  "bose-soundtouch-10-api": {
+    "brand": "Bose",
+    "official": "https://www.bose.com/p/soundtouch-10-wireless-speaker/ST10-SPEAKERWIRELESS.html",
+    "features": [
+      "wifi"
+    ]
+  },
+  "sonos-play-1-soco": {
+    "brand": "Sonos",
+    "official": "https://support.sonos.com/en-gb/products/play-1",
+    "features": [
+      "wifi",
+      "ethernet"
+    ]
+  },
+  "logitech-harmony-hub-aioharmony": {
+    "brand": "Logitech",
+    "official": "https://support.myharmony.com/en-us/hub",
+    "features": [
+      "wifi"
+    ]
+  },
+  "remarkable-1-toltec": {
+    "brand": "reMarkable",
+    "official": "https://remarkable.com/products/remarkable-1",
+    "features": [
+      "eink",
+      "display",
+      "battery",
+      "touchscreen",
+      "wifi",
+      "stylus"
+    ]
+  },
+  "tp-link-archer-c7-v5": {
+    "brand": "TP-Link",
+    "official": "https://www.tp-link.com/us/home-networking/wifi-router/archer-c7/",
+    "docs": "https://www.tp-link.com/uk/support/download/archer-c7/v5/",
+    "repos": [
+      {
+        "url": "https://github.com/openwrt/openwrt",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "wifi",
+      "ethernet"
+    ]
+  },
+  "netgear-r7800": {
+    "brand": "NETGEAR",
+    "official": "https://www.downloads.netgear.com/files/GDC/datasheet/en/R7800.pdf",
+    "repos": [
+      {
+        "url": "https://github.com/openwrt/openwrt",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "wifi",
+      "ethernet"
+    ]
+  },
+  "linksys-wrt3200acm": {
+    "brand": "Linksys",
+    "official": "https://downloads.linksys.com/downloads/datasheet/WRT3200ACM_WiFiRouter_EN.pdf",
+    "repos": [
+      {
+        "url": "https://github.com/openwrt/openwrt",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "wifi",
+      "ethernet"
+    ]
+  },
+  "glinet-gl-ar750s-slate": {
+    "brand": "GL.iNet",
+    "chip": "Qualcomm Atheros QCA9563",
+    "official": "https://www.gl-inet.com/products/gl-ar750s/",
+    "docs": "https://docs.gl-inet.com/router/en/3/specification/gl-ar750s/",
+    "repos": [
+      {
+        "url": "https://github.com/gl-inet/sdk",
+        "role": "sdk"
+      }
+    ],
+    "features": [
+      "wifi",
+      "ethernet"
+    ]
+  },
+  "glinet-gl-mt3000-beryl-ax": {
+    "brand": "GL.iNet",
+    "chip": "MediaTek MT7981B",
+    "official": "https://www.gl-inet.com/products/gl-mt3000/",
+    "repos": [
+      {
+        "url": "https://github.com/gl-inet/sdk",
+        "role": "sdk"
+      }
+    ],
+    "features": [
+      "wifi",
+      "ethernet"
+    ]
+  },
+  "mikrotik-hap-ac2": {
+    "brand": "MikroTik",
+    "chip": "Qualcomm IPQ4018",
+    "official": "https://mikrotik.com/product/hap_ac2",
+    "docs": "https://manual.mikrotik.com/hardware/hap-ac-2/",
+    "repos": [
+      {
+        "url": "https://github.com/openwrt/openwrt",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "wifi",
+      "ethernet"
+    ]
+  },
+  "tp-link-archer-c2600": {
+    "brand": "TP-Link",
+    "official": "https://www.tp-link.com/us/home-networking/wifi-router/archer-c2600/",
+    "docs": "https://static.tp-link.com/resources/document/Archer_C2600_V1_Datasheet.pdf",
+    "repos": [
+      {
+        "url": "https://github.com/openwrt/openwrt",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "wifi",
+      "ethernet"
+    ]
+  },
+  "sonoff-basic-r2": {
+    "brand": "SONOFF",
+    "official": "https://itead.cc/product/sonoff-basicr2/",
+    "repos": [
+      {
+        "url": "https://github.com/arendst/Tasmota",
+        "role": "firmware"
+      },
+      {
+        "url": "https://github.com/arendst/Tasmota-firmware",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "wifi"
+    ]
+  },
+  "shelly-1": {
+    "brand": "Shelly",
+    "chip": "ESP8266",
+    "official": "https://www.shelly.com/blogs/documentation/shelly-1",
+    "docs": "https://kb.shelly.cloud/knowledge-base/shelly-1",
+    "repos": [
+      {
+        "url": "https://github.com/arendst/Tasmota",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "wifi"
+    ]
+  },
+  "sonoff-zbdongle-e": {
+    "brand": "SONOFF",
+    "chip": "Silicon Labs EFR32MG21",
+    "official": "https://sonoff.tech/products/sonoff-zigbee-3-0-usb-dongle-plus-zbdongle-e",
+    "docs": "https://dongle.sonoff.tech/guide/zbdongle-e/hardware_specification/",
+    "repos": [
+      {
+        "url": "https://github.com/Koenkk/zigbee2mqtt",
+        "role": "software"
+      },
+      {
+        "url": "https://github.com/itead/Sonoff_Zigbee_Dongle_Firmware",
+        "role": "firmware"
+      },
+      {
+        "url": "https://github.com/darkxst/silabs-firmware-builder",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "zigbee"
+    ]
+  },
+  "pinetime": {
+    "brand": "PINE64",
+    "chip": "Nordic nRF52832",
+    "official": "https://pine64.org/devices/pinetime/",
+    "docs": "https://pine64.org/documentation/PineTime/Further_information/Specifications/",
+    "repos": [
+      {
+        "url": "https://github.com/InfiniTimeOrg/InfiniSim",
+        "role": "software"
+      },
+      {
+        "url": "https://github.com/InfiniTimeOrg/InfiniTime",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "display",
+      "battery",
+      "touchscreen",
+      "bluetooth",
+      "sensors",
+      "heart-rate"
+    ]
+  },
+  "banglejs-2": {
+    "brand": "Espruino",
+    "chip": "Nordic nRF52840",
+    "official": "https://www.espruino.com/Bangle.js2",
+    "docs": "https://www.espruino.com/Bangle.js2%20Technical",
+    "repos": [
+      {
+        "url": "https://github.com/espruino/BangleApps",
+        "role": "app"
+      },
+      {
+        "url": "https://github.com/espruino/BangleJS2BareMetal",
+        "role": "examples"
+      },
+      {
+        "url": "https://github.com/espruino/espruino",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "display",
+      "battery",
+      "touchscreen",
+      "bluetooth",
+      "sensors",
+      "heart-rate",
+      "gps"
+    ]
+  },
+  "amazfit-bip": {
+    "brand": "Amazfit",
+    "official": "https://amazfit.bg/pdf/manuals/Amazfit%20Bip%20User%20Manual.pdf",
+    "repos": [
+      {
+        "url": "https://github.com/azagramac/customFirmware-AmazfitBip",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "display",
+      "battery",
+      "touchscreen",
+      "bluetooth",
+      "sensors",
+      "heart-rate",
+      "gps"
+    ]
+  },
+  "garmin-forerunner-235": {
+    "brand": "Garmin",
+    "official": "https://www8.garmin.com/manuals/webhelp/forerunner230/EN-US/GUID-EA7413FE-68CD-4F4F-81D6-7071E75D6C31.html",
+    "repos": [
+      {
+        "url": "https://github.com/garmin/connectiq-apps",
+        "role": "examples"
+      }
+    ],
+    "features": [
+      "display",
+      "bluetooth",
+      "battery",
+      "sensors",
+      "heart-rate",
+      "gps"
+    ]
+  },
+  "fitbit-versa": {
+    "brand": "Fitbit",
+    "official": "https://storage.googleapis.com/support-kms-prod/aPbS6cdkChepr3Xoz8DQ3B5hbFEj7Sh0Bo3l",
+    "repos": [
+      {
+        "url": "https://github.com/Google-Health-API/fitbit-sdk-toolchain",
+        "role": "sdk"
+      }
+    ],
+    "features": [
+      "display",
+      "battery",
+      "touchscreen",
+      "bluetooth",
+      "sensors",
+      "heart-rate"
+    ]
+  },
+  "gopro-hero4": {
+    "brand": "GoPro",
+    "docs": "https://static.gopro.com/content/dam/help/hero4-silver/manuals/UM_H4Silver_ENG_REVA_WEB.pdf",
+    "features": [
+      "microphone",
+      "battery",
+      "wifi"
+    ]
+  },
+  "gopro-hero567": {
+    "brand": "GoPro",
+    "docs": "https://static.gopro.com/content/dam/help/hero7-black/manuals/HERO7Black_UM_ENG_REVC.pdf",
+    "features": [
+      "microphone",
+      "display",
+      "battery",
+      "wifi"
+    ]
+  },
+  "oculus-quest-1": {
+    "brand": "Oculus",
+    "official": "https://developers.meta.com/vr/blog/introducing-oculus-quest-our-first-6dof-all-in-one-vr-system/",
+    "repos": [
+      {
+        "url": "https://github.com/SideQuestVR/SideQuest",
+        "role": "app"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "battery",
+      "wifi",
+      "vr"
+    ]
+  },
+  "rabbit-r1": {
+    "brand": "rabbit",
+    "chip": "MediaTek Helio P35",
+    "official": "https://www.rabbit.tech/",
+    "repos": [
+      {
+        "url": "https://github.com/TurboTheTurtle/rabbit-r1-firmware",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "battery",
+      "touchscreen",
+      "wifi",
+      "bluetooth",
+      "voice"
+    ]
+  },
+  "chumby": {
+    "brand": "Chumby",
+    "official": "https://www.chumby.com/",
+    "features": [
+      "display",
+      "wifi",
+      "touchscreen"
+    ]
+  },
+  "ricoh-theta-sc": {
+    "brand": "RICOH",
+    "official": "https://theta-archive.ricoh360.com/support.theta360.com/uk/manual/sc/content/add_info/add_info_01",
+    "features": [
+      "microphone",
+      "battery",
+      "wifi"
+    ]
+  },
+  "google-nexus-5x": {
+    "brand": "LG",
+    "chip": "Qualcomm Snapdragon 808",
+    "official": "https://support.google.com/nexus/answer/6102470",
+    "docs": "https://wiki.lineageos.org/devices/bullhead/",
+    "repos": [
+      {
+        "url": "https://github.com/LineageOS/android_device_lge_bullhead",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "battery",
+      "touchscreen",
+      "wifi",
+      "bluetooth",
+      "android"
+    ]
+  },
+  "anbernic-rg353v": {
+    "brand": "Anbernic",
+    "chip": "Rockchip RK3566",
+    "official": "https://anbernic.com/products/rg353v-rg353vs",
+    "repos": [
+      {
+        "url": "https://github.com/ROCKNIX/distribution",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "display",
+      "battery",
+      "touchscreen",
+      "wifi",
+      "bluetooth",
+      "android"
+    ]
+  },
+  "intel-nuc": {
+    "brand": "Intel",
+    "features": [
+      "x86",
+      "linux"
+    ]
+  },
+  "lenovo-thinkcentre-tiny": {
+    "brand": "Lenovo",
+    "docs": "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M720_Tiny/ThinkCentre_M720_Tiny_Spec.PDF",
+    "features": [
+      "x86",
+      "linux"
+    ]
+  },
+  "odroid-go": {
+    "brand": "Hardkernel",
+    "chip": "ESP32-WROVER",
+    "official": "https://github.com/hardkernel/ODROID-GO",
+    "repos": [
+      {
+        "url": "https://github.com/hardkernel/ODROID-GO",
+        "role": "hardware"
+      },
+      {
+        "url": "https://github.com/ducalex/retro-go",
+        "role": "app"
+      },
+      {
+        "url": "https://github.com/ducalex/odroid-go-multi-firmware",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "display",
+      "battery",
+      "wifi",
+      "bluetooth"
+    ]
+  },
+  "espressif-esp32-c5-devkitc-1": {
+    "brand": "Espressif",
+    "chip": "ESP32-C5",
+    "official": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c5/esp32-c5-devkitc-1/user_guide.html",
+    "repos": [
+      {
+        "url": "https://github.com/espressif/esp-idf",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/espressif/esp-dev-kits",
+        "role": "hardware"
+      },
+      {
+        "url": "https://github.com/espressif/arduino-esp32",
+        "role": "sdk"
+      }
+    ],
+    "features": [
+      "gpio",
+      "wifi",
+      "bluetooth",
+      "wifi-6",
+      "zigbee",
+      "thread"
+    ]
+  },
+  "ideaspark-esp32-1-9-lcd": {
+    "brand": "ideaspark",
+    "chip": "ESP32",
+    "docs": "https://github.com/meta/muse-gadget-sdk/tree/main/esp32/devices",
+    "repos": [
+      {
+        "url": "https://github.com/espressif/esp-idf",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/Bodmer/TFT_eSPI",
+        "role": "driver"
+      }
+    ],
+    "features": [
+      "display",
+      "wifi",
+      "bluetooth"
+    ]
+  },
+  "seeed-sensecap-indicator": {
+    "brand": "Seeed Studio",
+    "chip": "ESP32-S3 + RP2040",
+    "official": "https://www.seeedstudio.com/SenseCAP-Indicator-D1S-p-5645.html",
+    "docs": "https://wiki.seeedstudio.com/Sensor/SenseCAP/SenseCAP_Indicator/Get_started_with_SenseCAP_Indicator/",
+    "repos": [
+      {
+        "url": "https://github.com/Seeed-Solution/SenseCAP_Indicator_RP2040",
+        "role": "examples"
+      },
+      {
+        "url": "https://github.com/Seeed-Studio/Seeed_GFX2",
+        "role": "driver"
+      },
+      {
+        "url": "https://github.com/Seeed-Solution/SenseCAP_Indicator_ESP32",
+        "role": "sdk"
+      }
+    ],
+    "features": [
+      "display",
+      "wifi",
+      "bluetooth",
+      "touchscreen",
+      "sensors"
+    ]
+  },
+  "seeed-reterminal-e1001": {
+    "brand": "Seeed Studio",
+    "chip": "ESP32-S3",
+    "official": "https://www.seeedstudio.com/reTerminal-E1001-p-6534.html",
+    "docs": "https://wiki.seeedstudio.com/getting_started_with_reterminal_e1001/",
+    "repos": [
+      {
+        "url": "https://github.com/Seeed-Projects/OSHW-reTerminal-Series-E-D",
+        "role": "hardware"
+      },
+      {
+        "url": "https://github.com/Seeed-Studio/Seeed_GFX",
+        "role": "driver"
+      },
+      {
+        "url": "https://github.com/Seeed-Studio/Seeed_GFX2",
+        "role": "driver"
+      }
+    ],
+    "features": [
+      "microphone",
+      "eink",
+      "display",
+      "wifi",
+      "bluetooth",
+      "battery",
+      "sensors"
+    ]
+  },
+  "seeed-reterminal-e1002": {
+    "brand": "Seeed Studio",
+    "chip": "ESP32-S3",
+    "official": "https://www.seeedstudio.com/reTerminal-E1002-p-6533.html",
+    "docs": "https://wiki.seeedstudio.com/getting_started_with_reterminal_e1002/",
+    "repos": [
+      {
+        "url": "https://github.com/Seeed-Projects/OSHW-reTerminal-Series-E-D",
+        "role": "hardware"
+      },
+      {
+        "url": "https://github.com/Seeed-Studio/Seeed_GFX",
+        "role": "driver"
+      },
+      {
+        "url": "https://github.com/Seeed-Studio/Seeed_GFX2",
+        "role": "driver"
+      }
+    ],
+    "features": [
+      "microphone",
+      "eink",
+      "display",
+      "color-eink",
+      "wifi",
+      "bluetooth",
+      "battery",
+      "sensors"
+    ]
+  },
+  "home-assistant-voice-pe": {
+    "brand": "Home Assistant",
+    "chip": "ESP32-S3",
+    "official": "https://www.home-assistant.io/voice-pe/",
+    "repos": [
+      {
+        "url": "https://github.com/esphome/home-assistant-voice-pe",
+        "role": "firmware"
+      },
+      {
+        "url": "https://github.com/esphome/esphome",
+        "role": "software"
+      }
+    ],
+    "features": [
+      "microphone",
+      "voice",
+      "wifi",
+      "bluetooth",
+      "voice-assistant"
+    ]
+  },
+  "waveshare-esp32-s3-touch-amoled-1-75c": {
+    "brand": "Waveshare",
+    "chip": "ESP32-S3",
+    "official": "https://www.waveshare.com/esp32-s3-touch-amoled-1.75c.htm",
+    "docs": "https://docs.waveshare.com/ESP32-S3-Touch-AMOLED-1.75C",
+    "repos": [
+      {
+        "url": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.75C",
+        "role": "examples"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "voice",
+      "wifi",
+      "bluetooth",
+      "touchscreen",
+      "amoled",
+      "sensors",
+      "imu"
+    ]
+  },
+  "aipi-lite": {
+    "brand": "AIPI",
+    "chip": "ESP32-S3",
+    "official": "https://aipi.com/products/aipi-lite",
+    "docs": "https://aipi.com/pages/manual",
+    "repos": [
+      {
+        "url": "https://github.com/sticks918/AIPI-Lite-ESPHome",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "voice",
+      "wifi",
+      "bluetooth",
+      "battery"
+    ]
+  },
+  "waveshare-esp32-c6-touch-amoled-1-8": {
+    "brand": "Waveshare",
+    "chip": "ESP32-C6",
+    "official": "https://www.waveshare.com/esp32-c6-touch-amoled-1.8.htm",
+    "docs": "https://docs.waveshare.com/ESP32-C6-Touch-AMOLED-1.8",
+    "repos": [
+      {
+        "url": "https://github.com/waveshareteam/ESP32-C6-Touch-AMOLED-1.8",
+        "role": "examples"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "wifi",
+      "bluetooth",
+      "wifi-6",
+      "zigbee",
+      "thread",
+      "touchscreen",
+      "amoled",
+      "sensors",
+      "imu"
+    ]
+  },
+  "seeed-sensecap-watcher": {
+    "brand": "Seeed Studio",
+    "chip": "ESP32-S3 + Himax HX6538",
+    "official": "https://www.seeedstudio.com/SenseCAP-Watcher-W1-A-p-5979.html",
+    "docs": "https://wiki.seeedstudio.com/watcher_hardware_overview/",
+    "repos": [
+      {
+        "url": "https://github.com/Seeed-Studio/SenseCAP-Watcher-Firmware",
+        "role": "firmware"
+      },
+      {
+        "url": "https://github.com/Seeed-Studio/Seeed_GFX2",
+        "role": "driver"
+      },
+      {
+        "url": "https://github.com/Seeed-Studio/OSHW-SenseCAP-Watcher",
+        "role": "hardware"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "voice",
+      "wifi",
+      "bluetooth",
+      "touchscreen",
+      "battery",
+      "sensors",
+      "local-ai"
+    ]
+  },
+  "m5stack-sticks3": {
+    "brand": "M5Stack",
+    "chip": "ESP32-S3",
+    "official": "https://shop.m5stack.com/products/m5sticks3-esp32s3-mini-iot-dev-kit",
+    "docs": "https://docs.m5stack.com/en/core/StickS3",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/M5GFX",
+        "role": "driver"
+      },
+      {
+        "url": "https://github.com/m5stack/M5Unified",
+        "role": "sdk"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "voice",
+      "wifi",
+      "bluetooth",
+      "battery",
+      "sensors",
+      "imu",
+      "usb-c"
+    ]
+  },
+  "m5stack-stickc-plus2": {
+    "brand": "M5Stack",
+    "chip": "ESP32-PICO-V3-02",
+    "official": "https://shop.m5stack.com/products/m5stickc-plus2-esp32-mini-iot-development-kit",
+    "docs": "https://docs.m5stack.com/en/core/StickC-Plus2",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/M5StickCPlus2-UserDemo",
+        "role": "examples"
+      },
+      {
+        "url": "https://github.com/m5stack/M5Unified",
+        "role": "sdk"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "wifi",
+      "bluetooth",
+      "battery",
+      "sensors",
+      "imu"
+    ]
+  },
+  "raspberry-pi-5": {
+    "brand": "Raspberry Pi",
+    "chip": "Broadcom BCM2712",
+    "official": "https://www.raspberrypi.com/products/raspberry-pi-5/",
+    "docs": "https://www.raspberrypi.com/documentation/computers/sbcs.html",
+    "repos": [
+      {
+        "url": "https://github.com/raspberrypi/rpi-imager",
+        "role": "software"
+      },
+      {
+        "url": "https://github.com/raspberrypi/linux",
+        "role": "software"
+      },
+      {
+        "url": "https://github.com/raspberrypi/firmware",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "gpio",
+      "wifi",
+      "bluetooth",
+      "linux",
+      "ethernet",
+      "camera-connector",
+      "hdmi"
+    ]
+  },
+  "espressif-esp32-c6-devkitc-1": {
+    "brand": "Espressif",
+    "chip": "ESP32-C6",
+    "official": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c6/esp32-c6-devkitc-1/user_guide.html",
+    "repos": [
+      {
+        "url": "https://github.com/espressif/esp-idf",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/espressif/esp-dev-kits",
+        "role": "hardware"
+      },
+      {
+        "url": "https://github.com/espressif/arduino-esp32",
+        "role": "sdk"
+      }
+    ],
+    "features": [
+      "gpio",
+      "wifi",
+      "bluetooth",
+      "wifi-6",
+      "zigbee",
+      "thread"
+    ]
+  },
+  "espressif-esp32-s3-devkitc-1": {
+    "brand": "Espressif",
+    "chip": "ESP32-S3",
+    "official": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html",
+    "repos": [
+      {
+        "url": "https://github.com/espressif/esp-idf",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/espressif/esp-dev-kits",
+        "role": "hardware"
+      },
+      {
+        "url": "https://github.com/espressif/arduino-esp32",
+        "role": "sdk"
+      }
+    ],
+    "features": [
+      "gpio",
+      "wifi",
+      "bluetooth"
+    ]
+  },
+  "waveshare-esp32-c6-lcd-1-47": {
+    "brand": "Waveshare",
+    "chip": "ESP32-C6",
+    "official": "https://www.waveshare.com/esp32-c6-lcd-1.47.htm",
+    "docs": "https://www.waveshare.com/wiki/ESP32-C6-LCD-1.47",
+    "repos": [
+      {
+        "url": "https://github.com/waveshareteam/ESP32-C6-LCD-1.47",
+        "role": "examples"
+      }
+    ],
+    "features": [
+      "display",
+      "wifi",
+      "bluetooth",
+      "wifi-6",
+      "zigbee",
+      "thread"
+    ]
+  },
+  "seeed-respeaker-lite-xiao-esp32s3": {
+    "brand": "Seeed Studio",
+    "chip": "ESP32-S3 + XMOS XU316",
+    "official": "https://www.seeedstudio.com/ReSpeaker-Lite-Voice-Assistant-Kit-p-5929.html",
+    "docs": "https://wiki.seeedstudio.com/xiao_respeaker/",
+    "repos": [
+      {
+        "url": "https://github.com/respeaker/reSpeaker_Lite",
+        "role": "firmware"
+      },
+      {
+        "url": "https://github.com/respeaker/respeaker_arduino_library",
+        "role": "driver"
+      }
+    ],
+    "features": [
+      "microphone",
+      "voice",
+      "wifi",
+      "bluetooth",
+      "voice-assistant"
+    ]
+  },
+  "waveshare-esp32-s3-touch-amoled-1-75": {
+    "brand": "Waveshare",
+    "chip": "ESP32-S3",
+    "official": "https://www.waveshare.com/esp32-s3-touch-amoled-1.75.htm",
+    "docs": "https://docs.waveshare.com/ESP32-S3-Touch-AMOLED-1.75",
+    "repos": [
+      {
+        "url": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.75",
+        "role": "examples"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "voice",
+      "wifi",
+      "bluetooth",
+      "touchscreen",
+      "amoled",
+      "sensors",
+      "imu"
+    ]
+  },
+  "espressif-esp32-s3-box-3": {
+    "brand": "Espressif",
+    "chip": "ESP32-S3",
+    "official": "https://www.espressif.com/en/news/ESP32-S3-BOX-3",
+    "docs": "https://documentation.espressif.com/esp-box/master/docs/getting_started.md",
+    "repos": [
+      {
+        "url": "https://github.com/espressif/esp-desktop-buddy",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/espressif/esp-bsp/tree/master/bsp/esp-box-3",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/espressif/esp-box",
+        "role": "examples"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "voice",
+      "wifi",
+      "bluetooth",
+      "touchscreen"
+    ]
+  },
+  "m5stack-cardputer-adv": {
+    "brand": "M5Stack",
+    "chip": "ESP32-S3",
+    "official": "https://shop.m5stack.com/products/m5stack-cardputer-adv-version-esp32-s3",
+    "docs": "https://docs.m5stack.com/en/core/Cardputer-Adv",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/M5Cardputer",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/m5stack/M5Cardputer-UserDemo/tree/CardputerADV",
+        "role": "examples"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "wifi",
+      "bluetooth",
+      "battery",
+      "sensors",
+      "imu",
+      "keyboard",
+      "usb-c"
+    ]
+  },
+  "m5stack-stopwatch": {
+    "brand": "M5Stack",
+    "chip": "ESP32-S3R8",
+    "official": "https://shop.m5stack.com/products/m5stack-stopwatch-dev-kit-esp32-s3",
+    "docs": "https://docs.m5stack.com/en/core/StopWatch",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/M5StopWatch-PowerDemo",
+        "role": "examples"
+      },
+      {
+        "url": "https://github.com/m5stack/M5Unified",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/m5stack/M5StopWatch-UserDemo",
+        "role": "examples"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "voice",
+      "wifi",
+      "bluetooth",
+      "touchscreen",
+      "battery",
+      "amoled",
+      "sensors",
+      "imu",
+      "usb-c"
+    ]
+  },
+  "m5stack-cores3": {
+    "brand": "M5Stack",
+    "chip": "ESP32-S3",
+    "official": "https://shop.m5stack.com/products/m5stack-cores3-esp32s3-iotdevelopment-kit",
+    "docs": "https://docs.m5stack.com/en/core/CoreS3",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/M5CoreS3",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/m5stack/CoreS3-UserDemo",
+        "role": "examples"
+      },
+      {
+        "url": "https://github.com/m5stack/M5Unified",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/espressif/esp-bsp/tree/master/bsp/m5stack_core_s3",
+        "role": "sdk"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "voice",
+      "wifi",
+      "bluetooth",
+      "touchscreen",
+      "battery",
+      "sensors",
+      "imu"
+    ]
+  },
+  "guition-jc3248w535": {
+    "brand": "Guition",
+    "chip": "ESP32-S3",
+    "docs": "https://done.land/components/microcontroller/families/esp/esp32/developmentboards/esp32-s3/guitionjc3248w535/",
+    "repos": [
+      {
+        "url": "https://github.com/sirisakG2/JC3248W535C",
+        "role": "community"
+      },
+      {
+        "url": "https://github.com/me-processware/JC3248W535-Driver",
+        "role": "driver"
+      },
+      {
+        "url": "https://github.com/clowrey/ESPhome-JC3248W535EN",
+        "role": "examples"
+      }
+    ],
+    "features": [
+      "display",
+      "wifi",
+      "bluetooth",
+      "touchscreen"
+    ]
+  },
+  "m5stack-core2-v1-0": {
+    "brand": "M5Stack",
+    "chip": "ESP32-D0WDQ6-V3",
+    "official": "https://docs.m5stack.com/en/core/Core2",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/M5Core2",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/m5stack/M5Unified",
+        "role": "sdk"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "voice",
+      "wifi",
+      "bluetooth",
+      "touchscreen",
+      "battery",
+      "sensors",
+      "imu"
+    ]
+  },
+  "freenove-fnk0104b": {
+    "brand": "Freenove",
+    "chip": "ESP32-S3",
+    "official": "https://store.freenove.com/products/fnk0104?variant=45040270213318",
+    "repos": [
+      {
+        "url": "https://github.com/Freenove/Freenove_ESP32_S3_Display",
+        "role": "examples"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "voice",
+      "wifi",
+      "bluetooth",
+      "touchscreen"
+    ]
+  },
+  "amazon-echo-show-5-2nd-gen-techo5": {
+    "brand": "Amazon",
+    "official": "https://digprjsurvey.amazon.com/csad/help/node/GHRYQ6GHE4A5TUD2",
+    "repos": [
+      {
+        "url": "https://github.com/HuskerMinion/techo5",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "wifi",
+      "touchscreen",
+      "voice"
+    ]
+  },
+  "amazon-echo-show-5-1st-gen-techo5": {
+    "brand": "Amazon",
+    "official": "https://digprjsurvey.amazon.com/csad/help/node/GHRYQ6GHE4A5TUD2",
+    "repos": [
+      {
+        "url": "https://github.com/HuskerMinion/techo5",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "wifi",
+      "touchscreen",
+      "voice"
+    ]
+  },
+  "amazon-echo-show-8-1st-gen-techo5": {
+    "brand": "Amazon",
+    "official": "https://digprjsurvey.amazon.com/csad/help/node/GHRYQ6GHE4A5TUD2",
+    "repos": [
+      {
+        "url": "https://github.com/HuskerMinion/techo5",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "wifi",
+      "touchscreen",
+      "voice"
+    ]
+  },
+  "amazon-echo-spot-1st-gen-techo5": {
+    "brand": "Amazon",
+    "official": "https://digprjsurvey.amazon.com/csad/help/node/GHRYQ6GHE4A5TUD2",
+    "repos": [
+      {
+        "url": "https://github.com/HuskerMinion/techo5",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "wifi",
+      "touchscreen",
+      "voice"
+    ]
+  },
+  "irobot-roomba-980-dorita": {
+    "brand": "iRobot",
+    "official": "https://media.irobot.com/media-kits?item=20",
+    "repos": [
+      {
+        "url": "https://github.com/koalazak/dorita980",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "battery",
+      "wifi",
+      "robotics",
+      "robot-vacuum"
+    ]
+  },
+  "dreame-l10-pro-valetudo": {
+    "brand": "Dreame",
+    "official": "https://global.dreametech.com/products/l10-pro",
+    "docs": "https://valetudo.cloud/pages/general/supported-robots/",
+    "repos": [
+      {
+        "url": "https://github.com/Hypfer/Valetudo",
+        "role": "software"
+      }
+    ],
+    "features": [
+      "battery",
+      "wifi",
+      "robotics",
+      "robot-vacuum"
+    ]
+  },
+  "atom-cam-2-thingino": {
+    "brand": "ATOM tech",
+    "chip": "Ingenic T31X",
+    "official": "https://www.atomtech.co.jp/products/atomcam2",
+    "docs": "https://thingino.com/cameras/7",
+    "repos": [
+      {
+        "url": "https://github.com/themactep/thingino-firmware",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "microphone",
+      "wifi"
+    ]
+  },
+  "philips-hue-lca003-ble": {
+    "brand": "Philips Hue",
+    "docs": "https://library.powercalc.nl/profiles/signify/lca003",
+    "repos": [
+      {
+        "url": "https://github.com/Koenkk/zigbee2mqtt",
+        "role": "software"
+      },
+      {
+        "url": "https://github.com/dw2lam/OpenHue",
+        "role": "app"
+      }
+    ],
+    "features": [
+      "zigbee",
+      "bluetooth"
+    ]
+  },
+  "philips-hue-lca006-hueble": {
+    "brand": "Philips Hue",
+    "docs": "https://library.powercalc.nl/profiles/signify/lca006",
+    "features": [
+      "zigbee",
+      "bluetooth"
+    ]
+  },
+  "lilygo-t-display-s3": {
+    "brand": "LILYGO",
+    "chip": "ESP32-S3",
+    "official": "https://lilygo.cc/products/t-display-s3",
+    "docs": "https://wiki.lilygo.cc/products/t-display-series/t-display-s3/",
+    "repos": [
+      {
+        "url": "https://github.com/Xinyuan-LilyGO/lilygo-micropython",
+        "role": "firmware"
+      },
+      {
+        "url": "https://github.com/Xinyuan-LilyGO/T-Display-S3",
+        "role": "examples"
+      }
+    ],
+    "features": [
+      "display",
+      "wifi",
+      "bluetooth"
+    ]
+  },
+  "waveshare-esp32-s3-touch-lcd-7": {
+    "brand": "Waveshare",
+    "chip": "ESP32-S3",
+    "official": "https://www.waveshare.com/esp32-s3-touch-lcd-7.htm?sku=27078",
+    "docs": "https://docs.waveshare.com/ESP32-S3-Touch-LCD-7/Firmware-Flashing",
+    "repos": [
+      {
+        "url": "https://github.com/waveshareteam/ESP32-S3-Touch-LCD-7",
+        "role": "examples"
+      }
+    ],
+    "features": [
+      "display",
+      "wifi",
+      "bluetooth",
+      "touchscreen"
+    ]
+  },
+  "lilygo-t5-epaper-s3": {
+    "brand": "LILYGO",
+    "chip": "ESP32-S3R8",
+    "official": "https://lilygo.cc/products/t5-4-7-inch-e-paper-v2-3",
+    "repos": [
+      {
+        "url": "https://github.com/Xinyuan-LilyGO/LilyGo-EPD47/tree/esp32s3",
+        "role": "driver"
+      }
+    ],
+    "features": [
+      "eink",
+      "display",
+      "wifi",
+      "bluetooth"
+    ]
+  },
+  "m5stack-coreink": {
+    "brand": "M5Stack",
+    "chip": "ESP32",
+    "official": "https://shop.m5stack.com/products/m5stack-esp32-core-ink-development-kit1-54-elnk-display",
+    "docs": "https://docs.m5stack.com/en/core/CoreInk",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/M5Core-Ink",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/m5stack/M5Unified",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/m5stack/M5GFX",
+        "role": "driver"
+      }
+    ],
+    "features": [
+      "eink",
+      "display",
+      "wifi",
+      "bluetooth",
+      "battery"
+    ]
+  },
+  "ulanzi-tc001-awtrix-ng": {
+    "brand": "Ulanzi",
+    "chip": "ESP32",
+    "official": "https://www.ulanzi.com/products/ulanzi-pixel-smart-clock-2882",
+    "docs": "https://blueforcer.github.io/awtrix-ng/esp32/getting-started/flashing/",
+    "repos": [
+      {
+        "url": "https://github.com/Blueforcer/awtrix-ng",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "display",
+      "led-matrix",
+      "wifi"
+    ]
+  },
+  "sunton-esp32-2432s028r": {
+    "brand": "Sunton",
+    "chip": "ESP32",
+    "docs": "https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display/blob/main/SETUP.md",
+    "repos": [
+      {
+        "url": "https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "display",
+      "wifi",
+      "bluetooth",
+      "touchscreen"
+    ]
+  },
+  "sonoff-nspanel-original": {
+    "brand": "SONOFF",
+    "chip": "ESP32",
+    "official": "https://itead.cc/product/sonoff-nspanel-smart-scene-wall-switch/",
+    "repos": [
+      {
+        "url": "https://github.com/Blackymas/NSPanel_HA_Blueprint",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "display",
+      "wifi",
+      "touchscreen"
+    ]
+  },
+  "onn-7-2024-kiosk": {
+    "brand": "onn.",
+    "chip": "MediaTek Helio G36",
+    "official": "https://www.walmart.com/ip/5202368337",
+    "docs": "https://www.fully-kiosk.com/docs/en/faq/go",
+    "features": [
+      "microphone",
+      "display",
+      "battery",
+      "touchscreen",
+      "wifi",
+      "bluetooth",
+      "android"
+    ]
+  },
+  "geekmagic-smalltv-ultra": {
+    "brand": "GeekMagic",
+    "chip": "ESP8266EX",
+    "official": "https://shop.geekmagic.cc/products/geekmagic-ultra",
+    "repos": [
+      {
+        "url": "https://github.com/GeekMagicClock/smalltv-ultra",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "display",
+      "wifi"
+    ]
+  },
+  "apple-ipad-mini-4": {
+    "brand": "Apple",
+    "chip": "Apple A8",
+    "official": "https://support.apple.com/en-us/112002",
+    "docs": "https://support.apple.com/en-us/108043",
+    "repos": [
+      {
+        "url": "https://github.com/ha-dashboard/ios-app",
+        "role": "app"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "battery",
+      "touchscreen",
+      "wifi",
+      "bluetooth",
+      "ios"
+    ]
+  },
+  "clockworkpi-picocalc": {
+    "brand": "ClockworkPi",
+    "chip": "RP2040",
+    "official": "https://www.clockworkpi.com/product-page/picocalc",
+    "docs": "https://www.clockworkpi.com/picocalc",
+    "repos": [
+      {
+        "url": "https://github.com/clockworkpi/PicoCalc",
+        "role": "hardware"
+      },
+      {
+        "url": "https://github.com/raspberrypi/pico-sdk",
+        "role": "sdk"
+      }
+    ],
+    "features": [
+      "display",
+      "keyboard"
+    ]
+  },
+  "seeed-reterminal-sticky": {
+    "brand": "Seeed Studio",
+    "chip": "ESP32-S3",
+    "official": "https://www.seeedstudio.com/reTerminal-Sticky-p-6861.html",
+    "docs": "https://github.com/Seeed-Projects/OSHW-reTerminal-Sticky/blob/main/README.md",
+    "repos": [
+      {
+        "url": "https://github.com/Seeed-Projects/OSHW-reTerminal-Sticky",
+        "role": "hardware"
+      },
+      {
+        "url": "https://github.com/jahirfiquitiva/sticky-crossnext",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "microphone",
+      "eink",
+      "display",
+      "voice",
+      "wifi",
+      "bluetooth",
+      "touchscreen",
+      "battery",
+      "sensors"
+    ]
+  },
+  "waveshare-esp32-s3-touch-lcd-4-3b": {
+    "brand": "Waveshare",
+    "chip": "ESP32-S3",
+    "official": "https://www.waveshare.com/esp32-s3-touch-lcd-4.3b.htm?sku=27848",
+    "docs": "https://docs.waveshare.com/ESP32-S3-Touch-LCD-4.3B",
+    "repos": [
+      {
+        "url": "https://github.com/waveshareteam/ESP32-S3-Touch-LCD-4.3B",
+        "role": "examples"
+      },
+      {
+        "url": "https://github.com/Kaayoos/ClawPal",
+        "role": "community"
+      }
+    ],
+    "features": [
+      "display",
+      "wifi",
+      "bluetooth",
+      "touchscreen"
+    ]
+  },
+  "waveshare-esp32-p4-wifi6-touch-lcd-4-3": {
+    "brand": "Waveshare",
+    "chip": "ESP32-P4 + ESP32-C6",
+    "official": "https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-4.3.htm",
+    "docs": "https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-4.3",
+    "repos": [
+      {
+        "url": "https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-4.3",
+        "role": "examples"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "voice",
+      "wifi",
+      "bluetooth",
+      "wifi-6",
+      "touchscreen",
+      "camera-connector"
+    ]
+  },
+  "m5stack-stackchan": {
+    "brand": "M5Stack",
+    "chip": "ESP32-S3",
+    "official": "https://shop.m5stack.com/products/stackchan-kawaii-co-created-open-source-ai-desktop-robot",
+    "docs": "https://docs.m5stack.com/en/StackChan",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/StackChan",
+        "role": "firmware"
+      },
+      {
+        "url": "https://github.com/m5stack/StackChan-BSP",
+        "role": "sdk"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "voice",
+      "wifi",
+      "bluetooth",
+      "touchscreen",
+      "battery",
+      "sensors",
+      "imu",
+      "usb-c",
+      "robotics",
+      "pan-tilt",
+      "servo"
+    ]
+  },
+  "seeed-reterminal-e1003": {
+    "brand": "Seeed Studio",
+    "chip": "ESP32-S3",
+    "official": "https://www.seeedstudio.com/reTerminal-E1003-p-6731.html",
+    "docs": "https://wiki.seeedstudio.com/getting_started_with_reterminal_e1003/",
+    "repos": [
+      {
+        "url": "https://github.com/Seeed-Projects/OSHW-reTerminal-Series-E-D",
+        "role": "hardware"
+      },
+      {
+        "url": "https://github.com/Seeed-Studio/Seeed_GFX",
+        "role": "driver"
+      },
+      {
+        "url": "https://github.com/Seeed-Studio/Seeed_GFX2",
+        "role": "driver"
+      }
+    ],
+    "features": [
+      "eink",
+      "display",
+      "wifi",
+      "bluetooth",
+      "touchscreen",
+      "battery",
+      "microphone",
+      "sensors"
+    ]
+  },
+  "waveshare-esp32-p4-wifi6-touch-lcd-3-5": {
+    "brand": "Waveshare",
+    "chip": "ESP32-P4 + ESP32-C6",
+    "official": "https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-3.5.htm",
+    "docs": "https://docs.waveshare.com/ESP32-P4-WIFI6-Touch-LCD-3.5",
+    "repos": [
+      {
+        "url": "https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-3.5",
+        "role": "examples"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "voice",
+      "wifi",
+      "bluetooth",
+      "wifi-6",
+      "touchscreen",
+      "camera-connector"
+    ]
+  },
+  "waveshare-esp32-c5-touch-lcd-3-5": {
+    "brand": "Waveshare",
+    "chip": "ESP32-C5",
+    "official": "https://www.waveshare.com/esp32-c5-touch-lcd-3.5.htm",
+    "docs": "https://docs.waveshare.com/ESP32-C5-Touch-LCD-3.5",
+    "repos": [
+      {
+        "url": "https://github.com/waveshareteam/ESP32-C5-Touch-LCD-3.5",
+        "role": "examples"
+      },
+      {
+        "url": "https://github.com/78/xiaozhi-esp32",
+        "role": "firmware"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "voice",
+      "wifi",
+      "bluetooth",
+      "wifi-6",
+      "zigbee",
+      "thread",
+      "touchscreen",
+      "sensors",
+      "imu",
+      "camera-connector"
+    ]
+  },
+  "beken-bk7258-ai-toy-dev-board": {
+    "brand": "Beken",
+    "chip": "BK7258",
+    "official": "https://docs.riselink.ai/HW/BK7258/AIDK_AI_TOY_DEV_BOARD_SCH.pdf",
+    "docs": "https://github.com/meta/muse-gadget-sdk/blob/main/beken/README.md",
+    "repos": [
+      {
+        "url": "https://github.com/bekencorp/bk_aidk",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/bekencorp/bk_idk",
+        "role": "sdk"
+      }
+    ],
+    "features": [
+      "microphone",
+      "display",
+      "voice",
+      "wifi",
+      "bluetooth",
+      "sensors",
+      "wifi-6"
+    ]
+  },
+  "seeed-xiao-nrf54l15-sense": {
+    "brand": "Seeed Studio",
+    "chip": "Nordic nRF54L15",
+    "official": "https://www.seeedstudio.com/XIAO-nRF54L15-Sense-p-6494.html",
+    "docs": "https://wiki.seeedstudio.com/xiao_nrf54l15_sense_getting_started/",
+    "repos": [
+      {
+        "url": "https://github.com/Seeed-Studio/platform-seeedboards/tree/main/zephyr",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/nrfconnect/sdk-nrf",
+        "role": "sdk"
+      }
+    ],
+    "features": [
+      "microphone",
+      "gpio",
+      "voice",
+      "sensors",
+      "imu",
+      "bluetooth"
+    ]
+  },
+  "nvidia-jetson-orin-nano-super-devkit": {
+    "brand": "NVIDIA",
+    "chip": "NVIDIA Jetson Orin Nano 8GB",
+    "official": "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/",
+    "docs": "https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/quick_start.html",
+    "repos": [
+      {
+        "url": "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab",
+        "role": "examples"
+      },
+      {
+        "url": "https://github.com/NVIDIA/jetson-gpio",
+        "role": "driver"
+      },
+      {
+        "url": "https://github.com/dusty-nv/jetson-inference",
+        "role": "examples"
+      }
+    ],
+    "features": [
+      "local-ai",
+      "gpu",
+      "cuda",
+      "linux"
+    ]
+  },
+  "nvidia-jetson-agx-orin-64gb-devkit": {
+    "brand": "NVIDIA",
+    "chip": "NVIDIA Jetson AGX Orin 64GB",
+    "official": "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/",
+    "docs": "https://docs.nvidia.com/jetson/agx-orin-devkit/user-guide/latest/quick_start.html",
+    "repos": [
+      {
+        "url": "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab",
+        "role": "examples"
+      },
+      {
+        "url": "https://github.com/NVIDIA/jetson-gpio",
+        "role": "driver"
+      }
+    ],
+    "features": [
+      "local-ai",
+      "gpu",
+      "cuda",
+      "linux"
+    ]
+  },
+  "nvidia-jetson-agx-thor-devkit": {
+    "brand": "NVIDIA",
+    "chip": "NVIDIA Jetson T5000",
+    "official": "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-thor/",
+    "docs": "https://docs.nvidia.com/jetson/agx-thor-devkit/user-guide/latest/quick_start.html",
+    "repos": [
+      {
+        "url": "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab",
+        "role": "examples"
+      },
+      {
+        "url": "https://github.com/NVIDIA/jetson-gpio",
+        "role": "driver"
+      }
+    ],
+    "features": [
+      "local-ai",
+      "gpu",
+      "cuda",
+      "linux"
+    ]
+  },
+  "seeed-recomputer-super-j4012": {
+    "brand": "Seeed Studio",
+    "chip": "NVIDIA Jetson Orin NX 16GB",
+    "official": "https://www.seeedstudio.com/reComputer-Super-J4012-p-6443.html",
+    "docs": "https://wiki.seeedstudio.com/recomputer_jetson_super_getting_started/",
+    "repos": [
+      {
+        "url": "https://github.com/Seeed-Projects/jetson-examples",
+        "role": "examples"
+      },
+      {
+        "url": "https://github.com/Seeed-Projects/Seeed-Jetson-DevelopTool",
+        "role": "software"
+      }
+    ],
+    "features": [
+      "local-ai",
+      "gpu",
+      "cuda",
+      "linux"
+    ]
+  },
+  "nvidia-jetson-nano-4gb-devkit": {
+    "brand": "NVIDIA",
+    "chip": "NVIDIA Jetson Nano 4GB",
+    "official": "https://developer.nvidia.com/embedded/linux-tegra-r3276",
+    "docs": "https://developer.nvidia.com/embedded/learn/get-started-jetson-nano-devkit",
+    "repos": [
+      {
+        "url": "https://github.com/NVIDIA/jetson-gpio",
+        "role": "driver"
+      }
+    ],
+    "features": [
+      "local-ai",
+      "gpu",
+      "cuda",
+      "linux"
+    ]
+  },
+  "raspberry-pi-ai-hat-plus": {
+    "brand": "Raspberry Pi",
+    "chip": "Hailo-8L / Hailo-8",
+    "official": "https://www.raspberrypi.com/products/ai-hat/",
+    "docs": "https://www.raspberrypi.com/documentation/computers/ai.html",
+    "repos": [
+      {
+        "url": "https://github.com/hailo-ai/hailort/tree/hailo8",
+        "role": "software"
+      },
+      {
+        "url": "https://github.com/hailo-ai/hailort-drivers/tree/hailo8",
+        "role": "driver"
+      },
+      {
+        "url": "https://github.com/hailo-ai/hailo-apps",
+        "role": "examples"
+      },
+      {
+        "url": "https://github.com/hailo-ai/hailo-rpi5-examples",
+        "role": "examples"
+      }
+    ],
+    "features": [
+      "local-ai",
+      "npu"
+    ]
+  },
+  "raspberry-pi-ai-hat-plus-2": {
+    "brand": "Raspberry Pi",
+    "chip": "Hailo-10H",
+    "official": "https://www.raspberrypi.com/products/ai-hat-plus-2/",
+    "docs": "https://www.raspberrypi.com/documentation/computers/ai.html",
+    "repos": [
+      {
+        "url": "https://github.com/hailo-ai/hailort",
+        "role": "software"
+      },
+      {
+        "url": "https://github.com/hailo-ai/hailo-apps",
+        "role": "examples"
+      }
+    ],
+    "features": [
+      "local-ai",
+      "npu"
+    ]
+  },
+  "waveshare-hailo-8-m2": {
+    "brand": "Hailo",
+    "chip": "Hailo-8",
+    "official": "https://hailo.ai/products/ai-accelerators/hailo-8-m2-ai-acceleration-module/",
+    "docs": "https://www.waveshare.com/hailo-8.htm",
+    "repos": [
+      {
+        "url": "https://github.com/hailo-ai/hailort/tree/hailo8",
+        "role": "software"
+      },
+      {
+        "url": "https://github.com/hailo-ai/hailort-drivers/tree/hailo8",
+        "role": "driver"
+      },
+      {
+        "url": "https://github.com/hailo-ai/hailo-apps",
+        "role": "examples"
+      }
+    ],
+    "features": [
+      "local-ai",
+      "npu",
+      "m2"
+    ]
+  },
+  "synaptics-coralboard-sl": {
+    "brand": "Synaptics",
+    "chip": "Synaptics Astra SL2619",
+    "official": "https://developer.synaptics.com/docs/developer-kits/coralboard/sl/datasheet",
+    "docs": "https://developer.synaptics.com/docs/developer-kits/coralboard/sl/get-started",
+    "repos": [
+      {
+        "url": "https://github.com/synaptics-astra/sdk",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/synaptics-astra-demos/sl2610-examples",
+        "role": "examples"
+      }
+    ],
+    "features": [
+      "local-ai",
+      "npu",
+      "linux"
+    ]
+  }
+}

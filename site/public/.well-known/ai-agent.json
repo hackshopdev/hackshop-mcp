@@ -1,6 +1,6 @@
 {
   "name": "hackshop",
-  "description": "Operating guide and hosted MCP endpoint for agents helping a human plan a physical Muse body, browse source-linked hardware reverse-engineering examples, and inspect exact-model firmware playbooks with explicit safety boundaries.",
+  "description": "Operating guide and hosted MCP endpoint for agents helping a human search hardware, plan a physical Muse body, browse source-linked hardware reverse-engineering examples, and inspect exact-model firmware playbooks with explicit safety boundaries.",
   "url": "https://www.hackshop.dev",
   "agent_card": "https://www.hackshop.dev/.well-known/agent-card.json",
   "agent_json": "https://www.hackshop.dev/.well-known/agent.json",
@@ -19,7 +19,8 @@
       "check_firmware_compatibility",
       "get_firmware_playbook",
       "verify_firmware_artifact",
-      "prepare_firmware_job"
+      "prepare_firmware_job",
+      "search_hardware"
     ],
     "npm_only_tools": [
       "propose_hardware",
@@ -32,19 +33,24 @@
       "hackshop://firmware/playbooks",
       "hackshop://reverse-engineering/examples",
       "hackshop://guides",
+      "hackshop://directory",
       "hackshop://bench/counter/brief",
       "hackshop://bench/signal/brief"
     ],
     "resource_templates": [
       "hackshop://build/{device_id}",
       "hackshop://firmware/{playbook_id}",
-      "hackshop://reverse-engineering/{example_id}"
+      "hackshop://reverse-engineering/{example_id}",
+      "hackshop://directory/{id}"
     ],
     "prompts": [
       "plan-muse-gadget"
     ]
   },
   "links": {
+    "hardware_directory": "https://www.hackshop.dev/gadgets",
+    "directory_api": "https://www.hackshop.dev/api/directory",
+    "directory_guide": "https://www.hackshop.dev/directory.md",
     "homepage": "https://www.hackshop.dev",
     "muse": "https://www.hackshop.dev/muse",
     "firmware": "https://www.hackshop.dev/firmware",
@@ -60,6 +66,7 @@
   "guardrails": {
     "allowed_actions": [
       "Read public pages and agent files.",
+      "Search /api/directory and read /directory.md or /api/directory/{id}.json for product references.",
       "Call hosted MCP at https://www.hackshop.dev/mcp (stateless, POST only).",
       "Call POST /api/plan for deterministic Muse planning (see /openapi.json).",
       "Fetch /build/<device_id>/plan.json or /build/<device_id>/build.md for build instructions.",

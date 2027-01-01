@@ -1,6 +1,6 @@
 {
   "name": "hackshop",
-  "description": "Hosted MCP for planning Muse gadget bodies, finding source-linked hardware reverse-engineering examples, and inspecting exact-model firmware playbooks with explicit evidence and safety boundaries.",
+  "description": "Hosted MCP for searching the bilingual hardware directory, planning Muse gadget bodies, finding source-linked hardware reverse-engineering examples, and inspecting exact-model firmware playbooks with explicit evidence and safety boundaries.",
   "url": "https://www.hackshop.dev/mcp",
   "transport": "streamable-http",
   "stateless": true,
@@ -50,6 +50,10 @@
     {
       "name": "prepare_firmware_job",
       "description": "Prepare a non-executing manifest and stop points after owner authorization and a confirmed exact match."
+    },
+    {
+      "name": "search_hardware",
+      "description": "Filter boards, robots, glasses and wearables by chip, brand, feature, price, repository, build or 3D support. An exact ID returns sources, first checks and assets."
     }
   ],
   "npm_only_tools": ["propose_hardware", "simulate_assembly"],
@@ -60,15 +64,19 @@
     "hackshop://firmware/playbooks",
     "hackshop://reverse-engineering/examples",
     "hackshop://guides",
+    "hackshop://directory",
     "hackshop://bench/counter/brief",
     "hackshop://bench/signal/brief"
   ],
   "resource_templates": [
     "hackshop://build/{device_id}",
     "hackshop://firmware/{playbook_id}",
-    "hackshop://reverse-engineering/{example_id}"
+    "hackshop://reverse-engineering/{example_id}",
+    "hackshop://directory/{id}"
   ],
   "prompts": ["plan-muse-gadget"],
+  "directory_api": "https://www.hackshop.dev/api/directory",
+  "directory_guide": "https://www.hackshop.dev/directory.md",
   "openapi": "https://www.hackshop.dev/openapi.json",
   "npm": "hackshop-mcp",
   "docs": "https://github.com/hackshopdev/hackshop-mcp"

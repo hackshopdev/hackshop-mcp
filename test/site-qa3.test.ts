@@ -384,11 +384,15 @@ describe("site copy guards", () => {
   it("keeps the legal pages dated and free of personal names", () => {
     for (const file of ["app/(en)/terms/page.tsx", "app/(en)/privacy/page.tsx", "app/(en)/about/page.tsx"]) {
       const source = site(file);
-      const updated = file === "app/(en)/about/page.tsx" ? "October 5, 2026" : "December 30, 2026";
+      const updated = file === "app/(en)/about/page.tsx" ? "October 5, 2026"
+        : file === "app/(en)/privacy/page.tsx" ? "December 31, 2026" : "December 30, 2026";
       expect(source, file).toContain(`updated="${updated}"`);
       expect(source, file).not.toMatch(/—/);
       expect(source, file).not.toMatch(/msanchez|gmail\.com/i);
     }
+    expect(site("app/(en)/privacy/page.tsx")).toContain("I own this");
+    expect(site("app/ja/privacy/page.tsx")).toContain("原文更新日：2026年12月31日");
+    expect(site("app/ja/privacy/page.tsx")).toContain("「持っている」または「欲しい」");
     expect(site("components/SiteFooter.tsx")).toContain("https://github.com/hackshopdev/hackshop-mcp");
   });
 });

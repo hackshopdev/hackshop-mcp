@@ -79,8 +79,8 @@ export const NAV_GROUPS: NavGroup[] = [
       },
       {
         href: "/gadgets",
-        label: { en: "Gadget wall", ja: "ガジェット一覧" },
-        description: { en: "Every gadget at a glance", ja: "すべての機器を画像で眺める" },
+        label: { en: "AI hardware directory", ja: "AIハードウェア図鑑" },
+        description: { en: "Compare robots, glasses and boards", ja: "ロボット、グラス、ボードを比較" },
       },
       {
         href: "/store",
@@ -95,7 +95,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         href: "/gallery",
         label: { en: "3D gallery", ja: "3Dギャラリー" },
-        description: { en: "Look around each device", ja: "機器を回していろいろな角度から見る" },
+        description: { en: "Rotate models and export line art", ja: "3Dモデルを回して線画を保存" },
       },
       {
         href: "/displays",

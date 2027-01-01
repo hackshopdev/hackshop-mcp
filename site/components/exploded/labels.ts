@@ -13,6 +13,7 @@ export const KIND_LABELS: Record<PartKind, string> = {
   speaker: "Sound",
   mic: "Microphone",
   camera: "Camera",
+  motor: "Motor",
   button: "Button",
   port: "Port",
   led: "Light",
@@ -41,4 +42,5 @@ export const JA_KIND_LABELS: Record<PartKind, string> = {
   speaker: "音声出力", mic: "マイク", camera: "カメラ", button: "ボタン",
   port: "端子", led: "ライト", antenna: "無線", cable: "ケーブル",
   stand: "スタンド", sensor: "センサー",
+  motor: "モーター",
 };

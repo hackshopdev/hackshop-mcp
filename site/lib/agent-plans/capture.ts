@@ -59,6 +59,9 @@ export function planRecordFromCall(
   if (!out) return null;
 
   if (toolName === "plan_gadget") {
+    // The planner may return alternatives for an unsupported reference device.
+    // A rejected request has no selected build to put in the public feed.
+    if (out.fit === "none") return null;
     const picks = Array.isArray(out.picks) ? out.picks : [];
     const deviceId = record(picks[0])?.device_id;
     if (typeof deviceId !== "string" || !DEVICE_ID_RE.test(deviceId) || !isCatalogDevice(deviceId)) return null;

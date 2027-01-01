@@ -1,0 +1,27 @@
+import { ImageResponse } from "next/og";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { newDevices } from "@/lib/directory";
+
+// A language-neutral product card with the original model name and artwork.
+// Prerendered URLs are restricted to the same IDs as the source-backed profiles.
+export const dynamicParams = false;
+export function generateStaticParams() { return newDevices.map(d => ({ id: d.id })); }
+
+export async function GET(_request: Request, {params}: {params: Promise<{id:string}>}) {
+  const { id } = await params;
+  const item = newDevices.find(d => d.id === id);
+  if (!item) return new Response("Unknown device", {status:404});
+  const file = await readFile(join(process.cwd(), "public", "directory-art", item.id+".svg"));
+  const source = "data:image/svg+xml;base64," + file.toString("base64");
+  return new ImageResponse(
+    <div style={{ display:"flex", width:"100%", height:"100%", alignItems:"center", background:"#0b0e0c", color:"#f4f4f2", padding:"50px" }}>
+      <div style={{ display:"flex", flexDirection:"column", justifyContent:"space-between", width:478, height:445, paddingRight:34 }}>
+        <div style={{ display:"flex", alignItems:"center", fontSize:38, letterSpacing:-1 }}><span style={{color:"#ff7a00"}}>✳</span> hackshop</div>
+        <div style={{ display:"flex", fontWeight:700, fontSize:item.name.length > 42 ? 44 : item.name.length > 25 ? 53 : 65, lineHeight:1.1, letterSpacing:-1.8 }}>{item.name}</div>
+        <div style={{ display:"flex", fontSize:27, color:"#ffb066" }}>hackshop.dev/gadgets</div>
+      </div>
+      <img src={source} width="622" height="466" alt="" style={{ borderRadius:26 }} />
+    </div>, { width:1200, height:630 },
+  );
+}

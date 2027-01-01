@@ -61,6 +61,8 @@ function buildLlmsFullText(): string {
   lines.push("## Core Endpoints & Discovery");
   lines.push("");
   lines.push(`- Hosted MCP (stateless, POST only, CORS *): ${SITE_URL}/mcp`);
+  lines.push(`- Hardware directory and all IDs: ${SITE_URL}/directory.md (English: ${SITE_URL}/gadgets, Japanese: ${SITE_URL}/ja/gadgets)`);
+  lines.push(`- Directory JSON: GET ${SITE_URL}/api/directory?q=ESP32&has_repo=true&limit=3 or search_hardware. Full record: ${SITE_URL}/api/directory/{id}.json or .md. Only entries with has_build=true have Hackshop plans.`);
   lines.push(`- Planner API (deterministic, no LLM): POST ${SITE_URL}/api/plan (OpenAPI: ${SITE_URL}/openapi.json)`);
   lines.push(`- Build plan JSON: ${SITE_URL}/build/<device_id>/plan.json`);
   lines.push(`- Build brief Markdown: ${SITE_URL}/build/<device_id>/build.md`);

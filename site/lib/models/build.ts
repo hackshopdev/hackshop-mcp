@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { colorBoardCad } from "./board-cad";
 import { displayTiltFor } from "./stand";
+import { keyCenters } from "./keypad";
 import { boardDetails, markingAspect, markingMesh } from "./details";
 import { outlinePoints } from "./outline";
 import { PCB_TILE_PX, drawMarking, drawPcb, drawScreen } from "./textures";
@@ -78,6 +79,7 @@ const DEFAULT_FINISH: Record<ModelPart["kind"], PartFinish> = {
   speaker: "plastic",
   mic: "plastic",
   camera: "chip",
+  motor: "matte-plastic",
   button: "rubber",
   port: "metal",
   led: "led",
@@ -156,6 +158,7 @@ export function buildBoard(model: BoardModel, options: BuildOptions = {}): Built
     mesh.castShadow = finish !== "glass";
     mesh.receiveShadow = true;
     mesh.position.set(...part.position);
+    if (part.rotationZ) mesh.rotation.z = THREE.MathUtils.degToRad(part.rotationZ);
 
     const materials: THREE.MeshStandardMaterial[] = [material];
     for (const extra of detailMeshes(part, textures, model)) {
@@ -868,6 +871,22 @@ function detailMeshes(part: ModelPart, textures: TextureCache, model: BoardModel
       mesh.name = `${part.id}-face`;
       meshes.push(mesh);
     }
+  }
+
+  if (part.keypad) {
+    const [width, height, depth] = part.keypad.keySize;
+    const centers = keyCenters(part.keypad);
+    const keys = new THREE.InstancedMesh(
+      new RoundedBoxGeometry(width, height, depth, 2, 0.42),
+      new THREE.MeshStandardMaterial({ color: "#161719", roughness: 0.72 }),
+      centers.length,
+    );
+    keys.name = `${part.id}-keycaps`;
+    centers.forEach(([x, y], i) => {
+      keys.setMatrixAt(i, new THREE.Matrix4().makeTranslation(x, y, (sz + depth) / 2));
+    });
+    keys.instanceMatrix.needsUpdate = true;
+    meshes.push(keys);
   }
 
   for (const [i, window] of (part.windows ?? []).entries()) {

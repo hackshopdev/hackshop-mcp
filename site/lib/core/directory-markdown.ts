@@ -1,0 +1,110 @@
+import { directoryEntries, type DirectoryEntry } from "./directory.js";
+import { directoryDetail, DIRECTORY_NOTE, DIRECTORY_ORIGIN } from "./directory-query.js";
+
+function cell(text: string): string {
+  return text.replace(/\|/g, "\\|").replace(/[\r\n]+/g, " ");
+}
+
+function price(entry: DirectoryEntry): string {
+  if (entry.priceUsd === null) return "?";
+  const high = entry.priceMaxUsd;
+  const range = high !== null && high > entry.priceUsd ? "–$" + high : "";
+  return "$" + entry.priceUsd + range + (entry.priceKind === "estimated" ? " est." : "");
+}
+
+function features(entry: DirectoryEntry) {
+  return entry.features.map(cell).join(", ");
+}
+
+function distinct(values: string[]): string {
+  return [...new Set(values)].sort((a, b) => a.localeCompare(b, "en")).join(", ");
+}
+
+/** A compact, stable index. Per-record links follow one pattern to keep the
+ * document small enough for agents to read without fetching every profile. */
+export function directoryMarkdown(entries = directoryEntries()): string {
+  const api = DIRECTORY_ORIGIN + "/api/directory";
+  const list = entries.slice().sort((a, b) => a.name.localeCompare(b.name, "en") || a.id.localeCompare(b.id, "en"));
+  return [
+    "# Hackshop hardware directory",
+    "",
+    "Browse " + entries.length + " devices in [English](" + DIRECTORY_ORIGIN + "/gadgets) or [日本語](" + DIRECTORY_ORIGIN + "/ja/gadgets).",
+    "",
+    "## Find hardware",
+    "",
+    "[Robots](" + api + "?q=robots) · [Smart glasses](" + api + "?form=glasses) · [Wearables](" + api + "?q=wearables) · [Exploded views](" + api + "?has_exploded=true)",
+    "",
+    "- GET " + api + "?q=ESP32&has_repo=true&limit=3 or use the search_hardware MCP tool with the same filters.",
+    "- Search q in English or Japanese. All keywords must match. Combine brand, category, form, chip or a comma-separated feature list. Each feature must be present.",
+    "- Use true or false for has_repo, has_build, has_model and has_exploded. A model is an exterior view. An exploded view has labeled parts.",
+    "- price_min and price_max filter the starting price in USD, inclusive. Unknown prices (?) drop out of price filters. Estimates and references are not quotes.",
+    "- Sort by name (default), price_asc or price_desc. Unknown prices sort last. Set limit from 1 to 100 (default 20). Continue with next_offset or follow next_url until null.",
+    "- Supply an exact id for full details, or replace {id} in " + api + "/{id}.md, " + api + "/{id}.json or hackshop://directory/{id}.",
+    "- The detail includes English and Japanese profile links, first steps, sources, repository roles and available 3D, drawing and plan links.",
+    "",
+    DIRECTORY_NOTE,
+    "",
+    "Forms — " + distinct(entries.map((entry) => entry.form)),
+    "",
+    "Categories — " + distinct(entries.map((entry) => entry.category)),
+    "",
+    "Features — " + distinct(entries.flatMap((entry) => entry.features)),
+    "",
+    "## Models",
+    "",
+    "ID | Device | Brand | Form | USD | Available",
+    "---|---|---|---|---|---",
+    ...list.map((entry) => [
+      entry.id, cell(entry.name), cell(entry.brand), entry.form, price(entry),
+      [entry.support, entry.repos.length ? "repo" : "", entry.hasModel ? "3D" : "", entry.hasExploded ? "exploded" : ""].filter(Boolean).join(", "),
+    ].join(" | ")),
+    "",
+  ].join("\n");
+}
+
+export function directoryEntryMarkdown(entry: DirectoryEntry): string {
+  const { urls } = directoryDetail(entry);
+  const links = [
+    ["English", urls.profile], ["日本語", urls.profile_ja], ["JSON", urls.json],
+    ["Gallery", urls.gallery], ["3D model", urls.model], ["Exploded view", urls.exploded],
+    ["Drawing", urls.drawing], ["Build", urls.build], ["Plan JSON", urls.plan],
+  ].filter(([, url]) => url);
+  const references = [
+    ["Product", entry.official], ["Documentation", entry.docs], ["Price reference", entry.priceSource],
+    ...entry.repos.map(({ role, url }) => ["Repository · " + role, url]),
+  ].filter(([, url]) => url);
+  return [
+    "# " + entry.name,
+    "",
+    links.map(([name, url]) => "[" + name + "](" + url + ")").join(" · "),
+    "",
+    entry.summary.en,
+    "",
+    entry.summary.ja,
+    "",
+    "- ID · " + entry.id,
+    "- Brand · " + entry.brand,
+    "- Category · " + entry.category + " / " + entry.form,
+    "- Chip · " + (entry.chip ?? "Unknown"),
+    "- Features · " + (features(entry) || "Unspecified"),
+    "- Price (USD) · " + (entry.priceUsd === null ? "Unknown" : price(entry) + (entry.priceKind === "reference" ? " reference" : "")),
+    "- Checked · " + entry.checked,
+    "- Support · " + (entry.support === "build" ? "Hackshop build plan" : "Reference only"),
+    "",
+    "## First check / 最初の確認",
+    "",
+    entry.firstStep.en,
+    "",
+    entry.firstStep.ja,
+    "",
+    DIRECTORY_NOTE,
+    "",
+    "## Sources / 参照先",
+    "",
+    ...references.map(([label, url]) => "- [" + label + "](" + url + ")"),
+    ...(!references.length ? ["No external source is listed."] : []),
+    "",
+    "[Directory index](" + DIRECTORY_ORIGIN + "/directory.md)",
+    "",
+  ].join("\n");
+}

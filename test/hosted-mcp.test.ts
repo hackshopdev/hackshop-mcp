@@ -57,6 +57,7 @@ describe("hosted MCP route", () => {
       "get_firmware_playbook",
       "verify_firmware_artifact",
       "prepare_firmware_job",
+      "search_hardware",
     ]);
     expect(tools.result.tools.every((tool: { outputSchema?: { type?: string } }) =>
       tool.outputSchema?.type === "object"

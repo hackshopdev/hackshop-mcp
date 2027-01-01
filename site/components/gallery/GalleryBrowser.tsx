@@ -1,5 +1,6 @@
 "use client";
 
+import { DeviceInterest } from "../device-interest/DeviceInterest";
 import { SharePublic } from "@/components/SharePublic";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -39,7 +40,7 @@ function Inspector({ item, locale, close }: { item: GalleryItem; locale: Gallery
         <button type="button" className={styles.close} onClick={close} aria-label={ja ? "閉じる" : "Close"} autoFocus>×</button>
       </div>
       <div className={styles.stage}>
-        {item.model ? <Viewer label={item.name} folder={item.modelFolder} ja={ja} file={item.model} gallery />
+        {item.model ? <Viewer label={item.name} folder={item.modelFolder} ja={ja} file={item.model} deviceId={item.id} gallery />
           : item.motion ? <video controls playsInline preload="metadata" poster={item.image}
             aria-label={ja ? item.name + "の回転映像" : "Turntable view of " + item.name} src={item.motion} />
             : <img src={item.image} alt={ja ? item.name + "の3Dイラスト" : "Illustration of " + item.name} />}
@@ -50,9 +51,12 @@ function Inspector({ item, locale, close }: { item: GalleryItem; locale: Gallery
         {item.detail && <p lang={item.detailLang}>{item.detail}</p>}
         {item.credit && <p><a href={item.credit.href} rel="license noopener">{item.credit.text}</a></p>}
         <div className={styles.inspectActions}>
-          <Link href={base + "/build/" + item.id} prefetch={false} data-plan-preview="gallery_inspector">
+          {item.exploded && <><a href={base + "/models/" + item.id}>{ja ? "部品名と解説" : "Annotated parts"} ↗</a>
+            <a href={base + "/models/" + item.id + "#drawing"}>{ja ? "分解図を保存" : "Export drawing"} ↓</a></>}
+          {!item.reference && <Link href={base + "/build/" + item.id} prefetch={false} data-plan-preview="gallery_inspector">
             {ja ? "製作計画・部品表" : "Build plan & parts"} →
-          </Link>
+          </Link>}
+          <a href={base + "/gadgets#view=" + item.id}>{ja ? "コード・資料と比較" : "Code, sources & comparison"} ↗</a>
           <Link href={base + "/devices/" + item.id}>{ja ? "機器の詳細" : "Device profile"} ↗</Link>
           {item.guide && <Link href={base + "/reverse-engineering/" + item.guide}>{ja ? "工作ガイド" : "Build guide"} ↗</Link>}
           <a href={item.image}>{ja ? "画像を原寸で開く" : "Open full-size image"} ↗</a>
@@ -62,6 +66,7 @@ function Inspector({ item, locale, close }: { item: GalleryItem; locale: Gallery
           {item.source && <a href={item.source}>{ja ? "モデルの参考資料" : "Model reference"} ↗</a>}
           <ShareGallery locale={locale} title={item.name} id={item.id} />
         </div>
+        <DeviceInterest deviceId={item.id} locale={locale}/>
       </div>
     </div>
   </dialog>;
@@ -112,7 +117,7 @@ export function GalleryBrowser({ items, locale }: { items: GalleryItem[]; locale
   function inspect(item: GalleryItem) {
     setGalleryView(history, location, item.id);
     select(item.id);
-    track("gallery_device_opened", { device_id: item.id, locale, has_model: Boolean(item.model) });
+
   }
   function close() {
     setGalleryView(history, location);
@@ -123,8 +128,11 @@ export function GalleryBrowser({ items, locale }: { items: GalleryItem[]; locale
     if (!current && lastInspected.current) {
       restoreGalleryFocus(lastInspected.current, id => document.getElementById(id), window.innerHeight);
     }
+    if (current && current.id !== lastInspected.current) {
+      track("gallery_device_opened", {device_id: current.id, locale, has_model: Boolean(current.model)});
+    }
     lastInspected.current = current?.id ?? "";
-  }, [current]);
+  }, [current,locale]);
   const categories = Array.from(new Map(items.map(item => [item.category, item.categoryLabel])).entries())
     .sort((a, b) => a[1].localeCompare(b[1], locale));
   const results = filterDevices(items, query).filter(item => !category || item.category === category);
@@ -165,7 +173,9 @@ export function GalleryBrowser({ items, locale }: { items: GalleryItem[]; locale
         </a>
         <div className={styles.cardText}><span>{item.categoryLabel}</span>
           <h3><Link prefetch={false} href={base + "/devices/" + item.id}>{item.name}</Link></h3>
-          {item.guide
+          {item.reference ?
+            <Link prefetch={false} className={styles.guideLink} href={base + "/devices/" + item.id}>{ja ? "資料と使い方" : "Sources & first steps"} →</Link>
+            : item.guide
             ? <Link prefetch={false} className={styles.guideLink} href={base + "/reverse-engineering/" + item.guide}>{ja ? "工作ガイド" : "Build guide"} ↗</Link>
             : <Link prefetch={false} className={styles.guideLink} href={base + "/build/" + item.id} data-plan-preview="gallery">
               {ja ? "製作計画・部品表" : "Build plan & parts"} →

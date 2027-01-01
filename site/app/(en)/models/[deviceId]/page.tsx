@@ -17,7 +17,8 @@ import ui from "@/components/ui.module.css";
 import { ASK_AGENT_TITLE, buildPlanToolHint, buildWithAgentPrompt } from "@/lib/agent-prompts";
 import { boardSlug } from "@/lib/board-slugs";
 import { buildPlanForDevice } from "@/lib/build-plan-data";
-import { getBoardModel, MODEL_DEVICE_IDS } from "@/lib/models/boards";
+import { getBoardModel, EXPLODED_MODELS } from "@/lib/models/boards";
+import { ANATOMY_DEVICE_IDS } from "@/lib/models/anatomy";
 import { modelStepsForDevice } from "@/lib/models/plan-steps";
 import { DIMENSION_SOURCES } from "@/lib/models/sources";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -32,7 +33,7 @@ const SITE_URL = "https://www.hackshop.dev";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return MODEL_DEVICE_IDS.map((deviceId) => ({ deviceId }));
+  return EXPLODED_MODELS.map(({ deviceId }) => ({ deviceId }));
 }
 
 export async function generateMetadata({ params }: Props) {
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: Props) {
   if (!model) return {};
   return pageMetadata(
     `${model.name} exploded view · Hackshop`,
-    `See inside the ${model.name}: an interactive 3D model with ${model.parts.length} parts, each with a short note on what it does. Outer size ${formatOuter(model)}.`,
+    `Explore the ${model.name} in 3D. Inspect ${model.parts.length} labeled parts and export a schematic drawing as SVG or PNG. Outer size ${formatOuter(model)}.`,
     `/models/${deviceId}`,
   );
 }
@@ -53,6 +54,7 @@ export default async function ModelPage({ params }: Props) {
   const model = getBoardModel(deviceId);
   if (!model) notFound();
   const steps = modelStepsForDevice(deviceId);
+  const schematic = ANATOMY_DEVICE_IDS.includes(deviceId);
   const slug = boardSlug(deviceId);
   const dims = DIMENSION_SOURCES[deviceId];
   const plan = buildPlanForDevice(deviceId);
@@ -92,7 +94,9 @@ export default async function ModelPage({ params }: Props) {
             </div>
           ) : null}
           <p className={styles.intro}>
-            Turn it, pull it apart, and tap any part to see what it does. Outer size: {formatOuter(model)}.
+            Turn the model, separate the layers and tap a part to see its role. Use Line drawing to save a labeled SVG or PNG.
+            {schematic && " Component positions and screen artwork are illustrative. The view does not show a disassembly sequence."}
+            {" "}Outer size {formatOuter(model)}.
           </p>
           <div className={`${ui.actions} ${styles.heroActions}`}>
             <Link href={`/devices/${deviceId}#reviews`}>Owner reviews</Link>
@@ -117,6 +121,7 @@ export default async function ModelPage({ params }: Props) {
             )}
           </div>
           <div className={styles.links}>
+            <a className={ui.linkArrow} href="#drawing">Open the labeled drawing</a>
             <Link className={ui.linkArrow} href={`/build/${deviceId}`}>
               See the build steps
             </Link>
@@ -134,7 +139,7 @@ export default async function ModelPage({ params }: Props) {
           </div>
         </section>
 
-        <div className={styles.viewerWrap}>
+        <div id="drawing" className={styles.viewerWrap}>
           <ExplodedViewerLazy model={model} steps={steps} />
         </div>
 
@@ -168,7 +173,9 @@ export default async function ModelPage({ params }: Props) {
               <div className={ui.sectionHead}>
                 <p className={ui.eyebrow}>Size</p>
                 <h2 id="size">Measurements and sources</h2>
-                <p>Numbers marked approximate are estimates; everything else comes from the linked page or drawing.</p>
+                <p>{schematic
+                  ? "Only the outer dimensions below come from the manufacturer drawing. Individual parts are approximate."
+                  : "The linked drawings and product pages give the outer size. Estimated dimensions are marked below."}</p>
               </div>
               {dims ? (
                 <table className={styles.dimTable}>

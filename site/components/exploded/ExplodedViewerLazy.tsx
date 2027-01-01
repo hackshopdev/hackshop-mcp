@@ -106,7 +106,7 @@ export function ExplodedViewerLazy({
       return;
     }
     const node = holder.current;
-    if (!node || typeof IntersectionObserver === "undefined") {
+    if (!node || typeof IntersectionObserver === "undefined" || window.location.hash === "#drawing") {
       activate();
       return;
     }
@@ -128,6 +128,7 @@ export function ExplodedViewerLazy({
       <ModelFallback
         ja={ja}
         model={model}
+        allowDrawing={variant === "standard"}
         reason={reason}
         image={poster ? { src: poster.src, width: poster.width, height: poster.height, alt: poster.alt } : undefined}
       />

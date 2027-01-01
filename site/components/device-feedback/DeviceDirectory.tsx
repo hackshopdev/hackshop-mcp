@@ -7,7 +7,7 @@ import { ProductTile } from "../ProductTile";
 import styles from "./devices.module.css";
 
 export function DeviceDirectory({ devices, locale }: {
-  devices: SearchDevice[]; locale: "en" | "ja";
+  devices: (SearchDevice & { illustration?: string })[]; locale: "en" | "ja";
 }) {
   const [query, filter] = useState("");
   const ja = locale === "ja";
@@ -18,7 +18,8 @@ export function DeviceDirectory({ devices, locale }: {
     <p role="status">{ja ? `${results.length} 件` : `${results.length} devices`}</p>
     <ul className={`${styles.list} ${styles.directory}`}>{results.map(d => <li key={d.id}>
       <Link href={`${ja ? "/ja" : ""}/devices/${d.id}`} prefetch={false}>
-        <ProductTile deviceId={d.id} name="" alt="" className={styles.directoryThumb} sizes="72px" />
+        {d.illustration ? <img src={d.illustration} loading="lazy" width="72" height="54" alt="" className={styles.artThumb}/>
+          : <ProductTile deviceId={d.id} name="" alt="" className={styles.directoryThumb} sizes="72px" />}
         <span>{d.name}</span>
       </Link>
     </li>)}</ul>

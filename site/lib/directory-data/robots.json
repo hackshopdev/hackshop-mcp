@@ -1,0 +1,1303 @@
+[
+  {
+    "id": "reachy-mini-wireless",
+    "name": "Reachy Mini Wireless",
+    "brand": "Pollen Robotics",
+    "category": "robot",
+    "form": "desktop",
+    "features": [
+      "robot",
+      "camera",
+      "microphone",
+      "speaker",
+      "wifi",
+      "battery",
+      "servo",
+      "sensors",
+      "usb",
+      "python",
+      "simulation"
+    ],
+    "summary": {
+      "en": "A six-axis head and two moving antennas give a voice assistant a way to look curious or pause for a reply. The Wireless kit runs apps on its own Raspberry Pi Compute Module 4.",
+      "ja": "6自由度の首と左右のアンテナで、首をかしげたり、返事を待つしぐさを作ったりできます。Wireless版は内蔵のRaspberry Pi Compute Module 4でアプリを実行できます。"
+    },
+    "firstStep": {
+      "en": "Open the simulation guide and try the same greeting with two different head tilts. Watch which one leaves the clearest pause for a reply.",
+      "ja": "シミュレーションガイドを開き、同じ挨拶で首の傾け方を2通り試します。どちらが返事をしやすい間になるか見比べてみましょう。"
+    },
+    "official": "https://store.pollen-robotics.com/products/reachy-mini-wireless-version",
+    "docs": "https://huggingface.co/docs/reachy_mini/en/index",
+    "repos": [
+      {
+        "url": "https://github.com/pollen-robotics/reachy_mini",
+        "role": "sdk"
+      },
+      {
+        "url": "https://github.com/pollen-robotics/reachy_mini_conversation_app",
+        "role": "app"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "xgo-duck",
+    "name": "XGO-Duck Audio & Video Kit",
+    "brand": "Luwu Dynamics",
+    "category": "robot",
+    "form": "walker",
+    "features": [
+      "robot",
+      "servo",
+      "camera",
+      "microphone",
+      "speaker",
+      "sensors",
+      "battery",
+      "usb",
+      "3d-printing"
+    ],
+    "summary": {
+      "en": "This Arduino UNO Q biped uses 15 servos, including one for the beak. The audio and video kit pairs a browser camera view with a depth sensor, and the V6 body is a separate print.",
+      "ja": "Arduino UNO Qで動く二足歩行ロボットで、くちばしを含む15個のサーボを備えています。映像・音声版ではブラウザから映像を確認でき、V6の外装は別途3Dプリントが必要です。"
+    },
+    "firstStep": {
+      "en": "Check the kit option for the UNO Q, then match the parts list to the V6 audio and video body before printing the camera mount.",
+      "ja": "UNO Qが同梱される構成か確認しましょう。カメラ台を印刷する前に、部品表と映像・音声版のV6外装データを照合します。"
+    },
+    "official": "https://shop.xgorobot.com/products/xgo-duck-biped-robot-electronics-kit-with-audio-video-arduino-uno-q-not-included",
+    "repos": [
+      {
+        "url": "https://github.com/LuwuDynamics/xgoduck_hardware",
+        "role": "hardware"
+      },
+      {
+        "url": "https://github.com/LuwuDynamics/xgoduck_runtime_arduino",
+        "role": "software"
+      },
+      {
+        "url": "https://github.com/LuwuDynamics/xgoduck_rl",
+        "role": "software"
+      }
+    ],
+    "checked": "2026-12-31",
+    "docs": "https://github.com/LuwuDynamics/xgoduck_hardware/blob/master/BOM.md"
+  },
+  {
+    "id": "petoi-bittle-x-v2",
+    "name": "Petoi Bittle X V2",
+    "brand": "Petoi",
+    "category": "robot",
+    "form": "dog",
+    "chip": "ESP32",
+    "features": [
+      "robot",
+      "servo",
+      "voice",
+      "microphone",
+      "battery",
+      "quadruped"
+    ],
+    "summary": {
+      "en": "Bittle X V2 pairs a programmable four-legged gait with spoken cues. You can teach a new sound to trigger a skill, and the arm is a separate option.",
+      "ja": "歩き方をプログラムできる四足ロボットで、好きな音を動作の合図として登録できます。アームはオプションです。"
+    },
+    "firstStep": {
+      "en": "Use the V2 manual for your exact kit, then check the built-in sit cue on a clear floor before recording a custom one.",
+      "ja": "手元のキットに合ったV2用の説明書を開きます。周囲を片付けた床の上で標準のおすわりの合図を試してから、独自の合図を登録しましょう。"
+    },
+    "official": "https://www.petoi.com/products/petoi-robot-dog-bittle-x-voice-controlled",
+    "docs": "https://guide.petoi.com/product/bittle-x-v2",
+    "repos": [
+      {
+        "url": "https://github.com/PetoiCamp/OpenCatEsp32-Quadruped-Robot",
+        "role": "firmware"
+      },
+      {
+        "url": "https://github.com/PetoiCamp/opencat-gemma",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 270.99,
+    "priceSource": "https://www.petoi.com/products/petoi-robot-dog-bittle-x-voice-controlled"
+  },
+  {
+    "id": "petoi-nybble-q",
+    "name": "Petoi Nybble Q",
+    "brand": "Petoi",
+    "category": "robot",
+    "form": "walker",
+    "chip": "ESP32",
+    "features": [
+      "robot",
+      "servo",
+      "voice",
+      "microphone",
+      "sensors",
+      "ultrasonic",
+      "battery",
+      "quadruped"
+    ],
+    "summary": {
+      "en": "This robot cat carries an ultrasonic range sensor. Its distance readings give you a simple input for deciding when to play a gesture such as washing its face.",
+      "ja": "超音波センサーで前方の距離を測れる猫型ロボットです。測った距離を合図に、顔を洗うしぐさをさせるといった実験に向いています。"
+    },
+    "firstStep": {
+      "en": "Keep the cat still and compare readings with a flat card at two marked distances. Choose a trigger between the readings before adding a gesture.",
+      "ja": "本体を静止させ、距離の異なる2か所に厚紙を立てて測定値を比べます。その中間をしきい値にしてから、しぐさを割り当ててみましょう。"
+    },
+    "official": "https://www.petoi.com/products/petoi-nybble-q-robot-cat",
+    "docs": "https://guide.petoi.com/product/nybble-q",
+    "repos": [
+      {
+        "url": "https://github.com/PetoiCamp/OpenCatEsp32-Quadruped-Robot",
+        "role": "firmware"
+      },
+      {
+        "url": "https://github.com/PetoiCamp/opencat-gemma",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 347.99,
+    "priceSource": "https://www.petoi.com/products/petoi-nybble-q-robot-cat"
+  },
+  {
+    "id": "petoi-quaddle",
+    "name": "Petoi Quaddle",
+    "brand": "Petoi",
+    "category": "robot",
+    "form": "dog",
+    "features": [
+      "robot",
+      "servo",
+      "speaker",
+      "quadruped"
+    ],
+    "summary": {
+      "en": "Four servos are enough for Quaddle to turn, walk and balance. Petoi’s teaching mode lets you demonstrate a movement with its legs and see how the robot replays it.",
+      "ja": "4個のサーボで歩行や旋回、姿勢の維持をこなす小型の四足ロボットです。脚の動きを教え、そのまま再生することもできます。"
+    },
+    "firstStep": {
+      "en": "Watch the teaching demo and sketch each foot’s position at the start and end. See how much of the motion you can describe with just four joint angles.",
+      "ja": "動作を教えるデモを見て、動き始めと終わりの足先の位置を描いてみましょう。4つの関節角でどこまで表現できるかが分かります。"
+    },
+    "official": "https://www.petoi.com/pages/quaddle-educational-robot-kit",
+    "repos": [
+      {
+        "url": "https://github.com/PetoiCamp/opencat-gemma",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31",
+    "docs": "https://guide.petoi.com/product/quaddle",
+    "chip": "ESP32-S3"
+  },
+  {
+    "id": "pollen-microduck",
+    "name": "Microduck",
+    "brand": "Pollen Robotics",
+    "category": "robot",
+    "form": "walker",
+    "chip": "Rockchip RK3566",
+    "features": [
+      "robot",
+      "servo",
+      "camera",
+      "microphone",
+      "speaker",
+      "wifi",
+      "bluetooth",
+      "sensors",
+      "simulation"
+    ],
+    "summary": {
+      "en": "Microduck uses a movable beak to pick things up while balancing on two feet. Its MuJoCo simulation lets you study how the head and legs cooperate before ordering the kit.",
+      "ja": "二本足でバランスを取りながら、くちばしで物をつかむロボットです。キットを注文する前に、MuJoCo上で頭と脚がどう連動するか観察できます。"
+    },
+    "firstStep": {
+      "en": "Start with the single-robot simulation. Watch the position of the feet as the duck lowers its head, then compare it with the standing pose.",
+      "ja": "まず1台だけのシミュレーションで、頭を下げたときと直立時の足の位置を比べてみましょう。"
+    },
+    "official": "https://store.pollen-robotics.com/products/microduck",
+    "docs": "https://github.com/pollen-robotics/microduck/blob/main/docs/robot/simulation.md",
+    "repos": [
+      {
+        "url": "https://github.com/pollen-robotics/microduck",
+        "role": "software"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "hiwonder-wonderduck",
+    "name": "Hiwonder WonderDuck",
+    "brand": "Hiwonder",
+    "category": "robot",
+    "form": "walker",
+    "chip": "RK3566 + AT32",
+    "features": [
+      "robot",
+      "servo",
+      "camera",
+      "microphone",
+      "speaker",
+      "wifi",
+      "sensors",
+      "voice",
+      "simulation"
+    ],
+    "summary": {
+      "en": "This 15-axis biped splits vision and joint control between a Linux computer and a microcontroller. Hiwonder publishes the body files, control stack and training environment separately.",
+      "ja": "15自由度の二足歩行ロボットです。画像処理はLinux搭載ボード、関節制御はマイコンが担当します。筐体データ、制御ソフト、学習環境がそれぞれ公開されています。"
+    },
+    "firstStep": {
+      "en": "Try the browser simulator linked from the control software. Follow a single step and note when the body shifts over the supporting foot.",
+      "ja": "制御ソフトの案内からブラウザ版シミュレーターを開きましょう。一歩ずつ観察し、どのタイミングで胴体が軸足の上に移るか確かめます。"
+    },
+    "official": "https://www.hiwonder.com/products/wonderduck",
+    "docs": "https://wiki.hiwonder.com/projects/WonderDuck/en/latest/",
+    "repos": [
+      {
+        "url": "https://github.com/Hiwonder/wonderduck",
+        "role": "software"
+      },
+      {
+        "url": "https://github.com/Hiwonder/wonderduck_hardware",
+        "role": "hardware"
+      },
+      {
+        "url": "https://github.com/Hiwonder/wonderduck_rl",
+        "role": "software"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 599.99,
+    "priceSource": "https://www.hiwonder.com/products/wonderduck"
+  },
+  {
+    "id": "flashcat-flashduck",
+    "name": "FlashCat Flashduck",
+    "brand": "FlashCat",
+    "category": "robot",
+    "form": "walker",
+    "chip": "ESP32-S3",
+    "features": [
+      "robot",
+      "servo",
+      "camera",
+      "microphone",
+      "speaker",
+      "battery",
+      "voice",
+      "display",
+      "3d-printing"
+    ],
+    "summary": {
+      "en": "Flashduck reuses the FlashCat No. 1 electronics in a printed duck body. Six servos divide the work between the legs, feet, neck and beak.",
+      "ja": "FlashCat 1号の電子部品を3Dプリントしたアヒルの筐体に移して作るロボットです。6個のサーボで脚、足先、首、くちばしを動かします。"
+    },
+    "firstStep": {
+      "en": "Check your FlashCat board revision against the parts list and identify the six joint positions in the assembly drawings before printing.",
+      "ja": "手元のFlashCat基板の世代を部品表と照合し、組立図で6か所の関節の位置を確かめてから印刷しましょう。"
+    },
+    "official": "https://shanmaotech.cn/flashduck/",
+    "repos": [
+      {
+        "url": "https://github.com/FlashCat-Jordan/Flashduck",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "luwu-rig-arm",
+    "name": "RIG-Arm",
+    "brand": "Luwu Dynamics",
+    "category": "robot",
+    "form": "arm",
+    "chip": "ESP32-S3",
+    "features": [
+      "robot",
+      "servo",
+      "display",
+      "microphone",
+      "speaker",
+      "voice",
+      "3d-printing",
+      "usb"
+    ],
+    "summary": {
+      "en": "A small arm with a round display uses a shared servo bus. Its firmware includes a teaching mode for recording poses, and the electronics kit leaves the enclosure to the builder.",
+      "ja": "丸い画面とバス接続のサーボを備えた小型アームです。姿勢を教えるモードがあり、電子部品キットを選ぶと外装は自分で3Dプリントして用意します。"
+    },
+    "firstStep": {
+      "en": "Check which package includes the printed parts, then find the arm-specific teaching and calibration sections in the RIG firmware guide.",
+      "ja": "印刷済みの部品が付く構成を確認し、RIGのファームウェア資料でアーム用の動作教示と調整の項目を探しましょう。"
+    },
+    "official": "https://shop.xgorobot.com/products/rig-arm-programmable-robotic-arm-steam-education-rig-series-universal-research-secondary-development-platform",
+    "repos": [
+      {
+        "url": "https://github.com/LuwuDynamics/rig_arm",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 109,
+    "priceSource": "https://shop.xgorobot.com/products/rig-arm-programmable-robotic-arm-steam-education-rig-series-universal-research-secondary-development-platform"
+  },
+  {
+    "id": "luwu-rig-puppy",
+    "name": "RIG-Puppy Lulu",
+    "brand": "Luwu Dynamics",
+    "category": "robot",
+    "form": "dog",
+    "chip": "ESP32-S3",
+    "features": [
+      "robot",
+      "servo",
+      "display",
+      "microphone",
+      "speaker",
+      "voice",
+      "3d-printing",
+      "quadruped"
+    ],
+    "summary": {
+      "en": "Lulu is a five-servo robot dog with animated expressions on a round screen. Its firmware separates voice input from motion, so you can study how one cue becomes a pose and a face.",
+      "ja": "5個のサーボと丸い画面を備えた犬型ロボットです。音声入力と動作の処理が分かれているので、一つの合図が姿勢や表情に変わる流れを追えます。"
+    },
+    "firstStep": {
+      "en": "Pick a gesture in the Puppy firmware and trace which joints and display animation it uses before editing anything.",
+      "ja": "Puppy用ファームウェアでしぐさを一つ選び、どの関節と画面アニメーションが使われているかを変更前に追ってみましょう。"
+    },
+    "official": "https://shop.xgorobot.com/products/smart-desktop-pet-rig-puppy-lulu-your-exclusive-desktop-cyber-life",
+    "repos": [
+      {
+        "url": "https://github.com/LuwuDynamics/rig_puppy",
+        "role": "firmware"
+      },
+      {
+        "url": "https://github.com/LuwuDynamics/rig_arm",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 99,
+    "priceSource": "https://shop.xgorobot.com/products/smart-desktop-pet-rig-puppy-lulu-your-exclusive-desktop-cyber-life"
+  },
+  {
+    "id": "luwu-rig-hover",
+    "name": "RIG Hover",
+    "brand": "Luwu Dynamics",
+    "category": "robot",
+    "form": "rover",
+    "chip": "ESP32-S3",
+    "features": [
+      "robot",
+      "servo",
+      "display",
+      "sensors",
+      "microphone",
+      "speaker",
+      "voice",
+      "mobile",
+      "3d-printing"
+    ],
+    "summary": {
+      "en": "Hover balances on two closely spaced wheels. Its head can pivot separately, so a glance to one side can happen without steering the entire base.",
+      "ja": "間隔の狭い2輪でバランスを保つロボットです。走行部と頭を別々に動かせるので、進行方向を変えずに横を向くしぐさを作れます。"
+    },
+    "firstStep": {
+      "en": "In the Hover board code, compare the wheel controller with the gimbal controls. Mark which parts of a looking gesture should leave the wheels alone.",
+      "ja": "Hover用のソースで車輪とジンバルの制御を見比べます。振り向く動作のうち、車輪を動かさずに済む範囲を整理しましょう。"
+    },
+    "official": "https://shop.xgorobot.com/products/rig-hover-fully-open-source-3d-printed-programmable-ai-companion-robot-maker-diy-kit",
+    "repos": [
+      {
+        "url": "https://github.com/LuwuDynamics/rig_arm",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "luwu-rig-tars",
+    "name": "RIG-TARS",
+    "brand": "Luwu Dynamics",
+    "category": "robot",
+    "form": "walker",
+    "chip": "ESP32-S3",
+    "features": [
+      "robot",
+      "servo",
+      "sensors",
+      "display",
+      "microphone",
+      "speaker",
+      "voice",
+      "3d-printing"
+    ],
+    "summary": {
+      "en": "Three upright sections shift against each other to make this robot walk. A landscape screen shows status and motion data, and the electronics kit needs a printed shell.",
+      "ja": "縦長の3つのブロックをずらしながら歩くロボットです。横長の画面に状態や動作データを表示し、電子部品キットの外装は自分で3Dプリントします。"
+    },
+    "firstStep": {
+      "en": "Compare the TARS console layout with the three servo positions in the assembly images. Sketch how the outer sections need to move for one turn.",
+      "ja": "TARS用の画面構成と組立写真にある3個のサーボの位置を見比べます。向きを変えるときに両端のブロックがどう動くか、図にしてみましょう。"
+    },
+    "official": "https://shop.xgorobot.com/products/rig-tars-fully-open-source-3d-printed-programmable-ai-companion-robot-maker-diy-kit",
+    "repos": [
+      {
+        "url": "https://github.com/LuwuDynamics/rig_arm",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "xgo-rider2",
+    "name": "XGO-Rider2",
+    "brand": "Luwu Dynamics",
+    "category": "robot",
+    "form": "rover",
+    "chip": "Raspberry Pi CM5 + ESP32",
+    "features": [
+      "robot",
+      "servo",
+      "sensors",
+      "camera",
+      "microphone",
+      "speaker",
+      "display",
+      "bluetooth",
+      "voice",
+      "mobile"
+    ],
+    "summary": {
+      "en": "XGO-Rider2 changes height on two jointed legs while keeping its wheels balanced. A Raspberry Pi CM5 runs applications, and the ESP32 handles the continuous balance corrections.",
+      "ja": "関節のある2本の脚で高さを変えながら、車輪でバランスを保ちます。Raspberry Pi CM5がアプリを実行し、ESP32が細かな姿勢補正を担当します。"
+    },
+    "firstStep": {
+      "en": "Follow the tilt readings through the published ESP32 controller. Identify where a desired stance enters the balance calculation before considering any changes.",
+      "ja": "公開されているESP32の制御コードで傾きの測定値を追い、目標姿勢がバランスの計算に入る箇所を変更前に確認しましょう。"
+    },
+    "official": "https://shop.xgorobot.com/products/xgo-rider-world-s-first-desktop-wheel-legged-robot-with-ai",
+    "repos": [
+      {
+        "url": "https://github.com/LuwuDynamics/xgorider_firmware",
+        "role": "firmware"
+      },
+      {
+        "url": "https://github.com/LuwuDynamics/xgorider2_rl",
+        "role": "software"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "mangdang-mini-pupper-4q",
+    "name": "Mini Pupper 4Q",
+    "brand": "MangDang",
+    "category": "robot",
+    "form": "dog",
+    "features": [
+      "robot",
+      "servo",
+      "display",
+      "wifi",
+      "battery",
+      "sensors",
+      "simulation",
+      "quadruped"
+    ],
+    "summary": {
+      "en": "This Mini Pupper variant puts Linux and a real-time microcontroller on a single Arduino UNO Q. The browser interface exposes gait controls and calibration, with live video on camera-equipped builds.",
+      "ja": "Arduino UNO QにLinuxとリアルタイム制御用のマイコンを載せた四足ロボットです。ブラウザから歩き方の選択や調整ができ、カメラ付きなら映像も確認できます。"
+    },
+    "firstStep": {
+      "en": "Check for the UNO Q daughterboard in the assembly guide. Leave the robot on its stand for the first calibration as the guide specifies.",
+      "ja": "組立ガイドでUNO Q専用の拡張基板を確認します。初回の調整は説明書どおり、ロボットをスタンドに載せた状態で行いましょう。"
+    },
+    "official": "https://github.com/mangdangroboticsclub/mini_pupper_4q",
+    "docs": "https://github.com/mangdangroboticsclub/mini_pupper_4q/blob/main/docs/GUIDE.md",
+    "repos": [
+      {
+        "url": "https://github.com/mangdangroboticsclub/mini_pupper_4q",
+        "role": "software"
+      },
+      {
+        "url": "https://github.com/mangdangroboticsclub/mini-pupper-4-rl",
+        "role": "software"
+      },
+      {
+        "url": "https://github.com/mangdangroboticsclub/mini-pupper-4-sdk",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "py-apple-dog-5",
+    "name": "Py-Apple Dog 5",
+    "brand": "OpenSpark Lab",
+    "category": "robot",
+    "form": "dog",
+    "chip": "ESP32",
+    "features": [
+      "robot",
+      "servo",
+      "3d-printing",
+      "simulation",
+      "quadruped"
+    ],
+    "summary": {
+      "en": "OpenSpark Lab publishes printable parts and trained gaits for this 12-joint dog. You can follow a movement from the simulated model through to an ESP32 controller.",
+      "ja": "12個の関節を備えた犬型ロボットです。OpenSpark Labが公開する印刷用データと学習済みの歩行モデルを使い、シミュレーションからESP32での制御までを追えます。"
+    },
+    "firstStep": {
+      "en": "Open the exploded drawing and label the three joints of one leg in the same order as the simulation model. Check the other legs for mirrored geometry.",
+      "ja": "分解図を開き、片脚の3つの関節にシミュレーションモデルと同じ順番で番号を振ります。反対側の脚で左右が反転する箇所も確認しましょう。"
+    },
+    "official": "https://github.com/Deng-ge-open-source/py-apple-quadruped-robot-AI",
+    "docs": "https://github.com/Deng-ge-open-source/py-apple-quadruped-robot-AI/blob/main/README.en.md",
+    "repos": [
+      {
+        "url": "https://github.com/Deng-ge-open-source/py-apple-quadruped-robot-AI",
+        "role": "hardware"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "figurobot-fr-nia-pro",
+    "name": "Figurobot FR-NIA Pro",
+    "brand": "Figurobot",
+    "category": "robot",
+    "form": "desktop",
+    "features": [
+      "robot",
+      "servo",
+      "camera",
+      "microphone",
+      "speaker",
+      "wifi",
+      "bluetooth",
+      "battery",
+      "voice"
+    ],
+    "summary": {
+      "en": "FR-NIA Pro uses micro servos to animate its face and neck. The preorder listing describes replaceable speech and language services, while direct access to the motors remains outside the public API.",
+      "ja": "顔や首を小型サーボで動かす卓上ロボットです。予約販売ページでは音声認識や言語モデルのサービスを変更できると案内されていますが、モーターの直接制御用APIは公開されていません。"
+    },
+    "firstStep": {
+      "en": "Read the integration FAQ and map your idea to speech recognition, a language model or speech synthesis. Flag any part that would require a custom gesture.",
+      "ja": "連携機能のFAQを読み、作りたい機能を音声認識、言語モデル、音声合成に分けましょう。独自のしぐさが必要な部分には印を付けておきます。"
+    },
+    "official": "https://us.figurobot.com/products/fr-nia",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 799,
+    "priceSource": "https://us.figurobot.com/products/fr-nia"
+  },
+  {
+    "id": "livingai-emo",
+    "name": "LivingAI EMO",
+    "brand": "LivingAI",
+    "category": "robot",
+    "form": "desktop",
+    "features": [
+      "robot",
+      "camera",
+      "microphone",
+      "speaker",
+      "sensors",
+      "voice",
+      "display",
+      "touch",
+      "mobile"
+    ],
+    "summary": {
+      "en": "EMO walks, turns toward sound and reacts to a pat on the head. Its face and body give two visible clues to how a desktop companion interprets a cue.",
+      "ja": "声のする方を向いたり、歩いたり、頭をなでると反応したりする卓上ロボットです。表情と体の動きを見比べると、合図をどう受け取ったかが分かります。"
+    },
+    "firstStep": {
+      "en": "On a clear surface away from edges, compare a gentle head tap with a voice cue. Note which response starts with the face and which starts with a turn.",
+      "ja": "端から離れた広い場所で、頭にそっと触れたときと声をかけたときの反応を比べましょう。表情と体の向きのどちらが先に変わるか観察します。"
+    },
+    "official": "https://living.ai/emo/",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "loona-petbot",
+    "name": "Loona Petbot",
+    "brand": "KEYi Tech",
+    "category": "robot",
+    "form": "rover",
+    "features": [
+      "robot",
+      "camera",
+      "microphone",
+      "speaker",
+      "wifi",
+      "battery",
+      "voice",
+      "sensors",
+      "touch",
+      "mobile",
+      "display"
+    ],
+    "summary": {
+      "en": "Loona pairs a color camera with a depth sensor to navigate around objects and return to its dock. Its motorized ears give the wheeled base a second way to signal attention.",
+      "ja": "カラー映像と奥行きセンサーを使い、障害物を避けて充電ドックに戻るペットロボットです。車体の向きに加えて、モーターで動く耳でも興味を示します。"
+    },
+    "firstStep": {
+      "en": "Observe a normal return to the dock from two clear starting points. Sketch the final approach each time and mark where the robot lines itself up.",
+      "ja": "障害物のない2か所から、充電ドックに戻る様子を観察しましょう。それぞれの進入経路を描き、ドックに向きを合わせた位置に印を付けます。"
+    },
+    "official": "https://keyirobot.com/products/petbot",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "robomation-hamster-s",
+    "name": "Hamster S",
+    "brand": "Robomation",
+    "category": "robot",
+    "form": "rover",
+    "features": [
+      "robot",
+      "bluetooth",
+      "mobile",
+      "block-coding"
+    ],
+    "summary": {
+      "en": "Hamster S puts a small rolling robot under the control of Scratch or Entry. Robomation documents each desktop connection separately, including the Bluetooth dongle used by Entry.",
+      "ja": "ScratchやEntryから制御できる小型の車輪型ロボットです。開発環境ごとに接続手順が用意され、Entry向けにはBluetoothアダプターの説明もあります。"
+    },
+    "firstStep": {
+      "en": "Choose one editor and check its connection indicator with the robot stationary. For Entry on Windows, follow the dongle driver instructions before plugging it in.",
+      "ja": "使うエディターを一つ選び、本体を止めたまま接続表示を確認しましょう。WindowsでEntryを使う場合は、アダプターを挿す前にドライバーの手順を確認します。"
+    },
+    "official": "https://robomation.net/?page_id=6100&lang=en",
+    "docs": "https://robomation.net/?lang=en&page_id=6124",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "sunfounder-picar-x",
+    "name": "SunFounder PiCar-X",
+    "brand": "SunFounder",
+    "category": "robot",
+    "form": "rover",
+    "features": [
+      "robot",
+      "servo",
+      "camera",
+      "sensors",
+      "ultrasonic",
+      "mobile",
+      "python"
+    ],
+    "summary": {
+      "en": "A two-axis camera lets this Raspberry Pi car look around while its wheels stay still. Line sensors and an ultrasonic module offer a second way to interpret the same course.",
+      "ja": "2軸カメラで、車体を止めたまま周囲を見渡せます。床のラインを読むセンサーと超音波センサーもあり、同じコースを違う方法で認識できます。"
+    },
+    "firstStep": {
+      "en": "Check that you have a compatible Raspberry Pi, which is sold separately. With the car stationary, compare the line sensor readings over a dark stripe and a light floor.",
+      "ja": "別売りのRaspberry Piが対応機種か確かめます。車体を止めたまま、黒い線の上と明るい床の上でラインセンサーの値を比べましょう。"
+    },
+    "official": "https://www.sunfounder.com/products/picar-x",
+    "docs": "https://docs.sunfounder.com/projects/picar-x-v20/en/latest/",
+    "repos": [
+      {
+        "url": "https://github.com/sunfounder/picar-x",
+        "role": "software"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 89.99,
+    "priceSource": "https://www.sunfounder.com/products/picar-x"
+  },
+  {
+    "id": "sunfounder-pidog",
+    "name": "SunFounder PiDog",
+    "brand": "SunFounder",
+    "category": "robot",
+    "form": "dog",
+    "features": [
+      "robot",
+      "servo",
+      "camera",
+      "sensors",
+      "touch",
+      "microphone",
+      "voice",
+      "quadruped",
+      "python"
+    ],
+    "summary": {
+      "en": "Twelve servos give this Raspberry Pi dog a moving head, legs and tail. Touch and sound inputs are useful for testing how the same gesture feels when triggered in different ways.",
+      "ja": "頭、脚、しっぽを12個のサーボで動かすRaspberry Pi用の犬型ロボットです。タッチと音で同じしぐさを呼び出し、合図による印象の違いを試せます。"
+    },
+    "firstStep": {
+      "en": "Check the separate Raspberry Pi requirement and identify each servo group in the calibration guide. Start with a touch sensor reading before linking it to motion.",
+      "ja": "別途必要なRaspberry Piの機種を確認し、調整ガイドでサーボの配置を把握します。まずタッチセンサーの値だけを読み、動作との連携はその後にしましょう。"
+    },
+    "official": "https://www.sunfounder.com/products/sunfounder-pidog-ai-robot-dog-kit",
+    "docs": "https://docs.sunfounder.com/projects/pidog/en/latest/",
+    "repos": [
+      {
+        "url": "https://github.com/sunfounder/pidog",
+        "role": "software"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "sunfounder-pisloth",
+    "name": "SunFounder PiSloth",
+    "brand": "SunFounder",
+    "category": "robot",
+    "form": "walker",
+    "features": [
+      "robot",
+      "servo",
+      "sensors",
+      "ultrasonic",
+      "python"
+    ],
+    "summary": {
+      "en": "PiSloth walks on four joints and measures distance through the two round transducers that form its eyes. The same sensor supports both following and obstacle avoidance.",
+      "ja": "4つの関節で歩き、目に見立てた丸い超音波センサーで距離を測ります。相手を追いかける動作と障害物を避ける動作に同じセンサーを使えます。"
+    },
+    "firstStep": {
+      "en": "Compare the two distance examples in the manual. Find the reading that changes the robot’s response in each before trying either on a clear floor.",
+      "ja": "説明書で追従と障害物回避の例を見比べます。動作が切り替わる距離をそれぞれ確かめてから、周囲を片付けた床で試しましょう。"
+    },
+    "official": "https://www.sunfounder.com/products/pisloth",
+    "docs": "https://docs.sunfounder.com/projects/pisloth/en/latest/",
+    "repos": [
+      {
+        "url": "https://github.com/sunfounder/pisloth",
+        "role": "software"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "arduino-alvik",
+    "name": "Arduino Alvik",
+    "brand": "Arduino",
+    "category": "robot",
+    "form": "rover",
+    "chip": "ESP32-S3 + STM32",
+    "features": [
+      "robot",
+      "sensors",
+      "touch",
+      "battery",
+      "wifi",
+      "bluetooth",
+      "usb",
+      "mobile",
+      "micropython"
+    ],
+    "summary": {
+      "en": "Alvik combines a Nano ESP32 with a color sensor, three line sensors and a forward distance sensor. The underside gives you two ways to recognize the same patch of floor.",
+      "ja": "Nano ESP32にカラーセンサー、3つのラインセンサー、前方の距離センサーを組み合わせたロボットです。底面の2種類のセンサーで同じ床を読み比べられます。"
+    },
+    "firstStep": {
+      "en": "Place a white card, a black stripe and a colored card beneath the stationary robot in turn. Compare which readings distinguish the three surfaces most clearly.",
+      "ja": "本体を動かさず、底面に白い紙、黒い線、色紙を順に当てましょう。3種類を最もはっきり区別できるのはどの測定値か比べます。"
+    },
+    "official": "https://store.arduino.cc/products/alvik",
+    "docs": "https://docs.arduino.cc/hardware/alvik/",
+    "repos": [
+      {
+        "url": "https://github.com/arduino/arduino-alvik-mpy",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "dfrobot-maqueen-plus-v2-huskylens",
+    "name": "Maqueen Plus V2 with HUSKYLENS",
+    "brand": "DFRobot",
+    "category": "robot",
+    "form": "rover",
+    "features": [
+      "robot",
+      "camera",
+      "sensors",
+      "ultrasonic",
+      "mobile",
+      "block-coding"
+    ],
+    "summary": {
+      "en": "This bundle pairs a micro:bit V2 and HUSKYLENS camera with a rover that reads a line at five positions. The camera can recognize a marker while the lower sensors follow the route.",
+      "ja": "micro:bit V2とHUSKYLENSを組み合わせたセットです。車体の底面にある5つのセンサーでラインをたどり、カメラでコース上の目印を認識する実験ができます。"
+    },
+    "firstStep": {
+      "en": "Check the AA battery version on the parts list. Use the supplied track to inspect all five line readings before adding camera decisions.",
+      "ja": "部品表で単3電池を使う構成か確かめます。まず付属のコース上で5つのセンサーの値を確認し、その後でカメラによる判定を加えましょう。"
+    },
+    "official": "https://www.dfrobot.com/product-2030.html",
+    "docs": "https://wiki.dfrobot.com/mbt0021-en",
+    "repos": [
+      {
+        "url": "https://github.com/DFRobot/pxt-DFRobot_MaqueenPlus_v20",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 131.2,
+    "priceSource": "https://www.dfrobot.com/product-2030.html"
+  },
+  {
+    "id": "makeblock-mbot2",
+    "name": "Makeblock mBot2",
+    "brand": "Makeblock",
+    "category": "robot",
+    "form": "rover",
+    "features": [
+      "robot",
+      "sensors",
+      "ultrasonic",
+      "bluetooth",
+      "mobile",
+      "python",
+      "block-coding"
+    ],
+    "summary": {
+      "en": "Also sold as mBot Neo, this CyberPi rover pairs encoder motors with a four-channel color sensor. You can move from blocks to Python in the same mBlock environment.",
+      "ja": "mBot Neoの名前でも販売されるCyberPi搭載ロボットです。回転量を測れるモーターと4チャンネルのカラーセンサーを備え、mBlockでブロックからPythonに進めます。"
+    },
+    "firstStep": {
+      "en": "Place the stopped rover across a strip of dark tape. Compare the four color readings and decide which pair tells you the tape is centered.",
+      "ja": "車輪を止めた本体の下に濃い色のテープを通します。4つの値を見比べ、テープが中央にあると判断するのに使える2つを探しましょう。"
+    },
+    "official": "https://www.makeblock.com/pages/mbot2-coding-robot",
+    "docs": "https://support.makeblock.com/hc/en-us/articles/1500006183021-What-is-mBot-Neo-mBot2",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "robotical-marty-v2",
+    "name": "Marty the Robot V2",
+    "brand": "Robotical",
+    "category": "robot",
+    "form": "humanoid",
+    "features": [
+      "robot",
+      "servo",
+      "sensors",
+      "wifi",
+      "python",
+      "block-coding"
+    ],
+    "summary": {
+      "en": "Marty can sidestep or turn on two feet. Position sensing lets you look past the finished dance and see how each joint contributes to a step.",
+      "ja": "二本足で横歩きや方向転換ができるロボットです。関節の位置を読み取れるので、ダンスの一歩にそれぞれの関節がどう関わるか調べられます。"
+    },
+    "firstStep": {
+      "en": "Open the V2 position sensing guide and find the readings for both legs. Compare their values in a neutral stance before designing a sidestep.",
+      "ja": "V2の位置検出ガイドを開き、左右の脚の測定項目を探します。横歩きの動作を作る前に、直立時の値を左右で比べてみましょう。"
+    },
+    "official": "https://robotical.io/product/marty-the-robot-v2/",
+    "docs": "https://userguides.robotical.io/martyv2/userguides/sensorsandaddons/positionsensing",
+    "repos": [
+      {
+        "url": "https://github.com/robotical/martypy",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 449,
+    "priceSource": "https://robotical.io/product/marty-the-robot-v2/"
+  },
+  {
+    "id": "robotis-turtlebot3-burger",
+    "name": "TurtleBot3 Burger",
+    "brand": "ROBOTIS",
+    "category": "robot",
+    "form": "rover",
+    "features": [
+      "robot",
+      "sensors",
+      "lidar",
+      "mobile",
+      "battery",
+      "ros",
+      "simulation"
+    ],
+    "summary": {
+      "en": "Burger is the compact TurtleBot3 with a laser scanner above its stacked plates. Its ROS simulation is a practical way to see how a stream of distances becomes a floor plan.",
+      "ja": "積み重ねたプレートの上にレーザースキャナーを載せた、小型のTurtleBot3です。ROSのシミュレーションで、距離の測定値から部屋の地図を作る流れを試せます。"
+    },
+    "firstStep": {
+      "en": "Choose the Burger model in the Gazebo tutorial. Compare one simulated scan at a corner with a scan facing a flat wall.",
+      "ja": "GazeboのチュートリアルでBurgerモデルを選びましょう。部屋の隅を向いたときと、平らな壁に正対したときのスキャンを見比べます。"
+    },
+    "official": "https://emanual.robotis.com/docs/en/platform/turtlebot3/features/",
+    "repos": [
+      {
+        "url": "https://github.com/ROBOTIS-GIT/turtlebot3",
+        "role": "software"
+      },
+      {
+        "url": "https://github.com/ROBOTIS-GIT/turtlebot3_simulations",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "turtlebot-4-standard",
+    "name": "TurtleBot 4 Standard",
+    "brand": "Clearpath Robotics",
+    "category": "robot",
+    "form": "rover",
+    "features": [
+      "robot",
+      "camera",
+      "sensors",
+      "lidar",
+      "display",
+      "mobile",
+      "usb",
+      "ros2"
+    ],
+    "summary": {
+      "en": "The Standard edition carries a 2D lidar and an OAK-D-Pro camera on a raised tower. A small display and buttons let you check the robot at the base while working with ROS 2.",
+      "ja": "Standard版はタワー部分に2D LiDARとOAK-D-Proカメラを搭載しています。ROS 2で開発しながら、車体の画面とボタンでも状態を確認できます。"
+    },
+    "firstStep": {
+      "en": "Check the tower and display against the Standard and Lite comparison. In the manual, identify the scan and camera streams for your version before planning a mapping run.",
+      "ja": "タワーと画面の有無を比較表で確認します。地図を作る前に、自分のモデルのスキャンとカメラの配信項目をマニュアルで探しましょう。"
+    },
+    "official": "https://clearpathrobotics.com/blog/2025/11/choosing-your-turtlebot-4-standard-vs-lite/",
+    "docs": "https://docs.clearpathrobotics.com/docs_robots/learning_platforms/turtlebot4/",
+    "repos": [
+      {
+        "url": "https://github.com/turtlebot/turtlebot4",
+        "role": "software"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "waveshare-ugv-rover-pi-ros2",
+    "name": "UGV Rover Pi ROS 2",
+    "brand": "Waveshare",
+    "category": "robot",
+    "form": "rover",
+    "chip": "ESP32 + Raspberry Pi",
+    "features": [
+      "robot",
+      "sensors",
+      "battery",
+      "servo",
+      "display",
+      "mobile",
+      "ros2"
+    ],
+    "summary": {
+      "en": "Six wheels support this rover, but only four provide drive. An ESP32 looks after motor control and orientation readings while a Raspberry Pi hosts the ROS 2 software.",
+      "ja": "6輪のうち4輪を駆動するローバーです。ESP32がモーター制御と姿勢の読み取りを受け持ち、Raspberry PiがROS 2のソフトウェアを実行します。"
+    },
+    "firstStep": {
+      "en": "Use the assembly chart to identify the ROS 2 configuration and the installed Pi. Trace the orientation sensor to the ESP32 in the controller diagram.",
+      "ja": "組立表でROS 2用の構成と搭載されているPiの機種を確認します。制御系の図で姿勢センサーからESP32までの経路を追ってみましょう。"
+    },
+    "official": "https://www.waveshare.com/product/robotics/ugv-rover.htm",
+    "docs": "https://www.waveshare.com/wiki/UGV_Rover_PI_ROS2",
+    "repos": [
+      {
+        "url": "https://github.com/waveshareteam/ugv_rpi",
+        "role": "examples"
+      },
+      {
+        "url": "https://github.com/waveshareteam/ugv_ws",
+        "role": "software"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "robotis-openmanipulator-x",
+    "name": "OpenMANIPULATOR-X",
+    "brand": "ROBOTIS",
+    "category": "robot",
+    "form": "arm",
+    "features": [
+      "robot",
+      "servo",
+      "gripper",
+      "ros",
+      "simulation"
+    ],
+    "summary": {
+      "en": "Four joints position the arm and a fifth opens the gripper. ROBOTIS lists a 380 mm reach and publishes dimensions for planning a small pick-and-place station.",
+      "ja": "4つの関節でアームを動かし、5つ目でグリッパーを開閉します。公称リーチは380 mmで、公開された寸法図を使って卓上での搬送作業を計画できます。"
+    },
+    "firstStep": {
+      "en": "Draw the base and two pickup positions to scale. Check the gripper opening against the width of each object before testing the layout in simulation.",
+      "ja": "台座と2か所の受け取り位置を縮尺どおりに描きます。つかむ物の幅とグリッパーの開き幅を比べてから、シミュレーションで配置を試しましょう。"
+    },
+    "official": "https://emanual.robotis.com/docs/en/platform/openmanipulator_x/overview/",
+    "docs": "https://emanual.robotis.com/docs/en/platform/openmanipulator_x/specification/",
+    "repos": [
+      {
+        "url": "https://github.com/ROBOTIS-GIT/open_manipulator",
+        "role": "software"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "waveshare-roarm-m2-s",
+    "name": "Waveshare RoArm-M2-S",
+    "brand": "Waveshare",
+    "category": "robot",
+    "form": "arm",
+    "chip": "ESP32",
+    "features": [
+      "robot",
+      "servo",
+      "gripper",
+      "wifi",
+      "ros2"
+    ],
+    "summary": {
+      "en": "The RoArm-M2-S pairs a four-axis mechanism with two drives at the shoulder. Its ESP32 web controls expose both individual joint angles and the position of the tip.",
+      "ja": "肩に2つの駆動部を備えた4自由度のアームです。ESP32の操作画面では、関節ごとの角度と先端の位置の両方を扱えます。"
+    },
+    "firstStep": {
+      "en": "Find the joint and coordinate controls in the manual. Sketch how the tip would move if just the shoulder angle changed, keeping the other joints fixed.",
+      "ja": "説明書で関節角と座標の操作画面を探します。ほかの関節は固定したまま肩の角度だけを変えると、先端がどのような軌跡を描くか考えてみましょう。"
+    },
+    "official": "https://www.waveshare.com/product/robotics/robot-arm-control/roarm-m2-s.htm",
+    "docs": "https://www.waveshare.com/wiki/RoArm-M2-S",
+    "repos": [
+      {
+        "url": "https://github.com/waveshareteam/roarm_m2",
+        "role": "firmware"
+      },
+      {
+        "url": "https://github.com/waveshareteam/roarm_ws",
+        "role": "software"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "so-101-follower",
+    "name": "SO-101 Follower Arm",
+    "brand": "The Robot Studio",
+    "category": "robot",
+    "form": "arm",
+    "features": [
+      "robot",
+      "servo",
+      "usb",
+      "gripper",
+      "3d-printing",
+      "python"
+    ],
+    "summary": {
+      "en": "The SO-101 follower copies movements from a separate leader arm. Its six motors share one gear ratio, while the hand-operated leader uses a mix of ratios.",
+      "ja": "手元で動かすリーダーアームの動作を再現する追従用のアームです。フォロワーのモーター6個はすべて同じ減速比で、リーダー側は関節によって減速比が異なります。"
+    },
+    "firstStep": {
+      "en": "Choose the follower tab in the assembly guide and compare the six motor labels with the gearing table before fitting any printed parts.",
+      "ja": "組立ガイドのフォロワー側を選び、3Dプリントした部品を取り付ける前に6個のモーターの表示を減速比の表と照合しましょう。"
+    },
+    "official": "https://github.com/TheRobotStudio/SO-ARM100",
+    "docs": "https://huggingface.co/docs/lerobot/main/en/so101",
+    "repos": [
+      {
+        "url": "https://github.com/TheRobotStudio/SO-ARM100",
+        "role": "hardware"
+      },
+      {
+        "url": "https://github.com/huggingface/lerobot",
+        "role": "software"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "lekiwi",
+    "name": "LeKiwi",
+    "brand": "SIGRobotics UIUC",
+    "category": "robot",
+    "form": "rover",
+    "features": [
+      "robot",
+      "servo",
+      "camera",
+      "gripper",
+      "mobile",
+      "python"
+    ],
+    "summary": {
+      "en": "LeKiwi mounts a follower arm on a base with three driven wheels. A single motor controller handles both, so reaching for an object can involve moving the whole base as well as the arm.",
+      "ja": "3つの駆動輪を備えた台車に追従用のアームを載せ、1枚の基板で両方を制御します。アームを伸ばすだけでは届かない場所へも、台車を移動させて近づけます。"
+    },
+    "firstStep": {
+      "en": "Use the motor diagram to separate the six arm joints from the three wheel motors. Check whether your build follows the wired or onboard-computer instructions.",
+      "ja": "モーターの配置図で、アームの6つの関節と3つの車輪を区別します。自分の構成が有線接続版か、車載コンピューター版かも確認しましょう。"
+    },
+    "official": "https://github.com/SIGRobotics-UIUC/LeKiwi",
+    "docs": "https://huggingface.co/docs/lerobot/lekiwi",
+    "repos": [
+      {
+        "url": "https://github.com/SIGRobotics-UIUC/LeKiwi",
+        "role": "hardware"
+      },
+      {
+        "url": "https://github.com/huggingface/lerobot",
+        "role": "software"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "elephant-mycobot-280-pi",
+    "name": "myCobot 280 Pi 2023",
+    "brand": "Elephant Robotics",
+    "category": "robot",
+    "form": "arm",
+    "features": [
+      "robot",
+      "servo",
+      "python",
+      "ros2"
+    ],
+    "summary": {
+      "en": "A Raspberry Pi 4B inside the base runs Python programs for this six-axis desktop arm. The Pi version can run a project locally, leaving the rest of the desk free for a camera or fixtures.",
+      "ja": "台座に内蔵されたRaspberry Pi 4BでPythonを実行できる6軸アームです。本体だけでプログラムを動かせるので、卓上にカメラや治具を置く余裕ができます。"
+    },
+    "firstStep": {
+      "en": "Confirm the 280 Pi 2023 label and open the matching Python guide. Locate the joint-angle readout and compare its order with the numbered axes in the diagram.",
+      "ja": "280 Pi 2023の型番を確認し、対応するPythonガイドを開きます。関節角の読み取り順を、図にある軸の番号と照合しましょう。"
+    },
+    "official": "https://shop.elephantrobotics.com/products/mycobot-pi-worlds-smallest-and-lightest-six-axis-collaborative-robot",
+    "docs": "https://docs.elephantrobotics.com/docs/mycobot_280_pi_en/1-ProductInformation/1.ProductIntroduction/1-ProductIntroduction.html",
+    "repos": [
+      {
+        "url": "https://github.com/elephantrobotics/pymycobot",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 799,
+    "priceSource": "https://shop.elephantrobotics.com/products/mycobot-pi-worlds-smallest-and-lightest-six-axis-collaborative-robot"
+  },
+  {
+    "id": "niryo-ned2",
+    "name": "Niryo Ned2",
+    "brand": "Niryo",
+    "category": "robot",
+    "form": "arm",
+    "features": [
+      "robot",
+      "gripper",
+      "simulation",
+      "python",
+      "ros2",
+      "block-coding"
+    ],
+    "summary": {
+      "en": "Ned2 is a six-axis teaching arm with interchangeable tools. You can plan the same movement in blocks and Python, then see what a different gripper changes at the pickup point.",
+      "ja": "先端の工具を交換できる学習用の6軸アームです。同じ動きをブロックとPythonで表現し、グリッパーを替えたときにつかむ位置がどう変わるかを調べられます。"
+    },
+    "firstStep": {
+      "en": "Open the Niryo Studio simulation guide and lay out a pickup and drop-off point. Check the clearance between them with the intended tool selected.",
+      "ja": "Niryo Studioのシミュレーションガイドを開き、つかむ位置と置く位置を決めましょう。使う工具を選び、移動中に周囲とぶつからないか確認します。"
+    },
+    "official": "https://www.niryo.com/product/educational-desktop-robotic-arm/",
+    "docs": "https://docs.niryo.com/robots/ned2/article/",
+    "repos": [
+      {
+        "url": "https://github.com/NiryoRobotics/ned_ros",
+        "role": "software"
+      },
+      {
+        "url": "https://github.com/NiryoRobotics/pyniryo",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "hiwonder-tonypi",
+    "name": "Hiwonder TonyPi",
+    "brand": "Hiwonder",
+    "category": "robot",
+    "form": "humanoid",
+    "features": [
+      "robot",
+      "servo",
+      "camera",
+      "python"
+    ],
+    "summary": {
+      "en": "TonyPi couples an 18-axis humanoid body with a Raspberry Pi 5 and a head-mounted camera. The color tracking and soccer examples show how a target in the image can guide a step.",
+      "ja": "18自由度の人型ロボットにRaspberry Pi 5と頭部カメラを搭載しています。色の追跡やサッカーの作例で、画面上の目標位置と足運びの関係を学べます。"
+    },
+    "firstStep": {
+      "en": "Start with two still views of a colored ball. Identify its center in each image and compare the result with the tracking tutorial before enabling movement.",
+      "ja": "色の付いたボールを2つの位置で撮影します。各画像でボールの中心を探し、追跡の作例と見比べてから歩行に進みましょう。"
+    },
+    "official": "https://www.hiwonder.com/products/tonypi",
+    "docs": "https://wiki.hiwonder.com/projects/TonyPi_Pro/en/latest/",
+    "repos": [
+      {
+        "url": "https://github.com/Hiwonder/TonyPi",
+        "role": "software"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 599.99,
+    "priceSource": "https://www.hiwonder.com/products/tonypi"
+  },
+  {
+    "id": "hiwonder-armpi-fpv",
+    "name": "Hiwonder ArmPi FPV",
+    "brand": "Hiwonder",
+    "category": "robot",
+    "form": "arm",
+    "features": [
+      "robot",
+      "servo",
+      "camera",
+      "gripper",
+      "python",
+      "ros"
+    ],
+    "summary": {
+      "en": "This six-axis arm gives the operator a wide-angle camera view near the gripper. Its Raspberry Pi runs the OpenCV examples for sorting objects by color.",
+      "ja": "グリッパー付近の広角カメラで手元を確認できる6自由度のアームです。Raspberry PiでOpenCVを使い、色ごとに物を仕分ける作例を試せます。"
+    },
+    "firstStep": {
+      "en": "Compare two colored blocks in a still camera frame. Check the color masks under your work light before connecting the detection result to a pickup action.",
+      "ja": "カメラの静止画で色の違うブロックを2つ見比べます。実際の作業灯の下で色を正しく分離できてから、つかむ動作と連携させましょう。"
+    },
+    "official": "https://www.hiwonder.com/products/armpi-fpv",
+    "docs": "https://wiki.hiwonder.com/projects/ArmPi_FPV/en/latest/",
+    "repos": [
+      {
+        "url": "https://github.com/Hiwonder/ArmPi-FPV",
+        "role": "software"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 299.99,
+    "priceSource": "https://www.hiwonder.com/products/armpi-fpv"
+  }
+]

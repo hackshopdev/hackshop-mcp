@@ -41,3 +41,6 @@
 .directory a > span { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
 .directoryThumb.directoryThumb { flex: 0 0 72px; width: 72px; height: 72px; aspect-ratio: 1 / 1; border-radius: 10px; }
 .directoryThumb.directoryThumb img { padding: 0; object-fit: cover; }
+
+.artThumb { object-fit:cover; width:72px; height:72px; flex:none; border-radius:10px; }
+.resources { border-block:1px solid var(--hs-line); padding:12px 0; margin:24px 0; }

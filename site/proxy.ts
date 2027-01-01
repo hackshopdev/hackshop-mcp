@@ -1,5 +1,6 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { qaVisit } from "./lib/analytics-context";
 import { clerkEnabled } from "./lib/auth-config";
 import { japaneseRedirectTarget, japaneseTwinPath, LANGUAGE_COOKIE } from "./lib/lang/japanese-redirect";
 import {
@@ -11,16 +12,26 @@ import {
 // Agent-discovery files are static and never run our analytics JS, so this is
 // the only place their traffic is visible.
 function trackAgentFile(request: NextRequest, event: NextFetchEvent): void {
-  const path = request.nextUrl.pathname;
+  const { pathname } = request.nextUrl;
+  // Record one fixed route per format. Unknown IDs and query text stay private.
+  const path = pathname.startsWith("/api/directory/")
+    ? (pathname.endsWith(".md") ? "/api/directory/{id}.md" : "/api/directory/{id}.json")
+    : pathname;
   if (
     path !== "/llms.txt" &&
     path !== "/llms-full.txt" &&
     path !== "/agents.md" &&
+    path !== "/directory.md" &&
+    path !== "/api/directory" &&
+    !path.startsWith("/api/directory/") &&
     !path.startsWith("/.well-known/")
   ) {
     return;
   }
 
+  if (["dnt", "sec-gpc", "x-hackshop-opt-out"].some((key) => request.headers.get(key) === "1")) return;
+  const qa = request.headers.get("x-hackshop-qa") === "1" ||
+    qaVisit(request.nextUrl.searchParams, request.headers.get("user-agent") ?? "");
   event.waitUntil(
     captureServerEvent({
       event: "agent_file_requested",
@@ -29,6 +40,8 @@ function trackAgentFile(request: NextRequest, event: NextFetchEvent): void {
         path,
         client_family: classifyUserAgent(request.headers.get("user-agent")),
         surface: "agent_files",
+        qa_traffic: qa,
+        ...(qa ? { is_internal: true, pb_traffic_type: "qa" } : {}),
       },
     }),
   );
@@ -85,6 +98,7 @@ export const config = {
     "/llms.txt",
     "/llms-full.txt",
     "/agents.md",
+    "/directory.md",
     "/.well-known/:path*",
     "/((?!_next|mcp(?:/|$)|api/plan(?:/|$)|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
   ],

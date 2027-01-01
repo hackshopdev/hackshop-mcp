@@ -1,14 +1,27 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { STUDIO_PRESETS, createStudio, type Studio } from "@/lib/models/studio";
 import { frameFor, refitOffset } from "@/lib/models/fit-viewer";
 import styles from "./bench.module.css";
+import type { GallerySession } from "./GalleryTools";
+import galleryStyles from "./GalleryTools.module.css";
 
-export default function BenchViewer({ file, folder, label, ja = false, gallery = false }: { file: string; folder: string; label: string; ja?: boolean; gallery?: boolean }) {
+const GalleryTools = dynamic(() => import("./GalleryTools"), { ssr: false });
+
+type Props = { file: string; folder: string; label: string; ja?: boolean; gallery?: boolean; deviceId?: string };
+
+export default function BenchViewer(props: Props) {
+  // Switching gallery deep links must also discard inspection and download state.
+  return <Viewer key={props.gallery ? [props.file, props.folder, props.ja].join(":") : undefined} {...props} />;
+}
+
+function Viewer({ file, folder, label, ja = false, gallery = false, deviceId = folder }: Props) {
+  const [session, setSession] = useState<GallerySession>();
   const container = useRef<HTMLDivElement>(null);
   const [message, setMessage] = useState(ja ? "モデルを読み込み中…" : "Loading assembly…");
   useEffect(() => {
@@ -17,7 +30,8 @@ export default function BenchViewer({ file, folder, label, ja = false, gallery =
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
     catch { setMessage(ja ? "このブラウザーは3D表示に対応していません。動画を再生するか、モデルをダウンロードしてください。" : "3D is unavailable in this browser. Use the video or download the model."); return; }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const touchGallery = gallery && window.matchMedia("(pointer: coarse)").matches;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, touchGallery ? 1.5 : 2));
     host.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 1000);
@@ -28,7 +42,42 @@ export default function BenchViewer({ file, folder, label, ja = false, gallery =
     let fit: ((aspect: number) => number) | undefined;
     let previousFit = 1;
     let disposed = false;
-    function draw() { studio?.beforeRender(); renderer.render(scene, camera); }
+    let linePreview: (() => void) | null = null;
+    let orbitFrame = 0;
+    let changed = true;
+    function draw() {
+      if (orbitFrame) cancelAnimationFrame(orbitFrame);
+      orbitFrame = 0;
+      if (disposed) return;
+      if (linePreview) { linePreview(); return; }
+      studio?.beforeRender();
+      // Orbiting these static illustrations changes only the camera. Rebuild
+      // the light's shadow map when a shape moves, not on every pointer event.
+      if (gallery && changed) {
+        renderer.shadowMap.autoUpdate = false;
+        renderer.shadowMap.needsUpdate = true;
+        changed = false;
+      }
+      renderer.render(scene, camera);
+    }
+    function onOrbit() {
+      if (!gallery) draw();
+      else if (!orbitFrame) orbitFrame = requestAnimationFrame(draw);
+    }
+    function paused() {
+      if (!disposed) setMessage(ja ? "3D表示を一時停止しています。動画やモデルのダウンロードもご利用ください。" : "3D paused. You can still open the video or download the model.");
+    }
+    function restore() {
+      if (disposed || !studio) return;
+      studio.rebuild();
+      changed = true;
+      draw();
+      setMessage("");
+    }
+    if (gallery) {
+      renderer.domElement.addEventListener("webglcontextlost", paused);
+      renderer.domElement.addEventListener("webglcontextrestored", restore);
+    }
     function resize() {
       if (!host || !fit || disposed) return;
       const { width, height } = host.getBoundingClientRect();
@@ -40,17 +89,22 @@ export default function BenchViewer({ file, folder, label, ja = false, gallery =
       const offset = camera.position.clone().sub(controls.target);
       camera.position.copy(controls.target).add(refitOffset(offset, previousFit, nextFit, radius));
       previousFit = nextFit;
-      // A changed orbit already draws through the controls' change listener.
-      if (!controls.update()) draw();
+      // Non-gallery controls draw synchronously through their change listener.
+      if (!controls.update() || gallery) draw();
     }
     const observer = new ResizeObserver(resize);
     observer.observe(host);
-    controls.addEventListener("change", draw);
+    controls.addEventListener("change", onOrbit);
     function onKey(e: KeyboardEvent) {
-      if (!["ArrowLeft", "ArrowRight", "+", "=", "-"].includes(e.key)) return;
+      const pitch = gallery && (e.key === "ArrowUp" || e.key === "ArrowDown");
+      if (!pitch && !["ArrowLeft", "ArrowRight", "+", "=", "-"].includes(e.key)) return;
       e.preventDefault();
       const offset = camera.position.clone().sub(controls.target);
-      if (e.key.startsWith("Arrow")) offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), e.key === "ArrowLeft" ? -.2 : .2);
+      if (pitch) {
+        const pose = new THREE.Spherical().setFromVector3(offset);
+        pose.phi += e.key === "ArrowUp" ? -.2 : .2;
+        offset.setFromSpherical(pose.makeSafe());
+      } else if (e.key.startsWith("Arrow")) offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), e.key === "ArrowLeft" ? -.2 : .2);
       else offset.setLength(THREE.MathUtils.clamp(offset.length() * (e.key === "-" ? 1.12 : .89), radius * 1.25, radius * 8));
       camera.position.copy(controls.target).add(offset);
       controls.update();
@@ -72,7 +126,10 @@ export default function BenchViewer({ file, folder, label, ja = false, gallery =
       const bounds = new THREE.Box3().setFromObject(model, true);
       const sphere = bounds.getBoundingSphere(new THREE.Sphere());
       radius = sphere.radius;
-      studio = createStudio(renderer, scene, { ...STUDIO_PRESETS.recipe, center: sphere.center, radius, floorY: bounds.min.y, subject: model });
+      studio = createStudio(renderer, scene, {
+        ...STUDIO_PRESETS.recipe, center: sphere.center, radius, floorY: bounds.min.y, subject: model,
+        ...(touchGallery ? { contactShadow: { resolution: 256 } } : {}),
+      });
       controls.target.copy(sphere.center);
       const direction = folder === "counter" ? new THREE.Vector3(-.19, .32, 1) : new THREE.Vector3(.68, .38, 1);
       const size = bounds.getSize(new THREE.Vector3());
@@ -90,11 +147,42 @@ export default function BenchViewer({ file, folder, label, ja = false, gallery =
       previousFit = home;
       camera.position.copy(sphere.center).addScaledVector(direction.normalize(), home);
       resize();
+      if (gallery) {
+        setSession({
+          model, bounds, renderer, camera,
+          preview(fn) { linePreview = fn; draw(); },
+          frame(extent, mode) {
+            if (disposed || extent.isEmpty()) return;
+            const next = extent.getBoundingSphere(new THREE.Sphere());
+            const offset = camera.position.clone().sub(controls.target);
+            const zoom = mode === "space" ? offset.length() / previousFit : 1;
+            const back = mode === "reset" ? direction.clone() : offset.normalize();
+            radius = Math.max(next.radius, 1e-7);
+            camera.near = radius / 100;
+            camera.far = radius * 60;
+            camera.updateProjectionMatrix();
+            controls.minDistance = radius * 1.25;
+            controls.maxDistance = radius * 8;
+            controls.target.copy(next.center);
+            fit = frameFor(extent.getSize(new THREE.Vector3()), back, camera.fov, radius * 3.35);
+            previousFit = fit(camera.aspect);
+            camera.position.copy(next.center).addScaledVector(back, previousFit * zoom);
+            studio?.frame({ center: next.center, radius, floorY: extent.min.y });
+            changed = true;
+            controls.update();
+            draw();
+          },
+        });
+      }
       setMessage("");
     }, undefined, () => { if (!disposed) setMessage(ja ? "3Dモデルを読み込めませんでした。動画を再生するか、モデルをダウンロードしてください。" : "The model could not load. Use the video or download the model."); });
     return () => {
       disposed = true;
       observer.disconnect();
+      cancelAnimationFrame(orbitFrame);
+      controls.removeEventListener("change", onOrbit);
+      renderer.domElement.removeEventListener("webglcontextlost", paused);
+      renderer.domElement.removeEventListener("webglcontextrestored", restore);
       host.removeEventListener("keydown", onKey);
       controls.dispose();
       studio?.dispose();
@@ -106,8 +194,13 @@ export default function BenchViewer({ file, folder, label, ja = false, gallery =
       renderer.domElement.remove();
     };
   }, [file, folder, ja, gallery]);
-  return <>
+  const viewer = <>
     <div ref={container} className={styles.viewer} tabIndex={0} aria-label={ja ? `${label}の3Dモデル。ドラッグか矢印キーで回転、プラスとマイナスで拡大縮小できます。` : `${label} 3D model. Drag to rotate, use arrow keys to turn and plus or minus to zoom.`} />
     {message && <span role="status" className={styles.notice}>{message}</span>}
   </>;
+  if (!gallery) return viewer;
+  return <article className={galleryStyles.inspector} data-gallery-inspector="" aria-label={label}>
+    <div className={galleryStyles.canvas}>{viewer}</div>
+    {session && <GalleryTools session={session} deviceId={deviceId} label={label} ja={ja} />}
+  </article>;
 }
