@@ -277,3 +277,13 @@ it("gives Japanese readers a direct route to the question they searched for", ()
     expect(nav.guideChoice(starter, href)).toEqual({ locale: "ja", guide: "starter", choice });
   }
 });
+
+it.each(["gadgets", "models", "devices", "inside_hackshop"])("preserves fixed directory campaign %s while omitting arbitrary content", campaign => {
+  const win = browser("/ja/models/brilliant-labs-halo?utm_source=x&utm_campaign=" + campaign + "&utm_content=private#drawing=microdisplay");
+  track("board_drawing_opened", { entry: "link", locale: "ja" });
+  expect(privacy.googleAddress(win.location)).toBe("https://www.hackshop.dev/ja/models/brilliant-labs-halo?utm_source=x&utm_campaign=" + campaign);
+  win.location.href = "https://www.hackshop.dev/ja/gadgets";
+  track("directory_device_opened", { entry: "card" });
+  expect(win.gtag.mock.calls[1][2]).toMatchObject({ first_source: "x", first_campaign: campaign, latest_campaign: campaign, entry: "card" });
+  expect(JSON.stringify(win.gtag.mock.calls)).not.toMatch(/private|microdisplay/);
+});

@@ -1,4 +1,6 @@
 import { track } from "../analytics";
+import { canMeasure } from "../analytics-context";
+import type { DirectoryCard } from "../directory-ui";
 
 type Locale = "en" | "ja";
 
@@ -38,6 +40,77 @@ export function observeDirectoryGrid(
     reported.current = true;
     track("directory_grid_viewed", { locale, count });
   });
+}
+
+// One shared observer per public result set. Count an item once per directory
+// visit after half its link has been visible for one continuous foreground second.
+// Resolve every field from catalog data. A DOM attribute is never an event value.
+export function observeDirectoryCards(
+  grid: HTMLUListElement, cards: readonly Pick<DirectoryCard, "id" | "form" | "hasModel" | "build">[],
+  locale: Locale, reported: Set<string>,
+) {
+  if (!canMeasure() || typeof IntersectionObserver === "undefined" || !cards.length) return;
+  const byId = new Map(cards.map((card, i) => [card.id, { card, position: i + 1 }]));
+  const visible = new Set<Element>();
+  const pending = new Map<Element, ReturnType<typeof setTimeout>>();
+  let stopped = false;
+  function eligible(target: Element) {
+    return !stopped && document.visibilityState === "visible" && publicSurface() === "directory"
+      && grid.isConnected && grid.contains(target) && !target.closest("[data-private], [hidden], [inert]")
+      && !document.querySelector("dialog[open]");
+  }
+  function cancel(target: Element) {
+    clearTimeout(pending.get(target));
+    pending.delete(target);
+  }
+  function schedule(target: Element) {
+    if (pending.has(target) || !eligible(target)) return;
+    const item = byId.get(target.getAttribute("data-directory-open") || "");
+    if (!item || reported.has(item.card.id)) return;
+    const { card, position } = item;
+    pending.set(target, setTimeout(() => {
+      pending.delete(target);
+      if (!visible.has(target) || !eligible(target) || reported.has(card.id)
+          || target.getAttribute("data-directory-open") !== card.id || !canMeasure()) return;
+      reported.add(card.id);
+      visible.delete(target);
+      observer.unobserve(target);
+      track("directory_card_viewed", {
+        locale, device_id: card.id, device_form: card.form, card_position: position,
+        has_model: card.hasModel, has_build: card.build,
+      });
+    }, 1000));
+  }
+  const observer = new IntersectionObserver(entries => {
+    if (stopped) return;
+    for (const { target, isIntersecting, intersectionRatio } of entries) {
+      if (isIntersecting && intersectionRatio >= 0.5) {
+        visible.add(target);
+        schedule(target);
+      } else {
+        visible.delete(target);
+        cancel(target);
+      }
+    }
+  }, { threshold: 0.5 });
+  function visibilityChanged() {
+    for (const target of visible) {
+      cancel(target);
+      if (document.visibilityState === "visible") schedule(target);
+    }
+  }
+  for (const target of grid.querySelectorAll("a[data-directory-open]")) {
+    const id = target.getAttribute("data-directory-open");
+    if (id && byId.has(id) && !reported.has(id)) observer.observe(target);
+  }
+  document.addEventListener("visibilitychange", visibilityChanged);
+  return () => {
+    stopped = true;
+    observer.disconnect();
+    document.removeEventListener("visibilitychange", visibilityChanged);
+    for (const target of pending.keys()) cancel(target);
+    visible.clear();
+  };
 }
 
 // Only static catalog and guide pages host public model viewers. Never derive
