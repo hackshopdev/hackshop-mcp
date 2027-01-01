@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { BufferGeometry, Float32BufferAttribute, Mesh } from "three";
-import { guideFrames, motionDetail } from "../site/scripts/robot-guides/guide-frames.js";
+import { guideFrames, motionDetail, waitForModelView } from "../site/scripts/robot-guides/guide-frames.js";
 
 describe("standalone guide camera and model", () => {
   it("batches synchronous camera, orbit and shadow changes without delaying a single manual update", () => {
@@ -22,6 +22,46 @@ describe("standalone guide camera and model", () => {
     frames.paint();
     expect(paint).toHaveBeenCalledTimes(3);
   });
+  it("starts immediately for a visible model without installing a watcher", () => {
+    expect(waitForModelView({ hidden: false, closest: () => null })).toBeUndefined();
+  });
+
+  it("waits for both the drawing and the experiment to close before starting WebGL", async () => {
+    const main = { hidden: true };
+    const canvas = { hidden: true, closest: () => main };
+    const start = vi.fn();
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    let change!: () => void;
+    vi.stubGlobal("MutationObserver", class {
+      constructor(fn: () => void) { change = fn; }
+      observe = observe;
+      disconnect = disconnect;
+    });
+    try {
+      const ready = Promise.resolve(waitForModelView(canvas)).then(start);
+      expect(observe.mock.calls.map(([target]) => target)).toEqual([canvas, main]);
+      expect(observe.mock.calls.every(([, opts]) => opts.attributeFilter.join() === "hidden")).toBe(true);
+      canvas.hidden = false;
+      change();
+      await Promise.resolve();
+      expect(start).not.toHaveBeenCalled();
+      expect(disconnect).not.toHaveBeenCalled();
+      main.hidden = false;
+      canvas.hidden = true;
+      change();
+      await Promise.resolve();
+      expect(start).not.toHaveBeenCalled();
+      canvas.hidden = false;
+      change();
+      await ready;
+      expect(start).toHaveBeenCalledTimes(1);
+      expect(disconnect).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("skips all hidden 3D draws while reading a drawing, then paints the latest view once", () => {
     const canvas = { hidden: false };
     const draw = vi.fn();
