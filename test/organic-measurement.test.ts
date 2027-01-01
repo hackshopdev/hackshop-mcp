@@ -199,6 +199,16 @@ it("recognizes a ChatGPT referral with the standard tagged source and no Referer
   expect(gtag.mock.calls[0][2]).toMatchObject({ first_source:"chatgpt",latest_source:"chatgpt" });
 });
 
+it("retains the fixed share campaign when a reader follows a Muse example link", () => {
+  const win = browser("/ja/use-cases/muse-assistant?utm_source=hackshop_share&utm_medium=referral&utm_campaign=muse_example#reply-charm");
+  track("muse_example_viewed");
+  expect(win.gtag.mock.calls[0][2]).toMatchObject({
+    first_source: "hackshop_share", first_campaign: "muse_example",
+    latest_source: "hackshop_share", latest_campaign: "muse_example",
+  });
+  expect(JSON.stringify(win.gtag.mock.calls)).not.toContain("#reply-charm");
+});
+
 it("recognizes each catalog purchase URL without counting vendor docs", async () => {
   const catalog = (await import("../catalog.json")).default;
   for (const row of catalog) {

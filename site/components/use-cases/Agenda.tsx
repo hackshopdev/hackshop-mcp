@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { track } from "@/lib/analytics";
-import { AGENDA_LIMIT, agendaRows, dayHeading, fitsAgenda } from "@/lib/use-cases/agenda";
+import { AGENDA_LIMIT, AGENDA_PREVIEW, agendaRows, dayHeading, fitsAgenda } from "@/lib/use-cases/agenda";
 import type { Locale } from "@/lib/ui/nav";
 import s from "./agenda.module.css";
 
@@ -34,10 +34,9 @@ export function Agenda({ locale }: { locale: Locale }) {
 
   return (
     <section className={s.demo} id="sample" aria-labelledby="sample-heading">
-      <div className={s.tools}>
-        <h2 id="sample-heading">{ja ? "予定表を試し刷りする" : "Try a one-day agenda"}</h2>
-        <p>{ja ? "紙幅を選ぶと見本が変わります。印刷画面でも同じ用紙を選び、左右が切れないか確認してください。"
-          : "Choose a layout, then match the paper in your print dialog. Check both edges before printing."}</p>
+      <div className={s.picker}>
+        <h2 id="sample-heading">{ja ? "予定表の紙幅を比べる" : "Try a one-day agenda"}</h2>
+        <p>{AGENDA_PREVIEW[locale]}</p>
         <fieldset className={s.formats} data-agenda-preview="yes">
           <legend>{ja ? "用紙の幅" : "Paper layout"}</legend>
           {options.map(value => (
@@ -50,6 +49,18 @@ export function Agenda({ locale }: { locale: Locale }) {
             </label>
           ))}
         </fieldset>
+      </div>
+      <div id="agenda-preview" className={s.stage} tabIndex={-1} data-paper={mode}>
+        <div className={s.sheet + " ph-no-capture"} data-agenda-sheet={mode} data-private>
+          <div className={s.topline}>{own ? (ja ? "予定メモ" : "AGENDA") : (ja ? "見本" : "SAMPLE")}</div>
+          <h3>{dayHeading(day, locale)}</h3>
+          {rows.length ? <ol>{rows.map(({ time, label }, i) =>
+            <li key={i}>{time && <strong>{time}</strong>}<span>{label}</span></li>
+          )}</ol> : <p>{ja ? "予定を入力してください。" : "Add a line to print."}</p>}
+          <div className={s.notes}>{ja ? "メモ" : "Notes"}</div>
+        </div>
+      </div>
+      <div className={s.tools}>
         <details className={s.edit}>
           <summary>{ja ? "日付や予定を編集する" : "Edit the date and events"}</summary>
           <label htmlFor="agenda-day">{ja ? "日付（任意）" : "Date (optional)"}</label>
@@ -81,21 +92,15 @@ export function Agenda({ locale }: { locale: Locale }) {
           <input type="checkbox" data-agenda-hide checked={hide} onChange={e => setHide(e.currentTarget.checked)} />
           {ja ? "予定名を「予定あり」にして印刷する" : "Replace event names with “Busy” on the printout"}
         </label>
+        {(own || day || hide) && <a href="#agenda-preview" className={s.review}>
+          {ja ? "変更をプレビュー" : "Review changes"} <span aria-hidden="true">↑</span>
+        </a>}
         <button type="button" className={s.print} onClick={print} disabled={!rows.length} data-print-agenda>
           {ja ? "印刷・PDF保存の画面を開く" : "Print or save as PDF"} <span aria-hidden="true">↗</span>
         </button>
         {warning && <p role="alert">{ja ? "ブラウザの印刷メニューからお試しください。" : "Try the Print command in your browser menu."}</p>}
-        <p className={s.note}>{ja ? "カレンダー連携は不要です。レシート幅はレイアウトの目安です。" : "No calendar connection needed. Receipt widths are layout previews."}</p>
-      </div>
-      <div className={s.stage} data-paper={mode}>
-        <div className={s.sheet + " ph-no-capture"} data-agenda-sheet={mode} data-private>
-          <div className={s.topline}>{own ? (ja ? "予定メモ" : "AGENDA") : (ja ? "見本" : "SAMPLE")}</div>
-          <h3>{dayHeading(day, locale)}</h3>
-          {rows.length ? <ol>{rows.map(({ time, label }, i) =>
-            <li key={i}>{time && <strong>{time}</strong>}<span>{label}</span></li>
-          )}</ol> : <p>{ja ? "予定を入力してください。" : "Add a line to print."}</p>}
-          <div className={s.notes}>{ja ? "メモ" : "Notes"}</div>
-        </div>
+        <p className={s.note}>{ja ? "紙幅は目安です。印刷する場合は、印刷画面でも用紙を選び、余白とページ数を確認してください。"
+          : "Widths are approximate. If you print, match your paper in the print dialog and check the margins and page count."}</p>
       </div>
     </section>
   );

@@ -1537,6 +1537,7 @@
                   "id": { "type": "string" },
                   "kind": { "type": "string", "enum": ["preview", "setup", "comparison", "sound_test"] },
                   "label": { "$ref": "#/components/schemas/DirectoryText" },
+                  "note": { "$ref": "#/components/schemas/DirectoryText", "description": "What a browser demo can show and what requires a separate action." },
                   "page_url": { "type": "string", "format": "uri" },
                   "page_url_ja": { "type": "string", "format": "uri" }
                 }

@@ -1,7 +1,9 @@
+import { replyScope } from "../ui/first-examples";
 import { pageMetadata } from "../page-metadata";
 import { SEO_SITE_URL } from "../seo-schema";
 import type { Locale } from "../ui/nav";
 import { useCaseFor, type UseCase, type UseSlug } from "../uses/data";
+import { AGENDA_PREVIEW } from "./agenda";
 import { REPLIES, REPLIES_ADDED } from "./replies";
 import { USE_CASE_SLUGS, type UseCaseSlug } from "./slugs";
 
@@ -30,7 +32,7 @@ type Guide = {
   next: Destination[];
 };
 const link = (href: string, en: string, ja: string, jaHref?: string): Destination => ({ href, label: t(en, ja), jaHref });
-const sample = link("/use-cases/print-your-calendar#sample", "Try the printable agenda", "予定表を試し刷りする");
+const sample = link("/use-cases/print-your-calendar#sample", "Compare paper layouts", "予定表の紙幅を比べる");
 const calendar = link("/use-cases/calendar-displays", "Compare calendar displays", "予定を表示する方法を比べる");
 const muse = link("/use-cases/muse-assistant", "Choose a device for Muse", "Museで使う機器を選ぶ");
 const speakerTest = link("/use-cases/reuse-an-echo#speaker-test", "Test this speaker", "テスト音で確かめる");
@@ -39,7 +41,11 @@ const amazonHelp = (id: string, en: string, ja: string) =>
 const compatible = link("/tools/does-my-board-run-muse", "Check my exact board", "手持ちの型番を調べる");
 
 export const PUBLISHED = "2026-12-31";
-export const guideUpdated = (slug: UseCaseSlug) => slug === "muse-assistant" ? REPLIES_ADDED : PUBLISHED;
+export function guideUpdated(slug: UseCaseSlug) {
+  if (slug === "muse-assistant") return REPLIES_ADDED;
+  if (slug === "print-your-calendar") return "2027-01-01";
+  return PUBLISHED;
+}
 export const LIBRARY = {
   title: t("One idea, several ways to build it", "作り方を比べる"),
   description: t("Try a calendar, printer, assistant or speaker with equipment you already own. Each route starts with something you can try before you buy parts.",
@@ -117,10 +123,10 @@ export const GUIDES: Record<UseCaseSlug, Guide> = {
     title: t("How to print your morning calendar", "朝の予定を印刷するには？"),
     label: t("Print your day", "朝の予定を印刷"),
     keywords: "print calendar print your calendar daily agenda receipt printer 58mm 80mm thermal Raspberry Pi Google Apple PDF 紙 手帳 カレンダー 印刷 予定 印刷 スケジュール レシートプリンター 感熱紙",
-    summary: t("Print a sample day on A4, Letter or a receipt roll. Compare a calendar app, a regular printer and an experimental Raspberry Pi setup.",
-      "A4・レター用紙やレシート幅で、一日の予定を試し刷り。カレンダーアプリ、家庭用プリンター、ラズパイでの自動化を比べます。"),
-    lead: t("Try a paper day before adding hardware. A full sheet works on the fridge, a narrow list fits a wallet, and a PDF lets you check the layout without using paper. The preview below starts with made-up events.",
-      "冷蔵庫に貼るなら普通紙、財布に入れるなら細長いメモ。まずは架空の予定で見え方を試しましょう。PDFに保存すれば、紙を使わずに確認できます。"),
+    summary: t("Preview your day on A4, Letter or a 58 mm or 80 mm receipt roll. Compare printing from Google Calendar, a Mac and an experimental Raspberry Pi setup.",
+      "一日の予定をA4・レター用紙と58 mm・80 mmのレシート幅でプレビュー。Google カレンダーやMacからの印刷、ラズパイでの自動化を比べます。"),
+    lead: t("A full sheet works on the fridge. A narrow list fits in a wallet. Compare both on screen, then save a PDF if you want a copy. The preview below starts with made-up events.",
+      "冷蔵庫に貼るなら普通紙、財布に入れるなら細長いメモ。まずは架空の予定で見え方を比べましょう。画面だけで確認でき、必要ならPDFにも保存できます。"),
     scene: "morning-printer",
     choices: [
       {
@@ -147,8 +153,8 @@ export const GUIDES: Record<UseCaseSlug, Guide> = {
         id: "receipt", fit: t("A list for your pocket", "持ち歩けるメモにしたい"), name: t("A 58 mm or 80 mm receipt printer", "58 mm・80 mmのレシートプリンター"),
         why: t("Roll width and printable width differ. This browser preview needs a printer your system can already print to. A raw command printer may need separate software.",
           "紙幅と印字できる幅は異なります。この見本はOSの印刷画面から使えるプリンター向けです。専用コマンドで動く機種には別のソフトが必要な場合があります。"),
-        first: t("Choose the roll width above. In the printer driver, select matching paper, turn off browser headers and footers, and check margins before printing a single sample.",
-          "上の見本で紙幅を選び、ドライバーで同じ用紙を指定します。ブラウザのヘッダーとフッターをオフにし、余白を見てから1枚だけ試します。"),
+        first: t("Compare widths on screen first. To test on paper, look for your printer and roll width in the print dialog. If either is missing, check the driver. Otherwise turn off browser headers and footers, check margins and try one copy.",
+          "画面で紙幅を見比べてから、紙で試す場合は印刷画面で機種と紙幅を選びます。どちらかが表示されなければドライバーを確認します。選べたらヘッダーとフッターをオフにし、余白を見て1枚だけ試します。"),
         check: t("Look at both edges and the longest line. Test Japanese text on the real printer. If you see boxes, try the driver’s graphics mode or a regular printer.",
           "左右の欠けや長い行の折り返しを確認します。実機で漢字やかなが「□」になる場合は、ドライバーの画像印刷機能か普通紙のプリンターを試します。"),
         action: sample,
@@ -242,8 +248,8 @@ export const GUIDES: Record<UseCaseSlug, Guide> = {
     keywords: "Amazon Echo Dot Echo Show Alexa Bluetooth speaker phone audio test Home Assistant Assist アレクサ エコードット スピーカー スマホ ペアリング テスト音 再利用",
     summary: t("Keep Alexa for kitchen timers, play phone audio through an Echo, or try Home Assistant on your phone. Check the speaker before buying parts.",
       "Alexaのタイマーを使う、スマホの音をEchoから流す、Home Assistantをスマホで試す。部品を買う前に音の出る場所を確認できます。"),
-    lead: t("You have an Echo Dot on a shelf. You want to hear a reminder in the kitchen. Start with a 30-second timer or send a test sound from your phone. You can try both with the original software.",
-      "棚で眠っているEcho Dotを、台所で使うなら。まず30秒のタイマーをかけるか、スマホからテスト音を流してみましょう。どちらも本体のソフトを書き換えずに試せます。"),
+    lead: t("You have an Echo Dot on a shelf. You want to hear a reminder in the kitchen. Start with a 30-second timer or send a test sound from your phone. Both use the standard Echo setup in the Alexa app.",
+      "棚で眠っているEcho Dotを、台所で使うなら。まず30秒のタイマーをかけるか、スマホからテスト音を流してみましょう。どちらもAlexaアプリで設定したEchoで、本体のソフトを書き換えずに試せます。"),
     scene: "echo-dot",
     choices: [
       {
@@ -346,18 +352,25 @@ export function guideMarkdown(slug: UseCaseSlug, locale: Locale) {
   const check = ja ? "確認" : "Check";
   return [
     "# " + guide.title[locale], url, guide.lead[locale],
+    ja ? "以下の日本語のリンクは、# 以降も含めて渡してください。[English](" + SEO_SITE_URL + guidePath(slug, "en") + "/guide.md)"
+      : "Keep the fragment on the English links below. [日本語版](" + SEO_SITE_URL + guidePath(slug, "ja") + "/guide.md)",
     ja ? "希望する使い方と手持ちの機種を聞いてから、方法を一つ選びます。架空のデータを使い、購入、実機への書き込み、個人データへの接続、印刷は、内容を示して本人の許可を得てから進めます。"
       : "Ask what the person needs and what they already own. Pick one route. Use mock data. Before buying, flashing hardware, connecting private data or printing, show the action and wait for explicit permission.",
     ...(slug === "muse-assistant" ? [
       ja ? "## 画面で返事を試す" : "## Try a sample reply",
-      ja ? "返事はあらかじめ用意した見本です。実機の表示や接続は確認できません。機種を選んで2つの返事を見比べ、本人が希望した場合にだけ手順を保存します。"
-        : "These scripted replies run in the browser. Compare both answers and check again on a real device. Save the checklist only if the person asks.",
+      replyScope[locale],
+      ja ? "機種を選び、2つの返事を見比べます。表示や接続は実機で確認してください。手順の保存は本人が希望したときだけ行います。"
+        : "Compare both scripted replies and check again on a real device. Save the checklist only if the person asks.",
       ...REPLIES.map(({ id, model, pair }) => {
         const [a, b] = pair[locale];
         return "- [" + model + "](" + url + "#reply-" + id + ") · " + a.join(" → ") + " / " + b.join(" → ");
       }),
     ] : []),
-    ...(slug === "print-your-calendar" ? [md(sample)] : []),
+    ...(slug === "print-your-calendar" ? [
+      md(sample), AGENDA_PREVIEW[locale],
+      ja ? "見本は実寸ではありません。印刷画面を開く必要はありません。PDF保存や印刷は、内容と出力先を本人が確認してから行います。"
+        : "The sample isn’t actual size. You can compare layouts without opening the print dialog. Ask before saving a PDF or printing and confirm what will be included and where it will go.",
+    ] : []),
     ...(slug === "reuse-an-echo" ? [ja
       ? "音を出す前に本人に確認し、音量は本人に調整してもらいます。音の出た場所は本人に聞いてください。ブラウザの処理が終わっただけでは、スピーカーから音が出たか分かりません。"
       : "Let the person choose a low volume and press Play. Ask where they heard the sound. A completed browser test cannot establish which speaker played it."] : []),

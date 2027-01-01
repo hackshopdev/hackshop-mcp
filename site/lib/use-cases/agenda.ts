@@ -2,6 +2,11 @@ import type { Locale } from "@/lib/ui/nav";
 
 export const AGENDA_LIMIT = 1200;
 
+export const AGENDA_PREVIEW = {
+  en: "Switch between A4 / Letter, 58 mm and 80 mm. Compare line breaks in the same sample day without printing or connecting a calendar.",
+  ja: "A4・レター、58 mm、80 mmを切り替えると、同じ予定表で改行位置を見比べられます。印刷せずに、架空の予定だけで試せます。",
+};
+
 // Use the same units and line breaks as textarea.maxLength. Never cut a pasted
 // schedule at the limit without telling someone their last appointment is gone.
 export function fitsAgenda(length: number, selected: number, paste: string) {

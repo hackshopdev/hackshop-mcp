@@ -24,7 +24,12 @@ describe("First examples for hardware readers and agents", () => {
       }
       const { href, en, ja } = examples[key];
       expect(entry.support).toBe("build");
+      const reply = href.startsWith("/use-cases/muse-assistant#reply-");
       expect(example).toEqual({
+        ...(reply ? { note: {
+          en: expect.stringContaining("doesn’t connect to Muse or save a project"),
+          ja: expect.stringContaining("Museへの接続やプロジェクトの保存"),
+        } } : {}),
         id: key, label: { en, ja }, page_url: origin + href,
         page_url_ja: origin + "/ja" + href, kind: expect.stringMatching(/^(preview|setup|comparison|sound_test)$/),
       });
@@ -33,6 +38,12 @@ describe("First examples for hardware readers and agents", () => {
       for (const [text, url] of [[en, origin + href], [ja, origin + "/ja" + href]]) {
         expect(md).toContain("[" + text + "](" + url + ")");
       }
+      if (reply) {
+        expect(md).toContain("doesn’t connect to Muse or save a project");
+        expect(md).toContain("Museへの接続やプロジェクトの保存");
+      }
+      if (key === "fridge") expect(md).toContain("カレンダーとは同期しません");
+      if (key === "pocket") expect(md).toContain("bench counter");
       if (key === "tone") expect(md).toContain("再生");
     }
     expect([...found].sort()).toEqual(Object.keys(examples).sort());
@@ -68,6 +79,7 @@ describe("First examples for hardware readers and agents", () => {
     }
     const schema = JSON.parse(readFileSync("site/public/openapi.json", "utf-8")).components.schemas;
     const record = schema.DirectoryDetail.allOf[1];
+    expect(record.properties.first_example.properties.note.$ref).toBe("#/components/schemas/DirectoryText");
     expect(record.properties.first_example.type).toEqual(["object", "null"]);
     expect(record.properties.first_example.required).toEqual(["id", "kind", "label", "page_url", "page_url_ja"]);
   });

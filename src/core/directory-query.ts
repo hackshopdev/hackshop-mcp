@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { boardSlug } from "../build-plan/buy-links.js";
 import { directoryModelCheck } from "./directory-models.js";
-import { checkExample, examples } from "./first-examples.js";
+import { checkExample, examples, exampleNote } from "./first-examples.js";
 import { raspberryPiModel } from "./device-names.js";
 import { featureTerms } from "./directory-labels.js";
 import { aliasIds, decimalModels, earlierStickC, formKeywords, isLaterRg35xx, modelAliases } from "./directory-terms.js";
@@ -139,8 +139,9 @@ function directoryExample(entry: DirectoryEntry) {
   const id = checkExample(entry.id);
   if (!id) return null;
   const { en, ja, kind, href } = examples[id];
+  const note = exampleNote(id);
   return {
-    id, kind, label: { en, ja },
+    id, kind, label: { en, ja }, ...(note ? { note } : {}),
     page_url: DIRECTORY_ORIGIN + href,
     page_url_ja: DIRECTORY_ORIGIN + "/ja" + href,
   };

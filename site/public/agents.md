@@ -16,7 +16,7 @@ For a single device pass its exact `id` to `search_hardware`, read `hackshop://d
 
 Check `model_check` when present. Match the reader’s label before sharing `first_step` or a demo. If it matches `other.marking`, follow `other.profile` or `other.profile_ja` and read the matching record. Ask if the model is unclear.
 
-Start with `first_step`. Where `first_example` is available, share `page_url` or `page_url_ja` including its fragment so the reader lands on the matching activity. For example, the [StopWatch](https://www.hackshop.dev/api/directory/m5stack-stopwatch.json) points to a [weekday display](https://www.hackshop.dev/ja/use-cases/muse-assistant#reply-pocket). Let the reader start any audio or printing. A preview cannot verify hardware or complete a checklist.
+Start with `first_step`. Where `first_example` is available, read its `note` if present. Use `page_url` for English or `page_url_ja` for Japanese, including its fragment so the reader lands on the matching activity. For example, the [StopWatch](https://www.hackshop.dev/api/directory/m5stack-stopwatch.json) points to a [weekday display](https://www.hackshop.dev/ja/use-cases/muse-assistant#reply-pocket). Let the reader start any audio or printing. A preview cannot verify hardware or complete a checklist.
 
 ## From idea to parts
 
