@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { DEVICE_NICKNAMES, raspberryPiModel } from "./device-names.js";
 import { featureTerms } from "./directory-labels.js";
+import { decimalModels, isLaterRg35xx } from "./directory-reference.js";
 import { directoryEntries, type DirectoryEntry, type HardwareForm } from "./directory.js";
 
 export const DIRECTORY_ORIGIN = "https://www.hackshop.dev";
@@ -81,7 +83,7 @@ function fold(value: string): string {
 }
 
 function compact(value: string): string {
-  return fold(value).replace(/[\s_.‐‑–-]+/gu, "");
+  return fold(value).replace(/[\s()_.‐‑–-]+/gu, "");
 }
 
 const aliases = new Map(featureTerms().map(([term, key]) => [compact(term), compact(key)]));
@@ -92,6 +94,14 @@ function featureTerm(value: string): string {
   const key = compact(value);
   return aliases.get(key) ?? key;
 }
+
+const modelAliases: Readonly<Record<string, readonly string[]>> = {
+  ...DEVICE_NICKNAMES,
+  "m5stack-stackchan": ["スタックチャン", "K151"],
+  "m5stack-stopwatch": ["ストップウォッチ", "C152"],
+};
+const aliasIds = new Map(Object.entries(modelAliases).flatMap(([id, names]) =>
+  names.map(name => [fold(name), id] as const)));
 
 // Include Japanese form names even when the short editorial description only
 // explains a project and never repeats the type of device.
@@ -171,9 +181,22 @@ export function searchDirectory(input: DirectoryQuery, entries = directoryEntrie
   const { brand, form, category, chip, feature, price_min, price_max, sort, limit, offset } = input;
   const hasRepo = input.has_repo ?? input.has_repository;
   const required = feature?.split(",").map(featureTerm) ?? [];
-  const terms = fold(input.q ?? input.query ?? "").split(/\s+/u).filter(Boolean);
+  const query = fold(input.q ?? input.query ?? "")
+    .replace(/ラズベリーパイ|ラズパイ|\brpi(?=\b|\d|zero)/g, "raspberry pi")
+    .replace(/ゼロ/g, "zero").replace(/モデル/g, "model")
+    .replace(/\bhat\+\s+2\b/g, "hat+2");
+  // Keep a bare "Zero" useful for other makers. Explicit Pi models must
+  // match the same board as setup, even if other devices mention the host.
+  const pi = query === "zero" ? undefined : raspberryPiModel(query);
+  const aliasId = aliasIds.get(query);
+  const terms = query.split(/\s+/u).filter(Boolean);
+  const decimals = decimalModels(query);
   const filtered = entries.filter((entry) => {
     if (input.id !== undefined && entry.id !== input.id) return false;
+    // A complete product name such as "myCobot 280 Pi 2023" takes priority.
+    if (pi && (pi.status !== "supported" || pi.deviceId !== entry.id) && fold(entry.name) !== query && entry.id !== query) return false;
+    if (entry.id === "anbernic-rg35xx" && isLaterRg35xx(query)) return false;
+    if (aliasId && entry.id !== aliasId) return false;
     if (brand && fold(brand) !== fold(entry.brand)) return false;
     if (category && fold(category) !== fold(entry.category)) return false;
     if (form && fold(form) !== fold(entry.form)) return false;
@@ -188,10 +211,15 @@ export function searchDirectory(input: DirectoryQuery, entries = directoryEntrie
     const keys = new Set(entry.features.map(featureTerm));
     if (!required.every((key) => keys.has(key))) return false;
     if (!terms.length) return true;
-    const haystack = [
+    const fields = [
       entry.id, entry.name, entry.brand, entry.form, formKeywords[entry.form], entry.category, entry.chip ?? "",
-      ...entry.features, entry.summary.en, entry.summary.ja,
-    ].map(compact).join("\n");
+      ...(modelAliases[entry.id] ?? []), ...entry.features, entry.summary.en, entry.summary.ja,
+    ];
+    if (decimals.length) {
+      const labels = fields.flatMap(decimalModels);
+      if (!decimals.every(label => labels.includes(label))) return false;
+    }
+    const haystack = fields.map(compact).join("\n");
     return terms.every((term) => keys.has(featureTerm(term)) || haystack.includes(compact(term) || term));
   });
   filtered.sort((a, b) => priceOrder(a, b, sort) || byName(a, b));

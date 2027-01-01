@@ -146,7 +146,8 @@ export function publicModelMetrics(canvas: HTMLCanvasElement, deviceId: string, 
     if (!start || !e.buttons || e.pointerId !== start.id) return;
     const dx = e.clientX - start.x;
     const dy = e.clientY - start.y;
-    if (surface === "exploded" && e.pointerType === "touch" && Math.abs(dy) > Math.abs(dx)) return;
+    // Both model viewers reserve vertical touch movement for page scrolling.
+    if (e.pointerType === "touch" && Math.abs(dy) > Math.abs(dx)) return;
     if (Math.hypot(dx, dy) > 6) interact(e);
   }
   function end() { start = undefined; }

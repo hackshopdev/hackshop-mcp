@@ -139,6 +139,12 @@ export function DeviceCompare({ items, locale, onOpen, onRemove }: Props) {
                 <Link href={item.href} prefetch={false}>
                   {ja ? "機器のページ" : "Device page"}<span className="sr-only"> {item.name}</span>
                 </Link>
+                {item.hasExploded && <a href={(ja ? "/ja" : "") + "/models/" + item.id}>
+                  {ja ? "部品と分解図" : "Explore parts"}<span className="sr-only"> {item.name}</span>
+                </a>}
+                {item.build && <a href={(ja ? "/ja" : "") + "/build/" + item.id}>
+                  {ja ? "製作計画" : "Build plan"}<span className="sr-only"> {item.name}</span>
+                </a>}
                 {item.official?.startsWith("https://") && <a href={item.official} target="_blank" rel="noopener noreferrer">
                   {ja ? "製品情報" : "Product source"}<span aria-hidden> ↗</span>
                   <span className="sr-only"> {item.name} {ja ? "（新しいタブ）" : "(new tab)"}</span>

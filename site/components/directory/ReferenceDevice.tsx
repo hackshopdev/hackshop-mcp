@@ -27,23 +27,25 @@ export function ReferenceDevice({device:d,locale}: {device: DirectoryEntry;local
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonForScript(schema)}}/>
     <a href={base + "/gadgets"}>← {ja ? "AIハードウェア図鑑" : "AI hardware directory"}</a>
     <div className={s.hero}>
-      <div className={s.media}>
-        <div className={s.picture}><img src={img} width="640" height="480" alt={d.name} fetchPriority="high" /></div>
-        <p className={s.note}>{ja ? "外観のイラストです。寸法と正確な仕様は製品資料をご覧ください。" : "Illustration of the exterior. Check the manufacturer’s documentation for dimensions and specifications."}</p>
-        <DeviceActions id={d.id} locale={locale} model={d.hasModel} exploded={d.hasExploded} build={false}/>
-        <div className={s.actions}>
-          <a href={base + "/gadgets#view=" + d.id}>{ja ? "ほかの機種と比較" : "Compare with other devices"} →</a>
-          <a href="#reviews">{ja ? "ユーザーの評価" : "Owner reviews"}</a>
-          <SharePublic path={base+"/devices/"+d.id} />
-        </div>
-        <DeviceInterest deviceId={d.id} locale={locale}/>
-      </div>
-      <div className={s.info}>
+      <div className={s.identity}>
         <div className={s.eyebrow}>{formName(d.form, locale)} · {ja ? "資料のみ" : "Reference"}</div>
         <h1>{d.name}</h1>
         <div className={s.meta}><span>{d.brand}</span>{d.chip && <span>{d.chip}</span>}
           {price && <strong>{price}</strong>}</div>
+      </div>
+      <div className={s.media}>
+        <div className={s.picture}><img src={img} width="640" height="480" alt={d.name} fetchPriority="high" /></div>
+        <p className={s.note}>{ja ? "外観のイラストです。寸法と正確な仕様は製品資料をご覧ください。" : "Illustration of the exterior. Check the manufacturer’s documentation for dimensions and specifications."}</p>
+        <DeviceActions id={d.id} locale={locale} model={d.hasModel} exploded={d.hasExploded} build={false}/>
+      </div>
+      <div className={s.info}>
         <p className={s.description}>{d.summary[locale]}</p>
+        <div className={s.actions}>
+          <a className={s.primary} href={base + "/gadgets#pick=" + d.id}>{ja ? "ほかの機種と比較" : "Compare devices"} →</a>
+          <a href="#reviews">{ja ? "ユーザーの評価" : "Owner reviews"}</a>
+          <SharePublic path={base+"/devices/"+d.id} />
+        </div>
+        <DeviceInterest deviceId={d.id} locale={locale}/>
         <Features features={d.features} locale={locale}/>
         <section className={s.start}><h2>{ja ? "まず試すこと" : "Try this first"}</h2><p>{d.firstStep[locale]}</p>
           <p className={s.note}>{ja ? "この機種のHackshop製作計画はまだありません。実機の型番と対応する資料を確認してください。" :

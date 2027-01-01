@@ -97,8 +97,8 @@ describe("public directory measurement", () => {
     m.dispose();
   });
 
-  it("distinguishes a drag from a tap, page scroll or cancelled touch", () => {
-    const p = page("/models/board");
+  it.each(["/models/board", "/gallery", "/ja/gadgets", "/reverse-engineering/board"])("distinguishes a drag from a tap, page scroll or cancelled touch on %s", path => {
+    const p = page(path);
     const m = publicModelMetrics(p.canvas, "board", "en")!;
     m.drawn();
     p.emit[0](1);

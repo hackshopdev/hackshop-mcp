@@ -89,7 +89,7 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
     <DeviceJsonLd reference={reference} />
     <div className={styles.actions}>
       <Link href={base + "/devices"}>{titles[locale]}</Link>
-      <Link href={base + "/gadgets#view=" + id}>{ja ? "図鑑で比較する" : "Compare in the directory"} ↗</Link>
+      <Link href={base + "/gadgets#pick=" + id}>{ja ? "図鑑で比較する" : "Compare in the directory"} ↗</Link>
     </div>
     <header className={styles.deviceHero}>
       <div>

@@ -1,8 +1,10 @@
 import { z } from "zod";
-import { directoryReference, referenceNotice } from "./directory-reference.js";
+import { decimalModels, directoryReference, isLaterRg35xx, referenceNotice } from "./directory-reference.js";
+import { directoryEntries } from "./directory.js";
 import {
   BOARD_SLUGS,
   EBAY_QUERIES,
+  amazonQueryFor,
   boardSlug,
   deviceIdForSlug,
 } from "../build-plan/buy-links.js";
@@ -128,7 +130,7 @@ function levenshtein(a: string, b: string): number {
   return prev[b.length] ?? Math.max(a.length, b.length);
 }
 
-function toSuggestion(device: DeviceEntry): DeviceSuggestion {
+function toSuggestion(device: Pick<DeviceEntry, "id" | "name">): DeviceSuggestion {
   const slug = boardSlug(device.id);
   return {
     device_id: device.id,
@@ -141,8 +143,9 @@ function deviceKeys(device: DeviceEntry): string[] {
   const keys = [device.id, device.name];
   const slug = BOARD_SLUGS[device.id];
   if (slug) keys.push(slug);
-  const alias = EBAY_QUERIES[device.id];
-  if (alias) keys.push(alias);
+  // Seller searches contain negative terms such as "-v1.1" and "-Plus".
+  // Only use the positive model label for resolution.
+  if (EBAY_QUERIES[device.id]) keys.push(amazonQueryFor(device.id, device.name));
   keys.push(...(DEVICE_NICKNAMES[device.id] ?? []));
   return keys;
 }
@@ -191,6 +194,8 @@ export function resolveDevice(
   const exactId = catalog.find((device) => device.id.toLowerCase() === lower);
   if (exactId) return { status: "matched", device: exactId, matched_by: "id" };
 
+  if (isLaterRg35xx(lower)) return { status: "not_found", candidates: [] };
+
   const pi = raspberryPiModel(trimmed);
   if (pi && pi.status !== "supported") {
     return { status: pi.status === "ambiguous" ? "ambiguous" : "not_found", candidates: [], pi };
@@ -211,6 +216,12 @@ export function resolveDevice(
     const bySlug = catalog.find((device) => device.id === slugDeviceId);
     if (bySlug) return { status: "matched", device: bySlug, matched_by: "slug" };
   }
+  const decimals = decimalModels(trimmed);
+  const matchesRevision = (device: { name: string }) => {
+    const labels = decimalModels(device.name);
+    return decimals.every(label => labels.includes(label));
+  };
+  if (decimals.length) catalog = catalog.filter(matchesRevision);
   const normSlugMatches = catalog.filter((device) => {
     const slug = BOARD_SLUGS[device.id];
     return slug !== undefined && norm(slug) === target;
@@ -236,15 +247,27 @@ export function resolveDevice(
   // 4. Substring or all-tokens match across id, slug, display name, and alias.
   const queryTokens = tokenize(trimmed);
   if (target.length >= 2) {
-    const substringCandidates = catalog.filter((device) => {
-      const keys = deviceKeys(device);
+    const matchesKeys = (keys: string[]) => {
       if (keys.some((key) => norm(key).includes(target))) return true;
       if (queryTokens.length >= 2) {
         const candidateTokens = [...new Set(keys.flatMap((key) => tokenize(key)))];
         return queryTokens.every((token) => tokenMatches(token, candidateTokens));
       }
       return false;
-    });
+    };
+    const substringCandidates = catalog.filter(device => matchesKeys(deviceKeys(device)));
+    if (decimals.length) {
+      // Both an S3 and a C6 board match "Waveshare 1.8". Only the C6
+      // has a plan, so checking the build catalog alone would select it.
+      const references = directoryEntries().filter(entry =>
+        entry.support === "reference" && matchesRevision(entry) && matchesKeys([entry.id, entry.name]));
+      if (references.length === 1 && substringCandidates.length === 0) {
+        return { status: "not_found", reference_id: references[0]!.id, candidates: [] };
+      }
+      if (references.length) {
+        return { status: "ambiguous", candidates: [...substringCandidates, ...references].slice(0, 5).map(toSuggestion) };
+      }
+    }
     if (substringCandidates.length === 1) {
       return { status: "matched", device: substringCandidates[0]!, matched_by: "substring" };
     }
@@ -257,7 +280,7 @@ export function resolveDevice(
   }
 
   // 5. Close fuzzy match (bounded Levenshtein + token similarity).
-  if (target.length < 4) {
+  if (target.length < 4 || decimals.length) {
     return { status: "not_found", candidates: [] };
   }
 

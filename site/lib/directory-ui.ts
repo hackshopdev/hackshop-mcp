@@ -9,6 +9,7 @@ export type DirectoryCard = Pick<DirectoryEntry, "id" | "name" | "brand" | "cate
   formLabel: string;
   modelNumbers: string;
   art: string;
+  modelPath?: string;
   href: string;
   title: string;
   build: boolean;

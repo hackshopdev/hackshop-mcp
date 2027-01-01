@@ -20,6 +20,7 @@ import {
 import { STUDIO_PRESETS, createStudio, type Studio } from "@/lib/models/studio";
 import type { BoardModel, ModelPart, ModelStep } from "@/lib/models/types";
 import { publicModelMetrics } from "@/lib/ui/directory-metrics";
+import { allowViewerScroll, bindViewerKeys, viewerTap } from "../viewer-input";
 import styles from "./exploded.module.css";
 import { fitView, layoutLabels, partCorners, screenSpan, type StageLabelItem } from "./stage-layout";
 import { JA_KIND_LABELS, JA_MODEL_NOTE, KIND_LABELS, MODEL_NOTE, formatOuter } from "./labels";
@@ -94,19 +95,24 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
   const explodeRef = useRef(0);
   const animRef = useRef(0);
   const labelEls = useRef(new Map<string, HTMLDivElement>());
-  const pointerDown = useRef<{ x: number; y: number } | null>(null);
+  const [tap] = useState(viewerTap);
   const autoFrame = useRef(true);
   const touches = useRef(new Set<number>());
   const hoverFrame = useRef(0);
 
   const [ready, setReady] = useState(false);
-  const [explode, setExplode] = useState(0);
+  // The first drawing opens separated. An explicit collapse is a real 0% pose.
+  const [spacing, setExplode] = useState<number>();
+  const explode = spacing ?? 0;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hover, setHover] = useState<{ id: string; x: number; y: number; fromList?: boolean } | null>(null);
   const [activeStepId, setActiveStepId] = useState<string | null>(null);
   const [labelsOn, setLabelsOn] = useState(false);
   const [tab, setTab] = useState<"parts" | "steps">("parts");
   const [exporting, setExporting] = useState(false);
+  const [exportFailed, setExportFailed] = useState(false);
+  const [cad, setCad] = useState<"pending" | "ready" | "failed">("pending");
+  const retryCad = useRef<(() => void) | null>(null);
   const [touring, setTouring] = useState(false);
   // The viewer is client-only (dynamic, ssr: false), so this is safe at init.
   const [coarse] = useState(hasCoarsePointer);
@@ -218,6 +224,10 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
           : new THREE.Vector3(0.8, 0.36, 1).normalize();
     const controls = new OrbitControls(camera, canvas);
     const metrics = publicModelMetrics(canvas, model.deviceId, ja ? "ja" : "en");
+    const stopKeys = bindViewerKeys(canvas, camera, controls, (event, zoom) => {
+      if (zoom) autoFrame.current = false;
+      metrics?.interact(event);
+    });
     controls.enableDamping = true;
     controls.dampingFactor = 0.09;
     controls.minDistance = radius * 0.6;
@@ -306,20 +316,11 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
     canvas.addEventListener("webglcontextlost", onContextLost);
     canvas.addEventListener("webglcontextrestored", onContextRestored);
 
-    // Don't trap page scrolling. OrbitControls sets touch-action: none and
-    // zooms on every wheel event; instead a plain wheel scrolls the page
-    // (with a brief hint) and only Ctrl/⌘ + wheel or a trackpad pinch (which
-    // browsers report as ctrlKey wheel) zooms. On touch, one-finger vertical
-    // swipes scroll the page; horizontal drags orbit and two fingers zoom.
-    canvas.style.touchAction = "pan-y";
-    const onStageWheel = (event: WheelEvent) => {
-      if (event.ctrlKey || event.metaKey) return;
-      event.stopPropagation(); // never reaches OrbitControls, so no preventDefault
+    const stopScroll = allowViewerScroll(stage, canvas, () => {
       setWheelHint(true);
       window.clearTimeout(wheelHintTimer.current);
       wheelHintTimer.current = window.setTimeout(() => setWheelHint(false), 1400);
-    };
-    stage.addEventListener("wheel", onStageWheel, { capture: true, passive: true });
+    });
 
     let sized = false;
     const resize = () => {
@@ -349,41 +350,46 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
     setReady(true);
     requestRender();
 
-    const stlParts = model.parts.filter((part) => part.stl && part.stlMatrix);
-    if (stlParts.length > 0) {
-      void import("three/examples/jsm/loaders/STLLoader.js").then(({ STLLoader }) => {
+    // A model can be inspected while its CAD files arrive, but exporting a
+    // hidden part would silently leave it out. Retry only the missing files.
+    const missing = new Set(model.parts.filter(part => part.stl));
+    const loadCad = async () => {
+      setCad("pending");
+      try {
+        const { STLLoader } = await import("three/examples/jsm/loaders/STLLoader.js");
+        if (disposed) return;
         const loader = new STLLoader();
-        for (const part of stlParts) {
-          void loader
-            .loadAsync(part.stl!)
-            .then((geometry) => {
-              if (disposed) {
-                geometry.dispose();
-                return;
-              }
-              attachStlGeometry(board, part.id, geometry);
-              geometry.dispose();
-              computeCenters();
-              // The placeholder box is larger than the printed part: settle
-              // the floor and the framing on the real shape.
-              measure();
-              studio.frame({ center, radius, floorY });
-              if (autoFrame.current) frameFor(explodeRef.current / 100);
-              board.parts.get(part.id)!.mesh.visible = true;
-              requestRender();
-            })
-            .catch(() => {
-              if (disposed) return;
-              const built = board.parts.get(part.id);
-              if (built) built.mesh.visible = true;
-              requestRender();
-            });
-        }
-      });
-    }
+        await Promise.allSettled([...missing].map(async part => {
+          if (!part.stlMatrix) return;
+          const geometry = await loader.loadAsync(part.stl!);
+          try {
+            if (disposed || !geometry.getAttribute("position")?.count) return;
+            attachStlGeometry(board, part.id, geometry);
+            board.parts.get(part.id)!.mesh.visible = true;
+            missing.delete(part);
+            computeCenters();
+            // Settle the floor and framing on the real shape.
+            measure();
+            studio.frame({ center, radius, floorY });
+            if (autoFrame.current) frameFor(explodeRef.current / 100);
+            requestRender();
+          } finally {
+            geometry.dispose();
+          }
+        }));
+      } catch {
+        // A loader chunk failure leaves the same files available to retry.
+      }
+      if (!disposed) setCad(missing.size ? "failed" : "ready");
+    };
+    if (missing.size) {
+      retryCad.current = loadCad;
+      void loadCad();
+    } else setCad("ready");
 
     return () => {
       disposed = true;
+      retryCad.current = null;
       metrics?.dispose();
       cancelAnimationFrame(frame);
       observer?.disconnect();
@@ -391,7 +397,8 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
       canvas.removeEventListener("wheel", stopAutoFrame);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       canvas.removeEventListener("webglcontextrestored", onContextRestored);
-      stage.removeEventListener("wheel", onStageWheel, { capture: true });
+      stopScroll();
+      stopKeys();
       controls.removeEventListener("change", requestRender);
       controls.dispose();
       studio.dispose();
@@ -525,7 +532,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
   );
 
   const onPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
-    pointerDown.current = { x: event.clientX, y: event.clientY };
+    tap.down(event);
     if (event.pointerType === "touch") touches.current.add(event.pointerId);
     // Pinch-zoom and panning take over the framing from the auto camera.
     if (touches.current.size > 1 || event.button === 2 || event.ctrlKey || event.metaKey || event.shiftKey) {
@@ -535,9 +542,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
 
   const onPointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
     touches.current.delete(event.pointerId);
-    const start = pointerDown.current;
-    pointerDown.current = null;
-    if (!start || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) return;
+    if (!tap.up(event)) return;
     const id = pick(event.clientX, event.clientY);
     if (id) {
       ctxRef.current?.metrics?.interact(event.nativeEvent);
@@ -549,6 +554,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
   };
 
   const onPointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    tap.move(event);
     if (event.pointerType !== "mouse" || event.buttons !== 0) return;
     const { clientX, clientY } = event;
     const canvas = canvasRef.current;
@@ -577,23 +583,29 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
 
   const downloadGlb = async () => {
     const ctx = ctxRef.current;
-    if (!ctx || exporting) return;
+    if (!ctx || exporting || cad !== "ready") return;
+    setExportFailed(false);
     setExporting(true);
     try {
-      for (const built of ctx.board.parts.values()) setPartState(built, "normal");
       const { GLTFExporter } = await import("three/examples/jsm/exporters/GLTFExporter.js");
+      if (ctxRef.current !== ctx) return;
+      for (const built of ctx.board.parts.values()) setPartState(built, "normal");
       const result = await new GLTFExporter().parseAsync(ctx.board.group, { binary: true, onlyVisible: true });
+      if (ctxRef.current !== ctx) return;
       const blob = new Blob([result as ArrayBuffer], { type: "model/gltf-binary" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
       link.download = `${model.deviceId}.glb`;
       document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+      try {
+        link.click();
+      } finally {
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      }
     } catch {
-      // Ignore export errors so downloads never cause unhandled rejections.
+      if (ctxRef.current === ctx) setExportFailed(true);
     } finally {
       applyHighlights();
       setExporting(false);
@@ -634,14 +646,15 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
           <canvas
             ref={canvasRef}
             className={styles.canvas}
+            tabIndex={0}
             data-testid="model-canvas"
-            aria-label={ja ? `${model.name} の3Dモデル。ドラッグで回転、ピンチまたは ${ZOOM_KEY}＋スクロールで拡大・縮小できます。一覧から部品を選ぶと説明が表示されます。` : `Interactive 3D model of the ${model.name}. Drag to orbit, pinch or hold ${ZOOM_KEY} and scroll to zoom, and pick a part from the list to learn what it does.`}
+            aria-label={ja ? `${model.name} の3Dモデル。ドラッグか矢印キーで回転、ピンチか＋／−キーで拡大縮小。一覧から部品を選ぶと説明が表示されます。` : `Interactive 3D model of the ${model.name}. Drag or use the arrow keys to orbit. Pinch or use plus and minus to zoom. Choose a part from the list to learn what it does.`}
             role="img"
             onPointerDown={onPointerDown}
             onPointerUp={onPointerUp}
             onPointerMove={onPointerMove}
             onPointerLeave={() => setHover(null)}
-            onPointerCancel={(event) => touches.current.delete(event.pointerId)}
+            onPointerCancel={(event) => { tap.cancel(); touches.current.delete(event.pointerId); }}
           />
           <div className={styles.hint} aria-hidden="true">
             {ja ? (coarse ? "左右にスワイプで回転・ピンチで拡大縮小・タップで部品を選択" : `ドラッグで回転・${ZOOM_KEY}＋スクロールで拡大縮小・クリックで部品を選択`) : coarse
@@ -767,17 +780,31 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
                     ctx.board.group.matrixWorld,
                   ).toArray();
                   return {
-                    camera, turn: 0, spacing: Math.round(explode) || 100,
+                    camera, turn: 0, spacing: Math.round(spacing ?? 100),
                     selectedId: selected?.external || selected?.stl ? null : selectedId,
                   };
                 }}
               />
             )}
-            <button type="button" className={styles.btn} onClick={downloadGlb} disabled={!ready || exporting}>
+            <button type="button" className={styles.btn} onClick={downloadGlb} disabled={!ready || exporting || cad !== "ready"}>
               {ja ? (exporting ? ".glb を準備中" : "3Dモデルをダウンロード (.glb)") : exporting ? "Preparing .glb" : "Download 3D model (.glb)"}
             </button>
+            {cad === "failed" && (
+              <button type="button" className={styles.btn} onClick={() => retryCad.current?.()}>
+                {ja ? "部品を再読み込み" : "Retry loading parts"}
+              </button>
+            )}
           </div>
         </div>
+        {ready && (cad !== "ready" || exportFailed) && (
+          <p className={styles.note} role="status">
+            {cad === "pending"
+              ? (ja ? "3Dモデルの書き出しに必要な部品を読み込んでいます。" : "Loading the remaining parts for the GLB download.")
+              : cad === "failed"
+                ? (ja ? "一部の部品を読み込めませんでした。すべての部品が揃うと書き出せます。" : "Some parts failed to load. Retry to download the complete model.")
+                : (ja ? "GLBを作成できませんでした。もう一度お試しください。" : "Couldn’t prepare the GLB. Try downloading again.")}
+          </p>
+        )}
         <p className={styles.note}>
           {variant === "recipe"
             ? (ja ? "外観の組立モデルです。Orb 本体は公表寸法、スタンドは生成した CAD に基づきます。配線は模式図です。" : "Exterior assembly model. Orb envelope uses published dimensions; stand is generated CAD; cable routing is schematic.")

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { SignInButton, useUser } from "@/components/auth/ClientAuth";
 import { clerkEnabled } from "@/lib/auth-config";
 import type { ReviewPage } from "@/lib/device-feedback/validation";
+import { matchesActiveAccount } from "@/lib/device-interest/session";
 import styles from "./devices.module.css";
 
 type Locale = "en" | "ja";
@@ -25,9 +26,24 @@ function failure(error: unknown, ja: boolean) {
   return error instanceof TypeError ? (ja ? "接続を確認して再度お試しください。" : "Check your connection and try again.") : (error as Error).message;
 }
 
+// A direct Clerk account switch can leave isSignedIn true. Key the whole
+// editor, including pending reads and status messages, to the settled session.
+// React keeps this key local. Neither form posts an account identifier.
+function useFeedbackOwner() {
+  const { isLoaded, isSignedIn, userId } = useUser();
+  const owner = isLoaded && isSignedIn && userId && matchesActiveAccount(userId) ? userId : null;
+  const canEdit = useCallback(() => !!owner && matchesActiveAccount(owner), [owner]);
+  return { owner, canEdit };
+}
+
 export function DeviceReviews({ id, locale }: { id: string; locale: Locale }) {
+  const { owner, canEdit } = useFeedbackOwner();
+  return <ReviewPanel key={`${id}/${owner ?? ""}`} id={id} locale={locale} canEdit={canEdit} />;
+}
+
+function ReviewPanel({ id, locale, canEdit }: { id: string; locale: Locale; canEdit: () => boolean }) {
+  const isSignedIn = canEdit();
   const ja = locale === "ja";
-  const { isSignedIn } = useUser();
   const url = "/api/devices/" + encodeURIComponent(id) + "/reviews";
   const [page, setPage] = useState(0);
   const [data, setData] = useState<ReviewPage | null>(null);
@@ -55,18 +71,20 @@ export function DeviceReviews({ id, locale }: { id: string; locale: Locale }) {
   useEffect(() => {
     const controller = new AbortController();
     setMineReady(false); setHasReview(false); setRating(""); setBody(""); setMessage("");
-    if (isSignedIn) fetch(url + "?mine=1", { signal: controller.signal }).then(async res => {
+    if (canEdit()) fetch(url + "?mine=1", { signal: controller.signal, cache: "no-store" }).then(async res => {
       if (!res.ok) throw new Error();
       const { review } = await res.json();
-      if (controller.signal.aborted) return;
+      if (controller.signal.aborted || !canEdit()) return;
       if (review) { setHasReview(true); setRating(String(review.rating)); setBody(review.body); }
       setMineReady(true);
     }).catch(() => { if (!controller.signal.aborted) setMessage(ja ? "自分の評価を読み込めませんでした。" : "Could not load your existing rating."); });
     return () => controller.abort();
-  }, [url, isSignedIn, ja, mineRevision]);
+  }, [url, canEdit, ja, mineRevision]);
 
   async function submit(e: FormEvent) {
-    e.preventDefault(); setSaving(true); setMessage("");
+    e.preventDefault();
+    if (!canEdit()) return;
+    setSaving(true); setMessage("");
     try {
       await save(url, { rating: Number(rating), body }, locale);
       setHasReview(true); setMessage(ja ? "評価を保存しました。" : "Rating saved.");
@@ -76,6 +94,7 @@ export function DeviceReviews({ id, locale }: { id: string; locale: Locale }) {
   }
   async function remove() {
     if (!window.confirm(ja ? "自分の評価とレビューを削除しますか？" : "Remove your rating and review?")) return;
+    if (!canEdit()) return;
     setSaving(true);
     try {
       const result = await fetch(url, { method: "DELETE" });
@@ -97,7 +116,7 @@ export function DeviceReviews({ id, locale }: { id: string; locale: Locale }) {
           <button disabled={page === 0} onClick={() => setPage(v => v - 1)}>{ja ? "前へ" : "Previous"}</button>
           <button disabled={data.count <= (page + 1) * 10} onClick={() => setPage(v => v + 1)}>{ja ? "次へ" : "Next"}</button></div>}</>}
     </div>
-    {isSignedIn ? <form onSubmit={submit} className={styles.form}><fieldset disabled={!mineReady || saving}><legend>{ja ? "あなたの評価" : "Your rating"}</legend><div className={styles.ratings}>
+    {isSignedIn ? <form onSubmit={submit} className={`${styles.form} ph-no-capture ph-mask`} data-private=""><fieldset disabled={!mineReady || saving}><legend>{ja ? "あなたの評価" : "Your rating"}</legend><div className={styles.ratings}>
       {[1,2,3,4,5].map(value => <label key={value}><input type="radio" name="rating" required value={value} checked={rating === String(value)} onChange={e => setRating(e.target.value)} />{value}</label>)}</div>
       <label>{ja ? "使用した感想（任意・公開）" : "Your experience (optional, public)"}<textarea rows={3} maxLength={1200} value={body} onChange={e => setBody(e.target.value)} /></label>
       <div className={styles.actions}><button className={styles.button}>{ja ? "評価を保存" : "Save rating"}</button>
@@ -109,12 +128,18 @@ export function DeviceReviews({ id, locale }: { id: string; locale: Locale }) {
 }
 
 export function DeviceSuggestion({ locale }: { locale: Locale }) {
+  const { owner, canEdit } = useFeedbackOwner();
+  return <SuggestionPanel key={owner ?? ""} locale={locale} canEdit={canEdit} />;
+}
+
+function SuggestionPanel({ locale, canEdit }: { locale: Locale; canEdit: () => boolean }) {
+  const isSignedIn = canEdit();
   const ja = locale === "ja";
-  const { isSignedIn } = useUser();
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!canEdit()) return;
     const form = e.currentTarget;
     setSaving(true); setMessage("");
     try {
@@ -125,7 +150,7 @@ export function DeviceSuggestion({ locale }: { locale: Locale }) {
   }
   return <section id="suggest" className={styles.panel}><h2>{ja ? "機器を提案する" : "Suggest a device"}</h2>
     <p>{ja ? "掲載したい機器の型番と工作で役立つ点を教えてください。編集部が確認します。" : "Which model should we cover? Tell the editors what someone could build with it."}</p>
-    {isSignedIn ? <form className={styles.form} onSubmit={submit}>
+    {isSignedIn ? <form className={`${styles.form} ph-no-capture ph-mask`} data-private="" onSubmit={submit}>
       <label>{ja ? "メーカー・型番" : "Manufacturer and model"}<input name="model" required minLength={2} maxLength={140} /></label>
       <label>{ja ? "この機器を選んだ理由" : "What makes it useful?"}<textarea name="reason" required minLength={5} maxLength={1200} rows={3} /></label>
       <label>{ja ? "資料のURL（任意）" : "Source URL (optional)"}<input type="url" name="source" maxLength={600} placeholder="https://" /></label>
