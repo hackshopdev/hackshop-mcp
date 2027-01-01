@@ -9,6 +9,7 @@ import type { GalleryItem, GalleryLocale } from "@/lib/gallery";
 import { filterDevices } from "@/lib/devices/search";
 import { piGuideFor } from "@/lib/search/match";
 import { track } from "@/lib/analytics";
+import { Turntable } from "./Turntable";
 import styles from "./gallery.module.css";
 
 const Viewer = dynamic(() => import("../bench/BenchViewer"), {
@@ -39,14 +40,15 @@ function Inspector({ item, locale, close }: { item: GalleryItem; locale: Gallery
         <div><span>{item.categoryLabel}</span><h2 id="inspect-title">{item.name}</h2></div>
         <button type="button" className={styles.close} onClick={close} aria-label={ja ? "閉じる" : "Close"} autoFocus>×</button>
       </div>
-      <div className={styles.stage}>
-        {item.model ? <Viewer label={item.name} folder={item.modelFolder} ja={ja} file={item.model} deviceId={item.id} gallery />
-          : item.motion ? <video controls playsInline preload="metadata" poster={item.image}
-            aria-label={ja ? item.name + "の回転映像" : "Turntable view of " + item.name} src={item.motion} />
+      <Turntable deviceId={item.id} name={item.name} locale={locale} surface="gallery_inspector"
+        clip={item.motion} poster={item.image} model={!!item.model}>
+        <div className={styles.stage}>
+          {item.model ? <Viewer label={item.name} folder={item.modelFolder} ja={ja} file={item.model} deviceId={item.id} gallery />
             : <img src={item.image} alt={ja ? item.name + "の3Dイラスト" : "Illustration of " + item.name} />}
-      </div>
+        </div>
+        {item.model && <p className={styles.viewHint}>{ja ? "ドラッグまたは左右キーで回転、ピンチまたは＋／−で拡大縮小。" : "Drag or use the arrow keys to turn. Pinch or use + and − to zoom."}</p>}
+      </Turntable>
       <div className={styles.inspectBody}>
-        {item.model && <p>{ja ? "ドラッグまたは左右キーで回転、ピンチまたは＋／−で拡大縮小。" : "Drag or use the arrow keys to turn. Pinch or use + and − to zoom."}</p>}
         <p>{ja ? "形状を説明するための3Dイラストです。寸法や端子の位置は実機の資料でご確認ください。" : "Illustrative model. Check the hardware reference for exact dimensions and connector locations."}</p>
         {item.detail && <p lang={item.detailLang}>{item.detail}</p>}
         {item.credit && <p><a href={item.credit.href} rel="license noopener">{item.credit.text}</a></p>}
@@ -62,7 +64,6 @@ function Inspector({ item, locale, close }: { item: GalleryItem; locale: Gallery
           <a href={item.image}>{ja ? "画像を原寸で開く" : "Open full-size image"} ↗</a>
           {item.model && <a href={item.model} download onClick={() => track("project_model_downloaded", {device_id: item.id, cta_surface: "gallery", locale})}>
             {ja ? "GLBを保存" : "Download GLB"} ↓</a>}
-          {item.motion && <a href={item.motion}>{ja ? "回転動画を開く（MP4）" : "Open turntable video (MP4)"} ↗</a>}
           {item.source && <a href={item.source}>{ja ? "モデルの参考資料" : "Model reference"} ↗</a>}
           <ShareGallery locale={locale} title={item.name} id={item.id} />
         </div>

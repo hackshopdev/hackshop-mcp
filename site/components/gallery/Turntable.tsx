@@ -1,0 +1,83 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { track } from "@/lib/analytics";
+import styles from "./Turntable.module.css";
+
+type Props = {
+  deviceId: string;
+  name: string;
+  locale: "en" | "ja";
+  surface: "directory_sheet" | "gallery_inspector";
+  clip?: string;
+  poster: string;
+  model: boolean;
+  privateView?: boolean;
+  children: ReactNode;
+};
+
+/** Keep the inspector mounted so a selected shape or camera angle survives playback. */
+export function Turntable({ children, clip, model, ...props }: Props) {
+  const [watching, setWatching] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
+  if (!clip) return <>{children}</>;
+  const ja = props.locale === "ja";
+  const back = model ? (ja ? "3Dに戻る" : "Back to 3D") : (ja ? "画像に戻る" : "Back to image");
+  const download = ja ? "回転動画を保存（MP4）" : "Download rotation video (MP4)";
+  function toggle() {
+    setWatching(!watching);
+    requestAnimationFrame(() => {
+      const target = stage.current;
+      if (!target) return;
+      const bounds = target.getBoundingClientRect();
+      if (bounds.top < 60 || bounds.top > window.innerHeight / 2) {
+        target.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+    });
+  }
+  return <div ref={stage} className={styles.group} data-rotation-stage={props.surface}>
+    <div hidden={watching}>{children}</div>
+    {watching && <RotationVideo {...props} clip={clip}/>}
+    <div className={styles.bar}>
+      <button type="button" data-play-rotation="" onClick={toggle}>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          {watching ? <path d="M7 2 1 8l6 6M1 8h14" stroke="currentColor" strokeWidth="1.6" fill="none"/>
+            : <path fill="currentColor" d="M3 1.8 14 8 3 14.2z"/>}
+        </svg>
+        {watching ? back : (ja ? "回転動画を再生" : "Play rotation")}
+      </button>
+      <a href={clip} download aria-label={download} title={download}>MP4 ↓</a>
+    </div>
+  </div>;
+}
+
+function RotationVideo({ deviceId, name, locale, surface, privateView, clip, poster }:
+  Omit<Props, "children" | "model"> & { clip: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [failed, setFailed] = useState(false);
+  const sent = useRef(new Set<string>());
+  const ja = locale === "ja";
+  const label = ja ? name + "の3D回転動画（無音）" : "Silent 3D rotation of " + name;
+  function record(event: "rotation_played" | "rotation_ended" | "rotation_failed") {
+    if (privateView || sent.current.has(event)) return;
+    sent.current.add(event);
+    track(event, { device_id: deviceId, locale, cta_surface: surface });
+  }
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    video.focus({ preventScroll: true });
+    // A playback policy can require a second tap. Leave native controls available.
+    void video.play().catch(() => {});
+    return () => video.pause();
+  }, []);
+  if (failed) return <div role="status">
+    <img className={styles.video} src={poster} alt={name}/>
+    <p>{ja ? "動画を再生できません。MP4を保存するか、元の表示に戻ってください。"
+      : "The video couldn’t play. Download the MP4 or go back to the previous view."}</p>
+  </div>;
+  return <video className={styles.video} ref={ref} controls playsInline muted preload="none"
+    src={clip} poster={poster} aria-label={label}
+    onPlaying={() => record("rotation_played")} onEnded={() => record("rotation_ended")}
+    onError={() => { record("rotation_failed"); setFailed(true); }}/>;
+}

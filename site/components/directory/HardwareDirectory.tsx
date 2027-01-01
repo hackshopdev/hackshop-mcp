@@ -426,7 +426,7 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
       onKeyDown={e => {
         if (!current || pool.length < 2 || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
         if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-        if ((e.target as HTMLElement).closest("input,textarea,select,canvas,[contenteditable],[role=slider],[data-gallery-inspector]")) return;
+        if ((e.target as HTMLElement).closest("input,textarea,select,canvas,video,[contenteditable],[role=slider],[data-gallery-inspector]")) return;
         e.preventDefault();
         step(e.key === "ArrowRight" ? 1 : -1);
       }}

@@ -120,6 +120,23 @@ describe.each(["en", "ja"] as const)("browse and compare in %s", locale => {
     }
   });
 
+  it("offers an inline rotation for supported devices without loading a clip on open", () => {
+    for (const id of ["m5stack-cardputer-adv", "m5stack-stopwatch", "raspberry-pi-5", halo]) {
+      const item = cards.find(d => d.id === id)!;
+      const html = renderToStaticMarkup(createElement(DeviceSheet, {
+        item, items: cards, locale, compare: null, onOpen: () => {}, close: () => {}, privateView: false,
+      }));
+      expect(html).not.toContain("<video");
+      if (item.build) {
+        expect(html).toMatch(/<button[^>]*data-play-rotation/);
+        expect(html).toContain(locale === "ja" ? "回転動画を再生" : "Play rotation");
+        expect(html).toContain('href="/renders/' + id + '/turntable.mp4"');
+      } else {
+        expect(html).not.toMatch(/data-play-rotation|\.mp4/);
+      }
+    }
+  });
+
   it("offers illustrated parts and real plans in a comparison without suggesting unsupported builds", () => {
     const items = cards.filter(d => d.id === halo || d.id === stick);
     const html = renderToStaticMarkup(createElement(DeviceCompare, {
