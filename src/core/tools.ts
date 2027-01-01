@@ -558,7 +558,7 @@ export const CORE_TOOLS = [
     name: "search_hardware",
     title: "Search the hardware directory",
     description:
-      "Search boards, robots, glasses and wearables in English or Japanese. Combine keywords, brand, chip, form, features, starting price, repository, build plan and 3D view filters. An exact id returns sources, first checks and available assets. For has_exploded=true it includes numbered diagram.parts and sourced dimensions. For has_rotation=true see urls.rotation on the exact record for a silent MP4 render. Reference entries have no build plan.",
+      "Search boards, robots, glasses and wearables in English or Japanese. Combine keywords, brand, chip, form, features, starting price, repository, build plan and 3D view filters. An exact id returns sources, first checks and available assets. Where present, first_example has English and Japanese links to try the idea. For has_exploded=true it includes numbered diagram.parts and sourced dimensions. For has_rotation=true see urls.rotation on the exact record for a silent MP4 render. Reference entries have no build plan.",
     inputSchema: directoryInputSchema,
     outputSchema: OBJECT_OUTPUT_SCHEMA,
     zodSchema: directoryQuery,

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { checkExample, examples } from "./first-examples.js";
 import { raspberryPiModel } from "./device-names.js";
 import { featureTerms } from "./directory-labels.js";
 import { aliasIds, decimalModels, formKeywords, isLaterRg35xx, modelAliases } from "./directory-terms.js";
@@ -129,10 +130,23 @@ function directorySummary(entry: DirectoryEntry) {
 
 export const DIRECTORY_NOTE = "Reference entries have no Hackshop build plan. A repository link does not verify license or device compatibility. Models and build plans are not physical test evidence. Check exact revisions, warnings and backup instructions before any hardware changes.";
 
+function directoryExample(entry: DirectoryEntry) {
+  if (entry.support !== "build") return null;
+  const id = checkExample(entry.id);
+  if (!id) return null;
+  const { en, ja, kind, href } = examples[id];
+  return {
+    id, kind, label: { en, ja },
+    page_url: DIRECTORY_ORIGIN + href,
+    page_url_ja: DIRECTORY_ORIGIN + "/ja" + href,
+  };
+}
+
 export function directoryDetail(entry: DirectoryEntry) {
   const summary = directorySummary(entry);
   return {
     ...summary, summary: entry.summary, first_step: entry.firstStep,
+    first_example: directoryExample(entry),
     model_credit: entry.modelCredit ?? null,
     diagram: entry.diagram ? {
       ...entry.diagram,

@@ -1510,6 +1510,18 @@
             "properties": {
               "summary": { "$ref": "#/components/schemas/DirectoryText" },
               "first_step": { "$ref": "#/components/schemas/DirectoryText" },
+              "first_example": {
+                "type": ["object", "null"],
+                "description": "An optional activity for this exact device. Open the matching language URL with its fragment. Let the reader start any sound. A preview does not verify hardware or complete a task.",
+                "required": ["id", "kind", "label", "page_url", "page_url_ja"],
+                "properties": {
+                  "id": { "type": "string" },
+                  "kind": { "type": "string", "enum": ["preview", "setup", "comparison", "sound_test"] },
+                  "label": { "$ref": "#/components/schemas/DirectoryText" },
+                  "page_url": { "type": "string", "format": "uri" },
+                  "page_url_ja": { "type": "string", "format": "uri" }
+                }
+              },
               "official": { "type": ["string", "null"], "format": "uri" },
               "docs": { "type": ["string", "null"], "format": "uri" },
               "repos": {

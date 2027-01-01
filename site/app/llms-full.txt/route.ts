@@ -7,6 +7,7 @@ import {
 } from "../../lib/core/resources";
 import { REVERSE_ENGINEERING_EVIDENCE_NOTE } from "../../lib/core/reverse-engineering";
 import { CORE_TOOLS } from "../../lib/core/tools";
+import { guideList, guidePath } from "../../lib/use-cases/guides";
 import { loadCoreContext } from "../../lib/mcp/context";
 import type { DeviceEntry } from "../../lib/core/types";
 
@@ -83,6 +84,15 @@ function buildLlmsFullText(): string {
     `- Discovery manifests: ${SITE_URL}/.well-known/mcp.json, ${SITE_URL}/.well-known/mcp/server-card.json, ${SITE_URL}/.well-known/agent-card.json, ${SITE_URL}/.well-known/agent.json, ${SITE_URL}/.well-known/ai-agent.json, ${SITE_URL}/.well-known/glama.json, ${SITE_URL}/.well-known/security.txt`,
   );
   lines.push("- Local npm package: `npx -y hackshop-mcp` (MIT, https://github.com/hackshopdev/hackshop-mcp)");
+  lines.push("");
+
+  lines.push("## What to try first / 目的から探す");
+  lines.push("");
+  lines.push("For a goal, use find_build_guides. For an exact device, use search_hardware with its id. Start with first_step.");
+  lines.push("When first_example is present, keep the fragment in page_url or page_url_ja. Let the reader start any audio or printing. A preview cannot confirm that a device works.");
+  for (const guide of guideList("en")) {
+    lines.push(`- ${guide.title} · ${SITE_URL}${guide.href}/guide.md · 日本語 ${SITE_URL}${guidePath(guide.slug, "ja")}/guide.md`);
+  }
   lines.push("");
 
   lines.push("## MCP Tools, Resources & Prompts");
