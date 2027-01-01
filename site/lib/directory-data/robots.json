@@ -37,6 +37,14 @@
       {
         "url": "https://github.com/pollen-robotics/reachy_mini_conversation_app",
         "role": "app"
+      },
+      {
+        "url": "https://github.com/huggingface/speech-to-speech",
+        "role": "software",
+        "note": {
+          "en": "Conversation software for Reachy Mini. Check where the selected models process speech.",
+          "ja": "Reachy Miniの対話用ソフトウェアです。選んだモデルが音声をどこで処理するか確認してください。"
+        }
       }
     ],
     "checked": "2026-12-31",

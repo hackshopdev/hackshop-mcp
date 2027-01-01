@@ -60,6 +60,22 @@
       {
         "url": "https://github.com/m5stack/M5Unified",
         "role": "sdk"
+      },
+      {
+        "url": "https://github.com/m5stack/M5Atomic-EchoBase",
+        "role": "sdk",
+        "note": {
+          "en": "M5Stack links this library for the separate Atomic Voice Base in the kit.",
+          "ja": "キットに付属するAtomic Voice Base用として、M5Stackが案内しているライブラリです。"
+        }
+      },
+      {
+        "url": "https://github.com/m5stack/M5AtomS3",
+        "role": "examples",
+        "note": {
+          "en": "The camera example in the kit guide lives here. The repository is archived.",
+          "ja": "キットの説明書にあるカメラのサンプルの掲載先です。更新は終了しています。"
+        }
       }
     ],
     "checked": "2026-12-31",
@@ -100,6 +116,14 @@
       {
         "url": "https://github.com/dreamhunter02/jarvis-desk-bot",
         "role": "community"
+      },
+      {
+        "url": "https://github.com/espressif/esp-brookesia",
+        "role": "examples",
+        "note": {
+          "en": "The VoCat project is on release/v0.6. Espressif has ended maintenance of that branch.",
+          "ja": "VoCatのプロジェクトはrelease/v0.6にあります。このブランチの保守は終了しています。"
+        }
       }
     ],
     "checked": "2026-12-31"
@@ -363,6 +387,14 @@
       {
         "url": "https://github.com/m5stack/M5Unified",
         "role": "sdk"
+      },
+      {
+        "url": "https://github.com/m5stack/ATOM-ECHO",
+        "role": "examples",
+        "note": {
+          "en": "Earlier audio examples use the Atom Echo name for SKU C008-C.",
+          "ja": "旧サンプルでは、型番C008-Cの名称がAtom Echoになっています。"
+        }
       }
     ],
     "checked": "2026-12-31",
@@ -747,6 +779,14 @@
       {
         "url": "https://github.com/AXERA-TECH/ax-samples",
         "role": "examples"
+      },
+      {
+        "url": "https://github.com/dianjixz/module_650_linux",
+        "role": "software",
+        "note": {
+          "en": "AI Pyramid Linux kernel sources. Confirm the image and memory configuration for the 4 GB model.",
+          "ja": "AI PyramidのLinuxカーネルソースです。4 GB版のイメージとメモリ構成を確認してください。"
+        }
       }
     ],
     "checked": "2026-12-31",
@@ -1084,6 +1124,14 @@
       {
         "role": "hardware",
         "url": "https://github.com/luxonis/oak-hardware"
+      },
+      {
+        "url": "https://github.com/luxonis/depthai-python",
+        "role": "sdk",
+        "note": {
+          "en": "DepthAI v2 Python bindings. For v3, use the Python bindings in depthai-core.",
+          "ja": "DepthAI v2のPythonバインディングです。v3ではdepthai-core内のPythonバインディングを使います。"
+        }
       }
     ],
     "checked": "2026-12-31",
@@ -1122,6 +1170,14 @@
       {
         "role": "hardware",
         "url": "https://github.com/luxonis/oak-hardware"
+      },
+      {
+        "url": "https://github.com/luxonis/depthai-python",
+        "role": "sdk",
+        "note": {
+          "en": "DepthAI v2 Python bindings. For v3, use the Python bindings in depthai-core.",
+          "ja": "DepthAI v2のPythonバインディングです。v3ではdepthai-core内のPythonバインディングを使います。"
+        }
       }
     ],
     "checked": "2026-12-31",

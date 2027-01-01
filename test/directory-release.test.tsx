@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { createElement } from "../site/node_modules/react";
 import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
+import { DeviceSources } from "@/components/directory/DeviceSources";
 import { GadgetWallPage } from "@/components/gadget-wall/GadgetWallPage";
 import { DeviceDetail, deviceMetadata, directoryParams } from "@/components/device-feedback/DevicePages";
 import { cleanIds, directoryResults, resetFilter } from "@/lib/directory-ui";
@@ -47,6 +48,22 @@ it("has unique, safe IDs, cited prices and original art for every new entry", ()
 });
 
 describe.each(["en","ja"] as const)("hardware directory %s", locale => {
+  it("keeps board variants, archived examples and SDK versions clear in both languages", () => {
+    const device = (id: string) => all.find(i => i.id === id)!;
+    const panel = device("guition-jc4827w543c-i");
+    expect(panel.repos.some(r => r.url.endsWith("/openHASP") && r.note?.[locale].includes("GT911"))).toBe(true);
+    expect(panel.repos.some(r => r.url.includes("JC4827W543R_I"))).toBe(false);
+    expect(device("m5stack-atoms3r-cam-chatbot-v1b").repos.find(r => r.url.endsWith("/M5AtomS3"))?.archived_as_of).toBeTruthy();
+    expect(device("espressif-esp-vocat-v1-2").repos.some(r => r.note?.[locale].includes("release/v0.6"))).toBe(true);
+    for (const id of ["luxonis-oak-d-lite", "luxonis-oak-d-s2"]) {
+      const camera = device(id);
+      const note = camera.repos.find(r => r.url.endsWith("/depthai-python"))?.note?.[locale];
+      expect(note).toContain("depthai-core");
+      const html = renderToStaticMarkup(createElement(DeviceSources, { locale, repos: camera.repos, docs: null, official: null }));
+      expect(html).toContain(note);
+    }
+  });
+
   const cards=directoryCards(locale);
   const base = locale === "ja" ? "/ja" : "";
   const ids = cards.map(item=>item.id);

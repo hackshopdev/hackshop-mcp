@@ -27,6 +27,14 @@
       {
         "url": "https://github.com/profi-max/JC4827W543_4.3inch_ESP32S3_board",
         "role": "examples"
+      },
+      {
+        "url": "https://github.com/HASwitchPlate/openHASP",
+        "role": "community",
+        "note": {
+          "en": "The JC4827W543C profile is for capacitive touch with GT911. The R variant uses a different touch system.",
+          "ja": "JC4827W543C用の設定はGT911を使う静電容量式です。R型はタッチ方式が異なります。"
+        }
       }
     ],
     "checked": "2026-12-31"
@@ -283,6 +291,14 @@
       {
         "url": "https://github.com/flipperdevices/flipperzero-3d-models",
         "role": "hardware"
+      },
+      {
+        "url": "https://github.com/flipperdevices/flipperzero-firmware",
+        "role": "firmware",
+        "note": {
+          "en": "Official device source. Its interface code is useful for studying small-screen menus and games.",
+          "ja": "メーカーが公開する本体ソースです。小さな画面のメニューやゲームの操作設計を調べられます。"
+        }
       }
     ],
     "checked": "2026-12-31"

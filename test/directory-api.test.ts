@@ -112,6 +112,13 @@ describe("public directory API", () => {
       const md = await detail(item.id + ".md");
       expect(md.headers.get("content-type")).toContain("text/markdown");
       const text = await md.text();
+      for (const { note } of item.repos) {
+        if (!note) continue;
+        expect(note.en.length).toBeGreaterThan(0);
+        expect(note.ja).toMatch(/[ぁ-んァ-ヶ一-龠]/);
+        expect(text).toContain(note.en);
+        expect(text).toContain(note.ja);
+      }
       for (const value of [item.name, item.summary.ja, item.firstStep.en, item.urls.profileJa, ...item.repos.map(({ url }) => url)]) {
         expect(text).toContain(value);
       }

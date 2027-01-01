@@ -1,7 +1,13 @@
 /** Immutable public directory. Device pages and agents share exactly the same records. */
 export type DirectoryText = { en: string; ja: string };
 export type HardwareForm = "glasses" | "watch" | "ring" | "pendant" | "earbuds" | "clip" | "wristband" | "humanoid" | "desktop" | "arm" | "dog" | "rover" | "walker" | "board" | "screen" | "camera" | "speaker" | "keyboard" | "handheld" | "box" | "sensor" | "other";
-export type DirectoryRepo = { url: string; archived_as_of?: string; role: "firmware" | "sdk" | "hardware" | "examples" | "community" | "app" | "driver" | "software" };
+export type DirectoryRepo = {
+  url: string;
+  role: "firmware" | "sdk" | "hardware" | "examples" | "community" | "app" | "driver" | "software";
+  archived_as_of?: string;
+  /** Board or version context for this specific listing, including compatibility limits. */
+  note?: DirectoryText;
+};
 export interface DiscoveryRecord {
   id: string;
   name: string;

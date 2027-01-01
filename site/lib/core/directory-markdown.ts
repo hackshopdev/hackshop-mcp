@@ -74,7 +74,10 @@ export function directoryEntryMarkdown(entry: DirectoryEntry): string {
   ].filter(([, url]) => url);
   const references = [
     ["Product", entry.official], ["Documentation", entry.docs], ["Price reference", entry.priceSource],
-    ...entry.repos.map(({ role, url, archived_as_of }) => ["Repository · " + role + (archived_as_of ? " (archived as of " + archived_as_of + ")" : ""), url]),
+    ...entry.repos.map(({ role, url, archived_as_of, note }) => [
+      "Repository · " + role + (archived_as_of ? " (archived as of " + archived_as_of + ")" : ""), url,
+      note && note.en + " / " + note.ja,
+    ]),
   ].filter(([, url]) => url);
   return [
     "# " + entry.name,
@@ -119,7 +122,7 @@ export function directoryEntryMarkdown(entry: DirectoryEntry): string {
     "## Sources / 参照先",
     "",
     ...(entry.modelCredit ? ["- [" + entry.modelCredit.text.en + "](" + entry.modelCredit.href + ")"] : []),
-    ...references.map(([label, url]) => "- [" + label + "](" + url + ")"),
+    ...references.map(([label, url, note]) => "- [" + label + "](" + url + ")" + (note ? " — " + note : "")),
     ...(!references.length ? ["No external source is listed."] : []),
     "",
     "[Directory index](" + DIRECTORY_ORIGIN + "/directory.md)",

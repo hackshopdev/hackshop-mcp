@@ -76,7 +76,13 @@ describe("model references and software compatibility", () => {
       if (device.brand === "M5Stack") {
         const current = device.repos.slice(0, archived).map(r => r.url);
         expect(current).toContain("https://github.com/m5stack/M5Unified");
-        if (!device.id.startsWith("m5stack-atom-voice")) expect(current).toContain("https://github.com/m5stack/M5GFX");
+        // The camera kit uses a separate voice base. M5Stack only lists
+        // M5Unified for the controller in its PlatformIO configuration.
+        if (device.features.includes("display")) expect(current).toContain("https://github.com/m5stack/M5GFX");
+        if (device.id === "m5stack-atoms3r-cam-chatbot-v1b") {
+          expect(current).toContain("https://github.com/m5stack/M5Atomic-EchoBase");
+          expect(current).not.toContain("https://github.com/m5stack/M5GFX");
+        }
       }
     }
   });
