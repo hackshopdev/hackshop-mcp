@@ -21,6 +21,7 @@ import { getBoardModel, EXPLODED_MODELS } from "@/lib/models/boards";
 import { AgentLinks } from "@/components/directory/AgentLinks";
 import { modelStepsForDevice } from "@/lib/models/plan-steps";
 import { DIMENSION_SOURCES } from "@/lib/models/sources";
+import { directoryShareImage } from "@/lib/directory";
 import { pageMetadata } from "@/lib/page-metadata";
 import { difficultyFor } from "@/lib/ui/difficulty";
 import { boardAndTotalLabel } from "@/lib/ui/price";
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: Props) {
   return pageMetadata(
     `${model.name} exploded view · Hackshop`,
     `Explore the ${model.name} in 3D. Inspect ${model.parts.length} labeled parts and export a schematic drawing as SVG or PNG. Outer size ${formatOuter(model)}.`,
-    `/models/${deviceId}`,
+    `/models/${deviceId}`, directoryShareImage(deviceId),
   );
 }
 

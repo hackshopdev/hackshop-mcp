@@ -5,6 +5,7 @@
     "brand": "Pollen Robotics",
     "category": "robot",
     "form": "desktop",
+    "chip": "Raspberry Pi CM4 (BCM2711)",
     "features": [
       "robot",
       "camera",
@@ -38,7 +39,9 @@
         "role": "app"
       }
     ],
-    "checked": "2026-12-31"
+    "checked": "2026-12-31",
+    "priceUsd": 499,
+    "priceSource": "https://www.seeedstudio.com/Reachy-Mini-Wireless-Kit-p-6724.html"
   },
   {
     "id": "xgo-duck",
@@ -58,14 +61,15 @@
       "3d-printing"
     ],
     "summary": {
-      "en": "This Arduino UNO Q biped uses 15 servos, including one for the beak. The audio and video kit pairs a browser camera view with a depth sensor, and the V6 body is a separate print.",
-      "ja": "Arduino UNO Qで動く二足歩行ロボットで、くちばしを含む15個のサーボを備えています。映像・音声版ではブラウザから映像を確認でき、V6の外装は別途3Dプリントが必要です。"
+      "en": "This biped uses 15 servos, including one for the beak. The audio and video kit adds a camera and a depth sensor. The linked kit excludes the Arduino UNO Q (QRB2210 and STM32U585). Print the V6 body separately.",
+      "ja": "くちばしを含む15個のサーボで動く二足歩行ロボットです。映像・音声版はカメラと深度センサーを搭載。リンク先のキットではArduino UNO Q（QRB2210、STM32U585）は別売りです。V6の外装は別途3Dプリントします。"
     },
     "firstStep": {
       "en": "Check the kit option for the UNO Q, then match the parts list to the V6 audio and video body before printing the camera mount.",
       "ja": "UNO Qが同梱される構成か確認しましょう。カメラ台を印刷する前に、部品表と映像・音声版のV6外装データを照合します。"
     },
     "official": "https://shop.xgorobot.com/products/xgo-duck-biped-robot-electronics-kit-with-audio-video-arduino-uno-q-not-included",
+    "docs": "https://docs.arduino.cc/hardware/uno-q/",
     "repos": [
       {
         "url": "https://github.com/LuwuDynamics/xgoduck_hardware",

@@ -15,9 +15,9 @@ const Viewer = dynamic(() => import("../bench/BenchViewer"), {
 });
 type Detail = ReturnType<typeof directoryDetail>;
 const details = new Map<string, Detail>();
-type Props = { item:DirectoryCard; items:DirectoryCard[]; locale:"en"|"ja"; onOpen:(id:string)=>void; compare:ReactNode; close:()=>void };
+type Props = { item:DirectoryCard; items:DirectoryCard[]; locale:"en"|"ja"; onOpen:(id:string)=>void; compare:ReactNode; close:()=>void; privateView:boolean };
 
-export function DeviceSheet({item:d,items,locale,onOpen,compare,close}:Props) {
+export function DeviceSheet({item:d,items,locale,onOpen,compare,close,privateView}:Props) {
   const ja = locale === "ja";
   const root = ja ? "/ja" : "";
   const { id, legacy } = d;
@@ -52,11 +52,12 @@ export function DeviceSheet({item:d,items,locale,onOpen,compare,close}:Props) {
 
   return <div className={s.sheet}>
     <div className={s.media}>
-      {live && model ? <Viewer file={model} folder={folder} label={d.name} ja={ja} deviceId={id} gallery/> :
+      {live && model ? <Viewer file={model} folder={folder} label={d.name} ja={ja} deviceId={id} gallery privateView={privateView}/> :
         <div className={s.picture}><img src={d.build ? "/renders/"+id+"/hero.webp" : d.art} width="640" height="480" alt={d.name}/>
           {d.hasModel && <button type="button" className={s.load} onClick={() => {
             if (!model) { location.assign(root + "/gallery#view=" + id); return; }
-            setLive(true); track("directory_inspection_started", { device_id:id, locale });
+            setLive(true);
+            if (!privateView) track("directory_inspection_started", { device_id:id, locale });
           }}>{ja ? "3Dで見る" : "Inspect in 3D"} ↗</button>}
         </div>}
       <p className={s.note}>{d.hasModel ? (ja ? "説明用の3Dモデルです。寸法や内部構造は実機の資料でご確認ください。" : "Illustrative model. Check the original documentation for dimensions and internal layout.")
@@ -66,7 +67,7 @@ export function DeviceSheet({item:d,items,locale,onOpen,compare,close}:Props) {
         {live && <button type="button" onClick={() => setLive(false)}>{ja ? "画像に戻る" : "Show image"}</button>}
         {d.hasExploded && <><a href={root + "/models/" + id}>{ja?"部品を分解表示":"Explore parts"} ↗</a>
         <a href={root + "/models/" + id + "#drawing"}>{ja?"分解図を保存":"Export drawing"} ↓</a></>}
-        {model && <a href={model} download onClick={() => track("project_model_downloaded",{device_id:id,locale,cta_surface:"directory"})}>GLB ↓</a>}
+        {model && <a href={model} download onClick={() => { if (!privateView) track("project_model_downloaded",{device_id:id,locale,cta_surface:"directory"}); }}>GLB ↓</a>}
         {d.build && <a href={"/renders/" + id + "/turntable.mp4"}>{ja?"回転動画":"Watch rotation"} ↗</a>}
       </div>}
     </div>
@@ -79,7 +80,7 @@ export function DeviceSheet({item:d,items,locale,onOpen,compare,close}:Props) {
         <button type="button" onClick={() => {setUnavailable(false);setTries(n => n+1);}}>{ja ? "再試行" : "Retry"}</button></div>
         : !detail && <progress aria-label={ja?"読み込み中":"Loading sources"}/>}
       <div className={s.actions}>
-        {d.build ? <a className={s.primary} data-plan-preview="gadget_wall" href={root + "/build/" + id}>{ja ? "製作計画・部品表" : "Build plan & parts"} →</a> :
+        {d.build ? <a className={s.primary} data-plan-preview={privateView ? undefined : "gadget_wall"} href={root + "/build/" + id}>{ja ? "製作計画・部品表" : "Build plan & parts"} →</a> :
           <a className={s.primary} href={d.href}>{ja ? "機器の詳細と手順" : "Profile & first step"} →</a>}
         {d.build && <a href={d.href}>{ja ? "仕様と評価" : "Specs & reviews"} →</a>}
         {compare}
@@ -91,8 +92,8 @@ export function DeviceSheet({item:d,items,locale,onOpen,compare,close}:Props) {
       {legacy && <>
         {legacy.links.length > 1 && <div className={s.projects}>{legacy.links.slice(1).map((link,i) => <a href={link.href} key={link.href+i}>{link.label} →</a>)}</div>}
         <div className={s.projects}>{[legacy.buy,legacy.alternateBuy].map(link => link &&
-          <a key={link.href} data-shop-device={id} data-shop-kind="board" href={link.href} rel={link.paid ? "sponsored noopener" : "noopener nofollow"}
-            target="_blank" onClick={() => track("store_link_clicked",{kind:"gadget_wall",seller:link.seller,device_id:id})}>{link.label} ↗</a>)}</div>
+          <a key={link.href} data-shop-device={privateView ? undefined : id} data-shop-kind="board" href={link.href} rel={link.paid ? "sponsored noopener" : "noopener nofollow"}
+            target="_blank" onClick={() => { if (!privateView) track("store_link_clicked",{kind:"gadget_wall",seller:link.seller,device_id:id}); }}>{link.label} ↗</a>)}</div>
         {legacy.note && <p className={s.note}>{legacy.note}</p>}
         {(legacy.buy.paid || legacy.alternateBuy?.paid) && <p className={s.note}>{ja ? "購入すると紹介料が入る場合があります。" : "We may earn a commission if you buy."}</p>}
       </>}
@@ -100,7 +101,7 @@ export function DeviceSheet({item:d,items,locale,onOpen,compare,close}:Props) {
       <p className={s.note}>{ja ? "カタログ確認日 " : "Catalog checked "}{d.checked}
         {d.price && !legacy?.price?.includes("¥") && (d.build ? (ja?" · 概算":" · estimated range") : (ja?" · 参考価格":" · reference price"))}
         {detail?.price_source && <> · <a href={detail.price_source}>{ja?"価格の出典":"Price source"} ↗</a></>}</p>
-      <AgentLinks id={id} locale={locale}/>
+      <AgentLinks id={id} locale={locale} privateView={privateView}/>
     </div>
     {related.length>0 && <div className={s.related}><h3>{ja ? "関連する機器" : "Related devices"}</h3>
       <div>{related.map(r => <button key={r.id} type="button" onClick={() => onOpen(r.id)}><img src={r.art} alt="" width="240" height="180"/><span>{r.title}</span></button>)}</div>

@@ -182,7 +182,7 @@ describe("render surfaces", () => {
     expect(html).not.toContain("viewer-poster");
   });
 
-  it("no-WebGL fallback can show the render instead of the vendor photo", () => {
+  it("no-WebGL fallback prefers a supplied image and defaults to the local device poster", () => {
     const model = getBoardModel(BOARD);
     if (!model) throw new Error("model expected");
     const withRender = renderToStaticMarkup(
@@ -191,6 +191,7 @@ describe("render surfaces", () => {
     expect(withRender).toContain('src="/renders/x/poster.webp"');
     expect(withRender).not.toContain("/api/img");
     const plain = renderToStaticMarkup(createElement(ModelFallback, { model }));
-    expect(plain).toContain(`/api/img?slug=${BOARD}`);
+    expect(plain).toContain(`src="/renders/${BOARD}/poster.webp"`);
+    expect(plain).not.toContain("/api/img");
   });
 });

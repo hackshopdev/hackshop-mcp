@@ -352,6 +352,7 @@
     "brand": "BUSY",
     "category": "display",
     "form": "screen",
+    "chip": "STM32U595 + SiWG917",
     "features": [
       "display",
       "led",
@@ -375,7 +376,9 @@
       }
     ],
     "checked": "2026-12-31",
-    "docs": "https://docs.busy.app/bar/dev/http-api"
+    "docs": "https://docs.busy.app/bar/dev/http-api",
+    "priceUsd": 179,
+    "priceSource": "https://busy.app/products/busy-bar"
   },
   {
     "id": "switchbot-ai-art-frame",

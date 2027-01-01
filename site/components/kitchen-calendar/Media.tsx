@@ -47,7 +47,7 @@ export function Film({ ja }: { ja: boolean }) {
 export function Assembly({ ja }: { ja: boolean }) {
   const [opened, open] = useState(false);
   return <div className={styles.viewer}>
-    {opened ? <Viewer file={files + "/assembly.glb"} folder="kitchen-calendar" label={ja ? "iPad mini 4とスタンド" : "iPad mini 4 and stand"} ja={ja} />
+    {opened ? <Viewer file={files + "/assembly.glb"} folder="kitchen-calendar" deviceId="apple-ipad-mini-4" label={ja ? "iPad mini 4とスタンド" : "iPad mini 4 and stand"} ja={ja} />
       : <button type="button" onClick={() => open(true)}>
         <img loading="lazy" alt="" width="1200" height="675" src={files + "/assembly.webp"} />
         <span>{ja ? "3Dで回転する" : "Rotate in 3D"} ↻</span>

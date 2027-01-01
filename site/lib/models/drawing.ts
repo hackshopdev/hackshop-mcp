@@ -80,6 +80,81 @@ function makeProjector(flat: boolean, { camera, turn }: DrawingPose) {
   };
 }
 
+// Match the viewer's centripetal Catmull–Rom curve using plain coordinates.
+// In particular, the long straight runs and tightly spaced corners of a bent
+// wire need different knot intervals. No Three.js or canvas on the SVG path.
+function sampleTube(path: Vec3[]) {
+  const distance = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const points = path.filter((p, i) => !i || distance(p, path[i - 1]) > 1e-7);
+  if (points.length < 3) return points;
+  const mix = (a: Vec3, b: Vec3, f: number): Vec3 => [
+    a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f,
+  ];
+  const result = [points[0]];
+  for (let i = 1; i < points.length; i++) {
+    const b = points[i - 1], c = points[i];
+    const a = points[i - 2] ?? mix(c, b, 2);
+    const d = points[i + 1] ?? mix(b, c, 2);
+    const start = -Math.sqrt(distance(a, b)), end = Math.sqrt(distance(b, c));
+    const next = end + Math.sqrt(distance(c, d));
+    for (let step = 1; step <= 12; step++) {
+      const f = step / 12, t = end * f;
+      const ab = mix(a, b, (t - start) / -start);
+      const bc = mix(b, c, f);
+      const cd = mix(c, d, (t - end) / (next - end));
+      result.push(mix(mix(ab, bc, (t - start) / (end - start)), mix(bc, cd, t / next), f));
+    }
+  }
+  return result;
+}
+
+// In orthographic projection the two visible rails are one radius either
+// side of the projected tangent. A circular end projects as an ellipse whose
+// short radius depends on the bearing of the tube relative to the camera.
+function tubeProfile(spine: Vec3[], radius: number) {
+  const epsilon = 1e-7;
+  const run = spine.filter(([x, y], i) => !i || Math.hypot(x - spine[i - 1][0], y - spine[i - 1][1]) > epsilon);
+  if (run.length === 1) {
+    const [x, y, z] = run[0];
+    const face = ring(2 * radius, 2 * radius, 0, true).map(([dx, dy]): Vec3 => [x + dx, y + dy, z]);
+    return { face, details: [] as Vec3[][] };
+  }
+
+  const sections = run.map(([x, y, z], i) => {
+    // Near the line of sight a short bend can double back within the tube's
+    // own width. Look along the path until the screen tangent is stable.
+    const near = (j: number) => Math.hypot(run[j][0] - x, run[j][1] - y) < radius * .5;
+    let before = i, after = i;
+    while (before > 0 && near(before)) before--;
+    while (after < run.length - 1 && near(after)) after++;
+    let [ax, ay, az] = run[before];
+    let [bx, by, bz] = run[after];
+    // At a fold viewed edge-on, the incoming and outgoing points coincide.
+    if (Math.hypot(bx - ax, by - ay) < epsilon) {
+      [ax, ay, az] = run[i ? i - 1 : i];
+      [bx, by, bz] = run[i ? i : 1];
+    }
+    const length = Math.hypot(bx - ax, by - ay);
+    const u = (bx - ax) * radius / length, v = (by - ay) * radius / length;
+    const tilt = (bz - az) / Math.hypot(length, bz - az);
+    const at = (angle: number): Vec3 => {
+      const across = Math.cos(angle), along = Math.sin(angle) * Math.abs(tilt);
+      return [x - v * across + u * along, y + u * across + v * along, z];
+    };
+    return { at, tilt };
+  });
+  const head = sections[0], tail = sections[sections.length - 1];
+  const cap = (section: typeof head, side: number) => Math.abs(section.tilt) < epsilon ? [] :
+    Array.from({ length: 11 }, (_, i) => section.at(side * Math.PI + (i + 1) * Math.PI / 12));
+  const face = [
+    ...sections.map(s => s.at(0)), ...cap(tail, 0),
+    ...sections.slice().reverse().map(s => s.at(Math.PI)), ...cap(head, 1),
+  ];
+  const details = [head, tail].filter((s, i) => i ? s.tilt > .12 : s.tilt < -.12)
+    .map(s => Array.from({ length: 24 }, (_, i) => s.at(i * Math.PI / 12)));
+  return { face, details };
+}
+
 function projectPart(part: ModelPart, index: number, eye: (p: Vec3) => Vec3, spacing: number) {
   const [x, y, z] = part.size;
   const axis = part.axis ?? "z";
@@ -87,9 +162,18 @@ function projectPart(part: ModelPart, index: number, eye: (p: Vec3) => Vec3, spa
   const offset = part.position.map((value, i) => value + part.explode[i] * spacing / 100) as Vec3;
   const roll = (part.rotationZ ?? 0) * Math.PI / 180;
   const c = Math.cos(roll), s = Math.sin(roll);
-  function project([u, v]: Point, depth: number) {
-    const [dx, dy, dz] = axis === "x" ? [depth, u, v] : axis === "y" ? [u, depth, v] : [u, v, depth];
+  function local([dx, dy, dz]: Vec3) {
     return eye([dx * c - dy * s + offset[0], dx * s + dy * c + offset[1], dz + offset[2]]);
+  }
+  if (part.shape === "tube" && part.path?.length) {
+    const spine = sampleTube(part.path).map(local);
+    const { face, details } = tubeProfile(spine, part.thickness ?? 1.8);
+    const a = spine[Math.floor((spine.length - 1) / 2)], b = spine[Math.floor(spine.length / 2)];
+    const center: Vec3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+    return { part, index, center, faceCenter: center, face, back: [], details, holes: [], spine };
+  }
+  function project([u, v]: Point, depth: number) {
+    return local(axis === "x" ? [depth, u, v] : axis === "y" ? [u, depth, v] : [u, v, depth]);
   }
   function rim(inset = 0) {
     if (part.outline) return curvedPolygon(part.outline, inset);
@@ -152,13 +236,14 @@ function round(n: number) {
   return Math.round(n * 100) / 100;
 }
 
-function contains(loop: Point[], [x, y]: Point) {
-  let inside = false;
+function contains(loop: Point[], [x, y]: Point, nonzero = false) {
+  let winding = 0;
   for (let i = 0, j = loop.length - 1; i < loop.length; j = i++) {
     const [a, b] = loop[i], [c, d] = loop[j];
-    if ((b > y) !== (d > y) && x < (c - a) * (y - b) / (d - b) + a) inside = !inside;
+    if ((b > y) !== (d > y) && x < (c - a) * (y - b) / (d - b) + a) winding += d > b ? 1 : -1;
   }
-  return inside;
+  // A folded tube can cover the same pixel twice in an edge-on view.
+  return nonzero ? winding !== 0 : winding % 2 !== 0;
 }
 
 /** Fit one 618 × 584 illustration on the 1080 × 768 sheet. Part indices are
@@ -177,18 +262,22 @@ export function projectDrawing(model: BoardModel, pose: DrawingPose) {
     round(397 + (y - (y0 + y1) / 2) * scale),
   ];
   const path = (points: Vec3[]) => `M${points.map(point).join("L")}Z`;
-  const shapes = parts.map(({ part, index, center, face, faceCenter, back, details, holes }) => {
-    const hull = silhouette([...face, ...back]);
+  const shapes = parts.map(({ part, index, center, face, faceCenter, back, details, holes, spine }) => {
+    // A convex hull across both rails would fill the opening in a C-shaped clip.
+    const hull = spine ? face : silhouette([...face, ...back]);
     const outer = hull.map(point);
     const inner = holes.map((loop) => loop.map(point));
-    const edges = face.map((p, i) => {
+    const edges = spine ? "" : face.map((p, i) => {
       if (!hull.includes(p) || !hull.includes(back[i])) return "";
       return `M${point(p)}L${point(back[i])}`;
     }).join("");
     // Prefer a visible patch of material over the center of a bezel's hole
     // or a point on a completely different component in front of this one.
     const anchors = [point(center), point(faceCenter)];
-    for (const fraction of [0.62, 0.9, 0.98]) {
+    if (spine) {
+      // Stay on the wire when the centre of the curve is occluded.
+      for (let i = 0; i < spine.length; i += Math.ceil(spine.length / 24)) anchors.push(point(spine[i]));
+    } else for (const fraction of [0.62, 0.9, 0.98]) {
       for (let i = 0; i < face.length; i += Math.ceil(face.length / 12)) {
         const [x, y] = point(face[i]);
         const [cx, cy] = point(faceCenter);
@@ -198,7 +287,7 @@ export function projectDrawing(model: BoardModel, pose: DrawingPose) {
     return {
       part, index, anchors, depth: center[2], edges, hull: path(hull), face: path(face),
       details: details.map(path).join(""), holes: holes.map(path).join(""),
-      covers: (p: Point) => contains(outer, p) && !inner.some((loop) => contains(loop, p)),
+      covers: (p: Point) => contains(outer, p, !!spine) && !inner.some((loop) => contains(loop, p)),
     };
   }).sort((a, b) => a.depth - b.depth);
   const layers = shapes.map(({ anchors, covers, ...layer }, i) => {

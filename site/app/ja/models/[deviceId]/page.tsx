@@ -3,7 +3,7 @@ import { ExplodedViewerLazy } from "@/components/exploded/ExplodedViewerLazy";
 import { HardwareLink, HardwarePage } from "@/components/japanese/HardwareUI";
 import styles from "@/components/japanese/japanese.module.css";
 import { EXPLODED_MODELS, getBoardModel } from "@/lib/models/boards";
-import { directoryDevice } from "@/lib/directory";
+import { directoryDevice, directoryShareImage } from "@/lib/directory";
 import { modelPartName } from "@/components/exploded/part-names";
 import { modelStepsForDevice } from "@/lib/models/plan-steps";
 import { DIMENSION_SOURCES } from "@/lib/models/sources";
@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: Props) {
   return japaneseMetadata(
     `/models/${deviceId}`, `${model.name} の 3D モデル`,
     `${model.name} を 3D で回転・分解し、${model.parts.length} 個の部品の位置と役割を確認できます。概略図を SVG・PNG 形式で保存できます。`,
+    directoryShareImage(deviceId),
   );
 }
 export default async function Page({ params }: Props) {

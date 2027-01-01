@@ -6,6 +6,7 @@ import { featureLabel } from "@/lib/directory-labels";
 import { readFilters, toggle } from "@/lib/gadget-wall/filter";
 import type { WallFilter, WallLocale } from "@/lib/gadget-wall/types";
 import { track } from "@/lib/analytics";
+import { observeDirectoryGrid } from "@/lib/ui/directory-metrics";
 import { piGuideFor } from "@/lib/search/match";
 import { GadgetWall } from "../gadget-wall/GadgetWall";
 import { useDeviceInterests } from "../device-interest/useDeviceInterests";
@@ -50,6 +51,8 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
   const [limit, setLimit] = useState(false);
   const filterStart = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const grid = useRef<HTMLUListElement>(null);
+  const gridReported = useRef(false);
   const initialFocus = useRef<HTMLElement | null>(null);
   const { choices, unavailable, loading, retry } = useDeviceInterests();
   const wall = useMemo(() => items.flatMap(d => d.legacy ? [d.legacy] : []), [items]);
@@ -65,6 +68,10 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
   const extra = filter.tags.length + fields.filter(key => filter[key]).length;
   const help = !results.length && query && piGuideFor(query,locale);
   const open = shown.length > 0;
+  const publicGridCount = !classic && !privateView && !query && !open ? results.length : 0;
+  useEffect(() => {
+    if (grid.current && publicGridCount) return observeDirectoryGrid(grid.current, publicGridCount, locale, gridReported);
+  }, [publicGridCount, locale]);
   const share = root + "/gadgets" + (comparing ? "#compare=" + shown.join(",") : current ? "#view=" + id : "");
 
   useEffect(() => {
@@ -108,7 +115,7 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
     const modal = dialog.current;
     if (modal) modal.scrollTop = 0;
     if (current && !privateView) track("directory_device_opened", { device_id: current.id, locale, has_model: current.hasModel, has_build: current.build });
-    if (comparing) track("directory_comparison_opened", { count: shown.length, locale });
+    if (comparing && !privateView) track("directory_comparison_opened", { count: shown.length, locale });
   }, [id, open, current, comparing, shown.length, locale, privateView]);
 
   // The toolbar sticks while its panel and the first row scroll away.
@@ -135,7 +142,9 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
   }
   function view(ids: string[]) {
     const hash = ids.length > 1 ? "#compare=" + ids.join(",") : "#view=" + ids[0];
-    const path = location.pathname + location.search + hash;
+    // Google can observe History changes. A private list should never put a
+    // device selection in the address. Share still builds a public link.
+    const path = location.pathname + location.search + (privateView ? "" : hash);
     if (!open) history.pushState({ ...history.state, directoryDialog: true },"",path);
     else history.replaceState(history.state,"",path);
     setShown(ids);
@@ -237,7 +246,7 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
       {help ? <p>{help.message} <a href={help.href}>{help.label}</a></p> :
         <p>{privateView && !query && !extra ? (ja ? "機器の詳細で「持っている」または「ほしい」を選ぶと、ここに表示されます。" : "Open a device and choose “I own this” or “I want this” to save it here.") :
         (ja ? "条件に合う機器がありません。" : "No devices match these filters.")}</p>}{reset}
-    </div> : <ul className={s.grid}>{results.map((d,n) =>
+    </div> : <ul className={s.grid} ref={grid}>{results.map((d,n) =>
       <li className={s.tile} key={d.id} data-id={d.id}>
         <a href={d.href} onClick={e => inspect(e,d.id)} aria-haspopup="dialog" data-directory-open={d.id}
           onPointerMove={d.legacy?.spins ? e => spin(e,d.id) : undefined}
@@ -273,7 +282,7 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
       {limit && <span role="status">{limitCopy}</span>}
     </div>}
     </>}
-    {open && <dialog className={s.dialog} ref={dialog} aria-labelledby="directory-heading" onCancel={e => {e.preventDefault();close();}}
+    {open && <dialog className={s.dialog} ref={dialog} data-private={privateView ? "" : undefined} aria-labelledby="directory-heading" onCancel={e => {e.preventDefault();close();}}
       onClick={e => { if (e.target === e.currentTarget) close(); }}>
       <div className={s.inner}>
         <div className={s.dialogBar}>
@@ -286,7 +295,7 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
         </div>
         {comparing ? <div className={s.comparing}><h2 id="directory-heading">{heading}</h2><DeviceCompare items={shown.map(value => items.find(d => d.id === value)!)}
           onOpen={value => view([value])} onRemove={choose} locale={locale} /></div>
-          : current && <DeviceSheet close={close} key={current.id} locale={locale} item={current} items={items} onOpen={value => view([value])}
+          : current && <DeviceSheet close={close} key={current.id} privateView={!!privateView} locale={locale} item={current} items={items} onOpen={value => view([value])}
             compare={<><button type="button" aria-pressed={selected.includes(id)} onClick={() => choose(id)}>
               {selected.includes(id) ? "✓ " : "+ "}{compareLabel}</button>
               {selected.length>1 && <button type="button" onClick={() => view(selected)}>{ja ? `${selected.length}機種を比較` : `Compare ${selected.length} devices`} →</button>}

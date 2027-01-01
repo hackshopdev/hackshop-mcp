@@ -75,7 +75,8 @@ export function BoardDrawingSheet({
         {layers.map(({ part, hull, face, edges, details, holes }) => {
           const active = part.id === selectedId;
           return (
-            <g key={part.id} data-part={part.id} stroke={active ? rust : ink} strokeWidth={active ? 2.3 : 1.5}>
+            <g key={part.id} data-part={part.id} stroke={active ? rust : ink} strokeWidth={active ? 2.3 : 1.5}
+              fillRule={part.shape === "tube" ? "nonzero" : undefined}>
               <title>{modelPartName(part, ja)}</title>
               <path d={hull + holes} fill={active ? "#ffad75" : "#c8d8e7"} />
               <path d={face + holes} fill={active ? "#ffe4cf" : part.kind === "pcb" ? "#dce9fa" : "#fff"} />

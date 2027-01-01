@@ -19,6 +19,7 @@ import {
 } from "@/lib/models/build";
 import { STUDIO_PRESETS, createStudio, type Studio } from "@/lib/models/studio";
 import type { BoardModel, ModelPart, ModelStep } from "@/lib/models/types";
+import { publicModelMetrics } from "@/lib/ui/directory-metrics";
 import styles from "./exploded.module.css";
 import { fitView, layoutLabels, partCorners, screenSpan, type StageLabelItem } from "./stage-layout";
 import { JA_KIND_LABELS, JA_MODEL_NOTE, KIND_LABELS, MODEL_NOTE, formatOuter } from "./labels";
@@ -35,6 +36,7 @@ export interface ExplodedViewerProps {
 }
 
 interface SceneContext {
+  metrics: ReturnType<typeof publicModelMetrics>;
   renderer: THREE.WebGLRenderer;
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
@@ -215,6 +217,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
           ? new THREE.Vector3(0.62, 0.3, 1.48).normalize()
           : new THREE.Vector3(0.8, 0.36, 1).normalize();
     const controls = new OrbitControls(camera, canvas);
+    const metrics = publicModelMetrics(canvas, model.deviceId, ja ? "ja" : "en");
     controls.enableDamping = true;
     controls.dampingFactor = 0.09;
     controls.minDistance = radius * 0.6;
@@ -276,6 +279,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
       const moving = controls.update();
       studio.beforeRender();
       renderer.render(scene, camera);
+      if (board.parts.size && renderer.info.render.triangles > 0) metrics?.drawn();
       updateLabels();
       if (moving) requestRender();
     };
@@ -341,7 +345,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
     observer?.observe(stage);
 
-    ctxRef.current = { renderer, scene, camera, controls, board, studio, home, centers, requestRender, frameFor };
+    ctxRef.current = { renderer, scene, camera, controls, board, studio, home, centers, requestRender, frameFor, metrics };
     setReady(true);
     requestRender();
 
@@ -380,6 +384,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
 
     return () => {
       disposed = true;
+      metrics?.dispose();
       cancelAnimationFrame(frame);
       observer?.disconnect();
       window.clearTimeout(wheelHintTimer.current);
@@ -395,7 +400,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
       ctxRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [model, variant]);
+  }, [model, variant, ja]);
 
   // --- explode --------------------------------------------------------------
   useEffect(() => {
@@ -535,6 +540,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
     if (!start || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) return;
     const id = pick(event.clientX, event.clientY);
     if (id) {
+      ctxRef.current?.metrics?.interact(event.nativeEvent);
       setTab("parts");
       selectPart(id);
     } else {
@@ -610,6 +616,12 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
       className={`${styles.viewer} ${variant === "recipe" ? styles.viewerRecipe : ""}`}
       lang={ja ? "ja" : undefined}
       data-testid="exploded-viewer"
+      onClickCapture={event => {
+        const target = event.target;
+        if (target instanceof Element && target.closest("button") && !target.closest("dialog")) {
+          ctxRef.current?.metrics?.interact(event.nativeEvent);
+        }
+      }}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           setSelectedId(null);
@@ -716,6 +728,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
               aria-valuetext={ja ? `分解度 ${Math.round(explode)}%` : `${Math.round(explode)}% exploded`}
               data-testid="explode-slider"
               onChange={(event) => {
+                ctxRef.current?.metrics?.interact(event.nativeEvent);
                 cancelAnimationFrame(animRef.current);
                 setExplode(Number(event.target.value));
               }}

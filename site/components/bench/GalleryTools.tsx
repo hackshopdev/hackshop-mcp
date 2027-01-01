@@ -14,12 +14,13 @@ export type GallerySession = {
   camera: PerspectiveCamera;
   frame: (extent: Box3, mode: "space" | "focus" | "reset") => void;
   preview: (draw: (() => void) | null) => void;
+  interact?: (event: Event) => void;
 };
 
-type Props = { session: GallerySession; deviceId: string; label: string; ja: boolean };
+type Props = { session: GallerySession; deviceId: string; label: string; ja: boolean; privateView: boolean };
 type Format = "svg" | "png";
 
-export default function GalleryTools({ session, deviceId, label, ja }: Props) {
+export default function GalleryTools({ session, deviceId, label, ja, privateView }: Props) {
   const [geometry] = useState(() => galleryGeometry(session.model, session.bounds));
   const total = geometry.meshes.length;
   const [isolated, setIsolated] = useState(-1);
@@ -50,11 +51,11 @@ export default function GalleryTools({ session, deviceId, label, ja }: Props) {
     pending.current = 0;
     session.frame(geometry.pose(percent, index), "focus");
     setIsolated(index);
-    if (index >= 0 && firstShape.current) {
+    if (!privateView && index >= 0 && firstShape.current) {
       firstShape.current = false;
       track("gallery_shape_inspected", { device_id: deviceId, locale });
     }
-  }, [session, geometry, percent, deviceId, locale]);
+  }, [session, geometry, percent, deviceId, locale, privateView]);
 
   useEffect(() => {
     // Tap a shape, but never interpret an orbit or multi-touch pinch as a tap.
@@ -73,7 +74,10 @@ export default function GalleryTools({ session, deviceId, label, ja }: Props) {
       const x = 2 * (e.clientX - rect.left) / rect.width - 1;
       const y = 1 - 2 * (e.clientY - rect.top) / rect.height;
       const hit = isolated >= 0 ? -1 : geometry.pick(session.camera, x, y);
-      if (hit !== isolated) focus(hit);
+      if (hit !== isolated) {
+        session.interact?.(e);
+        focus(hit);
+      }
     }
     canvas.addEventListener("pointerdown", down);
     canvas.addEventListener("pointermove", move);
@@ -89,7 +93,7 @@ export default function GalleryTools({ session, deviceId, label, ja }: Props) {
 
   function space(value: number) {
     setPercent(value);
-    if (firstSpacing.current && value > 0) {
+    if (!privateView && firstSpacing.current && value > 0) {
       firstSpacing.current = false;
       track("gallery_geometry_separated", { device_id: deviceId, locale });
     }
@@ -108,12 +112,12 @@ export default function GalleryTools({ session, deviceId, label, ja }: Props) {
     try {
       session.preview(active ? drawing().draw : null);
       setLines(active);
-      if (active) track("gallery_line_art_opened", { device_id: deviceId, locale });
+      if (!privateView && active) track("gallery_line_art_opened", { device_id: deviceId, locale });
     } catch {
       session.preview(null);
       setLines(false);
       setFailed(true);
-      track("gallery_drawing_failed", { device_id: deviceId, locale, format: "preview" });
+      if (!privateView) track("gallery_drawing_failed", { device_id: deviceId, locale, format: "preview" });
     }
   }
   function reset() {
@@ -150,11 +154,11 @@ export default function GalleryTools({ session, deviceId, label, ja }: Props) {
       link.href = url;
       link.download = deviceId + "-hackshop." + format;
       link.click();
-      track("gallery_drawing_prepared", meta);
+      if (!privateView) track("gallery_drawing_prepared", meta);
     } catch {
       if (panel.current) {
         setFailed(true);
-        track("gallery_drawing_failed", meta);
+        if (!privateView) track("gallery_drawing_failed", meta);
       }
     } finally {
       if (panel.current) setBusy(false);
@@ -166,7 +170,9 @@ export default function GalleryTools({ session, deviceId, label, ja }: Props) {
       ? (ja ? "細部をタップすると名前と形状が表示されます。" : "Tap a detail to see its name and shape.")
       : (ja ? "形状をタップすると単独で表示します。" : "Tap a shape to view it alone.")
     : (ja ? "もう一度タップすると全体に戻ります。" : "Tap again to show all shapes.");
-  return <div ref={panel} className={styles.tools}>
+  return <div ref={panel} className={styles.tools}
+    onChangeCapture={e => session.interact?.(e.nativeEvent)}
+    onClickCapture={e => { if (e.target instanceof Element && e.target.closest("button")) session.interact?.(e.nativeEvent); }}>
     <div className={styles.row}>
       <button type="button" aria-pressed={lines} onClick={() => toggleLines(!lines)}>
         {ja ? "線画" : "Line art"}

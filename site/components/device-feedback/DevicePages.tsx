@@ -12,7 +12,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "../SiteHeader";
 import { SiteFooter } from "../SiteFooter";
-import { directoryEntries, directoryDevice, newDevices } from "@/lib/directory";
+import { directoryEntries, directoryDevice, directoryShareImage, newDevices } from "@/lib/directory";
 import { illustration, formName } from "@/lib/directory-ui";
 import { categoryName } from "@/lib/device-categories";
 import { DeviceInterest } from "../device-interest/DeviceInterest";
@@ -50,9 +50,7 @@ export function deviceMetadata(id: string, locale: Locale) {
   if (extra?.support === "reference") {
     const ja = locale === "ja";
     const title = extra.name + (ja ? " の仕様・使い方と資料" : " specs, sources and first steps") + " · Hackshop";
-    return pageMetadata(title, extra.summary[locale], (ja ? "/ja" : "") + path, {
-      url: "/og/directory/" + id, width: 1200, height: 630, type: "image/png", alt: extra.name,
-    });
+    return pageMetadata(title, extra.summary[locale], (ja ? "/ja" : "") + path, directoryShareImage(id));
   }
   const { title, description } = getReference(id, locale);
   const meta = locale === "ja" ? japaneseMetadata(path, title, description) : pageMetadata(title, description, path);
