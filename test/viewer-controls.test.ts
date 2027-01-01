@@ -7,6 +7,8 @@ import GalleryTools from "@/components/bench/GalleryTools";
 import { Box3, BoxGeometry, Group, Mesh, PerspectiveCamera, type WebGLRenderer } from "three";
 import { ExplodedViewer } from "@/components/exploded/ExplodedViewer";
 import { BoardDrawingButton } from "@/components/exploded/BoardDrawingButton";
+import { SharePublic } from "@/components/SharePublic";
+import { DirectoryLanguageProvider, useDirectoryLanguage, usePublishDirectoryLanguage } from "@/components/lang/DirectoryLanguage";
 import { m5StickS3 } from "@/lib/models/boards/m5stack-sticks3";
 import { resolveObjectURL } from "node:buffer";
 
@@ -210,6 +212,50 @@ describe("drawing spacing", () => {
 });
 
 describe("drawing links", () => {
+  it("shows the compact copy confirmation only for a copied part and drops it on a new selection", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    const path = "/models/brilliant-labs-halo#drawing=microdisplay";
+    const host = mount(createElement(SharePublic, { path }));
+    const button = host.all().find(el => el.tagName === "BUTTON")!;
+    expect(button.attrs["data-copied"]).toBeUndefined();
+    host.dispatchTo(button, "click");
+    await vi.waitFor(() => expect(host.all().find(el => el.attrs.role === "status")?.textContent).toBe("Link copied"));
+    const copied = new URL(writeText.mock.calls[0][0]);
+    expect(copied.origin).toBe("https://www.hackshop.dev");
+    expect(copied.pathname + copied.hash).toBe(path);
+    expect(button.attrs["data-copied"]).toBe("true");
+    flushSync(() => root.render(createElement(SharePublic, { path: "/models/brilliant-labs-halo#drawing" })));
+    expect(button.attrs["data-copied"]).toBeUndefined();
+  });
+
+  it("keeps directory language choices local to the public grid and only on the matching route", async () => {
+    function Grid({ href }: { href: string | null }) {
+      usePublishDirectoryLanguage(href);
+      return null;
+    }
+    function Destination() {
+      const ja = useDirectoryLanguage("/ja/gadgets");
+      const en = useDirectoryLanguage("/gadgets");
+      const unrelated = useDirectoryLanguage("/ja/gallery");
+      return createElement("span", { "data-ja": ja, "data-en": en, "data-other": unrelated });
+    }
+    const page = (href?: string | null) => createElement(DirectoryLanguageProvider, { children: [
+      createElement(Destination, { key: "header" }),
+      href === undefined ? null : createElement(Grid, { href, key: "grid" }),
+    ] });
+    const target = "/ja/gadgets?kind=glasses&layout=list";
+    const host = mount(page(target), "/gadgets?secret=never-send");
+    const link = () => host.all().find(el => el.tagName === "SPAN")!.attrs;
+    await vi.waitFor(() => expect(link()["data-ja"]).toBe(target));
+    expect(link()["data-en"]).toBe("/gadgets");
+    expect(link()["data-other"]).toBeUndefined();
+    for (const href of [null, target, undefined]) {
+      flushSync(() => root.render(page(href)));
+      await vi.waitFor(() => expect(link()["data-ja"]).toBe(href || "/ja/gadgets"));
+    }
+  });
+
   function change(host: Surface, value: string) {
     const select = host.testId("board-drawing-part");
     Object.assign(select, { value });

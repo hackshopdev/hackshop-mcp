@@ -4,6 +4,7 @@ import { pageMetadata } from "@/lib/page-metadata";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { AuthProvider } from "@/components/auth/ClientAuth";
 import { NavTracking } from "@/components/NavTracking";
+import { DirectoryLanguageProvider } from "@/components/lang/DirectoryLanguage";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.hackshop.dev"),
@@ -63,7 +64,7 @@ export function SiteDocument({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {children}
+      <DirectoryLanguageProvider>{children}</DirectoryLanguageProvider>
       <GoogleAnalytics />
       <NavTracking />
     </>

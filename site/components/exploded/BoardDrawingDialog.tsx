@@ -6,6 +6,7 @@ import { DEFAULT_DRAWING, drawingParts, type DrawingPose } from "@/lib/models/dr
 import type { BoardModel } from "@/lib/models/types";
 import { modelPartName } from "./part-names";
 import { SharePublic } from "../SharePublic";
+import { LanguageSwitchLink } from "../lang/LanguageSwitchLink";
 import { BoardDrawingSheet } from "./BoardDrawingSheet";
 import styles from "./drawing.module.css";
 
@@ -50,7 +51,8 @@ export function BoardDrawingDialog({
   const parts = drawingParts(model);
   const [pose, setPose] = useState<DrawingPose>(initial);
   const selected = parts.find(part => part.id === pose.selectedId);
-  const path = (ja ? "/ja" : "") + "/models/" + model.deviceId + "#drawing" + (selected ? "=" + selected.id : "");
+  const drawing = "/models/" + model.deviceId + "#drawing" + (selected ? "=" + selected.id : "");
+  const path = (ja ? "/ja" : "") + drawing;
   const [busy, setBusy] = useState<Format>();
   const [status, setStatus] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -122,6 +124,9 @@ export function BoardDrawingDialog({
     >
       <div className={styles.top}>
         <h2 id={title}>{ja ? `${model.name} の線画` : `${model.name} line drawing`}</h2>
+        <LanguageSwitchLink className={styles.language} to={ja ? "en" : "ja"} href={(ja ? "" : "/ja") + drawing}>
+          {ja ? "EN" : "日本語"}
+        </LanguageSwitchLink>
         <div className={styles.sharing}><SharePublic path={path} label={ja ? "共有" : "Share"} /></div>
         <button className={styles.button} type="button" onClick={() => dialog.current?.close()}>
           {ja ? "閉じる" : "Close"}
