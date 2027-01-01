@@ -30,7 +30,8 @@ async function main() {
   mkdirSync(join(out, "spin"), { recursive: true });
   writeFileSync(join(out, "wall.webp"), sheet);
 
-  // The picture shown when the page is shared.
+  // Preserve the original wall collage for existing links. The current
+  // bilingual previews are made by node scripts/directory-share.mjs.
   const share = [...new Set([...popular, ...ids])].filter((id) => posters.has(id)).slice(0, 48);
   const tiles = await Promise.all(share.map((id) => sharp(posters.get(id)!).resize(150, 113, { fit: "cover" }).toBuffer()));
   await sharp({ create: { width: 1200, height: 678, channels: 3, background: "#aab2ad" } })
