@@ -1,3 +1,4 @@
+import { FirstCheck } from "@/components/FirstCheck";
 import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { notFound } from "next/navigation";
 import { BuildExperience } from "@/components/BuildExperience";
@@ -61,6 +62,7 @@ export default async function BuildPage({
       />
       <BuildExperience
         plan={plan}
+        firstCheck={<FirstCheck id={deviceId} locale="en" />}
         difficulty={difficultyFor(deviceId)}
         boardHref={boardHref}
         has3dModel={has3dModel}

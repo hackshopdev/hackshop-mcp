@@ -1,7 +1,7 @@
 "use client";
 
 import { GalleryDeviceCover } from "./gallery/GalleryDeviceCover";
-import { WaveshareModelCheck } from "./WaveshareModelCheck";
+import { WaveshareModelCheck, waveshareModel } from "./WaveshareModelCheck";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import type { BuildPlan, BuildPlanPart, BuildPlanStep } from "@/lib/build-plan/types";
@@ -34,8 +34,10 @@ export function BuildExperience({
   seeInside,
   guides,
   makeThis,
+  firstCheck,
 }: {
   plan: BuildPlan;
+  firstCheck?: React.ReactNode;
   difficulty?: Difficulty;
   boardHref?: string | null;
   has3dModel?: boolean;
@@ -62,8 +64,8 @@ export function BuildExperience({
               <Link href={guide.hardwareHref}>{plan.name}</Link> / {guide.label}
             </p>
             <h1>{guide.heading}</h1>
-            <WaveshareModelCheck deviceId={plan.device_id} locale="en" surface="build" />
-            <EffortLine plan={plan} difficulty={difficulty} />
+            <WaveshareModelCheck deviceId={plan.device_id} locale="en" surface="build" firstCheck={firstCheck} />
+            <EffortLine plan={plan} difficulty={difficulty} firstCheck={waveshareModel(plan.device_id) ? null : firstCheck} />
             <p className={styles.summary}>{plan.summary}</p>
             {guide.research && plan.warnings.map(warning => (
               <p key={warning} className={styles.warning}>{warning}</p>
@@ -212,11 +214,12 @@ function buildNextSteps(plan: BuildPlan, guide: ReturnType<typeof buildGuide>, h
   return items.slice(0, 3);
 }
 
-function EffortLine({ plan, difficulty }: { plan: BuildPlan; difficulty?: Difficulty }) {
+function EffortLine({ plan, difficulty, firstCheck }: { plan: BuildPlan; difficulty?: Difficulty; firstCheck?: React.ReactNode }) {
   const research = plan.steps.find(step => step.id === "research");
   return (
     <div className={styles.effort} data-effort-line>
       <p className={styles.effortText}>{guideEffort(plan)}</p>
+      {firstCheck && <p className={styles.task}>{firstCheck}</p>}
       <div className={styles.effortActions}>
         <StartBuildButton
           className={styles.primaryButton}

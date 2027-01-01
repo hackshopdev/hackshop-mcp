@@ -1,6 +1,7 @@
 // Source for both the website and the standalone MCP package (npm run sync-directory).
 // Keep components, environment variables and server-only modules out of this file.
 import catalog from "../../catalog.json";
+import { firstCheck } from "../build-plan/first-check";
 import { NAMED_EXTERIORS } from "../directory-illustrations";
 import { renderCredit } from "../render-credits";
 import notes from "../../components/editorial/catalog-notes.json";
@@ -35,7 +36,7 @@ function formFor(id: string, type: string): HardwareForm {
   if (id === "m5stack-stackchan" || id === "chumby") return "desktop";
   if (id === "m5stack-stopwatch") return "watch";
   if (id === "seeed-xiao-nrf54l15-sense" || /hat-plus|hailo-8|dev-board/.test(id)) return "board";
-  if (id === "logitech-harmony-hub-aioharmony" || id === "chromecast-1st-gen") return "box";
+  if (["logitech-harmony-hub-aioharmony", "chromecast-1st-gen", "atari-flashback", "valve-steam-link"].includes(id)) return "box";
   if (id === "rabbit-r1") return "handheld";
   if (/gopro|ricoh-theta|cam-|sensecap-watcher/.test(id)) return "camera";
   if (/roomba|dreame/.test(id)) return "rover";
@@ -82,6 +83,7 @@ function buildDevice(d: (typeof catalog)[number]): DirectoryRecord {
   }
   const wall = Object.entries(tags).filter(([, ids]) => ids.includes(d.id)).map(([tag]) => tag);
   const offer = d.est_used_price_usd_min ?? null;
+  const [en, ja] = firstCheck(d);
   const idea = ideas[d.id];
   if (!idea) throw new Error("Missing bilingual directory note for " + d.id);
   return {
@@ -89,10 +91,7 @@ function buildDevice(d: (typeof catalog)[number]): DirectoryRecord {
     form: formFor(d.id, d.category), chip: data.chip ?? null, repos,
     features: [...new Set([...(data.features ?? []), ...wall, ...d.idea_fit_tags])],
     summary: idea,
-    firstStep: {
-      en: "Match the model and revision on the label to the build plan. Check its parts and warnings before changing the original software.",
-      ja: "本体ラベルの型番とリビジョンを製作計画と照合してください。標準ソフトウェアを変更する前に、部品表と注意事項を確認しましょう。",
-    },
+    firstStep: { en, ja },
     official: data.official ?? null,
     docs: data.docs ?? d.firmware_links.find(link => !repoRoot(link) && link !== data.official) ?? null,
     checked: d.last_verified, priceUsd: offer, priceMaxUsd: d.est_used_price_usd_max ?? offer,

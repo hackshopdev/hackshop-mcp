@@ -1,0 +1,52 @@
+export const examples = {
+  pi: { href: "/resources/muse-on-a-raspberry-pi#setup", en: "Check the Pi setup", ja: "ラズパイの設定手順" },
+  compare: { href: "/use-cases/muse-assistant#compare", en: "Compare Muse setups", ja: "Museの構成を比較" },
+  calendar: { href: "/displays/kitchen-calendar#sample", en: "Open a sample day", ja: "予定表の見本を開く" },
+  paper: { href: "/use-cases/print-your-calendar#sample", en: "Try a paper layout", ja: "紙のレイアウトを試す" },
+  displays: { href: "/use-cases/calendar-displays#compare", en: "Compare calendar displays", ja: "予定表の表示方法を比較" },
+  echo: { href: "/use-cases/reuse-an-echo#compare", en: "Compare Echo projects", ja: "Echoの使い道を比較" },
+  tone: { href: "/use-cases/reuse-an-echo#speaker-test", en: "Open the sound test", ja: "テスト音で確認する" },
+} as const;
+
+export type CheckExample = keyof typeof examples;
+
+// Public devices with a relevant follow-up. Use the same mapping when
+// rendering links and validating clicks. Do not infer support from a label.
+const devices = new Map<string, CheckExample>();
+function show(key: CheckExample, ids: string[]) {
+  for (const id of ids) devices.set(id, key);
+}
+show("pi", ["raspberry-pi-4b", "raspberry-pi-5", "raspberry-pi-zero-2w"]);
+show("compare", [
+  "dell-wyse-5070", "hp-t620-plus", "intel-nuc", "lenovo-thinkcentre-tiny",
+  "seeed-respeaker-lite-xiao-esp32s3", "home-assistant-voice-pe", "espressif-esp32-s3-box-3",
+  "aipi-lite",
+]);
+show("calendar", [
+  "ideaspark-esp32-1-9-lcd", "waveshare-esp32-c6-touch-amoled-1-8",
+  "waveshare-esp32-c6-lcd-1-47", "waveshare-esp32-p4-wifi6-touch-lcd-3-5",
+  "waveshare-esp32-s3-touch-lcd-7", "waveshare-esp32-p4-wifi6-touch-lcd-4-3",
+  "guition-jc3248w535", "freenove-fnk0104b", "sunton-esp32-2432s028r",
+  "waveshare-esp32-s3-touch-lcd-4-3b", "waveshare-esp32-c5-touch-lcd-3-5", "apple-ipad-mini-4",
+  "ipad-2", "onn-7-2024-kiosk", "google-pixel-3a", "oneplus-5t", "samsung-galaxy-s9",
+  "google-nexus-5x",
+]);
+show("paper", [
+  "seeed-reterminal-e1001", "seeed-reterminal-e1002", "seeed-reterminal-e1003",
+  "seeed-reterminal-sticky",
+]);
+show("displays", [
+  "electric-objects-eo1", "tidbyt-gen1", "ulanzi-tc001-awtrix-ng", "geekmagic-smalltv-ultra",
+  "chumby", "barnes-noble-nook-touch", "amazon-kindle-paperwhite-gen2", "kobo-clara-hd",
+  "remarkable-2", "boox-poke-3", "kindle-paperwhite-7th-gen-koreader", "remarkable-1-toltec",
+  "lilygo-ttgo-t5-epaper", "lilygo-t-display-s3", "lilygo-t5-epaper-s3", "m5stack-coreink",
+]);
+show("echo", [
+  "amazon-echo-show-5-2nd-gen-techo5", "amazon-echo-show-5-1st-gen-techo5",
+  "amazon-echo-show-8-1st-gen-techo5", "amazon-echo-spot-1st-gen-techo5",
+]);
+show("tone", ["amazon-echo-dot-2nd-gen-echocli"]);
+
+export function checkExample(id: string): CheckExample | undefined {
+  return devices.get(id);
+}

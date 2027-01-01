@@ -1,5 +1,7 @@
+import { FirstCheck } from "@/components/FirstCheck";
+import { checkExample } from "@/lib/ui/first-examples";
 import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
-import { WaveshareModelCheck } from "@/components/WaveshareModelCheck";
+import { WaveshareModelCheck, waveshareModel } from "@/components/WaveshareModelCheck";
 import { shortBoardName } from "@/lib/seo-schema";
 import { GalleryDeviceCover } from "@/components/gallery/GalleryDeviceCover";
 import Link from "next/link";
@@ -39,13 +41,15 @@ export default async function Page({ params }: Props) {
   const { deviceId } = await params;
   const plan = buildPlanForDevice(deviceId) ?? notFound();
   const board = boardPath(deviceId);
+  const task = <FirstCheck id={deviceId} locale="ja" />;
   const name = plan.name.endsWith(" (round)") ? shortBoardName(plan.name) : plan.name;
   const research = plan.platform_id === null;
   const parts = <HardwareParts plan={partsForDisplay(plan)} />;
   const hasStepLink = (url: string, id?: string) => plan.steps.some(s =>
     s.id !== "parts" && (!id || s.id === id) && s.links.some(link => link.url === url));
   return <HardwarePage title={`${name} の製作計画`} intro={research ? researchIntro : intro}>
-    <WaveshareModelCheck deviceId={deviceId} locale="ja" surface="build" />
+    <WaveshareModelCheck deviceId={deviceId} locale="ja" surface="build" firstCheck={task} />
+    {!waveshareModel(deviceId) && <p>{task}</p>}
     <div className={styles.actions}>
       <StartBuildButton locale="ja" deviceId={deviceId} projectName={name} source="ja_build" className={styles.primary} label="製作記録を作成する" busyLabel="作成中…" />
       {research && <a href="#step-research">型番と資料を照合する ↓</a>}
@@ -68,7 +72,7 @@ export default async function Page({ params }: Props) {
       {plan.flash && <p>書き込みの前に、対象機種の注意点、バックアップの要否、復旧方法を確認してください。 {hasStepLink(plan.flash.source, "flash")
         ? <a href="#step-flash">書き込みの参考資料へ ↓</a>
         : <a href={plan.flash.source}>機種別資料（英語）</a>}</p>}
-      {JAPANESE_SETUP_GUIDES[deviceId] && <p><Link href={JAPANESE_SETUP_GUIDES[deviceId]}>書き込みとセットアップの手順を日本語で読む →</Link></p>}
+      {JAPANESE_SETUP_GUIDES[deviceId] && checkExample(deviceId) !== "pi" && <p><Link href={JAPANESE_SETUP_GUIDES[deviceId]}>書き込みとセットアップの手順を日本語で読む →</Link></p>}
       {research && plan.warnings.length > 0 && <p>ファームウェアの変更で機器が起動しなくなるおそれがあります。バックアップの読み戻しと復旧方法を確認できない場合は、変更しないでください。</p>}
       {plan.warnings.map(w => <p key={w}>{hardwareWarnings[w] ?? <>機種固有の注意（英語） <span lang="en">{w}</span></>}</p>)}
     </section>

@@ -463,7 +463,7 @@
   {
     "id": "atari-flashback",
     "name": "Atari Flashback (HDMI plug-and-play)",
-    "category": "handheld",
+    "category": "other",
     "idea_fit_tags": [
       "retrogaming",
       "creative-coding",
@@ -474,7 +474,7 @@
     "brick_provenance": "llm-inferred",
     "last_verified": "2026-05-04",
     "firmware_links": [
-      "https://atariage.com/forums/forum/116-modern-classic/"
+      "https://forums.atariage.com/forum/69-atgames-flashback-and-portable-consoles/"
     ],
     "community_size_bucket": "small",
     "notes": "Retro-styled mini-console. Hacking is non-trivial, and it varies by revision.",
@@ -704,7 +704,7 @@
   {
     "id": "valve-steam-link",
     "name": "Valve Steam Link",
-    "category": "handheld",
+    "category": "other",
     "idea_fit_tags": [
       "retrogaming",
       "network",
@@ -719,7 +719,7 @@
       "https://github.com/coolkingcole/Steamlink_hacking"
     ],
     "community_size_bucket": "small",
-    "notes": "Discontinued streaming box running custom Linux (kernel 3.8, ARMv7). Valve provides official SDK with OpenGL ES 2.0, Qt 5.14, SDL 2.0. Enable root SSH by placing enable_ssh.txt on USB at /steamlink/config/system/; default password steamlink123. Factory test mode runs arbitrary scripts from /steamlink/factory_test/run.sh at boot. 256MB RAM and 1GB flash limit capability. Community builds Kodi, emulators, and custom launchers.",
+    "notes": "Discontinued TV streaming box. Start with the existing controller and display. Valve publishes an SDK for this hardware. Check the hardware model against the SDK and keep device access settings unchanged.",
     "est_used_price_usd_min": 25,
     "est_used_price_usd_max": 50,
     "est_setup_hours_min": 1,

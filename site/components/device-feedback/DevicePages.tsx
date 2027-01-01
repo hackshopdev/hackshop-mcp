@@ -1,4 +1,5 @@
 import { makerProjects, makerProjectPath } from "@/lib/maker-projects";
+import { FirstCheck } from "../FirstCheck";
 import { DeviceBuilds } from "../device-builds/DeviceBuilds";
 import { DeviceUses } from "../device-uses/DeviceUses";
 import { countUses, usesForDevice } from "@/lib/device-uses";
@@ -7,7 +8,7 @@ import { ModelTile } from "../renders/ModelTile";
 import { RelatedGuides } from "../robot-guides/RelatedGuides";
 import { MakeThis } from "../uses/MakeThis";
 import { StartBuildButton } from "../StartBuildButton";
-import { WaveshareModelCheck } from "../WaveshareModelCheck";
+import { WaveshareModelCheck, waveshareModel } from "../WaveshareModelCheck";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "../SiteHeader";
@@ -85,6 +86,7 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
   const maker = makerProjects.find(item => item.deviceId === id);
   const uses = usesForDevice(id, locale);
   const setup = duplicatesBuildPage(id);
+  const task = <FirstCheck id={id} locale={locale} />;
   return <Shell locale={locale}>
     <DeviceJsonLd reference={reference} />
     <div className={styles.actions}>
@@ -95,18 +97,17 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
       <div>
         <DeviceFacts reference={reference} />
         <h1 className={styles.title}>{device.name}</h1>
-        <DeviceInterest deviceId={id} locale={locale} />
-        <WaveshareModelCheck deviceId={id} locale={locale} surface="board" />
+        <WaveshareModelCheck deviceId={id} locale={locale} surface="board" firstCheck={task} />
         <div className={styles.checklist} data-checklist-kind={setup ? "setup" : "research"}>
-          <p>{setup
-            ? (ja ? "必要な部品と設定の手順を保存できます。ログイン不要です。" : "Save the parts list and check off setup steps as you go. No account needed.")
-            : (ja ? "型番を確認し、標準機能で試したことを記録できます。ログイン不要です。" : "Check the exact model and record what works with its original software. No account needed.")}</p>
+          {!waveshareModel(id) && <p>{task}</p>}
           <div>
             <StartBuildButton className={styles.button} locale={locale} deviceId={id} source="device_page"
               projectName={device.name} label={ja ? "チェックリストを保存" : "Save checklist"} busyLabel={ja ? "保存中…" : undefined} />
             <Link href={base + "/build/" + id} data-plan-preview="device">{ja ? "製作計画・部品表" : "Build plan & parts"} →</Link>
           </div>
+          <p>{ja ? "このブラウザーへの保存はログイン不要です。" : "No account needed. Signed-out checklists stay in this browser."}</p>
         </div>
+        <DeviceInterest deviceId={id} locale={locale} />
         <div className={styles.actions}>
           {maker && <Link href={makerProjectPath(maker, locale)}>{maker[locale].title}</Link>}
           {board && <Link href={base + board}>{ja ? "ボードの詳細" : "Board guide"}</Link>}
