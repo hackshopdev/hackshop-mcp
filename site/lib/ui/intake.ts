@@ -37,7 +37,7 @@ export const INTAKE_QUESTIONS: IntakeQuestion[] = [
     options: [
       { label: "Talk to it", value: "voice", needs: ["voice"] },
       { label: "Touch screen", value: "touch", needs: ["screen", "touch"] },
-      { label: "Light and button", value: "light-button", needs: ["home-tunnel"] },
+      { label: "Home network", value: "light-button", needs: ["home-tunnel"] },
     ],
   },
   {
@@ -53,9 +53,9 @@ export const INTAKE_QUESTIONS: IntakeQuestion[] = [
     id: "budget",
     question: "Budget",
     options: [
-      { label: "Under $25", value: "under-25", budget_usd: 25 },
-      { label: "Under $50", value: "under-50", budget_usd: 50 },
-      { label: "Under $100", value: "under-100", budget_usd: 100 },
+      { label: "Up to $25", value: "under-25", budget_usd: 25 },
+      { label: "Up to $50", value: "under-50", budget_usd: 50 },
+      { label: "Up to $100", value: "under-100", budget_usd: 100 },
       { label: "No limit", value: "no-limit" },
     ],
   },
@@ -127,9 +127,9 @@ export function ideaFromAnswers(answers: IntakeAnswers): string {
   const sensing = optionFor("sensing", clean.sensing);
   const budget = optionFor("budget", clean.budget);
   if (size) parts.push(size.value === "wall" ? "on the wall or fridge" : size.value === "hidden" ? "hidden away" : size.value === "pocket" ? "for my pocket" : "for my desk");
-  if (interaction) parts.push(interaction.value === "voice" ? "that I can talk to" : interaction.value === "touch" ? "with a touch screen" : "with a status light and button");
+  if (interaction) parts.push(interaction.value === "voice" ? "that I can talk to" : interaction.value === "touch" ? "with a touch screen" : "on my home network");
   if (sensing && sensing.value !== "none") parts.push(sensing.value === "camera" ? "with a camera" : "that checks the air quality");
-  if (budget && budget.budget_usd !== undefined) parts.push(`under ${formatUsd(budget.budget_usd)}`);
+  if (budget && budget.budget_usd !== undefined) parts.push(`up to ${formatUsd(budget.budget_usd)}`);
   return `A Muse gadget ${parts.join(", ")}`.trim();
 }
 

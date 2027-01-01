@@ -161,6 +161,40 @@
   gap: 16px;
 }
 
+.tradeoffs {
+  display: grid;
+  gap: 12px;
+  padding: clamp(12px, 2.5vw, 22px);
+  margin: 0;
+  border: 1px solid var(--hs-line);
+  border-radius: 14px;
+  background: var(--hs-panel);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.tradeoffs > h3, .tradeoffs > p { margin: 0; }
+.tradeoffs > p { color: var(--hs-soft); line-height: 1.5; }
+.tradeoffs > button { justify-self: start; white-space: normal; }
+.tradeoffs .options { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.tradeoffs .option {
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: clamp(10px, 2vw, 16px);
+  background: var(--hs-bg);
+  border: 1px solid var(--hs-line-strong);
+  line-height: 1.42;
+}
+.tradeoffs .option:is(:hover, :focus-visible) { border-color: var(--hs-accent-text); background: var(--hs-panel-raised); }
+.tradeoffs .option > [data-change] span { display: inline-block; color: var(--hs-text); font-weight: 650; }
+.tradeoffs .option > [data-change="budget"] span { color: var(--hs-accent-text); }
+.tradeoffs .option > strong:first-child { text-wrap: balance; }
+.picker .resultsHead button, .picker [data-picker-restore] { min-height: 44px; border: 1px solid var(--hs-line-strong); }
+.picker [data-picker-restore] { justify-self: start; background: var(--hs-panel-raised); }
+.tradeoffs .option > strong:last-child { color: var(--hs-accent-text); margin-top: 5px; }
+.tradeoffs .option[data-raises-budget="true"] > strong:last-child { color: var(--hs-text); }
+.tradeoffs .option > [data-change] { color: var(--hs-text); line-height: 1.55; }
+
 .resultsHead {
   display: flex;
   flex-wrap: wrap;
@@ -170,6 +204,8 @@
 }
 
 .resultsHead h2 {
+  line-height: 1.35;
+  text-wrap: balance;
   margin: 0;
   color: var(--text);
   font-size: clamp(22px, 3vw, 28px);

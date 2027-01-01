@@ -68,7 +68,7 @@ const SIZE_WORDS: Record<PlanSize, string> = {
 const INTERACTION_WORDS: Record<PlanInteraction, string> = {
   voice: "voice",
   touch: "touchscreen",
-  "light-button": "light-and-button",
+  "light-button": "home-network",
 };
 
 const SENSING_WORDS: Record<PlanSensing, string | null> = {
@@ -78,9 +78,9 @@ const SENSING_WORDS: Record<PlanSensing, string | null> = {
 };
 
 const BUDGET_WORDS: Record<PlanBudget, string | null> = {
-  "under-25": "under $25",
-  "under-50": "under $50",
-  "under-100": "under $100",
+  "under-25": "up to $25",
+  "under-50": "up to $50",
+  "under-100": "up to $100",
   "no-limit": null,
 };
 
@@ -88,7 +88,7 @@ function article(phrase: string): string {
   return /^[aeiou]/i.test(phrase) ? `an ${phrase}` : `a ${phrase}`;
 }
 
-/** "An agent planned a pocket-sized voice gadget, under $50". The board name follows in the UI. */
+/** "An agent planned a pocket-sized voice gadget, up to $50". The board name follows in the UI. */
 export function agentPlanSentence(row: AgentPlanRecord): string {
   if (row.tool === "get_build_plan" && !row.use_slug && !row.size && !row.interaction && !row.sensing && !row.budget) {
     return "An agent pulled up the build plan";

@@ -21,7 +21,7 @@ describe("Saving a plan from selected requirements", () => {
   it("gives every nonempty set of choices a readable idea in either language", () => {
     expect(draftSummary(options, "en")).toContain("Talk to it");
     expect(draftSummary(options, "ja")).toContain("話しかける");
-    expect(draftSummary(options, "en")).toContain("Under $50");
+    expect(draftSummary(options, "en")).toContain("Up to $50");
     expect(draftSummary(options, "ja")).toContain("50ドルまで");
     for (const lang of ["en", "ja"] as const) {
       expect(draftSummary({}, lang)).toBe("");
@@ -32,6 +32,15 @@ describe("Saving a plan from selected requirements", () => {
       expect(isGeneratedSummary(text, { answers: options, generated: false })).toBe(false);
       expect(isGeneratedSummary(text + "!", { answers: options, generated: true })).toBe(false);
       expect(isGeneratedSummary("My text", { answers: options, generated: true })).toBe(false);
+    }
+  });
+
+  it("keeps edited text untouched when an older draft uses the previous labels", () => {
+    const old = { answers: { interaction: "light-button", budget: "under-25" }, generated: true };
+    for (const text of ["Muse gadget · Light and button · Under $25", "Muse ガジェット（ランプとボタンを使う、25ドルまで）"]) {
+      expect(isGeneratedSummary(text, old)).toBe(true);
+      expect(isGeneratedSummary(text + "!", old)).toBe(false);
+      expect(isGeneratedSummary(text, { ...old, generated: false })).toBe(false);
     }
   });
 

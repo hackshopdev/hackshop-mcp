@@ -25,6 +25,16 @@ export function plainTierLabel(tier: string | null | undefined): string | null {
   return id ? (TIER_BY_ID[id] ?? tier) : tier;
 }
 
+export function displayTier(tier: string | undefined, ja: boolean) {
+  const label = plainTierLabel(tier);
+  if (!label || !ja) return label;
+  const localized: Record<string, string> = {
+    "Screen and voice": "画面・音声", "Status screen": "状態表示", "Linux box": "Linux 端末",
+    "voice-ui": "音声・タッチ操作", "voice-satellite": "音声端末", "Bluetooth gadget": "Bluetooth 端末",
+  };
+  return localized[label] ?? label;
+}
+
 /** Tier id for a label or id ("Full UI" → "full-ui"). */
 export function tierId(tier: string | null | undefined): string | null {
   if (!tier) return null;

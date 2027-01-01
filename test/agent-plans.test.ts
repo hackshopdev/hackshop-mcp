@@ -193,7 +193,7 @@ describe("agent plans feed", () => {
 
   it("describes plans in plain words", () => {
     const base = { tool: "plan_gadget" as const, device_id: "m5stack-sticks3", use_slug: null, size: null, interaction: null, sensing: null, budget: null };
-    expect(agentPlanSentence({ ...base, size: "pocket", interaction: "voice", budget: "under-50" })).toBe("An agent planned a pocket-sized voice gadget, under $50");
+    expect(agentPlanSentence({ ...base, size: "pocket", interaction: "voice", budget: "under-50" })).toBe("An agent planned a pocket-sized voice gadget, up to $50");
     expect(agentPlanSentence({ ...base, interaction: "touch", sensing: "air-quality" })).toBe("An agent planned a touchscreen gadget that senses air quality");
     expect(agentPlanSentence({ ...base, use_slug: "desk-buddy", budget: "no-limit" })).toBe("An agent planned a desk buddy to talk to");
     expect(agentPlanSentence(base)).toBe("An agent planned a gadget");

@@ -46,9 +46,9 @@ describe("planner intake chips (UX-003)", () => {
     ]);
     expect(INTAKE_QUESTIONS.map((question) => question.options.map((option) => option.label))).toEqual([
       ["Pocket", "Desk", "Wall or fridge", "Hidden"],
-      ["Talk to it", "Touch screen", "Light and button"],
+      ["Talk to it", "Touch screen", "Home network"],
       ["Camera", "Air quality", "None"],
-      ["Under $25", "Under $50", "Under $100", "No limit"],
+      ["Up to $25", "Up to $50", "Up to $100", "No limit"],
     ]);
   });
 
@@ -114,7 +114,7 @@ describe("planner intake chips (UX-003)", () => {
     expect(cleanAnswers({ size: "moon", budget: "under-50" })).toEqual({ budget: "under-50" });
     const idea = ideaFromAnswers({ size: "desk", interaction: "voice", sensing: "camera", budget: "under-100" });
     expect(idea.length).toBeGreaterThanOrEqual(3);
-    expect(idea).toBe("A Muse gadget for my desk, that I can talk to, with a camera, under $100");
+    expect(idea).toBe("A Muse gadget for my desk, that I can talk to, with a camera, up to $100");
     expect(ideaFromAnswers({}).length).toBeGreaterThanOrEqual(3);
   });
 });
@@ -292,7 +292,7 @@ describe("Ask my agent prompts (items 4 and 11)", () => {
     expect(prompt).toContain("https://www.hackshop.dev/build/m5stack-sticks3/build.md");
     expect(prompt).toContain("1 × USB-C data cable");
     expect(prompt).toContain("It's for: A pocket remote.");
-    expect(prompt).toMatch(/where it will live, how I'll use it \(talk, touch, or light and button\)/);
+    expect(prompt).toMatch(/where it will live, how I'll use it \(voice, touch, or home network\)/);
     expect(prompt).toMatch(/sense the room/);
     expect(prompt).toMatch(/budget/);
     expect(prompt).toMatch(/including how hard it is to build/);

@@ -1065,7 +1065,7 @@
               "none",
               "unknown"
             ],
-            "description": "all: the top pick does everything asked. partial: it does some of it, or the idea also needs something these boards can't do (see out_of_scope). none: nothing workable fits the budget, or the idea is out of scope and the top pick meets none of its needs (offer see_also instead of a build). unknown: the idea named no need the planner recognises (a size or budget alone doesn't count), so the picks are general-purpose boards, not a match."
+            "description": "all: the top pick matches features, placement and budget. partial: it does some of it, or the idea also needs something these boards can't do (see out_of_scope). none: nothing workable fits the budget, or the idea is out of scope and the top pick meets none of its needs (offer see_also instead of a build). unknown: the idea named no need the planner recognises (a size or budget alone doesn't count), so the picks are general-purpose boards, not a match."
           },
           "notes": {
             "type": "array",

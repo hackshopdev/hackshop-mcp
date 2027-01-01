@@ -3,6 +3,7 @@
 import { partNameJa } from "@/app/(en)/tools/_components/UtilitiesParts";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { pickerAlternatives, type PickerMatch } from "@/lib/tools/picker-alternatives";
 import { CopyButton } from "@/components/CopyButton";
 import { ProductTile } from "@/components/ProductTile";
 import { StartBuildButton } from "@/components/StartBuildButton";
@@ -24,6 +25,7 @@ import {
   type IntakeAnswers,
   type IntakeStepId,
 } from "@/lib/tools/intake";
+import { displayTier } from "@/lib/ui/labels";
 import { formatUsd } from "@/lib/tools/sources";
 import { questionLabels as questions, optionLabels as choices, gapJa, needsJa, warningSummaryJa } from "@/lib/japanese/PlannerCopy";
 import shared from "../tools.module.css";
@@ -39,18 +41,27 @@ type Status = "quiz" | "loading" | "done" | "error";
 
 const STEP_COUNT = INTAKE_STEPS.length;
 
+const shortChoiceJa: Record<string, string> = {
+  pocket: "ポケット", desk: "卓上", wall: "壁・冷蔵庫", hidden: "隠して設置",
+  voice: "音声入力", touch: "タッチ操作", "light-button": "家庭内LAN",
+  camera: "カメラ", "air-quality": "空気質", none: "センサー不要",
+};
+
 export function BoardPicker({
   parts,
   boardPages,
+  matches,
   locale = "en",
 }: {
   locale?: "en" | "ja";
+  matches: PickerMatch[];
   /** Required parts per device id, from the build plans. */
   parts: Record<string, PartsInfo>;
   /** /muse/<slug> per device id, when hackshop has a board page. */
   boardPages: Record<string, string>;
 }) {
   const ja = locale === "ja";
+  const [original, setOriginal] = useState<{ answers: IntakeAnswers; result: PlanResponse } | null>(null);
   const [answers, setAnswers] = useState<IntakeAnswers>({});
   const [step, setStep] = useState(0);
   const [status, setStatus] = useState<Status>("quiz");
@@ -117,7 +128,7 @@ export function BoardPicker({
     if (status === "quiz") legendRef.current?.focus();
     if (status === "done") resultsRef.current?.focus();
     if (status === "error") alertRef.current?.focus();
-  }, [step, status]);
+  }, [step, status, result]);
 
   const choose = (id: IntakeStepId, value: string) => {
     if (!optionFor(id, value)) return;
@@ -139,11 +150,13 @@ export function BoardPicker({
     // Keep an old response from replacing a newer choice.
     latest.current++;
     moveFocus.current = true;
+    setOriginal(null);
     setStatus("quiz");
     setStep(index);
   };
 
   const startOver = () => {
+    setOriginal(null);
     setAnswers({});
     setResult(null);
     syncUrl({});
@@ -151,6 +164,32 @@ export function BoardPicker({
     setStatus("quiz");
     setStep(0);
   };
+
+  const applyAnswers = (next: IntakeAnswers) => {
+    setAnswers(next);
+    syncUrl(next);
+    moveFocus.current = true;
+    void runPlan(next);
+  };
+  // A comparison can fail, or the visitor may go offline. Keep one previous
+  // result in component memory so Undo never needs another planner request.
+  const restore = original && <button data-picker-restore="" type="button" className={ui.btnSecondary}
+    onClick={() => {
+      latest.current++;
+      moveFocus.current = true;
+      setAnswers(original.answers);
+      syncUrl(original.answers);
+      setResult(original.result);
+      setLimited(false);
+      setStatus("done");
+      setOriginal(null);
+      track("board_picker_answers_restored", { locale });
+    }}>{ja ? "最初の回答に戻す" : "Restore my original answers"}</button>;
+
+  const shown = result?.picks.slice(0, 3) ?? [];
+  const fullMatch = result?.fit === "all" && shown.length > 0 && shown[0]?.fits_size !== false;
+  const overLimit = shown.length > 0 && shown.every(pick => pick.within_budget === false);
+  const alternatives = status === "done" && !fullMatch ? pickerAlternatives(answers, matches) : [];
 
   const current = INTAKE_STEPS[Math.min(step, STEP_COUNT - 1)]!;
   const displayIdea = ja
@@ -243,14 +282,17 @@ export function BoardPicker({
               moveFocus.current = true;
               void runPlan(answers);
             }}>{ja ? "もう一度試す" : "Try again"}</button>}{" "}
+            {restore}{" "}
             <Link href={ja ? "/ja/muse#compare" : "/muse#compare"}>{ja ? "ボード一覧で比較する" : "Compare the boards instead"}</Link>
           </div>
         ) : null}
         {status === "done" && result ? (
-          <div className={styles.results}>
+          <div className={styles.results} data-picker-fit={result.fit}>
             <div className={styles.resultsHead}>
               <h2 ref={resultsRef} tabIndex={-1}>
-                {result.picks.length > 0 ? (ja ? "おすすめのボード" : "Your top picks") : (ja ? "すべての条件に合うボードはありません" : "No board fits all of that")}
+                {fullMatch ? (ja ? "おすすめのボード" : "Your top picks")
+                  : overLimit ? (ja ? "予算内の候補がありません" : "No match within budget")
+                  : (ja ? "すべての条件には合いません" : "No exact match")}
               </h2>
               <div className={ui.actions}>
                 <CopyButton className={`${ui.btnSecondary} ${ui.btnSmall}`}
@@ -263,6 +305,48 @@ export function BoardPicker({
                 </button>
               </div>
             </div>
+            {!fullMatch && (
+              <section data-fit-review="" className={styles.tradeoffs} aria-label={ja ? "条件の見直し" : "Review choices"}>
+                {overLimit ? (
+                  <p>{ja ? "元の条件では、必要な部品を含めると全候補が予算を超えます。" : "With your original choices, every board goes over budget once you add the required parts."}</p>
+                ) : shown[0]?.fits_size === false ? (
+                  <p>{ja ? `${shown[0].name} は選んだ場所には向きません。` : `${shown[0].name} does not fit your chosen location.`}</p>
+                ) : null}
+                {alternatives.length > 0 && <>
+                  <h3>{ja ? "条件を変えて探す" : "Boards that fit with a change"}</h3>
+                  <p>{ja ? "変更点だけを表示しています。選んだ後でも元に戻せます。" : "Review the changes below. You can undo any choice."}</p>
+                  <div className={styles.options}>
+                    {alternatives.map(option => (
+                      <button type="button" className={styles.option} key={option.device}
+                        data-picker-alternative={option.device} data-raises-budget={option.raised}
+                        onClick={() => {
+                          setOriginal({ answers, result });
+                          track("board_picker_alternative_chosen", {
+                            locale, device_id: option.device, changes: option.changes.length, revised_budget: option.raised,
+                          });
+                          applyAnswers(option.answers);
+                        }}>
+                        <strong>{option.name}</strong>
+                        <span>{option.estimatedUsd === null
+                          ? (ja ? "部品込みの価格は未確認" : "Total price unknown")
+                          : ja ? "部品込みで約" + formatUsd(option.estimatedUsd) : "About " + formatUsd(option.estimatedUsd) + " with parts"}</span>
+                        {option.changes.map(step => {
+                          const label = (value?: string) => ja ? shortChoiceJa[value ?? ""] ?? choices[value ?? ""] : optionFor(step.id, value)?.label;
+                          return <span key={step.id} data-change={step.id}>{label(answers[step.id])} <span>→ {label(option.answers[step.id])}</span></span>;
+                        })}
+                        <strong>{option.raised
+                          ? (ja ? "予算を上げて比較する →" : "Compare at the higher budget →")
+                          : (ja ? "この条件で比較する →" : "Compare these choices →")}</strong>
+                      </button>
+                    ))}
+                  </div>
+                </>}
+                <button type="button" className={ui.btnSecondary} onClick={() => edit(overLimit ? STEP_COUNT - 1 : 0)}>
+                  {overLimit ? (ja ? "予算だけを選び直す" : "Edit my budget") : (ja ? "回答を見直す" : "Review my answers")}
+                </button>
+              </section>
+            )}
+            {restore}
             {result.warnings?.map((warning) => (
               <div className={shared.notice} key={warning}>{ja ? <details><summary>{warningSummaryJa(warning)}</summary><p lang="en">{warning}</p></details> : warning}</div>
             ))}
@@ -270,12 +354,12 @@ export function BoardPicker({
               <div className={styles.note} key={note}>{ja ? <details><summary>条件に関する補足（英語）</summary><p lang="en">{note}</p></details> : note}</div>
             ))}
             <div className={styles.picks}>
-              {result.picks.slice(0, 3).map((pick, index) => (
+              {shown.map((pick, index) => (
                 <PickCard
                   ja={ja}
                   key={pick.device_id}
                   pick={pick as PickWithTotal}
-                  best={index === 0}
+                  best={fullMatch && index === 0}
                   idea={displayIdea}
                   parts={parts[pick.device_id] ?? null}
                   boardPage={boardPages[pick.device_id] ?? null}
@@ -308,18 +392,23 @@ function PickCard({
   parts: PartsInfo | null;
   boardPage: string | null;
 }) {
+  const tier = displayTier(pick.tier ?? pick.tier_label, ja);
   const price = BOARD_PRICES[pick.device_id] ?? null;
-  const allIn = price ? price.low + (parts?.usd ?? 0) : (pick.est_total_usd ?? null);
+  // Preserve the estimate used for the budget check, including cents.
+  const allIn = pick.est_total_usd ?? (price && parts ? price.low + parts.usd : null);
   const partNames = parts?.names.length ? `the ${parts.names.join(" and ")}` : "the parts";
   return (
     <article className={`${styles.pick} ${best ? styles.pickBest : ""}`} data-testid="picker-pick">
       <ProductTile deviceId={pick.device_id} name={pick.name} className={styles.pickTile} />
       <div className={styles.pickBody}>
         <div className={ui.pillRow}>
-          {best ? <span className={ui.pillAccent}>{ja ? "最も条件に合う候補" : "Best match"}</span> : null}
-          {pick.tier_label ? <span className={ui.pill}>{pick.tier_label}</span> : null}
+          {best ? <span data-best-match="" className={ui.pillAccent}>{ja ? "最も条件に合う候補" : "Best match"}</span> : null}
+          {tier ? <span className={ui.pill}>{tier}</span> : null}
           {pick.within_budget === true ? <span className={ui.pillOk}>{ja ? "予算内" : "Within budget"}</span> : null}
           {pick.within_budget === false ? <span className={ui.pillWarn}>{ja ? "予算超過" : "Over budget"}</span> : null}
+          {pick.fits_size === false && <span className={ui.pillWarn} data-placement-gap="">
+            {ja ? "設置場所が合いません" : "Placement mismatch"}
+          </span>}
           <StockPill deviceId={pick.device_id} stock={pick.stock} ja={ja} />
         </div>
         <h3>{pick.name}</h3>
@@ -337,7 +426,7 @@ function PickCard({
           {allIn !== null ? (
             <>
               {" "}
-              · {ja ? "部品込みの目安" : "about"} <strong>{formatUsd(Math.round(allIn))}</strong> {ja ? (parts?.names.map(partNameJa).join("、") ?? "") : "all-in with " + partNames}
+              · {ja ? "合計目安" : "about"} <strong data-picker-total="">{formatUsd(allIn)}</strong> {ja ? (parts?.names.length ? "（" + parts.names.map(partNameJa).join("、") + "込み）" : "") : "all-in with " + partNames}
             </>
           ) : null}
         </p>

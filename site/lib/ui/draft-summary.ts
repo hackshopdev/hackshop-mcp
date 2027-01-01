@@ -16,6 +16,12 @@ export function draftSummary(answers: IntakeAnswers, locale: "ja" | "en") {
 
 // A filter edit may update our own summary. Never replace text a person wrote.
 export function isGeneratedSummary(text: string, options: DraftOptions) {
-  return options.generated && text.length > 0 &&
-    (text === draftSummary(options.answers, "en") || text === draftSummary(options.answers, "ja"));
+  if (!options.generated || !text.length) return false;
+  const en = draftSummary(options.answers, "en");
+  const ja = draftSummary(options.answers, "ja");
+  // Earlier drafts use the same choice ids. Match only the exact old copy
+  // and only for a generated description, leaving a person's edits alone.
+  return text === en || text === ja ||
+    text === en.replace("Home network", "Light and button").replace("Up to $", "Under $") ||
+    text === ja.replace("自宅のネットワークにつなぐ", "ランプとボタンを使う");
 }
