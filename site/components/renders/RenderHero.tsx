@@ -41,7 +41,7 @@ export function RenderHero({
         decoding="async"
       />
       {credit ? <a className={styles.credit} href={credit.href} rel="license noopener">{credit.text.en}</a> : null}
-      {hasVendorPhoto ? <VendorPhotoThumb deviceId={deviceId} name={name} /> : null}
+      {hasVendorPhoto ? <VendorPhotoThumb key={deviceId} deviceId={deviceId} name={name} /> : null}
     </div>
   );
 }

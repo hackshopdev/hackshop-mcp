@@ -1,0 +1,66 @@
+import type { DirectoryEntry } from "./directory.js";
+
+// Use the published model labels, never a fuzzy name or a display diameter.
+// See each entry's manufacturer docs and the Muse SDK esp32/devices/README.md.
+export const waveshareModels = [
+  { deviceId: "waveshare-esp32-s3-touch-amoled-1-75c", suffix: "1.75C", memory: 32, target: "s3" },
+  { deviceId: "waveshare-esp32-s3-touch-amoled-1-75", suffix: "1.75", memory: 16, target: "s3n" },
+] as const;
+
+const [withC, plain] = waveshareModels;
+const s3 = "m5stack-sticks3";
+const plus2 = "m5stack-stickc-plus2";
+type Identification = { marking: string; note: { en: string; ja: string }; alternate?: string };
+
+const checks = new Map<string, Identification>([
+  [withC.deviceId, {
+    marking: withC.suffix, alternate: plain.deviceId,
+    note: {
+      en: `This is the 1.75C with ${withC.memory} MB of flash. If the label ends in 1.75 without a C, use the other guide.`,
+      ja: `こちらは末尾にCが付く「1.75C」（フラッシュ${withC.memory} MB）用です。「1.75」で終わる場合は、Cなしの手順を開いてください。`,
+    },
+  }],
+  [plain.deviceId, {
+    marking: plain.suffix, alternate: withC.deviceId,
+    note: {
+      en: `Use this page if the label ends in 1.75 without a C (${plain.memory} MB flash). The 1.75C uses different settings.`,
+      ja: `型番が「1.75」で終わり、末尾にCがなければこのページです（フラッシュ${plain.memory} MB）。「1.75C」とは設定が異なります。`,
+    },
+  }],
+  [s3, {
+    marking: "StickS3 (K150)", alternate: plus2,
+    note: {
+      en: "K150 identifies the StickS3 with an ESP32-S3.",
+      ja: "型番K150は、ESP32-S3を搭載したStickS3です。",
+    },
+  }],
+  [plus2, {
+    marking: "StickC Plus2 (K016-P2)", alternate: s3,
+    note: {
+      en: "K016-P2 identifies the StickC Plus2 with a classic ESP32.",
+      ja: "型番K016-P2は、ESP32-PICO-V3-02を搭載したStickC Plus2です。",
+    },
+  }],
+  ["m5stack-stopwatch", {
+    marking: "StopWatch (C152)",
+    note: {
+      en: "The M5Stack StopWatch (C152) has a touchscreen and two programmable physical buttons.",
+      ja: "M5Stack StopWatch（C152）にはタッチ画面と、機能を割り当てられる物理ボタンが2つあります。",
+    },
+  }],
+]);
+
+/** Give a reader holding a different board its exact profile, never another board's example. */
+export function directoryModelCheck(entry: DirectoryEntry, find: (id: string) => DirectoryEntry | undefined) {
+  const match = checks.get(entry.id);
+  if (!match || entry.support !== "build") return null;
+  const alternate = match.alternate && find(match.alternate);
+  const other = alternate && checks.get(alternate.id);
+  return {
+    marking: match.marking, note: match.note,
+    other: alternate && other ? {
+      id: alternate.id, marking: other.marking,
+      profile: alternate.urls.profile, profile_ja: alternate.urls.profileJa,
+    } : null,
+  };
+}

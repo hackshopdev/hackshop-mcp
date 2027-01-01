@@ -1,3 +1,4 @@
+import { deviceIdForSlug } from "../board-slugs";
 import { checkExample, examples } from "./first-examples";
 import { guideShortcuts } from "../japanese/guide-shortcuts";
 import { isGuidePart } from "../robot-guides/offers";
@@ -175,16 +176,17 @@ export function guideChoice(pathname: string, href: string) {
 
 /** A sample link is a useful intermediate step, separate from a saved build. */
 export function firstExampleAction(pathname: string, element: AttributeReader, hash = ""): Properties | null {
-  const route = /^(\/ja)?\/(devices|build)\/([a-z0-9-]{1,85})$/.exec(pathname);
+  const route = /^(\/ja)?\/(devices|build|muse)\/([a-z0-9-]{1,85})$/.exec(pathname);
   // Public sheets have an exact #view target. Private lists omit the fragment.
   const directory = /^(\/ja)?\/gadgets$/.exec(pathname);
-  const id = route?.[3] ?? (directory && /^#view=([a-z0-9-]{1,85})$/.exec(hash)?.[1]);
+  const board = route?.[2] === "muse";
+  const id = board ? deviceIdForSlug(route[3]) : route?.[3] ?? (directory && /^#view=([a-z0-9-]{1,85})$/.exec(hash)?.[1]);
   if (!id || element.getAttribute("data-example-device") !== id) return null;
   const name = checkExample(id);
   if (!name || element.getAttribute("data-first-example") !== name) return null;
   const prefix = route?.[1] ?? directory?.[1] ?? "";
   if (element.getAttribute("href") !== prefix + examples[name].href) return null;
-  const surface = directory ? "directory_sheet" : route?.[2] === "devices" ? "device_page" : prefix ? "ja_build" : "build_page";
+  const surface = board ? "board_page" : directory ? "directory_sheet" : route?.[2] === "devices" ? "device_page" : prefix ? "ja_build" : "build_page";
   return { device_id: id, cta_surface: surface, example: name, locale: prefix ? "ja" : "en" };
 }
 

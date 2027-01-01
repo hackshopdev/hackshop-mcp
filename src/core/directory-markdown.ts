@@ -67,7 +67,7 @@ export function directoryMarkdown(entries = directoryEntries()): string {
 }
 
 export function directoryEntryMarkdown(entry: DirectoryEntry): string {
-  const { urls, diagram, first_example: example } = directoryDetail(entry);
+  const { urls, diagram, first_example: example, model_check: check, evidence_note } = directoryDetail(entry);
   const links = [
     ["English", urls.profile], ["日本語", urls.profile_ja], ["JSON", urls.json],
     ["Image", urls.image], ["Gallery", urls.gallery], ["3D model", urls.model], ["Exploded view", urls.exploded],
@@ -101,6 +101,14 @@ export function directoryEntryMarkdown(entry: DirectoryEntry): string {
     "",
     "## First check / 最初の確認",
     "",
+    ...(check ? [
+      check.note.en, "", check.note.ja, "",
+      ...(check.other ? [
+        "[If yours is " + check.other.marking + ", open this profile](" + check.other.profile + ") · "
+          + "[" + check.other.marking + "をお持ちの方はこちら](" + check.other.profile_ja + ")",
+        "",
+      ] : []),
+    ] : []),
     entry.firstStep.en,
     "",
     entry.firstStep.ja,
@@ -113,7 +121,8 @@ export function directoryEntryMarkdown(entry: DirectoryEntry): string {
         "",
       ] : []),
     ] : []),
-    DIRECTORY_NOTE,
+    evidence_note,
+    "3Dモデルや製作計画は実機での動作を保証するものではありません。作業前に型番、注意事項、バックアップ手順を確認してください。",
     "",
     ...(diagram ? [
       "## Drawing key / 図の部品番号",

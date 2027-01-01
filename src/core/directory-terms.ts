@@ -7,6 +7,8 @@ export const modelAliases: Readonly<Record<string, readonly string[]>> = {
   ...DEVICE_NICKNAMES,
   "m5stack-stackchan": ["スタックチャン", "K151"],
   "m5stack-stopwatch": ["ストップウォッチ", "C152"],
+  "m5stack-sticks3": ["K150", "M5StickS3"],
+  "m5stack-stickc-plus2": ["K016-P2", "M5StickC Plus2"],
 };
 export const aliasIds = new Map(Object.entries(modelAliases).flatMap(([id, names]) =>
   names.map(name => [name.normalize("NFKC").toLowerCase(), id] as const)));
@@ -34,6 +36,21 @@ export function joinModelSuffix(value: string): string {
 
 export function decimalModels(value: string): string[] {
   return joinModelSuffix(value).match(/\d+(?:\.\d+)+(?:[a-z](?![a-z0-9]))?\+?/g) ?? [];
+}
+
+// K016-P is itself an order code. Prefix matching it to K016-P2 would
+// suggest a different board's setup. Only route unambiguous older labels.
+export function earlierStickC(value: string) {
+  const name = value.normalize("NFKC").toLowerCase().replace(/[\s_‐‑–-]+/gu, " ").trim();
+  const plus = /^(?:m5stack )?(?:k016 ?p|(?:m5)?stickc ?(?:plus|\+))$/.test(name);
+  if (!plus && !/^(?:m5stack )?k016 ?c$/.test(name)) return null;
+  const slug = plus ? "StickC-Plus" : "StickC";
+  return {
+    model: plus ? "M5StickC Plus" : "M5StickC",
+    code: plus ? "K016-P" : "K016-C",
+    en: "https://docs.m5stack.com/en/core/" + slug,
+    ja: "https://docs.m5stack.com/ja/core/" + slug,
+  };
 }
 
 // See the model exclusions in buy-links. Without this check an "H" or "+"

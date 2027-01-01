@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
-import { piGuideFor, prepare, search, type PreparedEntry, type SearchEntry, type SearchKind } from "@/lib/search/match";
+import { modelGuideFor, prepare, search, type PreparedEntry, type SearchEntry, type SearchKind } from "@/lib/search/match";
 import { originalTile, setupTile } from "@/lib/tile-media";
 import styles from "./search.module.css";
 
@@ -89,11 +89,13 @@ export function SiteSearch({ locale }: { locale: "en" | "ja" }) {
 
   const result = useMemo(() => (Array.isArray(pages) && slow.trim() ? search(pages, slow) : null), [pages, slow]);
   const shown = result ? result.entries.slice(0, all ? undefined : SHOWN) : [];
+  const help = result && !result.exact ? modelGuideFor(slow, locale) : null;
   const status = pages === "failed" ? t.failed
     : !slow.trim() ? ""
     : !result ? t.loading
+    : help ? help.message
     : !result.entries.length ? t.none
-    : result.exact ? t.count(result.entries.length) : piGuideFor(slow, locale)?.message ?? t.closest;
+    : result.exact ? t.count(result.entries.length) : t.closest;
 
   return (
     <>
@@ -108,7 +110,8 @@ export function SiteSearch({ locale }: { locale: "en" | "ja" }) {
           {t.examples.map((example) => <button type="button" key={example} onClick={() => change(example)}>{example}</button>)}
         </p>
       )}
-      <p className={styles.status} role="status">{status}</p>
+      <p className={styles.status} role="status">{status}
+        {help && (!shown.length || help.href.startsWith("https://")) && <> <a href={help.href} rel="noreferrer">{help.label}</a></>}</p>
       {shown.length > 0 && (
         <ul className={styles.results}>
           {shown.map((entry) => {

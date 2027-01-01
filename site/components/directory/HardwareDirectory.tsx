@@ -10,7 +10,7 @@ import { readFilters, toggle } from "@/lib/gadget-wall/filter";
 import type { WallFilter, WallLocale } from "@/lib/gadget-wall/types";
 import { track } from "@/lib/analytics";
 import { observeDirectoryCards, observeDirectoryGrid } from "@/lib/ui/directory-metrics";
-import { piGuideFor } from "@/lib/search/match";
+import { modelGuideFor } from "@/lib/search/match";
 import { GadgetWall } from "../gadget-wall/GadgetWall";
 import { useDeviceInterests } from "../device-interest/useDeviceInterests";
 import { SharePublic } from "../SharePublic";
@@ -94,7 +94,7 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
   const comparing = shown.length > 1;
   const heading = comparing ? (ja ? "機器を比較" : "Compare devices") : current && current.name;
   const extra = filter.tags.length + fields.filter(key => filter[key]).length;
-  const help = !results.length && query && piGuideFor(query,locale);
+  const help = !results.length && query && modelGuideFor(query,locale);
   const open = shown.length > 0;
   const leftList = !!privateView && !loading && !unavailable && shown.some(key => choices.get(key) !== privateView);
   useEffect(() => {

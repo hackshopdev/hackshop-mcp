@@ -14,6 +14,8 @@ On an exact lookup with `has_exploded=true`, `diagram.parts` pairs each part num
 
 For a single device pass its exact `id` to `search_hardware`, read `hackshop://directory/{id}` or follow its [JSON](https://www.hackshop.dev/api/directory/m5stack-sticks3.json) or [Markdown](https://www.hackshop.dev/api/directory/m5stack-sticks3.md) link. Share the English or [Japanese](https://www.hackshop.dev/ja/gadgets) profile and cite original sources. A repository does not establish license terms or compatibility. Entries marked `reference` have no Hackshop plan. Only request `get_build_plan` for a build entry. Read all warnings before making changes.
 
+Check `model_check` when present. Match the reader’s label before sharing `first_step` or a demo. If it matches `other.marking`, follow `other.profile` or `other.profile_ja` and read the matching record. Ask if the model is unclear.
+
 Start with `first_step`. Where `first_example` is available, share `page_url` or `page_url_ja` including its fragment so the reader lands on the matching activity. For example, the [StopWatch](https://www.hackshop.dev/api/directory/m5stack-stopwatch.json) points to a [weekday display](https://www.hackshop.dev/ja/use-cases/muse-assistant#reply-pocket). Let the reader start any audio or printing. A preview cannot verify hardware or complete a checklist.
 
 ## From idea to parts

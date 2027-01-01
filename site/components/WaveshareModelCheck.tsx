@@ -1,12 +1,6 @@
 import Link from "next/link";
+import { waveshareModels as models } from "@/lib/core/directory-models";
 import styles from "./WaveshareModelCheck.module.css";
-
-// The SDK lists these separately. See esp32/devices/README.md for memory
-// and esp32/tools/muse/board.sh for the two standard build profiles.
-const models = [
-  { deviceId: "waveshare-esp32-s3-touch-amoled-1-75c", suffix: "1.75C", memory: 32, target: "s3" },
-  { deviceId: "waveshare-esp32-s3-touch-amoled-1-75", suffix: "1.75", memory: 16, target: "s3n" },
-] as const;
 
 export function waveshareModel(deviceId: string) {
   return models.find(row => row.deviceId === deviceId) ?? null;

@@ -89,6 +89,7 @@ function buildLlmsFullText(): string {
   lines.push("## What to try first / 目的から探す");
   lines.push("");
   lines.push("For a goal, use find_build_guides. For an exact device, use search_hardware with its id. Start with first_step.");
+  lines.push("Match model_check.marking before suggesting a demo. If the reader has the other model, follow other.profile or other.profile_ja and look up other.id. Ask when uncertain.");
   lines.push("When first_example is present, keep the fragment in page_url or page_url_ja. Let the reader start any audio or printing. A preview cannot confirm that a device works.");
   for (const guide of guideList("en")) {
     lines.push(`- ${guide.title} · ${SITE_URL}${guide.href}/guide.md · 日本語 ${SITE_URL}${guidePath(guide.slug, "ja")}/guide.md`);

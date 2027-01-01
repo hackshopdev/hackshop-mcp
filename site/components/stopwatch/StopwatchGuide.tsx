@@ -1,3 +1,4 @@
+import { BoardFirstLook } from "@/components/BoardFirstLook";
 import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { BuildShort } from "@/components/shorts/BuildShort";
 import Link from "next/link";
@@ -70,6 +71,7 @@ export function StopwatchGuide({ locale }: { locale: Locale }) {
           <p className={styles.model}>M5Stack · C152</p>
           <h1><span className={styles.sr}>M5Stack </span>StopWatch</h1>
           <h2>{ja ? "Museを、手のひらに。" : "A pocket remote for Muse."}</h2>
+          <BoardFirstLook id={deviceId} locale={locale} />
           <div className={styles.buyBox} id="buy">
             {ja ? <>
               <p className={styles.buyPrice}>国内参考価格 ¥8,404<small>（税込）</small></p>

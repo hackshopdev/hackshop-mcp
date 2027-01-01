@@ -1,0 +1,27 @@
+.look {
+  margin: 6px 0 14px;
+  color: var(--hs-soft);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+}
+.preview > span { color: var(--hs-muted); font-size: 0.875rem; }
+.hint:has(a) { display: block; }
+.look a, .hint a {
+  color: var(--hs-accent-text);
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.look a:hover, .hint a:hover { text-decoration-thickness: 2px; }
