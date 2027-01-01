@@ -5,18 +5,22 @@ import { track } from "@/lib/analytics";
 import { watchViewerFrame, type GuideLocale } from "@/lib/guide-analytics";
 import styles from "./guides.module.css";
 import { useGuideTracking } from "./useGuideTracking";
+import { AssemblyProgress } from "./AssemblyProgress";
+import { guideKey, readProgress, saveProgress, shelfKey } from "../../studio/guide-progress.mjs";
 
 export function Workshop({
   viewer,
   label,
   guide,
   locale,
+  total,
   children,
 }: {
   viewer: string;
   label: string;
   guide: string;
   locale: GuideLocale;
+  total: number;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -68,6 +72,12 @@ export function Workshop({
         )
           return;
         const target = e.target.closest("a")?.getAttribute("href");
+        // Following the same fragment again fires no hashchange. A reader
+        // can collapse a step and then follow the resume link to reopen it.
+        if (target?.startsWith("#step-")) {
+          const section = document.getElementById(target.slice(1));
+          if (section instanceof HTMLDetailsElement) section.open = true;
+        }
         if (target === viewer || target?.startsWith(viewer + "#")) {
           e.preventDefault();
           tracker.current?.viewerOpened(target);
@@ -75,7 +85,7 @@ export function Workshop({
         }
       }}
     >
-      {children}
+      <AssemblyProgress guide={guide} ja={locale === "ja"} total={total}>{children}</AssemblyProgress>
       <dialog className={styles.workshop} ref={ref} aria-label={label} onClose={() => setUrl("")}>
         <button type="button" onClick={() => ref.current?.close()}>
           ← {label}
@@ -95,6 +105,7 @@ export function Workshop({
 
 type Item = {
   id: string;
+  supply: string;
   label: string;
   description: string;
   amount?: string;
@@ -111,29 +122,33 @@ export function Checklist({
   groups: { title: string; rows: Item[] }[];
   ja: boolean;
 }) {
-  const key = "hackshop-guide-01-" + name;
   const [items, setItems] = useState<string[]>([]);
+  const [temporary, setTemporary] = useState(false);
   useEffect(() => {
+    const keys = groups.flatMap(group => group.rows.map(item => item.supply));
     function load() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(key) ?? "[]");
-        if (Array.isArray(saved)) setItems(saved);
-      } catch {
-        /* The checklist also works for this visit without storage. */
-      }
+      setItems(readProgress(name, keys).packed);
+    }
+    function sync(e: StorageEvent) {
+      if (e.key === shelfKey || e.key === guideKey(name) || e.key === null) load();
     }
     load();
-    window.addEventListener("storage", load);
-    return () => window.removeEventListener("storage", load);
-  }, [key]);
+    window.addEventListener("storage", sync);
+    window.addEventListener("pageshow", load);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("pageshow", load);
+    };
+  }, [groups, name]);
   const required = groups.flatMap((g) => g.rows).filter((i) => !i.optional);
-  const count = required.filter((i) => items.includes(i.id)).length;
+  const count = required.filter((i) => items.includes(i.supply)).length;
   return (
     <>
       <div className={styles.progress}>
         <progress value={count} max={required.length} aria-label={ja ? "準備状況" : "Essentials checked"} />
         <span aria-live="polite">
           {count} / {required.length} {ja ? "必須品を確認" : "essentials checked"}
+          {temporary && (ja ? " · 保存できないため、このタブ内のみ有効です" : " · Storage unavailable. This tab only.")}
         </span>
       </div>
       <div className={styles.checks}>
@@ -145,22 +160,18 @@ export function Checklist({
                 <input
                   type="checkbox"
                   id={"check-" + item.id}
-                  checked={items.includes(item.id)}
+                  checked={items.includes(item.supply)}
                   onChange={(e) => {
                     const next = e.currentTarget.checked
-                      ? [...items, item.id]
-                      : items.filter((k) => k !== item.id);
+                      ? [...items, item.supply]
+                      : items.filter((k) => k !== item.supply);
                     setItems(next);
-                    const checked = required.filter((i) => next.includes(i.id)).length;
+                    const checked = required.filter((i) => next.includes(i.supply)).length;
                     const progress = { guide: name.toLowerCase(), locale: ja ? "ja" : "en",
                       required_count: required.length, checked_count: checked, self_reported: true };
                     track("guide_supply_toggled", { ...progress, checked: e.currentTarget.checked, optional: item.optional });
                     if (checked === required.length && count < required.length) track("guide_supplies_ready", progress);
-                    try {
-                      localStorage.setItem(key, JSON.stringify(next));
-                    } catch {
-                      /* Session only. */
-                    }
+                    setTemporary(!saveProgress(name, { packed: next }));
                   }}
                 />
                 <div>

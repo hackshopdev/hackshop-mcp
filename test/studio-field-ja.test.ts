@@ -105,6 +105,24 @@ describe("Studio guide localization", () => {
     expect(downloads.slice(2)).toEqual([{ name: "voice-assistant-plinth.3mf", href: "/robot-guides/voice-assistant/plinth.3mf" }]);
   });
 
+  it("uses the same supply and step choices as the written guide, keeping unrelated guides", async () => {
+    const key = "hackshop-workshop-projects-1";
+    const saved = new Map([
+      [key, JSON.stringify({ "3d-scanner": { last: 2, checkedSteps: [1] } })],
+      ["hackshop-guide-01-Voice-assistant", JSON.stringify(["kit"])],
+    ]);
+    const { field, el, panel } = await bench(true, saved);
+    await field.launch(["voice-assistant", "2"]);
+    expect(panel("kit")).toContain('data-item="part/kit" checked');
+    el("scrollGuide").onchange({ target: { dataset: { item: "part/usb" } } });
+    panel("step");
+    el("done").onclick();
+    expect(JSON.parse(saved.get(key)!)).toMatchObject({
+      "3d-scanner": { last: 2, checkedSteps: [1] },
+      "voice-assistant": { last: 1, checkedSteps: [2], packed: ["part/kit", "part/usb"] },
+    });
+  });
+
   it("cannot turn a saved checklist into a claim of physical validation or overwrite a guide link", async () => {
     const store = new Map([["hackshop-workshop-projects-1", JSON.stringify({
       "voice-assistant": { last: 1, packed: ["part/kit"], checkedSteps: [1], physicalTest: true,

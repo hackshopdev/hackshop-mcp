@@ -5,6 +5,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { localizeLabels } from '../../studio/locale.mjs'
 import { translateDrawing } from './player-locale.js'
 import { localizeLab } from './lab-text.js'
+import { readProgress, saveProgress, shelfKey, supplyKeys } from '../../studio/guide-progress.mjs'
 
 const ja = document.documentElement.lang === 'ja'
 const tr = (en, jp) => ja ? jp : en
@@ -41,15 +42,29 @@ let index = -1,
   split = false,
   unavailable = false,
   loaded = false
-const key = 'hackshop-guide-01-' + book.slug
+const slug = book.slug.toLowerCase()
 const kit = Object.entries(book.parts).filter(([id]) => id !== 'T1')
 const tools = Object.entries(book.tools)
-const ids = new Set([...kit, ...tools].map(([id]) => id))
+const supplies = supplyKeys(book.parts, book.tools)
+// The original two experiments have unique item IDs across both groups.
+const ids = new Map(supplies.map(key => [key.split('/')[1], key]))
 const ready = new Set()
-try {
-  const stored = JSON.parse(localStorage.getItem(key) || '[]')
-  if (Array.isArray(stored)) for (const id of stored) if (ids.has(id)) ready.add(id)
-} catch {}
+function readChecks() {
+  ready.clear()
+  for (const item of readProgress(slug, supplies).packed) ready.add(item.split('/')[1])
+}
+readChecks()
+function syncChecks() {
+  readChecks()
+  for (const input of $('list').querySelectorAll('input[type="checkbox"]')) {
+    input.checked = ready.has(input.value)
+  }
+  progress()
+}
+globalThis.addEventListener?.('storage', e => {
+  if (e.key === shelfKey || e.key === null) syncChecks()
+})
+globalThis.addEventListener?.('pageshow', e => { if(e.persisted) syncChecks() })
 const opt = (k) => ['B2', 'saw', 'driver', 'drill', 'ppe'].includes(k) && arm
 function progress() {
   const missing = [...tools, ...kit].filter(([k]) => !opt(k) && !ready.has(k))
@@ -81,9 +96,7 @@ function inventory(id) {
     if (!ids.has(t.value)) return
     if (t.checked) ready.add(t.value)
     else ready.delete(t.value)
-    try {
-      localStorage.setItem(key, JSON.stringify([...ready]))
-    } catch {}
+    saveProgress(slug, { packed: [...ready].map(id => ids.get(id)) })
     progress()
   }
   progress()
