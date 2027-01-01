@@ -923,10 +923,11 @@
     "brick_provenance": "llm-inferred",
     "last_verified": "2026-05-07",
     "firmware_links": [
-      "https://github.com/aiolifx/aiolifx"
+      "https://www.home-assistant.io/integrations/lifx/",
+      "https://github.com/Djelibeybi/lifx-async"
     ],
     "community_size_bucket": "active",
-    "notes": "LIFX bulbs have a well-documented open LAN protocol (no cloud needed for local control). aiolifx is the official Python/asyncio library used by Home Assistant. Enables direct UDP LAN control for power, color, brightness, effects, and HEV clean cycles. Firmware not replaceable, but fully open API makes the bulbs essentially open-source-controllable.",
+    "notes": "Use the Home Assistant LIFX integration to control a color bulb on your local network. Its Python library is lifx-async. The older aiolifx project is archived. Match the exact bulb in the integration guide before choosing a feature. Start by checking brightness. The A19 name alone does not establish support for LIFX Clean features.",
     "est_used_price_usd_min": 16,
     "est_used_price_usd_max": 30,
     "est_setup_hours_min": 0.5,
@@ -1411,10 +1412,13 @@
     "brick_provenance": "community-reported",
     "last_verified": "2026-05-06",
     "firmware_links": [
-      "https://github.com/konradit/hero4hack"
+      "https://gopro.com/content/dam/help/hero4-black/manuals/UM_H4Black_ENG_REVA_WEB.pdf",
+      "https://gopro.com/content/dam/help/hero4-silver/manuals/UM_H4Silver_ENG_REVA_WEB.pdf",
+      "https://gopro.com/content/dam/help/hero4-black/manuals/UM_H4Black_JAP_REVA_WEB.pdf",
+      "https://gopro.com/content/dam/help/hero4-silver/manuals/UM_H4Silver_JAP_REVA_WEB.pdf"
     ],
     "community_size_bucket": "small",
-    "notes": "Hero 4 does not support autoexec.ash like older GoPros, but custom patched firmware (by evilwombat/Alti Force) enables override.sh execution from SD card at boot. This unlocks the full Linux userspace: busybox, custom scripts, WiFi command injection via gpsend binary. Hero 4 runs a full Linux system - you can execute arbitrary shell scripts, modify camera modes, trigger recording, and stream via WiFi. HTTP API endpoints at 10.5.5.9 provide programmatic control.",
+    "notes": "Use the separate HERO4 Black and Silver manuals to identify the controls. Confirm the mode on the camera status screen before mounting. Open GoPro does not support HERO4. Keep the original firmware installed.",
     "est_used_price_usd_min": 30,
     "est_used_price_usd_max": 70,
     "est_setup_hours_min": 3,
@@ -1433,11 +1437,16 @@
     "brick_provenance": "community-reported",
     "last_verified": "2026-05-06",
     "firmware_links": [
-      "https://github.com/KonradIT/goprowifihack",
-      "https://github.com/gopro/OpenGoPro"
+      "https://gopro.com/content/dam/help/hero5-black/manuals/HERO5Black_UM_ENG_REVD_Web.pdf",
+      "https://gopro.com/content/dam/help/hero6-black/manuals/HERO6Black_UM_ENG_REVB.pdf",
+      "https://gopro.com/content/dam/help/hero7-black/manuals/HERO7Black_UM_ENG_REVC.pdf",
+      "https://gopro.com/content/dam/help/hero5-black/manuals/HERO5Black_UM_JP_REVD_Web.pdf",
+      "https://gopro.com/content/dam/help/hero6-black/manuals/HERO6Black_UM_JP_REVC.pdf",
+      "https://gopro.com/content/dam/help/hero7-black/manuals/HERO7Black_UM_JP_REVB.pdf",
+      "https://github.com/KonradIT/goprowifihack"
     ],
     "community_size_bucket": "active",
-    "notes": "Community-documented unofficial WiFi/BLE API (goprowifihack) plus GoPro's official OpenGoPro spec. Hero 5-7 expose HTTP endpoints over WiFi (10.5.5.9/gp/gpControl) for full remote control: mode switching, recording, settings, live preview, media browsing. BLE commands for wake/pairing/keep-alive. OpenGoPro provides official Python and Kotlin SDKs with examples. Enables automation: multi-camera sync, motion-triggered recording, livestreaming via FFmpeg, drone integration.",
+    "notes": "Use the manual for your exact HERO5, HERO6 or HERO7 Black. These cameras predate Open GoPro and are outside its supported models. The archived community notes describe older cameras. Check framing on the rear screen before planning a remote setup.",
     "est_used_price_usd_min": 40,
     "est_used_price_usd_max": 100,
     "est_setup_hours_min": 1,
@@ -2249,10 +2258,11 @@
     "firmware_links": [
       "https://github.com/meta/muse-gadget-sdk/tree/main/esp32",
       "https://docs.m5stack.com/en/core/M5StickC%20PLUS2",
-      "https://github.com/m5stack/M5StickCPlus2"
+      "https://github.com/m5stack/M5Unified",
+      "https://github.com/m5stack/M5GFX"
     ],
     "community_size_bucket": "active",
-    "notes": "ESP32 stick (2MB PSRAM) with 1.14\" LCD, mic, buzzer, IMU, IR, 200mAh battery. Full Muse UI with push-to-talk, but it has a buzzer, not a speaker, so replies are quiet; they show as text on the screen. M5Stack lists it as end-of-life at $19.95, out of stock on 2026-12-22; buy the StickS3 unless you already own one.",
+    "notes": "ESP32 stick (2MB PSRAM) with 1.14\" LCD, mic, buzzer, IMU, IR, 200mAh battery. Full Muse UI with push-to-talk, but it has a buzzer, not a speaker, so replies are quiet; they show as text on the screen. M5Stack lists it as end-of-life at $19.95, out of stock on 2026-12-22; buy the StickS3 unless you already own one. For a separate Arduino project, M5Stack now recommends M5Unified and M5GFX. Its M5StickCPlus2 Arduino library is archived.",
     "est_used_price_usd_min": 19.95,
     "est_used_price_usd_max": 19.95,
     "image_url": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/512/K016-P2.webp",

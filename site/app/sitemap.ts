@@ -53,10 +53,21 @@ const SETUP_STEPS_UPDATED = new Date("2026-12-31");
 // date would predate the Japanese page, so its lastmod is left out.
 const JA_EDITION_PUBLISHED = new Date("2026-12-11T00:00:00Z");
 
-/** Device pages: the catalog's last_verified date for each device. */
+// Public copy can change without a new hardware, price or stock check.
+const revisedReferences = new Set([
+  "gopro-hero4", "gopro-hero567", "lifx-a19-aiolifx", "m5stack-stickc-plus2",
+  "pimoroni-hyperpixel-4", "remarkable-1-toltec", "remarkable-2",
+]);
+
 function deviceDates(): Map<string, Date> {
   const catalog = catalogJson as Array<{ id: string; last_verified?: string }>;
-  return new Map(catalog.flatMap((device) => device.last_verified ? [[device.id, new Date(`${device.last_verified}T00:00:00Z`)] as const] : []));
+  const dates = new Map<string, Date>();
+  for (const device of catalog) {
+    const revised = revisedReferences.has(device.id) ? "2027-01-01" : "";
+    const date = (device.last_verified ?? "") > revised ? device.last_verified : revised;
+    if (date) dates.set(device.id, new Date(`${date}T00:00:00Z`));
+  }
+  return dates;
 }
 
 function latest(dates: Iterable<Date>): Date | undefined {

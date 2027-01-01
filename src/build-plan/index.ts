@@ -27,7 +27,8 @@ import {
   type AffiliateTags,
   type BuyOption,
 } from "./buy-links.js";
-import { firstCheck } from "./first-check.js";
+import { firstCheck, modelRequirement } from "./first-check.js";
+import { referenceTitle } from "./references.js";
 
 /**
  * The one purchase policy. Every agent-facing doc (agents.md, llms.txt,
@@ -1028,18 +1029,22 @@ function linuxPairStep(platform: Platform): BuildPlanStep {
 }
 
 function researchStep(device: DeviceEntry, playbooks: Array<{ label: string; url: string }>): BuildPlanStep {
+  const requirement = modelRequirement(device.id);
   return {
     id: "research",
     title: "Check the references for your model",
     why: "Hackshop has no Muse setup for this device. Start with its existing features.",
     body_md:
-      "Check the documentation and community references below. Look for the exact revision and a supported way to try your idea. Leave the firmware and bootloader unchanged. Verify a recovery path before considering any later changes.",
-    body_ja: "参考資料で、対象の機種と版に対応した機能を調べます。ファームウェアやブートローダーは変更せず、将来変更を検討する場合は先に復旧方法を確認してください。",
+      (requirement?.[0] ?? "Check the documentation and community references below. Look for the exact revision and a supported way to try your idea.") +
+      " Leave the firmware and bootloader unchanged. Verify a recovery path before considering any later changes.",
+    body_ja:
+      (requirement?.[1] ?? "参考資料で、対象の機種と版に対応した機能を調べます。") +
+      "ファームウェアやブートローダーは変更せず、将来変更を検討する場合は先に復旧方法を確認してください。",
     commands: [],
     links: [
       ...playbooks,
       ...device.firmware_links.map((url, index) => ({
-        label: `Firmware reference ${index + 1}`,
+        label: referenceTitle(url, "en") ?? `Firmware reference ${index + 1}`,
         url,
       })),
     ],
@@ -1649,7 +1654,7 @@ function buildAgentBrief(args: Omit<BuildPlan, "agent_brief_md"> & {
     ...(args.flash ? [`- Board flashing notes: ${args.flash.source}`] : []),
     ...args.device.firmware_links
       .filter((url) => !args.platform || url !== args.platform.docs_url)
-      .map((url) => `- Board docs or firmware: ${url}`),
+      .map((url) => `- ${referenceTitle(url, "en") ?? "Board docs or firmware"}: ${url}`),
     `- Build page: ${args.urls.build_page}`,
     "- To save a checklist, direct the human to “Start this build” on the build page or “製作記録を作成する” in Japanese.",
   ];

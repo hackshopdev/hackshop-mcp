@@ -1,3 +1,4 @@
+import { referenceTitle } from "@/lib/build-plan/references";
 import { StockPill } from "@/components/StockPill";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -248,7 +249,7 @@ export function BoardCard({ row, total, locale }: { row: MuseBoardRow; total: nu
           {boardPath(id) ? <Link href={href}>{t.page}</Link> : null}
           {row.device.firmware_links.map((link) => (
             <a href={link} key={link}>
-              {linkLabel(link)}
+              {linkLabel(link, ja)}
             </a>
           ))}
         </div>
@@ -338,9 +339,11 @@ function NoValue({ locale }: { locale: Locale }) {
   );
 }
 
-function linkLabel(url: string): string {
+function linkLabel(url: string, ja: boolean): string {
   if (url.includes("muse-gadget-sdk")) return "Muse SDK";
-  if (url.includes("github.com")) return "Firmware repo";
+  const title = referenceTitle(url, ja ? "ja" : "en");
+  if (title) return title;
+  if (url.startsWith("https://github.com/")) return new URL(url).pathname.split("/")[2];
   try {
     return new URL(url).hostname.replace(/^www\./, "");
   } catch {

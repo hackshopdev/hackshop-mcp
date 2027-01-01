@@ -1,5 +1,6 @@
 "use client";
 
+import { referenceTitle } from "@/lib/build-plan/references";
 import { formatUsd } from "@/lib/tools/sources";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -765,9 +766,9 @@ function DemoFormInner() {
                   <a href={p.links.google_search_url} target="_blank" rel="noreferrer">
                     Web
                   </a>
-                  {p.firmware_links.map((url, i) => (
-                    <a key={i} className="firmware" href={url} target="_blank" rel="noreferrer">
-                      Firmware: {new URL(url).hostname.replace("www.", "")}
+                  {p.firmware_links.map((url) => (
+                    <a key={url} className="firmware" href={url} target="_blank" rel="noreferrer">
+                      {referenceTitle(url, "en") ?? new URL(url).hostname.replace(/^www\./, "")}
                     </a>
                   ))}
                   <StartBuildButton

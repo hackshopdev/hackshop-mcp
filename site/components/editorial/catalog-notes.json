@@ -92,12 +92,12 @@
     "ja": "7色のInky Impressionは、同じ絵をしばらく飾る用途で映えます。写真を切り替えるなら、約30秒の更新時間に見合うよう、1枚ずつゆっくり見せましょう。"
   },
   "remarkable-2": {
-    "en": "A reMarkable 2 is worth the investment when the pen is part of the project. Check whether the software version on the tablet is supported by your chosen community tools before changing it.",
-    "ja": "ペン入力が企画の中心ならreMarkable 2を選ぶ価値があります。高価な端末なので、変更を加える前に使いたいコミュニティーツールの対応版と本体のバージョンを照合しましょう。"
+    "en": "Try marking up a sample page with the pen first. To add other software, check your tablet’s OS version. Toltec is archived and points readers on recent versions to vellum and reManager.",
+    "ja": "まず見本のページにペンで書き込み、使い心地を試しましょう。別のアプリを追加する場合は本体のOSバージョンを確認します。Toltecは更新を終了し、新しいOS向けにvellumとreManagerを案内しています。"
   },
   "pimoroni-hyperpixel-4": {
-    "en": "A HyperPixel 4 keeps a Pi dashboard compact because the screen mounts directly on the board. Select the touch variant explicitly if the dashboard doubles as a controller.",
-    "ja": "HyperPixel 4はPiに直接載るため、小さな卓上ダッシュボードをまとめやすい画面です。操作盤も兼ねるなら、購入時にタッチ対応版を指定してください。"
+    "en": "Check the shape of your display and whether it has touch input. Current Raspberry Pi OS images include the display drivers. Pimoroni keeps the old installer for earlier systems.",
+    "ja": "まず、画面が長方形か正方形か、タッチ入力に対応しているかを確認します。現行のRaspberry Pi OSには表示用ドライバーが含まれています。Pimoroniが公開している旧インストーラーは以前の環境向けです。"
   },
   "lilygo-ttgo-t5-epaper": {
     "en": "Choose the 2.13-inch TTGO T5 for a badge or a single status value. The larger 4.7-inch T5 is a different layout, so use the panel size when selecting examples.",
@@ -144,8 +144,8 @@
     "ja": "diyHueでHue A19をローカル制御するなら、Zigbeeコーディネーターも予算に入れましょう。置き換えるのはブリッジ側で、電球は既存のファームウェアを使えます。"
   },
   "lifx-a19-aiolifx": {
-    "en": "A LIFX A19 is a convenient color signal for a Python project. Use aiolifx on the local network to map a job's state to brightness and color.",
-    "ja": "Pythonの処理状況を色で知らせたいならLIFX A19が使いやすいです。宅内ネットワークからaiolifxで明るさと色を変え、実行中や完了を見分けられます。"
+    "en": "Could a desk light tell you a job has finished? Try a small change in brightness and restore the previous level. Home Assistant can control the bulb over your local network. For Python, start with lifx-async. The older aiolifx project is archived.",
+    "ja": "照明の明るさで処理の完了を知らせてみましょう。少しだけ暗くしてから元に戻すと、合図に気づけるか試せます。Home Assistantで宅内ネットワークから操作できます。Pythonならlifx-asyncが使えます。旧ライブラリのaiolifxは更新を終了しています。"
   },
   "amazon-echo-dot-2nd-gen-echocli": {
     "en": "For an Echo Dot Linux project, look specifically for the second-generation RS03QR, called biscuit by TECHO5. Use the current project notes rather than planning a new build around archived EchoCLI.",
@@ -164,8 +164,8 @@
     "ja": "ボタン一つで映画鑑賞の設定を呼び出すなら、Harmony Hubとaioharmonyでアクティビティーを切り替えられます。ローカル操作を前提にする前に、ハブの初期設定が可能か確かめましょう。"
   },
   "remarkable-1-toltec": {
-    "en": "A first-generation reMarkable suits someone who wants a pen tablet with community reading software. Check Toltec's supported system version before choosing a launcher or reader.",
-    "ja": "初代reMarkableは、ペン入力とコミュニティー製の読書ソフトを両立したい人向けです。ランチャーやリーダーを選ぶ前に、Toltecが対応するシステム版を確認しましょう。"
+    "en": "Before choosing a reader for a first-generation reMarkable, check the OS version on the tablet. Toltec is archived. Its maintainers recommend vellum and reManager for recent OS versions.",
+    "ja": "初代reMarkableに読書アプリを追加する前に、本体のOSバージョンを確認します。Toltecは更新を終了し、開発チームは新しいOS向けにvellumとreManagerを案内しています。"
   },
   "tp-link-archer-c7-v5": {
     "en": "The Archer C7 v5 is a sensible first OpenWrt router for a small package set. Its 16 MB of flash makes the list of extras worth planning before you buy.",
@@ -228,12 +228,12 @@
     "ja": "初代Versaは文字盤を自作する題材になります。開発目的で買う前に、Fitbitのツールチェーンとシミュレーターが手元の環境で動くかを先に確かめましょう。"
   },
   "gopro-hero4": {
-    "en": "For a HERO4 camera-control project, start with the documented Wi-Fi controls and test the capture mode you need on the exact camera. Instructions for earlier GoPros describe different behavior.",
-    "ja": "HERO4の撮影を外部から操作したいなら、公開されているWi-Fi制御から試し、必要な撮影モードを実機で確認しましょう。旧世代GoProの作例とは動作が異なります。"
+    "en": "Want a hands-free view of a small project? Check the model on the camera first. HERO4 Black and Silver have different controls. Open its manual and find Photo and Video on the status screen before you mount the camera.",
+    "ja": "作業の様子を両手を空けて撮るなら、取り付ける前に本体の機種名を確認しましょう。HERO4はBlackとSilverで操作方法が異なります。対応する取扱説明書を開き、ステータス画面の写真と動画の表示を確かめます。"
   },
   "gopro-hero567": {
-    "en": "For a remote shutter or preview on a HERO5, 6 or 7, use the community compatibility notes for that generation. Check each camera before designing a multi-camera controller.",
-    "ja": "HERO5・6・7でリモート撮影やプレビューを使うなら、該当世代のコミュニティー資料が出発点です。複数台をまとめる前に、各機種で必要な操作ができるか確認しましょう。"
+    "en": "Planning a fixed camera for a workbench? Match HERO5, HERO6 or HERO7 Black to the right manual, then frame a tool on the rear screen. Open GoPro does not support these generations. The community notes are archived.",
+    "ja": "作業台を決まった角度から撮るなら、まずHERO5・6・7 Blackのどの機種か確かめます。対応する取扱説明書を開き、背面の画面で工具が収まるか試しましょう。この3世代はOpen GoProの対象外です。有志の資料は更新を終了しています。"
   },
   "oculus-quest-1": {
     "en": "A first-generation Quest is most useful as a test headset for an existing Android VR build. Check that the app still targets this generation before buying one for a SideQuest project.",
@@ -316,8 +316,8 @@
     "ja": "StickS3は、使わないときに金属面に留められるポケット型リモコンに向きます。電池、磁石、マイク、スピーカーが一体になっており、専用筐体を作らずに試せます。"
   },
   "m5stack-stickc-plus2": {
-    "en": "An existing StickC Plus2 can make a good text-first Muse remote. Its tiny passive buzzer makes spoken replies quiet, a useful distinction when comparing it with a StickS3.",
-    "ja": "手元のStickC Plus2は、文字表示を中心に使うMuseリモコンに生かせます。音声を鳴らすのは小さな圧電ブザーで、返答の音量は控えめです。StickS3と比べるときの違いです。"
+    "en": "If you already have a StickC Plus2, try Muse push-to-talk with a one-line reply on the screen. For an Arduino project, M5Stack recommends M5Unified and M5GFX. The original M5StickCPlus2 library is archived.",
+    "ja": "手元のStickC Plus2なら、ボタンを押してMuseに話しかけ、画面に1行の返事を出してみましょう。Arduinoで開発する場合、M5Stackの推奨はM5UnifiedとM5GFXです。旧M5StickCPlus2ライブラリは更新を終了しています。"
   },
   "raspberry-pi-5": {
     "en": "Use a Pi 5 for a Muse Linux bridge when the project needs services and files as well as physical hardware. Choose the service account deliberately because the SDK acts with that user's permissions.",

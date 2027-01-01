@@ -73,7 +73,7 @@ export function directoryEntryMarkdown(entry: DirectoryEntry): string {
   ].filter(([, url]) => url);
   const references = [
     ["Product", entry.official], ["Documentation", entry.docs], ["Price reference", entry.priceSource],
-    ...entry.repos.map(({ role, url }) => ["Repository · " + role, url]),
+    ...entry.repos.map(({ role, url, archived_as_of }) => ["Repository · " + role + (archived_as_of ? " (archived as of " + archived_as_of + ")" : ""), url]),
   ].filter(([, url]) => url);
   return [
     "# " + entry.name,

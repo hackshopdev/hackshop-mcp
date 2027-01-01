@@ -1,4 +1,5 @@
 import "server-only";
+import { cameraManual, referenceTitle } from "./build-plan/references";
 import { firmwareDescription, firmwareTitle } from "../app/ja/firmware/ContentFirmware";
 import { recordDescription, recordTitle } from "../app/ja/reverse-engineering/ContentEvidence";
 import { boardPath } from "./board-slugs";
@@ -489,7 +490,11 @@ export function deviceSources(device: DeviceEntry, listings: PlatformListing[], 
     if (device.buy_url !== capacity.url) add(device.buy_url, "seller", seller, capacity.primary);
     add(capacity.url, "seller", seller, capacity.alternate);
   } else add(device.buy_url, "seller", note ? seller + " · " + note : seller);
-  for (const url of device.firmware_links) add(url, "firmware", SOURCE_KIND.firmware[locale]);
+  const references = [...device.firmware_links];
+  if (ja) references.sort((a, b) => Number(!!cameraManual(b)?.japanese) - Number(!!cameraManual(a)?.japanese));
+  for (const url of references) {
+    add(url, "firmware", SOURCE_KIND.firmware[locale], undefined, referenceTitle(url, locale));
+  }
   add(device.physical?.source_url, "dimensions", SOURCE_KIND.dimensions[locale]);
   for (const { platform, board } of listings) {
     add(board.flash?.source, "flash", SOURCE_KIND.flash[locale]);

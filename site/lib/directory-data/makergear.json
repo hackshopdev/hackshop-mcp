@@ -342,6 +342,10 @@
       {
         "url": "https://github.com/m5stack/M5Atom",
         "role": "examples"
+      },
+      {
+        "url": "https://github.com/m5stack/M5Unified",
+        "role": "sdk"
       }
     ],
     "checked": "2026-12-31",

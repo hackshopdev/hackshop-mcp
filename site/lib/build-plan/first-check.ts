@@ -54,7 +54,35 @@ const fallback: Example = [
   "対応機種の一覧と本体の型番を照合するなど、設定を変えずにできる確認を説明書から一つ選びます。一致した点と不明な点を書き出します。",
 ];
 
+// Keep compatibility checks alongside the source links, before the first test.
+export function modelRequirement(id: string): readonly [string, string] | undefined {
+  if (id === "gopro-hero4") return [
+    "Match HERO4 Black or Silver to its own manual. The two models have different controls. Open GoPro does not support HERO4.",
+    "HERO4はBlackとSilverで操作方法が異なります。機種名と取扱説明書を照合します。HERO4はOpen GoProの対象外です。",
+  ];
+  if (id === "gopro-hero567") return [
+    "Match the Black model number to its manual. Open GoPro does not support HERO5, HERO6 or HERO7. Use the archived community notes only as background.",
+    "Blackの機種名と取扱説明書を照合します。HERO5・6・7はOpen GoProの対象外です。更新を終了した有志の資料は参考情報としてお読みください。",
+  ];
+  if (id === "lifx-a19-aiolifx") return [
+    "Check the bulb in the Home Assistant LIFX integration. For a Python project, use lifx-async. The older aiolifx library is archived.",
+    "Home AssistantのLIFX連携で使える機能を電球の種類ごとに確認します。Pythonではlifx-asyncが使えます。旧ライブラリのaiolifxは更新を終了しています。",
+  ];
+}
+
 export function firstCheck(device: Pick<DeviceEntry, "id" | "category">): Example {
+  if (device.id === "gopro-hero4") return [
+    "With the camera on, find the Photo and Video icons in the manual. Which one matches the camera status screen? Leave recording off.",
+    "電源を入れた状態で、取扱説明書の写真と動画のアイコンを見比べます。カメラのステータス画面にはどちらが表示されていますか。録画は不要です。",
+  ];
+  if (device.id === "gopro-hero567") return [
+    "Frame a small object on the table. Can you see both ends on the camera’s rear screen? Leave recording off.",
+    "卓上の小物にカメラを向け、背面のプレビュー画面で小物の両端が収まるか確かめます。録画は不要です。",
+  ];
+  if (device.id === "lifx-a19-aiolifx") return [
+    "Test a quiet reminder on a light you control. Note its brightness, dim it one step, then restore it. If you use Home Assistant, check that its readout follows both changes.",
+    "音を鳴らさずに合図を送れるか、自分が操作できる照明で試します。元の明るさをメモし、1段階暗くしてから元に戻します。Home Assistantを使っている場合は、画面の値も変わってから元に戻るか確認します。",
+  ];
   if (device.id === "raspberry-pi-ai-hat-plus" || device.id === "raspberry-pi-ai-hat-plus-2") return hostCheck;
   if (!device.category || !Object.hasOwn(everydayChecks, device.category)) return fallback;
   return everydayChecks[device.category] ?? fallback;

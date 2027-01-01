@@ -5,4 +5,10 @@
 .dispatch { margin-top: 1.5rem; max-width: 74ch; background: var(--hs-panel-raised); border-inline-start: 3px solid #a7ceb3; padding: 1.1rem clamp(1rem,3vw,1.65rem); }
 .dateline, .sources { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .8rem; font-size: .84rem; color: var(--hs-muted); }
 .dateline { justify-content: space-between; }
-.sources a { overflow-wrap: anywhere; color: #c7e6cc; text-underline-offset: .21em; text-decoration: underline; }
+.sources a { text-wrap: balance; overflow-wrap: anywhere; color: #c7e6cc; text-underline-offset: .21em; text-decoration: underline; }
+
+@media (pointer: coarse), (max-width: 40rem) {
+  .sources { align-items: center; gap: 0 1.1rem; }
+  .sources a { display: flex; align-items: center; min-height: 44px; max-width: 100%; }
+  .sources > span { flex-basis: 100%; }
+}
