@@ -67,7 +67,7 @@ export function directoryMarkdown(entries = directoryEntries()): string {
 }
 
 export function directoryEntryMarkdown(entry: DirectoryEntry): string {
-  const { urls, diagram } = directoryDetail(entry);
+  const { urls, diagram, first_example: example } = directoryDetail(entry);
   const links = [
     ["English", urls.profile], ["日本語", urls.profile_ja], ["JSON", urls.json],
     ["Image", urls.image], ["Gallery", urls.gallery], ["3D model", urls.model], ["Exploded view", urls.exploded],
@@ -105,6 +105,14 @@ export function directoryEntryMarkdown(entry: DirectoryEntry): string {
     "",
     entry.firstStep.ja,
     "",
+    ...(example ? [
+      "[" + example.label.en + "](" + example.page_url + ") · [" + example.label.ja + "](" + example.page_url_ja + ")",
+      "",
+      ...(example.kind === "sound_test" ? [
+        "Let the reader start the tone and confirm where the sound came from. / 再生は本人に任せ、どこから音が出たか確認してもらいます。",
+        "",
+      ] : []),
+    ] : []),
     DIRECTORY_NOTE,
     "",
     ...(diagram ? [
