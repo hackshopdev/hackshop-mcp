@@ -12,7 +12,7 @@ export const guideShortcuts = new Map<string, Shortcuts>([
       { choice: "diy", href: "#diy", text: "自作ボード" },
       { choice: "phone", href: "#phone", text: "スマホ" },
       { choice: "usb", href: "#start-here-end", text: "USB給電で作る" },
-      { choice: "charm_guide", href: "/ja/resources/muse-charm-jisaku", text: "Muse Charm風の端末を自作する手順 →" },
+      { choice: "charm_guide", href: "/ja/resources/muse-charm-jisaku", text: "Muse Charm風の端末を自作（1.75C）→" },
       charm,
     ],
   }],
@@ -59,6 +59,7 @@ export const guideShortcuts = new Map<string, Shortcuts>([
   ["/ja/resources/muse-charm-jisaku", {
     guide: "charm", title: "知りたいことを選ぶ",
     links: [
+      { choice: "model", href: "#model", text: "1.75Cと1.75の違い" },
       { choice: "flash", href: "#flash", text: "ブラウザーで書き込む" },
       { choice: "japanese", href: "#japanese", text: "日本語を表示する" },
       { choice: "pairing", href: "#pairing", text: "ペアリング" },
