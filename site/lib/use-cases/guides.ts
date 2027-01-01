@@ -86,6 +86,7 @@ export const GUIDES: Record<UseCaseSlug, Guide> = {
         check: t("Move pickup to 16:00 from a second device. From the doorway, can you read the new time and tell the old one is gone?",
           "別の端末で16時に変更します。入口から見て、新しい時刻が読めて、古い時刻が消えたと分かりますか。"),
         action: link("/displays/kitchen-calendar#sample", "See the sample before mounting anything", "設置する前に見本を見る"),
+        more: link("/resources/twenty-useful-second-lives-for-an-old-android-phone#screen", "20 projects for a spare Android phone", "古いAndroidスマホの再利用20選"),
       },
       {
         id: "kitchen", fit: t("The next three events at a glance", "直近3件をひと目で見たい"), name: t("An iPad mini 4 with a Mac", "iPad mini 4とMacで作る専用画面"),

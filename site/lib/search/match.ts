@@ -118,6 +118,25 @@ export interface SearchResult {
   exact: boolean;
 }
 
+let segmenter: Intl.Segmenter | undefined;
+
+/** A Japanese question may have no spaces. Only try word boundaries when
+ * the original phrase did not match. Preserve names and numbers on older
+ * browsers, and avoid splitting exact decimal model numbers. */
+function japaneseTerms(words: readonly string[]): string[] {
+  if (typeof Intl.Segmenter !== "function" || !words.some(word =>
+    word.length > 3 && /[ぁ-んァ-ヺ一-龥]/u.test(word))) return [];
+  const tokenizer = segmenter ??= new Intl.Segmenter("ja", { granularity: "word" });
+  const parts = words.flatMap(word => {
+    if (word.length < 4 || word.length > 80 || /[0-9]/u.test(word) || !/[ぁ-んァ-ヺ一-龥]/u.test(word)) return [word];
+    const terms = Array.from(tokenizer.segment(word))
+      .filter(p => p.isWordLike && p.segment.length > 1 && !/^[ぁ-ん]+$/u.test(p.segment))
+      .map(p => p.segment);
+    return terms.length ? terms : [word];
+  });
+  return parts.join(" ") === words.join(" ") ? [] : [...new Set(parts)];
+}
+
 /** Best pages first. Pages with every word win; if there are none, the closest by title or nickname. */
 export function search(pages: readonly PreparedEntry[], query: string): SearchResult {
   const earlier = earlierStickC(query);
@@ -158,6 +177,18 @@ export function search(pages: readonly PreparedEntry[], query: string): SearchRe
     };
   });
   const complete = scored.filter((item) => item.found);
+  if (!complete.length && !decimals.length) {
+    const terms = japaneseTerms(words);
+    if (terms.length) {
+      for (const item of scored) {
+        const extra = terms.map(word => wordScore(item.page, word));
+        if (extra.some(score => score >= 5)) {
+          item.strong = true;
+          item.score = Math.max(item.score, extra.reduce((total, score) => total + score, 0));
+        }
+      }
+    }
+  }
   const picked = complete.length ? complete : scored.filter((item) => item.strong);
   picked.sort((a, b) => b.score - a.score || a.index - b.index);
   return { entries: picked.map((item) => item.page.entry), exact: complete.length > 0 };

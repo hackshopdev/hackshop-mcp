@@ -36,7 +36,10 @@ const HOME_UPDATED = new Date(PUBLISHED);
 const MUSE_UPDATED = new Date(PUBLISHED);
 const STORE_UPDATED = new Date(PUBLISHED);
 const TEMPLATES_UPDATED = new Date(PUBLISHED);
-const RESOURCES_INDEX_UPDATED = new Date(PUBLISHED);
+const RESOURCES_INDEX_UPDATED = new Date(Math.max(
+  Date.parse(PUBLISHED),
+  ...editorialPosts.map(post => Date.parse(post.updatedAt)).filter(Number.isFinite),
+));
 const LEGAL_UPDATED = new Date("2026-10-05T00:00:00Z");
 const TOOLS_UPDATED = new Date("2026-10-05T00:00:00Z");
 const MODELS_UPDATED = new Date("2026-12-31T00:00:00Z");

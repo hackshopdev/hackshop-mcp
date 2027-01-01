@@ -11,7 +11,7 @@ const SHOWN = 40;
 const COPY = {
   en: {
     label: "Search Hackshop",
-    placeholder: "A board, a gadget, a model number",
+    placeholder: "A project, device or model number",
     loading: "Loading…",
     failed: "Search could not load. Reload the page, or use the menu above.",
     count: (n: number) => `${n} result${n === 1 ? "" : "s"}`,
@@ -19,7 +19,7 @@ const COPY = {
     none: "Nothing found. Try a brand, a model number or a shorter word.",
     more: (n: number) => `Show ${n} more`,
     try: "Try",
-    examples: ["StickS3", "e-paper", "Zigbee", "Cheap Yellow Display", "Roomba", "calendar"],
+    examples: ["StickS3", "e-paper", "Zigbee", "Cheap Yellow Display", "Roomba", "family calendar display", "old phone ideas", "print my morning calendar"],
     kinds: {
       page: "Page", project: "Project", guide: "Build guide", board: "Muse board", device: "Device", teardown: "Teardown",
       firmware: "Firmware", community: "Community build", article: "Article", tool: "Tool",
@@ -27,7 +27,7 @@ const COPY = {
   },
   ja: {
     label: "Hackshop を検索",
-    placeholder: "ボード名、機器名、型番",
+    placeholder: "やりたいこと、機器名、型番",
     loading: "読み込み中…",
     failed: "検索を読み込めませんでした。ページを再読み込みするか、上のメニューをご利用ください。",
     count: (n: number) => `${n} 件`,
@@ -35,7 +35,7 @@ const COPY = {
     none: "見つかりませんでした。メーカー名、型番、短い言葉でお試しください。",
     more: (n: number) => `さらに ${n} 件を表示`,
     try: "例",
-    examples: ["StickS3", "電子ペーパー", "Zigbee", "Roomba", "カレンダー"],
+    examples: ["StickS3", "電子ペーパー", "Zigbee", "Roomba", "カレンダーを表示", "古いスマホの使い道", "朝の予定を印刷"],
     kinds: {
       page: "ページ", project: "プロジェクト", guide: "製作ガイド", board: "Muse ボード", device: "機器", teardown: "分解・解析",
       firmware: "ファームウェア", community: "公開作品（説明は英語）", article: "記事", tool: "ツール",
@@ -58,6 +58,7 @@ export function SiteSearch({ locale }: { locale: "en" | "ja" }) {
   const [pages, setPages] = useState<PreparedEntry[] | "failed" | null>(null);
   const [all, setAll] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const results = useRef<HTMLUListElement>(null);
   const slow = useDeferredValue(query);
 
   useEffect(() => {
@@ -99,9 +100,15 @@ export function SiteSearch({ locale }: { locale: "en" | "ja" }) {
 
   return (
     <>
-      <form className={styles.form} role="search" action={locale === "ja" ? "/ja/search" : "/search"} onSubmit={(event) => event.preventDefault()}>
+      <form className={styles.form} role="search" action={locale === "ja" ? "/ja/search" : "/search"} onSubmit={event => {
+        event.preventDefault();
+        if (query !== slow) return;
+        const first = results.current?.querySelector("a");
+        first?.focus({ preventScroll: true });
+        first?.scrollIntoView({ block: "nearest" });
+      }}>
         <label className="sr-only" htmlFor="site-search">{t.label}</label>
-        <input id="site-search" name="q" type="search" ref={input} value={query} placeholder={t.placeholder} autoComplete="off"
+        <input id="site-search" name="q" data-private="" className="ph-no-capture" type="search" ref={input} value={query} placeholder={t.placeholder} autoComplete="off"
           autoCapitalize="none" spellCheck={false} enterKeyHint="search" onFocus={(event) => event.target.select()} onChange={(event) => change(event.target.value)} />
       </form>
       {!query.trim() && (
@@ -113,7 +120,7 @@ export function SiteSearch({ locale }: { locale: "en" | "ja" }) {
       <p className={styles.status} role="status">{status}
         {help && (!shown.length || help.href.startsWith("https://")) && <> <a href={help.href} rel="noreferrer">{help.label}</a></>}</p>
       {shown.length > 0 && (
-        <ul className={styles.results}>
+        <ul ref={results} className={styles.results}>
           {shown.map((entry) => {
             const picture = entry.picture ? originalTile(entry.picture) ?? setupTile(entry.picture) : undefined;
             return (

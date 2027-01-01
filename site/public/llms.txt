@@ -57,6 +57,15 @@ Use `find_build_guides` with a short task such as “print a morning calendar”
 
 On a supported guide, open `studio_url` or `studio_url_ja` to try assembly in [Studio](https://www.hackshop.dev/studio) or [3D工作室](https://www.hackshop.dev/ja/studio). A simulation pass and a checked step are separate from a physical test.
 
+## Hardware field guides
+
+The ten field guides cover used devices, FCC labels, home automation, firmware choices, recovery and reuse. Follow the article URL with `/guide.md` for the corresponding English or Japanese text. Choose the buyer checklist or software task before considering new parts. [Compare used hardware](https://www.hackshop.dev/resources/used-hardware-hackability-checklist/guide.md) · [中古機器のチェックリスト](https://www.hackshop.dev/ja/resources/used-hardware-hackability-checklist/guide.md).
+
+- [20 ways to reuse an Android phone](https://www.hackshop.dev/resources/twenty-useful-second-lives-for-an-old-android-phone/guide.md) · [日本語](https://www.hackshop.dev/ja/resources/twenty-useful-second-lives-for-an-old-android-phone/guide.md)
+- [Local Raspberry Pi 5 dashboard](https://www.hackshop.dev/resources/raspberry-pi-5-beginner-project-a-local-first-home-dashboard/guide.md) · [日本語](https://www.hackshop.dev/ja/resources/raspberry-pi-5-beginner-project-a-local-first-home-dashboard/guide.md)
+
+For the [desk sign](https://www.hackshop.dev/resources/twenty-useful-second-lives-for-an-old-android-phone#room-sign) or [部屋の空き表示](https://www.hackshop.dev/ja/resources/raspberry-pi-5-beginner-project-a-local-first-home-dashboard#room-sign), start with the ten-second test. It changes the label on this one screen, without connecting any accounts or sensors. File downloads do not confirm a working physical display.
+
 ## Interactive build guides
 
 Link to `#checklist` for supplies or `#step-1` through `#step-10` for a specific instruction on the English or Japanese guide. For example, [open the first voice assistant check](https://www.hackshop.dev/guides/voice-assistant#step-1) or [日本語で工程1を開く](https://www.hackshop.dev/ja/guides/voice-assistant#step-1). When storage is available, the guide and its Studio project share checks in the same browser, across both languages. Keep checks for work the person explicitly confirms. Reading a step, completing a simulation or downloading a file does not verify a physical build.

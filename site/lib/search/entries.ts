@@ -32,11 +32,26 @@ import type { SearchEntry } from "./match";
 const short = (text: string) => (text.length > 150 ? text.slice(0, 149).replace(/\s+\S*$/, "") + "…" : text);
 
 // Phrases such as 予定を印刷 are one word to the browser's whitespace search.
+// Match a task before the reader knows a board name. These phrases only
+// live in the site search index. They never become links or analytics fields.
+const fieldPhrases: Partial<Record<number, string>> = {
+  1: "check used hardware secondhand gadget modding old electronics tinkering inspection 中古機器の見分け方 型番を確認 古い電子機器 改造 分解 チェックリスト",
+  2: "FCC ID search radio certification label grantee lookup FCC ID 検索 技適番号を調べる 技適 検索 認証番号 技術基準適合証明 無線モジュール",
+  3: "avoid bricking bricked board recovery restore failed flash unbrick 復旧できるか 文鎮化を防ぐ 書き込み 失敗 元に戻す 復元 起動しない",
+  4: "firmware project maintenance open source repository active development commits releases GitHub ファームウェアの保守 オープンソース 開発中 最終更新 コミット",
+  5: "reuse old Android phone old phone ideas spare phone unused phone repurpose mobile cell phone 古い端末 再利用 古い Android 使い道 古いスマホの使い道 使わなくなったスマホ スマホ活用 アンドロイド 古い携帯 余った スマートフォン",
+  6: "ask the seller questions used device listings buyer message 出品者に聞くこと 中古品の質問 メルカリ フリマ 購入前 例文",
+  7: "Zigbee vs MQTT automation protocols smart home comparison Z-Wave Matter Wi-Fi ZigbeeとMatterの違い スマートホーム 家電 通信規格 比較",
+  8: "before flashing firmware preflight update steps backup 書き込み前の確認 ファーム更新 チェックリスト バックアップ",
+  9: "unsupported smart devices manufacturer support ended patches abandoned IoT サポート終了後の使い方 スマート家電 メーカー 更新終了 使い続ける",
+  10: "Pi 5 dashboard room sign offline display occupancy status board Raspberry Pi ダッシュボード ラズパイ5で掲示板 空き表示 会議室 使用中 在席 集中タイマー",
+};
+
 const guidePhrases: Partial<Record<keyof typeof GUIDES, string>> = {
-  "calendar-displays": "e-paper calendar 電子ペーパー カレンダー 電子ペーパーカレンダー",
-  "print-your-calendar": "予定を印刷 カレンダーを印刷",
-  "muse-assistant": "Muse対応ボード",
-  "reuse-an-echo": "Echoを再利用 Echo Dot スピーカーとして使う 古いEcho 再利用 Bluetooth speaker",
+  "calendar-displays": "e-paper calendar 電子ペーパー カレンダー 電子ペーパーカレンダー family calendar display devices calendar kitchen schedule wall screen 家族の予定を表示 カレンダーを表示 キッチン 予定表 共有 画面",
+  "print-your-calendar": "予定を印刷 カレンダーを印刷 朝の予定を印刷 レシートに予定を印刷 print morning calendar receipt printer calendar daily agenda on paper thermal printing 紙 出力 プリンター",
+  "muse-assistant": "Muse対応ボード Muse対応端末 Museを使える機種 対応機器 選び方 where can I run Muse compatible devices hardware",
+  "reuse-an-echo": "Echoを再利用 Echo Dot スピーカーとして使う 古いEcho 再利用 Bluetooth speaker 古いエコーの使い道 Echo Dotを再利用 アマゾン エコー アレクサ 活用 reuse old Echo Amazon Echo Alexa projects repurpose",
 };
 
 /** Every page worth finding, in the order ties are shown. */
@@ -133,6 +148,7 @@ export function searchEntries(locale: Locale): SearchEntry[] {
       return {
         title: copy.title, href: `${prefix}/resources/${post.slug}`, kind: "article" as const, text: short(copy.summary),
         words: [post.slug, ...post.tags, post.primaryKeyword ?? ""].join(" "),
+        aliases: fieldPhrases[post.number],
       };
     }),
     ...TOOLS.map((tool) => ({
