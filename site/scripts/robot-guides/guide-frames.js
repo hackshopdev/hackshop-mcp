@@ -2,7 +2,7 @@ import { BufferAttribute } from "three";
 
 /** OrbitControls emits change synchronously while the camera is being placed.
  * Wait until projection, parts and simulation agree before drawing a frame. */
-export function guideFrames(draw, setSize) {
+export function guideFrames(draw, setSize, canvas) {
   let depth = 0, dirty = false, width = 0, height = 0;
   function paint() {
     if (depth) {
@@ -10,7 +10,8 @@ export function guideFrames(draw, setSize) {
       return;
     }
     dirty = false;
-    draw();
+    // Opening a drawing hides the canvas. The latest pose is painted on return.
+    if (!canvas?.hidden) draw();
   }
   function batch(update) {
     depth++;
