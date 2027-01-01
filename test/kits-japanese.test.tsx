@@ -149,5 +149,17 @@ describe("Japanese starter kit reading", () => {
     expect(xml).toContain("<loc>https://www.hackshop.dev/ja/kits/plant-thirst-light</loc>");
     expect(xml).not.toContain("/ja/kits/makers-lamp");
     expect(xml).not.toContain("<lastmod>");
+    expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
+    const pages = xml.split("<url>").slice(1);
+    for (const page of pages) {
+      if (page.includes("makers-lamp")) {
+        expect(page).not.toContain("xhtml:link");
+        continue;
+      }
+      for (const lang of ["en", "ja", "x-default"]) {
+        const url = "https://www.hackshop.dev" + (lang === "ja" ? "/ja" : "") + "/kits/plant-thirst-light";
+        expect(page).toContain(`<xhtml:link rel="alternate" hreflang="${lang}" href="${url}"/>`);
+      }
+    }
   });
 });

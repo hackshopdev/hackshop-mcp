@@ -1,3 +1,4 @@
+import { storyUpdated } from "./use-cases/story-trials";
 import { originalTile } from "./tile-media";
 import playbooksJson from "../firmware-playbooks.json";
 import examplesJson from "../reverse-engineering-examples.json";
@@ -388,7 +389,7 @@ export function buildFirmwareDetailJsonLd(playbook: FirmwarePlaybook, faqs: SeoF
         url: canonical,
         mainEntityOfPage: canonical,
         datePublished: playbook.last_verified,
-        dateModified: playbook.last_verified,
+        dateModified: storyUpdated(playbook.id, "firmware", playbook.last_verified),
         ...(picture ? { image: `${SITE_URL}${picture.src}` } : {}),
         proficiencyLevel:
           risk === "high" ? "Expert" : risk === "medium" ? "Intermediate" : "Beginner",

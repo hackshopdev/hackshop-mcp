@@ -53,8 +53,14 @@ describe("robot build guide publishing", () => {
         expect(copy.steps).toHaveLength(10);
         expect(guideSchema(g, locale)["@graph"]).toEqual(
           expect.arrayContaining([
-            expect.objectContaining({ "@type": "HowTo", url: origin + guidePath(g, locale) }),
-            expect.objectContaining({ "@type": "VideoObject", contentUrl: origin + g.proof.demo_video.href }),
+            expect.objectContaining({
+              "@type": "HowTo", url: origin + guidePath(g, locale),
+              datePublished: "2026-12-12", dateModified: "2027-01-01",
+            }),
+            expect.objectContaining({
+              "@type": "VideoObject", contentUrl: origin + g.proof.demo_video.href,
+              uploadDate: "2026-12-12T00:00:00-06:00",
+            }),
           ]),
         );
         for (const step of copy.steps) {

@@ -1,3 +1,4 @@
+import { storyUpdated } from "@/lib/use-cases/story-trials";
 import { DeviceUses, DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { usesForLibraryPage } from "@/lib/device-uses";
 import { StartHere } from "@/components/StartHere";
@@ -71,7 +72,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       ...meta.openGraph, type: "article",
       publishedTime: example.published_at ?? undefined,
-      modifiedTime: example.last_verified,
+      modifiedTime: storyUpdated(example.id, "teardown", example.last_verified),
     },
   };
 }

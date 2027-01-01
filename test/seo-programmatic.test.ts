@@ -156,7 +156,7 @@ describe("programmatic firmware playbook SEO pages", () => {
 });
 
 describe("sitemap and footer coverage for programmatic SEO routes", () => {
-  it("uses the launch or last verification date for each hardware record", () => {
+  it("dates each page from its launch, hardware evidence or published example, whichever is latest", () => {
     const entries = sitemap();
     const byUrl = new Map(entries.map((entry) => [entry.url, entry]));
     const expectedIso = "2026-12-07T00:00:00.000Z";
@@ -168,16 +168,25 @@ describe("sitemap and footer coverage for programmatic SEO routes", () => {
       new Date("2026-12-11"),
     );
 
+    const edits = new Map([
+      ["skylight-calendar-15-local-dashboard", "2026-12-31"],
+      ["lenovo-smart-clock-2-helios", "2026-12-31"],
+      ["aimor-pf1007l-photo-frame", "2026-12-31"],
+      ["echo-dot-3rd-gen-localdot-board", "2026-12-31"],
+      ["echo-dot-and-echo-2-local-assist", "2027-01-01"],
+    ]);
     for (const record of allReverseEngineeringExamples()) {
       const entry = byUrl.get(`https://www.hackshop.dev/reverse-engineering/${record.id}`);
       expect(entry, `missing sitemap entry for /reverse-engineering/${record.id}`).toBeDefined();
-      expect(entry?.lastModified).toEqual(new Date(Math.max(Date.parse(expectedIso), Date.parse(record.last_verified))));
+      const dates = [expectedIso, record.last_verified, edits.get(record.id) ?? expectedIso];
+      expect(entry?.lastModified).toEqual(new Date(Math.max(...dates.map(Date.parse))));
     }
 
-    for (const slug of allFirmwareSlugs()) {
+    for (const { id: slug, last_verified } of allFirmwarePlaybooks()) {
       const entry = byUrl.get(`https://www.hackshop.dev/firmware/${slug}`);
       expect(entry, `missing sitemap entry for /firmware/${slug}`).toBeDefined();
-      expect(entry?.lastModified).toEqual(new Date(expectedIso));
+      const dates = [expectedIso, last_verified, slug === "techo5-echo-spot-1" ? "2027-01-01" : expectedIso];
+      expect(entry?.lastModified).toEqual(new Date(Math.max(...dates.map(Date.parse))));
     }
   });
 

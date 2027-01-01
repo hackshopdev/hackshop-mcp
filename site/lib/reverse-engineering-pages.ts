@@ -1,3 +1,4 @@
+import { storyUpdated } from "./use-cases/story-trials";
 import examplesJson from "../reverse-engineering-examples.json";
 import playbooksJson from "../firmware-playbooks.json";
 import { cleanForSearch } from "./links";
@@ -467,7 +468,7 @@ export function buildReverseEngineeringDetailJsonLd(
         url: canonical,
         mainEntityOfPage: canonical,
         datePublished: example.published_at ?? example.last_verified,
-        dateModified: example.last_verified,
+        dateModified: storyUpdated(example.id, "teardown", example.last_verified),
         proficiencyLevel:
           example.risk_level === "high"
             ? "Expert"

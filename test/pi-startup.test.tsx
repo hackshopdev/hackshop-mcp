@@ -104,10 +104,11 @@ it("dates the edited guide, localized viewers and checker without changing origi
   const sitemap=(await import("@/app/sitemap")).default();
   const urls=new Map(sitemap.map(entry=>[new URL(entry.url).pathname,entry]));
   for (const base of ["","/ja"]) {
-    for (const route of [path,"/guides/3d-scanner","/tools/does-my-board-run-muse","/community/builds/t-deck-max-inkdeck-meck"]) {
+    for (const route of [path,"/tools/does-my-board-run-muse","/community/builds/t-deck-max-inkdeck-meck"]) {
       expect(urls.get(base+route)?.lastModified,base+route).toEqual(new Date("2026-12-31"));
     }
-    const clip=urls.get(base+"/guides/3d-scanner")?.videos?.[0];
-    expect(clip?.publication_date).not.toMatch(/^2026-12-31/);
+    const guide=urls.get(base+"/guides/3d-scanner");
+    expect(guide?.lastModified).toEqual(new Date("2027-01-01"));
+    expect(guide?.videos?.[0]?.publication_date).toBe("2026-12-12T00:00:00-06:00");
   }
 });
