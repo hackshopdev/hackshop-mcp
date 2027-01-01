@@ -39,13 +39,15 @@ Open [Use cases](https://www.hackshop.dev/use-cases) or [目的から探す](htt
 - [Reuse an Echo](https://www.hackshop.dev/use-cases/reuse-an-echo/guide.md) · [古いEchoを再利用](https://www.hackshop.dev/ja/use-cases/reuse-an-echo/guide.md)
 - [Choose a Muse device](https://www.hackshop.dev/use-cases/muse-assistant/guide.md) · [Muse対応機器](https://www.hackshop.dev/ja/use-cases/muse-assistant/guide.md)
 
-The [Muse reply examples](https://www.hackshop.dev/use-cases/muse-assistant#reply-desk) and [日本語の返事の見本](https://www.hackshop.dev/ja/use-cases/muse-assistant#reply-charm) use scripted text in the browser. They demonstrate five project ideas. Ask before saving a checklist and confirm the actual hardware separately.
+Try a change on the [display](https://www.hackshop.dev/use-cases/calendar-displays#sample) or [カレンダーの見本](https://www.hackshop.dev/ja/use-cases/calendar-displays#sample). These events are fictional. No calendar connection is needed.
 
-Let the person press play for the optional speaker test. Only they can confirm where they heard the sound. Playback ending does not verify the device.
+The [Muse reply examples](https://www.hackshop.dev/use-cases/muse-assistant#reply-desk) and [日本語の返事の見本](https://www.hackshop.dev/ja/use-cases/muse-assistant#reply-charm) use scripted text in the browser. They demonstrate five project ideas. Start at the [デスク用の作例](https://www.hackshop.dev/ja/use-cases/muse-assistant#reply-desk) for a desk setup in Japanese. Ask before saving a checklist and confirm the actual hardware separately.
 
-Each Markdown guide includes the human page, exact model notes, limitations and next steps. The [print sample](https://www.hackshop.dev/use-cases/print-your-calendar#sample) uses fictional events. Keep private calendar URLs, names and schedules out of prompts. Get explicit permission for printing and follow the purchase policy for orders. Leave destructive firmware writes to the person.
+Let the person turn the volume down and press play for the optional [speaker test](https://www.hackshop.dev/use-cases/reuse-an-echo#speaker-test) or [スピーカーのテスト](https://www.hackshop.dev/ja/use-cases/reuse-an-echo#speaker-test). Only they can confirm where they heard the sound. Playback ending does not verify the device.
 
-Use `find_build_guides` with a short task such as “print a morning calendar” or “Museに対応する機器はどれ？”. The optional `comparisons` field links to both language editions and their Markdown. These suggestions are separate from the matched builds.
+Each Markdown guide includes the human page, exact model notes, limitations and next steps. The [print sample](https://www.hackshop.dev/use-cases/print-your-calendar#sample) and [印刷の見本](https://www.hackshop.dev/ja/use-cases/print-your-calendar#sample) use fictional events. Keep private calendar URLs, names and schedules out of prompts. Get explicit permission for printing and follow the purchase policy for orders. Leave destructive firmware writes to the person.
+
+Use `find_build_guides` with a short task such as “print a morning calendar” or “Museに対応する機器はどれ？”. The optional `comparisons` field links to both language editions and their Markdown. Share the full `sample_url` or `sample_url_ja` for a hands-on example, keeping the fragment. These suggestions are separate from the matched builds.
 
 On a supported guide, open `studio_url` or `studio_url_ja` to try assembly in [Studio](https://www.hackshop.dev/studio) or [3D工作室](https://www.hackshop.dev/ja/studio). A simulation pass and a checked step are separate from a physical test.
 

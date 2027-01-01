@@ -50,6 +50,32 @@
 .compare strong { color: var(--hs-text); font-weight: 650; }
 .compare a span:first-child { font-size: 14px; font-variant-numeric: tabular-nums; }
 .compare a span:first-child, .compare a span:last-child { color: var(--hs-accent-text); }
+.day {
+  display: grid;
+  scroll-margin-top: 8px;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  grid-template-areas: "title preview" "steps preview";
+  gap: 14px clamp(32px, 5vw, 72px);
+  border-top: 1px solid var(--hs-line);
+  margin: 40px 0 24px;
+  padding-top: 32px;
+}
+.day h2 { grid-area: title; align-self: end; }
+.day iframe { grid-area: preview; }
+.dayInstructions { grid-area: steps; min-width: 0; }
+.dayInstructions p { margin: 0; color: var(--hs-soft); }
+.dayInstructions .actions { align-items: flex-start; margin-top: 12px; }
+@media (max-width: 900px) {
+  .day {
+    max-width: 600px;
+    margin: 28px auto;
+    padding-top: 18px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "preview" "steps";
+  }
+  .page .day h2 { font-size: clamp(21px, 5.7vw, 27px); }
+}
+@media print { .day { display: none; } }
 .option {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 54px;
   border-bottom: 1px solid var(--hs-line); padding: clamp(32px,5vw,66px) 0;

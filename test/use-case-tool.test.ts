@@ -62,9 +62,11 @@ describe("find_build_guides task comparisons", () => {
   ] as const)("pairs %s with the public HTML and Markdown editions", (query, slug) => {
     const en = site + guidePath(slug, "en");
     const ja = site + guidePath(slug, "ja");
+    const anchor = slug === "reuse-an-echo" ? "#speaker-test" : slug === "muse-assistant" ? "#reply-desk" : "#sample";
     expect(search(query).comparisons).toEqual([{
       slug, title: GUIDES[slug].title.en, title_ja: GUIDES[slug].title.ja,
-      page_url: en, page_url_ja: ja, markdown_url: en + "/guide.md", markdown_url_ja: ja + "/guide.md",
+      page_url: en, page_url_ja: ja, sample_url: en + anchor, sample_url_ja: ja + anchor,
+      markdown_url: en + "/guide.md", markdown_url_ja: ja + "/guide.md",
     }]);
   });
 
@@ -146,6 +148,7 @@ describe("find_build_guides task comparisons", () => {
     const tool = coreToolDefinitions().find(({ name }) => name === "find_build_guides")!;
     expect(tool.description).toContain("comparisons");
     expect(tool.description).toContain("studio_url");
+    expect(tool.description).toContain("sample_url");
     expect(tool.annotations.readOnlyHint).toBe(true);
   });
 

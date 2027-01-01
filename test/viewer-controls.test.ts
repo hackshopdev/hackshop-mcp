@@ -229,6 +229,26 @@ describe("drawing links", () => {
     expect(button.attrs["data-copied"]).toBeUndefined();
   });
 
+  it("restores the action after a copy without automatically sharing again", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    const host = mount(createElement(SharePublic, {
+      path: "/ja/use-cases/muse-assistant#reply-charm", label: "この作例を共有",
+    }));
+    const button = host.all().find(el => el.tagName === "BUTTON")!;
+    const feedback = () => host.all().find(el => el.attrs.role === "status")?.textContent;
+    const timers = vi.spyOn(window, "setTimeout");
+    host.dispatchTo(button, "click");
+    await vi.waitFor(() => expect(feedback()).toBe("リンクをコピーしました"));
+    const reset = timers.mock.calls.find(([, delay]) => delay === 4000)?.[0];
+    expect(typeof reset).toBe("function");
+    if (typeof reset === "function") flushSync(() => reset());
+    expect(feedback()).toBe("この作例を共有");
+    expect(button.attrs["data-copied"]).toBeUndefined();
+    expect(writeText).toHaveBeenCalledTimes(1);
+    timers.mockRestore();
+  });
+
   it("keeps directory language choices local to the public grid and only on the matching route", async () => {
     function Grid({ href }: { href: string | null }) {
       usePublishDirectoryLanguage(href);

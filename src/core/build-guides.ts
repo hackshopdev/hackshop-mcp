@@ -295,14 +295,14 @@ export type FindBuildGuidesInput = z.infer<typeof findBuildGuidesInput>;
 
 // Keep editorial choices out of the ranked build catalog and its proof labels.
 // The npm package runs independently of the site. The tests check both editions.
-const COMPARISON_TITLES = {
-  "reuse-an-echo": ["What can you do with an old Echo?", "古いEchoを再利用するには？"],
-  "calendar-displays": ["Where should your family calendar live?", "家族のカレンダーをどこに表示する？"],
-  "print-your-calendar": ["How to print your morning calendar", "朝の予定を印刷するには？"],
-  "muse-assistant": ["Which devices can run a Muse assistant?", "Muse対応機器の選び方"],
+const COMPARISONS = {
+  "reuse-an-echo": ["What can you do with an old Echo?", "古いEchoを再利用するには？", "#speaker-test"],
+  "calendar-displays": ["Where should your family calendar live?", "家族のカレンダーをどこに表示する？", "#sample"],
+  "print-your-calendar": ["How to print your morning calendar", "朝の予定を印刷するには？", "#sample"],
+  "muse-assistant": ["Which devices can run a Muse assistant?", "Muse対応機器の選び方", "#reply-desk"],
 } as const;
 
-type ComparisonSlug = keyof typeof COMPARISON_TITLES;
+type ComparisonSlug = keyof typeof COMPARISONS;
 
 function comparisonLinks(query: string, site: string) {
   const text = query.normalize("NFKC").toLowerCase().replace(/\s+/g, " ");
@@ -340,10 +340,14 @@ function comparisonLinks(query: string, site: string) {
   const acoustic = /\b(?:cancel\w*|suppress\w*|remov\w*|reverb|delay|reduce)\b|を消|除去|キャンセル/.test(text);
   if (echo && reuse && !acoustic) topics.push("reuse-an-echo");
   return topics.map(slug => {
-    const [title, title_ja] = COMPARISON_TITLES[slug];
+    const [title, title_ja, anchor] = COMPARISONS[slug];
     const page_url = site + "/use-cases/" + slug;
     const page_url_ja = site + "/ja/use-cases/" + slug;
-    return { slug, title, title_ja, page_url, page_url_ja, markdown_url: page_url + "/guide.md", markdown_url_ja: page_url_ja + "/guide.md" };
+    return {
+      slug, title, title_ja, page_url, page_url_ja,
+      sample_url: page_url + anchor, sample_url_ja: page_url_ja + anchor,
+      markdown_url: page_url + "/guide.md", markdown_url_ja: page_url_ja + "/guide.md",
+    };
   });
 }
 

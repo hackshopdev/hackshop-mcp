@@ -7,7 +7,7 @@ import {
 } from "../../lib/core/resources";
 import { REVERSE_ENGINEERING_EVIDENCE_NOTE } from "../../lib/core/reverse-engineering";
 import { CORE_TOOLS } from "../../lib/core/tools";
-import { guideList, guidePath } from "../../lib/use-cases/guides";
+import { GUIDE_SAMPLES, guideList, guidePath } from "../../lib/use-cases/guides";
 import { loadCoreContext } from "../../lib/mcp/context";
 import type { DeviceEntry } from "../../lib/core/types";
 
@@ -92,7 +92,11 @@ function buildLlmsFullText(): string {
   lines.push("Match model_check.marking before suggesting a demo. If the reader has the other model, follow other.profile or other.profile_ja and look up other.id. Ask when uncertain.");
   lines.push("When first_example is present, keep the fragment in page_url or page_url_ja. Let the reader start any audio or printing. A preview cannot confirm that a device works.");
   for (const guide of guideList("en")) {
-    lines.push(`- ${guide.title} · ${SITE_URL}${guide.href}/guide.md · 日本語 ${SITE_URL}${guidePath(guide.slug, "ja")}/guide.md`);
+    const en = SITE_URL + guide.href;
+    const ja = SITE_URL + guidePath(guide.slug, "ja");
+    const { label, anchor } = GUIDE_SAMPLES[guide.slug];
+    lines.push(`- ${guide.title} · ${en}/guide.md · 日本語 ${ja}/guide.md`);
+    lines.push(`  - [${label.en}](${en}${anchor}) · [${label.ja}](${ja}${anchor})`);
   }
   lines.push("");
 

@@ -280,6 +280,20 @@ it("keeps public use case guides measurable without including reader input", () 
   expect(win.gtag.mock.calls[0][2]).toMatchObject({ latest_source: "hackshop_share", latest_campaign: "use-cases" });
 });
 
+it.each(["en", "ja"])("counts the visible %s Echo control once without implying playback", locale => {
+  const root = (locale === "ja" ? "/ja" : "") + "/use-cases/";
+  const send = vi.fn();
+  const visible = nav.visibleActions(send, root + "reuse-an-echo");
+  const play = { getAttribute: (key: string) => key === "data-play-tone" ? "" : null };
+  nav.visibleActions(send, root + "unrelated")(play, 1);
+  visible(play, 0.49);
+  visible({ getAttribute: () => null }, 1);
+  expect(send).not.toHaveBeenCalled();
+  visible(play, 0.5);
+  visible(play, 1);
+  expect(send.mock.calls).toEqual([["speaker_test_viewed", { locale }]]);
+});
+
 it("gives Japanese readers a direct route to the question they searched for", () => {
   expect(nav.guideChoice("/ja/resources/muse-battery-shouhi", "/ja/resources/muse-charm-jisaku")).toMatchObject({ choice: "charm_guide" });
   const starter = "/ja/resources/muse-gadgets-hajimekata";
