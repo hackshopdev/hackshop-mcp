@@ -6,7 +6,7 @@ import { featureLabel } from "@/lib/directory-labels";
 import { readFilters, toggle } from "@/lib/gadget-wall/filter";
 import type { WallFilter, WallLocale } from "@/lib/gadget-wall/types";
 import { track } from "@/lib/analytics";
-import { observeDirectoryGrid } from "@/lib/ui/directory-metrics";
+import { observeDirectoryCards, observeDirectoryGrid } from "@/lib/ui/directory-metrics";
 import { piGuideFor } from "@/lib/search/match";
 import { GadgetWall } from "../gadget-wall/GadgetWall";
 import { useDeviceInterests } from "../device-interest/useDeviceInterests";
@@ -23,6 +23,7 @@ const copy = {
 };
 const fields = ["category","form","brand","chip","feature","budget"] as const;
 const sorts = ["","az","price","high","recent","repos"];
+type Entry = "link" | "history" | "card" | "browse" | "comparison" | "related";
 const queryFields = [...fields, "kind","sort"] as const;
 
 function spin(event: PointerEvent<HTMLAnchorElement>, id: string) {
@@ -53,6 +54,8 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
   const dialog = useRef<HTMLDialogElement>(null);
   const grid = useRef<HTMLUListElement>(null);
   const gridReported = useRef(false);
+  const cardsReported = useRef(new Set<string>());
+  const entry = useRef<Entry>("link");
   const initialFocus = useRef<HTMLElement | null>(null);
   const { choices, unavailable, loading, retry } = useDeviceInterests();
   const wall = useMemo(() => items.flatMap(d => d.legacy ? [d.legacy] : []), [items]);
@@ -72,10 +75,14 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
   useEffect(() => {
     if (grid.current && publicGridCount) return observeDirectoryGrid(grid.current, publicGridCount, locale, gridReported);
   }, [publicGridCount, locale]);
+  useEffect(() => {
+    if (grid.current && publicGridCount) return observeDirectoryCards(grid.current, filtered, locale, cardsReported.current);
+  }, [publicGridCount, filtered, locale]);
   const share = root + "/gadgets" + (comparing ? "#compare=" + shown.join(",") : current ? "#view=" + id : "");
 
   useEffect(() => {
-    function sync() {
+    function sync(event?: Event) {
+      entry.current = event && history.state?.directoryDialog ? "history" : "link";
       const url = new URL(location.href);
       const chosen = cleanIds(url.hash, items);
       setShown(chosen);
@@ -114,8 +121,11 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
     if (!open) return;
     const modal = dialog.current;
     if (modal) modal.scrollTop = 0;
-    if (current && !privateView) track("directory_device_opened", { device_id: current.id, locale, has_model: current.hasModel, has_build: current.build });
-    if (comparing && !privateView) track("directory_comparison_opened", { count: shown.length, locale });
+    if (current && !privateView) track("directory_device_opened", {
+      device_id: current.id, locale, has_model: current.hasModel, has_build: current.build,
+      entry: entry.current, device_form: current.form,
+    });
+    if (comparing && !privateView) track("directory_comparison_opened", { count: shown.length, locale, entry: entry.current });
   }, [id, open, current, comparing, shown.length, locale, privateView]);
 
   // The toolbar sticks while its panel and the first row scroll away.
@@ -140,7 +150,8 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
     if (all) { setPrivate(""); setQuery(""); }
     if (!privateView) track("directory_filter_changed",{ locale, facet: all ? "clear" : Object.keys(patch)[0], filters_on: next.tags.length + queryFields.filter(k => next[k]).length });
   }
-  function view(ids: string[]) {
+  function view(ids: string[], via: Entry) {
+    entry.current = via;
     const hash = ids.length > 1 ? "#compare=" + ids.join(",") : "#view=" + ids[0];
     // Google can observe History changes. A private list should never put a
     // device selection in the address. Share still builds a public link.
@@ -157,17 +168,17 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
     setLimit(false);
   }
   function step(direction: number) {
-    if (index !== -1 && pool.length > 1) view([pool[(index + direction + pool.length) % pool.length].id]);
+    if (index !== -1 && pool.length > 1) view([pool[(index + direction + pool.length) % pool.length].id], "browse");
   }
   function choose(value: string) {
     if (!selected.includes(value) && selected.length >= 3) { setLimit(true); return; }
     const next = selected.includes(value) ? selected.filter(v => v !== value) : [...selected,value];
     setSelected(next); setLimit(false);
-    if (comparing) { if (next.length > 1) view(next); else close(); }
+    if (comparing) { if (next.length > 1) view(next, "comparison"); else close(); }
   }
   function inspect(e: MouseEvent<HTMLAnchorElement>, value: string) {
     if (e.metaKey || e.altKey || e.shiftKey || e.ctrlKey) return;
-    e.preventDefault(); view([value]);
+    e.preventDefault(); view([value], "card");
   }
   const filterLabel = (ja ? "絞り込み" : "Filters") + (extra ? " · " + extra : "");
   const resultLabel = privateView && (loading || unavailable)
@@ -278,7 +289,7 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
           <img alt="" src={d.art} width="44" height="33"/><span>{d.title}</span> ×</button>;
       })}</div>
       <button type="button" onClick={() => {setSelected([]);setLimit(false);}}>{clear}</button>
-      <button type="button" className={s.cta} disabled={selected.length<2} onClick={() => view(selected)}>{compareLabel} ({selected.length}/3)</button>
+      <button type="button" className={s.cta} disabled={selected.length<2} onClick={() => view(selected, "comparison")}>{compareLabel} ({selected.length}/3)</button>
       {limit && <span role="status">{limitCopy}</span>}
     </div>}
     </>}
@@ -294,11 +305,11 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
           <button autoFocus type="button" aria-label={ja?"閉じる":"Close"} onClick={close}>×</button>
         </div>
         {comparing ? <div className={s.comparing}><h2 id="directory-heading">{heading}</h2><DeviceCompare items={shown.map(value => items.find(d => d.id === value)!)}
-          onOpen={value => view([value])} onRemove={choose} locale={locale} /></div>
-          : current && <DeviceSheet close={close} key={current.id} privateView={!!privateView} locale={locale} item={current} items={items} onOpen={value => view([value])}
+          onOpen={value => view([value], "comparison")} onRemove={choose} locale={locale} /></div>
+          : current && <DeviceSheet close={close} key={current.id} privateView={!!privateView} locale={locale} item={current} items={items} onOpen={value => view([value], "related")}
             compare={<><button type="button" aria-pressed={selected.includes(id)} onClick={() => choose(id)}>
               {selected.includes(id) ? "✓ " : "+ "}{compareLabel}</button>
-              {selected.length>1 && <button type="button" onClick={() => view(selected)}>{ja ? `${selected.length}機種を比較` : `Compare ${selected.length} devices`} →</button>}
+              {selected.length>1 && <button type="button" onClick={() => view(selected, "comparison")}>{ja ? `${selected.length}機種を比較` : `Compare ${selected.length} devices`} →</button>}
               {limit && <span role="status">{limitCopy}</span>}</>} />}
       </div>
     </dialog>}

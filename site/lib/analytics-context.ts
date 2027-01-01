@@ -55,7 +55,8 @@ const SOURCES = new Set([
   "chatgpt", "perplexity", "claude", "gemini", "hackshop_share", "other", "direct",
 ]);
 const CAMPAIGNS = new Set([
-  "build", "muse", "uses", "use-cases", "tools", "gallery", "resources", "reverse-engineering", "uses_index", "none",
+  "build", "muse", "uses", "use-cases", "tools", "gallery", "gadgets", "devices", "models", "inside_hackshop",
+  "resources", "reverse-engineering", "uses_index", "none",
   ...useSlugs.map(slug => "uses_" + slug),
 ]);
 
