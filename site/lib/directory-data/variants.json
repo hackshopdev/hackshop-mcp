@@ -18,12 +18,17 @@
       "ja": "Guitionの型番一覧では4.3インチのC_Iを静電容量式（CTP）、R_Iを抵抗膜式（RTP）としています。C_Iの商品ページには一覧と異なる記載があります。"
     },
     "firstStep": {
-      "en": "Read the full suffix and touch controller marking on your board before picking a driver, then check all four corners in the touch demo.",
-      "ja": "基板の型番末尾とタッチコントローラーの刻印を確認してドライバーを選び、タッチのデモで画面の四隅を試します。"
+      "en": "Read the model suffix and touch controller marking. The community example covers both capacitive and resistive panels. Match the driver to your hardware, then check the four corners.",
+      "ja": "型番の末尾とタッチコントローラーの刻印を確認します。公開サンプルには静電容量式と抵抗膜式の両方の設定があります。実機に合うドライバーを選び、画面の四隅で試してください。"
     },
     "official": "https://www.guition.com/esp32-display-module/serial-hmi-display",
     "docs": "https://www.guition.com/model-selection",
-    "repos": [],
+    "repos": [
+      {
+        "url": "https://github.com/profi-max/JC4827W543_4.3inch_ESP32S3_board",
+        "role": "examples"
+      }
+    ],
     "checked": "2026-12-31"
   },
   {
@@ -274,7 +279,12 @@
     },
     "official": "https://docs.flipper.net/zero/basics/control",
     "docs": "https://lab.flipper.net/apps/race_game",
-    "repos": [],
+    "repos": [
+      {
+        "url": "https://github.com/flipperdevices/flipperzero-3d-models",
+        "role": "hardware"
+      }
+    ],
     "checked": "2026-12-31"
   }
 ]

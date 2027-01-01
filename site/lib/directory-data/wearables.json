@@ -30,7 +30,9 @@
         "role": "firmware"
       }
     ],
-    "checked": "2026-12-31"
+    "checked": "2026-12-31",
+    "priceUsd": 399,
+    "priceSource": "https://brilliant.xyz/products/halo"
   },
   {
     "id": "seeed-respeaker-clip",
@@ -38,6 +40,7 @@
     "brand": "Seeed Studio",
     "category": "wearable",
     "form": "clip",
+    "chip": "nRF5340 + nRF7002",
     "features": [
       "wearable",
       "microphone",
@@ -74,6 +77,7 @@
     "brand": "Omi",
     "category": "wearable",
     "form": "pendant",
+    "chip": "nRF5340 + nRF7002",
     "features": [
       "wearable",
       "microphone",
@@ -143,6 +147,7 @@
     "brand": "SQFMI",
     "category": "watch",
     "form": "watch",
+    "chip": "ESP32 family",
     "features": [
       "wearable",
       "display",
@@ -941,15 +946,20 @@
       "transcription"
     ],
     "summary": {
-      "en": "Gem captures notes on your wrist. Memoket connects related conversations and separates decisions from follow-up tasks.",
-      "ja": "手首で音声メモを取れる端末です。Memoketは関連する会話をまとめ、決定事項と次にやることを分けて整理します。"
+      "en": "Gem captures notes on your wrist. Memoket groups related conversations and separates decisions from follow-up tasks. Its KITE repository is a separate memory engine. Gem firmware and device integration are unverified.",
+      "ja": "手首で音声メモを取れる端末です。Memoketは関連する会話をまとめ、決定事項と次にやることを分けて整理します。公開されているKITEは別の記憶エンジンです。Gem本体のファームウェアや連携方法は未確認です。"
     },
     "firstStep": {
       "en": "Record two short notes about a mock project, change the deadline in the second, and check which date appears in the summary.",
       "ja": "架空のプロジェクトについて短いメモを2件残します。2件目で締切を変更し、要約にどちらの日付が出るか確認しましょう。"
     },
     "official": "https://memoket.ai/products/memoket-gem",
-    "repos": [],
+    "repos": [
+      {
+        "url": "https://github.com/memoket/memoket-kite",
+        "role": "software"
+      }
+    ],
     "checked": "2026-12-31",
     "priceUsd": 169,
     "priceSource": "https://memoket.ai/products/memoket-gem"

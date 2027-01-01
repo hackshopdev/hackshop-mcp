@@ -53,12 +53,17 @@
       "ja": "小さなSH1106ディスプレイ、4つのボタン、カラーLEDを備えた猫型の携帯端末。USB版にはS2 Miniが使われています。センサーの数値を小さな画面にどう収めるか試せます。"
     },
     "firstStep": {
-      "en": "Check the model name on the controller first. Sketch a temperature screen with one large number, a unit and an icon that distinguishes a reading from an unavailable sensor.",
-      "ja": "まずコントローラーの型番を確認します。温度の数値を大きく描き、単位と、センサーが使えないときに表示するアイコンを添えます。"
+      "en": "Sketch a temperature display with a large value, a unit and a missing-sensor icon. For a housing, compare the button openings in Retia’s case files with your board revision first.",
+      "ja": "大きな数値と単位、センサー未接続のアイコンを使って温度表示を描いてみましょう。ケースを作るなら、先にRetiaの設計図のボタン穴が手元の基板の版に合うか確認してください。"
     },
     "official": "https://retia.io/blogs/news/beginner-friendly-diy-nugget-kit-assembly-guide",
     "docs": "https://events.ccc.de/congress/2025/hub/en/event/detail/catware-python-playground",
-    "repos": [],
+    "repos": [
+      {
+        "url": "https://github.com/RetiaLLC/Nugget-Cases",
+        "role": "hardware"
+      }
+    ],
     "checked": "2026-12-31"
   },
   {

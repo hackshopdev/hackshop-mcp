@@ -62,7 +62,9 @@
         "role": "sdk"
       }
     ],
-    "checked": "2026-12-31"
+    "checked": "2026-12-31",
+    "priceUsd": 24,
+    "priceSource": "https://shop.m5stack.com/products/atoms3r-cam-ai-chatbot-kit-8mb-psram-v1b?variant=51684176134401"
   },
   {
     "id": "espressif-esp-vocat-v1-2",
@@ -195,7 +197,9 @@
         "role": "examples"
       }
     ],
-    "checked": "2026-12-31"
+    "checked": "2026-12-31",
+    "priceUsd": 29.99,
+    "priceSource": "https://www.waveshare.com/esp32-s3-touch-amoled-1.8.htm?sku=29957"
   },
   {
     "id": "trmnl-x",
@@ -225,7 +229,9 @@
         "role": "firmware"
       }
     ],
-    "checked": "2026-12-31"
+    "checked": "2026-12-31",
+    "priceUsd": 229,
+    "priceSource": "https://shop.trmnl.com/products/trmnl-x?variant=51682231910705"
   },
   {
     "id": "waveshare-esp32-c6-touch-amoled-2-16",
@@ -257,7 +263,9 @@
         "role": "examples"
       }
     ],
-    "checked": "2026-12-31"
+    "checked": "2026-12-31",
+    "priceUsd": 31.99,
+    "priceSource": "https://www.waveshare.com/esp32-c6-touch-amoled-2.16.htm?sku=34202"
   },
   {
     "id": "m5stack-tab5-k145",
@@ -289,7 +297,9 @@
         "role": "examples"
       }
     ],
-    "checked": "2026-12-31"
+    "checked": "2026-12-31",
+    "priceUsd": 60,
+    "priceSource": "https://shop.m5stack.com/products/m5stack-tab5-iot-development-kit-esp32-p4?variant=46276989255937"
   },
   {
     "id": "trmnl-og",
@@ -297,6 +307,7 @@
     "brand": "TRMNL",
     "category": "display",
     "form": "screen",
+    "chip": "ESP32-C3",
     "features": [
       "display",
       "eink"
@@ -316,7 +327,9 @@
         "role": "firmware"
       }
     ],
-    "checked": "2026-12-31"
+    "checked": "2026-12-31",
+    "priceUsd": 139,
+    "priceSource": "https://shop.trmnl.com/products/trmnl?variant=51426021343537"
   },
   {
     "id": "m5stack-atom-voice-c008-c",
@@ -454,7 +467,9 @@
         "role": "examples"
       }
     ],
-    "checked": "2026-12-31"
+    "checked": "2026-12-31",
+    "priceUsd": 11.99,
+    "priceSource": "https://lilygo.cc/products/t-dongle-s3?variant=42455191486645"
   },
   {
     "id": "lilygo-t-display-p4-amoled",
@@ -516,7 +531,9 @@
         "role": "examples"
       }
     ],
-    "checked": "2026-12-31"
+    "checked": "2026-12-31",
+    "priceUsd": 26.44,
+    "priceSource": "https://lilygo.cc/products/t-display-s3-amoled?variant=43506902368437"
   },
   {
     "id": "soldered-inkplate-10",
@@ -732,7 +749,9 @@
         "role": "examples"
       }
     ],
-    "checked": "2026-12-31"
+    "checked": "2026-12-31",
+    "priceUsd": 199,
+    "priceSource": "https://shop.m5stack.com/products/ai-pyramid-computing-box-4gb-version-ax8850?variant=47873164378369"
   },
   {
     "id": "m5stack-llm630-compute-kit",
@@ -826,7 +845,9 @@
         "role": "community"
       }
     ],
-    "checked": "2026-12-31"
+    "checked": "2026-12-31",
+    "priceUsd": 18.9,
+    "priceSource": "https://www.seeedstudio.com/XIAO-ESP32S3-Sense-p-5639.html"
   },
   {
     "id": "seeed-grove-vision-ai-v2",
@@ -857,7 +878,9 @@
         "role": "driver"
       }
     ],
-    "checked": "2026-12-31"
+    "checked": "2026-12-31",
+    "priceUsd": 15.99,
+    "priceSource": "https://www.seeedstudio.com/Grove-Vision-AI-Module-V2-p-5851.html"
   },
   {
     "id": "seeed-recamera-2002w-8gb",
@@ -865,6 +888,7 @@
     "brand": "Seeed Studio",
     "category": "camera",
     "form": "camera",
+    "chip": "SOPHGO SG2002",
     "features": [
       "camera",
       "local-ai",
@@ -888,7 +912,9 @@
         "role": "firmware"
       }
     ],
-    "checked": "2026-12-31"
+    "checked": "2026-12-31",
+    "priceUsd": 89.9,
+    "priceSource": "https://www.seeedstudio.com/reCamera-2002w-8GB-p-6250.html"
   },
   {
     "id": "sipeed-maixcam2",
@@ -954,7 +980,9 @@
         "role": "sdk"
       }
     ],
-    "checked": "2026-12-31"
+    "checked": "2026-12-31",
+    "priceUsd": 69.99,
+    "priceSource": "https://youyeetoo.com/products/sipeed-maixcam?variant=42394165739618&country=US"
   },
   {
     "id": "sipeed-licheerv-nano-we",
@@ -985,7 +1013,9 @@
         "role": "firmware"
       }
     ],
-    "checked": "2026-12-31"
+    "checked": "2026-12-31",
+    "priceUsd": 36.99,
+    "priceSource": "https://youyeetoo.com/products/sipeed-licheerv-nano?variant=43179345608802&country=US"
   },
   {
     "id": "raspberry-pi-ai-camera",
@@ -1129,7 +1159,9 @@
         "role": "sdk"
       }
     ],
-    "checked": "2026-12-31"
+    "checked": "2026-12-31",
+    "priceUsd": 80.2,
+    "priceSource": "https://store-usa.arduino.cc/products/nicla-vision?variant=41567633375439"
   },
   {
     "id": "arduino-nicla-voice",
@@ -1161,7 +1193,9 @@
         "role": "firmware"
       }
     ],
-    "checked": "2026-12-31"
+    "checked": "2026-12-31",
+    "priceUsd": 49.4,
+    "priceSource": "https://store-usa.arduino.cc/products/nicla-voice?variant=42018301444303"
   },
   {
     "id": "dfrobot-huskylens-2-tf",

@@ -26,7 +26,9 @@
     "official": "https://www.mi.com/prod/xiaomi-ai-glasses-pro",
     "docs": "https://www.mi.com/prod/xiaomi-ai-glasses-pro/specs",
     "repos": [],
-    "checked": "2026-12-31"
+    "checked": "2026-12-31",
+    "priceUsd": 499,
+    "priceSource": "https://www.giztop.com/xiaomi-ai-glasses-pro.html"
   },
   {
     "id": "meta-muse-charm",

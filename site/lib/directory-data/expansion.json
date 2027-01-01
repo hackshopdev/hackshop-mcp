@@ -770,7 +770,9 @@
         "role": "sdk"
       }
     ],
-    "checked": "2026-12-31"
+    "checked": "2026-12-31",
+    "priceUsd": 21.5,
+    "priceSource": "https://www.mouser.com/en/ProductDetail/M5Stack/K147?qs=2FehpBK1j97%2FnUpuUy8sGA%3D%3D"
   },
   {
     "id": "lilygo-t5-e-paper-basic-h822",
