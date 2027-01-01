@@ -32,7 +32,7 @@ async function bench(ja: boolean, storage = new Map<string, string>()) {
   vi.stubGlobal("innerWidth", 320);
   const cad = [["test", "board", "board", 1, "part", [[0,0,0],[0,1,0],[0,0,1]], [[0,1,2]]]];
   vi.stubGlobal("fetch", async (url: string) => new Response(url.endsWith(".zip")
-    ? zipSync({ "guide.pdf": new Uint8Array([1, 2]) }) : JSON.stringify(cad)));
+    ? zipSync({ "guide.pdf": new Uint8Array(url.endsWith(".ja.zip") ? [1, 2] : [3, 4]) }) : JSON.stringify(cad)));
   const field = makeField({ docs: [doc], T, zipSync, unzipSync, scene: new T.Scene(), cam: new T.PerspectiveCamera(),
     controls: { target: new T.Vector3(), update() {} }, props: [], start() {}, finish() {}, dirty() {} });
   function panel(pane: string) {
@@ -98,11 +98,22 @@ describe("Studio guide localization", () => {
     el("scrollGuide").onclick({ target: { id: "makeList", dataset: {}, hasAttribute: () => false } });
     expect(await blobs[0].text()).toContain("/ja/guides/voice-assistant#step-2");
     expect(await blobs[0].text()).toContain("造形");
+    expect(await blobs[0].text()).toContain("/guide.ja.pdf");
+    expect(await blobs[0].text()).toContain("/checklist.ja.csv");
+    expect(await blobs[0].text()).toContain("/connections.ja.csv");
+    expect(await blobs[0].text()).toContain(".ja.svg");
     el("handoff").onclick();
     expect(JSON.parse(await blobs[1].text())).toMatchObject({ slug: "voice-assistant", resumeStep: 2, physicallyVerified: false });
+    const handoff = JSON.parse(await blobs[1].text());
+    expect(handoff.steps.every((step: { drawing: string }) => step.drawing.endsWith(".ja.svg"))).toBe(true);
+    expect(handoff.downloads).toContain("https://www.hackshop.dev/robot-guides/voice-assistant/guide.ja.pdf");
     field.oneFile(doc, "../other.pdf");
     field.oneFile(doc, "plinth.3mf");
-    expect(downloads.slice(2)).toEqual([{ name: "voice-assistant-plinth.3mf", href: "/robot-guides/voice-assistant/plinth.3mf" }]);
+    field.oneFile(doc, "checklist.csv");
+    expect(downloads.slice(2)).toEqual([
+      { name: "voice-assistant-plinth.3mf", href: "/robot-guides/voice-assistant/plinth.3mf" },
+      { name: "voice-assistant-checklist.ja.csv", href: "/robot-guides/voice-assistant/checklist.ja.csv" },
+    ]);
   });
 
   it("uses the same supply and step choices as the written guide, keeping unrelated guides", async () => {

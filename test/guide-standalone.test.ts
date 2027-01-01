@@ -17,7 +17,12 @@ describe("published standalone guide editions", () => {
     expect(book.title).toBe(copy.title);
     expect(book.steps).toHaveLength(10);
     expect(book.steps).toEqual(copy.steps);
-    expect(book.sources.map(([, url]: string[]) => url)).toEqual(english.sources.map(([, url]: string[]) => url));
+    const sources = english.sources.map(([, url]: string[]) =>
+      url === "https://www.hackshop.dev/builds/muse-respeaker-voice-node"
+        ? "https://www.hackshop.dev/ja/builds/muse-respeaker-voice-node"
+        : url);
+    expect(book.sources.map(([, url]: string[]) => url)).toEqual(sources);
+    expect(book.sources).toEqual(copy.sources);
     for (const id of Object.keys(book.parts)) expect(book.parts[id][3]).toBe(english.parts[id][3]);
     for (const field of ["number", "slug", "model", "lab", "fitFile", "aliases", "geometry", "sheets"]) {
       expect(book[field]).toEqual(english[field]);
@@ -35,7 +40,7 @@ describe("published standalone guide editions", () => {
       expect(view).toContain(html === ja ? "3Dイメージ・実機未製作" : "3D concept · Not physically built");
       expect(view).toContain(html === ja ? "手順を読む" : "Read the steps");
       expect(view).toContain(`href="${html === ja ? "/ja" : ""}/guides/${slug}#assembly"`);
-      expect(view).toContain('href="guide.pdf" download');
+      expect(view).toContain(html === ja ? 'href="guide.ja.pdf" download' : 'href="guide.pdf" download');
       expect(view).toContain("data-reload");
       expect(view).toContain('src="poster.jpg"');
       expect(html).toContain("#viewerBoot ~ header");

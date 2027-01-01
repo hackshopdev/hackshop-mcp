@@ -1,3 +1,5 @@
+import { workshopFile } from "../../studio/guide-file.mjs";
+import plateLabels from "@/lib/robot-guides/plates.json";
 import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { guideHardware } from "@/lib/robot-guides/related";
 import { guideOffers } from "@/lib/robot-guides/offers";
@@ -109,38 +111,7 @@ export function Index({ locale: l }: { locale: Locale }) {
   );
 }
 
-const drawings: Record<string, [string, string]> = {
-  drive: ["S.01 Drive axes", "S.01 駆動軸"],
-  specimen: ["S.02 Gauge dimensions", "S.02 試験片寸法"],
-  shield: ["S.03 V1 connections", "S.03 V1配線"],
-  rays: ["S.04 Camera coverage", "S.04 撮影角度"],
-  scalecheck: ["S.05 Scale check", "S.05 寸法検証"],
-  plumbing: ["P.01 Water path", "P.01 給水経路"],
-  stake: ["P.02 Stake and dock", "P.02 支柱と台座"],
-  portb: ["P.03 PORT.B", "P.03 PORT.B配線"],
-  pulse: ["P.04 Dose calibration", "P.04 水量の測定"],
-  week: ["P.05 Weekly water budget", "P.05 週間の水量"],
-  layout: ["A.01 Bench layout", "A.01 作業台の配置"],
-  stack: ["V.01 Speaker assembly", "V.01 スピーカーの組立"],
-  seat: ["V.02 Plinth dimensions", "V.02 台座寸法"],
-  ports: ["V.03 Port identification", "V.03 端子の識別"],
-  flow: ["V.04 Pairing and audio", "V.04 接続と音声"],
-  balance: ["V.05 Stability", "V.05 安定性"],
-  axes: ["C.01 Rotation axes", "C.01 回転軸"],
-  marker: ["C.02 Target and stand", "C.02 台と立方体"],
-  host: ["C.03 Connections", "C.03 配線"],
-  detect: ["C.04 Color detection", "C.04 色検出"],
-  sweep: ["C.05 Sweep geometry", "C.05 旋回範囲"],
-  feet: ["A.02 Foot hardware", "A.02 脚の取り付け"],
-  pads: ["A.03 Jaw inserts", "A.03 グリッパーのパッド"],
-  power: ["A.04 USB and power", "A.04 USBと電源の配線"],
-  motion: ["A.05 Pick and place", "A.05 移動経路"],
-  grid: ["R.01 Mounting holes", "R.01 取り付け穴"],
-  foot: ["R.02 Cradle dimensions", "R.02 ホルダーの寸法"],
-  section: ["R.03 Phone clearance", "R.03 スマートフォンの断面と隙間"],
-  tie: ["R.04 Cable tie routing", "R.04 結束バンドの通し方"],
-  control: ["R.05 Bluetooth and recording", "R.05 Bluetooth操作と録画"],
-};
+const drawings: Record<string, string[]> = plateLabels;
 
 export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
   const ja = l === "ja",
@@ -181,6 +152,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
     { title: ja ? "必要な工具" : "Tools needed", rows: tools },
   ];
 
+  const asset = (name: string) => g.root + "/" + workshopFile(name, ja);
   const files = [
     ...(g.slug === "plant-caretaker"
       ? [[ja ? "給水スケッチ" : "Caretaker sketch", "Caretaker.ino", "Arduino · INO"]]
@@ -188,8 +160,8 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
     ...(g.slug === "3d-scanner"
       ? [[ja ? "V1本体造形リスト" : "V1 frame print list", "V1.csv", "STL links · CSV"]]
       : []),
-    [ja ? "製作ガイド" : "Illustrated guide", "guide.pdf", "PDF · 21 " + (ja ? "ページ" : "pages")],
-    [ja ? "実寸確認用紙" : "Full-size template", "template.pdf", "PDF · A4"],
+    [ja ? "製作ガイド" : "Illustrated guide", "guide.pdf", ja ? "日本語 PDF · 21ページ" : "PDF · 21 pages"],
+    [ja ? "実寸確認用紙" : "Full-size template", "template.pdf", ja ? "英語 PDF · A4" : "PDF · A4"],
     [ja ? "準備リスト" : "Tools and parts", "checklist.csv", "CSV"],
     [ja ? "配線と接続" : "Connections", "connections.csv", "CSV"],
     [ja ? "製作ファイル一式" : "CAD, STL and Blender", "kit.zip", "ZIP"],
@@ -225,7 +197,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
               </div>
               <small>
                 {ja
-                  ? "全10工程 · 図面5枚 · 図面と配布ファイルの一部は英語です"
+                  ? "全10工程 · 図面5枚 · 日本語の製作ガイドと準備リスト付き"
                   : "10 steps · 5 drawings · 21-page PDF"}
               </small>
             </div>
@@ -308,7 +280,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
                     </a>
                     <div className={s.links}>
                       <a href={viewer + "#step-" + (i + 1)}>{ja ? "3Dで確認" : "See this step in 3D"} ↗</a>
-                      <a href={g.root + "/" + step.plate + ".svg"}>{ja ? "図面を開く" : "Open drawing"} ↗</a>
+                      <a href={asset(step.plate + ".svg")}>{ja ? "図面を開く" : "Open drawing"} ↗</a>
                     </div>
                   </div>
                   <div>
@@ -376,9 +348,9 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
               {Object.keys(drawings)
                 .filter((plate) => c.steps.some((step) => step.plate === plate))
                 .map((plate) => (
-                  <a key={plate} href={g.root + "/" + plate + ".svg"}>
+                  <a key={plate} href={asset(plate + ".svg")}>
                     <img
-                      src={g.root + "/" + plate + ".svg"}
+                      src={asset(plate + ".svg")}
                       width="1040"
                       height="620"
                       loading="lazy"
@@ -390,7 +362,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
             </div>
             <p className={s.fine}>
               {ja
-                ? "実寸確認にはA4用紙で倍率100%のPDFを使い、基準線を測ってください。"
+                ? "図面は実寸ではありません。実寸確認用紙をA4・倍率100%で印刷し、100 mmの基準線を測ってください。"
                 : "Only the A4 template is full size. Print at 100% and measure the 100 mm reference bar before comparing parts."}
             </p>
           </section>
@@ -435,7 +407,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
             <h2>{ja ? "ダウンロード" : "Download the plans"}</h2>
             <div className={s.files}>
               {files.map(([text, file, type]) => (
-                <a href={g.root + "/" + file} download={g.slug + "-" + file} key={file}>
+                <a href={asset(file)} download={g.slug + "-" + workshopFile(file, ja)} key={file}>
                   <b>{text} ↓</b>
                   <small>{type}</small>
                 </a>
@@ -443,7 +415,7 @@ export function Project({ g, locale: l }: { g: Guide; locale: Locale }) {
             </div>
             <p className={s.fine}>
               {ja
-                ? "ファイルと映像は英語です。ZIPにはSTEP、STL、SVG、Blenderと試験記録が入っています。"
+                ? "製作ガイド、図面、準備リストと接続表は日本語です。型紙と動画、STEPやSTLを含む元のZIPは英語です。価格は販売元の最新情報をご確認ください。"
                 : "The ZIP includes STEP, print files, SVG drawings, a Blender scene and test records."}
             </p>
             <h3>{ja ? "資料と出典" : "Sources and credits"}</h3>

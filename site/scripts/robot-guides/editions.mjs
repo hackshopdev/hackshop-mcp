@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import { writeWorkshop } from "./workshop-ja.mjs";
 import { japaneseEdition } from "../../studio/guide-editions.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -37,7 +38,7 @@ body:not([data-ready]) #bar button, body:not([data-ready]) #model3d:not([hidden]
   </p>
   <div>
     <a href="${ja ? "/ja" : ""}/guides/${slug}#assembly" target="_top">${ja ? "手順を読む" : "Read the steps"}</a>
-    <a href="guide.pdf" download>${ja ? "ガイドPDF（英語）↓" : "Download guide PDF ↓"}</a>
+    <a href="${ja ? "guide.ja.pdf" : "guide.pdf"}" download>${ja ? "ガイドPDF（日本語）↓" : "Download guide PDF ↓"}</a>
     <a href="" data-reload>${ja ? "再読み込み" : "Reload guide"}</a>
   </div>
 </section>`;
@@ -57,6 +58,7 @@ for (const slug of ["3d-scanner", "plant-caretaker", "voice-assistant", "trackin
     const sequence = JSON.parse(readFileSync(resolve(input, slug, "sequence.json"), "utf8"));
     assert.deepEqual(guide.en.steps, sequence.steps);
     assert.equal(guide.ja.subject, sequence.subject);
+    writeWorkshop(slug, guide.ja, input, folder);
     const shell = source("lab.html");
     writeFileSync(resolve(folder, "viewer.html"), firstView(shell, false, slug));
     writeFileSync(resolve(folder, "viewer.ja.html"), firstView(shell, true, slug).replace('<html lang="en">', '<html lang="ja">')
@@ -73,6 +75,7 @@ for (const slug of ["3d-scanner", "plant-caretaker", "voice-assistant", "trackin
     const translated = await japaneseEdition({ ...guide, slug, subject, prints: [] }, guide, {});
     // The two self-contained physics labs share their original models and code.
     // Only the Japanese viewer needs the display labels for the embedded lab.
+    writeWorkshop(slug, translated, input, folder);
     const labCopy = JSON.parse(source(slug + ".lab-ja.json"));
     const japanese = { ...original, ...translated, slug: original.slug, labCopy };
     writeFileSync(resolve(folder, "viewer.html"), render(original, false));

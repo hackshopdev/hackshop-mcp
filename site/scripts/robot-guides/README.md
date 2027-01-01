@@ -91,6 +91,20 @@ The camera rover and twin-arm table load web editions of the original offline ph
 
 After running the editions script, run `npm test -- test/prototype-controls.test.ts test/guide-shopping.test.tsx test/player-locale.test.ts test/studio-field-ja.test.ts`. In both languages check a failed download and retry, the rover's 190 mm shelf example, and the table's 90 g preset. Check that the return button takes the reader back to the same assembly step. When changing a source in a parts list, verify its item ID in `site/lib/robot-guides/offers.ts` and check the destination on the seller's site.
 
+### Japanese workshop documents
+
+Install dependencies in `site/` and use a Chromium installation with Noto Sans CJK JP available. From the repository root, rebuild the viewer editions, then the print editions and check their contents.
+
+```sh
+node site/scripts/robot-guides/editions.mjs
+CHROME_PATH=/path/to/chromium node site/scripts/robot-guides/print-ja.mjs
+npm test -- test/workshop-documents.test.ts test/player-locale.test.ts test/guide-standalone.test.ts test/studio-editions.test.ts
+```
+
+The first command also writes five Japanese diagram SVGs per guide, the CSV checklists and connection tables, and the scanner tables. The second command reads those files in `site/public/robot-guides` and writes six 21-page Japanese PDFs. Give it an output directory argument to inspect the PDFs separately. Check the quoted part numbers, units and drawing labels against the source. Open each PDF and check the page breaks, Japanese text, step links and reference links.
+
+The diagrams are illustrations. Keep the original A4 template PDF at its original scale and verify the printed 100 mm line before using it. Preserve the original CAD files, offline ZIPs and English downloads. Studio uses the Japanese files under the original archive names so existing file references continue to work.
+
 ### Adapting the two web experiments for slow displays
 
 The web copies use the original workshop scenes and physics. After three consecutive slow frames on a compatible renderer, the moving view uses a single-sample buffer capped at 225,000 pixels and skips real-time shadows. At rest the original renderer draws the complete image again. This does not change the offline ZIPs or the film entry points.
