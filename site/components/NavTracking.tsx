@@ -15,7 +15,7 @@ export function NavTracking() {
   const pathname = usePathname();
   useEffect(() => {
     if (!pathname || !canMeasure() || typeof IntersectionObserver === "undefined") return;
-    const report = visibleActions(track, pathname);
+    const report = visibleActions(track, pathname, () => window.location.hash);
     const selector = "a[data-shop-device], a[data-shop-part], button[data-public-share], nav[data-guide-nav], fieldset[data-agenda-preview], button[data-checklist-offer], a[data-compact-saved], a[data-first-example]";
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -54,7 +54,7 @@ export function NavTracking() {
           if (choice) track("guide_shortcut_clicked", choice);
         }
         if (link.hasAttribute("data-first-example")) {
-          const example = firstExampleAction(window.location.pathname, link);
+          const example = firstExampleAction(window.location.pathname, link, window.location.hash);
           if (example) track("first_example_clicked", example);
         }
         const preview = previewClick(link.getAttribute("href")!, link.getAttribute("data-plan-preview"));
