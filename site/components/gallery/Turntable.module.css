@@ -1,4 +1,4 @@
-.group { min-width:0; scroll-margin-top:68px; }
+.group { min-width:0; overflow-anchor:none; }
 .video {
   display:block; width:100%; aspect-ratio:4/3; object-fit:contain;
   max-height:min(53dvh, 430px); background:#101410; border-radius:12px;

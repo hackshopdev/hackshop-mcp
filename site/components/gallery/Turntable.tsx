@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { track } from "@/lib/analytics";
 import styles from "./Turntable.module.css";
 
@@ -20,26 +20,30 @@ type Props = {
 export function Turntable({ children, clip, model, ...props }: Props) {
   const [watching, setWatching] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
+  const previous = useRef(false);
+  // Switching from the taller inspector can clamp the dialog's scroll position.
+  // Measure the actual toolbar after the swap and leave the page behind it alone.
+  useLayoutEffect(() => {
+    if (watching === previous.current) return;
+    previous.current = watching;
+    const target = stage.current;
+    const dialog = target?.closest("dialog");
+    if (!dialog || !target) return;
+    const viewport = dialog.getBoundingClientRect();
+    const bar = dialog.querySelector("[data-directory-toolbar]");
+    const top = (bar?.getBoundingClientRect().bottom ?? viewport.top) + 6;
+    const bounds = target.getBoundingClientRect();
+    if (bounds.top < top || bounds.bottom > viewport.bottom) dialog.scrollTop += bounds.top - top;
+  }, [watching]);
   if (!clip) return <>{children}</>;
   const ja = props.locale === "ja";
   const back = model ? (ja ? "3Dに戻る" : "Back to 3D") : (ja ? "画像に戻る" : "Back to image");
   const download = ja ? "回転動画を保存（MP4）" : "Download rotation video (MP4)";
-  function toggle() {
-    setWatching(!watching);
-    requestAnimationFrame(() => {
-      const target = stage.current;
-      if (!target) return;
-      const bounds = target.getBoundingClientRect();
-      if (bounds.top < 60 || bounds.top > window.innerHeight / 2) {
-        target.scrollIntoView({ block: "start", behavior: "instant" });
-      }
-    });
-  }
   return <div ref={stage} className={styles.group} data-rotation-stage={props.surface}>
     <div hidden={watching}>{children}</div>
     {watching && <RotationVideo {...props} clip={clip}/>}
     <div className={styles.bar}>
-      <button type="button" data-play-rotation="" onClick={toggle}>
+      <button type="button" data-play-rotation="" onClick={() => setWatching(!watching)}>
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
           {watching ? <path d="M7 2 1 8l6 6M1 8h14" stroke="currentColor" strokeWidth="1.6" fill="none"/>
             : <path fill="currentColor" d="M3 1.8 14 8 3 14.2z"/>}

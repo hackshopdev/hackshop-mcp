@@ -432,7 +432,7 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
       }}
       onClick={e => { if (e.target === e.currentTarget) close(); }}>
       <div className={s.inner}>
-        <div className={s.dialogBar}>
+        <div className={s.dialogBar} data-directory-toolbar="">
           <div className={s.nav}>{!comparing && <>
             <button type="button" aria-label={ja?"前の機器":"Previous device"} disabled={pool.length===1} onClick={() => step(-1)}>‹</button>
             <span>{index+1} / {pool.length}</span>
