@@ -40,7 +40,7 @@ async function moderate(form: FormData) {
   revalidatePath("/admin/device-feedback");
 }
 
-export default async function FeedbackInbox({ searchParams }: { searchParams?: Promise<{ published?: string | string[] }> } = {}) {
+export default async function FeedbackInbox({ searchParams }: { searchParams?: Promise<{ published?: string | string[] }> }) {
   const access = await requireDiscoveryReviewer();
   if (access instanceof Response) return <main className={styles.page}><h1>Device feedback</h1>
     <DiscoveryAccess inbox="feedback" state={access.status === 401 ? "sign_in_required" : access.status === 403 ? "reviewer_required" : "auth_unavailable"} signInEnabled={clerkEnabled} /></main>;

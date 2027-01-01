@@ -53,7 +53,7 @@ describe("Reviewer entry and access", () => {
 
   it.each([401, 403, 503])("requires reviewer access before signing or loading private feedback (%d)", async status => {
     mocks.access.mockResolvedValue(new Response(null, { status }));
-    const html = renderToStaticMarkup(await FeedbackInbox());
+    const html = renderToStaticMarkup(await FeedbackInbox({}));
     if (status === 401) {
       expect(html).toContain('data-return="/admin/device-feedback"');
       expect(html).toContain("Sign in to review device feedback");
@@ -88,7 +88,7 @@ describe("Reviewer entry and access", () => {
       .mockResolvedValueOnce({ error: { message: "missing" }, data: null })
       .mockRejectedValueOnce(new Error("outage"));
     for (let i = 0; i < 3; i++) {
-      const html = renderToStaticMarkup(await FeedbackInbox());
+      const html = renderToStaticMarkup(await FeedbackInbox({}));
       expect(html).toContain('data-photo-previews="unavailable"');
       expect(html).toContain("Photo 1 is missing");
       expect(html).toMatch(/<button[^>]+value="publish-build"[^>]+disabled/);
@@ -118,7 +118,7 @@ describe("Reviewer entry and access", () => {
   it("distinguishes clip approval from checking a revision, with no embed or private link", async () => {
     pending.link_url = "https://youtu.be/abc1234_-xy?si=discard";
     mocks.access.mockResolvedValue({ userId: "private-reviewer" });
-    const html = renderToStaticMarkup(await FeedbackInbox());
+    const html = renderToStaticMarkup(await FeedbackInbox({}));
     expect(html).toContain("Watch reader clip on YouTube");
     expect(html).toContain("https://www.youtube.com/watch?v=abc1234_-xy");
     expect(html).toContain('name="review_link"');
@@ -126,10 +126,10 @@ describe("Reviewer entry and access", () => {
     expect(html).toContain("while signed out");
     expect(html).not.toMatch(/discard|<iframe|<video/);
     mocks.access.mockResolvedValue({ userId: pending.author_id });
-    expect(renderToStaticMarkup(await FeedbackInbox())).not.toContain('name="review_link"');
+    expect(renderToStaticMarkup(await FeedbackInbox({}))).not.toContain('name="review_link"');
     pending.link_url = "https://vimeo.com/123456/private-hash";
     mocks.access.mockResolvedValue({ userId: "private-reviewer" });
-    const unsafe = renderToStaticMarkup(await FeedbackInbox());
+    const unsafe = renderToStaticMarkup(await FeedbackInbox({}));
     expect(unsafe).toContain("Publication is disabled");
     expect(unsafe).not.toMatch(/private-hash|name="review_link"/);
     expect(unsafe).toContain('value="decline-build"');
@@ -138,7 +138,7 @@ describe("Reviewer entry and access", () => {
   it("offers a specific check only to a different reviewer and hides all account IDs", async () => {
     for (const actor of ["private-author", "private-reviewer"]) {
       mocks.access.mockResolvedValue({ userId: actor });
-      const html = renderToStaticMarkup(await FeedbackInbox());
+      const html = renderToStaticMarkup(await FeedbackInbox({}));
       expect(html).toContain("data-private");
       expect(html).toContain("Bench revision A");
       expect(html).toContain("Publish as a reader report");
