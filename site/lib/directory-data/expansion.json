@@ -115,6 +115,14 @@
       {
         "url": "https://github.com/itopinion/zectrix-local-push-sdk",
         "role": "sdk"
+      },
+      {
+        "url": "https://github.com/itopinion/zectrix-note4-epd-demo",
+        "role": "examples",
+        "note": {
+          "en": "A standalone ESP-IDF example for the display. The Local Push SDK works with the commercial firmware.",
+          "ja": "画面単体を試すESP-IDFのサンプルです。製品版ファームウェアで画像を送る場合はLocal Push SDKを参照してください。"
+        }
       }
     ],
     "checked": "2026-12-31",
@@ -315,6 +323,14 @@
       {
         "url": "https://github.com/waveshareteam/ESP32-S3-Touch-LCD-1.28",
         "role": "examples"
+      },
+      {
+        "url": "https://github.com/maxgerhardt/pio-waveshare-s3",
+        "role": "community",
+        "note": {
+          "en": "A community PlatformIO example for the 1.28-inch touch LCD. Match the screen and controller first.",
+          "ja": "1.28インチのタッチ液晶用に有志が公開したPlatformIOの例です。画面とコントローラーの型番を照合してください。"
+        }
       }
     ],
     "checked": "2026-12-31",
@@ -428,6 +444,14 @@
       {
         "url": "https://github.com/kroon040/HA-Panel-GUITION",
         "role": "community"
+      },
+      {
+        "url": "https://github.com/HASwitchPlate/openHASP",
+        "role": "community",
+        "note": {
+          "en": "The 4848S040 profile assumes GT911 touch and 16 MB flash. Check both on your panel.",
+          "ja": "4848S040の設定はGT911と16 MBのフラッシュを前提としています。手元のパネルで両方とも確認してください。"
+        }
       }
     ],
     "checked": "2026-12-31"

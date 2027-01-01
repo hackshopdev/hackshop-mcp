@@ -17,7 +17,20 @@
     },
     "official": "https://circuitpython.org/board/sunton_esp32_8048S070/",
     "docs": "https://frameos.net/devices/sunton-esp32-8048s070/",
-    "repos": [{ "url": "https://github.com/adafruit/circuitpython", "role": "firmware" }],
+    "repos": [
+      {
+        "url": "https://github.com/adafruit/circuitpython",
+        "role": "firmware"
+      },
+      {
+        "url": "https://github.com/HarryVienna/Makerfabs-MaTouch-and-Sunton-ESP32-S3-7-Inch-Display-LVGL",
+        "role": "examples",
+        "note": {
+          "en": "Seven-inch LVGL example with GT911 touch. Confirm the controller on your board before using the example.",
+          "ja": "GT911を使う7インチ用のLVGLサンプルです。利用前に手元の基板でタッチコントローラーを確認してください。"
+        }
+      }
+    ],
     "checked": "2026-12-31"
   },
   {
@@ -37,7 +50,28 @@
       "ja": "192 × 64の枠にリマインダーを描き、腕を伸ばした距離で時刻と最初の1行が読めるか確認してから卓上スタンドの形を考えます。"
     },
     "official": "https://hackerpager.net/",
-    "repos": [{ "url": "https://github.com/exploiteers/Case-Design-Files-Exploiteers-Hacker-Pager", "role": "hardware" }],
+    "repos": [
+      {
+        "url": "https://github.com/exploiteers/Case-Design-Files-Exploiteers-Hacker-Pager",
+        "role": "hardware"
+      },
+      {
+        "url": "https://github.com/exploiteers/Electronics-Design-Exploiteers-Hacker-Pager",
+        "role": "hardware",
+        "note": {
+          "en": "The board schematic and parts list are here. The enclosure files are in a separate repository.",
+          "ja": "基板の回路図と部品表です。筐体データは別のリポジトリにあります。"
+        }
+      },
+      {
+        "url": "https://github.com/exploiteers/Meshtastic-Exploiteers-Hacker-Pager",
+        "role": "firmware",
+        "note": {
+          "en": "The manufacturer’s Meshtastic fork for the Pager. Match the hardware revision before choosing a release.",
+          "ja": "メーカーによるPager向けのMeshtastic派生版です。リリースを選ぶ前に基板のリビジョンを照合してください。"
+        }
+      }
+    ],
     "checked": "2026-12-31"
   },
   {

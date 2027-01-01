@@ -2210,6 +2210,14 @@
       {
         "url": "https://github.com/m5stack/StackChan-BSP",
         "role": "sdk"
+      },
+      {
+        "url": "https://github.com/stack-chan/stack-chan",
+        "role": "community",
+        "note": {
+          "en": "The original community project. Use M5Stack’s documentation for the CoreS3 Edition hardware.",
+          "ja": "原点となったコミュニティのプロジェクトです。CoreS3版の本体仕様はM5Stackの資料で確認してください。"
+        }
       }
     ],
     "features": [

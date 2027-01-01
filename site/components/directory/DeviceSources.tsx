@@ -29,7 +29,10 @@ export function DeviceSources({ repos, official, docs, locale }: {
       const label = ["github.com","gitlab.com","codeberg.org"].includes(url.hostname) ? path : url.hostname + "/" + path;
       return <li key={r.url}><a href={r.url} target="_blank" rel="noopener noreferrer">
         <span>{r.archived_as_of ? (ja ? "更新終了" : "Archived") : roles[r.role][ja?1:0]}</span>
-        <span>{r.archived_as_of ? label : referenceTitle(r.url, locale) ?? label}</span><b aria-hidden="true">↗</b>
+        <span>
+          {r.archived_as_of ? label : referenceTitle(r.url, locale) ?? label}
+          {r.note && <small>{r.note[locale]}</small>}
+        </span><b aria-hidden="true">↗</b>
       </a></li>;
     })}
     {sources.map(r => <li key={r.href}><a href={r.href!} target="_blank" rel="noopener noreferrer">
