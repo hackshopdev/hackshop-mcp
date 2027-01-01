@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { GalleryItem, GalleryLocale } from "@/lib/gallery";
 import { filterDevices } from "@/lib/devices/search";
-import { piGuideFor } from "@/lib/search/match";
+import { modelGuideFor } from "@/lib/search/match";
 import { track } from "@/lib/analytics";
 import { Turntable } from "./Turntable";
 import styles from "./gallery.module.css";
@@ -137,7 +137,7 @@ export function GalleryBrowser({ items, locale }: { items: GalleryItem[]; locale
   const categories = Array.from(new Map(items.map(item => [item.category, item.categoryLabel])).entries())
     .sort((a, b) => a[1].localeCompare(b[1], locale));
   const results = filterDevices(items, query).filter(item => !category || item.category === category);
-  const help = !results.length && piGuideFor(query, locale);
+  const help = !results.length && modelGuideFor(query, locale);
   if (sort === "name") results.sort((a, b) => a.name.localeCompare(b.name, locale, { numeric: true }));
   return <section className={styles.collection} aria-labelledby="gallery-heading">
     <h2 id="gallery-heading" tabIndex={-1}>{ja ? "すべての機器" : "All hardware"}</h2>

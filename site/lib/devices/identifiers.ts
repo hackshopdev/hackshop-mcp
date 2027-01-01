@@ -1,7 +1,7 @@
 import "server-only";
 import playbooks from "../../firmware-playbooks.json";
 import examples from "../../reverse-engineering-examples.json";
-import { DEVICE_NICKNAMES } from "../core/device-names";
+import { modelAliases } from "../core/directory-terms";
 import { loadCatalog } from "../catalog";
 import { categoryName } from "../device-categories";
 import { japaneseSellersFor } from "../japanese-sellers";
@@ -16,7 +16,7 @@ export function deviceIdentifiers(id: string): string {
   const firmware = playbooks.filter(book => book.device_id === id)
     .flatMap(book => book.targets.flatMap(target => target.model_numbers ?? []));
   const variants = japaneseSellersFor(id).map(shop => shop.product);
-  return [...new Set([...models, ...firmware, ...variants, ...(DEVICE_NICKNAMES[id] ?? [])])].join(" ");
+  return [...new Set([...models, ...firmware, ...variants, ...(modelAliases[id] ?? [])])].join(" ");
 }
 
 export function directoryItems(locale: "en" | "ja") {

@@ -1510,6 +1510,25 @@
             "properties": {
               "summary": { "$ref": "#/components/schemas/DirectoryText" },
               "first_step": { "$ref": "#/components/schemas/DirectoryText" },
+              "model_check": {
+                "type": ["object", "null"],
+                "description": "Match the label to this exact device before suggesting an activity. If it matches the other model, look up that ID instead. Ask when uncertain.",
+                "required": ["marking", "note", "other"],
+                "properties": {
+                  "marking": { "type": "string" },
+                  "note": { "$ref": "#/components/schemas/DirectoryText" },
+                  "other": {
+                    "type": ["object", "null"],
+                    "required": ["id", "marking", "profile", "profile_ja"],
+                    "properties": {
+                      "id": { "type": "string" },
+                      "marking": { "type": "string" },
+                      "profile": { "type": "string", "format": "uri" },
+                      "profile_ja": { "type": "string", "format": "uri" }
+                    }
+                  }
+                }
+              },
               "first_example": {
                 "type": ["object", "null"],
                 "description": "An optional activity for this exact device. Open the matching language URL with its fragment. Let the reader start any sound. A preview does not verify hardware or complete a task.",

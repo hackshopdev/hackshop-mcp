@@ -50,9 +50,10 @@ export function searchEntries(locale: Locale): SearchEntry[] {
       href: usePath(use.slug, locale),
       kind: "project" as const,
       text: use.tagline[locale],
-      words: [use.slug, use.title[locale], use.title.en, names.get(use.featured) ?? "", ...(DEVICE_NICKNAMES[use.featured] ?? []),
+      words: [use.slug, use.title[locale], use.title.en, use.referenceBoard ?? names.get(use.featured) ?? "",
+        ...(use.referenceBoard ? [] : DEVICE_NICKNAMES[use.featured] ?? []),
         !ja && use.slug === "ai-charm" ? "Muse Charm 自作 DIY" : ""].join(" "),
-      picture: use.featured,
+      ...(use.referenceBoard ? { referenceBoard: use.referenceBoard } : { picture: use.featured }),
     })),
     ...guideList(locale).map(({ slug, title, text, href, keywords }) => ({
       kind: "article" as const, title, href, text: short(text),

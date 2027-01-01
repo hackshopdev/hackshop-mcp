@@ -23,6 +23,10 @@ export function VendorPhotoThumb({ deviceId, name }: { deviceId: string; name: s
         height={240}
         loading="lazy"
         decoding="async"
+        ref={(image) => {
+          // A cached failure can finish before React attaches onError.
+          if (image?.complete && !image.naturalWidth) setFailed(true);
+        }}
         onError={() => setFailed(true)}
       />
       <span aria-hidden="true">Vendor photo</span>

@@ -1,7 +1,7 @@
 // Site search: a small ranking over a list of pages. It runs in the browser,
 // so what people type never leaves it.
 import { raspberryPiModel } from "../core/device-names";
-import { isLaterRg35xx, joinModelSuffix } from "../core/directory-terms";
+import { earlierStickC, isLaterRg35xx, joinModelSuffix } from "../core/directory-terms";
 
 export const SEARCH_KINDS = [
   "page", "project", "guide", "board", "device", "teardown", "firmware", "community", "article", "tool",
@@ -19,6 +19,8 @@ export interface SearchEntry {
   aliases?: string;
   /** Device or setup id of the picture to show, when there is one. */
   picture?: string;
+  /** Actual project board when the available illustration shows a different model. */
+  referenceBoard?: string;
 }
 
 const SAME: Array<[RegExp, string]> = [
@@ -57,6 +59,18 @@ export function piGuideFor(query: string, locale: "en" | "ja") {
     message: pi.status === "unlisted"
       ? ja ? "この型番は機器一覧に未掲載です。" : "We have no listing for this Raspberry Pi model."
       : ja ? "基板に印字された型番を確認して、1機種ずつ検索してください。" : "Check the model printed on your board and search one model at a time.",
+  };
+}
+
+export function modelGuideFor(query: string, locale: "en" | "ja") {
+  const board = earlierStickC(query);
+  if (!board) return piGuideFor(query, locale);
+  return {
+    href: board[locale],
+    label: locale === "ja" ? "M5Stack公式マニュアル ↗" : "M5Stack manual ↗",
+    message: locale === "ja"
+      ? `${board.model}（${board.code}）の製作計画は未掲載です。Plus2とは設定が異なります。`
+      : `We have no build plan for ${board.model} (${board.code}). Its settings differ from the Plus2.`,
   };
 }
 
@@ -106,6 +120,10 @@ export interface SearchResult {
 
 /** Best pages first. Pages with every word win; if there are none, the closest by title or nickname. */
 export function search(pages: readonly PreparedEntry[], query: string): SearchResult {
+  const earlier = earlierStickC(query);
+  if (earlier) return {
+    entries: pages.filter(p => p.entry.referenceBoard === earlier.model).map(p => p.entry), exact: false,
+  };
   const all = normalize(query).split(" ").filter(Boolean);
   const useful = all.filter((word) => !SMALL_WORDS.has(word));
   const words = useful.length ? useful : all;

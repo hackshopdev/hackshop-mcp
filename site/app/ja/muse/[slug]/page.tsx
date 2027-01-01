@@ -1,3 +1,4 @@
+import { BoardFirstLook } from "@/components/BoardFirstLook";
 import { SharePublic } from "@/components/SharePublic";
 import { WaveshareModelCheck, waveshareModel } from "@/components/WaveshareModelCheck";
 import { shortBoardName } from "@/lib/seo-schema";
@@ -34,7 +35,15 @@ function board(slug: string) {
   const id = deviceIdForSlug(slug);
   return [...data.esp32.boards, ...data.linux.officialBoards, ...data.linux.possibleBoards].find(row => row.device.id === id) ?? notFound();
 }
-const intro = "Muse SDK での対応状況と入出力を確認し、このボードの部品表と製作計画を開けます。";
+function boardIntro(id: string) {
+  if (id === "m5stack-sticks3") {
+    return "ボタンを押して質問し、手元の画面で答えを読む音声リモコンです。まずは2つの計算例で、答えが切り替わる様子を試してみましょう。";
+  }
+  if (id === "m5stack-stickc-plus2") {
+    return "手持ちのStickC Plus2で、Museの返事を画面で読むリモコンを作れます。書き込みの前に、本体の型番を確認しましょう。";
+  }
+  return "Muse SDK での対応状況と入出力を確認し、このボードの部品表と製作計画を開けます。";
+}
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const { device, board: spec } = board(slug);
@@ -45,6 +54,18 @@ export async function generateMetadata({ params }: Props) {
     return japaneseMetadata(
       `/muse/${slug}`, `${name}のMuse設定｜${other}との違い`,
       `${name}（フラッシュ${variant.memory} MB）と${other}の見分け方。型番に合うMuse SDKの設定、必要な部品、組み立て手順と購入先を確認できます。`,
+    );
+  }
+  if (device.id === "m5stack-sticks3") {
+    return japaneseMetadata(
+      `/muse/${slug}`, "M5StickS3（K150）でMuseを使う｜仕様と作例",
+      "M5StickS3を音声リモコンにする作例です。実機がなくてもブラウザーでMuseの短い返事を試せます。StickC Plus2との見分け方や必要な部品、国内の購入先も紹介します。",
+    );
+  }
+  if (device.id === "m5stack-stickc-plus2") {
+    return japaneseMetadata(
+      `/muse/${slug}`, "M5StickC Plus2（K016-P2）のMuse設定と仕様",
+      "手元のM5StickC Plus2でMuseを使うには、まず型番がK016-P2かを確認します。StickS3との違いを確かめてから、部品表と書き込み前の注意点を確認できます。",
     );
   }
   const support = spec.support === "official" ? "公式対応ボード" : "対応候補のボード";
@@ -63,8 +84,10 @@ export default async function Page({ params }: Props) {
   const model = waveshareModel(device.id);
   const name = model ? shortBoardName(device.name) : device.name;
   const sellers = <BoardBuyLinks deviceId={device.id} buyUrl={device.buy_url ?? null} priceLabel={row.priceLabel} />;
-  return <HardwarePage title={name} intro={model ? "丸型のAIチャームを作る前に、手元のボードに合うMuse SDKの設定を確認しましょう。" : intro}>
-  {model ? <WaveshareModelCheck deviceId={device.id} locale="ja" surface="board" /> : sellers}
+  return <HardwarePage title={name} intro={model ? "丸型のAIチャームを作る前に、手元のボードに合うMuse SDKの設定を確認しましょう。" : boardIntro(device.id)}>
+  {model && <WaveshareModelCheck deviceId={device.id} locale="ja" surface="board" />}
+  <BoardFirstLook id={device.id} locale="ja" />
+  {!model && sellers}
   {JAPANESE_SETUP_GUIDES[device.id] && <p><Link href={JAPANESE_SETUP_GUIDES[device.id]}>{name}の{b.features.compute ? "セットアップ" : "書き込み"}手順を日本語で読む →</Link></p>}
   <div className={styles.actions}>
     <StartBuildButton className={styles.primary} deviceId={device.id} projectName={name} source="board_page_ja" locale="ja" label="このビルドを保存" busyLabel="保存中…" />

@@ -1,3 +1,4 @@
+import { BoardFirstLook } from "@/components/BoardFirstLook";
 import { sellerSelection } from "@/lib/store-links";
 import { SharePublic } from "@/components/SharePublic";
 import { WaveshareModelCheck } from "@/components/WaveshareModelCheck";
@@ -141,6 +142,7 @@ export default async function BoardPage({ params }: Props) {
             ) : null}
             <p className={styles.summary}>{summary || boardNote}</p>
             <WaveshareModelCheck deviceId={row.device.id} locale="en" surface="board" />
+            <BoardFirstLook id={row.device.id} locale="en" />
             <div className={ui.actions}>
               <StartBuildButton className={ui.btnPrimary} deviceId={row.device.id} source="board_page" />
               <TellMyAgent

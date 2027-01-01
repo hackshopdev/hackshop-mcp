@@ -5,6 +5,7 @@
 .examples button { min-height: 40px; padding: 6px 14px; border: 1px solid var(--hs-line); border-radius: 999px; background: transparent; color: var(--hs-soft); font: inherit; cursor: pointer; }
 .examples button:hover { border-color: var(--hs-line-strong); color: var(--hs-text); }
 .status { min-height: 24px; margin: 18px 0 10px; color: var(--hs-muted); font-size: 14px; }
+.status a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; overflow-wrap: anywhere; color: var(--hs-accent-text); text-decoration: underline; text-underline-offset: 3px; }
 .results { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .results li { min-width: 0; margin: 0; }
 .results a { display: flex; height: 100%; gap: 14px; padding: 12px; border: 1px solid var(--hs-line); border-radius: 14px; background: var(--hs-panel); color: var(--hs-text); text-decoration: none; }

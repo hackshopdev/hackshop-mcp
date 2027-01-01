@@ -35,6 +35,14 @@ export function shortBoardName(name: string): string {
  * name rather than for Muse. Other boards use the generated copy below.
  */
 const BOARD_SEARCH_COPY: Record<string, { title: string; description: string }> = {
+  "m5stack-sticks3": {
+    title: "M5StickS3 (K150) for Muse · Specs and demo",
+    description: "Try a short Muse reply in your browser. Check the M5StickS3 (K150) specs, compare it with StickC Plus2 and find the parts and setup steps for your board.",
+  },
+  "m5stack-stickc-plus2": {
+    title: "M5StickC Plus2 (K016-P2) for Muse · Specs",
+    description: "Have a StickC Plus2? Match the K016-P2 label to the right Muse setup, check the ESP32 specs and review the backup instructions before you start.",
+  },
   "guition-jc3248w535": {
     title: 'Guition JC3248W535 3.5" Display: Specs & Setup',
     description:

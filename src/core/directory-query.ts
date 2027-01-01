@@ -1,8 +1,10 @@
 import { z } from "zod";
+import { boardSlug } from "../build-plan/buy-links.js";
+import { directoryModelCheck } from "./directory-models.js";
 import { checkExample, examples } from "./first-examples.js";
 import { raspberryPiModel } from "./device-names.js";
 import { featureTerms } from "./directory-labels.js";
-import { aliasIds, decimalModels, formKeywords, isLaterRg35xx, modelAliases } from "./directory-terms.js";
+import { aliasIds, decimalModels, earlierStickC, formKeywords, isLaterRg35xx, modelAliases } from "./directory-terms.js";
 import { directoryEntries, type DirectoryEntry } from "./directory.js";
 
 export const DIRECTORY_ORIGIN = "https://www.hackshop.dev";
@@ -128,7 +130,9 @@ function directorySummary(entry: DirectoryEntry) {
   };
 }
 
-export const DIRECTORY_NOTE = "Reference entries have no Hackshop build plan. A repository link does not verify license or device compatibility. Models and build plans are not physical test evidence. Check exact revisions, warnings and backup instructions before any hardware changes.";
+const EVIDENCE_NOTE = "A repository link does not verify license or device compatibility. Models and build plans are not physical test evidence. Check exact revisions, warnings and backup instructions before any hardware changes.";
+export const DIRECTORY_NOTE = "Reference entries have no Hackshop build plan. " + EVIDENCE_NOTE;
+const evidenceNote = (entry: DirectoryEntry) => entry.support === "reference" ? DIRECTORY_NOTE : EVIDENCE_NOTE;
 
 function directoryExample(entry: DirectoryEntry) {
   if (entry.support !== "build") return null;
@@ -146,6 +150,7 @@ export function directoryDetail(entry: DirectoryEntry) {
   const summary = directorySummary(entry);
   return {
     ...summary, summary: entry.summary, first_step: entry.firstStep,
+    model_check: directoryModelCheck(entry, findDirectoryEntry),
     first_example: directoryExample(entry),
     model_credit: entry.modelCredit ?? null,
     diagram: entry.diagram ? {
@@ -165,7 +170,7 @@ export function directoryDetail(entry: DirectoryEntry) {
       rotation: entry.urls.rotation,
       drawing: entry.urls.drawing, build: entry.urls.build, plan: entry.urls.plan,
     },
-    evidence_note: DIRECTORY_NOTE,
+    evidence_note: evidenceNote(entry),
   };
 }
 
@@ -185,9 +190,10 @@ export function searchDirectory(input: DirectoryQuery, entries = directoryEntrie
   // match the same board as setup, even if other devices mention the host.
   const pi = query === "zero" ? undefined : raspberryPiModel(query);
   const aliasId = aliasIds.get(query);
+  const previous = earlierStickC(query);
   const terms = query.split(/\s+/u).filter(Boolean);
   const decimals = decimalModels(query);
-  const filtered = entries.filter((entry) => {
+  const filtered = previous ? [] : entries.filter((entry) => {
     if (input.id !== undefined && entry.id !== input.id) return false;
     // A complete product name such as "myCobot 280 Pi 2023" takes priority.
     if (pi && (pi.status !== "supported" || pi.deviceId !== entry.id) && fold(entry.name) !== query && entry.id !== query) return false;
@@ -210,7 +216,7 @@ export function searchDirectory(input: DirectoryQuery, entries = directoryEntrie
     if (!terms.length) return true;
     const fields = [
       entry.id, entry.name, entry.brand, entry.form, formKeywords[entry.form], entry.category, entry.chip ?? "",
-      ...(modelAliases[entry.id] ?? []), ...entry.features, entry.summary.en, entry.summary.ja,
+      boardSlug(entry.id) ? "muse" : "", ...(modelAliases[entry.id] ?? []), ...entry.features, entry.summary.en, entry.summary.ja,
     ];
     if (decimals.length) {
       const labels = fields.flatMap(decimalModels);
@@ -223,6 +229,9 @@ export function searchDirectory(input: DirectoryQuery, entries = directoryEntrie
   const matches = filtered.slice(offset, offset + limit).map(input.id ? directoryDetail : directorySummary);
   return {
     total: filtered.length, offset, limit, next_offset: offset + limit < filtered.length ? offset + limit : null,
-    currency: "USD", matches, evidence_note: DIRECTORY_NOTE,
+    currency: "USD", matches,
+    evidence_note: previous
+      ? `${previous.model} (${previous.code}) has no Hackshop plan. Do not use Plus2 settings. M5Stack · ${previous.en} · 日本語 ${previous.ja}`
+      : input.id && filtered[0] ? evidenceNote(filtered[0]) : DIRECTORY_NOTE,
   };
 }
