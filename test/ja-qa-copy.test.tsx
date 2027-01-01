@@ -95,7 +95,10 @@ describe("/ja/models part names", async () => {
     const { readFileSync } = await import("node:fs");
     const source = readFileSync("site/components/exploded/ExplodedViewer.tsx", "utf8");
     expect(source).not.toMatch(/\{(?:part|selected|hoverPart)\.name\}/);
-    expect(source).toMatch(/modelPartName\(name, ja\)/);
+    for (const variable of ["part", "selected", "hoverPart"]) {
+      expect(source).toContain(`modelPartName(${variable}, ja)`);
+    }
+    expect(modelPartName({name: "Specific part", nameJa: "機種固有の部品"}, true)).toBe("機種固有の部品");
   });
 });
 

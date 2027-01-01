@@ -143,6 +143,14 @@ export function directoryDetail(entry: DirectoryEntry) {
   return {
     ...summary, summary: entry.summary, first_step: entry.firstStep,
     model_credit: entry.modelCredit ?? null,
+    diagram: entry.diagram ? {
+      ...entry.diagram,
+      usage: "Illustration only. Numbers match the drawing key. They do not indicate disassembly order. Never use this drawing for fabrication.",
+      parts: entry.diagram.parts.map(part => ({
+        ...part, drawing: entry.urls.drawing + "=" + part.id,
+        drawing_ja: DIRECTORY_ORIGIN + "/ja/models/" + entry.id + "#drawing=" + part.id,
+      })),
+    } : null,
     official: entry.official, docs: entry.docs, repos: entry.repos, price_source: entry.priceSource,
     urls: {
       ...summary.urls,

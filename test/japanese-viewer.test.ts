@@ -55,5 +55,13 @@ it("shows part categories and dimensions without WebGL", () => {
   const html = render(createElement(ModelFallback, { model, ja: true }));
   expect(html).toContain("直径 55 mm");
   expect(html).toContain("回路基板");
-  expect(html).toContain('lang="en"');
+  expect(html).not.toContain('lang="en"');
+  for (const part of model.parts) {
+    expect(part.lessonJa).toMatch(/[ぁ-んァ-ヶ一-龯]/u);
+    expect(html).toContain(part.lessonJa!);
+  }
+  // An untranslated third-party model should still signal the language change.
+  const fallback = { ...model, parts: [{ ...model.parts[0], lessonJa: undefined }] };
+  const mixed = render(createElement(ModelFallback, { model: fallback, ja: true }));
+  expect(mixed).toContain('lang="en"');
 });

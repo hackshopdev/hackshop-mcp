@@ -155,6 +155,8 @@ const JA: Record<string, string> = {
 };
 
 /** A 3D model part's display name: Japanese on /ja, as written otherwise. */
-export function modelPartName(name: string, ja: boolean): string {
+export function modelPartName(part: string | { name: string; nameJa?: string }, ja: boolean): string {
+  const name = typeof part === "string" ? part : part.name;
+  if (ja && typeof part !== "string" && part.nameJa) return part.nameJa;
   return ja ? JA[name] ?? name : name;
 }

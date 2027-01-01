@@ -1446,12 +1446,58 @@
         "required": ["en", "ja"],
         "properties": { "en": { "type": "string" }, "ja": { "type": "string" } }
       },
+      "DirectoryMeasurement": {
+        "type": "object",
+        "required": ["value", "source", "estimated"],
+        "properties": {
+          "value": { "type": "number", "exclusiveMinimum": 0 },
+          "source": { "type": "string", "format": "uri" },
+          "estimated": { "type": "boolean" },
+          "note": { "type": "string" }
+        }
+      },
+      "DirectoryDiagram": {
+        "type": ["object", "null"],
+        "description": "A sourced illustration with one-based numbers matching the SVG and PNG drawing key. Always check the estimated and approximate flags. This is not an opening sequence.",
+        "required": ["model", "usage", "dimensions_mm", "sources", "parts"],
+        "properties": {
+          "model": { "type": "string" },
+          "usage": { "type": "string" },
+          "dimensions_mm": {
+            "type": "object",
+            "required": ["width", "height", "depth"],
+            "properties": {
+              "width": { "$ref": "#/components/schemas/DirectoryMeasurement" },
+              "height": { "$ref": "#/components/schemas/DirectoryMeasurement" },
+              "depth": { "$ref": "#/components/schemas/DirectoryMeasurement" }
+            }
+          },
+          "sources": { "type": "array", "items": { "type": "string", "format": "uri" } },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["number", "id", "name", "role", "approximate", "optional", "drawing", "drawing_ja"],
+              "properties": {
+                "number": { "type": "integer", "minimum": 1 },
+                "id": { "type": "string" },
+                "name": { "$ref": "#/components/schemas/DirectoryText" },
+                "role": { "$ref": "#/components/schemas/DirectoryText" },
+                "approximate": { "type": "boolean" },
+                "optional": { "type": "boolean" },
+                "drawing": { "type": "string", "format": "uri" },
+                "drawing_ja": { "type": "string", "format": "uri" }
+              }
+            }
+          }
+        }
+      },
       "DirectoryDetail": {
         "allOf": [
           { "$ref": "#/components/schemas/DirectorySummary" },
           {
             "type": "object",
-            "required": ["summary", "first_step", "official", "docs", "repos", "price_source", "model_credit", "urls", "evidence_note"],
+            "required": ["summary", "first_step", "official", "docs", "repos", "price_source", "model_credit", "diagram", "urls", "evidence_note"],
             "properties": {
               "summary": { "$ref": "#/components/schemas/DirectoryText" },
               "first_step": { "$ref": "#/components/schemas/DirectoryText" },
@@ -1473,6 +1519,7 @@
                 }
               },
               "price_source": { "type": ["string", "null"], "format": "uri" },
+              "diagram": { "$ref": "#/components/schemas/DirectoryDiagram" },
               "model_credit": {
                 "type": ["object", "null"],
                 "required": ["text", "href"],

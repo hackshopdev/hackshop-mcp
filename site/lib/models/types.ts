@@ -63,6 +63,10 @@ export interface Cutout {
 }
 
 export interface ModelPart {
+  /** Local name for this exact model, overriding shared dictionary terms. */
+  nameJa?: string;
+  /** Camera lens direction relative to the front of the board. */
+  facing?: "front" | "back";
   id: string;
   name: string;
   kind: PartKind;
@@ -139,6 +143,8 @@ export interface BoardModel {
   name: string;
   /** Outer size in mm: w along x, h along y, t along z. */
   outer: { w: number; h: number; t: number; shape: "box" | "round" | "board" };
+  /** Prefix approximate envelope measurements in compact labels and downloads. */
+  estimatedDimensions?: ("w" | "h" | "t")[];
   /** "flat" boards lie on a desk with +z up; "upright" ones face the viewer. */
   orientation: "upright" | "flat";
   /** Outer corner radius in mm, when known. */

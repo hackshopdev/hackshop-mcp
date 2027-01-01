@@ -106,7 +106,7 @@ export function ExplodedViewerLazy({
       return;
     }
     const node = holder.current;
-    if (!node || typeof IntersectionObserver === "undefined" || window.location.hash === "#drawing") {
+    if (!node || typeof IntersectionObserver === "undefined" || /^#drawing(?:=[a-z0-9-]+)?$/.test(window.location.hash)) {
       activate();
       return;
     }

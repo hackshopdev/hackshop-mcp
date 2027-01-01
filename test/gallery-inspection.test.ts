@@ -1,3 +1,4 @@
+import { NAMED_EXTERIORS } from "@/lib/directory-illustrations";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { Box3, BoxGeometry, Group, Mesh, PerspectiveCamera, Sphere, Vector3, type WebGLRenderer } from "three";
@@ -141,7 +142,7 @@ describe("gallery vector downloads", () => {
 });
 
 describe("new directory models", () => {
-  it.each(["reachy-mini-wireless", "xgo-duck", "brilliant-labs-halo", "omi-pendant", "seeed-respeaker-clip"])(
+  it.each(NAMED_EXTERIORS)(
     "loads %s through the gallery, isolates every shape and fits its separated view", async id => {
       const source = readFileSync("site/public/directory-models/" + id + "/model.glb");
       const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(source).buffer, "");

@@ -82,8 +82,8 @@
       "local-ai"
     ],
     "summary": {
-      "en": "The round touchscreen can show which direction the dual microphones heard a voice from. Local wake detection makes this a useful board for testing when a desk assistant should start listening.",
-      "ja": "2つのマイクで音の方向を捉え、丸いタッチ画面に表示できる開発キットです。端末内で起動語を検出でき、卓上アシスタントが聞き取りを始めるタイミングを試せます。"
+      "en": "The round touchscreen can show which direction the dual microphones heard a voice from. Local wake detection makes this a useful board for testing when a desk assistant should start listening. JARVIS Desk Bot is a community software project for the ESP-VoCat family. Its documentation does not specify this board revision.",
+      "ja": "2つのマイクで音の方向を捉え、丸いタッチ画面に表示できる開発キットです。端末内で起動語を検出でき、卓上アシスタントが聞き取りを始めるタイミングを試せます。 JARVIS Desk BotはESP-VoCat向けのコミュニティ製ソフトウェアです。対応する基板の版は明記されていません。"
     },
     "firstStep": {
       "en": "Match the mainboard marking to v1.2 in the guide before choosing a board example, then try the same wake phrase from either side.",
@@ -94,6 +94,10 @@
       {
         "url": "https://github.com/espressif/esp-bsp",
         "role": "sdk"
+      },
+      {
+        "url": "https://github.com/dreamhunter02/jarvis-desk-bot",
+        "role": "community"
       }
     ],
     "checked": "2026-12-31"

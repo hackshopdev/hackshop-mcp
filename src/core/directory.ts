@@ -19,6 +19,19 @@ export interface DiscoveryRecord {
   priceUsd?: number;
   priceSource?: string;
 }
+export interface DirectoryDiagram {
+  model: string;
+  dimensions_mm: Record<"width" | "height" | "depth", { value: number; source: string; estimated: boolean; note?: string }>;
+  sources: string[];
+  parts: {
+    number: number;
+    id: string;
+    name: DirectoryText;
+    role: DirectoryText;
+    approximate: boolean;
+    optional: boolean;
+  }[];
+}
 export interface DirectoryEntry {
   id: string;
   name: string;
@@ -41,6 +54,7 @@ export interface DirectoryEntry {
   modelCredit?: { text: DirectoryText; href: string };
   hasModel: boolean;
   hasExploded: boolean;
+  diagram?: DirectoryDiagram;
   urls: {
     profile: string; profileJa: string; gallery: string | null; model: string | null;
     exploded: string | null; drawing: string | null; build: string | null; plan: string | null;

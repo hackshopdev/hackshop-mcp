@@ -58,7 +58,7 @@ export function ModelFallback({
         {model.parts.map((part) => (
           <li key={part.id}>
             <strong>
-              {modelPartName(part.name, ja)} <span>· {(ja ? JA_KIND_LABELS : KIND_LABELS)[part.kind]}</span>
+              {modelPartName(part, ja)} <span>· {(ja ? JA_KIND_LABELS : KIND_LABELS)[part.kind]}</span>
             </strong>
             <span lang={ja && !part.lessonJa ? "en" : undefined}>{ja && part.lessonJa ? part.lessonJa : part.lesson}</span>
           </li>

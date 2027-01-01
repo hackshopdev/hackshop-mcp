@@ -76,7 +76,7 @@ export function BoardDrawingSheet({
           const active = part.id === selectedId;
           return (
             <g key={part.id} data-part={part.id} stroke={active ? rust : ink} strokeWidth={active ? 2.3 : 1.5}>
-              <title>{modelPartName(part.name, ja)}</title>
+              <title>{modelPartName(part, ja)}</title>
               <path d={hull + holes} fill={active ? "#ffad75" : "#c8d8e7"} />
               <path d={face + holes} fill={active ? "#ffe4cf" : part.kind === "pcb" ? "#dce9fa" : "#fff"} />
               {edges && <path d={edges} strokeWidth="1" />}
@@ -121,7 +121,7 @@ export function BoardDrawingSheet({
       {parts.map((part, i) => {
         const y = 162 + i * step;
         const active = part.id === selectedId;
-        const name = modelPartName(part.name, ja) + (part.approx ? (ja ? " ＊" : " *") : "");
+        const name = modelPartName(part, ja) + (part.approx ? (ja ? " ＊" : " *") : "");
         const length = Array.from(name).reduce((n, char) => n + (char.charCodeAt(0) > 127 ? 1 : 0.55), 0);
         return (
           <g data-part={part.id} key={part.id}>

@@ -681,14 +681,14 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
                 >
                   <span className={styles.labelLine} />
                   <span className={styles.labelDot} />
-                  <span className={styles.labelText}>{modelPartName(part.name, ja)}</span>
+                  <span className={styles.labelText}>{modelPartName(part, ja)}</span>
                 </div>
               );
             })}
           </div>
           {hoverPart && hover && !hover.fromList && hover.id !== selectedId ? (
             <div className={styles.tooltip} style={{ transform: `translate(${hover.x + 14}px, ${hover.y + 12}px)` }}>
-              <strong>{modelPartName(hoverPart.name, ja)}</strong>
+              <strong>{modelPartName(hoverPart, ja)}</strong>
               <span>{kinds[hoverPart.kind]}</span>
             </div>
           ) : null}
@@ -777,7 +777,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
           {selected ? (
             <>
               <p className={styles.kicker}>{kinds[selected.kind]}</p>
-              <h3 className={styles.lessonTitle}>{modelPartName(selected.name, ja)}</h3>
+              <h3 className={styles.lessonTitle}>{modelPartName(selected, ja)}</h3>
               <p className={styles.lessonText} lang={ja && !selected.lessonJa ? "en" : undefined}>
                 {ja && selected.lessonJa ? selected.lessonJa : selected.lesson}
               </p>
@@ -792,7 +792,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
                 {ja ? `手順 ${activeStep.order}　` : `Step ${activeStep.order}: `}{assemblyLabel(activeStep.label, ja)}
               </p>
               <p className={styles.lessonText} lang={ja ? "en" : undefined}>{activeStep.instruction}</p>
-              <p className={styles.muted}>{ja ? "強調表示中の部品：" : "Highlighted: "}{activeStep.partIds.map((id) => partsById.get(id)?.name).filter((name): name is string => Boolean(name)).map((name) => modelPartName(name, ja)).join(ja ? "、" : ", ")}</p>
+              <p className={styles.muted}>{ja ? "強調表示中の部品：" : "Highlighted: "}{activeStep.partIds.map((id) => partsById.get(id)).filter((part): part is ModelPart => Boolean(part)).map((part) => modelPartName(part, ja)).join(ja ? "、" : ", ")}</p>
             </>
           ) : (
             <>
@@ -845,7 +845,7 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
                   onMouseLeave={() => setHover(null)}
                 >
                   <span className={styles.swatch} style={{ background: part.color }} aria-hidden="true" />
-                  <span className={styles.partName}>{modelPartName(part.name, ja)}</span>
+                  <span className={styles.partName}>{modelPartName(part, ja)}</span>
                   <span className={styles.partKind}>{kinds[part.kind]}</span>
                 </button>
               </li>

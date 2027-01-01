@@ -8,6 +8,8 @@ Browse studio illustrations, device profiles and project references in the [hard
 
 [Search the directory](https://www.hackshop.dev/api/directory?q=ESP32&has_repo=true&limit=3) or use MCP `search_hardware` with `{"q":"ESP32","has_repo":true,"limit":3}`. Search English or Japanese with `q`. Combine features with commas. Filter for a Hackshop plan with `has_build`, an exterior model with `has_model` or an annotated view with `has_exploded`. The [directory index](https://www.hackshop.dev/directory.md) lists every ID and the available filters. For offline use, [download the full bilingual JSON dataset](https://www.hackshop.dev/directory.json) and preserve any model credits.
 
+On an exact lookup with `has_exploded=true`, `diagram.parts` pairs each part number with English and Japanese explanations and highlighted drawing links. `diagram.dimensions_mm` flags estimates. Part numbers are labels, never a disassembly order.
+
 For a single device pass its exact `id` to `search_hardware`, read `hackshop://directory/{id}` or follow its [JSON](https://www.hackshop.dev/api/directory/m5stack-sticks3.json) or [Markdown](https://www.hackshop.dev/api/directory/m5stack-sticks3.md) link. Share the English or [Japanese](https://www.hackshop.dev/ja/gadgets) profile and cite original sources. A repository does not establish license terms or compatibility. Entries marked `reference` have no Hackshop plan. Only request `get_build_plan` for a build entry. Read all warnings before making changes.
 
 ## From idea to parts

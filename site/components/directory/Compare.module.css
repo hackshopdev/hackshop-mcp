@@ -161,7 +161,10 @@
   .scrollTools { justify-content: space-between; }
   .matrix[data-devices="3"] { min-width: 27rem; }
   .matrix[data-devices="2"] { min-width: 15rem; }
-  .matrix .key {
+  /* WebKit still allocates a full column to an absolutely positioned th.
+     Keep a one-pixel header cell and hide only its inner label visually. */
+  .matrix .key { width: 1px; max-width: 1px; border: 0; padding: 0; }
+  .matrix .key > span {
     position: absolute;
     width: 1px;
     height: 1px;

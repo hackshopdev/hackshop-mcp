@@ -84,3 +84,18 @@
   .tools { padding-inline: .5rem; font-size: .82rem; }
   .tools button, .tools select { padding-inline: .4rem; }
 }
+
+/* Keep native keyboard and touch behavior without WebKit's small menu height. */
+.tools select {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 44px;
+  padding-inline: 10px 28px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-size: 5px 5px, 5px 5px;
+  background-position: right 14px center, right 9px center;
+  background-repeat: no-repeat;
+}
+@media (max-width: 720px) {
+  .tools select { font-size: 16px; }
+}

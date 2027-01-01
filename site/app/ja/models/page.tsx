@@ -1,3 +1,4 @@
+import { directoryDevice } from "@/lib/directory";
 import { ModelTile } from "@/components/renders/ModelTile";
 import Link from "next/link";
 import { HardwarePage } from "@/components/japanese/HardwareUI";
@@ -10,5 +11,5 @@ const intro = `${EXPLODED_MODELS.length} 機種の 3D モデルを回転・分�
 export const metadata = japaneseMetadata("/models", title, intro);
 export default function Page() {
   return <HardwarePage cover="models" title={title} intro={intro}><div className={styles.grid}>{EXPLODED_MODELS.map(m =>
-    <Link key={m.deviceId} className={styles.card} href={`/ja/models/${m.deviceId}`}><ModelTile deviceId={m.deviceId} name={m.name} /><h2>{m.name}</h2><p>モデルの部品数 {m.parts.length}</p></Link>)}</div></HardwarePage>;
+    <Link key={m.deviceId} className={styles.card} href={`/ja/models/${m.deviceId}`}><ModelTile deviceId={m.deviceId} name={m.name} illustration={directoryDevice(m.deviceId)?.support === "reference" ? "/directory-art/" + m.deviceId + ".svg" : undefined} /><h2>{m.name}</h2><p>モデルの部品数 {m.parts.length}</p></Link>)}</div></HardwarePage>;
 }

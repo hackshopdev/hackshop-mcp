@@ -39,7 +39,7 @@ export function directoryCards(locale: WallLocale): DirectoryCard[] {
     if (!legacy && d.priceUsd != null && d.priceUsd <= 50) tags.push("cheap");
     const formLabel = formName(d.form, locale);
     const categoryLabel = categoryName(d.category, locale);
-    const modelNumbers = [d.brand,d.chip,formLabel,d.form,...d.features,
+    const modelNumbers = [d.id === "espressif-esp-vocat-v1-2" ? "JARVIS Desk Bot" : "", d.brand,d.chip,formLabel,d.form,...d.features,
       legacy ? deviceIdentifiers(id) : "",id === "m5stack-stackchan" ? "スタックチャン" : "",
       d.form === "glasses" ? "AI glasses メガネ AI眼鏡 AIグラス" : "", d.category === "robot" ? "ロボット" : "", ...d.features.map(f => featureLabel(f,"ja"))].join(" ");
     return {

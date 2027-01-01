@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import type { BoardModel } from "@/lib/models/types";
-import type { DrawingPose } from "@/lib/models/drawing";
+import { DEFAULT_DRAWING, drawingParts, type DrawingPose } from "@/lib/models/drawing";
 import type { BoardDrawingDialog } from "./BoardDrawingDialog";
 import styles from "./drawing.module.css";
 
@@ -50,15 +50,20 @@ export function BoardDrawingButton({
     const isDetail = window.location.pathname.replace(/\/$/, "") === `${ja ? "/ja" : ""}/models/${model.deviceId}`;
     if (!isDetail) return;
     const onHash = () => {
-      if (window.location.hash === "#drawing") void show(true);
+      const hash = window.location.hash;
+      if (hash === "#drawing") return void show(true);
+      const id = /^#drawing=([a-z0-9-]+)$/.exec(hash)?.[1];
+      if (id && drawingParts(model).some(part => part.id === id)) {
+        void show(true, { ...DEFAULT_DRAWING, selectedId: id });
+      }
     };
     onHash();
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, [model.deviceId, ja, show]);
+  }, [model, ja, show]);
 
   const close = () => {
-    if (window.location.hash === "#drawing") {
+    if (/^#drawing(?:=[a-z0-9-]+)?$/.test(window.location.hash)) {
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     }
     busy.current = false;

@@ -43,6 +43,7 @@ export function directoryMarkdown(entries = directoryEntries()): string {
     "- Sort by name (default), price_asc or price_desc. Unknown prices sort last. Set limit from 1 to 100 (default 20). Continue with next_offset or follow next_url until null.",
     "- Supply an exact id for full details, or replace {id} in " + api + "/{id}.md, " + api + "/{id}.json or hackshop://directory/{id}.",
     "- The detail includes English and Japanese profile links, first steps, sources, repository roles and available 3D, drawing and plan links.",
+    "- For has_exploded=true, request the exact id and read diagram.parts. Each numbered part links to its highlighted drawing in English and Japanese. Consult diagram.dimensions_mm for sources and estimated sizes. Part numbers never indicate disassembly order.",
     "",
     DIRECTORY_NOTE,
     "",
@@ -65,7 +66,7 @@ export function directoryMarkdown(entries = directoryEntries()): string {
 }
 
 export function directoryEntryMarkdown(entry: DirectoryEntry): string {
-  const { urls } = directoryDetail(entry);
+  const { urls, diagram } = directoryDetail(entry);
   const links = [
     ["English", urls.profile], ["日本語", urls.profile_ja], ["JSON", urls.json],
     ["Image", urls.image], ["Gallery", urls.gallery], ["3D model", urls.model], ["Exploded view", urls.exploded],
@@ -101,6 +102,20 @@ export function directoryEntryMarkdown(entry: DirectoryEntry): string {
     "",
     DIRECTORY_NOTE,
     "",
+    ...(diagram ? [
+      "## Drawing key / 図の部品番号",
+      "",
+      diagram.usage,
+      "図中の番号は部品を見分けるためのものです。製作や分解には使用しないでください。",
+      "",
+      ...diagram.parts.flatMap(part => [
+        "### " + part.number + ". [" + part.name.en + "](" + part.drawing + ") / [" + part.name.ja + "](" + part.drawing_ja + ")",
+        "",
+        part.role.en, "", part.role.ja, "",
+      ]),
+      ...diagram.sources.map((url,i) => "- [Drawing source " + (i+1) + "](" + url + ")"),
+      "",
+    ] : []),
     "## Sources / 参照先",
     "",
     ...(entry.modelCredit ? ["- [" + entry.modelCredit.text.en + "](" + entry.modelCredit.href + ")"] : []),

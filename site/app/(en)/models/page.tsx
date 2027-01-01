@@ -1,3 +1,4 @@
+import { directoryDevice } from "@/lib/directory";
 import { CollectionCover } from "@/components/editorial/CollectionCover";
 import Link from "next/link";
 import { ModelTile } from "@/components/renders/ModelTile";
@@ -41,7 +42,7 @@ export default function ModelsPage() {
           {EXPLODED_MODELS.map((model) => (
             <li key={model.deviceId}>
               <Link className={styles.card} href={`/models/${model.deviceId}`}>
-                <ModelTile deviceId={model.deviceId} name={model.name} />
+                <ModelTile deviceId={model.deviceId} name={model.name} illustration={directoryDevice(model.deviceId)?.support === "reference" ? "/directory-art/" + model.deviceId + ".svg" : undefined} />
                 <div className={styles.cardBody}>
                   <h2>{model.name}</h2>
                   <p className={styles.meta}>

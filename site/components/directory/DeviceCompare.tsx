@@ -102,7 +102,7 @@ export function DeviceCompare({ items, locale, onOpen, onRemove }: Props) {
         <caption className="sr-only">{ja ? "機器ごとの仕様と対応状況" : "Specifications and Hackshop support by device"}</caption>
         <thead>
           <tr>
-            <th scope="col" className={styles.key}>{ja ? "機種" : "Device"}</th>
+            <th scope="col" className={styles.key}><span>{ja ? "機種" : "Device"}</span></th>
             {items.map((item, index) => {
               const remove = ja ? item.name + "を比較から外す" : "Remove " + item.name + " from comparison";
               return <th key={item.id} scope="col" className={styles.device} aria-label={item.name}>
@@ -125,7 +125,7 @@ export function DeviceCompare({ items, locale, onOpen, onRemove }: Props) {
         </thead>
         <tbody>
           {rows.map(row => <tr key={row.key}>
-            <th scope="row" className={styles.key}>{row.label}</th>
+            <th scope="row" className={styles.key}><span>{row.label}</span></th>
             {items.map((item, i) => <td key={item.id} className={styles.cell} data-spec={row.key}>
               <span className={styles.mobileLabel} aria-hidden>{row.label}</span>
               {!row.values[i] ? <span className={styles.missing}>{missing}</span>
@@ -133,14 +133,14 @@ export function DeviceCompare({ items, locale, onOpen, onRemove }: Props) {
             </td>)}
           </tr>)}
           <tr>
-            <th scope="row" className={styles.key}>{ja ? "リンク" : "Links"}</th>
+            <th scope="row" className={styles.key}><span>{ja ? "リンク" : "Links"}</span></th>
             {items.map(item => <td key={item.id} className={styles.cell}>
               <div className={styles.links}>
                 <Link href={item.href} prefetch={false}>
                   {ja ? "機器のページ" : "Device page"}<span className="sr-only"> {item.name}</span>
                 </Link>
                 {item.official?.startsWith("https://") && <a href={item.official} target="_blank" rel="noopener noreferrer">
-                  {ja ? "公式サイト" : "Official site"}<span aria-hidden> ↗</span>
+                  {ja ? "製品情報" : "Product source"}<span aria-hidden> ↗</span>
                   <span className="sr-only"> {item.name} {ja ? "（新しいタブ）" : "(new tab)"}</span>
                 </a>}
               </div>

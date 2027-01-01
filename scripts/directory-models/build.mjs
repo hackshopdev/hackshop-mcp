@@ -4,6 +4,10 @@ import { fileURLToPath } from "node:url";
 import { Box3, Scene, Sphere, Vector3 } from "three";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { qwenClip, charm, flipper } from "./pocket.mjs";
+import { xiaomi, qwenGlasses } from "./eyewear.mjs";
+import { bittle } from "./bittle.mjs";
+import { waveS3, trmnl, waveC6, note, core2 } from "./displays.mjs";
 import { labelDetails } from "./labels.mjs";
 import { reachy, duck } from "./robots.mjs";
 import { clip, halo, omi } from "./wearables.mjs";
@@ -21,13 +25,18 @@ globalThis.FileReader ??= class {
 const check = process.argv.includes("--check");
 const only = process.argv.find(arg => arg.startsWith("--id="))?.slice(5);
 let count = 0;
-for (const author of [reachy, duck, halo, omi, clip]) {
+const selected = [
+  reachy, duck, halo, omi, clip, waveS3, trmnl, waveC6, note, core2,
+  bittle, xiaomi, qwenGlasses, qwenClip, charm, flipper,
+];
+assert(only !== "", "Pass a device ID to --id");
+for (const author of selected) {
   const root = author();
   const id = root.name;
   if (only && id !== only) continue;
   const out = new URL("../../site/public/directory-models/" + id + "/", import.meta.url);
   const file = new URL("model.glb", out);
-  labelDetails(root);
+  if (!root.userData.labelVersion) labelDetails(root);
   const scene = new Scene();
   scene.name = "Hackshop " + id;
   scene.add(root);
@@ -40,7 +49,7 @@ for (const author of [reachy, duck, halo, omi, clip]) {
   const gltf = JSON.parse(bytes.toString("utf8",20,20+bytes.readUInt32LE(12)));
   assert.equal(gltf.buffers.length,1);
   assert(!gltf.buffers[0].uri && !gltf.images && !gltf.textures);
-  assert(gltf.nodes.some(n => n.extras?.illustration && n.extras.deviceId === id));
+  assert(gltf.nodes.some(n => n.extras?.illustration && n.extras.deviceId === id && n.extras.labelVersion === 1));
   assert(gltf.materials.length >= 5);
   const loaded = await new GLTFLoader().parseAsync(binary, "");
   const names = new Set(), english = new Set(), japanese = new Set();
@@ -57,6 +66,7 @@ for (const author of [reachy, duck, halo, omi, clip]) {
     names.add(item.name);
     const { en, ja } = item.userData.illustrationDetail;
     assert(en && ja && en !== ja && !english.has(en) && !japanese.has(ja));
+    assert(en.length <= 64 && ja.length <= 64, id + " detail exceeds gallery limit");
     english.add(en);
     japanese.add(ja);
     assert.equal(item.children.length,0);
@@ -96,4 +106,4 @@ for (const author of [reachy, duck, halo, omi, clip]) {
   console.log(id, names.size, "shapes,", gltf.materials.length, "materials,", triangles, "triangles,", bytes.length, "bytes");
   count++;
 }
-assert.equal(count,only ? 1 : 5);
+assert.equal(count,only ? 1 : selected.length);

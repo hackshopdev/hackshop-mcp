@@ -30,7 +30,7 @@ export function ReferenceDevice({device:d,locale}: {device: DirectoryEntry;local
       <div className={s.media}>
         <div className={s.picture}><img src={img} width="640" height="480" alt={d.name} fetchPriority="high" /></div>
         <p className={s.note}>{ja ? "外観のイラストです。寸法と正確な仕様は製品資料をご覧ください。" : "Illustration of the exterior. Check the manufacturer’s documentation for dimensions and specifications."}</p>
-        <DeviceActions id={d.id} locale={locale} model={d.hasModel} exploded={false} build={false}/>
+        <DeviceActions id={d.id} locale={locale} model={d.hasModel} exploded={d.hasExploded} build={false}/>
         <div className={s.actions}>
           <a href={base + "/gadgets#view=" + d.id}>{ja ? "ほかの機種と比較" : "Compare with other devices"} →</a>
           <a href="#reviews">{ja ? "ユーザーの評価" : "Owner reviews"}</a>
