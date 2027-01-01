@@ -31,7 +31,7 @@ export function ProjectMedia({ deviceId, slug, locale, title }: {
       <a href={base + "/model.glb"} download onClick={() => track("project_model_downloaded", fields)}>{ja ? "GLBを保存" : "Download GLB"} ↓</a>
     </div>
     <div className={styles.stage}>
-      {mode === "model" ? <Viewer file={base + "/model.glb"} folder={deviceId} label={title} ja={ja} /> :
+      {mode === "model" ? <Viewer file={base + "/model.glb"} folder={deviceId} deviceId={deviceId} label={title} ja={ja} /> :
         <video controls playsInline preload="none" poster={base + "/hero.webp"}
           aria-label={ja ? title + "の操作デモ" : title + " walkthrough"}
           onPlay={() => track("bench_demo_played", fields)}>

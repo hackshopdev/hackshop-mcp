@@ -7,20 +7,21 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { STUDIO_PRESETS, createStudio, type Studio } from "@/lib/models/studio";
 import { frameFor, refitOffset } from "@/lib/models/fit-viewer";
+import { publicModelMetrics } from "@/lib/ui/directory-metrics";
 import styles from "./bench.module.css";
 import type { GallerySession } from "./GalleryTools";
 import galleryStyles from "./GalleryTools.module.css";
 
 const GalleryTools = dynamic(() => import("./GalleryTools"), { ssr: false });
 
-type Props = { file: string; folder: string; label: string; ja?: boolean; gallery?: boolean; deviceId?: string };
+type Props = { file: string; folder: string; label: string; ja?: boolean; gallery?: boolean; deviceId: string; privateView?: boolean };
 
 export default function BenchViewer(props: Props) {
   // Switching gallery deep links must also discard inspection and download state.
   return <Viewer key={props.gallery ? [props.file, props.folder, props.ja].join(":") : undefined} {...props} />;
 }
 
-function Viewer({ file, folder, label, ja = false, gallery = false, deviceId = folder }: Props) {
+function Viewer({ file, folder, label, ja = false, gallery = false, deviceId, privateView = false }: Props) {
   const [session, setSession] = useState<GallerySession>();
   const container = useRef<HTMLDivElement>(null);
   const [message, setMessage] = useState(ja ? "モデルを読み込み中…" : "Loading assembly…");
@@ -36,6 +37,7 @@ function Viewer({ file, folder, label, ja = false, gallery = false, deviceId = f
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 1000);
     const controls = new OrbitControls(camera, renderer.domElement);
+    const metrics = publicModelMetrics(renderer.domElement, deviceId, ja ? "ja" : "en", privateView);
     controls.enablePan = false;
     let studio: Studio | null = null;
     let radius = 1;
@@ -59,6 +61,8 @@ function Viewer({ file, folder, label, ja = false, gallery = false, deviceId = f
         changed = false;
       }
       renderer.render(scene, camera);
+      // Loading, resizing and an empty studio can all request a draw.
+      if (fit && radius > 0 && renderer.info.render.triangles > 0) metrics?.drawn();
     }
     function onOrbit() {
       if (!gallery) draw();
@@ -108,6 +112,7 @@ function Viewer({ file, folder, label, ja = false, gallery = false, deviceId = f
       else offset.setLength(THREE.MathUtils.clamp(offset.length() * (e.key === "-" ? 1.12 : .89), radius * 1.25, radius * 8));
       camera.position.copy(controls.target).add(offset);
       controls.update();
+      metrics?.interact(e);
     }
     host.addEventListener("keydown", onKey);
     const release = (model: THREE.Object3D) => model.traverse((obj) => {
@@ -149,7 +154,7 @@ function Viewer({ file, folder, label, ja = false, gallery = false, deviceId = f
       resize();
       if (gallery) {
         setSession({
-          model, bounds, renderer, camera,
+          model, bounds, renderer, camera, interact: metrics?.interact,
           preview(fn) { linePreview = fn; draw(); },
           frame(extent, mode) {
             if (disposed || extent.isEmpty()) return;
@@ -178,6 +183,7 @@ function Viewer({ file, folder, label, ja = false, gallery = false, deviceId = f
     }, undefined, () => { if (!disposed) setMessage(ja ? "3Dモデルを読み込めませんでした。動画を再生するか、モデルをダウンロードしてください。" : "The model could not load. Use the video or download the model."); });
     return () => {
       disposed = true;
+      metrics?.dispose();
       observer.disconnect();
       cancelAnimationFrame(orbitFrame);
       controls.removeEventListener("change", onOrbit);
@@ -193,7 +199,7 @@ function Viewer({ file, folder, label, ja = false, gallery = false, deviceId = f
       renderer.forceContextLoss();
       renderer.domElement.remove();
     };
-  }, [file, folder, ja, gallery]);
+  }, [file, folder, ja, gallery, deviceId, privateView]);
   const viewer = <>
     <div ref={container} className={styles.viewer} tabIndex={0} aria-label={ja ? `${label}の3Dモデル。ドラッグか矢印キーで回転、プラスとマイナスで拡大縮小できます。` : `${label} 3D model. Drag to rotate, use arrow keys to turn and plus or minus to zoom.`} />
     {message && <span role="status" className={styles.notice}>{message}</span>}
@@ -201,6 +207,6 @@ function Viewer({ file, folder, label, ja = false, gallery = false, deviceId = f
   if (!gallery) return viewer;
   return <article className={galleryStyles.inspector} data-gallery-inspector="" aria-label={label}>
     <div className={galleryStyles.canvas}>{viewer}</div>
-    {session && <GalleryTools session={session} deviceId={deviceId} label={label} ja={ja} />}
+    {session && <GalleryTools session={session} deviceId={deviceId} label={label} ja={ja} privateView={privateView} />}
   </article>;
 }

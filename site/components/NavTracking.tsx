@@ -48,6 +48,7 @@ export function NavTracking() {
       if (event.type === "auxclick" && event.button !== 1) return;
       const link = event.target instanceof Element && event.target.closest("a[href]");
       if (link) {
+        if (link.closest("[data-private]")) return;
         if (link.closest("nav[data-guide-nav]")) {
           const choice = guideChoice(window.location.pathname, link.getAttribute("href")!);
           if (choice) track("guide_shortcut_clicked", choice);

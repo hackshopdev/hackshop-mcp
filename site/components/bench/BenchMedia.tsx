@@ -18,7 +18,7 @@ export function BenchMedia({ folder, title, device, slug, locale = "en" }: { fol
   return (
     <div id="assembly" className={styles.media}>
       <div className={styles.mediaPanel}>
-        {model ? <Viewer file={`${base}/model.glb`} folder={folder} label={title} ja={ja} /> : (
+        {model ? <Viewer file={`${base}/model.glb`} folder={folder} deviceId={device} label={title} ja={ja} /> : (
           <video controls loop muted playsInline preload="none" poster={`${base}/poster.webp`} aria-label={ja ? `${title} の設計アニメーション` : `${title} concept animation`}
             onPlay={() => track("bench_demo_played", { device_id: device, cta_surface: slug })}>
             <source src={`${base}/demo.mp4`} type="video/mp4" />
