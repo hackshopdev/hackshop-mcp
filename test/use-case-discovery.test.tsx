@@ -71,6 +71,42 @@ describe.each(["en","ja"] as const)("From a job to an observable first result in
     const queries = locale==="ja" ? ["カレンダー 表示","予定 印刷","Muse 対応","Echo 再利用"] : ["calendar display","print calendar","Muse assistant","reuse echo"];
     queries.forEach((q,i)=> expect(search(entries,q).entries.slice(0,5).map(e=>e.href),q).toContain(index + "/" + USE_CASE_SLUGS[i]));
   });
+  it.each(USE_CASE_SLUGS)("gives the %s reader and an assistant the same first browser action", async slug => {
+    const { UseCaseArticle } = await import("@/components/use-cases/UseCases");
+    const { guideMarkdown } = await import("@/lib/use-cases/guides");
+    const html = renderToStaticMarkup(createElement(UseCaseArticle, { slug, locale }));
+    const guide = guideMarkdown(slug, locale);
+    const target = slug === "reuse-an-echo" ? "speaker-test" : slug === "muse-assistant" ? "reply-desk" : "sample";
+    const intro = guide.split("## ")[0];
+    const link = host + index + "/" + slug + "#" + target;
+    expect(intro.slice(0, 350)).toContain("](" + link + ")");
+    for (const file of ["agents.md", "llms.txt"]) {
+      const instructions = readFileSync("site/public/" + file, "utf8");
+      expect(instructions).toContain("](" + link + ")");
+    }
+    expect(intro.indexOf(link)).toBeLessThan(intro.indexOf("/guide.md"));
+    expect(intro).toContain(locale === "ja" ? "本文は説明用" : "text-only");
+    expect(html.split("</header>")[0]).toContain('href="#' + target + '" data-guide-action="sample"');
+    expect(html.split('id="' + target + '"')).toHaveLength(2);
+    if (slug === "reuse-an-echo") {
+      expect(guide).toContain(locale === "ja" ? "テスト音を再生" : "Play test tone");
+      expect(guide).toContain(locale === "ja" ? "ペアリングは解除" : "Keep the pairing");
+    }
+    if (slug !== "calendar-displays") return;
+    const preview = html.slice(html.indexOf('id="sample"'), html.indexOf('id="compare"'));
+    expect(preview).toContain('sandbox="allow-scripts"');
+    expect(preview).toContain('loading="lazy"');
+    expect(preview).toContain('src="/kitchen-calendar/sample' + (locale === "ja" ? ".ja" : "") + '.html"');
+    expect(preview).not.toMatch(/allow-same-origin|google\.com|data-start-build|data-checklist-offer/);
+    for (const copy of [guide, preview]) {
+      expect(copy).toContain(locale === "ja" ? "17時" : "5 PM");
+      expect(copy).toContain(locale === "ja" ? "18時15分" : "6:15");
+      expect(copy).toContain(pre + "/displays/kitchen-calendar#build");
+    }
+    expect(preview).toContain('href="#compare"');
+    expect(preview).toContain('data-guide-action="start"');
+  });
+
   it("includes the actual device choices, first checks, limitations, localized sources and portable briefs in HTML", async () => {
     const { UseCaseArticle, UseCaseLibrary } = await import("@/components/use-cases/UseCases");
     const { guideMarkdown } = await import("@/lib/use-cases/guides");

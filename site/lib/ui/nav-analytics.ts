@@ -244,6 +244,12 @@ export function visibleActions(send: NavSend, pathname: string, readHash = () =>
       send("agenda_preview_viewed", { locale: pathname.startsWith("/ja/") ? "ja" : "en" });
       return;
     }
+    if (element.getAttribute("data-play-tone") !== null && /^(?:\/ja)?\/use-cases\/reuse-an-echo$/.test(pathname)) {
+      if (seen.has("speaker")) return;
+      seen.add("speaker");
+      send("speaker_test_viewed", { locale: pathname.startsWith("/ja/") ? "ja" : "en" });
+      return;
+    }
     const props = sellerOffer(element, pathname);
     if (!props || !(props.device_id || props.part_id)) return;
     const key = [props.seller, props.device_id, props.part_id, props.offer_kind, props.link_type].join(":");

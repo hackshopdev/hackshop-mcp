@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { observeGuide } from "@/components/use-cases/GuideTracking";
 import { CopyButton } from "@/components/CopyButton";
 import { track } from "@/lib/analytics";
 import { files, kit } from "@/lib/kitchen-calendar";
@@ -22,16 +23,23 @@ export function sampleAction(event: MessageEvent, child: Window | null) {
   }
 }
 
-export function Sample({ locale }: { locale: Locale }) {
+export function Sample({ locale, placement = "display" }: {
+  locale: Locale;
+  placement?: "display" | "comparison";
+}) {
   const ref = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
+    const stop = observeGuide(ref.current, () => track("calendar_sample_viewed", { locale, placement }));
     function receive(event: MessageEvent) {
       const scenario = sampleAction(event, ref.current?.contentWindow ?? null);
-      if (scenario) track("calendar_sample_changed", { locale, scenario });
+      if (scenario) track("calendar_sample_changed", { locale, scenario, placement });
     }
     window.addEventListener("message", receive);
-    return () => window.removeEventListener("message", receive);
-  }, [locale]);
+    return () => {
+      stop?.();
+      window.removeEventListener("message", receive);
+    };
+  }, [locale, placement]);
   return <iframe loading="lazy" ref={ref} sandbox="allow-scripts" className={s.sample}
     title={locale === "ja" ? "架空の予定で試す家族用カレンダー" : "Interactive family calendar with fictional events"}
     src={files + (locale === "ja" ? "/sample.ja.html" : "/sample.html")} />;

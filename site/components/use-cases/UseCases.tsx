@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { Sample } from "@/components/kitchen-calendar/Sample";
 import { SharePublic } from "@/components/SharePublic";
 import { jsonForScript, SEO_SITE_URL } from "@/lib/seo-schema";
 import type { Locale } from "@/lib/ui/nav";
-import { destination, guideImage, guideList, guidePath, guideUpdated, GUIDES, LIBRARY, libraryPath, PUBLISHED } from "@/lib/use-cases/guides";
+import { DAY_TEST, destination, displayBuild, GUIDE_SAMPLES, guideImage, guideList, guidePath, guideUpdated, GUIDES, LIBRARY, libraryPath, PUBLISHED } from "@/lib/use-cases/guides";
 import type { UseCaseSlug } from "@/lib/use-cases/slugs";
 import { ReplyPreview } from "./ReplyPreview";
 import { Agenda } from "./Agenda";
@@ -101,6 +102,7 @@ export function UseCaseLibrary({ locale }: { locale: Locale }) {
 export function UseCaseArticle({ slug, locale }: ArticleProps) {
   const ja = locale === "ja";
   const guide = GUIDES[slug];
+  const start = GUIDE_SAMPLES[slug];
   const url = guidePath(slug, locale);
   const image = guideImage(slug);
   const schema = {
@@ -128,13 +130,7 @@ export function UseCaseArticle({ slug, locale }: ArticleProps) {
           <h1 data-guide-intro>{guide.title[locale]}</h1>
           <p>{guide.lead[locale]}</p>
           <div className={s.actions}>
-            {slug === "print-your-calendar" ?
-              <a className={s.primary} href="#sample" data-guide-action="sample">{ja ? "見本で試す" : "Try the sample"} ↓</a>
-              : slug === "reuse-an-echo" ?
-              <a className={s.primary} href="#speaker-test" data-guide-action="sample">{ja ? "スピーカーを試す" : "Test your speaker"} ↓</a>
-              : slug === "muse-assistant" ?
-              <a className={s.primary} href="#reply-desk" data-guide-action="sample">{ja ? "返事の見本を試す" : "Try a sample reply"} ↓</a>
-              : <a className={s.primary} href="#tablet" data-guide-action="first">{ja ? "手持ちの画面で試す" : "Try a screen you own"} ↓</a>}
+            <a className={s.primary} href={start.anchor} data-guide-action="sample">{start.label[locale]} ↓</a>
             {slug === "muse-assistant" && action(guide.next[0], "start", "checker")}
             <a href="#compare" data-guide-action="compare">{ja ? "方法を比較する" : "Compare options"} ↓</a>
             <SharePublic path={url} label={ja ? "ガイドだけを共有" : "Share guide only"} />
@@ -144,6 +140,19 @@ export function UseCaseArticle({ slug, locale }: ArticleProps) {
       </header>
       {slug === "muse-assistant" && <ReplyPreview locale={locale} />}
       {slug === "print-your-calendar" && <Agenda locale={locale} />}
+      {slug === "calendar-displays" && (
+        <section id="sample" className={s.day} aria-labelledby="day-question" data-day-preview>
+          <h2 id="day-question">{ja ? "練習が30分遅くなったら？" : "Practice starts half an hour later"}</h2>
+          <Sample locale={locale} placement="comparison" />
+          <div className={s.dayInstructions}>
+            <p>{DAY_TEST[locale]}</p>
+            <div className={s.actions}>
+              {action(displayBuild, "kitchen", "start")}
+              <a href="#compare" data-guide-action="compare">{ja ? "ほかの方法と比べる" : "Compare other options"} ↓</a>
+            </div>
+          </div>
+        </section>
+      )}
       {slug === "reuse-an-echo" && <SpeakerTest locale={locale} />}
       <section className={s.compare} id="compare">
         <h2>{ja ? "どの方法が合う？" : "Which route fits?"}</h2>

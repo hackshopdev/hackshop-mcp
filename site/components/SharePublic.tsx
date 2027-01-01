@@ -1,11 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { publicShareTarget, sharePublicPage, type ShareOutcome } from "@/lib/public-share";
 import styles from "./share-public.module.css";
 
 export function SharePublic({ path, label, className }: { path: string; label?: string; className?: string }) {
   const [state, setState] = useState<{ path: string; result: ShareOutcome | "pending" }>();
+  useEffect(() => {
+    if (state?.result !== "copied") return;
+    const timeout = window.setTimeout(() => {
+      setState(current => current === state ? undefined : current);
+    }, 4000);
+    return () => window.clearTimeout(timeout);
+  }, [state]);
   const target = publicShareTarget(path);
   if (!target) return null;
   const ja = target.locale === "ja";

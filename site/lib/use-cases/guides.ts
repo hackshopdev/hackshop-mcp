@@ -36,6 +36,20 @@ const sample = link("/use-cases/print-your-calendar#sample", "Compare paper layo
 const calendar = link("/use-cases/calendar-displays", "Compare calendar displays", "予定を表示する方法を比べる");
 const muse = link("/use-cases/muse-assistant", "Choose a device for Muse", "Museで使う機器を選ぶ");
 const speakerTest = link("/use-cases/reuse-an-echo#speaker-test", "Test this speaker", "テスト音で確かめる");
+export const displayBuild = link("/displays/kitchen-calendar#build", "Build it with an iPad mini 4 and a Mac", "iPad mini 4とMacで作る");
+/** Exact public anchors for both the article buttons and the text version. */
+export const GUIDE_SAMPLES = {
+  "calendar-displays": { anchor: "#sample", label: t("Try a sample day", "架空の予定で試す") },
+  "print-your-calendar": { anchor: "#sample", label: t("Try the sample", "見本で試す") },
+  "muse-assistant": { anchor: "#reply-desk", label: t("Try a sample reply", "返事の見本を試す") },
+  "reuse-an-echo": { anchor: "#speaker-test", label: t("Test your speaker", "スピーカーを試す") },
+} as const satisfies Record<UseCaseSlug, { anchor: `#${string}`; label: Copy }>;
+
+export const DAY_TEST = t(
+  "Move practice to 5 PM. Did the piano lesson stay at 6:15? Try a long title and a day with no events. This sample uses fictional events and never connects to your calendar.",
+  "「練習を17時に変更」を押して、ピアノが18時15分のままか確かめましょう。「長い予定名」と「予定なし」も試せます。すべて架空の予定です。お使いのカレンダーには接続しません。",
+);
+
 const amazonHelp = (id: string, en: string, ja: string) =>
   link("https://digprjsurvey.amazon.com/csad/help/node/" + id, en, ja, "https://digprjsurvey.amazon.co.jp/csad/help/node/" + id);
 const compatible = link("/tools/does-my-board-run-muse", "Check my exact board", "手持ちの型番を調べる");
@@ -43,7 +57,7 @@ const compatible = link("/tools/does-my-board-run-muse", "Check my exact board",
 export const PUBLISHED = "2026-12-31";
 export function guideUpdated(slug: UseCaseSlug) {
   if (slug === "muse-assistant") return REPLIES_ADDED;
-  if (slug === "print-your-calendar") return "2027-01-01";
+  if (slug === "print-your-calendar" || slug === "calendar-displays" || slug === "reuse-an-echo") return "2027-01-01";
   return PUBLISHED;
 }
 export const LIBRARY = {
@@ -57,10 +71,10 @@ export const GUIDES: Record<UseCaseSlug, Guide> = {
     title: t("Where should your family calendar live?", "家族のカレンダーをどこに表示する？"),
     label: t("Calendar displays", "カレンダーを表示"),
     keywords: "calendar display family calendar kitchen wall digital photo frame e-paper e ink iPad Raspberry Pi Google 共有 カレンダー 表示 家族 電子ペーパー 冷蔵庫 壁掛け タブレット",
-    summary: t("Compare a spare tablet, a kitchen iPad, two e-paper projects and a paper agenda. Test a changed school pickup before committing to a screen.",
-      "余ったタブレット、キッチンのiPad、2種類の電子ペーパー、紙の予定表を比較。お迎えの時間を変えて、使い勝手を試せます。"),
-    lead: t("Suppose pickup moves from 15:00 to 16:00. If someone at home needs to see that change while you’re out, start with a synced screen. If everyone leaves with the plan at breakfast, a small printout may do the whole job.",
-      "お迎えが15時から16時に変わったら？ 外出先で変更した時刻を家族に伝えたいなら、まずは同期できる画面を。朝食のときに一日の予定を確認できれば十分なら、紙一枚で済みます。"),
+    summary: t("Compare a spare tablet, a kitchen iPad, two e-paper projects and a paper agenda. Try changing an event before committing to a screen.",
+      "余ったタブレット、キッチンのiPad、2種類の電子ペーパー、紙の予定表を比較。架空の予定の時刻を変えて、使い勝手を試せます。"),
+    lead: t("Soccer practice just moved from 4:30 to 5 PM. If someone at home needs to see that change while you’re out, start with a synced screen. If everyone leaves with the plan at breakfast, a small printout may do the whole job.",
+      "サッカーの練習が16時半から17時に変わったら？ 外出先で変更した時刻を家族に伝えたいなら、まずは同期できる画面を。朝食のときに一日の予定を確認できれば十分なら、紙一枚で済みます。"),
     scene: "fridge-calendar",
     choices: [
       {
@@ -81,7 +95,7 @@ export const GUIDES: Record<UseCaseSlug, Guide> = {
           "見本を開いて練習を16時半から17時に変更します。カレンダーの接続やスタンドの造形の前に、iPadの型番を確かめ、Safariで表示を試します。"),
         check: t("Check a long event title, a day with no events and a late change. Verify that your host can stay available through dinner.",
           "長い予定名、予定のない日、直前の変更が見分けられるか試します。夕方までMacから表示を更新できるかも確認します。"),
-        action: link("/displays/kitchen-calendar#build", "Follow the kitchen display steps", "キッチン用の画面を作る"),
+        action: displayBuild,
         more: link("/displays/kitchen-calendar#assembly", "Inspect the mount", "取り付け方を見る"),
       },
       {
@@ -259,8 +273,8 @@ export const GUIDES: Record<UseCaseSlug, Guide> = {
           "アプリはスマホで動かし、音声の出力先にEchoを選びます。アラーム、通話、アシスタントの返事は、アプリによって出力先が違うことがあります。"),
         first: t("On a set-up Echo, use the Alexa app’s Devices tab. Select that Echo, open its settings and look under Bluetooth Devices to pair a new device. Keep your phone’s Bluetooth settings open. If you cannot find pairing, check the instructions for your model.",
           "設定済みのEchoをAlexaアプリの「デバイス」で選びます。スマホのBluetooth設定を開き、Echoの設定の「Bluetooth」から「新しいデバイスをペアリング」を選びます。項目が見つからない場合は機種別の案内を確認してください。"),
-        check: t("Listen for the tone at the Echo. Disconnect just the Echo and replay the tone at low volume. Did the sound move to your phone or computer? The browser can’t tell which speaker played it. Reconnect and try your app.",
-          "Echoからテスト音が聞こえるか確かめます。次にEchoだけを切断し、小さな音量でもう一度再生します。音がスマホやPCに移りましたか？ ブラウザーは出力先を判定できないので、耳で聞き比べてください。再接続して、使いたいアプリでも試しましょう。"),
+        check: t("Listen for the tone at the Echo. In Bluetooth settings on the phone or computer playing the tone, temporarily disconnect the Echo. Keep the pairing. Play again at low volume. Did the sound move to your phone or computer? The browser can’t tell which speaker played it. Reconnect and try your app.",
+          "Echoからテスト音が聞こえるか確かめます。次に再生元のスマホやPCのBluetooth設定で、Echoだけを一時的に切断します。ペアリングは解除せず、小さな音量でもう一度再生します。音がスマホやPCに移りましたか？ ブラウザーは出力先を判定できないので、耳で聞き比べてください。再接続して、使いたいアプリでも試しましょう。"),
         action: speakerTest,
         more: amazonHelp("GG8S76D3BYTGC424", "Amazon’s pairing steps", "Amazonのペアリング手順"),
       },
@@ -348,10 +362,17 @@ export function guideMarkdown(slug: UseCaseSlug, locale: Locale) {
   const guide = GUIDES[slug];
   const ja = locale === "ja";
   const url = SEO_SITE_URL + guidePath(slug, locale);
+  const start = GUIDE_SAMPLES[slug];
   const md = (link: Destination) => "- [" + link.label[locale] + "](" + new URL(destination(link, locale), SEO_SITE_URL).href + ")";
   const check = ja ? "確認" : "Check";
   return [
-    "# " + guide.title[locale], url, guide.lead[locale],
+    "# " + guide.title[locale],
+    "[" + start.label[locale] + "](" + url + start.anchor + ") · [" +
+      (ja ? "方法を比較する" : "Compare options") + "](" + url + "#compare) · [" +
+      (ja ? "記事を読む" : "Read the full article") + "](" + url + ")",
+    ja ? "本文は説明用です。見本を試すときは、ブラウザーで操作できるページのリンクを、# 以降も含めて渡してください。"
+      : "This guide is text-only. To try something, share the browser link for the chosen example, including the part after #.",
+    guide.lead[locale],
     ja ? "以下の日本語のリンクは、# 以降も含めて渡してください。[English](" + SEO_SITE_URL + guidePath(slug, "en") + "/guide.md)"
       : "Keep the fragment on the English links below. [日本語版](" + SEO_SITE_URL + guidePath(slug, "ja") + "/guide.md)",
     ja ? "希望する使い方と手持ちの機種を聞いてから、方法を一つ選びます。架空のデータを使い、購入、実機への書き込み、個人データへの接続、印刷は、内容を示して本人の許可を得てから進めます。"
@@ -366,14 +387,18 @@ export function guideMarkdown(slug: UseCaseSlug, locale: Locale) {
         return "- [" + model + "](" + url + "#reply-" + id + ") · " + a.join(" → ") + " / " + b.join(" → ");
       }),
     ] : []),
+    ...(slug === "calendar-displays" ? [
+      DAY_TEST[locale],
+      md(displayBuild),
+    ] : []),
     ...(slug === "print-your-calendar" ? [
       md(sample), AGENDA_PREVIEW[locale],
       ja ? "見本は実寸ではありません。印刷画面を開く必要はありません。PDF保存や印刷は、内容と出力先を本人が確認してから行います。"
         : "The sample isn’t actual size. You can compare layouts without opening the print dialog. Ask before saving a PDF or printing and confirm what will be included and where it will go.",
     ] : []),
     ...(slug === "reuse-an-echo" ? [ja
-      ? "音を出す前に本人に確認し、音量は本人に調整してもらいます。音の出た場所は本人に聞いてください。ブラウザの処理が終わっただけでは、スピーカーから音が出たか分かりません。"
-      : "Let the person choose a low volume and press Play. Ask where they heard the sound. A completed browser test cannot establish which speaker played it."] : []),
+      ? "ブラウザーで本人が音量を下げ、「テスト音を再生」を押すと、短い音が1回だけ流れます。どこから聞こえたかは本人に確認します。マイクは使いません。ブラウザーは出力先を判定できません。"
+      : "On the browser page, let the person choose a low volume and press Play test tone. It plays once. Ask where they heard it. The test uses no microphone and cannot identify the speaker."] : []),
     ...guide.choices.flatMap(c => [
       "## " + c.name[locale] + " · " + c.fit[locale], c.why[locale], c.first[locale],
       "**" + check + "** " + c.check[locale], md(c.action), ...(c.more ? [md(c.more)] : []),
