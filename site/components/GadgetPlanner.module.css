@@ -81,6 +81,20 @@
   color: var(--hs-text);
 }
 
+.namedAction {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.namedAction button,
+.pickActions button[data-choose-board] {
+  max-width: 100%;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
 .results {
   display: flex;
   flex-direction: column;

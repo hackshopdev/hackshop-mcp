@@ -33,7 +33,7 @@ export function SavedIdeaPlanner({ locale, idea, projectId, onEdit, onUseBoard }
     .sort((a, b) => a.label.localeCompare(b.label, "en", { numeric: true })), []);
   const choice = boards.find(row => row.id === selected);
 
-  function attach(id: string, method: "picker" | "planner") {
+  function attach(id: string, method: "picker" | "planner" | "named") {
     track("idea_board_chosen", { device_id: id, locale, method });
     onUseBoard(id);
   }
@@ -77,7 +77,7 @@ export function SavedIdeaPlanner({ locale, idea, projectId, onEdit, onUseBoard }
         subhead={ja
           ? "保存したアイデアから候補を探します。条件を変えて比較できます。ボードを選ぶと、この工作に部品表と手順が加わります。"
           : "Compare boards for this idea. Choose one to add the parts and steps to this project."}
-        onUseBoard={id => attach(id, "planner")}
+        onUseBoard={(id, method) => attach(id, method ?? "planner")}
         difficulties={difficultyMap()}
       />
     </div>
