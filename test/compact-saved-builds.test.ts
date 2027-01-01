@@ -6,15 +6,18 @@ describe("Saved builds on a narrow screen", () => {
   it.each(["en", "ja"] as const)("keeps the localized planner and links to the list in %s", locale => {
     const prefix = locale === "ja" ? "/ja" : "";
     const article = prefix + "/resources/muse-on-a-raspberry-pi";
-    expect(compactSavedHref(locale, article, 1, true)).toBe(prefix + "/projects");
-    expect(compactSavedHref(locale, prefix || "/", 20, true)).toBe(prefix + "/projects");
+    expect(compactSavedHref(locale, article, { count: 1, atEntry: true }, true)).toBe(prefix + "/projects");
+    expect(compactSavedHref(locale, prefix || "/", { count: 20, atEntry: true }, true)).toBe(prefix + "/projects");
     expect(navHref(HEADER_CTA, locale)).toBe((prefix || "/") + "#start");
+    // Saving can update localStorage just before the router opens the checklist.
+    // That transition should not count as a view of a return shortcut.
+    expect(compactSavedHref(locale, article, { count: 1, atEntry: false }, true)).toBeNull();
     for (const current of ["/projects", "/projects/", "/projects/synthetic-id", "/admin/review"]) {
-      expect(compactSavedHref(locale, prefix + current, 1, true)).toBeNull();
+      expect(compactSavedHref(locale, prefix + current, { count: 1, atEntry: true }, true)).toBeNull();
     }
-    expect(compactSavedHref(locale, article, 0, true)).toBeNull();
-    expect(compactSavedHref(locale, article, 1, false)).toBeNull();
-    expect(compactSavedHref(locale, null, 1, true)).toBeNull();
+    expect(compactSavedHref(locale, article, { count: 0, atEntry: true }, true)).toBeNull();
+    expect(compactSavedHref(locale, article, { count: 1, atEntry: true }, false)).toBeNull();
+    expect(compactSavedHref(locale, null, { count: 1, atEntry: true }, true)).toBeNull();
   });
 
   it.each(["en", "ja"] as const)("measures one visible list link without copying personal metadata in %s", locale => {

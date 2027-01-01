@@ -156,8 +156,13 @@ export const HEADER_CTA = {
 
 /** Only the public list belongs in a page header. A visitor's private
  * project link and title stay inside the list, even when there is just one. */
-export function compactSavedHref(locale: Locale, path: string | null, count: number, compact: boolean) {
-  if (!compact || count < 1 || !path || /^(?:\/ja)?\/(?:projects|admin)(?:\/|$)/.test(path)) return null;
+export function compactSavedHref(
+  locale: Locale,
+  path: string | null,
+  builds: { count: number; atEntry: boolean },
+  compact: boolean,
+) {
+  if (!compact || !builds.atEntry || builds.count < 1 || !path || /^(?:\/ja)?\/(?:projects|admin)(?:\/|$)/.test(path)) return null;
   return locale === "ja" ? "/ja/projects" : "/projects";
 }
 

@@ -49,8 +49,9 @@ export function SiteHeaderBar({ locale, showCta }: { locale: Locale; showCta: bo
   const pathname = usePathname();
   const copy = COPY[locale];
   const [mode, setMode] = useState<NavMode | null>(null);
-  const count = useLocalProjectCount();
-  const saved = compactSavedHref(locale, pathname, count, showCta && mode === "menu");
+  const builds = useLocalProjectCount(pathname);
+  const { count } = builds;
+  const saved = compactSavedHref(locale, pathname, builds, showCta && mode === "menu");
   const [open, setOpen] = useState<OpenPanel>(null);
   const openId = open?.id ?? null;
   const headerRef = useRef<HTMLElement | null>(null);
