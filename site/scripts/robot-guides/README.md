@@ -111,3 +111,13 @@ npm test -- test/experiment-frames.test.ts test/field-lab-locale.test.ts test/ro
 Run the offline comparison on trusted files only. It checks arm poses, velocities, loads, slip, placement and reset at matching simulation ticks. In both viewer languages test the rover shelf and floor-strip presets, compare travel at 4 seconds, try the controls on narrow and wide views, pause and confirm that still images regain full detail. Recheck the film export separately when its source changes.
 
 The editions script also adds the initial poster, local PDF and reload link in both languages. On a slow connection, verify that the first visible control responds while the 3D model is still loading. Block `player.js` or `lab.js` to check the static fallback. Delay the sequence file separately, then confirm the first selection opens the drawing or parts list. Rebuild both public editions whenever either viewer changes.
+
+### Switching views during a model download
+
+After generating both editions, run the browser check on the same machine as the generated files.
+
+```sh
+CHROME_PATH=/path/to/chromium node site/scripts/robot-guides/check-viewer-load.mjs
+```
+
+The check serves only local assets inside an isolated browser. It holds back the model while a reader picks a drawing or still, then releases or fails the transfer. The selected view must stay visible. Returning to 3D starts a renderer at the chosen step. The Japanese phone layout and English desktop layout cover both players.

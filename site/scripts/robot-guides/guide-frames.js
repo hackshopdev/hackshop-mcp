@@ -31,6 +31,25 @@ export function guideFrames(draw, setSize, canvas) {
   return { paint, batch, size };
 }
 
+// A reader can switch to a drawing, still or experiment while a model
+// downloads. Avoid setting up a renderer and its lighting behind that view.
+// Observe only the two attributes the viewers actually toggle.
+export function waitForModelView(canvas) {
+  const room = canvas.closest("main");
+  const covered = () => canvas.hidden || room?.hidden;
+  if (!covered()) return;
+  return new Promise((resolve) => {
+    const observer = new MutationObserver(() => {
+      if (covered()) return;
+      observer.disconnect();
+      resolve();
+    });
+    const watch = { attributes: true, attributeFilter: ["hidden"] };
+    observer.observe(canvas, watch);
+    if (room) observer.observe(room, watch);
+  });
+}
+
 // Reuse Studio's optional index table. Don't change positions, fitted extents,
 // detection geometry, part visibility or the full-resolution paused model.
 export function motionDetail(parts, table) {

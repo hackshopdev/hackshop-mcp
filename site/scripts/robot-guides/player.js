@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { waitForModelView } from './guide-frames.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { localizeLabels } from '../../studio/locale.mjs'
 import { translateDrawing } from './player-locale.js'
@@ -580,6 +581,8 @@ async function init() {
   const target = location.hash.slice(1)
   const step = /^step-(10|[1-9])$/.test(target) ? Number(target.slice(5))-1 : -1
   article(step)
+  // Apply the initial route before the user can select another view.
+  if (target === 'fit' || target === 'layout') change(target)
   $('viewerBoot')?.remove()
   if (target==='checklist') inventory()
   if (target==='simulate' && window.parent !== window) {
@@ -601,7 +604,9 @@ async function init() {
     read(book.cad).json(),
     book.bench ? read(book.bench).json() : null,
   ])
+  await waitForModelView(canvas)
   const glb = await new GLTFLoader().parseAsync(g, '')
+  await waitForModelView(canvas)
   scene = new T.Scene()
   scene.background = new T.Color(0xedf0f0)
   model = arm ? glb.scene.getObjectByName('Assembly') : glb.scene
@@ -662,8 +667,7 @@ async function init() {
   sun.shadow.radius = 4
   scene.add(sun, new T.HemisphereLight(0xffffff, 0xefecea, 0.42))
   loaded = true
-  if (target==='fit'||target==='layout') change(target)
-  else configure()
+  configure()
   new ResizeObserver(resize).observe(stage)
   $('poster').hidden = true
   document.body.dataset.ready = 'yes'
@@ -672,5 +676,5 @@ init().catch((e) => {
   console.error(e)
   $('poster').hidden = true
   unavailable = true
-  change('render')
+  change(mode === 'drawing' ? 'drawing' : 'render')
 })

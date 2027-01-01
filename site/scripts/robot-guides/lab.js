@@ -1,5 +1,5 @@
 import { guideSteps, picks, viewOf } from "./guide-steps.js";
-import { guideFrames, motionDetail } from "./guide-frames.js";
+import { guideFrames, motionDetail, waitForModelView } from "./guide-frames.js";
 import { experiment, fieldColors } from "./field_lab.js";
 import { addRange, assemblyLabel, experiments, ja, localizeViewer, readout, tr } from "./lab-locale.js";
 import * as T from "three";
@@ -486,6 +486,8 @@ async function load() {
   const r = await fetch("model.bin");
   if (!r.ok) throw Error("Missing CAD");
   const data = await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json();
+  // The user can also change views during decompression.
+  await waitForModelView($("view"));
   gl = new T.WebGLRenderer({ canvas: $("view"), antialias: true, preserveDrawingBuffer: true });
   gl.setPixelRatio(Math.min(1.6, window.devicePixelRatio));
   const env = new T.PMREMGenerator(gl);
