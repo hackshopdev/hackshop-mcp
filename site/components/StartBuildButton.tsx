@@ -28,7 +28,7 @@ export function StartBuildButton({
   projectName?: string;
   source: string;
   /** A visitor can save the same project directly from another surface. */
-  entrySurface?: "reminder_email" | "muse_example" | "hardware_lesson";
+  entrySurface?: "reminder_email" | "muse_example" | "hardware_lesson" | "planner_named_board";
   className?: string;
   style?: CSSProperties;
   label?: string;

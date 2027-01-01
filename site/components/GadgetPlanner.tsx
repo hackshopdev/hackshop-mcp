@@ -54,6 +54,8 @@ export const PLANNER_EXAMPLES = [
 
 type Status = "idle" | "loading" | "done" | "error";
 
+type UseBoard = (deviceId: string, method?: "named" | "planner") => void;
+
 export function GadgetPlanner({
   source,
   mode = "start",
@@ -76,7 +78,7 @@ export function GadgetPlanner({
   readQuery?: boolean;
   locale?: "en" | "ja";
   autoRun?: boolean;
-  onUseBoard?: (deviceId: string) => void;
+  onUseBoard?: UseBoard;
   heading?: string;
   subhead?: string;
   /** Board difficulty by device id, for picks the planner returns without one. */
@@ -423,7 +425,7 @@ function Results({
   mode: "start" | "attach";
   ja: boolean;
   answered: number;
-  onUseBoard?: (deviceId: string) => void;
+  onUseBoard?: UseBoard;
   difficulties?: Record<string, Difficulty>;
 }) {
   const askMore = (result.questions?.length ?? 0) > 0 && answered < INTAKE_QUESTIONS.length;
@@ -446,7 +448,9 @@ function Results({
           <span className={ui.pill}>{ja ? "Muse が動くボード" : "Anything that runs Muse"}</span>
         )}
       </div>
-      {result.requested_board && <RequestedBoard board={result.requested_board} ja={ja} />}
+      {result.requested_board && <RequestedBoard board={result.requested_board} ja={ja}
+          onUseBoard={mode === "attach" && onUseBoard ? id => onUseBoard(id, "named") : undefined}
+          start={mode === "start" && !result.requested_board.selected ? { idea, source } : undefined} />}
       <PlanExplanation result={result} ja={ja} />
       {result.use_case ? <UseCaseLink useCase={result.use_case} ja={ja} source={source} /> : null}
       {result.warnings?.filter(warning => warning !== result.raspberry_pi?.warning).map((warning) => (
@@ -484,9 +488,27 @@ function Results({
   );
 }
 
-export function RequestedBoard({ board, ja }: { board: NonNullable<PlanResponse["requested_board"]>; ja: boolean }) {
+function BoardChoice({ board, ja, choose }: {
+  board: { name: string; device_id: string };
+  ja: boolean;
+  choose: (id: string) => void;
+}) {
   return (
-    <div className={board.selected ? styles.why : styles.warning}>
+    <button type="button" data-choose-board={board.device_id}
+      className={ui.btnPrimary} onClick={() => choose(board.device_id)}>
+      {ja ? board.name + "を使う" : "Use " + board.name}
+    </button>
+  );
+}
+
+export function RequestedBoard({ board, ja, onUseBoard, start }: {
+  board: NonNullable<PlanResponse["requested_board"]>;
+  ja: boolean;
+  onUseBoard?: (id: string) => void;
+  start?: { idea: string; source: string };
+}) {
+  return (
+    <div className={board.selected ? styles.why : styles.warning} data-named-board={board.device_id}>
       {ja ? "指定した機種：" : "Board you named: "}
       <Link data-plan-preview="planner" className={styles.textLink} href={pathOf(ja ? board.build_page_url_ja : board.build_page_url)}>
         {board.name}{ja ? " の部品と手順" : " parts and steps"}
@@ -495,6 +517,16 @@ export function RequestedBoard({ board, ja }: { board: NonNullable<PlanResponse[
       {!board.selected && <p>{ja
         ? "最初の候補は別の機種です。必要な機能、予算、在庫を比べてから選んでください。"
         : "The first suggestion is a different board. Compare features, budget and stock before switching."}</p>}
+      {(onUseBoard || start) && (
+        <div className={styles.namedAction}>
+          {onUseBoard ? <BoardChoice board={board} ja={ja} choose={onUseBoard} /> : start && (
+            <StartBuildButton deviceId={board.device_id} className={ui.btnPrimary} entrySurface="planner_named_board"
+              source={`planner_${start.source}`} idea={start.idea.trim()}
+              locale={ja ? "ja" : "en"} busyLabel={ja ? "保存中…" : "Starting…"}
+              label={ja ? board.name + "で始める" : "Start with " + board.name} />
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -630,7 +662,7 @@ function PickCard({
   idea: string;
   source: string;
   mode: "start" | "attach";
-  onUseBoard?: (deviceId: string) => void;
+  onUseBoard?: UseBoard;
   difficulty?: Difficulty;
 }) {
   const details = boardPath(pick.device_id);
@@ -675,13 +707,7 @@ function PickCard({
         ) : null}
         <div className={styles.pickActions}>
           {mode === "attach" ? (
-            <button
-              type="button"
-              className={ui.btnPrimary}
-              onClick={() => onUseBoard?.(pick.device_id)}
-            >
-              {ja ? "このボードを使う" : "Use this board"}
-            </button>
+            onUseBoard && <BoardChoice board={pick} ja={ja} choose={onUseBoard} />
           ) : (
             <StartBuildButton
               className={ui.btnPrimary}
@@ -690,7 +716,7 @@ function PickCard({
               source={`planner_${source}`}
               locale={ja ? "ja" : "en"}
               busyLabel={ja ? "保存中…" : "Starting…"}
-              label={ja ? "この構成で製作を始める" : "Start this build"}
+              label={ja ? pick.name + "で始める" : "Start with " + pick.name}
             />
           )}
           <TellMyAgent

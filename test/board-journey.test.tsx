@@ -76,6 +76,20 @@ describe("search landing pages", () => {
     expect(buildReverseEngineeringTitle(getReverseEngineeringExample("echo-dot-and-echo-2-local-assist")!)).toMatch(/^Echo Dot Assist.*Home Assistant/);
   });
 
+  it.each([true, false])("offers the exact named board before alternatives (ja=%s)", ja => {
+    const device = "m5stack-sticks3";
+    const board = { device_id: device, name: "M5Stack StickS3", selected: false, stock: null,
+      build_page_url: "/build/" + device, build_page_url_ja: "/ja/build/" + device };
+    const html = renderToStaticMarkup(createElement(RequestedBoard, { ja, board, onUseBoard: () => {} }));
+    expect(html).toContain('data-named-board="m5stack-sticks3"');
+    expect(html).toContain('data-choose-board="m5stack-sticks3"');
+    expect(html).toContain(ja ? "M5Stack StickS3を使う" : "Use M5Stack StickS3");
+    expect(html).toContain(ja ? "別の機種" : "different board");
+    expect(html).not.toContain('type="submit"');
+    const readOnly = renderToStaticMarkup(createElement(RequestedBoard, { ja, board }));
+    expect(readOnly).not.toContain('data-choose-board');
+  });
+
   it("links to the model the person named even if the first pick is a substitute", () => {
     const board = { device_id: id, name: "Raspberry Pi 5", selected: false, stock: null, build_page_url: "/build/" + id, build_page_url_ja: "/ja/build/" + id };
     const html = renderToStaticMarkup(createElement(RequestedBoard, { ja: true, board }));
