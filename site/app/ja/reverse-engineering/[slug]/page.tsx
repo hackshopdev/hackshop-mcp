@@ -1,3 +1,5 @@
+import { storyUpdated } from "@/lib/use-cases/story-trials";
+import { updatedIntroduction } from "@/lib/japanese/edited-intros";
 import { DeviceUses, DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { usesForLibraryPage } from "@/lib/device-uses";
 import { StartHere } from "@/components/StartHere";
@@ -33,7 +35,7 @@ export async function generateMetadata({ params }: Props) {
   return {
     ...meta,
     ...((bench || makerProjects.some(item => item.slug === p.id)) && { alternates: { ...meta.alternates, types: { "text/markdown": "/ja" + path + "/brief" } } }),
-    openGraph: { ...meta.openGraph, type: "article" as const, modifiedTime: p.last_verified },
+    openGraph: { ...meta.openGraph, type: "article" as const, modifiedTime: updatedIntroduction(p.id, storyUpdated(p.id, "teardown", p.last_verified)) },
   };
 }
 

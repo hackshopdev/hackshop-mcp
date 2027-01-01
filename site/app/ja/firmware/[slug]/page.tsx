@@ -1,3 +1,5 @@
+import { TeardownExample } from "@/components/use-cases/TeardownExample";
+import { storyUpdated } from "@/lib/use-cases/story-trials";
 import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import Link from "next/link";
 import { MakeThis } from "@/components/uses/MakeThis";
@@ -19,7 +21,7 @@ export async function generateMetadata({ params }: Props) {
   const p = getFirmwarePlaybookBySlug((await params).slug);
   if (!p) notFound();
   const meta = japaneseMetadata("/firmware/" + p.id, firmwareTitle(p), firmwareDescription(p));
-  return { ...meta, openGraph: { ...meta.openGraph, type: "article" as const, modifiedTime: p.last_verified } };
+  return { ...meta, openGraph: { ...meta.openGraph, type: "article" as const, modifiedTime: storyUpdated(p.id, "firmware", p.last_verified) } };
 }
 
 const cloud = { none: "不要", optional: "任意", required: "必要", unknown: "未確認" };
@@ -31,6 +33,7 @@ export default async function Page({ params }: Props) {
   if (!p) notFound();
   const restricted = p.family === "amazon-echo" || ["valetudo-dreame-l10-pro", "wz-mini-hacks-wyze-cam-v3"].includes(p.id);
   return <ContentPage category={families[p.family] ?? p.family} title={firmwareTitle(p)} intro={firmwareDescription(p)}
+    action={<TeardownExample id={p.id} source="firmware" locale="ja" />}
     picture={originalTile(p.device_id) && <DevicePicture deviceId={p.device_id} name={p.targets[0]?.marketing_name ?? firmwareTitle(p)} locale="ja" />}>
     <MakeThis deviceIds={[p.device_id]} locale="ja" surface="firmware_page" />
     <DeviceUsesLinks deviceIds={[p.device_id]} locale="ja" />

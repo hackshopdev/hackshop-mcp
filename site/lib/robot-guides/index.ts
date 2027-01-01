@@ -40,6 +40,9 @@ export type GuideCopy = {
 };
 
 export const published = "2026-12-12";
+// Assembly checkpoints, viewer controls and the Studio handoff changed together.
+// The films keep their original upload date.
+export const viewerUpdated = "2027-01-01";
 export const indexTitle = { en: "Interactive build guides", ja: "3D製作ガイド" };
 const indexDescription = {
   en: "Build a 3D scanner, plant caretaker, voice assistant, tracking camera, twin-arm table or rover. Explore 3D simulations, print files and step-by-step plans.",
@@ -183,7 +186,7 @@ export function guideSchema(g: Guide, l: Locale) {
         description: c.description,
         image: v.thumbnail_loc,
         datePublished: published,
-        dateModified: published,
+        dateModified: viewerUpdated,
         author: { "@id": origin + "/#org" },
         video: { "@id": url + "#demo" },
         tool: Object.values(c.tools).map(([name]) => ({ "@type": "HowToTool", name })),

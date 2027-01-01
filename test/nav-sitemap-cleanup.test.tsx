@@ -409,6 +409,21 @@ describe("sitemap", () => {
     expect(entries.find((e) => e.url === site + "/devices")?.lastModified).toEqual(new Date(`${latest}T00:00:00Z`));
   });
 
+  it("dates edited stories by edition, separately from hardware verification", () => {
+    const updated = (path: string) => entries.find(e => e.url === site + path)?.lastModified;
+    for (const pre of ["", "/ja"]) {
+      for (const path of ["/studio", "/guides/camera-rover", "/guides/twin-arm-table",
+        "/firmware/techo5-echo-spot-1", "/reverse-engineering/echo-dot-and-echo-2-local-assist"]) {
+        expect(updated(pre + path), pre + path).toEqual(new Date("2027-01-01"));
+      }
+      expect(updated(pre + "/reverse-engineering/skylight-calendar-15-local-dashboard")).toEqual(new Date("2026-12-31"));
+    }
+    for (const path of ["/reverse-engineering", "/reverse-engineering/hue-bridge-v2-local-api"]) {
+      expect(updated("/ja" + path)).toEqual(new Date("2026-12-31"));
+      expect(updated(path)).not.toEqual(new Date("2026-12-31"));
+    }
+  });
+
   it("never gives a /ja page a fallback date", () => {
     const launch = new Date("2026-12-11T00:00:00Z").getTime();
     let dated = 0;

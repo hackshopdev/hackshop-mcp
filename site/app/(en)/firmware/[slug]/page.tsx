@@ -1,3 +1,5 @@
+import { TeardownExample } from "@/components/use-cases/TeardownExample";
+import { storyUpdated } from "@/lib/use-cases/story-trials";
 import { DeviceUsesLinks } from "@/components/device-uses/DeviceUses";
 import { DevicePicture, LeadSplit } from "@/components/editorial/LeadPicture";
 import { originalTile } from "@/lib/tile-media";
@@ -60,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = pageMetadata(title, description, path);
   return {
     ...meta, keywords: playbook.tags,
-    openGraph: { ...meta.openGraph, type: "article", modifiedTime: playbook.last_verified },
+    openGraph: { ...meta.openGraph, type: "article", modifiedTime: storyUpdated(playbook.id, "firmware", playbook.last_verified) },
   };
 }
 
@@ -159,6 +161,7 @@ export default async function FirmwarePlaybookDetailPage({ params }: Props) {
               Before you start, confirm: &ldquo;{playbook.confirmation_prompt}&rdquo;
             </p>
           </aside>
+          <TeardownExample id={playbook.id} source="firmware" locale="en" />
         </header>
         <MakeThis deviceIds={[playbook.device_id]} locale="en" surface="firmware_page" />
         <DeviceUsesLinks deviceIds={[playbook.device_id]} locale="en" />

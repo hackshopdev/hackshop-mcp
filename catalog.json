@@ -3127,7 +3127,7 @@
     "last_verified": "2026-12-21",
     "firmware_links": [
       "https://github.com/meta/muse-gadget-sdk/blob/main/beken/README.md",
-      "https://docs.bekencorp.com/HW/BK7258/AIDK_AI_TOY_DEV_BOARD_SCH.pdf"
+      "https://docs.riselink.ai/HW/BK7258/AIDK_AI_TOY_DEV_BOARD_SCH.pdf"
     ],
     "community_size_bucket": "tiny",
     "notes": "BK7258 with 16 MB PSRAM, 8 MB flash, two round 160x160 LCDs as eyes, mic, speaker amp, 2 MP camera, motion sensor, 128 MB SD NAND and a Li-ion charger. Experimental Muse SDK board: builds on Linux x86_64 only, flashes with Beken's closed BKFIL tool, and the first boot formats the SD NAND. Digi-Key sells it as BK7258-DEV-BOARD ($49.99, 18 in stock on 2026-12-24).",

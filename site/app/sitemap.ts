@@ -1,4 +1,4 @@
-import { guides, guidePath, guideVideo } from "../lib/robot-guides";
+import { guides, guidePath, guideVideo, viewerUpdated } from "../lib/robot-guides";
 import { languagePaths } from "../lib/japanese/paths";
 import { guideImage, guideList, PUBLISHED } from "@/lib/use-cases/guides";
 import type { MetadataRoute } from "next";
@@ -12,7 +12,9 @@ import { embodimentRecipeSlugs } from "@/lib/embodiment-recipes";
 import { communityEditorialEntries } from "@/lib/community/editorial";
 import { allReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
 import { ECHO_HUB_CHECKED, ECHO_HUB_PATHS } from "@/lib/firmware-echo-hub";
-import { allFirmwareSlugs } from "@/lib/firmware-pages";
+import { updatedIntroduction } from "@/lib/japanese/edited-intros";
+import { storyUpdated } from "@/lib/use-cases/story-trials";
+import { allFirmwarePlaybooks } from "@/lib/firmware-pages";
 import { film, guide, metadataCopy, published, updated as kitchenUpdated } from "@/lib/kitchen-calendar";
 import { guide as stickyGuide, updated as stickyUpdated, render as stickyRender } from "@/lib/sticky-calendar";
 import { usesSitemapEntries } from "@/lib/uses";
@@ -43,7 +45,7 @@ const DISPLAYS_UPDATED = new Date(kitchenUpdated);
 const COMMUNITY_UPDATED = new Date("2026-10-15T00:00:00Z");
 const KITS_UPDATED = new Date(PUBLISHED);
 // Interactive controls and translated instructions, independent of film publication.
-const VIEWERS_UPDATED = new Date("2026-12-31");
+const VIEWERS_UPDATED = new Date(viewerUpdated);
 const SETUP_STEPS_UPDATED = new Date("2026-12-31");
 // The Japanese edition went live on this date. A /ja twin only takes its
 // English page's date when that date is on or after the launch; an older
@@ -68,9 +70,12 @@ function inNoindexSection(path: string): boolean {
   return NOINDEX_SECTIONS.some((section) => en === section || en.startsWith(section + "/"));
 }
 
-function japaneseLastModified(english: MetadataRoute.Sitemap[number]["lastModified"]): Date | undefined {
+function japaneseLastModified(english: MetadataRoute.Sitemap[number]["lastModified"], path: string): Date | undefined {
   if (!english) return undefined;
-  const date = new Date(english);
+  const story = /^\/reverse-engineering(?:\/([^/]+))?$/.exec(path);
+  const date = story
+    ? new Date(updatedIntroduction(story[1], new Date(english).toISOString().slice(0, 10)))
+    : new Date(english);
   return date >= JA_EDITION_PUBLISHED ? date : undefined;
 }
 
@@ -96,7 +101,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8, images: [site + guideImage(slug).src],
     })),
     { url: `${site}/muse`, lastModified: MUSE_UPDATED, changeFrequency: "weekly", priority: 0.9 },
-    { url: site + "/studio", lastModified: new Date("2026-12-31"), changeFrequency: "monthly", priority: 0.85 },
+    { url: site + "/studio", lastModified: VIEWERS_UPDATED, changeFrequency: "monthly", priority: 0.85 },
     { url: site + "/guides", lastModified: HOME_UPDATED, changeFrequency: "weekly", priority: 0.86 },
     ...guides.map((project) => ({
       url: site + guidePath(project, "en"),
@@ -159,15 +164,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${site}/reverse-engineering`, lastModified: LIBRARY_UPDATED, changeFrequency: "weekly", priority: 0.82 },
     ...allReverseEngineeringExamples().map((record) => ({
       url: `${site}/reverse-engineering/${record.id}`,
-      lastModified: new Date(Math.max(LIBRARY_LAUNCH.getTime(), Date.parse(record.last_verified))),
+      lastModified: latest([LIBRARY_LAUNCH, new Date(storyUpdated(record.id, "teardown", record.last_verified))]),
       changeFrequency: "monthly" as const,
       priority: 0.72,
     })),
     { url: `${site}/firmware`, lastModified: FIRMWARE_UPDATED, changeFrequency: "weekly", priority: 0.82 },
     { url: site + ECHO_HUB_PATHS.en, lastModified: new Date(`${ECHO_HUB_CHECKED}T00:00:00Z`), changeFrequency: "monthly", priority: 0.8 },
-    ...allFirmwareSlugs().map((slug) => ({
-      url: `${site}/firmware/${slug}`,
-      lastModified: FIRMWARE_UPDATED,
+    ...allFirmwarePlaybooks().map((record) => ({
+      url: `${site}/firmware/${record.id}`,
+      lastModified: latest([FIRMWARE_UPDATED, new Date(storyUpdated(record.id, "firmware", record.last_verified))]),
       changeFrequency: "monthly" as const,
       priority: 0.76,
     })),
@@ -206,11 +211,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const onGuideLaunch = ["/", "/guides"].includes(paths.en);
     const displayPage = paths.en === guide || paths.en === "/displays";
     const alternates = { languages: { en: entry.url, ja: site + paths.ja, "x-default": entry.url } };
+    let lastModified = japaneseLastModified(entry.lastModified, paths.en);
+    if (paths.ja === "/ja/resources/muse-on-a-raspberry-pi" || paths.en === stickyGuide || project) {
+      lastModified = entry.lastModified ? new Date(entry.lastModified) : undefined;
+    } else if (onGuideLaunch) lastModified = HOME_UPDATED;
+    else if (displayPage) lastModified = DISPLAYS_UPDATED;
     return [
       { ...entry, alternates },
-      { ...entry, url: site + paths.ja, alternates,
-        lastModified: paths.ja === "/ja/resources/muse-on-a-raspberry-pi" ? entry.lastModified
-          : paths.en === stickyGuide || project ? entry.lastModified : onGuideLaunch ? HOME_UPDATED : displayPage ? DISPLAYS_UPDATED : japaneseLastModified(entry.lastModified),
+      { ...entry, url: site + paths.ja, alternates, lastModified,
         ...(paths.en === stickyGuide ? { images: [site + stickyRender.ja] } : {}),
         ...(paths.en === guide ? { videos: [calendarVideo("ja")] } : {}),
         ...(project ? { videos: [guideVideo(project, "ja")] } : {}),

@@ -15,19 +15,22 @@ function escapeXml(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function entry(kit: KitSitemapEntry, priority: string, japanese = false): string {
+function entry(kit: KitSitemapEntry, priority: string, edition?: "en" | "ja"): string {
   const date = kit.published_at?.slice(0, 10);
   const lastmod = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? `<lastmod>${date}</lastmod>` : "";
-  const url = japanese ? `${SITE_URL}/ja${kitPath(kit.slug)}` : kitUrl(kit.slug);
-  return `<url><loc>${escapeXml(url)}</loc>${lastmod}<changefreq>monthly</changefreq><priority>${priority}</priority></url>`;
+  const en = escapeXml(kitUrl(kit.slug));
+  const ja = escapeXml(`${SITE_URL}/ja${kitPath(kit.slug)}`);
+  const alternates = edition ? Object.entries({ en, ja, "x-default": en })
+    .map(([lang, href]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${href}"/>`).join("") : "";
+  return `<url><loc>${edition === "ja" ? ja : en}</loc>${lastmod}<changefreq>monthly</changefreq><priority>${priority}</priority>${alternates}</url>`;
 }
 
 export function kitsSitemapXml(starters: KitSitemapEntry[], community: KitSitemapEntry[]): string {
   const seeds = new Set(starters.map((kit) => kit.slug));
   const urls = [
-    ...starters.map((kit) => entry(kit, "0.65")),
-    ...starters.filter(kit => kit.slug === JAPANESE_STARTER_SLUG).map(kit => entry(kit, "0.65", true)),
+    ...starters.map((kit) => entry(kit, "0.65", kit.slug === JAPANESE_STARTER_SLUG ? "en" : undefined)),
+    ...starters.filter(kit => kit.slug === JAPANESE_STARTER_SLUG).map(kit => entry(kit, "0.65", "ja")),
     ...community.filter((kit) => !seeds.has(kit.slug)).map((kit) => entry(kit, "0.6")),
   ].join("");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls}</urlset>\n`;
 }

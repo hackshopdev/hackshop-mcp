@@ -1,3 +1,4 @@
+import catalog from "../catalog.json";
 import { createElement } from "../site/node_modules/react";
 import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -107,6 +108,15 @@ describe("Reference links for older devices", () => {
     expect(src.url).toBe(document);
     expect(src.label).toMatch(locale === "ja" ? /Versa.*マニュアル/ : /Versa.*manual/i);
   });
+  it.each(["ja", "en"] as const)("points both the agent and %s reference to the AIDK board schematic", locale => {
+    const id = "beken-bk7258-ai-toy-dev-board";
+    const schematic = "https://docs.riselink.ai/HW/BK7258/AIDK_AI_TOY_DEV_BOARD_SCH.pdf";
+    const links = deviceReference(id, locale)!.sources.filter(x => x.kind === "firmware").map(x => x.url);
+    expect(links).toContain(schematic);
+    expect(links).toContain("https://github.com/meta/muse-gadget-sdk/blob/main/beken/README.md");
+    expect(catalog.find(d => d.id === id)?.firmware_links).toEqual(links);
+  });
+
   it.each(["ja","en"] as const)("describes the first Chromecast's support status before linking to community work in %s", locale => {
     const ref = deviceReference("chromecast-1st-gen",locale)!;
     const links = ref.sources.filter(x => x.kind === "firmware");
