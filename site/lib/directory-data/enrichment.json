@@ -974,7 +974,7 @@
   },
   "gopro-hero4": {
     "brand": "GoPro",
-    "docs": "https://static.gopro.com/content/dam/help/hero4-silver/manuals/UM_H4Silver_ENG_REVA_WEB.pdf",
+    "docs": "https://www.hackshop.dev/build/gopro-hero4#step-research",
     "features": [
       "microphone",
       "battery",
@@ -983,7 +983,7 @@
   },
   "gopro-hero567": {
     "brand": "GoPro",
-    "docs": "https://static.gopro.com/content/dam/help/hero7-black/manuals/HERO7Black_UM_ENG_REVC.pdf",
+    "docs": "https://www.hackshop.dev/build/gopro-hero567#step-research",
     "features": [
       "microphone",
       "display",
@@ -1687,6 +1687,10 @@
       {
         "url": "https://github.com/espressif/esp-bsp/tree/master/bsp/m5stack_core_s3",
         "role": "sdk"
+      },
+      {
+        "url": "https://github.com/m5stack/M5GFX",
+        "role": "driver"
       }
     ],
     "features": [
@@ -1738,6 +1742,10 @@
       {
         "url": "https://github.com/m5stack/M5Unified",
         "role": "sdk"
+      },
+      {
+        "url": "https://github.com/m5stack/M5GFX",
+        "role": "driver"
       }
     ],
     "features": [

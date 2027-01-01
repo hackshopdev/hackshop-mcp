@@ -82,7 +82,29 @@ function reference(record: DiscoveryRecord): DirectoryRecord {
   };
 }
 
+// These public repositories reported isArchived on 2027-01-01. Keep the
+// historical examples accessible and list current project links first.
+const archived = new Set([
+  "https://github.com/Dragon863/EchoCLI",
+  "https://github.com/KCORES/KCORES-5070",
+  "https://github.com/KonradIT/goprowifihack",
+  "https://github.com/LuwuDynamics/rig_puppy",
+  "https://github.com/TheCase/nook-weather",
+  "https://github.com/m5stack/M5Atom",
+  "https://github.com/m5stack/M5AtomS3",
+  "https://github.com/m5stack/M5Core-Ink",
+  "https://github.com/m5stack/M5Core2",
+  "https://github.com/m5stack/M5CoreS3",
+  "https://github.com/m5stack/M5Dial",
+  "https://github.com/pimoroni/hyperpixel4",
+  "https://github.com/toltec-dev/toltec",
+]);
+function reviewed(repos: DirectoryRepo[]) {
+  return repos.map(repo => archived.has(repo.url) ? { ...repo, archived_as_of: "2027-01-01" } : repo)
+    .sort((a, b) => Number(!!a.archived_as_of) - Number(!!b.archived_as_of));
+}
+
 export const records: readonly DirectoryRecord[] = [
   ...catalog.map(buildDevice),
   ...([...robots, ...wearables, ...makergear, ...boards, ...companions, ...optics, ...expansion, ...audio, ...desk, ...variants] as DiscoveryRecord[]).map(reference),
-];
+].map(record => ({ ...record, repos: reviewed(record.repos) }));

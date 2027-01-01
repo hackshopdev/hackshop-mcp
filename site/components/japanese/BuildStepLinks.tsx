@@ -1,4 +1,5 @@
 import type { BuildPlan, BuildPlanStep } from "@/lib/build-plan/types";
+import { cameraManual, referenceTitle } from "@/lib/build-plan/references";
 import { hardwareSteps } from "@/lib/japanese/HardwareSteps";
 import { sellerClick } from "@/lib/ui/nav-analytics";
 import { BuildFileLink } from "./BuildFileLink";
@@ -71,10 +72,16 @@ function reference(link: Link): Reference | null {
       if (pathname.endsWith(".fab.json")) return { href: pathname, title: part + "の造形条件（fab.json）", file: "fab" };
     }
   }
+  const manual = cameraManual(link.url);
+  if (manual) return {
+    href: link.url,
+    title: manual.name + " 取扱説明書",
+    source: (manual.japanese ? "日本語" : "英語") + " PDF · " + hostname,
+  };
   const source = hostname === "github.com" ? "GitHub · " + pathname.split("/").slice(1, 3).join("/") : hostname;
   const number = link.label.match(/^Firmware reference (\d+)$/)?.[1];
   const title = link.label.endsWith(" terms") ? "SDK の利用条件（英語）"
-    : labels[link.label] ?? (number ? number + " · " : "") + sourceType(url);
+    : labels[link.label] ?? referenceTitle(link.url, "ja") ?? (number ? number + " · " : "") + sourceType(url);
   const installer = link.label === "Install from your browser (web flasher)" || link.label === "Web installer";
   return { href: link.url, title, source, installer };
 }
@@ -97,7 +104,8 @@ function references(plan: BuildPlan, step: BuildPlanStep): Reference[] {
     if (!refs.has(ref.href)) refs.set(ref.href, ref);
   }
   // Keep safety notes and source documentation ahead of installer links.
-  return [...refs.values()].sort((a, b) => Number(!!a.installer) - Number(!!b.installer));
+  const rank = (ref: Reference) => ref.installer ? 1 : cameraManual(ref.href)?.japanese ? -1 : 0;
+  return [...refs.values()].sort((a, b) => rank(a) - rank(b));
 }
 
 export function BuildStepLinks({ plan, step, saved = false }: { plan: BuildPlan; step: BuildPlanStep; saved?: boolean }) {

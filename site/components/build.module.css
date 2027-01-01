@@ -154,6 +154,12 @@
   font-size: 12px;
 }
 
+.linkRow .smallButton {
+  min-height: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .dangerButton {
   border: 1px solid var(--danger);
   background: transparent;
