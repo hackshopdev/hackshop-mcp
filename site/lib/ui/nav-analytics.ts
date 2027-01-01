@@ -1,4 +1,5 @@
 import { guideShortcuts } from "../japanese/guide-shortcuts";
+import { isGuidePart } from "../robot-guides/offers";
 
 // Events for site navigation and missing pages. Pure logic: the caller passes
 // `track` from lib/analytics as `send` (see lib/uses/analytics.ts for the same
@@ -108,6 +109,7 @@ const RETAILERS = new Map(Object.entries({
   "aipi.com": "aipi", "home-assistant.io": "home_assistant",
   "lilygo.cc": "lilygo", "pishop.us": "pishop", "walmart.com": "walmart", "itead.cc": "itead",
   "shop.geekmagic.cc": "geekmagic", "ulanzi.com": "ulanzi", "clockworkpi.com": "clockworkpi",
+  "openscan.eu": "openscan",
 }));
 
 export function sellerClick(href: string, pathname: string, device?: string | null) {
@@ -118,6 +120,7 @@ export function sellerClick(href: string, pathname: string, device?: string | nu
     if (!seller || /^\/(wiki|blog|learn|docs|documentation|help|support|community|tutorials?|downloads?)(\/|$)/i.test(url.pathname)) return null;
     if ((seller === "raspberry_pi" || seller === "aipi") && !url.pathname.startsWith("/products/")) return null;
     if (seller === "home_assistant" && !/^\/voice-pe\/?$/.test(url.pathname)) return null;
+    if (seller === "openscan" && url.pathname !== "/products/openscan-mini") return null;
     const ja = /^\/ja(?:\/|$)/.test(pathname);
     const section = pathname.split("/")[ja ? 2 : 1];
     return {
@@ -137,7 +140,7 @@ export function sellerOffer(element: AttributeReader, pathname: string): Propert
   const device = element.getAttribute("data-shop-device");
   const part = element.getAttribute("data-shop-part");
   const kind = element.getAttribute("data-shop-kind");
-  if (part && (!KIT_PARTS.has(part) || device || kind !== "part")) return null;
+  if (part && ((!KIT_PARTS.has(part) && !isGuidePart(pathname, part)) || device || kind !== "part")) return null;
   const seller = sellerClick(href, pathname, device);
   if (!seller) return null;
   const props: Properties = { ...seller };

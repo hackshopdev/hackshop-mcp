@@ -81,7 +81,8 @@ describe("standalone guide viewer", () => {
       expect(labels(drawing), step.plate).toEqual(labels(parse(book.sheets[step.plate])));
       if (index < 9) click("next");
     }
-    expect(get("next").textContent).toContain("英語");
+    expect(get("next").textContent).toContain("実験へ");
+    expect(get("next").textContent).not.toContain("英語");
   });
 
   it.each(projects)("keeps %s engineering legends readable without requiring English", async slug => {
@@ -121,11 +122,40 @@ describe("standalone guide viewer", () => {
     expect(get("count").textContent).toMatch(/^1 \/ /);
   });
 
-  it("explains the English simulation and unverified status on direct embedded visits", async () => {
+  it("keeps physical limitations and the English input requirement on direct embedded visits", async () => {
     const { get } = await viewer("camera-rover", true, "#simulate");
     expect(get("lab").hidden).toBe(false);
-    expect((get("labNotice")?.textContent ?? "")).toContain("英語");
+    expect(get("labNotice").textContent).toContain("英語入力");
+    expect(get("lab").getAttribute("title")).toBe("物理シミュレーション");
     expect((get("labNotice")?.textContent ?? "")).toContain("実機");
     expect(get("labNotice").hidden).toBe(false);
+  });
+
+  it("allows an in-place retry if the lab download fails", async () => {
+    const { get, click } = await viewer("camera-rover");
+    vi.stubGlobal("fetch", async () => new Response(null, { status: 503 }));
+    await click("sim");
+    expect(get("wait").textContent).toContain("読み込めませんでした");
+    expect(get("lab").hidden).toBe(true);
+    expect(get("retryLab").hidden).toBe(false);
+    vi.stubGlobal("fetch", async () => new Response(gzipSync("<p>Ready</p>")));
+    await click("retryLab");
+    expect(get("lab").src).toMatch(/^blob:/);
+    expect(get("retryLab").hidden).toBe(true);
+    URL.revokeObjectURL(get("lab").src.split("#")[0]);
+  });
+
+  it("ignores a late download failure after the reader returned to the guide", async () => {
+    const { get, click } = await viewer("twin-arm-table");
+    let fail: (error: Error) => void = () => {};
+    vi.stubGlobal("fetch", () => new Promise((_, reject) => { fail = reject; }));
+    const pending = click("sim");
+    expect(get("wait").hidden).toBe(false);
+    click("back");
+    fail(new Error("offline"));
+    await pending;
+    for (const id of ["wait", "retryLab", "labNotice", "lab"]) {
+      expect(get(id).hidden, id).toBe(true);
+    }
   });
 });

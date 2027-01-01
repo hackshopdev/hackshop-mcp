@@ -36,9 +36,14 @@ for (const slug of ["3d-scanner", "plant-caretaker", "voice-assistant", "trackin
     const original = JSON.parse(html.match(/<script id="book" type="application\/json">(.+?)<\/script>/s)[1]);
     assert.equal(original.slug.toLowerCase(), slug);
     assert.deepEqual(original.steps, guide.steps);
+    // Carry the dated seller notes from the web guide into both live viewers.
+    original.parts = guide.parts;
     const subject = slug === "camera-rover" ? "iRobot Create 3 + Pixel 3a" : "SO-ARM101";
     const translated = await japaneseEdition({ ...guide, slug, subject, prints: [] }, guide, {});
-    const japanese = { ...original, ...translated, slug: original.slug };
+    // The two self-contained physics labs share their original models and code.
+    // Only the Japanese viewer needs the display labels for the embedded lab.
+    const labCopy = JSON.parse(source(slug + ".lab-ja.json"));
+    const japanese = { ...original, ...translated, slug: original.slug, labCopy };
     writeFileSync(resolve(folder, "viewer.html"), render(original, false));
     writeFileSync(resolve(folder, "viewer.ja.html"), render(japanese, true));
   }

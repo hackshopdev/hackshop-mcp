@@ -221,6 +221,13 @@
   margin-bottom: 12px;
   color: var(--dim);
 }
+.heading .pair {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  margin-top: 6px;
+}
 .heading a,
 .links a,
 .stage a {
