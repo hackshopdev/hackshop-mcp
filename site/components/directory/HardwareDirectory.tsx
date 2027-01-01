@@ -15,6 +15,7 @@ import { GadgetWall } from "../gadget-wall/GadgetWall";
 import { useDeviceInterests } from "../device-interest/useDeviceInterests";
 import { SharePublic } from "../SharePublic";
 import { LanguageSwitchLink } from "../lang/LanguageSwitchLink";
+import { usePublishDirectoryLanguage } from "../lang/DirectoryLanguage";
 import { DeviceCompare } from "./DeviceCompare";
 import { DeviceSheet } from "./DeviceSheet";
 import s from "./directory.module.css";
@@ -107,6 +108,8 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
   }, [publicGridCount, filtered, locale]);
   const share = root + "/gadgets" + (comparing ? "#compare=" + shown.join(",") : current ? "#view=" + id : "");
   const otherLocale = ja ? "en" : "ja";
+  const gridTranslation = classic ? null : publicDirectoryPath(otherLocale, filter, mode, [], !!privateView);
+  usePublishDirectoryLanguage(gridTranslation);
   const translation = open ? publicDirectoryPath(otherLocale,filter,mode,shown,!!privateView) : null;
 
   useEffect(() => {
@@ -266,6 +269,9 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
       {classic ? <button className={s.return} type="button" onClick={() => setClassic(false)}>
         ← {ja ? "図鑑に戻る" : "Back to directory"}
       </button> : <>
+      {gridTranslation && <LanguageSwitchLink className={s.gridLanguage} to={otherLocale} href={gridTranslation}>
+        {ja ? "EN" : "日本語"}
+      </LanguageSwitchLink>}
       <button className={s.linksToggle} type="button" aria-controls="directory-links" aria-expanded={linksOpen}
         aria-label={ja ? "図鑑の関連リンク" : "More directory links"} onClick={() => setLinksOpen(!linksOpen)}>
         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">

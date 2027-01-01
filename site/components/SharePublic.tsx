@@ -17,6 +17,7 @@ export function SharePublic({ path, label, className }: { path: string; label?: 
       <button
         className={className ?? styles.button}
         data-public-share={target.surface}
+        data-copied={result === "copied" || undefined}
         type="button"
         disabled={result === "pending"}
         onClick={async () => {

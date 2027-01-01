@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { japaneseTwinPath, LANGUAGE_COOKIE, rememberLanguage } from "@/lib/lang/japanese-redirect";
 import styles from "./JapaneseBanner.module.css";
+import { useDirectoryLanguage } from "./DirectoryLanguage";
 
 const DISMISSED_KEY = "hackshop_ja_banner_dismissed";
 
@@ -27,6 +28,7 @@ export function shouldOfferJapanese({ languages, cookie, dismissed }: {
 export function JapaneseBanner() {
   const pathname = usePathname();
   const twin = japaneseTwinPath(pathname);
+  const alternate = useDirectoryLanguage(twin);
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -49,7 +51,7 @@ export function JapaneseBanner() {
   return (
     <aside className={styles.banner} lang="ja" aria-label="日本語版のご案内">
       <span>このページには日本語版があります。</span>
-      <Link href={`${twin}${search}`} hrefLang="ja" className={styles.link} prefetch={false}
+      <Link href={alternate ?? `${twin}${search}`} hrefLang="ja" className={styles.link} prefetch={false}
         onClick={() => rememberLanguage("ja")}>
         日本語で読む →
       </Link>

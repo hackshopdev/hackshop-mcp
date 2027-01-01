@@ -9,6 +9,21 @@ import { EXPLODED_MODELS, getBoardModel } from "@/lib/models/boards";
 import { DEFAULT_DRAWING, drawingParts, projectDrawing } from "@/lib/models/drawing";
 
 describe("board line drawings", () => {
+  it.each([true, false])("switches languages with only a real, highlighted part in the address (ja=%s)", ja => {
+    const model = getBoardModel("brilliant-labs-halo")!;
+    const root = (ja ? "" : "/ja") + "/models/" + model.deviceId;
+    const switcher = (selectedId: string | null) => {
+      const html = renderToStaticMarkup(createElement(BoardDrawingDialog, {
+        model, ja, initial: { ...DEFAULT_DRAWING, selectedId }, onClose() {},
+      }));
+      return html.match(/<a [^>]*data-language-switch="(ja|en)"[^>]*>/)?.[0];
+    };
+    expect(switcher("microdisplay")).toContain(`href="${root}#drawing=microdisplay"`);
+    expect(switcher("microdisplay")?.toLowerCase()).toContain(`hreflang="${ja ? "en" : "ja"}"`);
+    expect(switcher(null)).toContain(`href="${root}#drawing"`);
+    expect(switcher("out-of-scope?secret")).toContain(`href="${root}#drawing"`);
+  });
+
   it.each(EXPLODED_MODELS)("fits and indexes the parts of $deviceId at multiple angles and spacings", (model) => {
     const included = model.parts.filter((part) => !part.external && !part.stl);
     const before = JSON.stringify(model);

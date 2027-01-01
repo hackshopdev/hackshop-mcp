@@ -35,11 +35,38 @@
   background: var(--hs-panel);
 }
 
-.sharing { margin-inline-start: auto; }
+.top .language {
+  display: inline-flex;
+  margin-inline-start: auto;
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  color: var(--hs-accent-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.sharing { flex-shrink: 0; }
 .sharing button { white-space: nowrap; }
+.top:has(.sharing input) { flex-wrap: wrap; }
+.top:has(.sharing input) h2 { flex: 1 1 0; min-width: 0; }
+.top:has(.sharing input) .sharing { order: 1; width: 100%; }
+.sharing:has(input) > span { width: 100%; flex-wrap: nowrap; }
+.sharing input { flex: 1; min-width: 0; }
 @media (max-width: 540px) {
-  .top { gap: 8px; }
-  .sharing button { padding: 6px 8px; gap: 5px; font-size: 14px; }
+  .top { gap: 6px; }
+  .sharing button { padding: 6px; min-width: 44px; font-size: 14px; }
+  .sharing button[data-copied] svg { display: none; }
+  .sharing button[data-copied] span { max-width: 52px; font-size: 12px; line-height: 1.2; white-space: normal; }
+  .sharing button:not([data-copied]) span[role=status] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .top > .button { padding-inline: 10px; }
   .top h2 { font-size: 14px; }
 }
