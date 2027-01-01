@@ -39,12 +39,13 @@ async function raster(svg: Blob) {
 }
 
 export function BoardDrawingDialog({
-  model, ja, initial = DEFAULT_DRAWING, onClose,
+  model, ja, initial = DEFAULT_DRAWING, onClose, onHighlight,
 }: {
   model: BoardModel;
   ja: boolean;
   initial?: DrawingPose;
   onClose: () => void;
+  onHighlight?: (id: string | null) => void;
 }) {
   const parts = drawingParts(model);
   const [pose, setPose] = useState<DrawingPose>(initial);
@@ -69,6 +70,7 @@ export function BoardDrawingDialog({
   }, []);
 
   function update(change: Partial<DrawingPose>) {
+    if (change.selectedId !== undefined) onHighlight?.(change.selectedId);
     setStatus("");
     setPose((current) => ({ ...current, ...change }));
   }
@@ -166,6 +168,7 @@ export function BoardDrawingDialog({
         </label>
         <button className={styles.button} type="button" onClick={() => {
           setPose(initial);
+          onHighlight?.(initial.selectedId);
           setStatus("");
         }}>
           {ja ? "リセット" : "Reset"}

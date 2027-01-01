@@ -6,6 +6,7 @@ import BenchViewer from "@/components/bench/BenchViewer";
 import GalleryTools from "@/components/bench/GalleryTools";
 import { Box3, BoxGeometry, Group, Mesh, PerspectiveCamera, type WebGLRenderer } from "three";
 import { ExplodedViewer } from "@/components/exploded/ExplodedViewer";
+import { BoardDrawingButton } from "@/components/exploded/BoardDrawingButton";
 import { m5StickS3 } from "@/lib/models/boards/m5stack-sticks3";
 import { resolveObjectURL } from "node:buffer";
 
@@ -36,6 +37,7 @@ class Surface extends EventTarget {
   get options() { return this.children; }
   open = false;
   showModal() { this.open = true; }
+  focus() {}
   close() { this.open = false; }
   closest(selector: string) { return this.tagName === selector.toUpperCase() ? this : null; }
   getBoundingClientRect() { return { width: 320, height: 320, top: 0, left: 0 }; }
@@ -74,11 +76,18 @@ vi.mock("@/lib/models/studio", () => ({
 let root: Root;
 let download: Blob | undefined;
 let webgl = true;
-function mount(view: ReturnType<typeof createElement>) {
+function mount(view: ReturnType<typeof createElement>, start = "/gallery") {
   const host = new Surface("div");
-  vi.stubGlobal("window", {
-    location: { pathname: "/gallery" }, HTMLIFrameElement: class {}, matchMedia: () => ({ matches: true }), clearTimeout, setTimeout,
-  });
+  const location = new URL(start, "https://www.hackshop.dev");
+  const history = {
+    state: { keep: "navigation" },
+    replaceState: vi.fn((state, _title, href) => { history.state = state; location.href = new URL(href,location).href; }),
+    pushState: vi.fn((state, _title, href) => { history.state = state; location.href = new URL(href,location).href; }),
+    back: vi.fn(),
+  };
+  vi.stubGlobal("window", Object.assign(new EventTarget(), {
+    location, history, HTMLIFrameElement: class {}, matchMedia: () => ({ matches: true }), clearTimeout, setTimeout,
+  }));
   vi.stubGlobal("Element", Surface);
   vi.stubGlobal("document", Object.assign(new EventTarget(), {
     documentElement: new Surface("html"),
@@ -198,6 +207,65 @@ describe("drawing spacing", () => {
     await vi.waitFor(() => expect(host.testId("board-drawing-dialog")?.open).toBe(true));
     expect(host.testId("board-drawing-spacing").attrs["aria-valuetext"]).toBe(spacing);
   });
+});
+
+describe("drawing links", () => {
+  function change(host: Surface, value: string) {
+    const select = host.testId("board-drawing-part");
+    Object.assign(select, { value });
+    host.dispatchTo(select, "change");
+  }
+  async function waitForDrawing(host: Surface) {
+    await vi.waitFor(() => expect(host.testId("board-drawing-dialog")?.open).toBe(true));
+  }
+  it.each(["", "/ja"])("keeps the browser and the highlighted part together on %s/models", async base => {
+    const path = base + "/models/m5stack-sticks3?qa=1";
+    const host = mount(createElement(BoardDrawingButton, { model: m5StickS3, ja: !!base }), path + "#drawing=front-button");
+    await waitForDrawing(host);
+    change(host, "lcd");
+    expect(window.location.href).toBe("https://www.hackshop.dev" + path + "#drawing=lcd");
+    expect(window.history.state).toEqual({keep:"navigation"});
+    change(host, "");
+    expect(window.location.hash).toBe("#drawing");
+    expect(window.history.pushState).not.toHaveBeenCalled();
+    const reset = host.all().find(node => node.tagName === "BUTTON" && node.textContent === (base ? "リセット" : "Reset"))!;
+    host.dispatchTo(reset, "click");
+    expect(window.location.hash).toBe("#drawing=front-button");
+  });
+  it("makes the Back button close a manually opened drawing and handles Forward", async () => {
+    const host = mount(createElement(BoardDrawingButton, { model: m5StickS3, ja:false }), "/models/m5stack-sticks3");
+    host.dispatchTo(host.testId("board-drawing-open"), "click");
+    await waitForDrawing(host);
+    expect(window.history.pushState).toHaveBeenCalledOnce();
+    expect(window.location.hash).toBe("#drawing");
+    change(host, "lcd");
+    expect(window.history.pushState).toHaveBeenCalledOnce();
+    window.location.hash = "";
+    flushSync(() => window.dispatchEvent(new Event("hashchange")));
+    await vi.waitFor(() => expect(host.testId("board-drawing-dialog")).toBeUndefined());
+    window.location.hash = "#drawing=lcd";
+    window.dispatchEvent(new Event("hashchange"));
+    await waitForDrawing(host);
+    expect(host.all().some(el => el.tagName === "STRONG" && el.textContent === m5StickS3.parts.find(p => p.id === "lcd")?.name)).toBe(true);
+  });
+  it("recognizes another valid part on the same page without keeping stale selection", async () => {
+    const host = mount(createElement(BoardDrawingButton, { model: m5StickS3, ja:false }), "/models/m5stack-sticks3#drawing=front-button");
+    await waitForDrawing(host);
+    window.location.hash = "#drawing=lcd";
+    flushSync(() => window.dispatchEvent(new Event("hashchange")));
+    await vi.waitFor(() => expect(host.all().some(el => el.tagName === "STRONG" && el.textContent === m5StickS3.parts.find(p => p.id === "lcd")?.name)).toBe(true));
+  });
+  it.each(["/gallery#view=m5stack-sticks3", "/models/m5stack-sticks3#sources", "/studio"])(
+    "leaves a host page and unrelated fragments alone at %s", async path => {
+      const host = mount(createElement(BoardDrawingButton, { model: m5StickS3, ja:false }), path);
+      host.dispatchTo(host.testId("board-drawing-open"), "click");
+      await waitForDrawing(host);
+      change(host, "lcd");
+      expect(window.location.href).toBe("https://www.hackshop.dev" + path);
+      expect(window.history.pushState).not.toHaveBeenCalled();
+      expect(window.history.replaceState).not.toHaveBeenCalled();
+    }
+  );
 });
 
 describe("exploded model selection", () => {
