@@ -8,6 +8,7 @@ import { editorialPosts } from "@/lib/editorial";
 import { japaneseOriginals } from "@/lib/japanese/originals";
 import { TOOLS } from "@/lib/tools/catalog";
 import { newDevices } from "@/lib/directory";
+import { directoryShareImage } from "@/lib/gadget-wall/social";
 import { EXPLODED_MODELS } from "@/lib/models/boards";
 import { embodimentRecipeSlugs } from "@/lib/embodiment-recipes";
 import { communityEditorialEntries } from "@/lib/community/editorial";
@@ -124,7 +125,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: site + "/gallery", lastModified: MODELS_UPDATED, changeFrequency: "weekly", priority: 0.8 },
     { url: site + "/devices", lastModified: latest(devices.values()), changeFrequency: "weekly", priority: 0.8 },
     { url: site + "/gadgets", lastModified: latest(devices.values()), changeFrequency: "weekly", priority: 0.8,
-      images: [site + "/gadgets/share.jpg"] },
+      images: [site + directoryShareImage("en").url] },
     { url: site + "/new", lastModified: latest([new Date(newestAdded()), new Date("2026-12-31")]), changeFrequency: "weekly", priority: 0.6 },
     ...deviceIds.map(id => ({
       url: site + "/devices/" + id, lastModified: devices.get(id), changeFrequency: "weekly" as const, priority: 0.65,
@@ -229,6 +230,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return [
       { ...entry, alternates },
       { ...entry, url: site + paths.ja, alternates, lastModified,
+        ...(paths.en === "/gadgets" ? { images: [site + directoryShareImage("ja").url] } : {}),
         ...(paths.en === stickyGuide ? { images: [site + stickyRender.ja] } : {}),
         ...(paths.en === guide ? { videos: [calendarVideo("ja")] } : {}),
         ...(project ? { videos: [guideVideo(project, "ja")] } : {}),
