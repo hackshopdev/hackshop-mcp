@@ -1,5 +1,6 @@
 import { wallFilters, WALL_PATH, WALL_PICTURE, WALL_SHEET } from "@/lib/gadget-wall";
 import type { WallLocale } from "@/lib/gadget-wall/types";
+import { directoryFacets } from "@/lib/directory-facets";
 import { directoryCards } from "@/lib/directory-cards";
 import { japaneseTitle } from "@/lib/japanese/metadata";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -34,7 +35,15 @@ export function GadgetWallPage({ locale }: { locale: WallLocale }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <HardwareDirectory title={COPY[locale].heading} items={items} filters={wallFilters(locale)} picture={WALL_PICTURE} sheet={WALL_SHEET} locale={locale} />
+      <HardwareDirectory
+        title={COPY[locale].heading}
+        items={items}
+        options={directoryFacets(items, locale)}
+        filters={wallFilters(locale)}
+        picture={WALL_PICTURE}
+        sheet={WALL_SHEET}
+        locale={locale}
+      />
     </>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { cleanIds, directoryResults, resetFilter, specialties, type DirectoryCard, type DirectoryFilter } from "@/lib/directory-ui";
-import { featureKey, featureLabel } from "@/lib/directory-labels";
+import type { DirectoryOptions } from "@/lib/directory-facets";
+import { featureLabel } from "@/lib/directory-labels";
 import { readFilters, toggle } from "@/lib/gadget-wall/filter";
 import type { WallFilter, WallLocale } from "@/lib/gadget-wall/types";
 import { track } from "@/lib/analytics";
@@ -24,17 +25,6 @@ const fields = ["category","form","brand","chip","feature","budget"] as const;
 const sorts = ["","az","price","high","recent","repos"];
 const queryFields = [...fields, "kind","sort"] as const;
 
-function facets(items: DirectoryCard[], locale: WallLocale) {
-  const choices = (pairs: Array<[string,string]>) => Array.from(new Map(pairs)).sort((a,b) => a[1].localeCompare(b[1], "en", { numeric: true }));
-  return {
-    brand: choices(items.map(d => [d.brand,d.brand])),
-    form: choices(items.map(d => [d.form,d.formLabel])),
-    category: choices(items.map(d => [d.category,d.categoryLabel])),
-    chip: choices(items.flatMap(d => d.chip ? [[d.chip,d.chip]] : [])),
-    feature: choices(items.flatMap(d => d.features.map(f => [featureKey(f),featureLabel(f,locale)] as [string,string]))),
-    budget: ["25","50","100","200","500","1000","2000"].map(n => [n,"$"+n]),
-  };
-}
 function spin(event: PointerEvent<HTMLAnchorElement>, id: string) {
   if (event.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
   const strip = event.currentTarget.querySelector<HTMLElement>("[data-spin]");
@@ -46,8 +36,8 @@ function spin(event: PointerEvent<HTMLAnchorElement>, id: string) {
   strip.style.backgroundPositionX = (100 * frame / 11) + "%";
   strip.style.opacity = "1";
 }
-type Props = { title: string; locale: WallLocale; items: DirectoryCard[]; filters: WallFilter[]; picture: string; sheet: { cols: number; rows: number } };
-export function HardwareDirectory({ locale, title, items, filters, picture, sheet }: Props) {
+type Props = { title: string; locale: WallLocale; items: DirectoryCard[]; options: DirectoryOptions; filters: WallFilter[]; picture: string; sheet: { cols: number; rows: number } };
+export function HardwareDirectory({ locale, title, items, options, filters, picture, sheet }: Props) {
   const ja = locale === "ja";
   const root = ja ? "/ja" : "";
   const l = copy[locale];
@@ -59,12 +49,12 @@ export function HardwareDirectory({ locale, title, items, filters, picture, shee
   const [selected, setSelected] = useState<string[]>([]);
   const [shown, setShown] = useState<string[]>([]);
   const [limit, setLimit] = useState(false);
+  const filterStart = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const grid = useRef<HTMLUListElement>(null);
   const gridReported = useRef(false);
   const initialFocus = useRef<HTMLElement | null>(null);
   const { choices, unavailable, loading, retry } = useDeviceInterests();
-  const options = useMemo(() => facets(items,locale), [items,locale]);
   const wall = useMemo(() => items.flatMap(d => d.legacy ? [d.legacy] : []), [items]);
   const filtered = useMemo(() => directoryResults(items, query, filter), [items, query, filter]);
   const results = privateView ? filtered.filter(item => choices.get(item.id) === privateView) : filtered;
@@ -128,7 +118,17 @@ export function HardwareDirectory({ locale, title, items, filters, picture, shee
     if (comparing && !privateView) track("directory_comparison_opened", { count: shown.length, locale });
   }, [id, open, current, comparing, shown.length, locale, privateView]);
 
+  // The toolbar sticks while its panel and the first row scroll away.
+  // Move only for a direct choice so Back can restore the reader's place.
+  function revealStart(force = false) {
+    const start = filterStart.current;
+    if (!start || (!force && start.getBoundingClientRect().top >= 0)) return;
+    requestAnimationFrame(() => {
+      if (start.isConnected) start.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+  }
   function refresh(patch: Partial<DirectoryFilter>, all = false) {
+    if (!more || all || "kind" in patch || "sort" in patch) revealStart();
     const next = all ? resetFilter : { ...filter, ...patch };
     setFilter(next);
     const url = new URL(location.href);
@@ -169,11 +169,17 @@ export function HardwareDirectory({ locale, title, items, filters, picture, shee
     if (e.metaKey || e.altKey || e.shiftKey || e.ctrlKey) return;
     e.preventDefault(); view([value]);
   }
+  const filterLabel = (ja ? "絞り込み" : "Filters") + (extra ? " · " + extra : "");
+  const resultLabel = privateView && (loading || unavailable)
+    ? (ja ? "閉じる" : "Close")
+    : results.length === 0
+      ? (ja ? "該当なし" : "No matches")
+      : (ja ? `${results.length}件を見る` : `Show ${results.length}`);
   const compareLabel = ja ? "比較" : "Compare";
   const clear = ja ? "リセット" : "Clear";
   const limitCopy = ja ? "比較できるのは3機種までです。" : "Remove a device to compare a different one.";
   const myFilters = (["own","want"] as const).map(k => <button type="button" key={k} data-private="" className="ph-no-capture ph-mask" aria-pressed={privateView === k}
-    onClick={() => { setPrivate(privateView === k ? "" : k); if (filter.kind) refresh({kind:""}); }}>
+    onClick={() => { setPrivate(privateView === k ? "" : k); if (filter.kind) refresh({kind:""}); else if (!more) revealStart(); }}>
     {k === "own" ? (ja ? "持っている" : "I own") : (ja ? "ほしい" : "I want")}</button>);
   const reset = <button type="button" className={s.clear} onClick={() => refresh({},true)}>{ja ? "絞り込みを解除" : "Clear filters"}</button>;
   const box = <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"><path d="m10 1.5 8 4.7v8.1l-8 4.2-8-4.2V6.2zM2 6.2l8 4.5 8-4.5m-8 4.5v7.8"/></svg>;
@@ -192,16 +198,19 @@ export function HardwareDirectory({ locale, title, items, filters, picture, shee
       </div>
     </div>
     {classic ? <GadgetWall items={wall} filters={filters} picture={picture} sheet={sheet} locale={locale} /> : <>
+    <div ref={filterStart} aria-hidden="true" />
     <section className={s.tools} aria-label={ja ? "機器を探す" : "Find hardware"}>
       <div className={s.toolsRow}>
         <label className={s.find}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" strokeWidth="2" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
           <input type="search" value={query} autoComplete="off" className="ph-no-capture ph-mask" data-private=""
             placeholder={ja ? "機種名・型番・チップ" : "Model, brand or chip"}
-            aria-label={ja ? "機器を検索" : "Search hardware"} maxLength={120} onChange={e => setQuery(e.target.value)} />
+            aria-label={ja ? "機器を検索" : "Search hardware"} maxLength={120} onChange={e => { setQuery(e.target.value); revealStart(); }} />
         </label>
-        <button type="button" className={s.options} aria-expanded={more} aria-controls="more-hardware" onClick={() => setMore(!more)}>
+        <button type="button" className={more && privateView ? s.options + " ph-no-capture ph-mask" : s.options}
+          aria-expanded={more} aria-controls="more-hardware"
+          onClick={() => { setMore(!more); revealStart(true); }}>
           <svg width="18" height="18" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M2 6h8m4 0h4M2 14h4m4 0h8"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></svg>
-          {ja ? "絞り込み" : "Filters"}{extra ? " · "+extra : ""}</button>
+          {more ? resultLabel : filterLabel}</button>
         <select value={filter.sort} aria-label={ja ? "並べ替え" : "Sort devices"} onChange={e => refresh({sort:e.target.value})}>
           {sorts.map((k,i) => <option value={k} key={k}>{l.sort[i]}</option>)}
         </select>
