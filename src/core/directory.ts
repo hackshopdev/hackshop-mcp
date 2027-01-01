@@ -62,7 +62,7 @@ export interface DirectoryEntry {
   hasExploded: boolean;
   diagram?: DirectoryDiagram;
   urls: {
-    profile: string; profileJa: string; gallery: string | null; model: string | null;
+    profile: string; profileJa: string; gallery: string | null; model: string | null; rotation: string | null;
     exploded: string | null; drawing: string | null; build: string | null; plan: string | null;
   };
 }
@@ -88,6 +88,9 @@ export function directoryEntries(): readonly DirectoryEntry[] {
         profile: host + profile, profileJa: host + "/ja" + profile,
         gallery: r.hasModel ? host + "/gallery#view=" + id : null,
         model: r.hasModel ? host + "/" + modelRoot + "/model.glb" : null,
+        // The build gallery requires a turntable for every build, even when its
+        // interactive model comes from a separate bench project.
+        rotation: build ? host + "/renders/" + id + "/turntable.mp4" : null,
         exploded, drawing: exploded ? exploded + "#drawing" : null,
         build, plan: build ? build + "/plan.json" : null,
       },

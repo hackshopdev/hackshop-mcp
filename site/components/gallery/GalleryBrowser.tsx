@@ -62,7 +62,7 @@ function Inspector({ item, locale, close }: { item: GalleryItem; locale: Gallery
           <Link href={base + "/devices/" + item.id}>{ja ? "機器の詳細" : "Device profile"} ↗</Link>
           {item.guide && <Link href={base + "/reverse-engineering/" + item.guide}>{ja ? "工作ガイド" : "Build guide"} ↗</Link>}
           <a href={item.image}>{ja ? "画像を原寸で開く" : "Open full-size image"} ↗</a>
-          {item.model && <a href={item.model} download onClick={() => track("project_model_downloaded", {device_id: item.id, cta_surface: "gallery", locale})}>
+          {item.model && <a href={item.model} download={"hackshop-" + item.id + ".glb"} onClick={() => track("project_model_downloaded", {device_id: item.id, cta_surface: "gallery", locale})}>
             {ja ? "GLBを保存" : "Download GLB"} ↓</a>}
           {item.source && <a href={item.source}>{ja ? "モデルの参考資料" : "Model reference"} ↗</a>}
           <ShareGallery locale={locale} title={item.name} id={item.id} />

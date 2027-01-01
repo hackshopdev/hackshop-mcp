@@ -117,7 +117,16 @@ describe.each(["en", "ja"] as const)("browse and compare in %s", locale => {
         item, items: cards, locale, compare: null, onOpen: () => {}, close: () => {}, privateView: false,
       }));
       expect(html).toContain('href="' + path + '"');
+      expect(html).toContain('download="hackshop-' + id + '.glb"');
     }
+  });
+
+  it("links directly to the localized set of devices with a rotation", () => {
+    const filter = { ...resetFilter, kind: "rotation" };
+    const ids = directoryResults(cards, "", filter).map(d => d.id);
+    expect(ids).toEqual(cards.filter(d => d.build).map(d => d.id));
+    expect(publicDirectoryPath(locale, filter, "cards", [], false)).toBe(base + "/gadgets?kind=rotation");
+    expect(renderToStaticMarkup(createElement(GadgetWallPage, { locale }))).toContain(base ? "回転動画" : "Rotations");
   });
 
   it("offers an inline rotation for supported devices without loading a clip on open", () => {
@@ -131,6 +140,7 @@ describe.each(["en", "ja"] as const)("browse and compare in %s", locale => {
         expect(html).toMatch(/<button[^>]*data-play-rotation/);
         expect(html).toContain(locale === "ja" ? "回転動画を再生" : "Play rotation");
         expect(html).toContain('href="/renders/' + id + '/turntable.mp4"');
+        expect(html).toContain('download="hackshop-' + id + '-rotation.mp4"');
       } else {
         expect(html).not.toMatch(/data-play-rotation|\.mp4/);
       }

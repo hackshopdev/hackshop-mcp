@@ -36,7 +36,7 @@ const reference: directory.DirectoryEntry = {
   urls: {
     profile: "https://www.hackshop.dev/devices/m5stack-sticks3-x",
     profileJa: "https://www.hackshop.dev/ja/devices/m5stack-sticks3-x",
-    gallery: null, model: null, exploded: null, drawing: null, build: null, plan: null,
+    gallery: null, model: null, rotation: null, exploded: null, drawing: null, build: null, plan: null,
   },
 };
 
@@ -124,6 +124,37 @@ describe("public directory API", () => {
       }
     }
     expect(await (await detail(device.id, "?qa=1")).json()).toEqual(directoryDetail(device));
+  });
+
+  it("offers only playable rotations, including the counter with its separate GLB path", async () => {
+    const dataset = entries.map(directoryDetail);
+    const clips = dataset.filter(d => d.has_rotation);
+    expect(clips.map(d => d.id)).toEqual(entries.filter(d => d.support === "build").map(d => d.id));
+    for (const d of clips) {
+      const path = "/renders/" + d.id + "/turntable.mp4";
+      expect(d.urls.rotation).toBe("https://www.hackshop.dev" + path);
+      expect(readFileSync("site/public" + path).toString("ascii", 4, 8)).toBe("ftyp");
+    }
+    const clip = "https://www.hackshop.dev/renders/m5stack-stopwatch/turntable.mp4";
+    expect(await (await detail("m5stack-stopwatch.md")).text()).toContain(clip);
+    expect(await (await detail("brilliant-labs-halo.md")).text()).not.toContain("turntable.mp4");
+    expect(dataset.find(d => d.id === "brilliant-labs-halo")?.urls.rotation).toBeNull();
+    expect(await markdown().text()).toContain("has_rotation");
+  });
+
+  it("filters featured rotations consistently in the public API and both MCP tools", async () => {
+    const run = createToolRunner({ devices: ctx.catalog, platforms: ctx.platforms });
+    for (const flag of [true, false]) {
+      const args = { has_rotation: flag, limit: 4 };
+      const page = await search(new Request(base + "?has_rotation=" + flag + "&limit=4")).json();
+      const result = (await rpc("tools/call", { name:"search_hardware", arguments:args })).result;
+      expect(page.total).toBe(entries.filter(d => (d.support === "build") === flag).length);
+      expect(page.matches).toHaveLength(4);
+      for (const record of page.matches) expect(record.has_rotation).toBe(flag);
+      expect(result.structuredContent).toEqual((await run("search_hardware",args)).out);
+      expect(result.structuredContent.matches).toEqual(page.matches);
+    }
+    expect(search(new Request(base + "?has_rotation=some")).status).toBe(400);
   });
 
   it("combines Japanese keywords, brand, features, support, price and both model types", async () => {

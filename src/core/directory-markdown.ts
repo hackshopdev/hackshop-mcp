@@ -38,7 +38,8 @@ export function directoryMarkdown(entries = directoryEntries()): string {
     "",
     "- GET " + api + "?q=ESP32&has_repo=true&limit=3 or use the search_hardware MCP tool with the same filters.",
     "- Search q in English or Japanese. All keywords must match. Combine brand, category, form, chip or a comma-separated feature list. Each feature must be present.",
-    "- Use true or false for has_repo, has_build, has_model and has_exploded. A model is an exterior view. An exploded view has labeled parts.",
+    "- Use true or false for has_repo, has_build, has_model, has_exploded and has_rotation. A model is an exterior view. An exploded view has labeled parts.",
+    "- Browse [silent rotations](" + api + "?has_rotation=true). Request the exact id for the MP4 link in urls.rotation. These are rendered illustrations. They do not demonstrate physical operation.",
     "- price_min and price_max filter the starting price in USD, inclusive. Unknown prices (?) drop out of price filters. Estimates and references are not quotes.",
     "- Sort by name (default), price_asc or price_desc. Unknown prices sort last. Set limit from 1 to 100 (default 20). Continue with next_offset or follow next_url until null.",
     "- Supply an exact id for full details, or replace {id} in " + api + "/{id}.md, " + api + "/{id}.json or hackshop://directory/{id}.",
@@ -70,6 +71,7 @@ export function directoryEntryMarkdown(entry: DirectoryEntry): string {
   const links = [
     ["English", urls.profile], ["日本語", urls.profile_ja], ["JSON", urls.json],
     ["Image", urls.image], ["Gallery", urls.gallery], ["3D model", urls.model], ["Exploded view", urls.exploded],
+    ["Silent rotation (MP4 render) · 回転動画", urls.rotation],
     ["Drawing", urls.drawing], ["Build", urls.build], ["Plan JSON", urls.plan],
   ].filter(([, url]) => url);
   const references = [
