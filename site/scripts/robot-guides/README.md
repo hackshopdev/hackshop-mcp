@@ -87,6 +87,27 @@ For the two 12-second screen recordings, compare zero and 35 degrees on the seco
 
 After exporting the original guides, or changing a template, viewer control or translated step, run `node site/scripts/robot-guides/editions.mjs` with the website dependencies installed. An optional output directory lets you inspect the resulting HTML, JSON and JavaScript before copying them to `site/public/robot-guides/`. The two original field guides retain the exact export identifiers and file aliases from their English books. Run `npm test -- test/guide-standalone.test.ts test/player-locale.test.ts test/field-lab-locale.test.ts` to check the output.
 
-The camera rover and twin-arm table load their original offline physics experiments from `lab.bin`. The Japanese viewer includes the display copy in `*.lab-ja.json`. The adapter in `lab-text.js` updates text and accessible names when a panel is drawn. It leaves entered text, simulation code, numbers and downloads in place. The English parser still receives an English example when a preset is selected. Recheck the wording against the visible controls after replacing an experiment. The on-screen parts panels use the latest dated price from the guide. The original downloadable experiments retain their historical notes.
+The camera rover and twin-arm table load web editions of the original offline physics experiments from `lab.bin`. The Japanese viewer includes the display copy in `*.lab-ja.json`. The adapter in `lab-text.js` updates text and accessible names when a panel is drawn. It leaves entered text, simulation code, numbers and downloads in place. The English parser still receives an English example when a preset is selected. Recheck the wording against the visible controls after replacing an experiment. The on-screen parts panels use the latest dated price from the guide. The original downloadable experiments retain their historical notes.
 
 After running the editions script, run `npm test -- test/prototype-controls.test.ts test/guide-shopping.test.tsx test/player-locale.test.ts test/studio-field-ja.test.ts`. In both languages check a failed download and retry, the rover's 190 mm shelf example, and the table's 90 g preset. Check that the return button takes the reader back to the same assembly step. When changing a source in a parts list, verify its item ID in `site/lib/robot-guides/offers.ts` and check the destination on the seller's site.
+
+### Adapting the two web experiments for slow displays
+
+The web copies use the original workshop scenes and physics. After three consecutive slow frames on a compatible renderer, the moving view uses a single-sample buffer capped at 225,000 pixels and skips real-time shadows. At rest the original renderer draws the complete image again. This does not change the offline ZIPs or the film entry points.
+
+After running `export.py`, save the reviewed, unmodified arm experiment as `$ORIGINAL_ARM` outside the output directory. Use the trusted original workshop source folders `phone-rover/` and `arm-table/` with their matching installed dependencies under `$SCRIPTS` and the corresponding HTML releases under `$EXPORTS`. Those production inputs are separate from this repository. The compiler verifies each original app against its export before rebuilding the live view.
+
+```sh
+s=site/scripts/robot-guides
+p=site/public/robot-guides
+node "$s/compile-experiment.mjs" "$SCRIPTS" "$EXPORTS" "$REF"
+CHROME_PATH=/path/to/chromium node "$s/check-physics.mjs" "$ORIGINAL_ARM" "$REF/twin-arm-table/lab.bin"
+for slug in camera-rover twin-arm-table; do
+  cp "$REF/$slug/lab.bin" "$p/$slug/lab.bin"
+done
+npm test -- test/experiment-frames.test.ts test/field-lab-locale.test.ts test/robot-guides.test.ts
+```
+
+Run the offline comparison on trusted files only. It checks arm poses, velocities, loads, slip, placement and reset at matching simulation ticks. In both viewer languages test the rover shelf and floor-strip presets, compare travel at 4 seconds, try the controls on narrow and wide views, pause and confirm that still images regain full detail. Recheck the film export separately when its source changes.
+
+The editions script also adds the initial poster, local PDF and reload link in both languages. On a slow connection, verify that the first visible control responds while the 3D model is still loading. Block `player.js` or `lab.js` to check the static fallback. Delay the sequence file separately, then confirm the first selection opens the drawing or parts list. Rebuild both public editions whenever either viewer changes.

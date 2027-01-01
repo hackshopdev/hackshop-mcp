@@ -23,6 +23,25 @@ describe("published standalone guide editions", () => {
       expect(book[field]).toEqual(english[field]);
     }
     const runtime = embedded(en) ? "player" : "lab";
+    // Until the handlers are in place, a static preview and the actual guide
+    // remain available even when the viewer script cannot be downloaded.
+    for (const [html, label] of [[en, "Opening the guide"], [ja, "ガイドを読み込んでいます"]]) {
+      const start = html.indexOf('<section id="viewerBoot" data-boot>');
+      expect(start).toBeGreaterThan(0);
+      expect(start).toBeLessThan(html.indexOf("<header>"));
+      const view = html.slice(start, html.indexOf("</section>", start));
+      expect(view).toContain('role="status"');
+      expect(view).toContain(label);
+      expect(view).toContain(html === ja ? "3Dイメージ・実機未製作" : "3D concept · Not physically built");
+      expect(view).toContain(html === ja ? "手順を読む" : "Read the steps");
+      expect(view).toContain(`href="${html === ja ? "/ja" : ""}/guides/${slug}#assembly"`);
+      expect(view).toContain('href="guide.pdf" download');
+      expect(view).toContain("data-reload");
+      expect(view).toContain('src="poster.jpg"');
+      expect(html).toContain("#viewerBoot ~ header");
+      expect(html).toContain("#viewerBoot ~ main");
+    }
+    expect(read("../" + runtime + ".js")).toContain("viewerBoot");
     expect(ja).toContain('src="../' + runtime + '.js"');
     expect(read("../" + runtime + ".js")).toContain(runtime === "lab" ? "sequence.ja.json" : "labNotice");
   });

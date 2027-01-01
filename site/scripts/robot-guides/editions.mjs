@@ -13,7 +13,38 @@ const out = process.argv[2] ? resolve(process.argv[2]) : input;
 const source = name => readFileSync(resolve(here, name), "utf8");
 const read = name => JSON.parse(source("../../lib/robot-guides/" + name + ".json"));
 const htmlTitle = title => title.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-const render = (book, ja) => source("viewer.html")
+// The large viewer scripts (and the separate sequence files) can arrive
+// several seconds after the markup. Keep only real links available until the
+// handlers are wired. There is no dependency on WebGL for the instructions.
+function firstView(template, ja, slug) {
+  const styles = `<style>
+#viewerBoot ~ header, #viewerBoot ~ main { display:none !important }
+#viewerBoot { display:grid; justify-items:center; align-content:center; gap:16px; min-height:100svh; padding:24px 12px; text-align:center; background:#edf1f0; color:#18312f }
+#viewerBoot img { width:min(100%,560px); max-height:48svh; object-fit:contain; border-radius:12px }
+#viewerBoot span { display:block; color:#4c5e5b; font:500 13px/1.5 system-ui; margin-top:4px }
+#viewerBoot p { margin:0; font:600 16px/1.45 system-ui; color:inherit }
+#viewerBoot div { display:flex; flex-wrap:wrap; justify-content:center; gap:8px }
+#viewerBoot a { display:inline-flex; align-items:center; min-height:44px; padding:8px 14px; border:1px solid #9bb1ad; border-radius:8px; background:white; color:#125449; font:600 14px/1.5 system-ui; text-decoration:none }
+#viewerBoot a:first-child { background:#18312f; border-color:#18312f; color:white }
+#viewerBoot a:focus-visible { outline:3px solid #007b65; outline-offset:2px }
+#viewerBoot a:hover { text-decoration:underline }
+body:not([data-ready]) #bar button, body:not([data-ready]) #model3d:not([hidden]) ~ .toolbar { visibility:hidden }
+</style>`;
+  const preview = `<section id="viewerBoot" data-boot>
+  <img src="poster.jpg" alt="">
+  <p role="status">${ja ? "ガイドを読み込んでいます…" : "Opening the guide…"}
+    <span>${ja ? "3Dイメージ・実機未製作" : "3D concept · Not physically built"}</span>
+  </p>
+  <div>
+    <a href="${ja ? "/ja" : ""}/guides/${slug}#assembly" target="_top">${ja ? "手順を読む" : "Read the steps"}</a>
+    <a href="guide.pdf" download>${ja ? "ガイドPDF（英語）↓" : "Download guide PDF ↓"}</a>
+    <a href="" data-reload>${ja ? "再読み込み" : "Reload guide"}</a>
+  </div>
+</section>`;
+  return template.replace("</head>", styles + "</head>").replace("<body>", "<body>" + preview);
+}
+
+const render = (book, ja) => firstView(source("viewer.html"), ja, book.slug.toLowerCase())
   .replace('<html lang="en">', ja ? '<html lang="ja">' : '<html lang="en">')
   .replace("__TITLE__", () => htmlTitle(book.title))
   .replace("__BOOK__", () => JSON.stringify(book).replaceAll("<", "\\u003c"));
@@ -27,8 +58,8 @@ for (const slug of ["3d-scanner", "plant-caretaker", "voice-assistant", "trackin
     assert.deepEqual(guide.en.steps, sequence.steps);
     assert.equal(guide.ja.subject, sequence.subject);
     const shell = source("lab.html");
-    writeFileSync(resolve(folder, "viewer.html"), shell);
-    writeFileSync(resolve(folder, "viewer.ja.html"), shell.replace('<html lang="en">', '<html lang="ja">')
+    writeFileSync(resolve(folder, "viewer.html"), firstView(shell, false, slug));
+    writeFileSync(resolve(folder, "viewer.ja.html"), firstView(shell, true, slug).replace('<html lang="en">', '<html lang="ja">')
       .replace("Hackshop · 3D assembly", () => htmlTitle(guide.ja.title) + " · Hackshop"));
     writeFileSync(resolve(folder, "sequence.ja.json"), JSON.stringify(guide.ja, null, 2) + "\n");
   } else {

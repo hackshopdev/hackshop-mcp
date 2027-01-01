@@ -22,6 +22,21 @@ describe("standalone guide camera and model", () => {
     frames.paint();
     expect(paint).toHaveBeenCalledTimes(3);
   });
+  it("skips all hidden 3D draws while reading a drawing, then paints the latest view once", () => {
+    const canvas = { hidden: false };
+    const draw = vi.fn();
+    const f = guideFrames(draw, vi.fn(), canvas);
+    f.paint();
+    canvas.hidden = true;
+    f.paint();
+    for (let i = 0; i < 60; i++) f.batch(() => { f.paint(); f.paint(); });
+    expect(draw).toHaveBeenCalledTimes(1);
+    canvas.hidden = false;
+    f.batch(() => { f.paint(); f.paint(); });
+    expect(draw).toHaveBeenCalledTimes(2);
+    f.batch(() => {});
+    expect(draw).toHaveBeenCalledTimes(2);
+  });
   it("never resets a canvas while just changing camera angle or fitting step text", () => {
     const setSize = vi.fn();
     const f = guideFrames(vi.fn(), setSize);

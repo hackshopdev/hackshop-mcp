@@ -352,8 +352,30 @@
         display: none !important;
       }
     </style>
-  </head>
-  <body>
+  <style>
+#viewerBoot ~ header, #viewerBoot ~ main { display:none !important }
+#viewerBoot { display:grid; justify-items:center; align-content:center; gap:16px; min-height:100svh; padding:24px 12px; text-align:center; background:#edf1f0; color:#18312f }
+#viewerBoot img { width:min(100%,560px); max-height:48svh; object-fit:contain; border-radius:12px }
+#viewerBoot span { display:block; color:#4c5e5b; font:500 13px/1.5 system-ui; margin-top:4px }
+#viewerBoot p { margin:0; font:600 16px/1.45 system-ui; color:inherit }
+#viewerBoot div { display:flex; flex-wrap:wrap; justify-content:center; gap:8px }
+#viewerBoot a { display:inline-flex; align-items:center; min-height:44px; padding:8px 14px; border:1px solid #9bb1ad; border-radius:8px; background:white; color:#125449; font:600 14px/1.5 system-ui; text-decoration:none }
+#viewerBoot a:first-child { background:#18312f; border-color:#18312f; color:white }
+#viewerBoot a:focus-visible { outline:3px solid #007b65; outline-offset:2px }
+#viewerBoot a:hover { text-decoration:underline }
+body:not([data-ready]) #bar button, body:not([data-ready]) #model3d:not([hidden]) ~ .toolbar { visibility:hidden }
+</style></head>
+  <body><section id="viewerBoot" data-boot>
+  <img src="poster.jpg" alt="">
+  <p role="status">ガイドを読み込んでいます…
+    <span>3Dイメージ・実機未製作</span>
+  </p>
+  <div>
+    <a href="/ja/guides/voice-assistant#assembly" target="_top">手順を読む</a>
+    <a href="guide.pdf" download>ガイドPDF（英語）↓</a>
+    <a href="" data-reload>再読み込み</a>
+  </div>
+</section>
     <header>
       <b>hackshop</b>
       <nav aria-label="Viewer mode" data-aria-ja="表示モード">

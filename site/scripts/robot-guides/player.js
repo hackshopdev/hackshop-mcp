@@ -580,6 +580,7 @@ async function init() {
   const target = location.hash.slice(1)
   const step = /^step-(10|[1-9])$/.test(target) ? Number(target.slice(5))-1 : -1
   article(step)
+  $('viewerBoot')?.remove()
   if (target==='checklist') inventory()
   if (target==='simulate' && window.parent !== window) {
     // The article dialog already provides the return control for a direct simulation.

@@ -82,7 +82,7 @@ camera.up.set(0, 0, 1);
 let focus = v3(0, 0, 0),
   // Width and height in mm of the subject on screen.
   frame = [210, 150];
-const frames = guideFrames(draw, (w, h) => gl.setSize(w, h, false));
+const frames = guideFrames(draw, (w, h) => gl.setSize(w, h, false), $("view"));
 const paint = frames.paint;
 let moving = false, dragging = false, following = false, measured = false, sampling = false, detail;
 async function prepareDetail() {
@@ -208,11 +208,11 @@ function reset(keep = false) {
   move = {
     camera: true,
     start: performance.now(),
-    time: settled && !calm.matches ? 620 : 0,
+    time: settled && !calm.matches && !$("view").hidden ? 620 : 0,
     from: { turn: turnOf(seen), focus: orbit.target.clone(), frame, zoom: camera.zoom },
     to,
   };
-  settled = true;
+  settled = !$("view").hidden;
   shade(to);
   advance(performance.now());
 }
@@ -640,6 +640,7 @@ if (book) {
     hash === "simulate" ? "simulate" : "build",
     hash === "fit" ? 2 : /^step-([1-9]|10)$/.test(hash) ? +hash.substring(5) : 0,
   );
+  $("viewerBoot")?.remove();
   load().catch((e) => {
     console.error(e);
     unavailable = true;
@@ -656,4 +657,5 @@ if (book) {
   $("output").textContent = tr("Could not load the step-by-step guide. Download the PDF below.",
     "組み立て手順を読み込めませんでした。下のPDFをご利用ください。");
   $("detail").innerHTML = downloads;
+  $("viewerBoot")?.remove();
 }
