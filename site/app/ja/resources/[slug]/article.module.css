@@ -18,6 +18,68 @@
 .body img { display: block; width: auto; height: auto; max-width: 100%; border-radius: 8px; }
 .body figcaption { margin-top: .35rem; color: var(--hs-muted); font-size: .87rem; }
 
+/* Short numbers belong beside one another. Longer board descriptions need
+   the full phone width. Keep the real column headers in the accessibility
+   tree. The mobile labels copy those headers, checked by the content tests. */
+@media screen and (max-width: 640px) {
+  .body table:global(.guide-rows) { width: 100%; overflow: visible; }
+  .body :global(.guide-rows) thead,
+  .body :global(.guide-rows) tbody td:empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    padding: 0;
+    border: 0;
+    white-space: nowrap;
+  }
+  .body :global(.guide-rows) tbody { display: grid; gap: 16px; }
+  .body :global(.guide-rows) tr {
+    display: block; min-width: 0; border: 1px solid var(--hs-line); border-radius: 10px;
+  }
+  .body :global(.guide-rows) tbody :is(th, td) {
+    display: block; min-width: 0; padding: 10px 14px;
+    border: 0; overflow-wrap: anywhere; line-height: 1.65;
+  }
+  .body :global(.guide-rows) tbody th { border-radius: 9px 9px 0 0; }
+  .body :global(.guide-rows) tbody td { border-block-start: 1px solid var(--hs-line); }
+  .body :global(.guide-rows) td:not(:empty)::before {
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    display: block;
+    font-size: .875rem;
+    font-weight: 650;
+    color: var(--hs-text);
+    margin-bottom: .2rem;
+  }
+}
+
+/* Keep the two model numbers and both capacities visible side by side. */
+.body table:is(:global(.charm-models), :global(.motion-states)) { display: table; width: 100%; table-layout: fixed; }
+.body :is(:global(.charm-models), :global(.motion-states)) :is(th, td) {
+  min-width: 0;
+  padding: .65rem clamp(.32rem, 1.8vw, .85rem);
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+.body :is(:global(.charm-models), :global(.motion-states)) :is(td, th):not(:first-child) { text-align: center; }
+.body :global(.charm-model-links) { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.body :global(.charm-model-links) a { display: inline-flex; align-items: center; min-height: 44px; }
+.body :global(.charm-model-note) {
+  border-inline-start: 3px solid var(--hs-accent);
+  padding-inline-start: .9rem;
+  margin-block: .8rem 1.4rem;
+  line-height: 1.75;
+}
+.body :global(.charm-model-note) a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+}
+
 .shortcuts { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 0 0 24px; max-width: 48rem; }
 .shortcuts strong { flex-basis: 100%; margin-bottom: 4px; font-size: 1rem; }
 .shortcuts a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border: 1px solid var(--hs-line); border-radius: 9px; color: var(--hs-text); background: var(--hs-panel); font-size: .94rem; line-height: 1.45; text-decoration: none; }
@@ -68,7 +130,9 @@
 .starterPlans summary::marker, .starterPlans summary:hover { color: var(--hs-accent-text); }
 .starterPlans[open] summary { margin-bottom: 12px; }
 
-.body h2[id] { scroll-margin-top: 90px; }
+/* The root already clears the sticky header by 76px. A second full header
+   gap showed the previous model link above a direct jump to the flasher. */
+.body h2[id] { scroll-margin-top: 12px; text-wrap: balance; }
 .body h2:target { text-decoration: underline var(--hs-accent); text-underline-offset: .2em; }
 
 /* These jumps can cover a dozen screens. Keep them usable even when an

@@ -249,6 +249,26 @@ describe("Japanese originals: content rules", () => {
     }
   });
 
+  it("keeps each mobile label tied to the matching column in wide comparisons", () => {
+    let checked = 0;
+    for (const article of japaneseOriginals) {
+      for (const [, table] of article.bodyHtml.matchAll(/<table class="guide-rows" role="table">([\s\S]*?)<\/table>/g)) {
+        const headings = Array.from(table.matchAll(/<th scope="col" role="columnheader">([^<]+)<\/th>/g), m => m[1]);
+        expect(headings.length, article.slug).toBeGreaterThan(2);
+        const rows = table.split('<tbody role="rowgroup">')[1].match(/<tr role="row">.*?<\/tr>/gs) ?? [];
+        expect(rows.length, article.slug).toBeGreaterThan(0);
+        for (const row of rows) {
+          expect(row).toContain('<th scope="row" role="rowheader">');
+          const labels = Array.from(row.matchAll(/<td role="cell" data-label="([^"]+)">/g), m => m[1]);
+          expect(labels, article.slug).toEqual(headings.slice(1));
+          expect(row.match(/<td\b/g)).toHaveLength(labels.length);
+        }
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThanOrEqual(6);
+  });
+
   it("contains only well-formed editorial markup", () => {
     for (const article of japaneseOriginals) {
       const open: string[] = [];
@@ -263,8 +283,9 @@ describe("Japanese originals: content rules", () => {
       // Links go to a Japanese Hackshop page or an https page, never to another scheme.
       for (const href of hrefs(article.bodyHtml)) expect(href.trim(), article.slug).toMatch(/^(?:https:\/\/|\/ja(?:[/?#]|$))/);
       for (const [tag] of article.bodyHtml.matchAll(/<[a-zA-Z][^>]*>/g)) {
-        if (/^<h2 id="(?:settings|pairing|charm|diy|phone|support|backup|restore|flash|japanese|port|buttons)">$/.test(tag)) continue;
-        expect(tag, article.slug + ": only approved heading ids, href and class attributes").toMatch(/^<[a-zA-Z0-9]+(?:\s+(?:href|class)="[^"<>]*")*\s*>$/);
+        if (/^<h2 id="(?:settings|pairing|charm|diy|phone|support|backup|restore|flash|japanese|port|buttons|model)">$/.test(tag)) continue;
+        if (/^<(?:table class="guide-rows" role="table"|t(?:head|body) role="rowgroup"|tr role="row"|th scope="col" role="columnheader"|th scope="row" role="rowheader"|td role="cell" data-label="[^"<>]+")>$/.test(tag)) continue;
+        expect(tag, article.slug + ": only approved headings, links, classes and table attributes").toMatch(/^<[a-zA-Z0-9]+(?:\s+(?:href|class)="[^"<>]*")*\s*>$/);
       }
       expect(article.bodyHtml.replace(/<[^>]+>/g, ""), article.slug + ": stray angle bracket").not.toMatch(/[<>]/);
     }
@@ -340,6 +361,45 @@ describe("Search journeys in the Japanese edition", () => {
     expect(hrefs(intro)).toEqual(expect.arrayContaining([
       "/ja/tools/does-my-board-run-muse", "/ja/uses/ai-charm", "/ja/resources/muse-on-a-raspberry-pi",
     ]));
+  });
+
+  it("separates the battery answer and the DIY 1.75C guide", async () => {
+    const battery = await render("muse-battery-shouhi");
+    const cut = battery.match(/<nav [^>]*data-guide-nav="battery".*?<\/nav>/s)?.[0] ?? "";
+    expect(cut).toMatch(/href="\/ja\/resources\/muse-charm-jisaku"[^>]*>[^<]*自作[^<]*1\.75C/);
+    expect(hrefs(cut).slice(0, 3)).toEqual(["#charm", "#diy", "#phone"]);
+    const guide = await articlePage.generateMetadata(props("muse-charm-jisaku"));
+    expect(guide.description).toMatch(/1\.75C/);
+    expect(guide.description).toContain("32 MB");
+  });
+
+  it("lets readers with either round device check the label before an install", async () => {
+    const html = await render("muse-charm-jisaku");
+    const nav = html.match(/<nav [^>]*data-guide-nav="charm".*?<\/nav>/s)?.[0] ?? "";
+    expect(hrefs(nav)[0]).toBe("#model");
+    expect(html.match(/<h2 id="model">/g)).toHaveLength(1);
+    const table = html.split('<h2 id="model">')[1].split("</section>")[0];
+    expect(table).toContain("1.75C");
+    expect(table).toContain("32 MB");
+    expect(table).toContain("16 MB");
+    expect(table).toMatch(/<td>33691<br> 33692<\/td>\s*<td>31261<br> 31262<br> 31264<\/td>/);
+    expect(hrefs(table)).toContain("https://docs.waveshare.com/ESP32-S3-Touch-AMOLED-1.75");
+    expect(hrefs(table)).toEqual(expect.arrayContaining([
+      "/ja/muse/waveshare-amoled-1-75c", "/ja/devices/waveshare-esp32-s3-touch-amoled-1-75",
+    ]));
+    expect(table).not.toMatch(/tools\/muse|flash_backup|write-flash/);
+  });
+
+  it.each(["flash", "japanese", "restore"])("shows the board check at the direct #%s entry", (id) => {
+    const body = getJapaneseOriginal("muse-charm-jisaku")!.bodyHtml;
+    const start = body.split('<h2 id="' + id + '">')[1].split("</h2>")[1].trim();
+    const notice = start.split("</p>")[0];
+    expect(notice).toMatch(/^<p/);
+    expect(notice).toContain("1.75C");
+    expect(notice).toContain("32 MB");
+    expect(notice.replaceAll("1.75C", "")).toContain("1.75");
+    expect(hrefs(notice)).toEqual(["/ja/resources/muse-charm-jisaku#model"]);
+    expect(notice).not.toMatch(/Web Flasher|<code>|https:/);
   });
 
   it("sends DIY searches directly from the battery answer to the build", async () => {

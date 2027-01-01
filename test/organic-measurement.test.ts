@@ -258,6 +258,12 @@ it("counts only recognized Japanese guide choices and their real exposure", () =
   expect(send).toHaveBeenCalledOnce();
   expect(send).toHaveBeenCalledWith("guide_shortcuts_viewed", { guide: "battery", locale: "ja" });
 });
+it("reports a fixed model choice for the round board guide", () => {
+  const page = "/ja/resources/muse-charm-jisaku";
+  expect(nav.guideChoice(page, "#model")).toEqual({ locale: "ja", guide: "charm", choice: "model" });
+  expect(nav.guideChoice(page, "#model-input-123")).toBeNull();
+  expect(nav.guideChoice("/ja/resources/muse-battery-shouhi", "#model")).toBeNull();
+});
 it("keeps public use case guides measurable without including reader input", () => {
   const path = "/ja/use-cases/print-your-calendar";
   const send = vi.fn();
