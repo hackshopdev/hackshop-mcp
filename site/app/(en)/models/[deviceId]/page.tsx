@@ -18,7 +18,7 @@ import { ASK_AGENT_TITLE, buildPlanToolHint, buildWithAgentPrompt } from "@/lib/
 import { boardSlug } from "@/lib/board-slugs";
 import { buildPlanForDevice } from "@/lib/build-plan-data";
 import { getBoardModel, EXPLODED_MODELS } from "@/lib/models/boards";
-import { ANATOMY_DEVICE_IDS } from "@/lib/models/anatomy";
+import { AgentLinks } from "@/components/directory/AgentLinks";
 import { modelStepsForDevice } from "@/lib/models/plan-steps";
 import { DIMENSION_SOURCES } from "@/lib/models/sources";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -54,7 +54,7 @@ export default async function ModelPage({ params }: Props) {
   const model = getBoardModel(deviceId);
   if (!model) notFound();
   const steps = modelStepsForDevice(deviceId);
-  const schematic = ANATOMY_DEVICE_IDS.includes(deviceId);
+  const schematic = model.parts.every(part => !!part.lessonJa);
   const slug = boardSlug(deviceId);
   const dims = DIMENSION_SOURCES[deviceId];
   const plan = buildPlanForDevice(deviceId);
@@ -100,6 +100,7 @@ export default async function ModelPage({ params }: Props) {
           </p>
           <div className={`${ui.actions} ${styles.heroActions}`}>
             <Link href={`/devices/${deviceId}#reviews`}>Owner reviews</Link>
+            {plan ? <>
             <StartBuildButton className={ui.btnPrimary} deviceId={deviceId} source="model_page" />
             <TellMyAgent
               prompt={buildWithAgentPrompt({ name: model.name, deviceId })}
@@ -119,10 +120,11 @@ export default async function ModelPage({ params }: Props) {
                 Compare prices
               </Link>
             )}
+            </> : <Link href={`/devices/${deviceId}`} className={ui.btnPrimary}>Specs and sources</Link>}
           </div>
           <div className={styles.links}>
             <a className={ui.linkArrow} href="#drawing">Open the labeled drawing</a>
-            <Link className={ui.linkArrow} href={`/build/${deviceId}`}>
+            {plan && <><Link className={ui.linkArrow} href={`/build/${deviceId}`}>
               See the build steps
             </Link>
             {slug ? (
@@ -132,7 +134,8 @@ export default async function ModelPage({ params }: Props) {
             ) : null}
             <Link className={ui.linkArrow} href={`/store#${slug ?? deviceId}`}>
               Compare prices, new and used
-            </Link>
+            </Link></>}
+            <Link className={ui.linkArrow} href={`/gadgets#view=${deviceId}`}>View in the directory</Link>
             <Link className={ui.linkArrow} href="/models">
               All 3D models
             </Link>
@@ -143,9 +146,9 @@ export default async function ModelPage({ params }: Props) {
           <ExplodedViewerLazy model={model} steps={steps} />
         </div>
 
-        <div className={styles.checklistWrap}>
+        {plan && <div className={styles.checklistWrap}>
           <EmailBuildChecklist deviceId={deviceId} deviceName={model.name} uiSurface="model_page" />
-        </div>
+        </div>}
 
         <section className={ui.section} aria-labelledby="inside">
           <div className={styles.sectionGrid}>
@@ -164,6 +167,7 @@ export default async function ModelPage({ params }: Props) {
                       {part.optional ? <span className={styles.flag}>optional</span> : null}
                     </h3>
                     <p>{part.lesson}</p>
+                    {!part.external && !part.stl && <a className={ui.linkArrow} href={`#drawing=${part.id}`}>Show in drawing</a>}
                   </li>
                 ))}
               </ul>
@@ -220,7 +224,7 @@ export default async function ModelPage({ params }: Props) {
           </div>
         </section>
 
-        <section className={ui.section} aria-label="Hand this 3D model to your agent">
+        {plan ? <><section className={ui.section} aria-label="Hand this 3D model to your agent">
           <AgentPageBar
             title={`${model.name} 3D model`}
             pageUrl={`/models/${deviceId}`}
@@ -233,8 +237,12 @@ export default async function ModelPage({ params }: Props) {
         <NextStepBar
           eyebrow="Next steps"
           heading={`Keep building with ${model.name}`}
-          items={modelNextSteps({ deviceId, name: model.name, slug, isLinux: plan?.platform_id === "muse-linux" })}
-        />
+          items={modelNextSteps({ deviceId, name: model.name, slug, isLinux: plan.platform_id === "muse-linux", isEsp32: plan.platform_id === "muse-esp32" })}
+        /></> : <section className={ui.section}>
+          <h2>Explore this device with an agent</h2>
+          <p>This reference includes a schematic drawing and source links. Hackshop has no build plan for this model yet.</p>
+          <AgentLinks id={deviceId} locale="en" />
+        </section>}
       </div>
       <div style={{ height: 72 }} />
       <SiteFooter />
@@ -247,12 +255,19 @@ function modelNextSteps({
   name,
   slug,
   isLinux,
+  isEsp32,
 }: {
   deviceId: string;
   name: string;
   slug: string | null;
   isLinux: boolean;
+  isEsp32: boolean;
 }): NextStepItem[] {
+  if (!isLinux && !isEsp32) return [
+    { eyebrow: "Checklist", title: "Read the build plan", description: "Check the exact model, requirements and limitations before making changes.", href: `/build/${deviceId}`, cta: "Open build plan" },
+    { eyebrow: "Sources", title: "Read the device profile", description: "Review the listed hardware, software references and owner feedback.", href: `/devices/${deviceId}`, cta: "Open profile" },
+    { eyebrow: "Explore", title: "Compare hardware", description: "See what other devices offer and compare up to three side by side.", href: `/gadgets#view=${deviceId}`, cta: "Explore the directory" },
+  ];
   const items: NextStepItem[] = [
     {
       eyebrow: "Step-by-step guide",

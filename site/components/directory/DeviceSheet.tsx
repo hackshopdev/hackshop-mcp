@@ -71,7 +71,7 @@ export function DeviceSheet({item:d,items,locale,onOpen,compare,close}:Props) {
       </div>}
     </div>
     <div className={s.info}>
-      <div className={s.eyebrow}>{d.categoryLabel} · {d.build ? (ja ? "製作計画あり" : "Build plan") : (ja ? "資料のみ" : "Reference")}</div>
+      <div className={s.eyebrow}>{d.form === "other" ? d.categoryLabel : d.formLabel} · {d.build ? (ja ? "製作計画あり" : "Build plan") : (ja ? "資料のみ" : "Reference")}</div>
       <h2 id="directory-heading">{d.name}</h2>
       <div className={s.meta}><span>{d.brand}</span>{d.chip && <span>{d.chip}</span>}{d.price && <strong>{d.price}</strong>}</div>
       {detail && <p className={s.description}>{detail.summary[locale]}</p>}

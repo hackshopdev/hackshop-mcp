@@ -1,10 +1,15 @@
 // Source for both the website and the standalone MCP package (npm run sync-directory).
 // Keep components, environment variables and server-only modules out of this file.
 import catalog from "../../catalog.json";
+import { NAMED_EXTERIORS } from "../directory-illustrations";
 import { renderCredit } from "../render-credits";
 import notes from "../../components/editorial/catalog-notes.json";
 import tags from "../gadget-wall/tags.json";
-import { EXPLODED_MODELS } from "../models/boards";
+import { getBoardModel } from "../models/boards";
+import { DIMENSION_SOURCES } from "../models/sources";
+import { drawingParts } from "../models/drawing";
+import { modelPartName } from "../../components/exploded/part-names";
+import type { DirectoryDiagram } from "../core/directory";
 import type { DirectoryRecord, DirectoryRepo, DiscoveryRecord, HardwareForm } from "../core/directory";
 import additions from "./enrichment.json";
 import robots from "./robots.json";
@@ -17,6 +22,7 @@ import expansion from "./expansion.json";
 import audio from "./audio.json";
 import desk from "./desk.json";
 import variants from "./variants.json";
+import interfaces from "./interfaces.json";
 
 type Extra = Partial<Pick<DiscoveryRecord, "brand"|"chip"|"docs"|"official"|"repos"|"features">>;
 const extras = additions as Record<string, Extra>;
@@ -38,6 +44,31 @@ function formFor(id: string, type: string): HardwareForm {
 function repoRoot(link: string) {
   const match = /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)(?:[/?#]|$)/.exec(link);
   return match ? "https://github.com/" + match[1]!.replace(/\.git$/, "") : null;
+}
+
+/** Numbering is identical to the interactive drawing and both file formats.
+ * Separate stands, cables and other external accessories have their own guides. */
+function diagramFor(id: string): Pick<DirectoryRecord, "hasExploded" | "diagram"> {
+  const model = getBoardModel(id);
+  if (!model) return { hasExploded: false };
+  const dims = DIMENSION_SOURCES[id]!;
+  const size = ({value, url, approx, note}: typeof dims.w) => ({
+    value, source: url, estimated: !!approx, ...(note && { note }),
+  });
+  const diagram: DirectoryDiagram = {
+    model: model.name, sources: model.sources,
+    dimensions_mm: { width: size(dims.w), height: size(dims.h), depth: size(dims.t) },
+    parts: drawingParts(model).map((part, i) => {
+      if (!part.lessonJa) throw new Error("Missing Japanese drawing label for " + id + "/" + part.id);
+      return {
+        number: i + 1, id: part.id,
+        name: { en: part.name, ja: modelPartName(part, true) },
+        role: { en: part.lesson, ja: part.lessonJa },
+        approximate: !!part.approx, optional: !!part.optional,
+      };
+    }),
+  };
+  return { hasExploded: true, diagram };
 }
 
 function buildDevice(d: (typeof catalog)[number]): DirectoryRecord {
@@ -67,22 +98,22 @@ function buildDevice(d: (typeof catalog)[number]): DirectoryRecord {
     checked: d.last_verified, priceUsd: offer, priceMaxUsd: d.est_used_price_usd_max ?? offer,
     priceSource: null, priceKind: offer == null ? "unknown" : "estimated",
     modelCredit: renderCredit(d.id) ?? undefined,
-    support: "build", hasModel: true, hasExploded: EXPLODED_MODELS.some(m => m.deviceId === d.id),
+    support: "build", hasModel: true, ...diagramFor(d.id),
   };
 }
 
 // Original, illustrative exterior models. These never confer build or firmware support.
-const illustrated = new Set(["brilliant-labs-halo","seeed-respeaker-clip","reachy-mini-wireless","xgo-duck","omi-pendant"]);
+const illustrated = new Set(NAMED_EXTERIORS);
 function reference(record: DiscoveryRecord): DirectoryRecord {
   return {
     ...record, chip: record.chip ?? null, docs: record.docs ?? null,
     priceUsd: record.priceUsd ?? null, priceMaxUsd: record.priceUsd ?? null,
     priceSource: record.priceSource ?? null, priceKind: record.priceUsd == null ? "unknown" : "reference",
-    support: "reference", hasModel: illustrated.has(record.id), hasExploded: false,
+    support: "reference", hasModel: illustrated.has(record.id), ...diagramFor(record.id),
   };
 }
 
 export const records: readonly DirectoryRecord[] = [
   ...catalog.map(buildDevice),
-  ...([...robots, ...wearables, ...makergear, ...boards, ...companions, ...optics, ...expansion, ...audio, ...desk, ...variants] as DiscoveryRecord[]).map(reference),
+  ...([...robots, ...wearables, ...makergear, ...boards, ...companions, ...optics, ...expansion, ...audio, ...desk, ...variants, ...interfaces] as DiscoveryRecord[]).map(reference),
 ];

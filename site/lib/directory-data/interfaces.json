@@ -1,0 +1,84 @@
+[
+  {
+    "id": "sunton-esp32-8048s070",
+    "name": "Sunton ESP32-8048S070 7″",
+    "brand": "Sunton",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3",
+    "features": ["display", "touchscreen", "wifi", "bluetooth", "circuitpython"],
+    "summary": {
+      "en": "A seven-inch 800 × 480 panel with an ESP32-S3 on the back. A kitchen dashboard can put today’s schedule and a large timer side by side.",
+      "ja": "7インチの800 × 480画面の背面にESP32-S3を搭載。キッチンで今日の予定と大きなタイマーを並べて表示できます。"
+    },
+    "firstStep": {
+      "en": "Read the complete label and check the touch controller. The family includes capacitive and resistive versions. Similar Guition names alone cannot identify your revision.",
+      "ja": "ラベルの型番を末尾まで読み、タッチコントローラーも確認します。静電容量式と抵抗膜式があり、Guitionの似た型番だけでは判別できません。"
+    },
+    "official": "https://circuitpython.org/board/sunton_esp32_8048S070/",
+    "docs": "https://frameos.net/devices/sunton-esp32-8048s070/",
+    "repos": [{ "url": "https://github.com/adafruit/circuitpython", "role": "firmware" }],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "exploiteers-hacker-pager",
+    "name": "The Hacker Pager",
+    "brand": "exploitee.rs",
+    "category": "handheld",
+    "form": "handheld",
+    "chip": "ESP32-S3",
+    "features": ["display", "buttons", "lora", "3d-printing"],
+    "summary": {
+      "en": "The 192 × 64 monochrome display, directional keys and replaceable faceplates make this pocket messenger an interesting study in small-screen design. Its makers publish the case and button drawings.",
+      "ja": "192 × 64のモノクロ液晶、方向キー、交換できるパネルを備えた携帯メッセージ端末です。ケースやボタンの設計データも公開されています。"
+    },
+    "firstStep": {
+      "en": "Sketch a reminder on a 192 × 64 canvas. Check whether the time and the first line of text are legible at arm’s length before designing a desk stand.",
+      "ja": "192 × 64の枠にリマインダーを描き、腕を伸ばした距離で時刻と最初の1行が読めるか確認してから卓上スタンドの形を考えます。"
+    },
+    "official": "https://hackerpager.net/",
+    "repos": [{ "url": "https://github.com/exploiteers/Case-Design-Files-Exploiteers-Hacker-Pager", "role": "hardware" }],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "retia-usb-nugget",
+    "name": "Retia USB Nugget",
+    "brand": "Retia",
+    "category": "handheld",
+    "form": "handheld",
+    "chip": "ESP32-S2",
+    "features": ["display", "buttons", "led", "circuitpython"],
+    "summary": {
+      "en": "A cat-shaped handheld with a small SH1106 display, four buttons and a color LED. The USB version uses an S2 Mini. A simple sensor readout is a good way to explore the limited screen space.",
+      "ja": "小さなSH1106ディスプレイ、4つのボタン、カラーLEDを備えた猫型の携帯端末。USB版にはS2 Miniが使われています。センサーの数値を小さな画面にどう収めるか試せます。"
+    },
+    "firstStep": {
+      "en": "Check the model name on the controller first. Sketch a temperature screen with one large number, a unit and an icon that distinguishes a reading from an unavailable sensor.",
+      "ja": "まずコントローラーの型番を確認します。温度の数値を大きく描き、単位と、センサーが使えないときに表示するアイコンを添えます。"
+    },
+    "official": "https://retia.io/blogs/news/beginner-friendly-diy-nugget-kit-assembly-guide",
+    "docs": "https://events.ccc.de/congress/2025/hub/en/event/detail/catware-python-playground",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "dstike-deauther-watch-v4s",
+    "name": "DSTIKE Deauther Watch V4S",
+    "brand": "DSTIKE",
+    "category": "watch",
+    "form": "watch",
+    "features": ["wearable", "display", "buttons", "rtc"],
+    "summary": {
+      "en": "The standard V4S pairs a small display with three physical controls and a clock. Its chunky wrist enclosure is a useful reference for comparing the space a watch face leaves for buttons.",
+      "ja": "標準のV4Sは小さな画面、3つの物理ボタン、時計を備えています。厚みのある腕時計型の筐体で、文字盤とボタンにどれだけのスペースを確保できるか比較できます。"
+    },
+    "firstStep": {
+      "en": "Check whether the label says V4S or V4S-IR. The linked IR model overview shows the other version. For a watch-face study, compare a large time display with a small date line on paper.",
+      "ja": "V4SとV4S-IRは操作部が異なるため、本体の表記を確認します。参考記事はIR版のものです。時刻を大きく、日付を小さくした文字盤を紙に描いて見やすさを確かめます。"
+    },
+    "official": "https://josephzhou.me/ai/?lang=en#deauther-watch-v4s-cnkN7kjr",
+    "docs": "https://circuitdigest.com/news/deauther-watch-v4s-ir-an-opensource-esp8266-powered-network-testing-tool",
+    "repos": [],
+    "checked": "2026-12-31"
+  }
+]

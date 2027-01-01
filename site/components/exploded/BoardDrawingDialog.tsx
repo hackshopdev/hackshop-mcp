@@ -5,6 +5,7 @@ import { track } from "@/lib/analytics";
 import { DEFAULT_DRAWING, drawingParts, type DrawingPose } from "@/lib/models/drawing";
 import type { BoardModel } from "@/lib/models/types";
 import { modelPartName } from "./part-names";
+import { SharePublic } from "../SharePublic";
 import { BoardDrawingSheet } from "./BoardDrawingSheet";
 import styles from "./drawing.module.css";
 
@@ -47,6 +48,8 @@ export function BoardDrawingDialog({
 }) {
   const parts = drawingParts(model);
   const [pose, setPose] = useState<DrawingPose>(initial);
+  const selected = parts.find(part => part.id === pose.selectedId);
+  const path = (ja ? "/ja" : "") + "/models/" + model.deviceId + "#drawing" + (selected ? "=" + selected.id : "");
   const [busy, setBusy] = useState<Format>();
   const [status, setStatus] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -117,6 +120,7 @@ export function BoardDrawingDialog({
     >
       <div className={styles.top}>
         <h2 id={title}>{ja ? `${model.name} の線画` : `${model.name} line drawing`}</h2>
+        <div className={styles.sharing}><SharePublic path={path} label={ja ? "共有" : "Share"} /></div>
         <button className={styles.button} type="button" onClick={() => dialog.current?.close()}>
           {ja ? "閉じる" : "Close"}
         </button>
@@ -143,7 +147,7 @@ export function BoardDrawingDialog({
             <option value="">{ja ? `すべての部品（${parts.length} 点）` : `All ${parts.length} parts`}</option>
             {parts.map((part, i) => (
               <option key={part.id} value={part.id}>
-                {String(i + 1).padStart(2, "0")}  {modelPartName(part.name, ja)}{part.approx ? " *" : ""}
+                {String(i + 1).padStart(2, "0")}  {modelPartName(part, ja)}{part.approx ? " *" : ""}
               </option>
             ))}
           </select>
@@ -169,9 +173,11 @@ export function BoardDrawingDialog({
       </div>
       <div className={styles.bottom}>
         <p>
-          {ja
-            ? "部品をタップして強調表示。保存時に番号付きの部品一覧が付きます。* は推定値。製作・分解には使えません。"
-            : "Tap a part to highlight it. Both files include a numbered key. * Estimated size or position. For illustration only."}
+          {selected ? <span aria-live="polite"><strong>{modelPartName(selected, ja)}</strong>{" "}
+            {ja && selected.lessonJa ? selected.lessonJa : selected.lesson}
+            {" "}{ja ? "＊は推定値。製作・分解には使えません。" : "* Estimated. Illustration only."}</span> :
+            ja ? "部品をタップすると解説を表示します。保存した図には番号付きの部品一覧が入ります。＊は推定値。製作・分解には使えません。"
+            : "Tap a part to see its role. Both files include a numbered key. * Estimated size or position. For illustration only."}
         </p>
         <div className={styles.downloads}>
           {(["svg", "png"] as const).map((format) => (

@@ -74,7 +74,7 @@ export function allGalleryItems(locale: GalleryLocale): GalleryItem[] {
   const studies: GalleryItem[] = newDevices.filter(d => d.hasModel).map(d => ({
     id: d.id, name: d.name, category: d.category, categoryLabel: categoryName(d.category,locale),
     modelNumbers: [d.brand, d.chip, d.form, ...d.features].join(" "),
-    model: new URL(d.urls.model!).pathname, modelFolder: d.id, reference: true,
+    model: new URL(d.urls.model!).pathname, modelFolder: d.id, reference: true, exploded: d.hasExploded,
     source: d.official ?? undefined, poster: illustration(d), image: illustration(d),
     detail: d.summary[locale], detailLang: locale,
   }));

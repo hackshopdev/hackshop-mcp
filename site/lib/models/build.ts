@@ -935,11 +935,12 @@ function detailMeshes(part: ModelPart, textures: TextureCache, model: BoardModel
 
   if (part.kind === "camera") {
     const lensR = Math.min(sx, sy) * 0.32;
+    const face = part.facing === "back" ? -1 : 1;
     const lens = new THREE.Mesh(
       new THREE.CylinderGeometry(lensR, lensR, 0.6, 40).rotateX(Math.PI / 2),
       new THREE.MeshPhysicalMaterial({ color: "#070b0d", roughness: 0.04, metalness: 0, clearcoat: 1 }),
     );
-    lens.position.z = sz / 2 + 0.3;
+    lens.position.z = face * (sz / 2 + 0.3);
     lens.name = `${part.id}-lens`;
     // The inner elements: a coated ring around a dark pupil.
     for (const [i, [r, color]] of ([[0.62, "#1d3b41"], [0.5, "#0a1114"], [0.24, "#2b5a5f"], [0.16, "#05080a"]] as const).entries()) {
@@ -947,7 +948,8 @@ function detailMeshes(part: ModelPart, textures: TextureCache, model: BoardModel
         new THREE.CircleGeometry(lensR * r, 40),
         new THREE.MeshPhysicalMaterial({ color, roughness: 0.08, metalness: 0, clearcoat: 1 }),
       );
-      element.position.z = sz / 2 + 0.62 + i * 0.02;
+      element.position.z = face * (sz / 2 + 0.62 + i * 0.02);
+      if (face === -1) element.rotateY(Math.PI);
       element.name = `${part.id}-element-${i}`;
       meshes.push(element);
     }
@@ -955,7 +957,7 @@ function detailMeshes(part: ModelPart, textures: TextureCache, model: BoardModel
       new THREE.TorusGeometry(lensR + 0.45, 0.35, 12, 40),
       new THREE.MeshStandardMaterial({ color: "#3a4142", roughness: 0.32, metalness: 0.8 }),
     );
-    ring.position.z = sz / 2 + 0.2;
+    ring.position.z = face * (sz / 2 + 0.2);
     ring.name = `${part.id}-ring`;
     meshes.push(lens, ring);
   }

@@ -1,4 +1,5 @@
 import type { BoardDimensionSources } from "./types";
+import { STUDY_DIMENSIONS } from "./studies";
 
 // Every outer dimension used by the 3D models, with the page or drawing it
 // came from. `approx: true` marks a number that could not be verified and is
@@ -35,6 +36,7 @@ const CARDPUTER_DRAWING = "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1178
 const STOPWATCH_DRAWING = "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1242/C152-StopWatch-model-size.pdf";
 
 export const DIMENSION_SOURCES: Record<string, BoardDimensionSources> = {
+  ...STUDY_DIMENSIONS,
   "m5stack-stackchan": {
     w: { value: 54, url: STACKCHAN_DRAWING },
     h: { value: 70.5, url: STACKCHAN_DRAWING },

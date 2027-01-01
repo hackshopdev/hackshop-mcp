@@ -1,3 +1,4 @@
+import { NAMED_EXTERIORS } from "./directory-illustrations";
 import { Box3, Matrix3, Object3D, Raycaster, Vector2, Vector3, type Camera, type Mesh } from "three";
 
 /**
@@ -52,9 +53,9 @@ export function galleryGeometry(model: Object3D, bounds: Box3) {
   return { meshes, pose, pick };
 }
 
-// Only the five authored illustrations have a reviewed visual vocabulary.
+// Only the original directory illustrations have a reviewed visual vocabulary.
 // Never use node names from the legacy library as component names.
-const labeled = new Set(["reachy-mini-wireless", "xgo-duck", "brilliant-labs-halo", "omi-pendant", "seeed-respeaker-clip"]);
+const labeled = new Set(NAMED_EXTERIORS);
 export function galleryDetailNames(model: Object3D, meshes: Mesh[], deviceId: string, locale: "en" | "ja") {
   if (!labeled.has(deviceId)) return null;
   const root = model.children.find(node => node.userData.deviceId === deviceId

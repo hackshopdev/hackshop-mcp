@@ -1,0 +1,17 @@
+import { studyModel } from "./study";
+import { studies as flagships } from "./flagships";
+import { studies as featured } from "./featured";
+import { studies as cores } from "./cores";
+import { studies as pocket } from "./pocket";
+import { studies as home } from "./home";
+import { studies as devkits } from "./devkits";
+import { studies as ink } from "./ink";
+import { studies as waveshare } from "./waveshare";
+import { studies as edge } from "./edge";
+
+// One source supplies the viewer, exported diagrams and published size records.
+const studies = [
+  ...flagships, ...featured, ...cores, ...pocket, ...home, ...devkits, ...ink, ...waveshare, ...edge,
+];
+export const STUDY_MODELS = studies.map(studyModel);
+export const STUDY_DIMENSIONS = Object.fromEntries(studies.map(s => [s.deviceId, s.dimensions]));

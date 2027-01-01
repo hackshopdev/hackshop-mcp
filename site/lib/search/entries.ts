@@ -95,7 +95,7 @@ export function searchEntries(locale: Locale): SearchEntry[] {
     ...newDevices.map(device => ({
       title: device.name, href: prefix + "/devices/" + device.id,
       kind: "device" as const, text: short(device.summary[locale]),
-      words: [device.id, device.category, device.brand, device.chip, device.form, ...device.features].join(" "),
+      words: [device.id, device.category, device.brand, device.chip, device.form, ...device.features, device.id === "espressif-esp-vocat-v1-2" ? "JARVIS Desk Bot" : ""].join(" "),
     })),
     ...allFirmwarePlaybooks().map((playbook) => ({
       title: ja ? firmwareTitle(playbook) : playbook.title,

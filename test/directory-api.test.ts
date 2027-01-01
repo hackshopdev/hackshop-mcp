@@ -178,6 +178,17 @@ describe("API, local and hosted MCP directory contract", () => {
     }
   });
 
+  it("preserves the same corrective suggestion in hosted and standalone tool errors", async () => {
+    const run = createToolRunner({ devices: ctx.catalog, platforms: ctx.platforms });
+    const params = { name: "get_build_plan", arguments: { device_id: "omi-pendant" } };
+    const local = await run(params.name, params.arguments);
+    const hostedError = (await rpc("tools/call", params)).result;
+    expect(local.isError).toBe(true);
+    expect(hostedError.isError).toBe(true);
+    expect(local.out).toMatchObject({ error_kind: "unknown_device", try_instead: expect.stringContaining("search_hardware") });
+    expect(hostedError.structuredContent).toEqual(local.out);
+  });
+
   it("returns identical data via HTTP, stdio and hosted search and resources", async () => {
     const run = createToolRunner({ devices: ctx.catalog, platforms: ctx.platforms });
     const params = { name: "search_hardware", arguments: { id: device.id } };

@@ -162,6 +162,7 @@ function runnerResult(result: CoreToolResult): {
         ...(result.invalid_fields ? { invalid_fields: result.invalid_fields } : {}),
         ...(result.required ? { required: result.required } : {}),
         ...(result.example ? { example: result.example } : {}),
+        ...(result.try_instead ? { try_instead: result.try_instead } : {}),
         ...(result.did_you_mean ? { did_you_mean: result.did_you_mean } : {}),
       },
       isError: true,

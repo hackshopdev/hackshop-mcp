@@ -263,7 +263,8 @@ describe("pages offered from a device page", () => {
     expect(hrefs("raspberry-pi-zero-2w")).toEqual([
       "/build/raspberry-pi-zero-2w", "/muse/raspberry-pi-zero-2w", "/models/raspberry-pi-zero-2w",
     ]);
-    expect(hrefs("pinetime")).toEqual(["/build/pinetime"]);
+    expect(hrefs("pinetime")).toEqual(["/build/pinetime", "/models/pinetime"]);
+    expect(hrefs("clockworkpi-picocalc")).not.toContain("/models/clockworkpi-picocalc");
   });
 
   it("links firmware playbooks and reverse-engineering examples recorded for the device", () => {
