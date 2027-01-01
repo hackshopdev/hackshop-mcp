@@ -15,7 +15,12 @@ const config: NextConfig = {
     "/kits-sitemap.xml": ["./content/kits/*.md"],
   },
   outputFileTracingExcludes: {
-    "/*": ["./public/robot-guides/**/*", "./public/studio-assets/**/*", "./public/shorts/**/*"],
+    // Directory GLBs and pre-rendered cards are addressed by public URLs.
+    // Keep the files on the static host without copying them into each function.
+    "/*": [
+      "./public/robot-guides/**/*", "./public/studio-assets/**/*", "./public/shorts/**/*",
+      "./public/directory-models/**/*", "./public/social/**/*",
+    ],
     // The social card reads still pictures only. With every video and 3D model it passes Vercel's 250 MB limit.
     "/og/**/*": ["./public/**/*.{mp4,webm,glb,stl,zip}"],
   },
