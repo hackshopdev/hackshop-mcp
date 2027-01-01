@@ -401,16 +401,16 @@ describe("sitemap", () => {
   });
 
   it("dates device pages from the catalog or a later editorial change, without changing the hardware checks", () => {
-    const revised = new Set([
-      "gopro-hero4", "gopro-hero567", "lifx-a19-aiolifx", "m5stack-stickc-plus2",
-      "pimoroni-hyperpixel-4", "remarkable-1-toltec", "remarkable-2",
-    ]);
     for (const device of catalog.filter((d) => !duplicatesBuildPage(d.id))) {
       const entry = entries.find((e) => e.url === `${site}/devices/${device.id}`);
-      const date = revised.has(device.id) && device.last_verified < "2027-01-01" ? "2027-01-01" : device.last_verified;
+      const date = device.last_verified < "2027-01-01" ? "2027-01-01" : device.last_verified;
       expect(entry?.lastModified, device.id).toEqual(new Date(`${date}T00:00:00Z`));
-      if (revised.has(device.id)) {
-        expect(entries.find(e => e.url === `${site}/ja/devices/${device.id}`)?.lastModified).toEqual(entry?.lastModified);
+      expect(entries.find(e => e.url === `${site}/ja/devices/${device.id}`)?.lastModified).toEqual(entry?.lastModified);
+    }
+    for (const id of buildCanonicalDeviceIds()) {
+      for (const pre of ["", "/ja"]) {
+        const item = entries.find(e => e.url === `${site}${pre}/build/${id}`);
+        expect(new Date(item!.lastModified!).getTime()).toBeGreaterThanOrEqual(Date.parse("2027-01-01"));
       }
     }
     const latest = ["2027-01-01", ...catalog.map((d) => d.last_verified)].sort().at(-1);

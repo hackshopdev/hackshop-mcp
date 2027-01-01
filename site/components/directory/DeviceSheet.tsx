@@ -109,8 +109,9 @@ export function DeviceSheet({item:d,items,locale,onOpen,onStep,compare,close,pri
       </div>
       <DeviceInterest deviceId={id} locale={locale} onSignIn={close}/>
       <Features features={d.features} locale={locale}/>
-      {!d.build && detail && <div className={s.start}><h3>{ja ? "まず試すこと" : "Try this first"}</h3><p>{detail.first_step[locale]}</p>
-        <p className={s.note}>{ja ? "この機種のHackshop製作計画はまだありません。" : "This model has no Hackshop build plan yet."}</p></div>}
+      {detail && <div className={s.start} data-first-check={id}><h3>{ja ? "まず試すこと" : "Try this first"}</h3><p>{detail.first_step[locale]}</p>
+        {!d.build && <p className={s.note}>{ja ? "この機種のHackshop製作計画はまだありません。" : "This model has no Hackshop build plan yet."}</p>}
+      </div>}
       {legacy && <>
         {legacy.links.length > 1 && <div className={s.projects}>{legacy.links.slice(1).map((link,i) => <a href={link.href} key={link.href+i}>{link.label} →</a>)}</div>}
         <div className={s.projects}>{[legacy.buy,legacy.alternateBuy].map(link => link &&

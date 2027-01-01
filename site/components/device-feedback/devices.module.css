@@ -19,6 +19,7 @@
 .deviceHero > :first-child { flex: 1 1 22rem; min-width: 0; }
 .deviceHero .actions { margin-top: 1rem; gap: 0 1.2rem; }
 .deviceHero .actions > a, .checklist a { display: inline-flex; align-items: center; min-height: 44px; }
+.checklist p:last-child { margin: .5rem 0 .75rem; font-size: .9rem; }
 .checklist p { margin: 0 0 .8rem; max-width: 54ch; color: var(--hs-soft); line-height: 1.55; }
 .checklist > div { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 1.25rem; }
 .checklist .button { font-weight: 700; background: var(--hs-accent); border-color: var(--hs-accent); }

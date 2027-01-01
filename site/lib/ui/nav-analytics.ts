@@ -1,3 +1,4 @@
+import { checkExample, examples } from "./first-examples";
 import { guideShortcuts } from "../japanese/guide-shortcuts";
 import { isGuidePart } from "../robot-guides/offers";
 
@@ -172,6 +173,18 @@ export function guideChoice(pathname: string, href: string) {
   return group && link ? { locale: "ja", guide: group.guide, choice: link.choice } : null;
 }
 
+/** A sample link is a useful intermediate step, separate from a saved build. */
+export function firstExampleAction(pathname: string, element: AttributeReader): Properties | null {
+  const route = /^(\/ja)?\/(devices|build)\/([a-z0-9-]{1,85})$/.exec(pathname);
+  const id = route?.[3];
+  if (!route || !id || element.getAttribute("data-example-device") !== id) return null;
+  const name = checkExample(id);
+  if (!name || element.getAttribute("data-first-example") !== name) return null;
+  if (element.getAttribute("href") !== (route[1] ?? "") + examples[name].href) return null;
+  const surface = route[2] === "devices" ? "device_page" : route[1] ? "ja_build" : "build_page";
+  return { device_id: id, cta_surface: surface, example: name, locale: route[1] ? "ja" : "en" };
+}
+
 /** Denominators for share and seller engagement. Deduplicate within a page,
  * including identical offers in both the summary and the full parts list. */
 export function visibleActions(send: NavSend, pathname: string) {
@@ -183,6 +196,13 @@ export function visibleActions(send: NavSend, pathname: string) {
       if (seen.has("saved") || element.getAttribute("href") !== (ja ? "/ja/projects" : "/projects")) return;
       seen.add("saved");
       send("saved_builds_link_viewed", { locale: ja ? "ja" : "en", cta_surface: "compact_header" });
+      return;
+    }
+    if (element.getAttribute("data-first-example")) {
+      const sample = firstExampleAction(pathname, element);
+      if (!sample || seen.has("example")) return;
+      seen.add("example");
+      send("first_example_viewed", sample);
       return;
     }
     const offer = element.getAttribute("data-checklist-offer");

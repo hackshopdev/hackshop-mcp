@@ -54,17 +54,14 @@ const SETUP_STEPS_UPDATED = new Date("2026-12-31");
 const JA_EDITION_PUBLISHED = new Date("2026-12-11T00:00:00Z");
 
 // Public copy can change without a new hardware, price or stock check.
-const revisedReferences = new Set([
-  "gopro-hero4", "gopro-hero567", "lifx-a19-aiolifx", "m5stack-stickc-plus2",
-  "pimoroni-hyperpixel-4", "remarkable-1-toltec", "remarkable-2",
-]);
+const FIRST_CHECKS_UPDATED = "2027-01-01";
 
 function deviceDates(): Map<string, Date> {
   const catalog = catalogJson as Array<{ id: string; last_verified?: string }>;
   const dates = new Map<string, Date>();
   for (const device of catalog) {
-    const revised = revisedReferences.has(device.id) ? "2027-01-01" : "";
-    const date = (device.last_verified ?? "") > revised ? device.last_verified : revised;
+    const date = device.last_verified && device.last_verified > FIRST_CHECKS_UPDATED
+      ? device.last_verified : FIRST_CHECKS_UPDATED;
     if (date) dates.set(device.id, new Date(`${date}T00:00:00Z`));
   }
   return dates;
@@ -140,7 +137,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     ...[...new Set(platformBuildDeviceIds())].map((deviceId) => ({
       url: `${site}/build/${deviceId}`,
-      lastModified: MUSE_UPDATED,
+      lastModified: latest([MUSE_UPDATED, devices.get(deviceId) ?? new Date(FIRST_CHECKS_UPDATED)]),
       changeFrequency: "monthly" as const,
       priority: 0.72,
     })),

@@ -33,10 +33,11 @@ export function WavesharePartsCheck({ deviceId, locale }: { deviceId: string; lo
   );
 }
 
-export function WaveshareModelCheck({ deviceId, locale, surface }: {
+export function WaveshareModelCheck({ deviceId, locale, surface, firstCheck }: {
   deviceId: string;
   locale: "en" | "ja";
   surface: "board" | "build";
+  firstCheck?: React.ReactNode;
 }) {
   const current = waveshareModel(deviceId);
   if (!current) return null;
@@ -44,8 +45,8 @@ export function WaveshareModelCheck({ deviceId, locale, surface }: {
   return (
     <section className={styles.check} aria-labelledby="model-check" data-model-check={current.suffix}>
       <h2 id="model-check">{ja ? "1.75Cと1.75の違い" : "Waveshare 1.75C or 1.75?"}</h2>
-      <p>{ja ? "画面サイズは同じですが、フラッシュ容量と書き込み設定が異なります。箱や注文履歴で型番の末尾を確認してください。"
-        : "Both screens are the same size. Check the suffix on the box or order before choosing a firmware profile."}</p>
+      <p>{firstCheck ?? (ja ? "画面サイズは同じですが、フラッシュ容量と書き込み設定が異なります。箱や注文履歴で型番の末尾を確認してください。"
+        : "Both screens are the same size. Check the suffix on the box or order before choosing a firmware profile.")}</p>
       <div className={styles.links}>
         {models.map(row => {
           const active = current === row;
