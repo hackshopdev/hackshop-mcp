@@ -1,6 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { track } from "@/lib/analytics";
 import { renderCredit } from "@/lib/render-credits";
 import type { DirectoryCard } from "@/lib/directory-ui";
@@ -15,9 +15,9 @@ const Viewer = dynamic(() => import("../bench/BenchViewer"), {
 });
 type Detail = ReturnType<typeof directoryDetail>;
 const details = new Map<string, Detail>();
-type Props = { item:DirectoryCard; items:DirectoryCard[]; locale:"en"|"ja"; onOpen:(id:string)=>void; compare:ReactNode; close:()=>void; privateView:boolean };
+type Props = { item:DirectoryCard; items:DirectoryCard[]; locale:"en"|"ja"; onOpen:(id:string)=>void; onStep?:(direction:1|-1)=>void; compare:ReactNode; close:()=>void; privateView:boolean };
 
-export function DeviceSheet({item:d,items,locale,onOpen,compare,close,privateView}:Props) {
+export function DeviceSheet({item:d,items,locale,onOpen,onStep,compare,close,privateView}:Props) {
   const ja = locale === "ja";
   const root = ja ? "/ja" : "";
   const { id, legacy } = d;
@@ -30,8 +30,11 @@ export function DeviceSheet({item:d,items,locale,onOpen,compare,close,privateVie
     + Number(!!d.chip && other.chip===d.chip) * 2 + Number(d.category===other.category) + Number(d.build!==other.build);
   const related = similar.sort((a,b) => score(b) - score(a)).slice(0,4);
   const credit = renderCredit(id);
-  const model = detail?.urls.model && new URL(detail.urls.model).pathname;
+  const model = d.modelPath;
   const folder = model?.split("/").at(-2) || id;
+  const start = useRef<{ id:number; x:number; y:number } | null>(null);
+  const still = <img src={d.build ? "/renders/"+id+"/hero.webp" : d.art} width="640" height="480"
+    alt={model ? "" : d.name} draggable={false}/>;
   useEffect(() => {
     const saved = details.get(id);
     if (saved) { setDetail(saved); return; }
@@ -51,14 +54,36 @@ export function DeviceSheet({item:d,items,locale,onOpen,compare,close,privateVie
   }, [id,tries]);
 
   return <div className={s.sheet}>
+    <div className={s.identity}>
+      <div className={s.eyebrow}>{d.form === "other" ? d.categoryLabel : d.formLabel} · {d.build ? (ja ? "製作計画あり" : "Build plan") : (ja ? "資料のみ" : "Reference")}</div>
+      <h2 id="directory-heading" aria-live="polite">{d.name}</h2>
+      <div className={s.meta}><span>{d.brand}</span>{d.chip && <span>{d.chip}</span>}{d.price && <strong>{d.price}</strong>}</div>
+    </div>
     <div className={s.media}>
       {live && model ? <Viewer file={model} folder={folder} label={d.name} ja={ja} deviceId={id} gallery privateView={privateView}/> :
-        <div className={s.picture}><img src={d.build ? "/renders/"+id+"/hero.webp" : d.art} width="640" height="480" alt={d.name}/>
-          {d.hasModel && <button type="button" className={s.load} onClick={() => {
-            if (!model) { location.assign(root + "/gallery#view=" + id); return; }
+        <div className={s.picture} onPointerDown={event => {
+          start.current = onStep && event.pointerType === "touch" && event.isPrimary
+            ? { id:event.pointerId, x:event.clientX, y:event.clientY } : null;
+        }} onPointerCancel={() => { start.current = null; }} onPointerUp={event => {
+          const down = start.current;
+          start.current = null;
+          if (!down || down.id !== event.pointerId) return;
+          const dx = event.clientX - down.x;
+          if (Math.abs(dx) > Math.max(48, 1.6 * Math.abs(event.clientY - down.y))) {
+            onStep?.(dx < 0 ? 1 : -1);
+          }
+        }}>
+          {model ? <button type="button" className={s.openModel} onClick={() => {
             setLive(true);
             if (!privateView) track("directory_inspection_started", { device_id:id, locale });
-          }}>{ja ? "3Dで見る" : "Inspect in 3D"} ↗</button>}
+          }}>
+            {still}
+            <span className={s.load}>
+              <svg width="18" height="18" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round">
+                <path d="m10 1.5 8 4.7v8.1l-8 4.2-8-4.2V6.2zM2 6.2l8 4.5 8-4.5m-8 4.5v7.8"/>
+              </svg>{ja ? "3Dで見る" : "Inspect in 3D"}
+            </span>
+          </button> : still}
         </div>}
       <p className={s.note}>{d.hasModel ? (ja ? "説明用の3Dモデルです。寸法や内部構造は実機の資料でご確認ください。" : "Illustrative model. Check the original documentation for dimensions and internal layout.")
         : (ja ? "機器の特徴を示すイラストです。正確な形状は製品資料でご確認ください。" : "Product illustration. See the source for exact appearance.")}
@@ -66,15 +91,12 @@ export function DeviceSheet({item:d,items,locale,onOpen,compare,close,privateVie
       {d.hasModel && <div className={s.actions}>
         {live && <button type="button" onClick={() => setLive(false)}>{ja ? "画像に戻る" : "Show image"}</button>}
         {d.hasExploded && <><a href={root + "/models/" + id}>{ja?"部品を分解表示":"Explore parts"} ↗</a>
-        <a href={root + "/models/" + id + "#drawing"}>{ja?"分解図を保存":"Export drawing"} ↓</a></>}
+        <a href={root + "/models/" + id + "#drawing"}>{ja?"分解図を開く":"Open drawing"} ↗</a></>}
         {model && <a href={model} download onClick={() => { if (!privateView) track("project_model_downloaded",{device_id:id,locale,cta_surface:"directory"}); }}>GLB ↓</a>}
         {d.build && <a href={"/renders/" + id + "/turntable.mp4"}>{ja?"回転動画":"Watch rotation"} ↗</a>}
       </div>}
     </div>
     <div className={s.info}>
-      <div className={s.eyebrow}>{d.form === "other" ? d.categoryLabel : d.formLabel} · {d.build ? (ja ? "製作計画あり" : "Build plan") : (ja ? "資料のみ" : "Reference")}</div>
-      <h2 id="directory-heading">{d.name}</h2>
-      <div className={s.meta}><span>{d.brand}</span>{d.chip && <span>{d.chip}</span>}{d.price && <strong>{d.price}</strong>}</div>
       {detail && <p className={s.description}>{detail.summary[locale]}</p>}
       {unavailable ? <div role="status" className={s.note}>{ja ? "資料を読み込めませんでした。" : "The sources didn’t load."}
         <button type="button" onClick={() => {setUnavailable(false);setTries(n => n+1);}}>{ja ? "再試行" : "Retry"}</button></div>

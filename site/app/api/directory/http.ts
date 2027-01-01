@@ -81,7 +81,10 @@ export function directoryResponse(request: Request) {
   const page = searchDirectory(parsed.data);
   let nextUrl: string | null = null;
   if (page.next_offset !== null) {
-    if (url.searchParams.has("qa")) searchParams.set("qa", "1");
+    // Preserve the QA exclusion across pages without copying a run identifier.
+    if (url.searchParams.has("qa") || url.searchParams.get("pb_traffic_type") === "qa") {
+      searchParams.set("qa", "1");
+    }
     searchParams.set("offset", String(page.next_offset));
     nextUrl = DIRECTORY_ORIGIN + "/api/directory?" + searchParams.toString();
   }

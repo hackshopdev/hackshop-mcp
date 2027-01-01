@@ -16,9 +16,9 @@ import { DeviceSheet } from "./DeviceSheet";
 import s from "./directory.module.css";
 
 const copy = {
-  en: { all: "All", kinds: ["Robots","Smart glasses","Wearables","Build plans","Code","3D models","Annotated","New listings"],
+  en: { all: "All", kinds: ["Robots","Smart glasses","Wearables","Build plans","Code","3D models","Parts diagrams","Reference only"],
     option: ["Category","Form","Brand","Chip","Feature","Up to (USD)"], sort: ["Featured","Name A–Z","Price ↑","Price ↓","Last checked","Most repos"] },
-  ja: { all: "すべて", kinds: ["ロボット","スマートグラス","ウェアラブル","製作計画","コード","3Dモデル","分解図","新着機器"],
+  ja: { all: "すべて", kinds: ["ロボット","スマートグラス","ウェアラブル","製作計画","コード","3Dモデル","分解図","資料のみ"],
     option: ["カテゴリー","形状","メーカー","チップ","機能","予算（米ドル）"], sort: ["おすすめ順","名前順","価格の安い順","価格の高い順","確認日の新しい順","リポジトリ数順"] },
 };
 const fields = ["category","form","brand","chip","feature","budget"] as const;
@@ -44,10 +44,13 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
   const l = copy[locale];
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState(resetFilter);
-  const [privateView, setPrivate] = useState<""|"own"|"want">("");
+  const [privateView, setList] = useState<""|"own"|"want">("");
+  const [listOwner, setListOwner] = useState<string | null>(null);
   const [more, setMore] = useState(false);
   const [classic, setClassic] = useState(false);
-  const [selected, setSelected] = useState<string[]>([]);
+  const [images, setImages] = useState(false);
+  const [linksOpen, setLinksOpen] = useState(false);
+  const [picks, setSelected] = useState<string[]>([]);
   const [shown, setShown] = useState<string[]>([]);
   const [limit, setLimit] = useState(false);
   const filterStart = useRef<HTMLDivElement>(null);
@@ -57,20 +60,39 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
   const cardsReported = useRef(new Set<string>());
   const entry = useRef<Entry>("link");
   const initialFocus = useRef<HTMLElement | null>(null);
-  const { choices, unavailable, loading, retry } = useDeviceInterests();
+  const { choices, unavailable, loading, retry, scope } = useDeviceInterests();
+  // Never carry the previous viewer's private comparisons into a new list or account.
+  function setPrivate(list: typeof privateView) {
+    if (privateView === list) return;
+    setList(list);
+    setListOwner(list ? scope : null);
+    setSelected([]);
+    setShown([]);
+    setLimit(false);
+  }
+  if (privateView && listOwner !== scope) setPrivate("");
+  const selected = privateView ? picks.filter(key => choices.get(key) === privateView) : picks;
+  const counts = useMemo(() => ({
+    "3d": items.filter(item => item.hasModel).length,
+    drawing: items.filter(item => item.hasExploded).length,
+  }), [items]);
   const wall = useMemo(() => items.flatMap(d => d.legacy ? [d.legacy] : []), [items]);
   const filtered = useMemo(() => directoryResults(items, query, filter), [items, query, filter]);
   const results = privateView ? filtered.filter(item => choices.get(item.id) === privateView) : filtered;
   const id = shown[0];
   const current = shown.length === 1 && items.find(d => d.id === id);
   const matched = results.findIndex(d => d.id === id);
-  const pool = matched === -1 ? items : results;
+  const pool = matched === -1 && !privateView ? items : results;
   const index = pool.findIndex(d => d.id === id);
   const comparing = shown.length > 1;
   const heading = comparing ? (ja ? "機器を比較" : "Compare devices") : current && current.name;
   const extra = filter.tags.length + fields.filter(key => filter[key]).length;
   const help = !results.length && query && piGuideFor(query,locale);
   const open = shown.length > 0;
+  const leftList = !!privateView && !loading && !unavailable && shown.some(key => choices.get(key) !== privateView);
+  useEffect(() => {
+    if (leftList) close();
+  }, [leftList]);
   const publicGridCount = !classic && !privateView && !query && !open ? results.length : 0;
   useEffect(() => {
     if (grid.current && publicGridCount) return observeDirectoryGrid(grid.current, publicGridCount, locale, gridReported);
@@ -84,6 +106,7 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
     function sync(event?: Event) {
       entry.current = event && history.state?.directoryDialog ? "history" : "link";
       const url = new URL(location.href);
+      setImages(url.searchParams.get("layout") === "images");
       const chosen = cleanIds(url.hash, items);
       setShown(chosen);
       if (chosen.length > 1) setSelected(chosen);
@@ -94,8 +117,19 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
       }
       next.kind = specialties.find(k => k === url.searchParams.get("kind")) || "";
       next.sort = sorts.find(k => k === url.searchParams.get("sort")) || "";
+      const pick = /^#pick=([a-z0-9-]+)$/.exec(url.hash)?.[1];
+      const source = pick && items.find(card => card.id === pick);
+      if (source) {
+        setSelected([source.id]);
+        // Consume the one-time pick. Closing a sheet or refreshing the list must
+        // not resurrect a removed device or change which filters are expanded.
+        if (source.form !== "other" && items.some(card => card.form === source.form && card.id !== source.id)) {
+          next.form = source.form;
+          url.searchParams.set("form", source.form);
+        }
+        history.replaceState(history.state,"",url.pathname + url.search);
+      }
       setFilter(next);
-      if (next.tags.length || fields.some(k => next[k])) setMore(true);
     }
     sync();
     window.addEventListener("popstate",sync);
@@ -123,10 +157,10 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
     if (modal) modal.scrollTop = 0;
     if (current && !privateView) track("directory_device_opened", {
       device_id: current.id, locale, has_model: current.hasModel, has_build: current.build,
-      entry: entry.current, device_form: current.form,
+      entry: entry.current, device_form: current.form, layout: images ? "images" : "cards",
     });
     if (comparing && !privateView) track("directory_comparison_opened", { count: shown.length, locale, entry: entry.current });
-  }, [id, open, current, comparing, shown.length, locale, privateView]);
+  }, [id, open, current, comparing, shown.length, locale, privateView, images]);
 
   // The toolbar sticks while its panel and the first row scroll away.
   // Move only for a direct choice so Back can restore the reader's place.
@@ -136,6 +170,15 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
     requestAnimationFrame(() => {
       if (start.isConnected) start.scrollIntoView({ block: "start", behavior: "instant" });
     });
+  }
+  function layout(compact: boolean) {
+    if (compact === images) return;
+    setImages(compact);
+    const url = new URL(location.href);
+    if (compact) url.searchParams.set("layout", "images");
+    else url.searchParams.delete("layout");
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    if (!privateView && !query) track("directory_layout_changed", { locale, layout: compact ? "images" : "cards" });
   }
   function refresh(patch: Partial<DirectoryFilter>, all = false) {
     if (!more || all || "kind" in patch || "sort" in patch) revealStart();
@@ -201,12 +244,23 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
         <p>{ja ? `${items.length}機種から探す。実装例やコードを調べ、3Dモデルを分解してみよう。` :
           `Explore ${items.length} devices. Find the code, take a model apart or start a build.`}</p>
       </div>
-      <div className={s.jump}>
+      {classic ? <button className={s.return} type="button" onClick={() => setClassic(false)}>
+        ← {ja ? "図鑑に戻る" : "Back to directory"}
+      </button> : <>
+      <button className={s.linksToggle} type="button" aria-controls="directory-links" aria-expanded={linksOpen}
+        aria-label={ja ? "図鑑の関連リンク" : "More directory links"} onClick={() => setLinksOpen(!linksOpen)}>
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+          <circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/>
+        </svg>
+      </button>
+      <div id="directory-links" className={s.jump} data-expanded={linksOpen}>
         <a href={root + "/use-cases"}>{ja ? "用途別に比較" : "Compare by use"} ↗</a>
         <a href="/directory.md" hrefLang="en">{ja ? "エージェント向け" : "For agents"} ↗</a>
-        <button type="button" aria-pressed={classic} onClick={() => { setClassic(!classic); refresh({},true); }}>
-          {classic ? (ja ? "図鑑に戻る" : "Back to directory") : (ja ? "画像だけで見る" : "Classic wall")}</button>
+        <a href={root + "/devices#suggest"}>{ja ? "機器を提案" : "Suggest a device"} ↗</a>
+        <button type="button" onClick={() => { setClassic(true); setLinksOpen(false); }}>
+          {(ja ? "旧ギャラリー" : "Original wall") + " · " + wall.length}</button>
       </div>
+      </>}
     </div>
     {classic ? <GadgetWall items={wall} filters={filters} picture={picture} sheet={sheet} locale={locale} /> : <>
     <div ref={filterStart} aria-hidden="true" />
@@ -229,7 +283,9 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
       <div className={s.tabs}>
         <button type="button" aria-pressed={!filter.kind && !privateView} onClick={() => { setPrivate(""); refresh({kind:""}); }}>{l.all}</button>
         {specialties.map((kind,i) => <button type="button" key={kind} aria-pressed={filter.kind === kind && !privateView}
-          onClick={() => { setPrivate(""); refresh({kind:filter.kind === kind ? "" : kind}); }}>{l.kinds[i]}</button>)}
+          onClick={() => { setPrivate(""); refresh({kind:filter.kind === kind ? "" : kind}); }}>
+          {l.kinds[i]}{(kind === "3d" || kind === "drawing") && !query && !extra && <span className={s.total}>{counts[kind]}</span>}
+        </button>)}
         <span className={s.rule}/>
         {myFilters}
       </div>
@@ -243,11 +299,38 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
       <div className={s.checks}>{filters.map(({key,label}) =>
         <button type="button" key={key} aria-pressed={filter.tags.includes(key)} onClick={() => refresh({tags:toggle(items,filter.tags,key)})}>{label}</button>)}</div>
     </div>
+    {!more && extra > 0 && <div className={s.applied} aria-label={ja ? "絞り込み条件" : "Active filters"} role="group">
+      {fields.map(key => {
+        const value = options[key].find(([id]) => filter[key] === id)?.[1];
+        if (!value) return null;
+        const label = key === "budget" ? value + (ja ? "以下" : " or less") : value;
+        return <button key={key} type="button" onClick={() => refresh({[key]:""})}
+          aria-label={ja ? label + "の絞り込みを解除" : "Remove " + label + " filter"}>
+          {label}<span aria-hidden>×</span>
+        </button>;
+      })}
+      {filters.filter(tag => filter.tags.includes(tag.key)).map(({key,label}) =>
+        <button type="button" key={key} onClick={() => refresh({tags:filter.tags.filter(t => t !== key)})}
+          aria-label={ja ? label + "の絞り込みを解除" : "Remove " + label + " filter"}>
+          {label}<span aria-hidden>×</span>
+        </button>)}
+    </div>}
     <div className={s.count}>
       <span role="status" className={privateView ? "ph-no-capture ph-mask" : undefined}>{ja ? `${results.length}機種` : `${results.length} device${results.length === 1 ? "" : "s"}`}</span>
       {privateView && <span data-private="" className="ph-no-capture ph-mask">{privateView==="own" ? (ja?"持っている":"I own") : (ja?"ほしい":"I want")}</span>}
       {Boolean(query || filter.kind || extra || privateView) && reset}
-      <a href={root + "/devices#suggest"}>{ja ? "機器を提案" : "Suggest a device"} ↗</a>
+      <div className={s.layouts} role="group" aria-label={ja ? "表示形式" : "Display layout"}>
+        <button type="button" aria-pressed={!images} onClick={() => layout(false)}>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">
+            <rect x="1" y="2" width="6" height="8" rx="1"/><rect x="9" y="2" width="6" height="8" rx="1"/><path d="M1 13h6m2 0h6"/>
+          </svg>{ja ? "カード" : "Cards"}
+        </button>
+        <button type="button" aria-pressed={images} onClick={() => layout(true)}>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M1 1h4v4H1zM6 1h4v4H6zM11 1h4v4h-4zM1 6h4v4H1zM6 6h4v4H6zM11 6h4v4h-4zM1 11h4v4H1zM6 11h4v4H6zM11 11h4v4h-4z"/>
+          </svg>{ja ? "画像" : "Images"}
+        </button>
+      </div>
     </div>
     {privateView && (loading || unavailable) ? <div className={s.empty}>{unavailable
       ? <button type="button" onClick={retry}>{ja ? "再読み込み" : "Retry loading your choices"}</button>
@@ -257,23 +340,28 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
       {help ? <p>{help.message} <a href={help.href}>{help.label}</a></p> :
         <p>{privateView && !query && !extra ? (ja ? "機器の詳細で「持っている」または「ほしい」を選ぶと、ここに表示されます。" : "Open a device and choose “I own this” or “I want this” to save it here.") :
         (ja ? "条件に合う機器がありません。" : "No devices match these filters.")}</p>}{reset}
-    </div> : <ul className={s.grid} ref={grid}>{results.map((d,n) =>
-      <li className={s.tile} key={d.id} data-id={d.id}>
+    </div> : <ul className={images ? s.grid + " " + s.images : s.grid} ref={grid}>{results.map((d,n) =>
+      <li className={s.tile} key={d.id} data-id={d.id} data-chosen={selected.includes(d.id) || undefined}>
         <a href={d.href} onClick={e => inspect(e,d.id)} aria-haspopup="dialog" data-directory-open={d.id}
           onPointerMove={d.legacy?.spins ? e => spin(e,d.id) : undefined}
           onPointerLeave={e => { const target = e.currentTarget.querySelector<HTMLElement>("[data-spin]"); if (target) target.style.opacity = "0"; }}>
           <div className={s.art}>
             <img src={d.art} alt="" width="640" height="480" loading={n < 8 ? "eager" : "lazy"} draggable={false} />
             {d.legacy?.spins && <span data-spin="" className={s.spin} />}
-            {d.hasModel && <span className={s.badge}>{box}{d.hasExploded ? (ja ? "分解図" : "Exploded") : "3D"}</span>}
           </div>
-          <div className={s.text}><div className={s.type}>{d.form === "other" ? d.categoryLabel : d.formLabel}</div>
-            <h2>{d.title}</h2><p>{d.chip || (d.title.startsWith(d.brand) ? (d.features[0] ? featureLabel(d.features[0],locale) : d.categoryLabel) : d.brand)}</p>
+          <div className={s.text}>{!images && <div className={s.type}>{d.form === "other" ? d.categoryLabel : d.formLabel}</div>}
+            <h2>{d.title}</h2>{!images && <p>{d.chip || (d.title.startsWith(d.brand) ? (d.features[0] ? featureLabel(d.features[0],locale) : d.categoryLabel) : d.brand)}</p>}
           </div>
         </a>
-        <div className={s.bottom}><span>{d.price || (d.repoCount ? (ja ? "コード " + d.repoCount + "件" : d.repoCount + (d.repoCount === 1 ? " repo" : " repos")) : (ja ? "資料あり" : "Reference"))}</span>
+        {!images && d.hasModel && <div className={s.shortcut}>
+          <a className={s.badge} href={root + (d.hasExploded ? "/models/" : "/gallery#view=") + d.id}>
+            <span>{box}{d.hasExploded ? (ja ? "分解図" : "Parts") : "3D"} <span aria-hidden>↗</span></span>
+            <span className="sr-only"> {d.name}</span>
+          </a>
+        </div>}
+        {!images && <div className={s.bottom}><span>{d.price || (d.repoCount ? (ja ? "コード " + d.repoCount + "件" : d.repoCount + (d.repoCount === 1 ? " repo" : " repos")) : (ja ? "資料あり" : "Reference"))}</span>
         <button type="button" aria-pressed={selected.includes(d.id)} aria-label={compareLabel + " " + d.title} onClick={() => choose(d.id)}>
-          <b aria-hidden="true">{selected.includes(d.id) ? "✓" : "+"}</b>{compareLabel}</button></div>
+          <b aria-hidden="true">{selected.includes(d.id) ? "✓" : "+"}</b>{compareLabel}</button></div>}
       </li>)}</ul>}
     </div>}
     <p className={s.caption}>{ja ? "価格は参考価格または概算です。掲載画像には説明用のイラストが含まれます。正確な仕様と価格は各機種の出典をご確認ください。" :
@@ -282,7 +370,7 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
       <a href="/directory.json" download="hackshop-directory.json">{ja ? "全機種のJSONをダウンロード" : "Download all devices (JSON)"}</a>
       <a href="/directory.md" hrefLang="en">{ja ? "APIの使い方（英語）" : "API examples"}</a>
     </p>
-    {!!selected.length && <div className={s.tray}>
+    {!!selected.length && <div className={s.tray + (privateView ? " ph-no-capture ph-mask" : "")} data-private={privateView ? "" : undefined}>
       <div className={s.chosen}>{selected.map(value => {
         const d = items.find(x => x.id === value)!;
         return <button key={d.id} type="button" onClick={() => choose(d.id)} aria-label={(ja ? "比較から外す " : "Remove ") + d.title}>
@@ -294,6 +382,13 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
     </div>}
     </>}
     {open && <dialog className={s.dialog} ref={dialog} data-private={privateView ? "" : undefined} aria-labelledby="directory-heading" onCancel={e => {e.preventDefault();close();}}
+      onKeyDown={e => {
+        if (!current || pool.length < 2 || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        if ((e.target as HTMLElement).closest("input,textarea,select,canvas,[contenteditable],[role=slider],[data-gallery-inspector]")) return;
+        e.preventDefault();
+        step(e.key === "ArrowRight" ? 1 : -1);
+      }}
       onClick={e => { if (e.target === e.currentTarget) close(); }}>
       <div className={s.inner}>
         <div className={s.dialogBar}>
@@ -306,11 +401,15 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
         </div>
         {comparing ? <div className={s.comparing}><h2 id="directory-heading">{heading}</h2><DeviceCompare items={shown.map(value => items.find(d => d.id === value)!)}
           onOpen={value => view([value], "comparison")} onRemove={choose} locale={locale} /></div>
-          : current && <DeviceSheet close={close} key={current.id} privateView={!!privateView} locale={locale} item={current} items={items} onOpen={value => view([value], "related")}
+          : current && <>
+            {selected.length > 1 && <button className={s.back} type="button" onClick={() => view(selected, "comparison")}>
+              ← {ja ? "比較表に戻る" : "Back to comparison"}
+            </button>}
+            <DeviceSheet close={close} key={current.id} privateView={!!privateView} locale={locale} item={current}
+            items={privateView ? results : items} onStep={pool.length>1 ? step : undefined} onOpen={value => view([value], "related")}
             compare={<><button type="button" aria-pressed={selected.includes(id)} onClick={() => choose(id)}>
               {selected.includes(id) ? "✓ " : "+ "}{compareLabel}</button>
-              {selected.length>1 && <button type="button" onClick={() => view(selected, "comparison")}>{ja ? `${selected.length}機種を比較` : `Compare ${selected.length} devices`} →</button>}
-              {limit && <span role="status">{limitCopy}</span>}</>} />}
+              {limit && <span role="status">{limitCopy}</span>}</>} /></>}
       </div>
     </dialog>}
   </div>;

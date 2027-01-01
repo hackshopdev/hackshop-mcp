@@ -5,6 +5,7 @@ import type { Box3, Object3D, PerspectiveCamera, WebGLRenderer } from "three";
 import { track } from "@/lib/analytics";
 import { galleryDetailNames, galleryGeometry } from "@/lib/gallery-geometry";
 import { galleryLineArt } from "@/lib/gallery-line-art";
+import { viewerTap } from "../viewer-input";
 import styles from "./GalleryTools.module.css";
 
 export type GallerySession = {
@@ -60,16 +61,9 @@ export default function GalleryTools({ session, deviceId, label, ja, privateView
   useEffect(() => {
     // Tap a shape, but never interpret an orbit or multi-touch pinch as a tap.
     const canvas = session.renderer.domElement;
-    let start: PointerEvent | undefined;
-    function down(e: PointerEvent) { start = e.isPrimary && e.button === 0 ? e : undefined; }
-    function cancel() { start = undefined; }
-    function move(e: PointerEvent) {
-      if (start && Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) > 5) cancel();
-    }
+    const tap = viewerTap();
     function up(e: PointerEvent) {
-      const began = start;
-      cancel();
-      if (!began || e.pointerId !== began.pointerId || e.timeStamp - began.timeStamp > 500) return;
+      if (!tap.up(e)) return;
       const rect = canvas.getBoundingClientRect();
       const x = 2 * (e.clientX - rect.left) / rect.width - 1;
       const y = 1 - 2 * (e.clientY - rect.top) / rect.height;
@@ -79,15 +73,15 @@ export default function GalleryTools({ session, deviceId, label, ja, privateView
         focus(hit);
       }
     }
-    canvas.addEventListener("pointerdown", down);
-    canvas.addEventListener("pointermove", move);
+    canvas.addEventListener("pointerdown", tap.down);
+    canvas.addEventListener("pointermove", tap.move);
     canvas.addEventListener("pointerup", up);
-    canvas.addEventListener("pointercancel", cancel);
+    canvas.addEventListener("pointercancel", tap.cancel);
     return () => {
-      canvas.removeEventListener("pointerdown", down);
-      canvas.removeEventListener("pointermove", move);
+      canvas.removeEventListener("pointerdown", tap.down);
+      canvas.removeEventListener("pointermove", tap.move);
       canvas.removeEventListener("pointerup", up);
-      canvas.removeEventListener("pointercancel", cancel);
+      canvas.removeEventListener("pointercancel", tap.cancel);
     };
   }, [session, geometry, isolated, focus]);
 

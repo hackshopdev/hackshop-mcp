@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { SignInButton, useUser } from "@/components/auth/ClientAuth";
 import { track } from "@/lib/analytics";
@@ -19,15 +19,17 @@ export function DeviceInterest(props: Props) {
 function Choices({ deviceId, locale, onSignIn }: Props) {
   const ja = locale === "ja";
   const hint = useId();
-  const { choices, pending, loading, unavailable, qa, account, save, retry } = useDeviceInterests();
+  const { choices, pending, loading, unavailable, qa, account, save, retry, countsRevision } = useDeviceInterests();
   const mine = choices.get(deviceId);
   const saving = pending.has(deviceId);
   const [counts, setCounts] = useState<Counts | "loading" | "unavailable">("loading");
+  const reading = useRef<AbortController | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState<"limit" | "save" | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
+    reading.current = controller;
     async function read() {
       try {
         const response = await fetch(`/api/devices/${encodeURIComponent(deviceId)}/interest`, {
@@ -35,21 +37,24 @@ function Choices({ deviceId, locale, onSignIn }: Props) {
         });
         const data = response.ok && await response.json();
         if (!isCounts(data)) throw new Error("invalid_counts");
-        // A faster write may already have supplied fresher totals.
-        if (!controller.signal.aborted) setCounts(previous => previous === "loading" ? data : previous);
+        if (!controller.signal.aborted) setCounts(data);
       } catch {
         if (!controller.signal.aborted) setCounts(previous => previous === "loading" ? "unavailable" : previous);
       }
     }
     void read();
     return () => controller.abort();
-  }, [deviceId, attempt]);
+  }, [deviceId, attempt, countsRevision]);
 
   async function choose(choice: Interest) {
     setError(null);
     try {
       const totals = await save(deviceId, mine === choice ? null : choice);
-      if (totals) setCounts(totals);
+      if (totals) {
+        // A slower public read must not overwrite fresher confirmed totals.
+        reading.current?.abort();
+        setCounts(totals);
+      }
       if (!qa) track("device_interest_changed", { locale, synced: !!totals });
     } catch (failure) {
       const limited = failure instanceof Error && failure.message === "rate_limited";
@@ -104,8 +109,11 @@ function Choices({ deviceId, locale, onSignIn }: Props) {
       {error !== "limit" && <button type="button" className={styles.link} onClick={() => {
         setError(null);
         if (unavailable || account) void retry();
-        setCounts("loading");
-        setAttempt(value => value + 1);
+        // The account refresh already invalidates public totals on success.
+        if (!account) {
+          setCounts("loading");
+          setAttempt(value => value + 1);
+        }
       }}>{ja ? "再読み込み" : "Reload"}</button>}
     </div>}
   </div>;

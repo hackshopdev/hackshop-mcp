@@ -11,6 +11,23 @@ const top = (query: string, locale: "en" | "ja" = "en", count = 3) =>
 const all = (query: string) => search(pages.en, query).entries;
 
 describe("site search", () => {
+  it("never directs another RG35XX revision to the original board", () => {
+    for (const query of ["RG35XX H", "RG35XX SP", "RG35XX+", "RG35XX Plus", "Anbernic RG35XX 2024"]) {
+      expect(all(query).some(entry => entry.picture === "anbernic-rg35xx"), query).toBe(false);
+    }
+  });
+  it("keeps complete hardware names ahead of incomplete Pi model guesses", () => {
+    for (const locale of ["en", "ja"] as const) {
+      expect(search(pages[locale], "myCobot 280 Pi 2023").entries[0]?.title).toBe("myCobot 280 Pi 2023");
+    }
+  });
+  it("preserves a separated revision suffix when choosing a device", () => {
+    for (const locale of ["en", "ja"] as const) {
+      const results = search(pages[locale], "Waveshare １．７５ Ｃ").entries;
+      expect(results.some(entry => entry.picture === "waveshare-esp32-s3-touch-amoled-1-75c")).toBe(true);
+      expect(results.some(entry => entry.picture === "waveshare-esp32-s3-touch-amoled-1-75")).toBe(false);
+    }
+  });
   it("locates a buildable watering light in the requested language", () => {
     expect(top("plant thirst light")).toContain("/kits/plant-thirst-light");
     expect(top("水やり", "ja")).toContain("/ja/kits/plant-thirst-light");

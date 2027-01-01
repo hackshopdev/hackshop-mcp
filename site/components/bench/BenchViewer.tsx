@@ -8,6 +8,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { STUDIO_PRESETS, createStudio, type Studio } from "@/lib/models/studio";
 import { frameFor, refitOffset } from "@/lib/models/fit-viewer";
 import { publicModelMetrics } from "@/lib/ui/directory-metrics";
+import { allowViewerScroll, bindViewerKeys } from "../viewer-input";
 import styles from "./bench.module.css";
 import type { GallerySession } from "./GalleryTools";
 import galleryStyles from "./GalleryTools.module.css";
@@ -28,15 +29,19 @@ function Viewer({ file, folder, label, ja = false, gallery = false, deviceId, pr
   useEffect(() => {
     const host = container.current;
     if (!host) return;
+    const alternative = gallery
+      ? (ja ? "GLBファイルをダウンロードできます。" : "You can download the GLB file.")
+      : (ja ? "動画を再生するか、モデルをダウンロードしてください。" : "Use the video or download the model.");
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
-    catch { setMessage(ja ? "このブラウザーは3D表示に対応していません。動画を再生するか、モデルをダウンロードしてください。" : "3D is unavailable in this browser. Use the video or download the model."); return; }
+    catch { setMessage((ja ? "このブラウザーでは3Dを表示できません。" : "3D is unavailable in this browser. ") + alternative); return; }
     const touchGallery = gallery && window.matchMedia("(pointer: coarse)").matches;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, touchGallery ? 1.5 : 2));
     host.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 1000);
     const controls = new OrbitControls(camera, renderer.domElement);
+    const stopScroll = allowViewerScroll(host, renderer.domElement);
     const metrics = publicModelMetrics(renderer.domElement, deviceId, ja ? "ja" : "en", privateView);
     controls.enablePan = false;
     let studio: Studio | null = null;
@@ -69,7 +74,7 @@ function Viewer({ file, folder, label, ja = false, gallery = false, deviceId, pr
       else if (!orbitFrame) orbitFrame = requestAnimationFrame(draw);
     }
     function paused() {
-      if (!disposed) setMessage(ja ? "3D表示を一時停止しています。動画やモデルのダウンロードもご利用ください。" : "3D paused. You can still open the video or download the model.");
+      if (!disposed) setMessage((ja ? "3D表示を一時停止しています。" : "3D paused. ") + alternative);
     }
     function restore() {
       if (disposed || !studio) return;
@@ -99,22 +104,7 @@ function Viewer({ file, folder, label, ja = false, gallery = false, deviceId, pr
     const observer = new ResizeObserver(resize);
     observer.observe(host);
     controls.addEventListener("change", onOrbit);
-    function onKey(e: KeyboardEvent) {
-      const pitch = gallery && (e.key === "ArrowUp" || e.key === "ArrowDown");
-      if (!pitch && !["ArrowLeft", "ArrowRight", "+", "=", "-"].includes(e.key)) return;
-      e.preventDefault();
-      const offset = camera.position.clone().sub(controls.target);
-      if (pitch) {
-        const pose = new THREE.Spherical().setFromVector3(offset);
-        pose.phi += e.key === "ArrowUp" ? -.2 : .2;
-        offset.setFromSpherical(pose.makeSafe());
-      } else if (e.key.startsWith("Arrow")) offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), e.key === "ArrowLeft" ? -.2 : .2);
-      else offset.setLength(THREE.MathUtils.clamp(offset.length() * (e.key === "-" ? 1.12 : .89), radius * 1.25, radius * 8));
-      camera.position.copy(controls.target).add(offset);
-      controls.update();
-      metrics?.interact(e);
-    }
-    host.addEventListener("keydown", onKey);
+    const stopKeys = bindViewerKeys(host, camera, controls, event => metrics?.interact(event));
     const release = (model: THREE.Object3D) => model.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return;
       obj.geometry.dispose();
@@ -180,7 +170,7 @@ function Viewer({ file, folder, label, ja = false, gallery = false, deviceId, pr
         });
       }
       setMessage("");
-    }, undefined, () => { if (!disposed) setMessage(ja ? "3Dモデルを読み込めませんでした。動画を再生するか、モデルをダウンロードしてください。" : "The model could not load. Use the video or download the model."); });
+    }, undefined, () => { if (!disposed) setMessage((ja ? "3Dモデルを読み込めませんでした。" : "The model could not load. ") + alternative); });
     return () => {
       disposed = true;
       metrics?.dispose();
@@ -189,7 +179,8 @@ function Viewer({ file, folder, label, ja = false, gallery = false, deviceId, pr
       controls.removeEventListener("change", onOrbit);
       renderer.domElement.removeEventListener("webglcontextlost", paused);
       renderer.domElement.removeEventListener("webglcontextrestored", restore);
-      host.removeEventListener("keydown", onKey);
+      stopKeys();
+      stopScroll();
       controls.dispose();
       studio?.dispose();
       release(scene);

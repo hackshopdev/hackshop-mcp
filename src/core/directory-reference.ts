@@ -1,5 +1,12 @@
 import { directoryEntries, type DirectoryEntry } from "./directory.js";
 
+// These product names end in a separate order code. The revision alone
+// identifies the hardware, even when a person omits the code or brand.
+const revisionAliases: Readonly<Record<string, readonly string[]>> = {
+  "m5stack-core2-v1-1": ["core2 v1.1", "core2 1.1", "core2 v1 1", "k010 v11"],
+  "m5stack-cardputer-v1-1": ["cardputer v1.1", "cardputer 1.1", "cardputer v1 1", "k132 v11"],
+};
+
 // Keep revision punctuation (e.g. "+" and decimals). Treat only separators as
 // interchangeable. Never run fuzzy matching to infer firmware compatibility.
 function normalized(value: string) {
@@ -28,14 +35,17 @@ export function directoryReference(value: string, inIdea = false): DirectoryEntr
   const entries = directoryEntries();
   const exact = entries.find((entry) => normalized(entry.id) === text || normalized(entry.name) === text);
   if (exact) return exact.support === "reference" ? exact : undefined;
+  const words = modelWords(text);
+  const shortName = words.replace(/^m5stack /, "");
+  const alias = entries.find(entry => entry.support === "reference" && revisionAliases[entry.id]?.includes(shortName));
+  if (alias) return alias;
   if (!inIdea || /\b(?:like|similar to|alternatives?|instead of|versus|vs|compare|without|avoid|not)\b|代替|みたい|のような|以外|不要|比較/u.test(text)) return;
 
   // Require a specific ID or sufficiently long name in a sentence. Short generic product
   // names such as "Flip" should never prevent a person planning a new gadget.
-  const words = modelWords(text);
   const hits = entries.flatMap((entry) => {
     if (entry.support !== "reference") return [];
-    const keys = [entry.id, entry.name].map(normalized).map(modelWords)
+    const keys = [entry.id, entry.name, ...(revisionAliases[entry.id] ?? [])].map(normalized).map(modelWords)
       .filter((key) => key.length >= 6 || (key.length >= 5 && key.includes(" ")));
     return keys.flatMap((key) => mentions(words, key) ? [{ entry, phrase: " " + key + " " }] : []);
   });

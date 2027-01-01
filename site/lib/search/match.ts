@@ -1,6 +1,7 @@
 // Site search: a small ranking over a list of pages. It runs in the browser,
 // so what people type never leaves it.
 import { raspberryPiModel } from "../core/device-names";
+import { isLaterRg35xx, joinModelSuffix } from "../core/directory-terms";
 
 export const SEARCH_KINDS = [
   "page", "project", "guide", "board", "device", "teardown", "firmware", "community", "article", "tool",
@@ -38,7 +39,7 @@ const SMALL_WORDS = new Set("a an the for and or of to in on with my i is it can
 
 /** Lower case, full-width characters and punctuation evened out, and spellings of one thing made the same. */
 export function normalize(text: string): string {
-  let out = text.normalize("NFKC").toLowerCase().replace(/['’]/g, "").replace(/[^\p{L}\p{N}.+]+/gu, " ");
+  let out = joinModelSuffix(text).replace(/['’]/g, "").replace(/[^\p{L}\p{N}.+]+/gu, " ");
   for (const [pattern, word] of SAME) out = out.replace(pattern, word);
   return out.trim().replace(/ +/g, " ");
 }
@@ -114,12 +115,16 @@ export function search(pages: readonly PreparedEntry[], query: string): SearchRe
 
   const pi = raspberryPiModel(query);
   if (pi && pi.status !== "supported") {
+    const product = pages.find(p => p.entry.kind === "device" && normalize(p.entry.title) === whole);
+    if (product) return { entries: [product.entry], exact: true };
     // Partial word matches cannot distinguish a Zero W from a Zero 2 W.
     // Offer the guide comparing models, never another revision's build or firmware.
     return { entries: pages.filter(p => p.entry.href.endsWith(PI_GUIDE_PATH)).map(p => p.entry), exact: false };
   }
   const decimals = words.filter(decimalModel);
+  const excludeOriginal = isLaterRg35xx(whole);
   const candidates = pages.filter(({ entry, title, words, text }) => {
+    if (excludeOriginal && entry.picture === "anbernic-rg35xx") return false;
     if (pi && (entry.kind === "board" || entry.kind === "device" || entry.kind === "project") && entry.picture !== pi.deviceId) return false;
     return decimals.every(model => ` ${title} ${words} ${text} `.includes(` ${model} `));
   });
