@@ -4,7 +4,7 @@
     "title": "hackshop",
     "version": "0.0.11"
   },
-  "description": "Hosted MCP for planning Muse gadget bodies, finding source-linked hardware reverse-engineering examples, and inspecting exact-model firmware playbooks with explicit evidence and safety boundaries.",
+  "description": "Hosted MCP for searching the bilingual hardware directory, planning Muse gadget bodies, finding source-linked hardware reverse-engineering examples, and inspecting exact-model firmware playbooks with explicit evidence and safety boundaries.",
   "websiteUrl": "https://www.hackshop.dev",
   "repository": "https://github.com/hackshopdev/hackshop-mcp",
   "transport": {
@@ -78,6 +78,10 @@
     {
       "name": "prepare_firmware_job",
       "description": "Prepare a non-executing manifest and stop points after owner authorization and a confirmed exact match."
+    },
+    {
+      "name": "search_hardware",
+      "description": "Filter boards, robots, glasses and wearables by chip, brand, feature, price, repository, build or 3D support. An exact ID returns sources, first checks and assets."
     }
   ],
   "npm_only_tools": [
@@ -91,13 +95,15 @@
     "hackshop://firmware/playbooks",
     "hackshop://reverse-engineering/examples",
     "hackshop://guides",
+    "hackshop://directory",
     "hackshop://bench/counter/brief",
     "hackshop://bench/signal/brief"
   ],
   "resource_templates": [
     "hackshop://build/{device_id}",
     "hackshop://firmware/{playbook_id}",
-    "hackshop://reverse-engineering/{example_id}"
+    "hackshop://reverse-engineering/{example_id}",
+    "hackshop://directory/{id}"
   ],
   "prompts": [
     "plan-muse-gadget"
@@ -113,6 +119,9 @@
     }
   ],
   "links": {
+    "hardware_directory": "https://www.hackshop.dev/gadgets",
+    "directory_api": "https://www.hackshop.dev/api/directory",
+    "directory_guide": "https://www.hackshop.dev/directory.md",
     "mcp_manifest": "https://www.hackshop.dev/.well-known/mcp.json",
     "agent_card": "https://www.hackshop.dev/.well-known/agent-card.json",
     "llms_txt": "https://www.hackshop.dev/llms.txt",

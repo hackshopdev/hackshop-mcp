@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { loadCatalog } from "@/lib/catalog";
+import { isDirectoryDeviceId as knownDevice } from "@/lib/directory";
 import { ideasJson, requireIdeasUser } from "@/lib/ideas/auth";
 import { createRateLimiter, HOUR_MS } from "@/lib/ideas/rate-limit";
 import { anonIdeasClient } from "@/lib/ideas/store";
@@ -9,7 +9,7 @@ import { feedbackWriter } from "@/lib/device-feedback/store";
 export const dynamic = "force-dynamic";
 type Context = { params: Promise<{ id: string }> };
 const limiter = createRateLimiter(30, HOUR_MS);
-const knownDevice = (id: string) => loadCatalog().devices.some(device => device.id === id);
+
 
 export async function GET(req: Request, ctx: Context) {
   const { id } = await ctx.params;

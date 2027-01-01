@@ -16,7 +16,7 @@ function NewCard({ item, locale, layout }: { item: NewItem; locale: Locale; layo
   const copy = COPY[locale];
   const titleId = `arrival-${item.kind}-${item.id}`;
   const action = item.level ? copy.steps : item.kind === "article" || item.kind === "guide" ? copy.read : copy.see;
-  const plan = layout !== "home" && item.kind === "device" && `${locale === "ja" ? "/ja" : ""}/build/${item.id}`;
+  const plan = layout !== "home" && item.kind === "device" && !item.referenceModel && `${locale === "ja" ? "/ja" : ""}/build/${item.id}`;
   const english = locale === "ja" && !item.href.startsWith("/ja/");
   return (
     <article className={styles.card}>
@@ -46,6 +46,8 @@ function NewCard({ item, locale, layout }: { item: NewItem; locale: Locale; layo
         </div>
       </Link>
       {item.picture?.credit && <a className={styles.credit} href={item.picture.credit.href} rel="license">{item.picture.credit.label}</a>}
+      {item.referenceModel && layout !== "home" && <Link href={(locale === "ja" ? "/ja" : "") + "/gallery#view=" + item.id}
+        prefetch={false} className={styles.plan} aria-describedby={titleId}>{locale === "ja" ? "3Dで見る" : "Inspect in 3D"} {arrow}</Link>}
       {plan && <Link href={plan} prefetch={false} className={styles.plan} data-plan-preview="new"
         data-arrival={`plan:${item.id}`} aria-describedby={titleId}>{copy.plan} {arrow}</Link>}
     </article>

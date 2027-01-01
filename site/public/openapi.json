@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "hackshop planner API",
+    "title": "hackshop planner and hardware directory API",
     "version": "0.0.11",
-    "description": "Deterministic Muse gadget planner (no LLM, no key). The same planner as the plan_gadget MCP tool at https://www.hackshop.dev/mcp. Ask the human what they want their AI to do first (the use_case question), then the remaining intake questions, and send their answers. hackshop never buys anything.",
+    "description": "Search bilingual hardware references and build-ready boards without a key. Directory IDs with has_build=true have plans. Deterministic Muse gadget planner (no LLM, no key). The same planner as the plan_gadget MCP tool at https://www.hackshop.dev/mcp. Ask the human what they want their AI to do first (the use_case question), then the remaining intake questions, and send their answers. hackshop never buys anything.",
     "license": {
       "name": "MIT",
       "url": "https://github.com/hackshopdev/hackshop-mcp/blob/main/LICENSE"
@@ -252,6 +252,274 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/directory": {
+      "get": {
+        "operationId": "searchHardware",
+        "summary": "Find boards, robots and wearables",
+        "description": "Read-only search across the complete hardware directory. All filters are combined. Include id to return a full record. Omit it for a page of summaries. Follow next_url until null. Prices are estimates or references, never quotes. Repository availability does not verify license or hardware compatibility.",
+        "externalDocs": { "url": "https://www.hackshop.dev/directory.md" },
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "All keywords must match. Search English or Japanese names, chips, features and descriptions.",
+            "schema": { "type": "string", "maxLength": 200 }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "description": "Alias for q. Supply only one.",
+            "schema": { "type": "string", "maxLength": 200 }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "description": "Exact directory ID. Returns the full matching record.",
+            "schema": { "type": "string", "minLength": 1, "maxLength": 120 }
+          },
+          {
+            "name": "brand",
+            "in": "query",
+            "required": false,
+            "description": "Exact brand, case insensitive.",
+            "schema": { "type": "string", "minLength": 1, "maxLength": 120 }
+          },
+          {
+            "name": "chip",
+            "in": "query",
+            "required": false,
+            "description": "Chip or module substring. ESP32-S3 also matches ESP32S3.",
+            "schema": { "type": "string", "minLength": 1, "maxLength": 120 }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "Exact category from the directory.",
+            "schema": { "type": "string", "minLength": 1, "maxLength": 120 }
+          },
+          {
+            "name": "form",
+            "in": "query",
+            "required": false,
+            "description": "Physical form, for example glasses, desktop or ring.",
+            "schema": { "type": "string", "minLength": 1, "maxLength": 120 }
+          },
+          {
+            "name": "feature",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated features, all required. Example: camera,microphone.",
+            "schema": { "type": "string", "maxLength": 200, "minLength": 1 }
+          },
+          {
+            "name": "has_repo",
+            "in": "query",
+            "required": false,
+            "description": "At least one linked repository. This does not establish an open-source license.",
+            "schema": { "type": "boolean" }
+          },
+          {
+            "name": "has_repository",
+            "in": "query",
+            "required": false,
+            "description": "Alias for has_repo. Supply only one.",
+            "schema": { "type": "boolean" }
+          },
+          {
+            "name": "has_build",
+            "in": "query",
+            "required": false,
+            "description": "Hackshop build plan available. Physical validation is a separate question.",
+            "schema": { "type": "boolean" }
+          },
+          {
+            "name": "has_model",
+            "in": "query",
+            "required": false,
+            "description": "Interactive exterior model available.",
+            "schema": { "type": "boolean" }
+          },
+          {
+            "name": "has_exploded",
+            "in": "query",
+            "required": false,
+            "description": "Annotated exploded view available.",
+            "schema": { "type": "boolean" }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "description": "Only USD is available. No currency conversion.",
+            "schema": { "type": "string", "enum": ["USD"] }
+          },
+          {
+            "name": "price_min",
+            "in": "query",
+            "required": false,
+            "description": "Inclusive minimum starting price in USD. Excludes unknown prices.",
+            "schema": { "type": "number", "minimum": 0 }
+          },
+          {
+            "name": "price_max",
+            "in": "query",
+            "required": false,
+            "description": "Inclusive maximum starting price in USD. Excludes unknown prices.",
+            "schema": { "type": "number", "minimum": 0 }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "Sort by name or starting price. Unknown prices sort last.",
+            "schema": { "type": "string", "enum": ["name", "price_asc", "price_desc"], "default": "name" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 0, "maximum": 9007199254740991, "default": 0 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of results, including an empty list for no matches.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectoryPage" } } }
+          },
+          "400": {
+            "description": "Check filter names, values and bounds. Use each filter once.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectoryError" } } }
+          }
+        }
+      }
+    },
+    "/api/directory/{id}": {
+      "get": {
+        "operationId": "getHardware",
+        "summary": "Read a hardware profile",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Exact device ID from searchHardware. Supply the ID without a suffix.",
+            "example": "m5stack-sticks3",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bilingual profile, repository roles, sources, available views and plan links.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectoryDetail" } } }
+          },
+          "404": {
+            "description": "No such directory ID.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectoryError" } } }
+          }
+        }
+      }
+    },
+    "/api/directory/{id}.json": {
+      "get": {
+        "operationId": "getHardwareJson",
+        "summary": "Read a hardware profile as explicit JSON",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Exact device ID from searchHardware. Supply the ID without a suffix.",
+            "example": "m5stack-sticks3",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bilingual profile, repository roles, sources, available views and plan links.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectoryDetail" } } }
+          },
+          "404": {
+            "description": "No such directory ID.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectoryError" } } }
+          }
+        }
+      }
+    },
+    "/api/directory/{id}.md": {
+      "get": {
+        "operationId": "getHardwareMarkdown",
+        "summary": "Read a hardware profile in Markdown",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Exact device ID from searchHardware. Supply the ID without a suffix.",
+            "example": "m5stack-sticks3",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bilingual hardware profile including first checks and sources.",
+            "content": { "text/markdown": { "schema": { "type": "string" } } }
+          },
+          "404": {
+            "description": "No such directory ID.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectoryError" } } }
+          }
+        }
+      }
+    },
+    "/directory.json": {
+      "get": {
+        "operationId": "getHardwareDirectoryDataset",
+        "summary": "Download all bilingual device profiles for offline use",
+        "description": "A single public snapshot of the searchable directory. Keep model_credit with any redistributed model or image. Use /api/directory for smaller, filtered pages.",
+        "responses": {
+          "200": {
+            "description": "Complete directory snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["schema_version", "total", "currency", "devices", "evidence_note"],
+                  "properties": {
+                    "schema_version": { "type": "integer", "const": 1 },
+                    "total": { "type": "integer", "minimum": 0 },
+                    "currency": { "type": "string", "const": "USD" },
+                    "devices": { "type": "array", "items": { "$ref": "#/components/schemas/DirectoryDetail" } },
+                    "evidence_note": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/directory.md": {
+      "get": {
+        "operationId": "getHardwareDirectoryGuide",
+        "summary": "Read all IDs and supported filters",
+        "responses": {
+          "200": {
+            "description": "Compact directory index and endpoint instructions.",
+            "content": { "text/markdown": { "schema": { "type": "string" } } }
           }
         }
       }
@@ -1102,6 +1370,142 @@
           "build_guides",
           "tools"
         ]
+      },
+      "DirectoryPage": {
+        "type": "object",
+        "required": ["total", "limit", "offset", "next_offset", "next_url", "currency", "matches", "evidence_note"],
+        "properties": {
+          "total": { "type": "integer", "minimum": 0 },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 100 },
+          "offset": { "type": "integer", "minimum": 0 },
+          "next_offset": { "type": ["integer", "null"], "minimum": 0 },
+          "next_url": { "type": ["string", "null"], "format": "uri" },
+          "currency": { "type": "string", "const": "USD" },
+          "matches": {
+            "type": "array",
+            "items": {
+              "anyOf": [{ "$ref": "#/components/schemas/DirectorySummary" }, { "$ref": "#/components/schemas/DirectoryDetail" }]
+            }
+          },
+          "evidence_note": { "type": "string" }
+        }
+      },
+      "DirectorySummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "brand",
+          "category",
+          "form",
+          "chip",
+          "features",
+          "price_usd",
+          "price_max_usd",
+          "price_kind",
+          "checked",
+          "support",
+          "has_repo",
+          "has_build",
+          "has_model",
+          "has_exploded",
+          "urls"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "brand": { "type": "string" },
+          "category": { "type": "string" },
+          "form": { "type": "string" },
+          "chip": { "type": ["string", "null"] },
+          "features": { "type": "array", "items": { "type": "string" } },
+          "price_usd": { "type": ["number", "null"], "minimum": 0 },
+          "price_max_usd": { "type": ["number", "null"], "minimum": 0 },
+          "price_kind": { "type": "string", "enum": ["estimated", "reference", "unknown"] },
+          "checked": { "type": "string" },
+          "support": { "type": "string", "enum": ["build", "reference"] },
+          "has_repo": { "type": "boolean" },
+          "has_build": { "type": "boolean" },
+          "has_model": { "type": "boolean" },
+          "has_exploded": { "type": "boolean" },
+          "urls": {
+            "type": "object",
+            "required": ["profile", "profile_ja", "json", "markdown", "resource"],
+            "properties": {
+              "profile": { "type": "string", "format": "uri" },
+              "profile_ja": { "type": "string", "format": "uri" },
+              "json": { "type": "string", "format": "uri" },
+              "markdown": { "type": "string", "format": "uri" },
+              "resource": { "type": "string", "format": "uri" }
+            }
+          }
+        }
+      },
+      "DirectoryText": {
+        "type": "object",
+        "required": ["en", "ja"],
+        "properties": { "en": { "type": "string" }, "ja": { "type": "string" } }
+      },
+      "DirectoryDetail": {
+        "allOf": [
+          { "$ref": "#/components/schemas/DirectorySummary" },
+          {
+            "type": "object",
+            "required": ["summary", "first_step", "official", "docs", "repos", "price_source", "model_credit", "urls", "evidence_note"],
+            "properties": {
+              "summary": { "$ref": "#/components/schemas/DirectoryText" },
+              "first_step": { "$ref": "#/components/schemas/DirectoryText" },
+              "official": { "type": ["string", "null"], "format": "uri" },
+              "docs": { "type": ["string", "null"], "format": "uri" },
+              "repos": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["url", "role"],
+                  "properties": {
+                    "url": { "type": "string", "format": "uri" },
+                    "role": {
+                      "type": "string",
+                      "enum": ["firmware", "sdk", "hardware", "examples", "community", "app", "driver", "software"]
+                    }
+                  }
+                }
+              },
+              "price_source": { "type": ["string", "null"], "format": "uri" },
+              "model_credit": {
+                "type": ["object", "null"],
+                "required": ["text", "href"],
+                "properties": {
+                  "text": { "$ref": "#/components/schemas/DirectoryText" },
+                  "href": { "type": "string", "format": "uri" }
+                }
+              },
+              "urls": {
+                "type": "object",
+                "required": ["image", "gallery", "model", "exploded", "drawing", "build", "plan"],
+                "properties": {
+                  "image": { "type": "string", "format": "uri" },
+                  "gallery": { "type": ["string", "null"], "format": "uri" },
+                  "model": { "type": ["string", "null"], "format": "uri" },
+                  "exploded": { "type": ["string", "null"], "format": "uri" },
+                  "drawing": { "type": ["string", "null"], "format": "uri" },
+                  "build": { "type": ["string", "null"], "format": "uri" },
+                  "plan": { "type": ["string", "null"], "format": "uri" }
+                }
+              },
+              "evidence_note": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "DirectoryError": {
+        "type": "object",
+        "required": ["error", "message", "guide"],
+        "properties": {
+          "error": { "type": "string", "enum": ["invalid_query", "unknown_device"] },
+          "message": { "type": "string" },
+          "guide": { "type": "string", "format": "uri" }
+        }
       }
     }
   }

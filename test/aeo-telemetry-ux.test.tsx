@@ -27,7 +27,7 @@ import {
 const root = process.cwd();
 const read = (...parts: string[]) => readFileSync(join(root, ...parts), "utf8");
 
-const ALL_13_TOOLS = [
+const ALL_TOOLS = [
   "intake_gadget",
   "plan_gadget",
   "get_build_plan",
@@ -39,6 +39,7 @@ const ALL_13_TOOLS = [
   "get_firmware_playbook",
   "verify_firmware_artifact",
   "prepare_firmware_job",
+  "search_hardware",
   "propose_hardware",
   "simulate_assembly",
 ] as const;
@@ -93,8 +94,8 @@ describe("Item 3: GA4 analytics & telemetry fixes", () => {
     expect(src).not.toMatch(/track\([^)]*[{,]\s*source\s*[,:}]/);
   });
 
-  it("accepts all 13 MCP tools in src/telemetry.ts and maps unknown names to unknown", () => {
-    for (const tool of ALL_13_TOOLS) {
+  it("accepts all MCP tools in src/telemetry.ts and maps unknown names to unknown", () => {
+    for (const tool of ALL_TOOLS) {
       expect(KNOWN_TOOLS.has(tool), tool).toBe(true);
     }
 
@@ -108,7 +109,7 @@ describe("Item 3: GA4 analytics & telemetry fixes", () => {
       () => {},
     );
 
-    for (const tool of ALL_13_TOOLS) {
+    for (const tool of ALL_TOOLS) {
       telemetry.send({
         event: "mcp_tool_called",
         tool,
@@ -123,19 +124,19 @@ describe("Item 3: GA4 analytics & telemetry fixes", () => {
       duration_ms: 1,
     });
 
-    expect(fetchSpy).toHaveBeenCalledTimes(ALL_13_TOOLS.length + 1);
-    ALL_13_TOOLS.forEach((tool, idx) => {
+    expect(fetchSpy).toHaveBeenCalledTimes(ALL_TOOLS.length + 1);
+    ALL_TOOLS.forEach((tool, idx) => {
       const body = JSON.parse(String(fetchSpy.mock.calls[idx]![1]?.body));
       expect(body.tool).toBe(tool);
     });
     const lastBody = JSON.parse(
-      String(fetchSpy.mock.calls[ALL_13_TOOLS.length]![1]?.body),
+      String(fetchSpy.mock.calls[ALL_TOOLS.length]![1]?.body),
     );
     expect(lastBody.tool).toBe("unknown");
   });
 
-  it("accepts all 13 MCP tools plus unknown in POST /api/telemetry/mcp", async () => {
-    for (const tool of [...ALL_13_TOOLS, "unknown"]) {
+  it("accepts all MCP tools plus unknown in POST /api/telemetry/mcp", async () => {
+    for (const tool of [...ALL_TOOLS, "unknown"]) {
       const res = await mcpTelemetryPost(
         new Request("https://www.hackshop.dev/api/telemetry/mcp", {
           method: "POST",
@@ -223,9 +224,9 @@ describe("Item 4: AEO .well-known discovery and /llms-full.txt", () => {
       read("site", "public", ".well-known", "mcp", "server-card.json"),
     );
 
-    expect(expectedTools).toHaveLength(11);
+    expect(expectedTools).toHaveLength(12);
     expect(mcp.resources).toEqual(listCoreResources().map(({ uri }) => uri));
-    expect(mcp.resource_templates).toHaveLength(3);
+    expect(mcp.resource_templates).toHaveLength(4);
 
     for (const [label, doc] of [
       ["agent-card.json", agentCard],

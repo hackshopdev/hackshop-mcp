@@ -1,5 +1,7 @@
 import type { BoardModel } from "@/lib/models/types";
 import styles from "./exploded.module.css";
+import { BoardDrawingButton } from "./BoardDrawingButton";
+import { modelPartName } from "./part-names";
 import { JA_KIND_LABELS, JA_MODEL_NOTE, KIND_LABELS, MODEL_NOTE, formatOuter } from "./labels";
 
 /**
@@ -10,10 +12,12 @@ export function ModelFallback({
   model,
   reason,
   ja = false,
+  allowDrawing = true,
   image,
 }: {
   model: BoardModel;
   ja?: boolean;
+  allowDrawing?: boolean;
   reason?: string;
   image?: { src: string; width: number; height: number; alt: string };
 }) {
@@ -48,14 +52,15 @@ export function ModelFallback({
           {ja ? `このブラウザーでは WebGL を利用できないため、画像と部品一覧を表示しています。外形寸法：${formatOuter(model, true)}。${JA_MODEL_NOTE}` : <>The 3D view needs WebGL, which is not available in this browser{reason ? ` (${reason})` : ""}. Outer size:{" "}
           {formatOuter(model)}. {MODEL_NOTE}</>}
         </p>
+        {allowDrawing && <BoardDrawingButton model={model} ja={ja} />}
       </div>
       <ul className={styles.fallbackList}>
         {model.parts.map((part) => (
           <li key={part.id}>
             <strong>
-              {part.name} <span>· {(ja ? JA_KIND_LABELS : KIND_LABELS)[part.kind]}</span>
+              {modelPartName(part.name, ja)} <span>· {(ja ? JA_KIND_LABELS : KIND_LABELS)[part.kind]}</span>
             </strong>
-            <span lang={ja ? "en" : undefined}>{part.lesson}</span>
+            <span lang={ja && !part.lessonJa ? "en" : undefined}>{ja && part.lessonJa ? part.lessonJa : part.lesson}</span>
           </li>
         ))}
       </ul>

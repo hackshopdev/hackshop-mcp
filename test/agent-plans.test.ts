@@ -106,6 +106,15 @@ describe("hosted MCP capture", () => {
     expect(JSON.stringify(createClient.mock.calls)).not.toMatch(/zq7x|user-agent|x-forwarded-for/i);
   });
 
+  it("does not publish an alternative board for a rejected directory reference", async () => {
+    process.env.SUPABASE_SECRET_KEY = "service-role-test";
+    const { inserts } = captureInserts();
+    const { body } = await callTool("plan_gadget", { idea: "voice assistant for rokid-glasses-2" });
+    expect(body.result.structuredContent.fit).toBe("none");
+    expect(body.result.structuredContent.picks.length).toBeGreaterThan(0);
+    expect(inserts).toHaveLength(0);
+  });
+
   it("records get_build_plan's resolved board", async () => {
     process.env.SUPABASE_SECRET_KEY = "service-role-test";
     const { inserts } = captureInserts();

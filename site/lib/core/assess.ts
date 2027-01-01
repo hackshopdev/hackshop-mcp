@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { directoryReference, referenceNotice } from "./directory-reference.js";
 import {
   BOARD_SLUGS,
   EBAY_QUERIES,
@@ -56,6 +57,7 @@ export type DeviceResolution =
   }
   | {
     status: "not_found";
+    reference_id?: string;
     candidates: DeviceSuggestion[];
     pi?: UnresolvedPi;
   };
@@ -178,6 +180,8 @@ export function resolveDevice(
 ): DeviceResolution {
   const trimmed = query.normalize("NFKC").trim().replace(/^(?:ラズベリーパイ|ラズパイ)/, "raspberry pi ");
   const lower = trimmed.toLowerCase();
+  const reference = directoryReference(query);
+  if (reference) return { status: "not_found", reference_id: reference.id, candidates: [] };
   const target = norm(trimmed);
   if (trimmed.length === 0 || target.length === 0) {
     return { status: "not_found", candidates: [] };
@@ -366,6 +370,7 @@ export function assessHackability(
   }
 
   if (resolution.status === "not_found") {
+    if (resolution.reference_id) return { found: false, message: referenceNotice(resolution.reference_id) };
     const suggestions = resolution.candidates;
     const words = tokenize(input.device_name).filter((token) => !COMMON_NAME_WORDS.has(token));
     const numbers = (tokens: string[]) => tokens.map((token) => token.replace(/^(\d+)(?:st|nd|rd|th)$/, "$1"));

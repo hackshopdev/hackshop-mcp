@@ -3,6 +3,7 @@
 import { assemblyLabel } from "./assembly-copy";
 import { useJapaneseViewer } from "./viewer-locale";
 import { modelPartName } from "./part-names";
+import { BoardDrawingButton } from "./BoardDrawingButton";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -738,6 +739,27 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
             >
               {ja ? (labelsOn ? "ラベルを隠す" : variant === "recipe" ? "主要部品のラベルを表示" : "ラベルを表示") : labelsOn ? "Hide labels" : variant === "recipe" ? "Show key labels" : "Show labels"}
             </button>
+            {variant === "standard" && (
+              <BoardDrawingButton
+                model={model}
+                ja={ja}
+                className={styles.btn}
+                snapshot={() => {
+                  const ctx = ctxRef.current;
+                  if (!ctx) return;
+                  ctx.camera.updateMatrixWorld();
+                  ctx.board.group.updateWorldMatrix(true, false);
+                  const camera = new THREE.Matrix4().multiplyMatrices(
+                    ctx.camera.matrixWorldInverse,
+                    ctx.board.group.matrixWorld,
+                  ).toArray();
+                  return {
+                    camera, turn: 0, spacing: Math.round(explode) || 100,
+                    selectedId: selected?.external || selected?.stl ? null : selectedId,
+                  };
+                }}
+              />
+            )}
             <button type="button" className={styles.btn} onClick={downloadGlb} disabled={!ready || exporting}>
               {ja ? (exporting ? ".glb を準備中" : "3Dモデルをダウンロード (.glb)") : exporting ? "Preparing .glb" : "Download 3D model (.glb)"}
             </button>
@@ -756,7 +778,9 @@ export function ExplodedViewer({ model, steps = [], onUnavailable, variant = "st
             <>
               <p className={styles.kicker}>{kinds[selected.kind]}</p>
               <h3 className={styles.lessonTitle}>{modelPartName(selected.name, ja)}</h3>
-              <p className={styles.lessonText} lang={ja ? "en" : undefined}>{selected.lesson}</p>
+              <p className={styles.lessonText} lang={ja && !selected.lessonJa ? "en" : undefined}>
+                {ja && selected.lessonJa ? selected.lessonJa : selected.lesson}
+              </p>
               <div className={styles.tags}>
                 {selected.optional ? <span className={styles.tag}>{ja ? "任意" : "Optional"}</span> : null}
                 {selected.approx ? <span className={styles.tag}>{ja ? "位置は概略です" : "Position is approximate"}</span> : null}

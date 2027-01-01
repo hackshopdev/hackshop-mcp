@@ -8,6 +8,7 @@ import { buildHref, COMMUNITY_BUILDS } from "@/lib/community/builds";
 import { communityEditorialEntries } from "@/lib/community/editorial";
 import { SETUPS_JA } from "@/lib/community/setups-ja";
 import { DEVICE_NICKNAMES } from "@/lib/core/device-names";
+import { newDevices } from "@/lib/directory";
 import { deviceIdentifiers } from "@/lib/devices/identifiers";
 import { GUIDES, guideList } from "@/lib/use-cases/guides";
 import { JAPANESE_STARTER_SLUG } from "@/lib/kits/editions";
@@ -91,6 +92,11 @@ export function searchEntries(locale: Locale): SearchEntry[] {
         picture: device.id,
       };
     }),
+    ...newDevices.map(device => ({
+      title: device.name, href: prefix + "/devices/" + device.id,
+      kind: "device" as const, text: short(device.summary[locale]),
+      words: [device.id, device.category, device.brand, device.chip, device.form, ...device.features].join(" "),
+    })),
     ...allFirmwarePlaybooks().map((playbook) => ({
       title: ja ? firmwareTitle(playbook) : playbook.title,
       href: `${prefix}/firmware/${playbook.id}`,

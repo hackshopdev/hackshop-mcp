@@ -1,4 +1,5 @@
 import type { BoardModel } from "../types";
+import { ANATOMY_MODELS } from "../anatomy";
 import { aipiLite } from "./aipi-lite";
 import { esp32C5DevKitC1 } from "./espressif-esp32-c5-devkitc-1";
 import { homeAssistantVoicePe } from "./home-assistant-voice-pe";
@@ -15,7 +16,7 @@ import { senseCapWatcher } from "./seeed-sensecap-watcher";
 import { waveshareS3Amoled175c } from "./waveshare-esp32-s3-touch-amoled-1-75c";
 import { waveshareC6Amoled18 } from "./waveshare-esp32-c6-touch-amoled-1-8";
 
-/** Every board hackshop lists for Muse, in the order of the /muse page. */
+/** Original 15-board collection, in the order of the /muse page. */
 export const BOARD_MODELS: readonly BoardModel[] = [
   esp32C5DevKitC1,
   ideasparkEsp32Lcd,
@@ -34,7 +35,9 @@ export const BOARD_MODELS: readonly BoardModel[] = [
   raspberryPiZero2w,
 ];
 
-const BY_ID = new Map(BOARD_MODELS.map((model) => [model.deviceId, model]));
+/** Public viewer routes, including the newer schematic device assemblies. */
+export const EXPLODED_MODELS: readonly BoardModel[] = [...ANATOMY_MODELS, ...BOARD_MODELS];
+const BY_ID = new Map(EXPLODED_MODELS.map((model) => [model.deviceId, model]));
 
 export const MODEL_DEVICE_IDS: readonly string[] = BOARD_MODELS.map((model) => model.deviceId);
 

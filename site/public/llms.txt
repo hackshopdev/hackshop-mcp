@@ -1,8 +1,14 @@
 # hackshop (hackshop-mcp)
 
-hackshop helps an agent plan and build a physical body for itself. Muse gadgets are the first supported agent platform.
+Hackshop is a bilingual hardware directory and build planner. Search boards, robots, smart glasses and wearables, inspect the source links, and use supported devices to plan a physical body for an AI agent. Muse gadgets are the first supported agent platform.
 
 Browse studio illustrations, device profiles and project references in the [hardware gallery](https://www.hackshop.dev/gallery) or its [Japanese edition](https://www.hackshop.dev/ja/gallery). The [gadget wall](https://www.hackshop.dev/gadgets) shows every device on one page, with filters such as e-paper, speaker or calendar.
+
+## Find a device
+
+[Search the directory](https://www.hackshop.dev/api/directory?q=ESP32&has_repo=true&limit=3) or use MCP `search_hardware` with `{"q":"ESP32","has_repo":true,"limit":3}`. Search English or Japanese with `q`. Combine features with commas. Filter for a Hackshop plan with `has_build`, an exterior model with `has_model` or an annotated view with `has_exploded`. The [directory index](https://www.hackshop.dev/directory.md) lists every ID and the available filters. For offline use, [download the full bilingual JSON dataset](https://www.hackshop.dev/directory.json) and preserve any model credits.
+
+For a single device pass its exact `id` to `search_hardware`, read `hackshop://directory/{id}` or follow its [JSON](https://www.hackshop.dev/api/directory/m5stack-sticks3.json) or [Markdown](https://www.hackshop.dev/api/directory/m5stack-sticks3.md) link. Share the English or [Japanese](https://www.hackshop.dev/ja/gadgets) profile and cite original sources. A repository does not establish license terms or compatibility. Entries marked `reference` have no Hackshop plan. Only request `get_build_plan` for a build entry. Read all warnings before making changes.
 
 ## From idea to parts
 
@@ -156,6 +162,7 @@ Local npm server:
 - `intake_gadget`: the intake questions in order: first "What do you want your AI to do for you?" (`use_case`: the use cases above, each with its page and featured board, or something else), then where it lives, how you interact, room sensing and budget; why they matter and how answers map to `plan_gadget`.
 - `plan_gadget`: deterministic Muse board planner. Pass the human's `use_case` and `answers` (answers alone still work); it returns `use_case` (page and featured board), fit (`all`, `partial`, `none` or `unknown`; `none` also when the idea is out of scope and no need is met, so offer `see_also` instead of a build), warnings (for the person), `agent_hints` (for the agent), `out_of_scope`, notes, intake status, remaining questions, picks with difficulty and build links, and `see_also` (matching build guides plus firmware-playbook and reverse-engineering calls for reuse ideas).
 - `get_build_plan`: deterministic difficulty, flash warnings, parts, shopping list, assembly with verify checks, flashing, pairing and agent brief.
+- `search_hardware` filters boards, robots and wearables by specifications, starting price in USD and available resources.
 - `find_build_guides`: search Hackshop's build guides (digital prototypes: designed and simulated, not physically built) and 55 community builds (third-party, not built or tested by Hackshop) by idea or keyword, English or Japanese.
 - `assess_hackability`: catalog lookup with brick risk, firmware links and build-page URL.
 - `find_reverse_engineering_examples`: search current source-linked hardware projects and research methods. Results label independent reproductions, documented builds, author demos and analysis-only evidence separately. Optional use_case and max_device_price_usd filters return source-backed design starters with dated device-only prices and stock. Unknown prices are excluded by price filters; hosts, accessories, shipping and tax are extra.
@@ -166,7 +173,7 @@ Local npm server:
 - `prepare_firmware_job`: non-executing manifest and stop points after owner authorization and a confirmed match.
 - Local npm only: `propose_hardware`, `simulate_assembly`. The hosted MCP answers these with a `try_instead` hint.
 
-Resources: `hackshop://muse/boards`, `hackshop://muse/sdk-terms`, `hackshop://catalog/tags`, `hackshop://firmware/playbooks`, `hackshop://reverse-engineering/examples`, `hackshop://guides`, and the templates `hackshop://build/{device_id}`, `hackshop://firmware/{playbook_id}` and `hackshop://reverse-engineering/{example_id}`.
+Resources: `hackshop://muse/boards`, `hackshop://muse/sdk-terms`, `hackshop://catalog/tags`, `hackshop://firmware/playbooks`, `hackshop://reverse-engineering/examples`, `hackshop://guides`, `hackshop://directory`, and the templates `hackshop://directory/{id}`, `hackshop://build/{device_id}`, `hackshop://firmware/{playbook_id}` and `hackshop://reverse-engineering/{example_id}`.
 
 ## Difficulty
 

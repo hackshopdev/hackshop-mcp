@@ -1,0 +1,1427 @@
+[
+  {
+    "id": "luxonis-oak-4-lite-af-poe",
+    "name": "Luxonis OAK 4 Lite AF PoE",
+    "brand": "Luxonis",
+    "category": "camera",
+    "form": "camera",
+    "features": [
+      "camera",
+      "depth",
+      "local-ai",
+      "ethernet",
+      "poe",
+      "sensors"
+    ],
+    "summary": {
+      "en": "This PoE model pairs a 48 MP color camera with onboard stereo depth. It can measure the distance to a bin while reading its label in color.",
+      "ja": "PoE対応モデルは4800万画素のカラーカメラとステレオ測距を搭載。箱までの距離を測りながら、カラー画像でラベルを確認できます。"
+    },
+    "firstStep": {
+      "en": "Use DepthAI to view color and depth together, then compare two textured boxes placed at measured distances.",
+      "ja": "距離を測ってから模様のある箱を2か所に置き、DepthAIでカラー画像と深度画像を並べて測距結果を確かめます。"
+    },
+    "official": "https://shop.luxonis.com/products/oak-4-lite",
+    "repos": [
+      {
+        "url": "https://github.com/luxonis/depthai-core",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 899,
+    "priceSource": "https://shop.luxonis.com/products/oak-4-lite"
+  },
+  {
+    "id": "m5stack-atoms3r-cam-chatbot-v1b",
+    "name": "M5Stack AtomS3R-CAM AI Chatbot V1B",
+    "brand": "M5Stack",
+    "category": "camera",
+    "form": "camera",
+    "chip": "ESP32-S3",
+    "features": [
+      "camera",
+      "microphone",
+      "speaker",
+      "sensors",
+      "voice",
+      "infrared"
+    ],
+    "summary": {
+      "en": "The K147-CAM-V1B kit puts a GC0308 camera and motion sensor on an Atom controller with a separate voice base. A handheld parts reader could speak a result without needing a screen.",
+      "ja": "K147-CAM-V1BはGC0308カメラとモーションセンサーを載せたAtomに音声ベースを組み合わせたキットです。部品の識別結果を声で知らせる、画面のいらない端末を試作できます。"
+    },
+    "firstStep": {
+      "en": "Check for K147-CAM-V1B on the box, then frame a printed part number and check that the 0.3 MP image is legible at working distance.",
+      "ja": "箱の型番がK147-CAM-V1Bであることを確認し、実際に使う距離で撮った30万画素の画像で部品番号が読めるか試します。"
+    },
+    "official": "https://docs.m5stack.com/en/core/AtomS3R-CAM_AI_Chatbot",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/M5Unified",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "espressif-esp-vocat-v1-2",
+    "name": "Espressif ESP-VoCat v1.2",
+    "brand": "Espressif",
+    "category": "speaker",
+    "form": "speaker",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "touchscreen",
+      "microphone",
+      "speaker",
+      "wifi",
+      "bluetooth",
+      "voice",
+      "local-ai"
+    ],
+    "summary": {
+      "en": "The round touchscreen can show which direction the dual microphones heard a voice from. Local wake detection makes this a useful board for testing when a desk assistant should start listening.",
+      "ja": "2つのマイクで音の方向を捉え、丸いタッチ画面に表示できる開発キットです。端末内で起動語を検出でき、卓上アシスタントが聞き取りを始めるタイミングを試せます。"
+    },
+    "firstStep": {
+      "en": "Match the mainboard marking to v1.2 in the guide before choosing a board example, then try the same wake phrase from either side.",
+      "ja": "基板の印字がガイドのv1.2と一致することを確かめてサンプルを選び、左右から同じ起動語を話して反応を比べます。"
+    },
+    "official": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp-vocat/user_guide_v1.2.html",
+    "repos": [
+      {
+        "url": "https://github.com/espressif/esp-bsp",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "espressif-esp32-s3-eye-v2-2",
+    "name": "Espressif ESP32-S3-EYE v2.2",
+    "brand": "Espressif",
+    "category": "camera",
+    "form": "camera",
+    "chip": "ESP32-S3",
+    "features": [
+      "camera",
+      "display",
+      "microphone",
+      "local-ai"
+    ],
+    "summary": {
+      "en": "Espressif has retired this board. If you already have one, the 2 MP OV2640 camera and separate LCD board make a compact setup for previewing ESP-WHO vision examples.",
+      "ja": "生産終了した基板を活用するなら、200万画素のOV2640カメラと別基板の液晶でESP-WHOの画像処理サンプルを試せます。"
+    },
+    "firstStep": {
+      "en": "Check the mainboard revision and the LCD board against the v2.2 diagrams, then see whether the factory demo still shows a preview.",
+      "ja": "ガイドの図と主基板の版番号、液晶基板を照合し、出荷時のデモで映像が表示されるかを確認します。"
+    },
+    "official": "https://github.com/espressif/esp-who/blob/master/docs/en/get-started/ESP32-S3-EYE_Getting_Started_Guide.md",
+    "repos": [
+      {
+        "url": "https://github.com/espressif/esp-who",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "m5stack-xiaozhi-card-k146",
+    "name": "M5Stack Xiaozhi Card Kit K146",
+    "brand": "M5Stack",
+    "category": "handheld",
+    "form": "handheld",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "eink",
+      "touchscreen",
+      "microphone",
+      "speaker",
+      "voice",
+      "wifi",
+      "cellular"
+    ],
+    "summary": {
+      "en": "A 2.7-inch touch e-paper screen leaves a short response visible after the speaker finishes. The card supports both Wi-Fi and LTE Cat.1.",
+      "ja": "2.7インチのタッチ式電子ペーパーに、読み上げが終わったあとも短い返答を残せる音声端末です。Wi-FiとLTE Cat.1に対応します。"
+    },
+    "firstStep": {
+      "en": "Start on Wi-Fi and compare waking the card with the rear button and the touchscreen before deciding whether you need a SIM.",
+      "ja": "まずWi-Fiで背面ボタンと画面タッチの両方から起動し、使い勝手を比べてからSIMが必要かを判断します。"
+    },
+    "official": "https://docs.m5stack.com/en/core/Xiaozhi_Card_Kit",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/XiaoZhi-Card",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "waveshare-esp32-s3-touch-amoled-1-8",
+    "name": "Waveshare ESP32-S3-Touch-AMOLED-1.8",
+    "brand": "Waveshare",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "touchscreen",
+      "sensors",
+      "wifi",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "This S3 board pairs a 368 × 448 AMOLED panel with an accelerometer and gyroscope. Try a small control panel that rotates with its enclosure.",
+      "ja": "368×448画素の有機EL画面に加速度センサーとジャイロを組み合わせたS3基板です。筐体の向きに合わせて表示を回転する操作パネルを作れます。"
+    },
+    "firstStep": {
+      "en": "Pick the S3 example for the CO5300 display and CST820 touch controller, then check all four corners before adding rotation.",
+      "ja": "CO5300とCST820に対応するS3用サンプルを選び、画面を回転させる前に四隅のタッチ座標を確かめます。"
+    },
+    "official": "https://www.waveshare.com/esp32-s3-touch-amoled-1.8.htm",
+    "repos": [
+      {
+        "url": "https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.8",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "trmnl-x",
+    "name": "TRMNL X",
+    "brand": "TRMNL",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "eink",
+      "wifi",
+      "sensors"
+    ],
+    "summary": {
+      "en": "The 10.3-inch panel offers 16 gray levels and enough space for a room schedule with a chart alongside it. A touch bar lets people change views at the display.",
+      "ja": "10.3インチ、16階調の電子ペーパーに予定表とグラフを並べて表示できます。本体のタッチバーで画面を切り替えられます。"
+    },
+    "firstStep": {
+      "en": "Preview a schedule at 1872 × 1404 and check the palest text from across the room before mounting the display.",
+      "ja": "1872×1404画素で予定表をプレビューし、取り付ける前に部屋の反対側から薄い文字まで読めるか確認します。"
+    },
+    "official": "https://shop.trmnl.com/products/trmnl-x",
+    "repos": [
+      {
+        "url": "https://github.com/usetrmnl/trmnl-firmware",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "waveshare-esp32-c6-touch-amoled-2-16",
+    "name": "Waveshare ESP32-C6-Touch-AMOLED-2.16",
+    "brand": "Waveshare",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-C6",
+    "features": [
+      "display",
+      "touchscreen",
+      "microphone",
+      "wifi",
+      "bluetooth",
+      "sensors"
+    ],
+    "summary": {
+      "en": "The 480 × 480 AMOLED touchscreen and two microphones give a voice control panel room to show both a listening indicator and a cancel button.",
+      "ja": "480×480画素の有機ELタッチ画面と2つのマイクを備えます。音声入力中の表示と取り消しボタンを同じ画面に置けます。"
+    },
+    "firstStep": {
+      "en": "Try the vendor’s display and touch examples, then put a large cancel target near the edge and check that you can tap it reliably.",
+      "ja": "メーカーの表示とタッチのサンプルを試し、端に置いた大きめの取り消しボタンを確実に押せるか確認します。"
+    },
+    "official": "https://www.waveshare.com/esp32-c6-touch-amoled-2.16.htm",
+    "repos": [
+      {
+        "url": "https://github.com/waveshareteam/ESP32-C6-Touch-AMOLED-2.16",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "m5stack-tab5-k145",
+    "name": "M5Stack Tab5 K145",
+    "brand": "M5Stack",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-P4",
+    "features": [
+      "display",
+      "touchscreen",
+      "microphone",
+      "speaker",
+      "camera",
+      "wifi"
+    ],
+    "summary": {
+      "en": "A 5-inch 1280 × 720 touchscreen fronts the ESP32-P4, while an ESP32-C6 handles Wi-Fi. The camera and audio hardware suit a workbench terminal that shows and reads out the next step.",
+      "ja": "5インチの1280×720画素タッチ画面を備え、ESP32-P4と通信用のESP32-C6を搭載。カメラと音声機能を生かし、作業手順を画面と音声で案内する端末を作れます。"
+    },
+    "firstStep": {
+      "en": "Choose K145 in the M5Tab5 demo documentation and check the camera preview with the tablet in its planned mounting position.",
+      "ja": "M5Tab5のデモ資料でK145を選び、取り付け予定の位置からカメラに作業台がどう映るか確認します。"
+    },
+    "official": "https://shop.m5stack.com/products/m5stack-tab5-iot-development-kit-esp32-p4",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/M5Tab5-UserDemo",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "trmnl-og",
+    "name": "TRMNL OG",
+    "brand": "TRMNL",
+    "category": "display",
+    "form": "screen",
+    "features": [
+      "display",
+      "eink"
+    ],
+    "summary": {
+      "en": "The original 7.5-inch TRMNL uses four gray levels. It works well for a desk display that keeps the next appointment visible between updates.",
+      "ja": "初代TRMNLは7.5インチ、4階調の電子ペーパー端末です。更新の合間も次の予定を表示しておく卓上カレンダーに向いています。"
+    },
+    "firstStep": {
+      "en": "Preview one appointment and its start time in four shades, and check the result at arm’s length before adding another panel.",
+      "ja": "まず予定を1件だけ開始時刻とともに4階調で表示し、腕を伸ばした距離から読めるか確認してから情報を増やします。"
+    },
+    "official": "https://shop.trmnl.com/collections/devices/products/trmnl",
+    "repos": [
+      {
+        "url": "https://github.com/usetrmnl/trmnl-firmware",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "m5stack-atom-voice-c008-c",
+    "name": "M5Stack Atom Voice C008-C",
+    "brand": "M5Stack",
+    "category": "speaker",
+    "form": "speaker",
+    "chip": "ESP32",
+    "features": [
+      "microphone",
+      "speaker",
+      "voice",
+      "wifi",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "This 24 mm square speaker has a microphone, button and RGB indicator. Those three controls are enough to prototype push-to-talk with a visible recording light.",
+      "ja": "24mm角の小型スピーカーにマイク、ボタン、RGB LEDを内蔵しています。録音中にランプが点くプッシュトゥトーク端末の試作に向いています。"
+    },
+    "firstStep": {
+      "en": "Use the RecordPlay example linked in the Atom Voice guide to play back a short test phrase and check for distortion.",
+      "ja": "Atom VoiceのガイドにあるRecordPlayのサンプルで短い言葉を録音・再生し、音割れがないか確かめます。"
+    },
+    "official": "https://shop.m5stack.com/products/atom-echo-smart-speaker-dev-kit",
+    "docs": "https://docs.m5stack.com/en/atom/Atom_Voice",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/M5Atom",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 13.5,
+    "priceSource": "https://shop.m5stack.com/products/atom-echo-smart-speaker-dev-kit"
+  },
+  {
+    "id": "lilygo-t-deck-plus",
+    "name": "LILYGO T-Deck Plus",
+    "brand": "LILYGO",
+    "category": "handheld",
+    "form": "handheld",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "keyboard",
+      "gps",
+      "lora",
+      "battery",
+      "wifi",
+      "bluetooth",
+      "microphone",
+      "speaker"
+    ],
+    "summary": {
+      "en": "The Plus adds GPS and a 2000 mAh battery to the T-Deck format. A field notebook can show a location alongside a typed note on the 2.8-inch color screen.",
+      "ja": "PlusはT-DeckにGPSと2000mAhのバッテリーを追加したモデルです。2.8インチのカラー画面に現在地とキーボードで入力したメモを並べて表示できます。"
+    },
+    "firstStep": {
+      "en": "Check which GPS module your Plus uses, then test a position fix outdoors before adding any radio messaging.",
+      "ja": "搭載GPSモジュールの種類を確認し、無線でのメッセージ送信を組み込む前に屋外で測位を試します。"
+    },
+    "official": "https://lilygo.cc/products/t-deck-plus-1",
+    "repos": [
+      {
+        "url": "https://github.com/Xinyuan-LilyGO/T-Deck",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "lilygo-t-deck-pro-pcm5102a",
+    "name": "LILYGO T-Deck Pro PCM5102A",
+    "brand": "LILYGO",
+    "category": "handheld",
+    "form": "handheld",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "eink",
+      "keyboard",
+      "touchscreen",
+      "lora",
+      "battery",
+      "wifi",
+      "bluetooth",
+      "sensors"
+    ],
+    "summary": {
+      "en": "The PCM5102A version puts audio under ESP32-S3 control and pairs a hardware keyboard with a 3.1-inch touch e-paper screen. The A7682E cellular model has a different audio path.",
+      "ja": "PCM5102A版はESP32-S3で音声出力を制御でき、物理キーボードと3.1インチのタッチ式電子ペーパーを備えます。4G対応のA7682E版とは音声経路が異なります。"
+    },
+    "firstStep": {
+      "en": "Match the PCM5102A marking to the audio example, then test a short alert tone before adding a text reader.",
+      "ja": "基板のPCM5102Aの表記と音声サンプルの対応を確かめ、読み上げ機能を追加する前に短い通知音を鳴らします。"
+    },
+    "official": "https://lilygo.cc/products/t-deck-pro",
+    "repos": [
+      {
+        "url": "https://github.com/Xinyuan-LilyGO/T-Deck-Pro",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "lilygo-t-dongle-s3-k193",
+    "name": "LILYGO T-Dongle S3 K193",
+    "brand": "LILYGO",
+    "category": "board",
+    "form": "board",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "wifi",
+      "bluetooth",
+      "usb"
+    ],
+    "summary": {
+      "en": "The K193 USB stick carries a 0.96-inch ST7735 color screen. A single status word can show whether a local service is reachable without taking over a desktop window.",
+      "ja": "K193は0.96インチのST7735カラー液晶を備えたUSBスティック型の基板です。PCの画面を占有せずに、手元のサービスへの接続状態を一言で表示できます。"
+    },
+    "firstStep": {
+      "en": "Choose the LCD-equipped K193 example and draw the longest status word first to check that it fits.",
+      "ja": "液晶付きK193向けのサンプルを選び、最も長い状態表示が画面内に収まるかを先に確かめます。"
+    },
+    "official": "https://lilygo.cc/products/t-dongle-s3",
+    "repos": [
+      {
+        "url": "https://github.com/Xinyuan-LilyGO/T-Dongle-S3",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "lilygo-t-display-p4-amoled",
+    "name": "LILYGO T-Display P4 AMOLED 4.1″",
+    "brand": "LILYGO",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-P4",
+    "features": [
+      "display",
+      "touchscreen",
+      "camera",
+      "wifi",
+      "bluetooth",
+      "speaker",
+      "microphone"
+    ],
+    "summary": {
+      "en": "The 4.1-inch AMOLED version puts the camera on the back. It can show a live view of the part you are pointing at while keeping its controls on the front.",
+      "ja": "4.1インチの有機EL版は背面にカメラを搭載。部品にカメラを向けたまま、手前の画面で映像を確認し操作できます。"
+    },
+    "firstStep": {
+      "en": "Select the AMOLED camera configuration and frame a test card, checking the preview orientation before designing an enclosure.",
+      "ja": "有機EL版のカメラ設定でテスト用のカードを映し、筐体を設計する前に映像の上下と左右を確かめます。"
+    },
+    "official": "https://lilygo.cc/products/t-display-p4",
+    "repos": [
+      {
+        "url": "https://github.com/Xinyuan-LilyGO/T-Display-P4",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "lilygo-t-display-s3-amoled",
+    "name": "LILYGO T-Display S3 AMOLED 1.91″",
+    "brand": "LILYGO",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3R8",
+    "features": [
+      "display",
+      "wifi",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "The narrow 240 × 536 AMOLED panel has room for a timeline or a row of status lights. Both touch and button-only variants exist.",
+      "ja": "240×536画素の細長い有機ELパネルはタイムラインや状態ランプを一列に並べるのに向いています。タッチ対応版とボタン操作版があります。"
+    },
+    "firstStep": {
+      "en": "Identify the touch variant and board revision, then try the 1.91-inch graphics test with the long edge horizontal.",
+      "ja": "タッチ対応の有無と基板の版を確認し、1.91インチ用の描画テストを横向きで試します。"
+    },
+    "official": "https://lilygo.cc/products/t-display-s3-amoled",
+    "repos": [
+      {
+        "url": "https://github.com/Xinyuan-LilyGO/LilyGo-AMOLED-Series",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "soldered-inkplate-10",
+    "name": "Soldered Inkplate 10",
+    "brand": "Soldered",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32",
+    "features": [
+      "display",
+      "eink",
+      "wifi",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "A 9.7-inch grayscale panel gives a workshop checklist 1200 × 825 pixels. An onboard real-time clock can schedule updates between periods of sleep.",
+      "ja": "9.7インチ、1200×825画素のモノクロ電子ペーパーに作業チェックリストを表示できます。内蔵のリアルタイムクロックを使えば、スリープを挟んで定時更新できます。"
+    },
+    "firstStep": {
+      "en": "Use the Inkplate 10 library example to draw a full checklist and verify the smallest line of text at the intended viewing distance.",
+      "ja": "Inkplate 10用のライブラリサンプルでチェックリストを1ページ分表示し、使う位置から一番小さい文字が読めるか確かめます。"
+    },
+    "official": "https://soldered.com/products/inkplate-10",
+    "repos": [
+      {
+        "url": "https://github.com/SolderedElectronics/Inkplate-Arduino-library",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "soldered-inkplate-2",
+    "name": "Soldered Inkplate 2",
+    "brand": "Soldered",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32",
+    "features": [
+      "display",
+      "eink",
+      "wifi",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "The 2.13-inch panel draws in red, black and white. A 21-second refresh favors a bin label that changes when stock runs low.",
+      "ja": "2.13インチの電子ペーパーに赤・黒・白の3色で表示します。書き換えに21秒かかるため、在庫が減ったときだけ更新する棚ラベルに向いています。"
+    },
+    "firstStep": {
+      "en": "Lay out one part number at 212 × 104 pixels and reserve red for the reorder flag, then time a complete refresh.",
+      "ja": "212×104画素に部品番号を1つ配置し、発注が必要な印だけを赤くして、画面全体の更新時間を測ります。"
+    },
+    "official": "https://soldered.com/products/inkplate-2",
+    "repos": [
+      {
+        "url": "https://github.com/SolderedElectronics/Inkplate-Arduino-library",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "soldered-inkplate-6color",
+    "name": "Soldered Inkplate 6COLOR",
+    "brand": "Soldered",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32",
+    "features": [
+      "display",
+      "eink",
+      "wifi",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "The 5.65-inch Inkplate 6COLOR renders seven colors at 600 × 448. A fixed palette makes it useful for a parts map where each bin has its own color.",
+      "ja": "5.65インチのInkplate 6COLORは600×448画素で7色を表示できます。収納場所ごとに色を割り当てた部品棚の案内図に向いています。"
+    },
+    "firstStep": {
+      "en": "Draw all seven swatches with the Inkplate library and label each one to see which colors stay distinct under the bench light.",
+      "ja": "Inkplateライブラリで色名を添えた7色の見本を表示し、作業台の照明でどの色が見分けやすいか確かめます。"
+    },
+    "official": "https://soldered.com/products/inkplate-6color",
+    "repos": [
+      {
+        "url": "https://github.com/SolderedElectronics/Inkplate-Arduino-library",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "seeed-reterminal-e1004",
+    "name": "Seeed Studio reTerminal E1004",
+    "brand": "Seeed Studio",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "eink",
+      "battery",
+      "wifi",
+      "bluetooth",
+      "sensors"
+    ],
+    "summary": {
+      "en": "The 13.3-inch color e-paper display can cycle through images from a microSD card. A workshop can keep its diagrams on the device without uploading them to a dashboard service.",
+      "ja": "13.3インチのカラー電子ペーパーでmicroSDカード内の画像を順番に表示できます。作業図を外部サービスにアップロードせず、端末内で管理できます。"
+    },
+    "firstStep": {
+      "en": "Place two sample diagrams on a microSD card and compare line weights on the actual panel before exporting the rest.",
+      "ja": "図面を2枚だけmicroSDカードに入れ、実機で線の太さを比べてから残りを書き出します。"
+    },
+    "official": "https://www.seeedstudio.com/reTerminal-E1004-p-6692.html",
+    "repos": [
+      {
+        "url": "https://github.com/Seeed-Studio/Seeed_GFX2",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "lilygo-t-lora-pager",
+    "name": "LILYGO T-LoRa Pager",
+    "brand": "LILYGO",
+    "category": "handheld",
+    "form": "handheld",
+    "chip": "ESP32-S3",
+    "features": [
+      "display",
+      "keyboard",
+      "lora",
+      "microphone",
+      "speaker",
+      "sensors"
+    ],
+    "summary": {
+      "en": "The pager combines a QWERTY keyboard, rotary encoder and 2.33-inch display. It gives a message reader separate controls for scrolling and replying.",
+      "ja": "QWERTYキーボード、ロータリーエンコーダー、2.33インチ画面を搭載。メッセージのスクロールと返信入力を別々の操作に割り当てられます。"
+    },
+    "firstStep": {
+      "en": "Use the factory interface offline to scroll with the encoder and try the keyboard layout before choosing a messaging stack.",
+      "ja": "出荷時の画面で通信を使わずにダイヤル操作とキー配列を試し、使い勝手を確認してから通信ソフトを選びます。"
+    },
+    "official": "https://lilygo.cc/products/t-lora-pager",
+    "repos": [
+      {
+        "url": "https://github.com/Xinyuan-LilyGO/LilyGoLib",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "m5stack-atom-voices3r",
+    "name": "M5Stack Atom VoiceS3R",
+    "brand": "M5Stack",
+    "category": "speaker",
+    "form": "speaker",
+    "chip": "ESP32-S3",
+    "features": [
+      "voice",
+      "wifi",
+      "microphone",
+      "speaker",
+      "infrared"
+    ],
+    "summary": {
+      "en": "The C126-ECHO includes 8 MB of PSRAM and a built-in infrared emitter. It can pair a spoken prompt with an infrared command on a small desk controller.",
+      "ja": "C126-ECHOは8MBのPSRAMと赤外線送信部を搭載。音声案内と赤外線コマンドを組み合わせた小型の卓上リモコンを試作できます。"
+    },
+    "firstStep": {
+      "en": "Find the ECHO S3R target in M5Unified and test microphone levels with the speaker silent before trying playback.",
+      "ja": "M5UnifiedでECHO S3Rに対応する設定を確認し、スピーカーを鳴らさずにマイク入力のレベルを測ってから再生を試します。"
+    },
+    "official": "https://shop.m5stack.com/products/atom-echos3r-smart-speaker-dev-kit",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/M5Unified",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 14.5,
+    "priceSource": "https://shop.m5stack.com/products/atom-echos3r-smart-speaker-dev-kit"
+  },
+  {
+    "id": "m5stack-ai-pyramid-4gb",
+    "name": "M5Stack AI Pyramid 4GB",
+    "brand": "M5Stack",
+    "category": "compute",
+    "form": "box",
+    "chip": "Axera AX8850",
+    "features": [
+      "local-ai",
+      "ethernet",
+      "usb"
+    ],
+    "summary": {
+      "en": "The AI-003 box combines an AX8850 neural processor with two Gigabit Ethernet ports. Its 4 GB memory configuration matters when choosing a model for a local vision service.",
+      "ja": "AI-003はAX8850とギガビットイーサネット端子2つを備えた推論用端末です。画像処理モデルを選ぶときは4GB版のメモリ構成を確認します。"
+    },
+    "firstStep": {
+      "en": "Choose an AX8850 example from Axera and measure peak memory on one still image before connecting a video feed.",
+      "ja": "AxeraのAX8850向けサンプルで静止画1枚を処理してメモリ使用量のピークを測り、その後で映像入力を試します。"
+    },
+    "official": "https://shop.m5stack.com/products/ai-pyramid-computing-box-4gb-version-ax8850",
+    "repos": [
+      {
+        "url": "https://github.com/AXERA-TECH/ax-samples",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "m5stack-llm630-compute-kit",
+    "name": "M5Stack LLM630 Compute Kit",
+    "brand": "M5Stack",
+    "category": "compute",
+    "form": "board",
+    "chip": "Axera AX630C",
+    "features": [
+      "local-ai",
+      "wifi",
+      "ethernet",
+      "sensors"
+    ],
+    "summary": {
+      "en": "The AX630C kit splits its 4 GB of memory between user applications and the accelerator. StackFlow lets you try a local inference service on the board.",
+      "ja": "AX630C搭載キットは4GBのメモリをアプリ用とアクセラレーター用に分けて使います。StackFlowで基板上の推論サービスを試せます。"
+    },
+    "firstStep": {
+      "en": "Check the model’s memory needs against the 2 GB accelerator allocation, then test one StackFlow request and time the reply.",
+      "ja": "モデルの必要メモリがアクセラレーター用の2GBに収まるか確認し、StackFlowへのリクエストを1件だけ送って応答時間を測ります。"
+    },
+    "official": "https://shop.m5stack.com/products/m5stack-llm630-compute-kit-ax630c",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/StackFlow",
+        "role": "software"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "m5stack-unitv2-gc2145",
+    "name": "M5Stack UnitV2 GC2145",
+    "brand": "M5Stack",
+    "category": "camera",
+    "form": "camera",
+    "chip": "SigmaStar SSD202D",
+    "features": [
+      "camera",
+      "local-ai",
+      "wifi",
+      "microphone",
+      "uart"
+    ],
+    "summary": {
+      "en": "This U078-D camera runs Linux and offers a UART connection for passing recognition results to a controller. Its GC2145 lens is specified for subjects at least 60 cm away.",
+      "ja": "Linux搭載のU078-Dは認識結果をUARTで制御基板に送れます。GC2145搭載モデルのレンズは被写体まで60cm以上の距離を想定しています。"
+    },
+    "firstStep": {
+      "en": "Use the supplied data cable and compare a printed label at 60 cm and 1 m in the browser preview before fixing the camera in place.",
+      "ja": "付属のデータケーブルで接続し、60cmと1mの距離に置いたラベルの映りをブラウザーで比較してからカメラを固定します。"
+    },
+    "official": "https://shop.m5stack.com/products/unitv2-ai-camera-gc2145",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/UnitV2Framework",
+        "role": "software"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 75,
+    "priceSource": "https://shop.m5stack.com/products/unitv2-ai-camera-gc2145"
+  },
+  {
+    "id": "seeed-xiao-esp32s3-sense",
+    "name": "Seeed Studio XIAO ESP32S3 Sense",
+    "brand": "Seeed Studio",
+    "category": "board",
+    "form": "board",
+    "chip": "ESP32-S3",
+    "features": [
+      "camera",
+      "microphone",
+      "wifi",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "The XIAO Sense expansion brings a camera and digital microphone to a small Wi-Fi board. Seeed lists both OV3660 and fixed-focus OV5640 sensors during the camera changeover.",
+      "ja": "小型のWi-Fi基板にカメラとデジタルマイクを追加したモデルです。カメラの切り替え時期にはOV3660搭載品と固定焦点のOV5640搭載品が混在します。"
+    },
+    "firstStep": {
+      "en": "Identify the camera sensor on your expansion board and use Seeed’s camera guide to capture one still before choosing a resolution.",
+      "ja": "拡張基板のカメラ型番を確認し、Seeedのガイドに沿って静止画を1枚撮ってから用途に合う解像度を決めます。"
+    },
+    "official": "https://www.seeedstudio.com/XIAO-ESP32S3-Sense-p-5639.html",
+    "docs": "https://wiki.seeedstudio.com/xiao_esp32s3_camera_usage/",
+    "repos": [
+      {
+        "url": "https://github.com/limengdu/SeeedStudio-XIAO-ESP32S3-Sense-camera",
+        "role": "community"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "seeed-grove-vision-ai-v2",
+    "name": "Seeed Studio Grove Vision AI Module V2",
+    "brand": "Seeed Studio",
+    "category": "sensor",
+    "form": "board",
+    "chip": "Himax HX6538",
+    "features": [
+      "local-ai",
+      "microphone",
+      "i2c",
+      "uart"
+    ],
+    "summary": {
+      "en": "The HX6538 pairs a Cortex-M55 with an Ethos-U55 to run vision models and send results to a host board. The module has a CSI input for a separate camera.",
+      "ja": "HX6538のCortex-M55とEthos-U55で画像処理を行い、結果をホスト基板に送れます。カメラはCSI端子に別途接続します。"
+    },
+    "firstStep": {
+      "en": "Check that your kit includes a compatible CSI camera, then look for one detection in SenseCraft AI before connecting the Arduino host.",
+      "ja": "対応するCSIカメラが手元にあるか確認し、Arduinoにつなぐ前にSenseCraft AIで検出結果を1件確認します。"
+    },
+    "official": "https://www.seeedstudio.com/Grove-Vision-AI-Module-V2-p-5851.html",
+    "docs": "https://wiki.seeedstudio.com/grove_vision_ai_v2/",
+    "repos": [
+      {
+        "url": "https://github.com/Seeed-Studio/Seeed_Arduino_SSCMA",
+        "role": "driver"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "seeed-recamera-2002w-8gb",
+    "name": "Seeed Studio reCamera 2002w 8GB",
+    "brand": "Seeed Studio",
+    "category": "camera",
+    "form": "camera",
+    "features": [
+      "camera",
+      "local-ai",
+      "wifi",
+      "ethernet",
+      "open-hardware"
+    ],
+    "summary": {
+      "en": "This 8 GB camera runs YOLO11 detection and Node-RED flows locally. A parts station could count objects and pass only the total to a dashboard.",
+      "ja": "8GBモデルのカメラ内でYOLO11による検出とNode-REDの処理を実行できます。作業台の物体を数え、合計だけをダッシュボードに送る仕組みを作れます。"
+    },
+    "firstStep": {
+      "en": "Try the supplied detection model on a mug, then route the result to a Node-RED debug node and inspect the fields locally.",
+      "ja": "付属の検出モデルでマグカップを映し、結果をNode-REDのデバッグノードに渡して端末内で項目を確認します。"
+    },
+    "official": "https://www.seeedstudio.com/reCamera-2002w-8GB-p-6250.html",
+    "docs": "https://wiki.seeedstudio.com/recamera_getting_started/",
+    "repos": [
+      {
+        "url": "https://github.com/Seeed-Studio/reCamera-OS",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "sipeed-maixcam2",
+    "name": "Sipeed MaixCAM2",
+    "brand": "Sipeed",
+    "category": "camera",
+    "form": "camera",
+    "chip": "Axera AX630C",
+    "features": [
+      "camera",
+      "local-ai",
+      "microphone",
+      "display",
+      "touchscreen",
+      "wifi",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "The screen-equipped MaixCAM2 combines a 640 × 480 touch display, dual microphones and an AX630C. MaixPy can put a recognition result directly over the camera view.",
+      "ja": "画面付きのMaixCAM2は640×480画素のタッチ画面、2つのマイク、AX630Cを搭載。MaixPyでカメラ映像に認識結果を重ねて表示できます。"
+    },
+    "firstStep": {
+      "en": "Run a MaixPy camera preview, then add a single detection box and compare the frame rate with and without inference.",
+      "ja": "MaixPyで映像をプレビューし、検出枠を1つ重ねて推論の有無でフレームレートがどう変わるか比べます。"
+    },
+    "official": "https://wiki.sipeed.com/hardware/en/maixcam/maixcam2.html",
+    "repos": [
+      {
+        "url": "https://github.com/sipeed/MaixPy",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "sipeed-maixcam",
+    "name": "Sipeed MaixCAM",
+    "brand": "Sipeed",
+    "category": "camera",
+    "form": "camera",
+    "chip": "SOPHGO SG2002",
+    "features": [
+      "camera",
+      "local-ai",
+      "microphone",
+      "display",
+      "touchscreen",
+      "wifi",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "The original MaixCAM uses an SG2002 and a 2.3-inch touchscreen. Its built-in display lets you check a classifier’s guesses without attaching a separate monitor.",
+      "ja": "初代MaixCAMはSG2002と2.3インチのタッチ画面を搭載。外部モニターなしで分類結果をその場で確かめられます。"
+    },
+    "firstStep": {
+      "en": "Choose a MaixPy example for the original MaixCAM and compare how it labels the same object against two backgrounds.",
+      "ja": "初代MaixCAM向けのMaixPyサンプルを選び、同じ物体でも背景を2種類に変えると分類結果がどう変わるか試します。"
+    },
+    "official": "https://wiki.sipeed.com/hardware/en/maixcam/maixcam.html",
+    "repos": [
+      {
+        "url": "https://github.com/sipeed/MaixPy",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "sipeed-licheerv-nano-we",
+    "name": "Sipeed LicheeRV Nano WE",
+    "brand": "Sipeed",
+    "category": "sbc",
+    "form": "board",
+    "chip": "SOPHGO SG2002",
+    "features": [
+      "local-ai",
+      "wifi",
+      "bluetooth",
+      "ethernet",
+      "usb"
+    ],
+    "summary": {
+      "en": "The WE version pairs Ethernet with dual-band Wi-Fi and Bluetooth. Its SG2002 and 256 MB of memory suit a small Linux sensor gateway that runs one model at a time.",
+      "ja": "WE版は有線LAN、デュアルバンドWi-Fi、Bluetoothに対応。SG2002と256MBのメモリを生かし、モデルを1つずつ実行する小型Linuxセンサーゲートウェイを作れます。"
+    },
+    "firstStep": {
+      "en": "Check the WE suffix against Sipeed’s variant table, then measure free memory on an idle system before choosing a model.",
+      "ja": "型番末尾のWEをSipeedの比較表で確認し、何も実行していないときの空きメモリを測ってからモデルを選びます。"
+    },
+    "official": "https://wiki.sipeed.com/hardware/en/lichee/RV_Nano/1_intro.html",
+    "repos": [
+      {
+        "url": "https://github.com/sipeed/LicheeRV-Nano-Build",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "raspberry-pi-ai-camera",
+    "name": "Raspberry Pi AI Camera",
+    "brand": "Raspberry Pi",
+    "category": "camera",
+    "form": "camera",
+    "chip": "Sony IMX500",
+    "features": [
+      "camera",
+      "local-ai"
+    ],
+    "summary": {
+      "en": "The IMX500 runs a neural network on the camera sensor. A Raspberry Pi can read detections alongside the picture and use them to count objects on a work surface.",
+      "ja": "IMX500はセンサー上でニューラルネットワークを実行します。Raspberry Piで画像と検出結果を受け取り、作業台の物体を数える用途に使えます。"
+    },
+    "firstStep": {
+      "en": "Pair a reference detection model with its matching Picamera2 example and compare the boxes with the objects in a single frame.",
+      "ja": "公開されている検出モデルと対応するPicamera2のサンプルを選び、1フレーム内の物体と検出枠を照らし合わせます。"
+    },
+    "official": "https://www.raspberrypi.com/products/ai-camera/",
+    "docs": "https://www.raspberrypi.com/documentation/accessories/ai-camera.html",
+    "repos": [
+      {
+        "url": "https://github.com/raspberrypi/imx500-models",
+        "role": "examples"
+      },
+      {
+        "role": "sdk",
+        "url": "https://github.com/raspberrypi/picamera2"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 70,
+    "priceSource": "https://www.raspberrypi.com/products/ai-camera/"
+  },
+  {
+    "id": "luxonis-oak-d-lite",
+    "name": "Luxonis OAK-D Lite",
+    "brand": "Luxonis",
+    "category": "camera",
+    "form": "camera",
+    "chip": "RVC2",
+    "features": [
+      "camera",
+      "depth",
+      "sensors",
+      "local-ai",
+      "usb"
+    ],
+    "summary": {
+      "en": "The OAK-D Lite combines stereo depth, a 13 MP color camera and a motion sensor over USB. Fixed-focus and autofocus versions let you choose between a fixed bench and a changing scene.",
+      "ja": "USB接続でステレオ測距、1300万画素のカメラ、モーションセンサーを使えます。設置距離に応じて固定焦点版とオートフォーカス版を選べます。"
+    },
+    "firstStep": {
+      "en": "Identify the focus variant, then view the color image and stereo depth of a patterned box at two working distances.",
+      "ja": "レンズの種類を確認し、模様のある箱までの距離を2通りに変えてカラー画像と深度画像を比べます。"
+    },
+    "official": "https://shop.luxonis.com/products/oak-d-lite-1",
+    "docs": "https://docs.luxonis.com/hardware/products/oak-d-lite",
+    "repos": [
+      {
+        "url": "https://github.com/luxonis/depthai-core",
+        "role": "sdk"
+      },
+      {
+        "role": "hardware",
+        "url": "https://github.com/luxonis/oak-hardware"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 269,
+    "priceSource": "https://shop.luxonis.com/products/oak-d-lite-1"
+  },
+  {
+    "id": "luxonis-oak-d-s2",
+    "name": "Luxonis OAK-D S2",
+    "brand": "Luxonis",
+    "category": "camera",
+    "form": "camera",
+    "chip": "RVC2",
+    "features": [
+      "camera",
+      "depth",
+      "sensors",
+      "local-ai",
+      "usb"
+    ],
+    "summary": {
+      "en": "A 12 MP color camera and stereo pair let the OAK-D S2 associate a detection with a position in space. This USB model can report how far a part sits from a pick point.",
+      "ja": "1200万画素のカメラとステレオ測距を組み合わせ、検出した物体の空間位置を求められるUSBモデルです。部品が取り出し位置からどれだけ離れているか調べられます。"
+    },
+    "firstStep": {
+      "en": "Run a DepthAI spatial detection example on a textured target and compare the depth at its center with a tape measure.",
+      "ja": "模様のある対象物でDepthAIの空間検出サンプルを試し、中心の奥行きを巻き尺で測った値と比較します。"
+    },
+    "official": "https://shop.luxonis.com/products/oak-d-s2",
+    "docs": "https://docs.luxonis.com/hardware/products/oak-d-s2",
+    "repos": [
+      {
+        "url": "https://github.com/luxonis/depthai-core",
+        "role": "sdk"
+      },
+      {
+        "role": "hardware",
+        "url": "https://github.com/luxonis/oak-hardware"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 329,
+    "priceSource": "https://shop.luxonis.com/products/oak-d-s2"
+  },
+  {
+    "id": "arduino-nicla-vision",
+    "name": "Arduino Nicla Vision",
+    "brand": "Arduino",
+    "category": "camera",
+    "form": "board",
+    "chip": "STM32H747AII6",
+    "features": [
+      "camera",
+      "microphone",
+      "sensors",
+      "wifi",
+      "bluetooth",
+      "local-ai"
+    ],
+    "summary": {
+      "en": "A 2 MP camera, distance sensor and six-axis motion sensor share this board. A sorter could capture a picture only when a part reaches a set distance.",
+      "ja": "200万画素のカメラと距離センサー、6軸モーションセンサーを1枚の基板に搭載。部品が決めた距離に来たときだけ撮影する仕分け機を作れます。"
+    },
+    "firstStep": {
+      "en": "Read the distance to an empty tray and to a loaded tray, then choose a threshold that separates the readings before adding a classifier.",
+      "ja": "空のトレーと部品を置いたトレーまでの距離をそれぞれ測り、分類モデルを加える前に両者を区別できるしきい値を決めます。"
+    },
+    "official": "https://store.arduino.cc/products/nicla-vision",
+    "docs": "https://docs.arduino.cc/hardware/nicla-vision/",
+    "repos": [
+      {
+        "url": "https://github.com/arduino/ArduinoCore-mbed",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "arduino-nicla-voice",
+    "name": "Arduino Nicla Voice",
+    "brand": "Arduino",
+    "category": "audio",
+    "form": "board",
+    "chip": "Syntiant NDP120",
+    "features": [
+      "microphone",
+      "voice",
+      "sensors",
+      "bluetooth",
+      "local-ai"
+    ],
+    "summary": {
+      "en": "The NDP120 listens for sound patterns on the board. A microphone, motion sensor and magnetometer let you compare an audio trigger with movement.",
+      "ja": "NDP120で音のパターンを端末内で検出します。マイク、モーションセンサー、地磁気センサーを備え、音を検出した時点の動きも調べられます。"
+    },
+    "firstStep": {
+      "en": "Try the same short keyword in a quiet room and beside a running fan, counting missed detections in ten attempts at each location.",
+      "ja": "静かな部屋と扇風機のそばで同じ短い言葉を10回ずつ話し、それぞれ何回聞き逃すか数えます。"
+    },
+    "official": "https://store.arduino.cc/products/nicla-voice",
+    "docs": "https://docs.arduino.cc/hardware/nicla-voice/",
+    "repos": [
+      {
+        "url": "https://github.com/edgeimpulse/firmware-arduino-nicla-voice",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "dfrobot-huskylens-2-tf",
+    "name": "DFRobot HUSKYLENS 2 TF Card Version",
+    "brand": "DFRobot",
+    "category": "sensor",
+    "form": "camera",
+    "chip": "Kendryte K230",
+    "features": [
+      "camera",
+      "display",
+      "touchscreen",
+      "microphone",
+      "speaker",
+      "local-ai",
+      "mcp",
+      "i2c",
+      "uart"
+    ],
+    "summary": {
+      "en": "The TF card edition runs vision models on a K230 and shows results on a 2.4-inch touchscreen. Its built-in MCP service can pass structured detections to an agent.",
+      "ja": "TFカード版はK230で画像認識を実行し、2.4インチのタッチ画面に結果を表示します。内蔵のMCPサービスで検出結果を構造化してエージェントに渡せます。"
+    },
+    "firstStep": {
+      "en": "Check one object on the display first, then compare its label with the result returned to your MCP client.",
+      "ja": "まず画面上で物体を1つ確認し、表示されたラベルがMCPクライアントに返る結果と一致するか調べます。"
+    },
+    "official": "https://www.dfrobot.com/product-3078.html",
+    "docs": "https://wiki.dfrobot.com/SEN0638/",
+    "repos": [
+      {
+        "url": "https://github.com/DFRobot/DFRobot_HuskylensV2",
+        "role": "driver"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 89.9,
+    "priceSource": "https://www.dfrobot.com/product-3078.html"
+  },
+  {
+    "id": "dfrobot-unihiker-k10",
+    "name": "DFRobot UNIHIKER K10",
+    "brand": "DFRobot",
+    "category": "board",
+    "form": "handheld",
+    "chip": "ESP32-S3",
+    "features": [
+      "camera",
+      "display",
+      "microphone",
+      "speaker",
+      "voice",
+      "sensors",
+      "local-ai"
+    ],
+    "summary": {
+      "en": "The K10 combines a camera, microphone and speaker with a 2.8-inch screen. Its offline examples let you try a voice command or a vision task before setting up a cloud chatbot.",
+      "ja": "K10はカメラ、マイク、スピーカーと2.8インチの画面を搭載。クラウドのチャットを設定する前に、オフラインのサンプルで音声コマンドや画像認識を試せます。"
+    },
+    "firstStep": {
+      "en": "Open a K10 voice example and display the recognized command on the screen before wiring it to any external hardware.",
+      "ja": "K10用の音声サンプルを開き、外部機器をつなぐ前に認識したコマンドを画面に表示して確認します。"
+    },
+    "official": "https://www.dfrobot.com/product-2904.html",
+    "docs": "https://www.unihiker.com/wiki/K10/",
+    "repos": [
+      {
+        "url": "https://github.com/DFRobot/framework-arduinounihiker",
+        "role": "sdk"
+      },
+      {
+        "role": "examples",
+        "url": "https://github.com/DFRobot/platform-unihiker"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 28.9,
+    "priceSource": "https://www.dfrobot.com/product-2904.html"
+  },
+  {
+    "id": "dfrobot-gravity-sen0539-en",
+    "name": "DFRobot Gravity Voice Recognition SEN0539-EN",
+    "brand": "DFRobot",
+    "category": "audio",
+    "form": "sensor",
+    "chip": "DF2301Q",
+    "features": [
+      "microphone",
+      "speaker",
+      "voice",
+      "local-ai",
+      "i2c",
+      "uart"
+    ],
+    "summary": {
+      "en": "The English module recognizes 121 built-in commands and can learn 17 more. It sends a command ID over I²C or UART for devices that only need a short list of actions.",
+      "ja": "英語版は標準の121コマンドに加えて17件を学習できます。I²CまたはUARTでコマンドIDを返すため、操作の種類が限られた音声リモコンに向いています。"
+    },
+    "firstStep": {
+      "en": "Use the SEN0539-EN command table to pick two phrases, then check the IDs returned by the library before assigning actions.",
+      "ja": "SEN0539-ENのコマンド表から2つのフレーズを選び、動作を割り当てる前にライブラリが返すIDを確かめます。"
+    },
+    "official": "https://www.dfrobot.com/product-2665.html",
+    "docs": "https://wiki.dfrobot.com/SKU_SEN0539-EN_Gravity_Voice_Recognition_Module_I2C_UART",
+    "repos": [
+      {
+        "url": "https://github.com/DFRobot/DFRobot_DF2301Q",
+        "role": "driver"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 16.9,
+    "priceSource": "https://www.dfrobot.com/product-2665.html"
+  },
+  {
+    "id": "espressif-esp32-s3-korvo-2-v3-1",
+    "name": "Espressif ESP32-S3-Korvo-2 V3.1",
+    "brand": "Espressif",
+    "category": "audio",
+    "form": "board",
+    "chip": "ESP32-S3",
+    "features": [
+      "microphone",
+      "voice",
+      "wifi",
+      "bluetooth"
+    ],
+    "summary": {
+      "en": "The V3.1 mainboard has a two-microphone array for testing wake words up close and across a room. A separate LCD extension can show the listening state.",
+      "ja": "V3.1の主基板には2つのマイクがあり、近距離と部屋の反対側からの起動語の認識を比べられます。別の液晶拡張基板で聞き取り状態を表示できます。"
+    },
+    "firstStep": {
+      "en": "Match the V3.1 board to its ESP-ADF configuration, then repeat the same phrase at two distances with the microphone gain unchanged.",
+      "ja": "V3.1に対応するESP-ADFの設定を選び、マイクのゲインを固定して2通りの距離から同じフレーズを話します。"
+    },
+    "official": "https://docs.espressif.com/projects/esp-adf/en/latest/multimedia-boards/dev-boards/user-guide-esp32-s3-korvo-2.html",
+    "repos": [
+      {
+        "url": "https://github.com/espressif/esp-adf",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "espressif-esp32-p4-function-ev-board",
+    "name": "Espressif ESP32-P4-Function-EV-Board",
+    "brand": "Espressif",
+    "category": "board",
+    "form": "board",
+    "chip": "ESP32-P4",
+    "features": [
+      "display",
+      "touchscreen",
+      "camera",
+      "wifi",
+      "bluetooth",
+      "usb"
+    ],
+    "summary": {
+      "en": "This evaluation kit connects a 2 MP camera to a 7-inch 1024 × 600 touch display. An ESP32-C6 module provides wireless networking while the P4 handles the video path.",
+      "ja": "200万画素のカメラと7インチ、1024×600画素のタッチ画面を組み合わせた評価キットです。ESP32-C6が無線通信を、P4が映像処理を担当します。"
+    },
+    "firstStep": {
+      "en": "Check the chip revision against the guide and try the local camera preview before adding a network stream.",
+      "ja": "チップのリビジョンをガイドと照合し、ネットワーク配信を追加する前に手元の画面で映像を確認します。"
+    },
+    "official": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32p4/esp32-p4-function-ev-board/user_guide.html",
+    "repos": [
+      {
+        "url": "https://github.com/espressif/esp-dev-kits",
+        "role": "hardware"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "openmv-n6",
+    "name": "OpenMV N6",
+    "brand": "OpenMV",
+    "category": "camera",
+    "form": "camera",
+    "chip": "STM32N6",
+    "features": [
+      "camera",
+      "microphone",
+      "local-ai"
+    ],
+    "summary": {
+      "en": "The N6 pairs a 1 MP global-shutter camera with an STM32N6 and a neural accelerator. MicroPython lets you try tracking a moving part frame by frame.",
+      "ja": "100万画素のグローバルシャッターカメラにSTM32N6とニューラルアクセラレーターを組み合わせています。MicroPythonで動く部品をフレームごとに追跡できます。"
+    },
+    "firstStep": {
+      "en": "Preview a moving checkerboard in OpenMV IDE and shorten the exposure until its edges stay sharp, then test tracking.",
+      "ja": "OpenMV IDEで動かした市松模様を映し、輪郭がはっきりするまで露光時間を短くしてから追跡を試します。"
+    },
+    "official": "https://openmv.io/products/openmv-n6",
+    "docs": "https://docs.openmv.io/",
+    "repos": [
+      {
+        "url": "https://github.com/openmv/openmv",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 215,
+    "priceSource": "https://openmv.io/products/openmv-n6"
+  },
+  {
+    "id": "openmv-ae3",
+    "name": "OpenMV AE3",
+    "brand": "OpenMV",
+    "category": "camera",
+    "form": "camera",
+    "chip": "Alif Ensemble E3",
+    "features": [
+      "camera",
+      "microphone",
+      "local-ai"
+    ],
+    "summary": {
+      "en": "The AE3 has two Cortex-M55 cores and two neural accelerators alongside a 1 MP global-shutter camera. It suits experiments that compare a lightweight visual trigger with a heavier classifier.",
+      "ja": "2つのCortex-M55コアと2つのニューラルアクセラレーター、100万画素のグローバルシャッターカメラを搭載。簡易な動き検出と負荷の大きな画像分類を比較できます。"
+    },
+    "firstStep": {
+      "en": "Use the same scene for a motion detector and a classifier in OpenMV IDE, recording the frame rate for each before combining them.",
+      "ja": "OpenMV IDEで同じ場面を使って動き検出と画像分類を別々に試し、それぞれのフレームレートを記録してから組み合わせます。"
+    },
+    "official": "https://openmv.io/products/openmv-ae3",
+    "docs": "https://docs.openmv.io/",
+    "repos": [
+      {
+        "url": "https://github.com/openmv/openmv",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 150,
+    "priceSource": "https://openmv.io/products/openmv-ae3"
+  },
+  {
+    "id": "m5stack-paperdiy-k159-b",
+    "name": "M5Stack PaperDIY Complete Kit K159-B",
+    "brand": "M5Stack",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-S3R8",
+    "features": [
+      "display",
+      "eink",
+      "battery",
+      "wifi"
+    ],
+    "summary": {
+      "en": "The assembled K159-B puts a 4.7-inch grayscale panel and battery in a 3D-printed case. M5Stack publishes the enclosure files so you can adapt the shell to a stand.",
+      "ja": "組み立て済みのK159-Bは4.7インチのモノクロ電子ペーパーとバッテリーを3Dプリント製のケースに収めています。公開された筐体データを使ってスタンドに合わせた形に変更できます。"
+    },
+    "firstStep": {
+      "en": "Try a 960 × 540 image with 16 gray levels in the display demo and mark the visible margins before editing the case design.",
+      "ja": "表示デモで960×540画素、16階調の画像を試し、ケースの設計を変える前に画面の見える範囲を確認します。"
+    },
+    "official": "https://docs.m5stack.com/en/core/PaperDIY_Complete_Kit",
+    "repos": [
+      {
+        "url": "https://github.com/m5stack/M5PaperDIY-UserDemo",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31"
+  }
+]

@@ -1,0 +1,483 @@
+[
+  {
+    "id": "xiaomi-smart-speaker-2-pro",
+    "name": "Xiaomi Smart Speaker 2 Pro",
+    "brand": "Xiaomi",
+    "category": "speaker",
+    "form": "speaker",
+    "features": [
+      "speaker",
+      "voice"
+    ],
+    "summary": {
+      "en": "The Chinese-market 智能音箱 2 Pro uses Super XiaoAi for spoken home controls. The stand bundle and the standard box share a model name.",
+      "ja": "中国向けの「智能音箱 2 Pro」は、スーパー小愛による音声操作に対応します。通常版とスタンド付きセットがあります。"
+    },
+    "firstStep": {
+      "en": "Match the Chinese product name and region in Xiaomi’s store. Test a single lamp command with a compatible device before planning a room scene.",
+      "ja": "ストアで中国語の製品名と対応地域を確認します。部屋全体の操作を組む前に、対応する照明を一つだけ音声で操作します。"
+    },
+    "official": "https://www.mi.com/shop/buy/detail?product_id=26029",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "ludens-ai-cocomo",
+    "name": "Ludens AI COCOMO",
+    "brand": "Ludens AI",
+    "category": "robot",
+    "form": "desktop",
+    "features": [
+      "robot",
+      "mobile",
+      "display",
+      "battery",
+      "sensors"
+    ],
+    "summary": {
+      "en": "Ludens AI’s announced home robot responds with motion, two displays and a sound vocabulary called MOI. It returns to a charging dock on its own.",
+      "ja": "Ludens AI が発表した家庭用ロボットです。動きと 2 枚のディスプレイ、MOI と呼ばれる音で反応し、自分で充電台に戻ります。"
+    },
+    "firstStep": {
+      "en": "Check the launch notice and the quoted 18 × 19 × 27 cm size. Sketch a clear route from the room to the dock.",
+      "ja": "発売情報と公表寸法の 18 × 19 × 27 cm を確認し、部屋から充電台まで障害物のない経路を考えます。"
+    },
+    "official": "https://www.ludensai.com/cocomo/",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "moonphase-flip",
+    "name": "Moonphase Flip",
+    "brand": "Moonphase",
+    "category": "display",
+    "form": "screen",
+    "features": [
+      "display",
+      "eink",
+      "microphone",
+      "recording",
+      "battery"
+    ],
+    "summary": {
+      "en": "Flip attaches to a phone and puts tasks on a separate e-paper display. Six microphones, including one for vibration pickup, capture spoken notes.",
+      "ja": "スマートフォンの背面に取り付け、電子ペーパーにタスクを表示します。振動を拾うマイクを含む 6 個のマイクで音声メモを取れます。"
+    },
+    "firstStep": {
+      "en": "Check the fit around your phone’s camera. Dictate a short reminder to yourself and compare the displayed task with your wording.",
+      "ja": "スマートフォンのカメラに干渉しないか確認します。短いリマインダーを自分の声で入力し、画面のタスクと発言を比べます。"
+    },
+    "official": "https://hellomoonphase.com/",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "obsbot-tail-air-2",
+    "name": "OBSBOT Tail Air 2",
+    "brand": "OBSBOT",
+    "category": "camera",
+    "form": "camera",
+    "features": [
+      "camera",
+      "usb-c",
+      "battery",
+      "wifi"
+    ],
+    "summary": {
+      "en": "A one-inch sensor, motorized framing and micro HDMI make the Tail Air 2 useful for a live workbench feed. OBSBOT sells separate standard and NDI editions.",
+      "ja": "1 インチセンサー、電動フレーミング、マイクロ HDMI を備えた作業台の配信向けカメラです。通常版と NDI 対応版があります。"
+    },
+    "firstStep": {
+      "en": "Confirm the edition before planning network video. Start with micro HDMI to a monitor and check whether a moving hand obscures the part.",
+      "ja": "ネットワーク配信を組む前に製品の版を確認します。まずマイクロ HDMI でモニターにつなぎ、手を動かして部品が隠れない角度を探します。"
+    },
+    "official": "https://www.obsbot.com/obsbot-tail-air-2-streaming-camera",
+    "repos": [],
+    "checked": "2026-12-31",
+    "docs": "https://www.obsbot.com/store/products/tail-air-2"
+  },
+  {
+    "id": "aroti-r1",
+    "name": "AROTI R1",
+    "brand": "AROTI",
+    "category": "glasses",
+    "form": "glasses",
+    "features": [
+      "wearable",
+      "display",
+      "notifications",
+      "teleprompter",
+      "translation"
+    ],
+    "summary": {
+      "en": "The R1 reservation model puts a line of green text in the right eye. Its companion app supplies notifications, speaking cues and translated text.",
+      "ja": "予約受付中の R1 は右目に緑色の文字を 1 行表示します。連携アプリから通知、話すためのメモ、翻訳文を送れます。"
+    },
+    "firstStep": {
+      "en": "Check whether right-eye text suits you. Try shortening a one-minute presentation to five cues that fit a single glance.",
+      "ja": "右目に表示する方式が自分に合うか確認します。1 分間の発表を、一目で読める短いメモ 5 個にまとめてみます。"
+    },
+    "official": "https://arotiai.com/pages/aroti-r1",
+    "repos": [],
+    "checked": "2026-12-31",
+    "docs": "https://arotiai.com/pages/store"
+  },
+  {
+    "id": "sakura-net-mayumi-s",
+    "name": "Mayumi S",
+    "brand": "Sakura Net",
+    "category": "handheld",
+    "form": "handheld",
+    "features": [
+      "translation",
+      "voice",
+      "microphone",
+      "battery"
+    ],
+    "summary": {
+      "en": "Mayumi S translates speech offline. Sakura Net says returning to the home screen clears the current translation history.",
+      "ja": "Mayumi S は通信を使わずに音声を翻訳します。さくらネットによれば、ホーム画面に戻ると翻訳履歴が消えます。"
+    },
+    "firstStep": {
+      "en": "Check that your language pair is available on the S. Try a sample directions question, return home and confirm the session cleared.",
+      "ja": "S の対応言語を確認します。道案内の短い例文を試し、ホームに戻ってから履歴が消えたことを確かめます。"
+    },
+    "official": "https://s-net.biz/product/translation/",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "emeet-meeting-capsule-4k",
+    "name": "EMEET Meeting Capsule 4K",
+    "brand": "EMEET",
+    "category": "camera",
+    "form": "camera",
+    "features": [
+      "camera",
+      "microphone",
+      "speaker"
+    ],
+    "summary": {
+      "en": "Two 4K lenses cover the full table. The ten-microphone array and speaker tracking help a remote viewer follow turns in a discussion.",
+      "ja": "2 つの 4K レンズでテーブルを全周撮影します。10 個のマイクと話者追尾で、離れた参加者も発言者の交代を追えます。"
+    },
+    "firstStep": {
+      "en": "Place it in the center of an empty table and preview a printed card at each seat. Check where the two views meet.",
+      "ja": "人のいないテーブルの中央に置き、各席に置いたカードをプレビューします。2 つの映像のつなぎ目も確認します。"
+    },
+    "official": "https://emeet.com/products/emeet-meeting-capsule-4k",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 699.99,
+    "priceSource": "https://emeet.com/products/emeet-meeting-capsule-4k"
+  },
+  {
+    "id": "kandao-focus",
+    "name": "Kandao Focus",
+    "brand": "Kandao",
+    "category": "camera",
+    "form": "camera",
+    "features": [
+      "camera",
+      "gestures"
+    ],
+    "summary": {
+      "en": "Focus is a two-axis 4K webcam with a DeskView mode. Its rotating head can switch between a wide tutorial and a vertical close-up.",
+      "ja": "2 軸で動く 4K ウェブカメラで、手元を映す DeskView モードがあります。ヘッドを回すと横長の解説映像と縦長の接写を切り替えられます。"
+    },
+    "firstStep": {
+      "en": "Lay a ruler beside a small circuit board. Compare DeskView with a straight-on shot to see how much of the workspace stays readable.",
+      "ja": "小さな基板の横に定規を置き、DeskView と正面からの映像で、目盛りを読める範囲を比べます。"
+    },
+    "official": "https://www.kandaovr.com/focus",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "kairoglo-g7",
+    "name": "KairoGlo G7 Pocket AI Assistant",
+    "brand": "KairoGlo",
+    "category": "handheld",
+    "form": "handheld",
+    "features": [
+      "display",
+      "eink",
+      "recording",
+      "microphone",
+      "transcription",
+      "wifi",
+      "bluetooth",
+      "usb-c",
+      "battery"
+    ],
+    "summary": {
+      "en": "The 78 g G7 pairs a 4.5-inch e-paper reading screen with two microphones. Its note tools turn recorded speech into transcripts and summaries.",
+      "ja": "重さ 78 g の G7 は 4.5 インチの電子ペーパーと 2 個のマイクを備えます。読書に加えて、録音の文字起こしや要約に使えます。"
+    },
+    "firstStep": {
+      "en": "Record a short personal reading note with three part numbers. Compare the transcript with the original numbers before trusting the summary.",
+      "ja": "部品番号を 3 つ含む自分の読書メモを録音します。要約を使う前に、文字起こしの数字と元の番号を照合します。"
+    },
+    "official": "https://kairoglo.com/products/g7-pocket-ai-assistant",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "flowtica-verso",
+    "name": "Flowtica Verso",
+    "brand": "Flowtica",
+    "category": "audio",
+    "form": "clip",
+    "features": [
+      "display",
+      "eink",
+      "microphone",
+      "recording",
+      "transcription",
+      "buttons"
+    ],
+    "summary": {
+      "en": "This MagSafe note taker displays the transcript on its own E Ink surface. A dedicated key marks a moment or creates a task while you talk.",
+      "ja": "MagSafe 対応の音声メモ端末で、本体の電子ペーパーに文字起こしを表示します。専用キーで発言に印を付けたり、タスクを作ったりできます。"
+    },
+    "firstStep": {
+      "en": "Use the maker’s phone fit preview. Record a personal test note and mark one sentence with the key, then find it in the transcript.",
+      "ja": "メーカーの装着プレビューで手持ちの端末との相性を確認します。自分の音声メモを録音し、キーで印を付けた文を文字起こしから探します。"
+    },
+    "official": "https://www.flowtica.ai/products/flowtica-verso-e-ink-ai-notetaker",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 299,
+    "priceSource": "https://www.flowtica.ai/products/flowtica-verso-e-ink-ai-notetaker"
+  },
+  {
+    "id": "obsbot-tail-2-adv",
+    "name": "OBSBOT Tail 2 ADV",
+    "brand": "OBSBOT",
+    "category": "camera",
+    "form": "camera",
+    "features": [
+      "camera",
+      "ethernet",
+      "usb-c"
+    ],
+    "summary": {
+      "en": "With 21× optical zoom and 3G-SDI output, the Tail 2 ADV can cover a distant demonstration bench from a fixed position. It also supports HDMI and NDI.",
+      "ja": "21 倍の光学ズームと 3G-SDI 出力を備え、離れた場所に固定したまま実演台を撮影できます。HDMI と NDI にも対応します。"
+    },
+    "firstStep": {
+      "en": "Set up a printed test target at the back of the room. Compare the wide shot and optical close-up on the actual production monitor.",
+      "ja": "部屋の奥に印刷したテスト用紙を置き、実際に使うモニターで広角映像と光学ズームの映像を比べます。"
+    },
+    "official": "https://www.obsbot.com/store/products/tail-2-advanced",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 1599,
+    "priceSource": "https://www.obsbot.com/store/products/tail-2-advanced"
+  },
+  {
+    "id": "aroti-r2",
+    "name": "AROTI R2",
+    "brand": "AROTI",
+    "category": "glasses",
+    "form": "glasses",
+    "features": [
+      "wearable",
+      "display",
+      "bluetooth",
+      "usb-c",
+      "translation"
+    ],
+    "summary": {
+      "en": "The R2 reservation model uses a display in both eyes. AROTI pairs it with a Bluetooth companion and a workflow for drafting follow-ups.",
+      "ja": "予約受付中の R2 は両眼表示式です。Bluetooth で連携し、会話の後に送る文面の下書きなどを支援します。"
+    },
+    "firstStep": {
+      "en": "Compare the R2 binocular view with the single-eye R1 on AROTI’s model chart. Check insert-lens options before reserving.",
+      "ja": "公式比較表で両眼式の R2 と片眼式の R1 を見比べます。予約前に度付きインサートの選択肢を確認します。"
+    },
+    "official": "https://arotiai.com/pages/store",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "pocketalk-catch",
+    "name": "Pocketalk Catch",
+    "brand": "Pocketalk",
+    "category": "handheld",
+    "form": "screen",
+    "features": [
+      "display",
+      "microphone",
+      "transcription"
+    ],
+    "summary": {
+      "en": "Pocketalk’s announced captioning device shows spoken words on a screen without a network connection. You can scroll back to a missed sentence.",
+      "ja": "ポケトークが発表した字幕端末です。ネット接続なしで話し言葉を文字で表示し、聞き逃した文までさかのぼれます。"
+    },
+    "firstStep": {
+      "en": "Check the manufacturer’s release and trial updates. For a demo, prepare three short sentences and test how easy it is to find the first one again.",
+      "ja": "メーカーの発売情報と試用案内を確認します。実演では短い文を 3 つ用意し、最初の文を再び表示しやすいか試します。"
+    },
+    "official": "https://pocketalk.com/pocketalk-catch",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "oppo-ai-heart-ball",
+    "name": "OPPO AI 心力球",
+    "brand": "OPPO",
+    "category": "audio",
+    "form": "clip",
+    "features": [
+      "recording",
+      "microphone",
+      "transcription"
+    ],
+    "summary": {
+      "en": "OPPO’s 9.8 g note device organizes spoken material into meeting notes and groups updates on the same topic. The listing is for mainland China.",
+      "ja": "OPPO の中国本土向け音声メモ端末です。重さは 9.8 g で、会議の内容をまとめたり、同じ話題の進捗を整理したりできます。"
+    },
+    "firstStep": {
+      "en": "Confirm account and language support for your region. Dictate two personal notes about one test project and inspect how they are grouped.",
+      "ja": "利用地域のアカウントと言語への対応を確認します。同じ試作について自分のメモを 2 件吹き込み、どう分類されるか見ます。"
+    },
+    "official": "https://www.opposhop.cn/cn/web/products/57060.html",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "busy-bar",
+    "name": "BUSY Bar",
+    "brand": "BUSY",
+    "category": "display",
+    "form": "screen",
+    "features": [
+      "display",
+      "led",
+      "wifi",
+      "usb",
+      "buttons"
+    ],
+    "summary": {
+      "en": "A pixel display and built-in focus timer double as a desk status sign. BUSY publishes the firmware and an HTTP API for custom integrations.",
+      "ja": "ピクセル表示と集中タイマーを備える卓上ステータス表示器です。ファームウェアと連携用 HTTP API が公開されています。"
+    },
+    "firstStep": {
+      "en": "Start a short focus timer on the device. Then follow the local HTTP API guide to show a bench status such as a print in progress.",
+      "ja": "本体で短い集中タイマーを始めます。次にローカル HTTP API の手引きに沿って、造形中など作業台の状態を表示します。"
+    },
+    "official": "https://busy.app/",
+    "repos": [
+      {
+        "url": "https://github.com/busy-app/busybar-firmware",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31",
+    "docs": "https://docs.busy.app/bar/dev/http-api"
+  },
+  {
+    "id": "switchbot-ai-art-frame",
+    "name": "SwitchBot AI Art Frame",
+    "brand": "SwitchBot",
+    "category": "display",
+    "form": "screen",
+    "features": [
+      "display",
+      "eink",
+      "battery"
+    ],
+    "summary": {
+      "en": "A six-color E Ink Spectra 6 display holds an image between updates. The battery-powered frame can switch artwork on a schedule through the app.",
+      "ja": "6 色の E Ink Spectra 6 で次の更新まで絵を表示し続けます。充電式で、アプリから作品の切り替え時刻を設定できます。"
+    },
+    "firstStep": {
+      "en": "Try one of your own drawings with large blocks of color. Schedule it for daylight hours and compare the palette with your original.",
+      "ja": "自作の絵から色面の大きな作品を選びます。昼間に表示するよう設定し、元の絵と色合いを比べます。"
+    },
+    "official": "https://www.switch-bot.com/products/switchbot-ai-art-frame",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "trustkernel-plugclaw",
+    "name": "TrustKernel PlugClaw",
+    "brand": "TrustKernel",
+    "category": "compute",
+    "form": "box",
+    "features": [
+      "android"
+    ],
+    "summary": {
+      "en": "PlugClaw runs an Android environment on a thumb-sized computer. A phone, tablet or computer provides the screen for its app-based assistant.",
+      "ja": "親指ほどの大きさの本体で Android 環境が動きます。スマートフォンやタブレット、パソコンの画面を使ってアプリを操作できます。"
+    },
+    "firstStep": {
+      "en": "Check the host compatibility list for PlugClaw. Start with a sample note in an empty workspace and review each action before connecting personal apps.",
+      "ja": "PlugClaw の対応端末を確認します。個人用アプリを接続する前に、空の作業環境でサンプルのメモを使い、動作を一つずつ確かめます。"
+    },
+    "official": "https://www.trustkernel.com/en/products/terminal/plugclaw/",
+    "repos": [],
+    "checked": "2026-12-31",
+    "docs": "https://plugos.net/plugclaw"
+  },
+  {
+    "id": "obsbot-tiny-2",
+    "name": "OBSBOT Tiny 2",
+    "brand": "OBSBOT",
+    "category": "camera",
+    "form": "camera",
+    "features": [
+      "camera",
+      "usb",
+      "gestures",
+      "voice"
+    ],
+    "summary": {
+      "en": "This compact USB webcam can pan, tilt and zoom to follow a presenter. Voice and gesture controls can change framing while both hands are busy.",
+      "ja": "小型の USB ウェブカメラがパン、チルト、ズームで発表者を追います。手が離せない場面では音声やジェスチャーで画角を変えられます。"
+    },
+    "firstStep": {
+      "en": "Frame your workbench and compare a fixed shot with tracking. For a software-controlled camera, review the community MCP project’s platform requirements.",
+      "ja": "作業台を映し、固定撮影と追尾撮影を比べます。ソフトウェアで制御する場合は、コミュニティ製 MCP の対応環境を確認します。"
+    },
+    "official": "https://www.obsbot.com/obsbot-tiny-2-4k-webcam",
+    "repos": [
+      {
+        "url": "https://github.com/lxman/obsbot-mcp",
+        "role": "community"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "insta360-x5",
+    "name": "Insta360 X5",
+    "brand": "Insta360",
+    "category": "camera",
+    "form": "camera",
+    "features": [
+      "camera",
+      "battery",
+      "usb-c"
+    ],
+    "summary": {
+      "en": "X5 records 8K spherical footage with replaceable lenses. One take can supply a wide view of the bench and a reframed view of the operator.",
+      "ja": "交換式レンズで 8K の 360 度映像を記録します。1 回の撮影から作業台全体と撮影者側の画角を切り出せます。"
+    },
+    "firstStep": {
+      "en": "Place the camera beside a stationary project and check the stitch line. The desktop C++ SDK supports USB control of the X5.",
+      "ja": "動かない作品の横にカメラを置き、映像のつなぎ目を確認します。デスクトップ用 C++ SDK で X5 を USB 制御できます。"
+    },
+    "official": "https://www.insta360.com/product/insta360-x5",
+    "repos": [
+      {
+        "url": "https://github.com/Insta360Develop/Desktop-CameraSDK-Cpp",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31",
+    "docs": "https://onlinemanual.insta360.com/x5/en-us/"
+  }
+]

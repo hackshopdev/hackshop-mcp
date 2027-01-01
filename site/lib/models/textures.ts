@@ -414,12 +414,43 @@ function drawPaper(ctx: Ctx, w: number, h: number, colorInk: boolean): void {
   row("Last update", "09:41", h * 0.76);
 }
 
+/** Illustrative screens for the anatomy models, independent of installed firmware. */
+function drawExampleScreen(ctx: Ctx, w: number, h: number, content: "robot" | "counter" | "keypad") {
+  ctx.fillStyle = "#0a1321";
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#f7fafb";
+  if (content === "robot") {
+    for (const x of [0.28, 0.72]) {
+      ctx.beginPath();
+      ctx.arc(w * x, h * 0.48, h * 0.042, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillRect(w * 0.39, h * 0.62, w * 0.22, h * 0.025);
+    return;
+  }
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `bold ${h * 0.3}px monospace`;
+  ctx.fillText(content === "counter" ? "012" : ">_ 42", w / 2, h * 0.52);
+  ctx.fillStyle = "#ff8e3e";
+  if (content === "counter") {
+    ctx.lineWidth = h * 0.04;
+    ctx.strokeStyle = "#ff8e3e";
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, h * 0.42, Math.PI * 0.65, Math.PI * 2.2);
+    ctx.stroke();
+  } else {
+    ctx.fillRect(w * 0.08, h * 0.8, w * 0.84, h * 0.055);
+  }
+}
+
 export function drawScreen(canvas: AnyCanvas, content: ScreenContent, round: boolean): THREE.Texture | null {
   const ctx = context(canvas);
   if (!ctx) return null;
   const { width: w, height: h } = canvas;
   if (content === "avatar") drawAvatar(ctx, w, h, round);
   else if (content === "status") drawStatus(ctx, w, h);
+  else if (content === "robot" || content === "counter" || content === "keypad") drawExampleScreen(ctx, w, h, content);
   else drawPaper(ctx, w, h, content === "epaper-color");
 
   if (round) {

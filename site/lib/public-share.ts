@@ -12,10 +12,10 @@ export type ShareOutcome = "native" | "cancelled" | "copied" | "manual" | "inval
 export function publicShareTarget(path: string) {
   const board = /^\/ja\/muse\/stopwatch#project-(counter|trackpad|globe)$/.test(path)
     ? "/ja/muse/stopwatch" : path;
-  const route = /^(?:\/ja)?\/(?:(build|tools|resources|muse|reverse-engineering)\/[a-z0-9][a-z0-9-]*|(uses)(?:\/[a-z0-9-]+)?|(gallery)(?:#view=[a-z0-9-]+)?)$/.exec(board);
+  const route = /^(?:\/ja)?\/(?:(build|tools|resources|muse|reverse-engineering|devices)\/[a-z0-9][a-z0-9-]*|(uses)(?:\/[a-z0-9-]+)?|(gallery)(?:#view=[a-z0-9-]+)?|(gadgets)(?:#(?:view=[a-z0-9-]+|compare=[a-z0-9-]+(?:,[a-z0-9-]+){1,2}))?)$/.exec(board);
   const article = /^(?:\/ja)?\/use-cases\/([a-z0-9-]+)$/.exec(path);
   if (!route && !isUseCaseSlug(article?.[1])) return null;
-  const surface = route ? route[1] ?? route[2] ?? route[3] : "use-cases";
+  const surface = route ? route[1] ?? route[2] ?? route[3] ?? route[4] : "use-cases";
   const url = new URL(path, "https://www.hackshop.dev");
   // A shared link can be recognized on arrival without tying a recipient to the sender.
   url.search = new URLSearchParams({ utm_source: "hackshop_share", utm_medium: "referral", utm_campaign: surface }).toString();

@@ -384,11 +384,15 @@ describe("site copy guards", () => {
   it("keeps the legal pages dated and free of personal names", () => {
     for (const file of ["app/(en)/terms/page.tsx", "app/(en)/privacy/page.tsx", "app/(en)/about/page.tsx"]) {
       const source = site(file);
-      const updated = file === "app/(en)/about/page.tsx" ? "October 5, 2026" : "December 30, 2026";
+      const updated = file === "app/(en)/about/page.tsx" ? "October 5, 2026"
+        : file === "app/(en)/privacy/page.tsx" ? "December 31, 2026" : "December 30, 2026";
       expect(source, file).toContain(`updated="${updated}"`);
       expect(source, file).not.toMatch(/—/);
       expect(source, file).not.toMatch(/msanchez|gmail\.com/i);
     }
+    expect(site("app/(en)/privacy/page.tsx")).toContain("I own this");
+    expect(site("app/ja/privacy/page.tsx")).toContain("原文更新日：2026年12月31日");
+    expect(site("app/ja/privacy/page.tsx")).toContain("「持っている」または「欲しい」");
     expect(site("components/SiteFooter.tsx")).toContain("https://github.com/hackshopdev/hackshop-mcp");
   });
 });
@@ -398,7 +402,7 @@ describe("header nav (item 14)", () => {
     expect([...NAV_GROUPS, COMMUNITY_LINK].map((item) => item.label.en)).toEqual(["Projects", "Hardware", "Tools & guides", "Community"]);
     expect(NAV_GROUPS.map((group) => group.links.map((link) => [link.label.en, link.href]))).toEqual([
       [["Use cases", "/use-cases"], ["All projects", "/uses"], ["Build guides", "/guides"], ["3D workbench", "/workbench"], ["Templates", "/templates"], ["Starter kits", "/kits"], ["Eyes & ears", "/body"]],
-      [["Muse boards", "/muse"], ["Gadget wall", "/gadgets"], ["Parts & sellers", "/store"], ["All devices", "/devices"], ["3D gallery", "/gallery"], ["Displays", "/displays"], ["New this week", "/new"]],
+      [["Muse boards", "/muse"], ["AI hardware directory", "/gadgets"], ["Parts & sellers", "/store"], ["All devices", "/devices"], ["3D gallery", "/gallery"], ["Displays", "/displays"], ["New this week", "/new"]],
       [["Free tools", "/tools"], ["Learn to build", "/learn"], ["Field guides", "/resources"], ["Teardowns & hacks", "/reverse-engineering"], ["Firmware playbooks", "/firmware"]],
     ]);
     expect(COMMUNITY_LINK.href).toBe("/community");

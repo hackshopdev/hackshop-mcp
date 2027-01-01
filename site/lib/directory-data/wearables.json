@@ -1,0 +1,1167 @@
+[
+  {
+    "id": "brilliant-labs-halo",
+    "name": "Brilliant Labs Halo",
+    "brand": "Brilliant Labs",
+    "category": "glasses",
+    "form": "glasses",
+    "chip": "Alif Balletto B1",
+    "features": [
+      "wearable",
+      "display",
+      "bluetooth",
+      "microphone",
+      "sensors",
+      "lua"
+    ],
+    "summary": {
+      "en": "Halo runs Lua apps on the glasses. The firmware includes separate examples for the display, microphone and sensors, so you can try each part on its own.",
+      "ja": "Haloはメガネ本体でLuaアプリを実行できます。公式ファームウェアには、ディスプレイやマイク、センサーを個別に試せるサンプルが付属します。"
+    },
+    "firstStep": {
+      "en": "Open the display example and sketch a one-line status message that fits in a glance.",
+      "ja": "表示用サンプルを開き、ひと目で読める長さのステータス表示を1行で考えてみましょう。"
+    },
+    "official": "https://brilliant.xyz/products/halo",
+    "docs": "https://docs.brilliant.xyz/halo/halo/",
+    "repos": [
+      {
+        "url": "https://github.com/brilliantlabsAR/halo-firmware",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "seeed-respeaker-clip",
+    "name": "Seeed Studio reSpeaker Clip",
+    "brand": "Seeed Studio",
+    "category": "wearable",
+    "form": "clip",
+    "features": [
+      "wearable",
+      "microphone",
+      "recording",
+      "display",
+      "bluetooth",
+      "wifi",
+      "battery",
+      "haptics"
+    ],
+    "summary": {
+      "en": "This clip records two microphone channels to 2 GB of onboard storage. A Python SDK lets you access it over Bluetooth LE or Wi-Fi.",
+      "ja": "2基のマイクの音声を本体の2 GBストレージに保存できるクリップ型レコーダーです。Python SDKからBluetooth LEまたはWi-Fi経由で操作できます。"
+    },
+    "firstStep": {
+      "en": "Hold the button to record yourself counting, tap on five to add a marker, then hold again to stop and check the timestamp.",
+      "ja": "ボタンを長押しして数を読み上げ、5で短く押して目印を付けます。もう一度長押しして録音を止め、印の時刻を確認しましょう。"
+    },
+    "official": "https://www.seeedstudio.com/respeaker-clip-wearable-ai-recorder.html",
+    "docs": "https://seeed-studio.github.io/reSpeaker_Clip/",
+    "repos": [
+      {
+        "url": "https://github.com/Seeed-Studio/reSpeaker_Clip",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 75.9,
+    "priceSource": "https://www.seeedstudio.com/respeaker-clip-wearable-ai-recorder.html"
+  },
+  {
+    "id": "omi-pendant",
+    "name": "Omi AI Pendant",
+    "brand": "Omi",
+    "category": "wearable",
+    "form": "pendant",
+    "features": [
+      "wearable",
+      "microphone",
+      "recording",
+      "bluetooth",
+      "wifi",
+      "battery",
+      "voice",
+      "mcp"
+    ],
+    "summary": {
+      "en": "Omi can record offline and sync to a phone over Bluetooth. Its developer tools let an agent search saved memories through MCP.",
+      "ja": "Omiはオフラインでも録音でき、Bluetoothでスマホと同期します。開発者向けのMCPサーバーを使うと、保存したメモをAIエージェントから検索できます。"
+    },
+    "firstStep": {
+      "en": "Record two errands in your own voice and check the resulting tasks in the app before connecting an agent.",
+      "ja": "自分の声で用事を2件録音します。エージェントをつなぐ前に、アプリで2件が別々のタスクになったか確認しましょう。"
+    },
+    "official": "https://www.omi.me/products/omi",
+    "docs": "https://docs.omi.me/",
+    "repos": [
+      {
+        "url": "https://github.com/BasedHardware/omi",
+        "role": "app"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 129,
+    "priceSource": "https://www.omi.me/products/omi"
+  },
+  {
+    "id": "pebble-index-01",
+    "name": "Pebble Index 01",
+    "brand": "Pebble",
+    "category": "wearable",
+    "form": "ring",
+    "features": [
+      "wearable",
+      "microphone",
+      "bluetooth",
+      "voice",
+      "recording",
+      "webhooks"
+    ],
+    "summary": {
+      "en": "A button on the ring captures voice notes. Pebble publishes the mobile app source and offers webhooks for routing notes into other tools.",
+      "ja": "指輪のボタンで音声メモを残せます。Pebbleはスマホアプリのソースを公開しており、Webhookでほかのツールにもメモを送れます。"
+    },
+    "firstStep": {
+      "en": "Dictate a single reminder and check the transcript in Pebble before you route anything to a webhook.",
+      "ja": "リマインダーを1件吹き込み、Pebbleアプリで文字起こしを確認してからWebhookの送信先を決めましょう。"
+    },
+    "official": "https://repebble.com/index",
+    "repos": [
+      {
+        "url": "https://github.com/coredevices/mobileapp",
+        "role": "app"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 99,
+    "priceSource": "https://repebble.com/index"
+  },
+  {
+    "id": "sqfmi-watchy",
+    "name": "SQFMI Watchy Kit",
+    "brand": "SQFMI",
+    "category": "watch",
+    "form": "watch",
+    "features": [
+      "wearable",
+      "display",
+      "eink",
+      "battery",
+      "open-hardware"
+    ],
+    "summary": {
+      "en": "Watchy is an open hardware watch kit with a separate e-paper panel. The project's watch faces give you working layouts to adapt.",
+      "ja": "Watchyは電子ペーパーパネルを自分で組み付けるオープンハードウェアの腕時計キットです。公式の文字盤サンプルを基にレイアウトを変更できます。"
+    },
+    "firstStep": {
+      "en": "Match your board to the assembly guide, then pick a sample face and mark where you would put a second time zone.",
+      "ja": "組み立てガイドと手元の基板を照合します。文字盤のサンプルを1つ選び、別の地域の時刻をどこに表示するか決めましょう。"
+    },
+    "official": "https://shop.sqfmi.com/products/watchy-kit",
+    "docs": "https://watchy.sqfmi.com/docs/getting-started",
+    "repos": [
+      {
+        "url": "https://github.com/sqfmi/Watchy",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 59,
+    "priceSource": "https://shop.sqfmi.com/products/watchy-kit"
+  },
+  {
+    "id": "lilygo-t-watch-s3",
+    "name": "LILYGO T-Watch S3",
+    "brand": "LILYGO",
+    "category": "watch",
+    "form": "watch",
+    "chip": "ESP32-S3",
+    "features": [
+      "wearable",
+      "display",
+      "wifi",
+      "bluetooth",
+      "microphone",
+      "sensors",
+      "accelerometer",
+      "lora"
+    ],
+    "summary": {
+      "en": "An ESP32-S3 watch pairs a three-axis accelerometer with a LoRa radio. It suits a wrist display that reacts to a tilt or shows a distant sensor reading.",
+      "ja": "3軸加速度センサーとLoRa無線を備えたESP32-S3搭載の腕時計です。手首の傾きに反応する画面や、離れたセンサーの値を表示する端末を作れます。"
+    },
+    "firstStep": {
+      "en": "Choose the T-Watch S3 target in LilyGoLib and compare the accelerometer readings with the watch flat and tilted.",
+      "ja": "LilyGoLibでT-Watch S3を選び、時計を平らに置いたときと傾けたときの加速度の値を比べましょう。"
+    },
+    "official": "https://lilygo.cc/products/t-watch-s3",
+    "repos": [
+      {
+        "url": "https://github.com/Xinyuan-LilyGO/LilyGoLib",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 42.98,
+    "priceSource": "https://lilygo.cc/products/t-watch-s3",
+    "docs": "https://github.com/Xinyuan-LilyGO/LilyGoLib/blob/master/docs/hardware/lilygo-t-watch-s3.md"
+  },
+  {
+    "id": "lilygo-t-watch-ultra",
+    "name": "LILYGO T-Watch Ultra",
+    "brand": "LILYGO",
+    "category": "watch",
+    "form": "watch",
+    "chip": "ESP32-S3",
+    "features": [
+      "wearable",
+      "display",
+      "amoled",
+      "wifi",
+      "bluetooth",
+      "microphone",
+      "gnss",
+      "lora",
+      "nfc",
+      "haptics",
+      "battery"
+    ],
+    "summary": {
+      "en": "This programmable AMOLED watch includes satellite positioning and a vibration motor. A hiking display could signal a position fix without showing the coordinates.",
+      "ja": "AMOLED画面に加えて衛星測位機能と振動モーターを備えたプログラマブルな腕時計です。登山用なら、座標を表示せず振動で測位完了を知らせる設計ができます。"
+    },
+    "firstStep": {
+      "en": "Look up the Ultra target in LilyGoLib and sketch two screen states for finding satellites and acquiring a fix.",
+      "ja": "LilyGoLibでUltra用の設定を確認し、衛星を探している状態と測位できた状態の2画面を描いてみましょう。"
+    },
+    "official": "https://lilygo.cc/products/t-watch-ultra",
+    "repos": [
+      {
+        "url": "https://github.com/Xinyuan-LilyGO/LilyGoLib",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 90.34,
+    "priceSource": "https://lilygo.cc/products/t-watch-ultra",
+    "docs": "https://github.com/Xinyuan-LilyGO/LilyGoLib/blob/master/docs/hardware/lilygo-t-watch-ultra.md"
+  },
+  {
+    "id": "brilliant-labs-frame",
+    "name": "Brilliant Labs Frame",
+    "brand": "Brilliant Labs",
+    "category": "glasses",
+    "form": "glasses",
+    "features": [
+      "wearable",
+      "display",
+      "camera",
+      "microphone",
+      "bluetooth",
+      "sensors",
+      "lua"
+    ],
+    "summary": {
+      "en": "A phone or computer can drive Frame's display, camera and microphone over Bluetooth. Small Lua scripts handle events on the glasses.",
+      "ja": "スマホやパソコンからBluetooth経由で画面・カメラ・マイクを制御できます。メガネ側でのイベント処理にはLuaを使います。"
+    },
+    "firstStep": {
+      "en": "Start with the current Python SDK and send one line of text to the display before adding a camera feed.",
+      "ja": "最新のPython SDKを使い、カメラを組み込む前に画面に文字を1行表示してみましょう。"
+    },
+    "official": "https://docs.brilliant.xyz/frame/frame/",
+    "docs": "https://docs.brilliant.xyz/frame/frame-sdk/",
+    "repos": [
+      {
+        "url": "https://github.com/brilliantlabsAR/frame-codebase",
+        "role": "firmware"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "rokid-glasses-2",
+    "name": "Rokid Glasses 2",
+    "brand": "Rokid",
+    "category": "glasses",
+    "form": "glasses",
+    "features": [
+      "wearable",
+      "microphone",
+      "speaker",
+      "display",
+      "translation",
+      "voice",
+      "battery",
+      "camera",
+      "recording"
+    ],
+    "summary": {
+      "en": "Rokid's second generation runs Android and a real-time operating system across two chips. The lenses can show translated subtitles or a script for a talk.",
+      "ja": "第2世代のRokid Glassesは、2つのチップでAndroidとリアルタイムOSを動かします。翻訳字幕や発表用の原稿をレンズ上に表示できます。"
+    },
+    "firstStep": {
+      "en": "Load a two-sentence script into the teleprompter and check whether the line breaks match where you pause.",
+      "ja": "プロンプターに2文の原稿を入れ、読み上げたときの息継ぎと改行の位置が合うか確かめましょう。"
+    },
+    "official": "https://www.rokid.com/en-US/products/glasses-2",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "rokid-glasses",
+    "name": "Rokid Glasses",
+    "brand": "Rokid",
+    "category": "glasses",
+    "form": "glasses",
+    "chip": "Snapdragon AR1",
+    "features": [
+      "wearable",
+      "display",
+      "camera",
+      "microphone",
+      "speaker",
+      "wifi",
+      "bluetooth",
+      "battery",
+      "translation"
+    ],
+    "summary": {
+      "en": "Rokid Glasses combine a green binocular display with a camera and four microphones. The camera indicator makes capture visible to people nearby.",
+      "ja": "両眼用の緑色ディスプレイにカメラと4基のマイクを組み合わせたスマートグラスです。撮影時は周囲から見えるインジケーターが点灯します。"
+    },
+    "firstStep": {
+      "en": "Photograph a labelled part on your own workbench and check whether the part number sits in the center of the image.",
+      "ja": "自分の作業台で型番が印刷された部品を撮影し、型番が写真の中央に収まっているか確認しましょう。"
+    },
+    "official": "https://hk.rokid.com/en/products/rokid-glasses",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "rayneo-x3-pro",
+    "name": "RayNeo X3 Pro",
+    "brand": "RayNeo",
+    "category": "glasses",
+    "form": "glasses",
+    "chip": "Snapdragon AR1 Gen 1",
+    "features": [
+      "wearable",
+      "display",
+      "camera",
+      "microphone",
+      "wifi",
+      "bluetooth",
+      "battery",
+      "sensors",
+      "translation",
+      "voice"
+    ],
+    "summary": {
+      "en": "Two full-color MicroLED displays put directions and teleprompter text in view. The X3 Pro also has a main camera and a separate spatial camera.",
+      "ja": "左右のフルカラーMicroLEDに道案内や読み上げ原稿を表示するスマートグラスです。メインカメラとは別に空間認識用カメラを備えます。"
+    },
+    "firstStep": {
+      "en": "Try the same short teleprompter line against a light wall and a dark wall to check legibility.",
+      "ja": "プロンプターに短い文を表示して、白い壁と暗い壁の前で読みやすさを比べてみましょう。"
+    },
+    "official": "https://www.rayneo.com/products/x3-pro-ai-display-glasses",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 1299,
+    "priceSource": "https://www.rayneo.com/products/x3-pro-ai-display-glasses"
+  },
+  {
+    "id": "warby-parker-alden",
+    "name": "Warby Parker Alden",
+    "brand": "Warby Parker",
+    "category": "glasses",
+    "form": "glasses",
+    "features": [
+      "wearable",
+      "camera",
+      "microphone",
+      "speaker",
+      "voice",
+      "translation"
+    ],
+    "summary": {
+      "en": "Gemini can read a translation aloud from a printed sign. Sliding a physical switch turns off the camera, microphones and assistant together.",
+      "ja": "印刷された案内をGeminiが翻訳し、音声で読み上げます。物理スイッチでカメラ・マイク・アシスタントをまとめてオフにできます。"
+    },
+    "firstStep": {
+      "en": "Try a printed phrase you know in both languages and check the spoken translation, then find the off switch by touch.",
+      "ja": "両方の言語で意味がわかる例文を印刷し、音声訳を聞き比べます。次に手探りでスイッチを切れるか試しましょう。"
+    },
+    "official": "https://store.google.com/us/magazine/warby_parker_alden?hl=en-US",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "memomind-one",
+    "name": "MemoMind One",
+    "brand": "MemoMind",
+    "category": "glasses",
+    "form": "glasses",
+    "features": [
+      "wearable",
+      "display",
+      "speaker",
+      "audio",
+      "translation",
+      "teleprompter"
+    ],
+    "summary": {
+      "en": "These camera-free glasses show text to both eyes and play audio for calls. Their built-in teleprompter can keep a demo script in view.",
+      "ja": "カメラを搭載せず、両眼への文字表示と通話用の音声出力を備えたメガネです。実演中にプロンプターで台本を確認できます。"
+    },
+    "firstStep": {
+      "en": "Make a three-step demo script and shorten each step until you can follow it without losing sight of your hands.",
+      "ja": "実演の手順を3つに分け、手元を見ながら読める長さまでプロンプターの文章を短くしてみましょう。"
+    },
+    "official": "https://www.memo-mind.com/en-us/products/memomind-one-standard",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 499,
+    "priceSource": "https://www.memo-mind.com/en-us/products/memomind-one-standard"
+  },
+  {
+    "id": "rollme-maxview",
+    "name": "Rollme MaxView",
+    "brand": "Rollme",
+    "category": "glasses",
+    "form": "glasses",
+    "features": [
+      "wearable",
+      "camera",
+      "recording",
+      "voice",
+      "translation"
+    ],
+    "summary": {
+      "en": "Rollme lists a 20 MP Sony camera and 4K video capture on the MaxView. A first-person clip can show exactly where a small part fits.",
+      "ja": "Rollmeの仕様では、ソニー製の2,000万画素カメラを搭載し、4K動画を撮影できます。小さな部品をどこに取り付けるか、作業者の目線で示せます。"
+    },
+    "firstStep": {
+      "en": "Record yourself placing a washer on a screw and replay the clip to see if your fingers block the contact point.",
+      "ja": "ねじにワッシャーを通す様子を録画して、指で接合部が隠れていないか再生して確かめましょう。"
+    },
+    "official": "https://www.rollmefit.com/products/rollme-maxview",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 119.99,
+    "priceSource": "https://www.rollmefit.com/products/rollme-maxview"
+  },
+  {
+    "id": "even-realities-g2",
+    "name": "Even Realities G2",
+    "brand": "Even Realities",
+    "category": "glasses",
+    "form": "glasses",
+    "features": [
+      "wearable",
+      "display",
+      "voice",
+      "teleprompter",
+      "notifications"
+    ],
+    "summary": {
+      "en": "G2 keeps a script or calendar reminder in view. Even's native mobile SDK requires authorized enterprise glasses.",
+      "ja": "原稿やカレンダーの予定を視界に表示できます。EvenのネイティブモバイルSDKを使うには、法人向けに認証された端末が必要です。"
+    },
+    "firstStep": {
+      "en": "Test the voice-controlled teleprompter with a deliberate pause and check where scrolling resumes.",
+      "ja": "音声で操作するプロンプターで、読み上げの途中に間を入れ、どこからスクロールが再開するか試しましょう。"
+    },
+    "official": "https://www.evenrealities.com/en-US/smart-glasses",
+    "docs": "https://www.evenrealities.com/en-US/tech",
+    "repos": [
+      {
+        "url": "https://github.com/even-realities/enterprise_sdk",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "vuzix-z100",
+    "name": "Vuzix Z100",
+    "brand": "Vuzix",
+    "category": "glasses",
+    "form": "glasses",
+    "features": [
+      "wearable",
+      "display",
+      "notifications",
+      "android"
+    ],
+    "summary": {
+      "en": "An Android app can use Vuzix's SDK to send text, images or notifications to the Z100. The phone can keep the detailed controls while the glasses show one next step.",
+      "ja": "VuzixのSDKを使うと、AndroidアプリからZ100に文字や画像、通知を送れます。細かい操作はスマホ側に残し、メガネには次の手順だけを表示できます。"
+    },
+    "firstStep": {
+      "en": "Pick a single field from your phone app, such as the next part number, and try it with the SDK's text display.",
+      "ja": "スマホアプリから次の部品の型番など1項目を選び、SDKの文字表示機能でメガネに送ってみましょう。"
+    },
+    "official": "https://support.vuzix.com/docs/z100-technical-details",
+    "docs": "https://support.vuzix.com/docs/developer-resources",
+    "repos": [
+      {
+        "url": "https://github.com/Vuzix/ultralite-sdk-android",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "tozo-vizo-z1-pro",
+    "name": "TOZO VIZO Z1 Pro",
+    "brand": "TOZO",
+    "category": "glasses",
+    "form": "glasses",
+    "features": [
+      "wearable",
+      "display",
+      "speaker",
+      "usb-c",
+      "micro-oled"
+    ],
+    "summary": {
+      "en": "These display glasses put a Full HD Micro-OLED screen in front of each eye. A compatible phone, tablet or laptop supplies video over USB-C DisplayPort.",
+      "ja": "左右にフルHDのマイクロOLEDを備えたディスプレイグラスです。対応するスマホやタブレット、パソコンからUSB-C経由でDisplayPort映像を受け取ります。"
+    },
+    "firstStep": {
+      "en": "Check that the exact phone or laptop port you plan to use supports DisplayPort video output over USB-C.",
+      "ja": "接続に使うスマホやパソコンの仕様表を開き、そのUSB-C端子がDisplayPort映像出力に対応するか確認しましょう。"
+    },
+    "official": "https://www.tozostore.com/products/tozo-vizo-z1-pro",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 399.99,
+    "priceSource": "https://www.tozostore.com/products/tozo-vizo-z1-pro"
+  },
+  {
+    "id": "adafruit-led-glasses-starter-kit",
+    "name": "Adafruit LED Glasses Starter Kit",
+    "brand": "Adafruit",
+    "category": "glasses",
+    "form": "glasses",
+    "chip": "Nordic nRF52840",
+    "features": [
+      "wearable",
+      "display",
+      "rgb-led",
+      "bluetooth",
+      "sensors",
+      "circuitpython"
+    ],
+    "summary": {
+      "en": "An outward-facing panel of 116 RGB LEDs turns the glasses into a sign. The kit pairs it with a Bluetooth controller for custom patterns and scrolling messages.",
+      "ja": "外側に並んだ116個のRGB LEDでメッセージを見せるメガネです。付属のBluetooth対応基板で模様を描いたり、文字をスクロールさせたりできます。"
+    },
+    "firstStep": {
+      "en": "Open the message scroller example and test a three-letter word on the bench to see which direction it moves.",
+      "ja": "文字を流すサンプルを開き、作業台の上で英字3文字を表示して、見る人からどちら向きに流れるか確かめましょう。"
+    },
+    "official": "https://www.adafruit.com/product/5255",
+    "docs": "https://learn.adafruit.com/adafruit-eyelights-led-glasses-and-driver",
+    "repos": [
+      {
+        "url": "https://github.com/adafruit/Adafruit_IS31FL3741",
+        "role": "driver"
+      },
+      {
+        "url": "https://github.com/adafruit/Adafruit_Learning_System_Guides/tree/main/EyeLights_Custom_Animations",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 59.95,
+    "priceSource": "https://www.adafruit.com/product/5255"
+  },
+  {
+    "id": "pebble-time-2",
+    "name": "Pebble Time 2",
+    "brand": "Pebble",
+    "category": "watch",
+    "form": "watch",
+    "chip": "SiFli SF32LB52",
+    "features": [
+      "wearable",
+      "display",
+      "touchscreen",
+      "bluetooth",
+      "sensors",
+      "accelerometer"
+    ],
+    "summary": {
+      "en": "Pebble Time 2 has a 200 × 228 color touchscreen and physical buttons. Pebble runs its watch software in a browser demo so you can try both inputs.",
+      "ja": "200×228ピクセルのカラータッチ画面と物理ボタンを備えた腕時計です。公式サイトのブラウザ版デモで両方の操作を試せます。"
+    },
+    "firstStep": {
+      "en": "Open the PebbleOS demo, choose the Time 2 layout and try reaching the same menu by tapping and by pressing buttons.",
+      "ja": "PebbleOSのデモでTime 2の画面を開き、タップとボタン操作の両方で同じメニューを表示してみましょう。"
+    },
+    "official": "https://repebble.com/watch",
+    "docs": "https://developer.repebble.com/pebbleos/docs/boards/obelix/",
+    "repos": [
+      {
+        "url": "https://github.com/coredevices/PebbleOS",
+        "role": "firmware"
+      },
+      {
+        "url": "https://github.com/coredevices/mobileapp",
+        "role": "app"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 225,
+    "priceSource": "https://repebble.com/watch"
+  },
+  {
+    "id": "adafruit-flora-v3",
+    "name": "Adafruit FLORA v3",
+    "brand": "Adafruit",
+    "category": "wearable",
+    "form": "board",
+    "features": [
+      "wearable",
+      "sewable",
+      "arduino",
+      "led"
+    ],
+    "summary": {
+      "en": "FLORA is a round Arduino-compatible board with 14 sewing pads. You can prototype a garment circuit with clips before committing to a conductive thread layout.",
+      "ja": "Arduino互換の丸い基板で、縫い付け用の端子が14個あります。導電糸で服に縫い込む前に、ワニ口クリップで配線を試せます。"
+    },
+    "firstStep": {
+      "en": "Follow the onboard LED blink lesson, then trace two thread paths on paper that never cross.",
+      "ja": "公式ガイドで基板上のLEDを点滅させたら、導電糸の経路を2本、交差しないように紙に描いてみましょう。"
+    },
+    "official": "https://www.adafruit.com/product/659",
+    "docs": "https://learn.adafruit.com/getting-started-with-flora",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 14.95,
+    "priceSource": "https://www.adafruit.com/product/659"
+  },
+  {
+    "id": "adafruit-gemma-m0",
+    "name": "Adafruit GEMMA M0",
+    "brand": "Adafruit",
+    "category": "wearable",
+    "form": "board",
+    "chip": "ATSAMD21E18",
+    "features": [
+      "wearable",
+      "sewable",
+      "circuitpython",
+      "rgb-led",
+      "touch"
+    ],
+    "summary": {
+      "en": "GEMMA M0 puts three large I/O pads and a programmable RGB LED on a small, round board. CircuitPython includes examples for capacitive touch.",
+      "ja": "小さな丸い基板に3つの大きな入出力端子と、色を変えられるRGB LEDを搭載しています。CircuitPythonで静電容量式タッチを試せるサンプルもあります。"
+    },
+    "firstStep": {
+      "en": "Try the built-in DotStar example, then assign a different color to each touch pad in a sketch for a fabric badge.",
+      "ja": "内蔵DotStarのサンプルを試したら、タッチする端子ごとに色が変わる布製バッジの配色を考えてみましょう。"
+    },
+    "official": "https://www.adafruit.com/product/3501",
+    "docs": "https://learn.adafruit.com/adafruit-gemma-m0",
+    "repos": [
+      {
+        "url": "https://github.com/adafruit/Adafruit-Gemma-M0-PCB",
+        "role": "hardware"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 9.95,
+    "priceSource": "https://www.adafruit.com/product/3501"
+  },
+  {
+    "id": "aina-ring",
+    "name": "Aina Ring",
+    "brand": "Aina",
+    "category": "wearable",
+    "form": "ring",
+    "features": [
+      "wearable",
+      "display",
+      "oled",
+      "microphone",
+      "speaker",
+      "battery",
+      "voice",
+      "gestures"
+    ],
+    "summary": {
+      "en": "Aina fits a color OLED and a mechanical controller into a ring. On a Mac, gestures can change with the active app.",
+      "ja": "小さなカラーOLEDと物理コントローラーを備えた指輪です。Macでは使用中のアプリに応じてジェスチャーの割り当てを切り替えられます。"
+    },
+    "firstStep": {
+      "en": "Choose two Mac apps you switch between often and map out what the same upward flick should do in each.",
+      "ja": "よく切り替えるMacアプリを2つ選び、上向きのフリックにそれぞれ何を割り当てるか決めてみましょう。"
+    },
+    "official": "https://www.aina.com/",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "sotto-ring",
+    "name": "Sotto Ring",
+    "brand": "Sotto",
+    "category": "wearable",
+    "form": "ring",
+    "features": [
+      "wearable",
+      "microphone",
+      "voice",
+      "recording",
+      "haptics",
+      "dictation"
+    ],
+    "summary": {
+      "en": "Sotto turns whispered speech into text on a Mac or iPhone. The ring can also store audio away from the phone for later transcription.",
+      "ja": "ささやき声でMacやiPhoneに文字を入力できる指輪です。スマホが手元にないときは音声を本体に保存し、後で文字に起こせます。"
+    },
+    "firstStep": {
+      "en": "Try the same short sentence with the iPhone app's microphone first and check how it transcribes names and numbers.",
+      "ja": "まずiPhoneアプリと本体マイクで、名前や数字を含む短い例文をささやき、変換結果を確認しましょう。"
+    },
+    "official": "https://sottoring.com/",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 159,
+    "priceSource": "https://sottoring.com/"
+  },
+  {
+    "id": "bkwat-bk-r02a",
+    "name": "BKWAT BK-R02A",
+    "brand": "BKWAT",
+    "category": "wearable",
+    "form": "ring",
+    "features": [
+      "wearable",
+      "microphone",
+      "bluetooth",
+      "recording",
+      "battery"
+    ],
+    "summary": {
+      "en": "A single button starts a recording on this titanium ring. It has 64 MB of local storage for voice clips that you can transfer to a phone over Bluetooth.",
+      "ja": "チタン製の指輪で、ボタンを1回押すと録音を開始します。内蔵の64 MBメモリーに保存した音声はBluetoothでスマホに転送できます。"
+    },
+    "firstStep": {
+      "en": "Record a ten-second reminder away from your phone and check the duration after the next transfer.",
+      "ja": "スマホから離れて10秒間のメモを録音し、転送後のファイルの長さが同じか確かめましょう。"
+    },
+    "official": "https://bkwat.com/products/bk-r02a-ai-recording-ring",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 332,
+    "priceSource": "https://bkwat.com/products/bk-r02a-ai-recording-ring"
+  },
+  {
+    "id": "sandbar-stream-ring",
+    "name": "Sandbar Stream Ring",
+    "brand": "Sandbar",
+    "category": "wearable",
+    "form": "ring",
+    "features": [
+      "wearable",
+      "bluetooth",
+      "microphone",
+      "voice",
+      "haptics",
+      "battery",
+      "mcp"
+    ],
+    "summary": {
+      "en": "Press to speak and release to send a note, with a vibration to confirm. Sandbar also offers MCP access to notes from Claude and ChatGPT.",
+      "ja": "押している間に話し、指を離すとメモが送られて振動で知らせます。MCP経由でClaudeやChatGPTから保存済みメモを参照できます。"
+    },
+    "firstStep": {
+      "en": "With your iPhone nearby, capture one test note and match the vibration to the note that appears in Stream.",
+      "ja": "iPhoneを近くに置き、テスト用のメモを1件吹き込みます。振動の後にStreamアプリにメモが届くか見てみましょう。"
+    },
+    "official": "https://shop.sandbar.com/",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "flic-cue",
+    "name": "Flic Cue",
+    "brand": "Flic",
+    "category": "wearable",
+    "form": "clip",
+    "features": [
+      "wearable",
+      "microphone",
+      "voice",
+      "battery",
+      "buttons"
+    ],
+    "summary": {
+      "en": "Shortcut Labs designed Cue as a two-button voice remote with an optional clip. Holding a button activates the microphone so the app can sort a request into a list or reminder.",
+      "ja": "Shortcut Labsが発表した、別売りのクリップを取り付けられる2ボタン式の音声リモコンです。ボタンを押している間だけマイクが作動し、アプリが買い物リストやリマインダーに振り分けます。"
+    },
+    "firstStep": {
+      "en": "Write one shopping request and one timed reminder, then decide which list and time you expect the app to pick.",
+      "ja": "買い物と時刻指定のリマインダーを1件ずつ書き出し、アプリに選んでほしいリストと時刻を決めておきましょう。"
+    },
+    "official": "https://www.shortcutlabs.com/news/flic-cue-an-ai-voice-button-that-keeps-your-phone-in-your-pocket-launches",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "switchbot-ai-mindclip",
+    "name": "SwitchBot AI MindClip",
+    "brand": "SwitchBot",
+    "category": "wearable",
+    "form": "clip",
+    "features": [
+      "wearable",
+      "microphone",
+      "voice",
+      "recording",
+      "transcription"
+    ],
+    "summary": {
+      "en": "MindClip attaches to a collar or lanyard for multilingual notes. Its app lets you manage recordings and choose what to share with agents through the SwitchBot OpenAPI CLI.",
+      "ja": "襟やストラップに取り付け、多言語の音声メモを残せる端末です。アプリで録音を管理し、SwitchBot OpenAPI CLIを介してエージェントに情報を渡せます。"
+    },
+    "firstStep": {
+      "en": "Record one sentence in English and Japanese, then compare the two transcriptions before sharing any notes.",
+      "ja": "同じ内容を英語と日本語で1文ずつ録音し、メモを共有する前に両方の文字起こしを読み比べましょう。"
+    },
+    "official": "https://www.switch-bot.com/products/switchbot-ai-mindclip",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 119.99,
+    "priceSource": "https://www.switch-bot.com/products/switchbot-ai-mindclip"
+  },
+  {
+    "id": "plaud-notepin-s",
+    "name": "Plaud NotePin S",
+    "brand": "Plaud",
+    "category": "wearable",
+    "form": "clip",
+    "features": [
+      "wearable",
+      "microphone",
+      "recording",
+      "voice",
+      "buttons",
+      "transcription"
+    ],
+    "summary": {
+      "en": "This recorder comes with a clip, lanyard, wristband and magnetic pin. Its physical button distinguishes starting a recording from marking a key moment.",
+      "ja": "クリップ、ネックストラップ、リストバンド、マグネットピンが付属するレコーダーです。録音開始と重要箇所のマークには、同じボタンを押し分けて使います。"
+    },
+    "firstStep": {
+      "en": "Long-press to start, read a three-step procedure aloud and short-press on step two to see where the highlight lands.",
+      "ja": "長押しで録音を始め、3段階の手順を読み上げます。手順2で短く押して、どこにハイライトが付いたか確かめましょう。"
+    },
+    "official": "https://www.plaud.ai/products/plaud-notepin-s",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 179,
+    "priceSource": "https://www.plaud.ai/products/plaud-notepin-s"
+  },
+  {
+    "id": "voicetack-1",
+    "name": "VoiceTack 1",
+    "brand": "VoiceTack",
+    "category": "wearable",
+    "form": "clip",
+    "features": [
+      "wearable",
+      "microphone",
+      "speaker",
+      "camera",
+      "wifi",
+      "bluetooth",
+      "battery",
+      "lte",
+      "voice",
+      "display",
+      "amoled"
+    ],
+    "summary": {
+      "en": "VoiceTack's crowdfunding project pairs a square AMOLED screen with a voice remote for a Mac. The proposed kit includes a magnetic clip and watch straps.",
+      "ja": "Macを音声操作するリモコンに正方形のAMOLED画面を搭載するクラウドファンディング企画です。キットにはマグネットクリップと腕時計用のバンドが含まれます。"
+    },
+    "firstStep": {
+      "en": "Watch the product demo for a simple app launch and check which Mac software it requires before planning a workflow.",
+      "ja": "公式デモでアプリを起動する場面を見て、自分のMacに必要な連携ソフトを確認しましょう。"
+    },
+    "official": "https://voicetack.ai/",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "bee-frontier",
+    "name": "Bee Frontier",
+    "brand": "Bee",
+    "category": "wearable",
+    "form": "wristband",
+    "features": [
+      "wearable",
+      "microphone",
+      "voice",
+      "battery",
+      "led",
+      "transcription"
+    ],
+    "summary": {
+      "en": "Frontier can sit on a wristband or clip to a shirt. A green light indicates when it is active, and the Bee app makes conversation summaries searchable.",
+      "ja": "リストバンドに載せたりシャツに留めたりできる端末です。作動中は緑のランプが点灯し、Beeアプリで会話の要約を検索できます。"
+    },
+    "firstStep": {
+      "en": "Use the button to start and stop a private test, then check that the green light tracks both actions.",
+      "ja": "一人で試しながら、ボタンで開始したときに緑のランプが点灯し、停止すると消えるか確認しましょう。"
+    },
+    "official": "https://bee.computer/products/frontier",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "memoket-gem",
+    "name": "Memoket Gem",
+    "brand": "Memoket",
+    "category": "wearable",
+    "form": "wristband",
+    "features": [
+      "wearable",
+      "microphone",
+      "voice",
+      "recording",
+      "transcription"
+    ],
+    "summary": {
+      "en": "Gem captures notes on your wrist. Memoket connects related conversations and separates decisions from follow-up tasks.",
+      "ja": "手首で音声メモを取れる端末です。Memoketは関連する会話をまとめ、決定事項と次にやることを分けて整理します。"
+    },
+    "firstStep": {
+      "en": "Record two short notes about a mock project, change the deadline in the second, and check which date appears in the summary.",
+      "ja": "架空のプロジェクトについて短いメモを2件残します。2件目で締切を変更し、要約にどちらの日付が出るか確認しましょう。"
+    },
+    "official": "https://memoket.ai/products/memoket-gem",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 169,
+    "priceSource": "https://memoket.ai/products/memoket-gem"
+  },
+  {
+    "id": "openearable-2",
+    "name": "OpenEarable 2",
+    "brand": "OpenEarable",
+    "category": "audio",
+    "form": "earbuds",
+    "chip": "Nordic nRF5340",
+    "features": [
+      "wearable",
+      "sensors",
+      "microphone",
+      "bluetooth",
+      "accelerometer",
+      "recording",
+      "open-hardware"
+    ],
+    "summary": {
+      "en": "OpenEarable combines wireless audio with motion sensing in open hardware. The companion app plots live data and a Python toolkit reads saved sensor recordings.",
+      "ja": "ワイヤレス音声と動きの計測を組み合わせたオープンハードウェアのイヤホンです。専用アプリでセンサーの値をリアルタイムに表示し、保存した記録をPythonで解析できます。"
+    },
+    "firstStep": {
+      "en": "Open the live motion plot and compare a slow nod with a turn to the left to see which axes change.",
+      "ja": "アプリで動きのグラフを開き、ゆっくりうなずいたときと左を向いたときで、どの軸の値が変化するか比べてみましょう。"
+    },
+    "official": "https://open-earable.teco.edu/",
+    "repos": [
+      {
+        "url": "https://github.com/OpenEarable/open-earable-2",
+        "role": "firmware"
+      },
+      {
+        "url": "https://github.com/OpenEarable/app",
+        "role": "app"
+      },
+      {
+        "url": "https://github.com/OpenEarable/open-earable-python",
+        "role": "software"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "tacit-founder-edition",
+    "name": "Tacit Headphones Founder Edition",
+    "brand": "Tacit",
+    "category": "audio",
+    "form": "other",
+    "features": [
+      "wearable",
+      "headphones",
+      "bluetooth",
+      "microphone",
+      "sensors",
+      "usb-c",
+      "noise-cancellation"
+    ],
+    "summary": {
+      "en": "Tacit is taking reservations for over-ear headphones that use radio sensors in the earcups to interpret silently mouthed words. The company plans a companion app for iPhone and Mac.",
+      "ja": "Tacitが予約を受け付けているヘッドホンです。イヤーカップの電波センサーで声を出さずに口を動かした言葉を読み取る設計で、iPhoneとMac用のアプリを予定しています。"
+    },
+    "firstStep": {
+      "en": "Review Tacit's silent speech demos and check the listed delivery and app requirements before planning around this hardware.",
+      "ja": "無発声入力の公式デモを見て、プロジェクトに組み込む前に出荷予定とアプリの動作環境を確認しましょう。"
+    },
+    "official": "https://www.tacit.ai/headphones",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 499,
+    "priceSource": "https://www.tacit.ai/headphones"
+  },
+  {
+    "id": "nothing-ear-note",
+    "name": "Nothing Ear (note)",
+    "brand": "Nothing",
+    "category": "audio",
+    "form": "earbuds",
+    "features": [
+      "wearable",
+      "microphone",
+      "speaker",
+      "bluetooth",
+      "voice",
+      "recording",
+      "transcription"
+    ],
+    "summary": {
+      "en": "These earbuds pair with Nothing's Essential app for recording and transcription. The app suggests tasks and lets you ask questions about previous sessions.",
+      "ja": "NothingのEssentialアプリと連携して録音や文字起こしができるイヤホンです。アプリはタスクを提案し、過去の録音についての質問にも答えます。"
+    },
+    "firstStep": {
+      "en": "Use RECORD for a short solo project update, then ask Essential which part you said you still needed.",
+      "ja": "RECORDで自分の作業状況を短く録音し、足りないと話した部品は何だったかEssentialに聞いてみましょう。"
+    },
+    "official": "https://us.nothing.tech/products/ear-note",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 199,
+    "priceSource": "https://us.nothing.tech/products/ear-note"
+  },
+  {
+    "id": "plaud-one",
+    "name": "Plaud One",
+    "brand": "Plaud",
+    "category": "audio",
+    "form": "earbuds",
+    "features": [
+      "wearable",
+      "microphone",
+      "speaker",
+      "voice",
+      "recording",
+      "noise-cancellation",
+      "esim"
+    ],
+    "summary": {
+      "en": "Plaud One uses the earbuds for calls and the charging case for room audio. The case has an eSIM for syncing where supported.",
+      "ja": "通話の音声はイヤホンで、室内の音声は充電ケースで録音します。ケースにはeSIMを搭載し、対応エリアでは単体で同期できます。"
+    },
+    "firstStep": {
+      "en": "Set the case on a desk, describe a prototype to it and check the transcript for the exact model number.",
+      "ja": "机にケースを置いて試作品について話し、文字起こしに型番が正しく残っているか確認してみましょう。"
+    },
+    "official": "https://www.plaud.ai/products/plaud-one",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 229,
+    "priceSource": "https://www.plaud.ai/products/plaud-one"
+  },
+  {
+    "id": "rollme-auracam",
+    "name": "Rollme AuraCam",
+    "brand": "Rollme",
+    "category": "audio",
+    "form": "other",
+    "features": [
+      "wearable",
+      "headphones",
+      "camera",
+      "speaker",
+      "wireless"
+    ],
+    "summary": {
+      "en": "Rollme builds a camera into these over-ear wireless headphones. The camera's offset from your eyes matters when framing close-up work.",
+      "ja": "カメラを内蔵したワイヤレスのオーバーイヤーヘッドホンです。手元を撮るときは目とカメラの位置のずれが構図に影響します。"
+    },
+    "firstStep": {
+      "en": "Center a printed grid in your view and use a test shot to measure how far the camera framing shifts.",
+      "ja": "格子を印刷した紙を正面に置いて試し撮りし、視線の中心と写真の中心が何マスずれるか数えてみましょう。"
+    },
+    "official": "https://www.rollmefit.com/products/rollme-auracam",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 89.99,
+    "priceSource": "https://www.rollmefit.com/products/rollme-auracam"
+  },
+  {
+    "id": "timekettle-livetalk",
+    "name": "Timekettle LiveTalk",
+    "brand": "Timekettle",
+    "category": "audio",
+    "form": "earbuds",
+    "features": [
+      "wearable",
+      "speaker",
+      "voice",
+      "translation",
+      "audio"
+    ],
+    "summary": {
+      "en": "LiveTalk has separate translation modes for face-to-face conversations, live listening, calls and media. The media mode is a way to follow a tutorial in another language.",
+      "ja": "対面会話、聞き取り、通話、メディアの4つの翻訳モードがあるイヤホンです。海外の解説動画を見るときはメディア翻訳を使えます。"
+    },
+    "firstStep": {
+      "en": "Play a short tutorial you know and compare how the media translation handles part names and measurements.",
+      "ja": "内容をよく知っている短い解説動画を流し、メディア翻訳で部品名や寸法が正しく伝わるか確認しましょう。"
+    },
+    "official": "https://www.timekettle.co/products/livetalk-ai-translation-earbuds",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 129,
+    "priceSource": "https://www.timekettle.co/products/livetalk-ai-translation-earbuds"
+  },
+  {
+    "id": "timekettle-w4-plus",
+    "name": "Timekettle W4 Plus",
+    "brand": "Timekettle",
+    "category": "audio",
+    "form": "earbuds",
+    "features": [
+      "wearable",
+      "microphone",
+      "speaker",
+      "voice",
+      "translation",
+      "bone-conduction"
+    ],
+    "summary": {
+      "en": "W4 Plus uses bone conduction to pick up speech. Two people can share the earbuds, or one can listen while a phone plays the translation for the other.",
+      "ja": "骨伝導で話し声を拾う翻訳イヤホンです。2人で片耳ずつ使う方法と、片方がイヤホンで聞き、相手にはスマホから訳を流す方法を選べます。"
+    },
+    "firstStep": {
+      "en": "Check the selected plan's call and media limits, then try a short exchange with a willing partner using phone playback.",
+      "ja": "プランごとの通話・メディア翻訳の利用条件を確認し、協力してくれる相手とスマホの音声出力で短い会話を試しましょう。"
+    },
+    "official": "https://www.timekettle.co/products/w4-plus-ai-interpreter-earbuds",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 379,
+    "priceSource": "https://www.timekettle.co/products/w4-plus-ai-interpreter-earbuds"
+  }
+]

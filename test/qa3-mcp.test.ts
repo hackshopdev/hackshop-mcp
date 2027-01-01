@@ -108,6 +108,7 @@ describe("HS-MCP-003: build resource template", () => {
       "hackshop://build/{device_id}",
       "hackshop://firmware/{playbook_id}",
       "hackshop://reverse-engineering/{example_id}",
+      "hackshop://directory/{id}",
     ]);
     expect(manifest.tools.map((tool) => tool.name)).toEqual([
       "intake_gadget",
@@ -121,6 +122,7 @@ describe("HS-MCP-003: build resource template", () => {
       "get_firmware_playbook",
       "verify_firmware_artifact",
       "prepare_firmware_job",
+      "search_hardware",
     ]);
     expect(manifest.stateless).toBe(true);
   });

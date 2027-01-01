@@ -1,6 +1,9 @@
 import { benchBrief, benchProjectForResource, benchProjects, benchResourceUri } from "./bench-projects.js";
 import { buildUrls, formatUsd } from "../build-plan/index.js";
 import { difficultySummary } from "./difficulty.js";
+import { directoryMarkdown } from "./directory-markdown.js";
+import { directoryReference, referenceNotice } from "./directory-reference.js";
+import { directoryDetail, findDirectoryEntry } from "./directory-query.js";
 import { planGadgetInput } from "./plan-gadget.js";
 import { getBuildPlan } from "./tools.js";
 import { findBuildGuides } from "./build-guides.js";
@@ -79,6 +82,13 @@ export const CORE_RESOURCES: CoreResource[] = [
     description: "Hackshop's build guides (digital prototypes: designed and simulated in 3D, not physically built) and any listed community builds (not tested by Hackshop), with URLs, summaries and the devices they use. Search them with find_build_guides.",
     mimeType: "application/json",
   },
+  {
+    uri: "hackshop://directory",
+    name: "hardware-directory",
+    title: "Hardware directory",
+    description: "Index of boards, wearables and robots with IDs, forms, pricing and support. Find a shortlist with search_hardware or read hackshop://directory/{id} for one device.",
+    mimeType: "text/markdown",
+  },
   ...benchProjects.map((project) => ({
     uri: benchResourceUri(project),
     name: `bench-${project.key}-brief`,
@@ -108,6 +118,13 @@ export const CORE_RESOURCE_TEMPLATES: CoreResourceTemplate[] = [
     name: "reverse-engineering-example",
     title: "Reverse-engineering example",
     description: "One complete curated reverse-engineering record with exact models, outcome, evidence level, warnings and checked sources.",
+    mimeType: "application/json",
+  },
+  {
+    uriTemplate: "hackshop://directory/{id}",
+    name: "directory-entry",
+    title: "Hardware directory profile",
+    description: "English and Japanese summaries, first checks, linked sources and available models or plans for one exact directory ID.",
     mimeType: "application/json",
   },
 ];
@@ -147,6 +164,13 @@ export function readCoreResource(
 ): { uri: string; mimeType: string; text: string } | null {
   const bench = benchProjectForResource(uri);
   if (bench) return { uri, mimeType: "text/markdown", text: benchBrief(bench) };
+
+  if (uri === "hackshop://directory") return { uri, mimeType: "text/markdown", text: directoryMarkdown() };
+  if (uri.startsWith("hackshop://directory/")) {
+    const entry = findDirectoryEntry(uri.slice("hackshop://directory/".length));
+    if (!entry) return null;
+    return { uri, mimeType: "application/json", text: JSON.stringify(directoryDetail(entry), null, 2) };
+  }
 
   if (uri === "hackshop://reverse-engineering/examples") {
     return {
@@ -254,6 +278,9 @@ export const EXAMPLE_BUILD_URI = "hackshop://build/seeed-sensecap-watcher";
 
 /** A helpful message for a resources/read that can't be resolved. */
 export function resourceNotFoundMessage(uri: string, ctx: CoreContext): string {
+  if (uri.startsWith("hackshop://directory/")) {
+    return "Use an exact directory ID from search_hardware or hackshop://directory. Example: hackshop://directory/m5stack-sticks3.";
+  }
   if (uri.includes("{") || uri.includes("}")) {
     if (uri.startsWith("hackshop://reverse-engineering/")) {
       return `${uri} is a URI template, not a resource. Replace {example_id} with a curated id from hackshop://reverse-engineering/examples.`;
@@ -266,6 +293,8 @@ export function resourceNotFoundMessage(uri: string, ctx: CoreContext): string {
   const buildMatch = uri.match(/^hackshop:\/\/build\/([^/]*)$/);
   if (buildMatch) {
     const id = decodeURIComponent(buildMatch[1] ?? "");
+    const reference = directoryReference(id);
+    if (reference) return referenceNotice(reference.id);
     const known = ctx.platforms.flatMap((platform) => platform.boards.map((board) => board.device_id));
     return `Unknown device_id "${id}" in ${uri}. Try ${EXAMPLE_BUILD_URI}, or read hackshop://muse/boards for every id${known.length > 0 ? ` (e.g. ${known.slice(0, 3).join(", ")})` : ""}.`;
   }
@@ -277,7 +306,7 @@ export function resourceNotFoundMessage(uri: string, ctx: CoreContext): string {
   if (reverseEngineeringMatch) {
     return `Unknown reverse-engineering example "${decodeURIComponent(reverseEngineeringMatch[1] ?? "")}". Read hackshop://reverse-engineering/examples for curated ids.`;
   }
-  return `Unknown resource: ${uri}. Available: ${CORE_RESOURCES.map((resource) => resource.uri).join(", ")}, plus hackshop://build/{device_id}, hackshop://firmware/{playbook_id} and hackshop://reverse-engineering/{example_id}.`;
+  return `Unknown resource: ${uri}. Available: ${CORE_RESOURCES.map((resource) => resource.uri).join(", ")}, plus hackshop://directory/{id}, hackshop://build/{device_id}, hackshop://firmware/{playbook_id} and hackshop://reverse-engineering/{example_id}.`;
 }
 
 /** JSON-RPC code MCP uses for "resource not found". */

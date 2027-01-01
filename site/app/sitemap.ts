@@ -7,7 +7,8 @@ import { allBuildDeviceIds, platformBuildDeviceIds } from "@/lib/build-plan-data
 import { editorialPosts } from "@/lib/editorial";
 import { japaneseOriginals } from "@/lib/japanese/originals";
 import { TOOLS } from "@/lib/tools/catalog";
-import { MODEL_DEVICE_IDS } from "@/lib/models/boards";
+import { newDevices } from "@/lib/directory";
+import { EXPLODED_MODELS } from "@/lib/models/boards";
 import { embodimentRecipeSlugs } from "@/lib/embodiment-recipes";
 import { communityEditorialEntries } from "@/lib/community/editorial";
 import { allReverseEngineeringExamples } from "@/lib/reverse-engineering-pages";
@@ -36,7 +37,7 @@ const TEMPLATES_UPDATED = new Date(PUBLISHED);
 const RESOURCES_INDEX_UPDATED = new Date(PUBLISHED);
 const LEGAL_UPDATED = new Date("2026-10-05T00:00:00Z");
 const TOOLS_UPDATED = new Date("2026-10-05T00:00:00Z");
-const MODELS_UPDATED = new Date("2026-10-05T00:00:00Z");
+const MODELS_UPDATED = new Date("2026-12-31T00:00:00Z");
 const RECIPES_UPDATED = new Date("2026-10-07T00:00:00Z");
 const LIBRARY_LAUNCH = new Date("2026-12-07T00:00:00Z");
 const LIBRARY_UPDATED = new Date("2026-12-11T00:00:00Z");
@@ -90,9 +91,10 @@ function calendarVideo(locale: "en" | "ja") {
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const devices = deviceDates();
+  for (const item of newDevices) devices.set(item.id, new Date(item.checked + "T00:00:00Z"));
   // Device pages that duplicate a /build page are canonical to it
   // (lib/devices/canonical.ts), so only the others are listed here.
-  const deviceIds = allBuildDeviceIds().filter((id) => !duplicatesBuildPage(id));
+  const deviceIds = [...allBuildDeviceIds().filter((id) => !duplicatesBuildPage(id)), ...newDevices.map(item => item.id)];
   const originals: MetadataRoute.Sitemap = [
     { url: site, lastModified: HOME_UPDATED, changeFrequency: "weekly", priority: 1 },
     { url: site + "/use-cases", lastModified: new Date(PUBLISHED), changeFrequency: "weekly", priority: 0.85 },
@@ -111,9 +113,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       images: [site + project.proof.demo_video.poster_href],
       videos: [guideVideo(project, "en")],
     })),
-    { url: site + "/gallery", lastModified: new Date(PUBLISHED), changeFrequency: "weekly", priority: 0.8 },
+    { url: site + "/gallery", lastModified: MODELS_UPDATED, changeFrequency: "weekly", priority: 0.8 },
     { url: site + "/devices", lastModified: latest(devices.values()), changeFrequency: "weekly", priority: 0.8 },
-    { url: site + "/gadgets", lastModified: new Date(PUBLISHED), changeFrequency: "weekly", priority: 0.8,
+    { url: site + "/gadgets", lastModified: latest(devices.values()), changeFrequency: "weekly", priority: 0.8,
       images: [site + "/gadgets/share.jpg"] },
     { url: site + "/new", lastModified: latest([new Date(newestAdded()), new Date("2026-12-31")]), changeFrequency: "weekly", priority: 0.6 },
     ...deviceIds.map(id => ({
@@ -138,7 +140,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.86,
     })),
     { url: `${site}/models`, lastModified: MODELS_UPDATED, changeFrequency: "monthly", priority: 0.7 },
-    ...MODEL_DEVICE_IDS.map((deviceId) => ({
+    ...EXPLODED_MODELS.map(({deviceId}) => ({
       url: `${site}/models/${deviceId}`,
       lastModified: MODELS_UPDATED,
       changeFrequency: "monthly" as const,

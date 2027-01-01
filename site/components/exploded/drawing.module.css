@@ -1,0 +1,234 @@
+.dialog {
+  width: min(1080px, max(700px, calc(140dvh - 370px)));
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--hs-line-strong);
+  border-radius: 18px;
+  background: var(--hs-panel);
+  color: var(--hs-text);
+  box-shadow: 0 24px 100px #0008;
+  overscroll-behavior: contain;
+  font: inherit;
+  color-scheme: dark;
+}
+
+.dialog::backdrop {
+  background: #061008c9;
+}
+
+.top,
+.bottom,
+.downloads {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px 16px;
+  background: var(--hs-panel);
+}
+
+.top h2 {
+  margin: 0;
+  color: var(--hs-text);
+  font-size: clamp(16px, 2vw, 20px);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.sheet {
+  background: white;
+  user-select: none;
+  overflow: hidden;
+}
+
+.sheet svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sheet [data-part] {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .sheet [data-part]:hover > rect {
+    fill: #ffead9;
+  }
+
+  .sheet [data-part]:hover > path {
+    stroke: #af410c;
+  }
+}
+
+.button,
+.controls select {
+  min-height: 44px;
+  min-width: 0;
+  border: 1px solid var(--hs-line-strong);
+  border-radius: 10px;
+  padding: 8px 14px;
+  background: var(--hs-panel-raised);
+  color: var(--hs-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.button {
+  flex-shrink: 0;
+}
+
+.button:hover,
+.controls select:hover {
+  border-color: var(--hs-muted);
+}
+
+.button:disabled {
+  cursor: progress;
+  opacity: 0.65;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 20px;
+  padding: 12px 16px;
+}
+
+.controls label {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  color: var(--hs-soft);
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.controls span {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.controls output {
+  font-variant-numeric: tabular-nums;
+  color: var(--hs-accent-text);
+}
+
+.controls select {
+  width: 100%;
+  padding-inline: 10px;
+  text-overflow: ellipsis;
+}
+
+.controls input {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  min-width: 0;
+  accent-color: var(--hs-accent);
+  cursor: pointer;
+}
+
+.bottom {
+  border-top: 1px solid var(--hs-line);
+  padding: 12px 16px;
+}
+
+.bottom p {
+  margin: 0;
+  color: var(--hs-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.downloads {
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.downloads .button:first-child {
+  border-color: var(--hs-accent);
+  background: var(--hs-accent);
+  color: #111;
+}
+
+.downloads .button:first-child:hover {
+  background: var(--hs-accent-hover);
+}
+
+.status:not(:empty) {
+  padding: 0 16px 12px;
+  font-size: 14px;
+  color: var(--hs-accent-text);
+}
+
+@media (max-width: 720px) {
+  .dialog {
+    max-width: calc(100vw - 12px);
+    max-height: calc(100dvh - 12px);
+  }
+
+  .top,
+  .bottom,
+  .controls {
+    padding: 10px 12px;
+  }
+
+  /* Show the 618×584 drawing at (24,105) at phone width. The select below
+     mirrors the key. The exported SVG still contains the entire 1080×768 sheet. */
+  .sheet {
+    aspect-ratio: 618 / 584;
+  }
+
+  .sheet svg {
+    width: calc(100% * 1080 / 618);
+    max-width: none;
+    transform: translate(calc(-100% * 24 / 1080), calc(-100% * 105 / 768));
+  }
+
+  .controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 16px;
+    position: relative;
+  }
+
+  .controls label:first-child {
+    grid-column: 1 / -1;
+    padding-right: 96px;
+  }
+
+  .controls select {
+    font-size: 16px;
+  }
+
+  .controls .button {
+    position: absolute;
+    top: 36px;
+    right: 12px;
+    width: 88px;
+    padding-inline: 4px;
+  }
+
+  .bottom {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .downloads .button {
+    flex: 1;
+  }
+}

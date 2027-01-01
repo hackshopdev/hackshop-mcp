@@ -1,9 +1,10 @@
 {
   "name": "hackshop",
-  "description": "Agent-first hardware planner for building a physical Muse body for an AI agent, finding source-linked hardware reverse-engineering examples, and inspecting exact-model firmware playbooks with explicit evidence and safety boundaries. Most assembly and destructive firmware steps remain human-run.",
+  "description": "Searchable hardware directory and planner for building a physical Muse body for an AI agent, finding source-linked hardware reverse-engineering examples, and inspecting exact-model firmware playbooks with explicit evidence and safety boundaries. Most assembly and destructive firmware steps remain human-run.",
   "url": "https://www.hackshop.dev",
   "version": "0.0.11",
   "capabilities": [
+    "hardware-directory",
     "muse-gadget-planning",
     "agent-body-intake",
     "build-difficulty",
@@ -33,7 +34,8 @@
       "check_firmware_compatibility",
       "get_firmware_playbook",
       "verify_firmware_artifact",
-      "prepare_firmware_job"
+      "prepare_firmware_job",
+      "search_hardware"
     ],
     "npm_only_tools": [
       "propose_hardware",
@@ -46,19 +48,24 @@
       "hackshop://firmware/playbooks",
       "hackshop://reverse-engineering/examples",
       "hackshop://guides",
+      "hackshop://directory",
       "hackshop://bench/counter/brief",
       "hackshop://bench/signal/brief"
     ],
     "resource_templates": [
       "hackshop://build/{device_id}",
       "hackshop://firmware/{playbook_id}",
-      "hackshop://reverse-engineering/{example_id}"
+      "hackshop://reverse-engineering/{example_id}",
+      "hackshop://directory/{id}"
     ],
     "prompts": [
       "plan-muse-gadget"
     ]
   },
   "links": {
+    "hardware_directory": "https://www.hackshop.dev/gadgets",
+    "directory_api": "https://www.hackshop.dev/api/directory",
+    "directory_guide": "https://www.hackshop.dev/directory.md",
     "homepage": "https://www.hackshop.dev",
     "muse": "https://www.hackshop.dev/muse",
     "firmware": "https://www.hackshop.dev/firmware",

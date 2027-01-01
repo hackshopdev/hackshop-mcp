@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SiteHeader } from "../SiteHeader";
 import { SiteFooter } from "../SiteFooter";
-import { galleryItems, type GalleryLocale } from "@/lib/gallery";
+import { allGalleryItems, type GalleryLocale } from "@/lib/gallery";
 import { makerProjects, makerProjectPath } from "@/lib/maker-projects";
 import { pageMetadata } from "@/lib/page-metadata";
 import { collectionPageJsonLd, jsonForScript } from "@/lib/seo-schema";
@@ -11,12 +11,12 @@ import styles from "./gallery.module.css";
 const content = {
   en: {
     title: "Hardware gallery",
-    description: "Explore Hackshop’s hardware catalog through Blender renders. Inspect models in 3D, find device profiles and follow hands-on project guides.",
+    description: "Rotate hardware in 3D, separate individual shapes and export line art as SVG or PNG. Open the device profile for code, sources and build plans.",
     featured: "Explore a build", browse: "Browse all hardware",
   },
   ja: {
     title: "ハードウェアギャラリー",
-    description: "Hackshopの機器カタログをBlenderのレンダリングで見て回れます。3Dモデルを回転して細部を確認し、機種ごとの資料や工作ガイドを開けます。",
+    description: "機器の3Dモデルを回転・分解表示して、SVGやPNGで線画を保存できます。機器ごとのコード、資料や製作計画も確認できます。",
     featured: "作例を見る", browse: "すべての機器",
   },
 };
@@ -34,7 +34,7 @@ export function GalleryPage({ locale }: { locale: GalleryLocale }) {
   const t = content[locale];
   const ja = locale === "ja";
   const base = ja ? "/ja" : "";
-  const items = galleryItems(locale);
+  const items = allGalleryItems(locale);
   const schema = collectionPageJsonLd({
     path: base + "/gallery", pageName: t.title, description: t.description,
     breadcrumbName: t.title, listName: t.browse,
@@ -44,10 +44,10 @@ export function GalleryPage({ locale }: { locale: GalleryLocale }) {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(schema) }} />
     <header className={styles.heading}>
       <div>
-        <Link className={styles.directory} href={base + "/devices"}>← {ja ? "機器カタログ" : "Hardware directory"}</Link>
+        <Link className={styles.directory} href={base + "/gadgets"}>← {ja ? "機器カタログ" : "Hardware directory"}</Link>
         <h1>{t.title}</h1>
-        <p>{ja ? `${items.length}種類の機器を3Dイラストで見比べ、気になる機種の構造や作例を探せます。`
-          : `Explore ${items.length} devices in 3D illustrations, from pocket computers to reclaimed displays.`}</p>
+        <p>{ja ? `${items.length}機種の3Dモデルを回転・分解表示して、好きな角度の線画をSVGやPNGで保存できます。`
+          : `Rotate ${items.length} illustrated devices, separate the shapes and export your view as SVG or PNG.`}</p>
         <Link className={styles.directory} href={base + "/use-cases"}>
           {ja ? "作りたいものから機器を比較する" : "Compare devices by what you want to build"} →
         </Link>

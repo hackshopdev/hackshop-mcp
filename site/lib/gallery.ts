@@ -8,6 +8,8 @@ import renderSources from "./catalog-render-sources.json";
 import { makerProjects } from "./maker-projects";
 import { benchProjects } from "./core/bench-projects";
 import { categoryName } from "./device-categories";
+import { directoryDevice, newDevices } from "./directory";
+import { illustration } from "./directory-ui";
 import { renderCredit } from "./render-credits";
 
 export type GalleryLocale = "en" | "ja";
@@ -22,6 +24,8 @@ export type GalleryItem = {
   model?: string;
   motion?: string;
   modelFolder: string;
+  reference?: boolean;
+  exploded?: boolean;
   guide?: string;
   source?: string;
   detail?: string;
@@ -50,7 +54,7 @@ export function galleryItems(locale: GalleryLocale): GalleryItem[] {
     const categoryLabel = categoryName(category, locale);
     return {
       id, name, category, categoryLabel, modelNumbers, poster,
-      image: base + "/hero.webp",
+      image: base + "/hero.webp", exploded: directoryDevice(id)?.hasExploded,
       model, modelFolder: bench?.key ?? id,
       motion: exists(base + "/turntable.mp4") ? base + "/turntable.mp4" : undefined,
       guide: maker?.slug ?? bench?.slug ?? (id === "apple-ipad-mini-4" ? "ipad-mini-4-browser-dashboard" : undefined),
@@ -61,4 +65,18 @@ export function galleryItems(locale: GalleryLocale): GalleryItem[] {
     };
   }).sort((a, b) => (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity)
     || a.name.localeCompare(b.name, locale, { numeric: true }));
+}
+
+/** All gallery models. The original turntable collection always has a build path.
+ * New exterior studies are kept separate so a gallery link never invents one. */
+export function allGalleryItems(locale: GalleryLocale): GalleryItem[] {
+  const originals = galleryItems(locale);
+  const studies: GalleryItem[] = newDevices.filter(d => d.hasModel).map(d => ({
+    id: d.id, name: d.name, category: d.category, categoryLabel: categoryName(d.category,locale),
+    modelNumbers: [d.brand, d.chip, d.form, ...d.features].join(" "),
+    model: new URL(d.urls.model!).pathname, modelFolder: d.id, reference: true,
+    source: d.official ?? undefined, poster: illustration(d), image: illustration(d),
+    detail: d.summary[locale], detailLang: locale,
+  }));
+  return [...originals.slice(0,3), ...studies, ...originals.slice(3)];
 }

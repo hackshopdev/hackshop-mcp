@@ -2,7 +2,7 @@ import type { BoardDimensionSources } from "./types";
 
 // Every outer dimension used by the 3D models, with the page or drawing it
 // came from. `approx: true` marks a number that could not be verified and is
-// an estimate; the note says how it was estimated. Checked 2026-10-05.
+// an estimate; the note says how it was estimated. Original set checked 2026-10-05.
 
 const ESPRESSIF_C5_DRAWING =
   "https://dl.espressif.com/dl/schematics/Dimension_esp32-c5-devkitc-1_v1.2_20250509.pdf";
@@ -29,7 +29,27 @@ const ZERO2W_PRODUCT = "https://www.raspberrypi.com/products/raspberry-pi-zero-2
 const ZERO2W_DRAWING =
   "https://datasheets.raspberrypi.com/rpizero2/raspberry-pi-zero-2-w-mechanical-drawing.pdf";
 
+// M5Stack manufacturer mechanical drawings, checked 2026-12-31.
+const STACKCHAN_DRAWING = "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1205/Model_Size.pdf";
+const CARDPUTER_DRAWING = "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1178/K132-Adv-cardputer-ADV.pdf";
+const STOPWATCH_DRAWING = "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1242/C152-StopWatch-model-size.pdf";
+
 export const DIMENSION_SOURCES: Record<string, BoardDimensionSources> = {
+  "m5stack-stackchan": {
+    w: { value: 54, url: STACKCHAN_DRAWING },
+    h: { value: 70.5, url: STACKCHAN_DRAWING },
+    t: { value: 61.5, url: STACKCHAN_DRAWING, note: "Front-to-back depth from the side view." },
+  },
+  "m5stack-cardputer-adv": {
+    w: { value: 84, url: CARDPUTER_DRAWING },
+    h: { value: 54, url: CARDPUTER_DRAWING },
+    t: { value: 19.6, url: CARDPUTER_DRAWING },
+  },
+  "m5stack-stopwatch": {
+    w: { value: 51.95, url: STOPWATCH_DRAWING, note: "The drawing gives a 51.95 mm diameter. The product listing rounds this to 52 mm." },
+    h: { value: 51.95, url: STOPWATCH_DRAWING },
+    t: { value: 15.5, url: STOPWATCH_DRAWING },
+  },
   "espressif-esp32-c5-devkitc-1": {
     w: { value: 25.4, url: ESPRESSIF_C5_DRAWING, note: "PCB width." },
     h: {

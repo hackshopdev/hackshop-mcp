@@ -12,7 +12,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "../SiteHeader";
 import { SiteFooter } from "../SiteFooter";
-import { loadCatalog } from "@/lib/catalog";
+import { directoryEntries, directoryDevice, newDevices } from "@/lib/directory";
+import { illustration, formName } from "@/lib/directory-ui";
+import { categoryName } from "@/lib/device-categories";
+import { DeviceInterest } from "../device-interest/DeviceInterest";
+import { ReferenceDevice } from "../directory/ReferenceDevice";
+import { DeviceActions, DeviceSources } from "../directory/DeviceSources";
+import { AgentLinks } from "../directory/AgentLinks";
 import { boardPath } from "@/lib/board-slugs";
 import { deviceReference } from "@/lib/device-reference";
 import { deviceBuildAlternates, duplicatesBuildPage } from "@/lib/devices/canonical";
@@ -35,12 +41,20 @@ export function directoryMetadata(locale: Locale) {
   return locale === "ja" ? japaneseMetadata("/devices", titles.ja + " | Hackshop", intros.ja)
     : pageMetadata(titles.en + " · Hackshop", intros.en, "/devices");
 }
-export function directoryParams() { return loadCatalog().devices.map(d => ({ id: d.id })); }
+export function directoryParams() { return directoryEntries().map(d => ({ id: d.id })); }
 // Catalog facts, render, related pages, title, description and structured data for one device.
 function getReference(id: string, locale: Locale) { return deviceReference(id, locale) ?? notFound(); }
 export function deviceMetadata(id: string, locale: Locale) {
-  const { title, description } = getReference(id, locale);
   const path = "/devices/" + id;
+  const extra = directoryDevice(id);
+  if (extra?.support === "reference") {
+    const ja = locale === "ja";
+    const title = extra.name + (ja ? " の仕様・使い方と資料" : " specs, sources and first steps") + " · Hackshop";
+    return pageMetadata(title, extra.summary[locale], (ja ? "/ja" : "") + path, {
+      url: "/og/directory/" + id, width: 1200, height: 630, type: "image/png", alt: extra.name,
+    });
+  }
+  const { title, description } = getReference(id, locale);
   const meta = locale === "ja" ? japaneseMetadata(path, title, description) : pageMetadata(title, description, path);
   // Muse boards: the build page is the canonical one (lib/devices/canonical.ts).
   const build = deviceBuildAlternates(id, locale);
@@ -48,9 +62,13 @@ export function deviceMetadata(id: string, locale: Locale) {
 }
 
 export function DeviceIndex({ locale }: { locale: Locale }) {
-  const devices = directoryItems(locale);
+  const devices = [...directoryItems(locale), ...newDevices.map(d => ({
+    id:d.id, name:d.name, category:d.category, categoryLabel:categoryName(d.category,locale),
+    modelNumbers:[d.brand,d.chip,d.form,formName(d.form,locale), ...d.features].join(" "), illustration:illustration(d),
+  }))].sort((a,b) => a.name.localeCompare(b.name, locale, {numeric:true}));
   return <Shell locale={locale}><h1 className={styles.title}>{titles[locale]}</h1><p className={styles.intro}>{intros[locale]}</p>
     <div className={styles.actions}>
+      <Link href={locale === "ja" ? "/ja/gadgets" : "/gadgets"}>{locale === "ja" ? "図鑑で機器を比較" : "Explore & compare gadgets"}</Link>
       <Link href={locale === "ja" ? "/ja/gallery" : "/gallery"}>{locale === "ja" ? "3Dギャラリーを見る" : "Browse the 3D gallery"}</Link>
       <a href="#suggest">{locale === "ja" ? "機器を提案する" : "Suggest a device"}</a>
     </div>
@@ -59,6 +77,8 @@ export function DeviceIndex({ locale }: { locale: Locale }) {
 }
 
 export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
+  const record = directoryDevice(id);
+  if (record?.support === "reference") return <Shell locale={locale}><ReferenceDevice device={record} locale={locale}/></Shell>;
   const reference = getReference(id, locale);
   const { device } = reference;
   const ja = locale === "ja";
@@ -69,11 +89,15 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
   const setup = duplicatesBuildPage(id);
   return <Shell locale={locale}>
     <DeviceJsonLd reference={reference} />
-    <Link href={base + "/devices"}>{titles[locale]}</Link>
+    <div className={styles.actions}>
+      <Link href={base + "/devices"}>{titles[locale]}</Link>
+      <Link href={base + "/gadgets#view=" + id}>{ja ? "図鑑で比較する" : "Compare in the directory"} ↗</Link>
+    </div>
     <header className={styles.deviceHero}>
       <div>
         <DeviceFacts reference={reference} />
         <h1 className={styles.title}>{device.name}</h1>
+        <DeviceInterest deviceId={id} locale={locale} />
         <WaveshareModelCheck deviceId={id} locale={locale} surface="board" />
         <div className={styles.checklist} data-checklist-kind={setup ? "setup" : "research"}>
           <p>{setup
@@ -103,6 +127,11 @@ export function DeviceDetail({ id, locale }: { id: string; locale: Locale }) {
           <span>{ja ? "ギャラリーでこの機種を見る" : "Inspect this device in the gallery"} ↗</span>
         </a>}
     </header>
+    {record && <section className={styles.resources} aria-label={ja ? "機種別リソース" : "Device resources"}>
+      <DeviceActions id={id} locale={locale} model={record.hasModel} exploded={record.hasExploded} build={false}/>
+      <DeviceSources repos={record.repos} official={record.official} docs={record.docs} locale={locale}/>
+      <AgentLinks id={id} locale={locale}/>
+    </section>}
     <MakeThis deviceIds={[id]} locale={locale} surface="device_page" />
     <DeviceUses uses={uses} locale={locale} />
     <DeviceBuilds id={id} locale={locale} />

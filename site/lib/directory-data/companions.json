@@ -1,0 +1,481 @@
+[
+  {
+    "id": "tuya-gd32h7-deskbuddy",
+    "name": "GD32H7 DeskBuddy",
+    "brand": "Tuya × GigaDevice",
+    "category": "display",
+    "form": "screen",
+    "chip": "GD32H77EIW",
+    "features": [
+      "touchscreen",
+      "camera",
+      "microphone",
+      "speaker",
+      "wifi",
+      "bluetooth",
+      "battery"
+    ],
+    "summary": {
+      "en": "The same touchscreen runs a local puzzle and shows cloud descriptions of photos from the OV5640 camera. That makes this desk display a useful way to explore which interactions need a network.",
+      "ja": "タッチ画面でパズルを遊んだり、OV5640カメラで撮った写真の説明をクラウドから受け取ったりできます。通信が必要な操作を切り分けるのに向いた卓上端末です。"
+    },
+    "firstStep": {
+      "en": "Open the embedded firmware guide. Trace a swipe through the 2048 game, then compare that flow with the camera preview and upload steps.",
+      "ja": "組み込みファームウェアの資料を開き、2048ゲームでスワイプが処理される流れを追います。カメラのプレビューから送信までの処理と比べてみましょう。"
+    },
+    "official": "https://github.com/tuya/GD32_DeskBuddy",
+    "docs": "https://github.com/tuya/GD32_DeskBuddy/blob/master/embedded/README.md",
+    "repos": [
+      {
+        "url": "https://github.com/tuya/GD32_DeskBuddy",
+        "role": "firmware"
+      },
+      {
+        "url": "https://github.com/tuya/TuyaOpen",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "phg1024-abra-v2",
+    "name": "Abra v2",
+    "brand": "Peihong Guo",
+    "category": "input",
+    "form": "keyboard",
+    "chip": "RP2350",
+    "features": [
+      "keyboard",
+      "display",
+      "microphone",
+      "buttons",
+      "led",
+      "open-hardware",
+      "arduino",
+      "3d-printing"
+    ],
+    "summary": {
+      "en": "An amber key points to the coding session that needs your attention. Abra pairs a dial and illuminated keys with a Mac app for Claude Code and Codex. The v2 PCB files are public.",
+      "ja": "返事を待つコーディングセッションを琥珀色のキーが知らせます。ダイヤルと光るキーをMacアプリ経由でClaude CodeやCodexに接続できます。v2基板の設計データも公開されています。"
+    },
+    "firstStep": {
+      "en": "Compare the two case sizes in the build notes. Open the v2 KiCad layout to check where the dial and microphone switch sit before choosing an enclosure.",
+      "ja": "製作記録で2種類のケースを見比べます。ケースを選ぶ前に、KiCadでv2基板を開き、ダイヤルとマイクスイッチの位置を確認しましょう。"
+    },
+    "official": "https://phg1024.github.io/abra/",
+    "docs": "https://github.com/phg1024/abra",
+    "repos": [
+      {
+        "url": "https://github.com/phg1024/abra",
+        "role": "hardware"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "lceda-eda-superbear",
+    "name": "EDA-SuperBear",
+    "brand": "JLCEDA",
+    "category": "robot",
+    "form": "walker",
+    "chip": "ESP32-S3",
+    "features": [
+      "robot",
+      "servo",
+      "microphone",
+      "audio-out",
+      "wifi",
+      "battery",
+      "mcp",
+      "open-hardware",
+      "3d-printing"
+    ],
+    "summary": {
+      "en": "Six servos turn a spoken request into a gesture. This maker project combines a Xiaozhi voice interface with motion tools over MCP and publishes the circuit, parts list and enclosure design.",
+      "ja": "6個のサーボで声の指示をしぐさに変えます。小智の音声対話とMCPの動作ツールを組み合わせた自作ロボットで、回路図、部品表、筐体の設計を確認できます。"
+    },
+    "firstStep": {
+      "en": "Start with the parts list and 3D model. Match each joint to its servo bracket and check the specified travel before buying a set of motors.",
+      "ja": "まず部品表と3Dモデルを開き、各関節とサーボの取付部を対応させます。モーターをそろえる前に指定の可動角を確認しましょう。"
+    },
+    "official": "https://oshwhub.com/course-examples/eda-robot-max",
+    "docs": "https://wiki.lceda.cn/zh-hans/course-projects/smart-internet/eda-superbear/eda-superbear-3d.html",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "slashvibe-v1",
+    "name": "SlashVibe V1",
+    "brand": "SlashVibe",
+    "category": "input",
+    "form": "screen",
+    "chip": "ESP32-P4",
+    "features": [
+      "display",
+      "input",
+      "buttons",
+      "microphone",
+      "speaker",
+      "battery",
+      "usb-c",
+      "wireless",
+      "simulation"
+    ],
+    "summary": {
+      "en": "A small dashboard stays at the desk while the wireless controller comes to your hand. Use its joystick to pick a coding session and its microphones to dictate. The V1 listing is a preorder.",
+      "ja": "卓上に画面を置いたまま、ワイヤレスコントローラーを手元で使えます。ジョイスティックで作業を選び、マイクで次の指示を入力します。V1は予約販売品です。"
+    },
+    "firstStep": {
+      "en": "Try the firmware repository’s desktop simulator. Use the arrow keys to move between tasks and open the details of a waiting session.",
+      "ja": "ファームウェアのリポジトリにあるデスクトップ用シミュレーターを試します。矢印キーで作業を切り替え、返事待ちのセッションの詳細を開いてみましょう。"
+    },
+    "official": "https://slashvibe.ai/",
+    "docs": "https://github.com/SlashVibeTeam/SlashVibe_Screen",
+    "repos": [
+      {
+        "url": "https://github.com/SlashVibeTeam/SlashVibe_Screen",
+        "role": "firmware"
+      },
+      {
+        "url": "https://github.com/SlashVibeTeam/SlashVibe_APP",
+        "role": "app"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 199,
+    "priceSource": "https://checkout.slashvibe.ai/products/slashvibe-v1"
+  },
+  {
+    "id": "livingai-aibi-pocket",
+    "name": "AIBI Pocket",
+    "brand": "LivingAI",
+    "category": "robot",
+    "form": "desktop",
+    "features": [
+      "robot",
+      "camera",
+      "voice",
+      "display",
+      "buddy"
+    ],
+    "summary": {
+      "en": "A pocket-sized companion that animates the weather, takes photos on request and handles built-in voice commands offline. More open-ended questions use an online service.",
+      "ja": "天気をアニメーションで表し、声をかけると写真を撮る小型ロボットです。内蔵の音声コマンドはオフラインで動き、自由な質問にはオンラインサービスを使います。"
+    },
+    "firstStep": {
+      "en": "Try a built-in command without Wi-Fi, then reconnect and ask a follow-up question. Note which responses work when the connection drops.",
+      "ja": "Wi-Fiを切って内蔵コマンドを試し、つなぎ直して追加の質問をします。通信が途切れても使える応答をメモしましょう。"
+    },
+    "official": "https://living.ai/aibi/",
+    "docs": "https://living.ai/product/aibi-pocket/",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 249,
+    "priceSource": "https://living.ai/product/aibi-pocket/"
+  },
+  {
+    "id": "timu-senling-xiaomu-programming",
+    "name": "Senling XiaoMu Programming Edition (森灵小木)",
+    "brand": "Timu Technology",
+    "category": "robot",
+    "form": "desktop",
+    "features": [
+      "robot",
+      "ros2",
+      "python",
+      "servo",
+      "sensors",
+      "imu",
+      "touch",
+      "microphone",
+      "speaker",
+      "camera",
+      "display"
+    ],
+    "summary": {
+      "en": "This edition gives Python programs separate ROS 2 topics for touch, orientation, temperature and humidity. You can observe a gesture as sensor data before deciding how the robot should respond.",
+      "ja": "プログラミング版では、タッチ、姿勢、温度、湿度をPythonからROS 2のトピックで読み取れます。ロボットの反応を作る前に、触れ方がどんなデータになるか観察できます。"
+    },
+    "firstStep": {
+      "en": "Check that your unit is the Programming Edition. Subscribe to /touch and /imu first and compare a tap with a gentle tilt before sending any movement commands.",
+      "ja": "プログラミング版であることを確認します。動作指令を送る前に、/touchと/imuを購読し、軽く触れたときと少し傾けたときの値を比べてみましょう。"
+    },
+    "official": "https://www.timuai.com/order",
+    "docs": "https://github.com/TimuTechnology/senling-xiaomu-ros2-api-examples",
+    "repos": [
+      {
+        "url": "https://github.com/TimuTechnology/senling-xiaomu-ros2-api-examples",
+        "role": "examples"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "autonomous-harness-pro",
+    "name": "Harness Pro",
+    "brand": "Autonomous",
+    "category": "display",
+    "form": "screen",
+    "chip": "ESP32-P4",
+    "features": [
+      "touchscreen",
+      "microphone",
+      "speaker",
+      "usb-c",
+      "dictation",
+      "notifications"
+    ],
+    "summary": {
+      "en": "Each agent gets its own 720 × 720 view on this tilted USB-C display. Swipe between Claude Code and Codex sessions or dictate a prompt through the desktop app’s cloud transcription service.",
+      "ja": "傾斜のあるUSB-C接続の卓上画面に、各エージェントを720×720ピクセルで表示します。スワイプでClaude CodeとCodexを切り替え、アプリのクラウド文字起こしで指示を入力できます。"
+    },
+    "firstStep": {
+      "en": "Check the Harness app requirements, then connect a test session and watch for a completion alert. Try the mute setting before using voice input.",
+      "ja": "Harnessアプリの動作条件を確認し、テスト用のセッションを接続して完了通知を確かめます。音声入力を使う前に通知音のミュートも試しましょう。"
+    },
+    "official": "https://www.autonomous.ai/harness-pro",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 299,
+    "priceSource": "https://www.autonomous.ai/harness-pro"
+  },
+  {
+    "id": "hiwonder-wondermind-ai-module",
+    "name": "WonderMind AI Module",
+    "brand": "Hiwonder",
+    "category": "board",
+    "form": "screen",
+    "chip": "ESP32-S3",
+    "features": [
+      "camera",
+      "microphone",
+      "speaker",
+      "touchscreen",
+      "i2c",
+      "sensor",
+      "block-coding"
+    ],
+    "summary": {
+      "en": "A block-compatible module puts a 2 MP camera, touch display and audio on the same ESP32-S3 assembly. An I²C interface lets the display respond to an external AiBlock sensor.",
+      "ja": "ブロックに取り付けられるESP32-S3モジュールに、200万画素のカメラ、タッチ画面、音声入出力をまとめています。I²Cで外付けのAiBlockセンサーと連携できます。"
+    },
+    "firstStep": {
+      "en": "Pick one AiBlock sensor from the compatibility list. Sketch a simple screen with two states and decide which sensor reading should switch between them.",
+      "ja": "対応表でAiBlockセンサーを1つ選びます。画面の表示を2通り描き、どの測定値で表示を切り替えるか決めましょう。"
+    },
+    "official": "https://www.hiwonder.com/products/wondermind-ai-module",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 59.99,
+    "priceSource": "https://www.hiwonder.com/products/wondermind-ai-module"
+  },
+  {
+    "id": "loona-deskmate",
+    "name": "Loona Deskmate",
+    "brand": "KEYi Tech",
+    "category": "robot",
+    "form": "desktop",
+    "features": [
+      "robot",
+      "buddy",
+      "voice",
+      "usb-c",
+      "wireless",
+      "mcp"
+    ],
+    "summary": {
+      "en": "Your iPhone becomes the face of a desktop assistant. The Qi2 dock also powers other devices, and lifting the phone off the stand puts the assistant to sleep.",
+      "ja": "iPhoneが卓上アシスタントの顔になります。Qi2対応ドックから周辺機器にも給電でき、スマートフォンを取り外すとアシスタントはスリープ状態に入ります。"
+    },
+    "firstStep": {
+      "en": "Verify MagSafe compatibility against the maker’s iPhone list. Test the sleep transition before giving the assistant access to a calendar or inbox.",
+      "ja": "メーカーの対応機種表でiPhoneのMagSafe対応を確認します。カレンダーやメールへのアクセスを許可する前に、取り外すとスリープすることを試しましょう。"
+    },
+    "official": "https://www.loonaai.cn/products/deskmate/",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "energize-lab-eiliko-blue",
+    "name": "Eiliko Blue",
+    "brand": "Energize Lab",
+    "category": "wearable",
+    "form": "clip",
+    "features": [
+      "wearable",
+      "voice",
+      "touch",
+      "display"
+    ],
+    "summary": {
+      "en": "A clip-on companion turns a tap or a change in motion into a new expression. The small face makes it easy to study how a few animation cues communicate different moods.",
+      "ja": "バッグなどに取り付けて使う小型の相棒です。軽く触れたり動かしたりすると表情が変わります。小さな画面のわずかな動きで感情を伝える工夫を観察できます。"
+    },
+    "firstStep": {
+      "en": "Try a light touch on the head, then move the charm gently. Sketch the eye shape and timing for each response to build a reference for your own interface.",
+      "ja": "頭に軽く触れた後、本体をそっと動かします。目の形と変化のタイミングを描き留めて、自分で作る画面の参考にしましょう。"
+    },
+    "official": "https://store.energizelab.com/products/eiliko",
+    "repos": [],
+    "checked": "2026-12-31",
+    "priceUsd": 59.9,
+    "priceSource": "https://store.energizelab.com/products/eiliko"
+  },
+  {
+    "id": "switchbot-kata-friends-noa",
+    "name": "KATA Friends Noa (KATAフレンズ ノア)",
+    "brand": "SwitchBot",
+    "category": "robot",
+    "form": "rover",
+    "features": [
+      "robot",
+      "touch",
+      "sensor",
+      "voice",
+      "camera",
+      "local-ai",
+      "home"
+    ],
+    "summary": {
+      "en": "Under the soft coat, touch sensors and on-device AI respond to petting and spoken cues. The Japanese model can also trigger configured SwitchBot scenes, with some features requiring connectivity.",
+      "ja": "柔らかな毛並みの下にタッチセンサーがあり、なでたり声をかけたりすると本体のAIが反応します。登録したSwitchBotシーンの呼び出しにも対応し、一部の機能は通信が必要です。"
+    },
+    "firstStep": {
+      "en": "Compare a touch response with a spoken cue. Review the maker’s connectivity and plan notes before linking a home automation scene.",
+      "ja": "なでたときと声をかけたときの反応を比べます。ホームオートメーションのシーンを連携する前に、公式の通信条件とプランの説明を確認しましょう。"
+    },
+    "official": "https://www.switchbot.jp/products/katafriends",
+    "docs": "https://www.switchbot.jp/pages/katafriends-noa-niko",
+    "repos": [],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "dfrobot-fp01-sen0736",
+    "name": "FP01 Offline AI Vision Sensor (SEN0736)",
+    "brand": "DFRobot",
+    "category": "sensor",
+    "form": "camera",
+    "features": [
+      "camera",
+      "infrared",
+      "uart",
+      "usb",
+      "sensor"
+    ],
+    "summary": {
+      "en": "This vision module processes face and palm recognition on the device. A host can read a result over UART or use the separate USB video interface for camera work.",
+      "ja": "顔や手のひらの認識をモジュール内で処理します。ホスト側はUARTで結果を受け取るほか、別のUSB映像インターフェースをカメラ用途に使えます。"
+    },
+    "firstStep": {
+      "en": "Match SEN0736 to the FP01 pinout in the wiki. Review the library’s status codes with sample data before deciding whether your project needs any biometric enrollment.",
+      "ja": "公式資料のFP01端子図とSEN0736の型番を照合します。まずサンプルデータでライブラリの状態コードを確認し、生体情報の登録が本当に必要か検討しましょう。"
+    },
+    "official": "https://www.dfrobot.com/product-3166.html",
+    "docs": "https://wiki.dfrobot.com/sen0736/",
+    "repos": [
+      {
+        "url": "https://github.com/DFRobot/DFRobot_Biometric",
+        "role": "driver"
+      }
+    ],
+    "checked": "2026-12-31",
+    "priceUsd": 22.9,
+    "priceSource": "https://www.dfrobot.com/product-3166.html"
+  },
+  {
+    "id": "folotoy-sunflower-buddy-2",
+    "name": "Sunflower Buddy 2.0 (小葵)",
+    "brand": "FoloToy",
+    "category": "speaker",
+    "form": "desktop",
+    "chip": "ESP32-S3",
+    "features": [
+      "voice",
+      "speaker",
+      "microphone",
+      "wifi",
+      "cellular",
+      "buttons",
+      "i2c",
+      "led"
+    ],
+    "summary": {
+      "en": "A talking sunflower with reminders and a microphone button. FoloToy publishes the board support package separately from its retail conversation service, with an independent hardware demo.",
+      "ja": "マイクボタンとリマインダー機能がある、話せるひまわりです。製品の会話サービスとは別に、基板の制御用パッケージと単体動作デモが公開されています。"
+    },
+    "firstStep": {
+      "en": "Compare the product label with the board revision table. Read the baseline startup code alongside the hardware demo to see which features each initializes.",
+      "ja": "製品ラベルと基板の版を示す表を照合します。基本プログラムとハードウェアデモの起動処理を読み比べ、どこまで初期化されるか確認しましょう。"
+    },
+    "official": "https://folotoy.com/zh/products/",
+    "docs": "https://github.com/FoloToy/sunflower-buddy/blob/main/docs/BSP.md",
+    "repos": [
+      {
+        "url": "https://github.com/FoloToy/sunflower-buddy",
+        "role": "sdk"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "bitmerse-romu-rp2354a",
+    "name": "Romu RP2354A",
+    "brand": "Bitmerse",
+    "category": "board",
+    "form": "board",
+    "chip": "RP2354A",
+    "features": [
+      "usb",
+      "micropython",
+      "open-hardware",
+      "uart"
+    ],
+    "summary": {
+      "en": "A development board small enough to fit inside a USB-A plug. Romu comes with MicroPython, and its maker publishes the board files alongside software and optional debugging jig documentation.",
+      "ja": "USB-Aプラグに収まるサイズの開発基板です。MicroPythonが導入済みで、基板データやソフトウェア、別売のデバッグ治具の資料をメーカーが公開しています。"
+    },
+    "firstStep": {
+      "en": "Open the MicroPython console in Thonny and print a short message. Check the board layout in the hardware folder before planning a custom fixture.",
+      "ja": "ThonnyでMicroPythonのコンソールを開き、短いメッセージを表示してみます。自作の治具を考える前に、ハードウェアフォルダーで基板の配置を確認しましょう。"
+    },
+    "official": "https://github.com/bitmerse/romu",
+    "docs": "https://bitmerse.gitbook.io/romu-product-spec-sheet",
+    "repos": [
+      {
+        "url": "https://github.com/bitmerse/romu",
+        "role": "hardware"
+      }
+    ],
+    "checked": "2026-12-31"
+  },
+  {
+    "id": "pixl-robotics-nub",
+    "name": "Pixl Nub",
+    "brand": "Pixl Robotics",
+    "category": "robot",
+    "form": "desktop",
+    "chip": "ESP32-S3",
+    "features": [
+      "robot",
+      "buddy",
+      "imu",
+      "servo",
+      "sensors",
+      "speaker",
+      "wifi",
+      "bluetooth",
+      "local-ai"
+    ],
+    "summary": {
+      "en": "Two radars sense activity at a desk without a camera. A moving head gives feedback, and the companion app tracks interruptions and time to refocus. The maker lists Nub as a crowdfunding project.",
+      "ja": "カメラを使わず、2つのレーダーで机の前の動きを検知します。頭の動きで反応を示し、アプリでは作業の中断や再開までの時間を確認できます。クラウドファンディング中の製品です。"
+    },
+    "firstStep": {
+      "en": "Read the maker’s description of presence sensing. Compare what the radar can observe with what you would need to record manually in a simple focus timer.",
+      "ja": "メーカーの在席検知の説明を読みます。シンプルな集中タイマーを想定し、レーダーで分かることと手動で記録する必要があることを分けてみましょう。"
+    },
+    "official": "https://pixlrobotics.com/",
+    "repos": [],
+    "checked": "2026-12-31"
+  }
+]

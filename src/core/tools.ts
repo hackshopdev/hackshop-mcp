@@ -26,6 +26,8 @@ import {
   type PlanGadgetQuestion,
 } from "./plan-gadget.js";
 import { DIFFICULTY_LEVELS } from "./difficulty.js";
+import { referenceNotice } from "./directory-reference.js";
+import { directoryInputSchema, directoryQuery, searchDirectory } from "./directory-query.js";
 import { piGuidance, piNotice } from "./device-names.js";
 import { USE_CASE_SLUGS, USE_CASE_VALUES, useCaseSummary, type UseCaseSummary } from "./use-cases.js";
 import {
@@ -105,6 +107,7 @@ export interface CoreTool<Input, Output> {
     | "plan_gadget"
     | "get_build_plan"
     | "find_build_guides"
+    | "search_hardware"
     | "assess_hackability"
     | "find_reverse_engineering_examples"
     | "find_firmware_playbooks"
@@ -551,6 +554,16 @@ export const CORE_TOOLS = [
     zodSchema: prepareFirmwareJobInput,
     run: prepareFirmwareJob,
   } satisfies CoreTool<z.infer<typeof prepareFirmwareJobInput>, unknown>,
+  {
+    name: "search_hardware",
+    title: "Search the hardware directory",
+    description:
+      "Search boards, robots, glasses and wearables in English or Japanese. Combine keywords, brand, chip, form, features, starting price, repository, build plan and 3D view filters. An exact id returns sources, first checks and available assets. Reference entries have no build plan.",
+    inputSchema: directoryInputSchema,
+    outputSchema: OBJECT_OUTPUT_SCHEMA,
+    zodSchema: directoryQuery,
+    run: (input) => searchDirectory(input),
+  } satisfies CoreTool<z.infer<typeof directoryQuery>, ReturnType<typeof searchDirectory>>,
 ] as const;
 
 function observedDeviceProperties() {
@@ -733,6 +746,13 @@ export function getBuildPlan(
   }
 
   if (resolution.status === "not_found") {
+    if (resolution.reference_id) {
+      return {
+        isError: true, error_kind: "unknown_device",
+        text: referenceNotice(resolution.reference_id),
+        try_instead: "search_hardware " + JSON.stringify({ id: resolution.reference_id }),
+      };
+    }
     // Suggest supported agent-gadget boards first; they are what people ask for.
     const boardIds = [...new Set(
       ctx.platforms.flatMap((platform) =>

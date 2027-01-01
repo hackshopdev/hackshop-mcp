@@ -114,6 +114,17 @@ Returns 3-5 hardware proposals, each with:
 
 Free-form proposals need an LLM: MCP client sampling, or `ANTHROPIC_API_KEY` in the server's env. Without either, `propose_hardware` doesn't guess from catalog tags; it returns `degraded: true`, a `note` saying so, and `plan`, the deterministic `plan_gadget` result for the idea (picks with an honest `fit`, `out_of_scope` and `see_also`). Only planner picks that meet a recognised need become `proposals`.
 
+### `search_hardware`
+
+Search the [hardware directory](https://www.hackshop.dev/gadgets) in English or [Japanese](https://www.hackshop.dev/ja/gadgets). Use hosted MCP or build this checkout for stdio. Check `tools/list` for availability on older installs.
+
+- Try `{"q":"ESP32","has_repo":true,"limit":3}` or the [equivalent HTTP request](https://www.hackshop.dev/api/directory?q=ESP32&has_repo=true&limit=3).
+- Combine `brand`, `category`, `form`, `chip` and a comma-separated `feature` list. Each feature must be present. Use `has_model` for exterior models or `has_exploded` for annotated views.
+- `price_min` and `price_max` filter the starting USD estimate or reference price. Unknown prices drop out of price filters. Read the upper estimate before treating a range as affordable.
+- Use the exact ID, for example `{"id":"m5stack-sticks3"}`, for sources, repository roles, first checks and available views. The [directory index](https://www.hackshop.dev/directory.md) lists every ID. Each entry also has [JSON](https://www.hackshop.dev/api/directory/m5stack-sticks3.json) and [Markdown](https://www.hackshop.dev/api/directory/m5stack-sticks3.md).
+
+Use `{"has_build":true}` before requesting a plan. Reference records have no Hackshop plan. A repository link alone cannot establish device compatibility or licensing. Read all warnings before changing hardware.
+
 ### `assess_hackability(device_name)`
 
 Lookup by id, exact name, or substring. Returns the same shape as a single proposal plus any curated firmware-playbook summaries. Use when you have a device in mind and want to verify hackability before searching for one to buy.
@@ -178,13 +189,14 @@ hackshop never buys anything. Every build plan carries the purchase policy: the 
 
 On the hosted endpoint, use `resources/read` with `hackshop://bench/counter/brief` for the M5Stack StopWatch parts counter or `hackshop://bench/signal/brief` for the GeekMagic desk signal. Each returns the Markdown parts list, setup sequence, working-file download and acceptance check. Hosted analytics count successful reads using the published project identifier.
 
-Both hosted MCP and npm expose:
+The hosted server and the source checkout provide these resources. For an installed npm version, check `resources/list` and `resources/templates/list`.
 
 - `hackshop://muse/boards` - JSON for every Muse board: ids, names, platform, tier, price, difficulty, features, build command and build page URL.
 - `hackshop://muse/sdk-terms` - text summary of Muse SDK token terms.
 - `hackshop://catalog/tags` - catalog tag list.
 - `hackshop://firmware/playbooks` - compact index of the curated firmware playbooks.
 - `hackshop://reverse-engineering/examples` - the source-linked example index with evidence and reproducibility labels.
+- `hackshop://directory` lists all IDs. Read `hackshop://directory/{id}` for a single hardware profile.
 - `hackshop://guides` - the build guides (digital prototypes) and the 55 community builds (third-party, not tested by Hackshop), as returned by `find_build_guides` with no query.
 - Template `hackshop://build/{device_id}` (from `resources/templates/list`) - the build plan JSON, e.g. `hackshop://build/seeed-sensecap-watcher`.
 - Template `hackshop://firmware/{playbook_id}` - one complete firmware playbook, e.g. `hackshop://firmware/techo5-echo-dot-2`.

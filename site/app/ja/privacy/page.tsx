@@ -7,7 +7,7 @@ const intro = "hackshop.dev の運営者は hackshop です。ここでは収集
 export const metadata = japaneseMetadata("/privacy", title, intro);
 export default function Page() {
   return <ContentPage category="サイトの方針" title={title} intro={intro}>
-    <p>原文更新日：2026年12月30日 ／ <Link href="/privacy">英語の原文</Link> ／ <Link href="/ja/terms">利用規約</Link></p>
+    <p>原文更新日：2026年12月31日 ／ <Link href="/privacy">英語の原文</Link> ／ <Link href="/ja/terms">利用規約</Link></p>
     <ContentSection id="summary" title="利用にあたって">
       <p>アカウントなしでも利用できます。アクセス解析では訪問やクリックを数えますが、アイデアの本文は含めません。保存した製作計画は本人だけが閲覧でき、アイデア投稿ページへの投稿と、承認されたキットは公開されます。ホスト型 MCP は公開フィードのために各プランの結果を匿名で記録しますが、アイデアの本文は含めません。hackshop は利用者のデータを販売せず、広告も掲載しません。</p>
     </ContentSection>
@@ -17,6 +17,8 @@ export default function Page() {
       <h3>エージェントと API の通信</h3><p>ホスト型 MCP では既知のツール名、実行時間、成否、引数が空だったかを記録します。ツールの呼び出し回数は、ツール別と、認識できたクライアント別（「Claude」「Cursor」「ボット」など）に 1 日単位で集計します。入力の検証に失敗した場合はエラーの分類、スキーマで定義したフィールド名と既知の別名を集計します。検索結果の区分や、拒否されたリクエストの HTTP ステータス、認識済みのプロトコルメソッド、クライアント種別、定義済みの理由も集計します。入力値は分析データに含めません。</p><p>ホスト型 MCP（/mcp）は、公開フィード（<Link href="/kits">/kits</Link>）に表示するため、各プランの結果（選ばれたボードと、サイズ・操作方法・センサー・予算の選択）を匿名で記録します。アイデアの本文や入力した文章は記録しません。</p><p><code>/llms.txt</code>、<code>/agents.md</code>、<code>/.well-known/</code> 以下のファイルへのアクセス、API と MCP エンドポイントへの呼び出しは、日ごとに変わる匿名のハッシュ ID と「ブラウザー」「スクリプト」などの大まかな種別で集計します。解析データには生の IP アドレスを保存しません。</p>
       <h3>任意のアカウントと保存済みの製作計画</h3><p>サインインは Clerk が処理し、メールアドレスと認証情報を保持します。アカウントは製作計画の同期、依頼された買い物リストの送信、投稿と投票の関連付けに使います。</p>
       <p>サインアウト中の計画はブラウザーのローカルストレージだけに保存され、hackshop には届きません。サインイン中はタイトル、アイデア、ボード、進捗、チェックリスト、部品の状態、メモをアカウントに関連付けて Supabase に保存します。閲覧できるのは本人だけです。</p>
+      <h3>持っている機器・欲しい機器</h3>
+      <p>サインアウト中に「持っている」または「欲しい」を選ぶと、このブラウザーにのみ保存されます。サインインしても自動で同期されません。サインイン中の選択は他の端末でも確認できるよう、アカウント ID、機器 ID とともに Supabase に保存します。公開するのは各項目を選んだ会員の人数だけです。<Link href="/ja/inventory">非公開の手持ち機材リスト</Link>とは別に管理します。同じ項目をもう一度選ぶと削除できます。</p>
       <h3>機器の評価と提案</h3><p>ご自身の評価を更新できるように、点数と任意のレビューをアカウント ID に関連付けて Supabase に保存します。点数、本文、日付は公開され、アカウント ID は非公開です。機器の提案は型番、理由、資料のリンクを編集部が確認します。削除は<Link href="/ja/contact">お問い合わせ</Link>から依頼できます。</p>
       <h3>完成した作品</h3><p>サインインすると、完成した作品の写真を投稿できます。写真、タイトル、感想、任意で入力した名前とリンク、アカウント ID を保存します。写真の位置情報とカメラ情報は削除します。編集部が確認するまでは非公開です。掲載後はアカウント ID 以外が公開されます。投稿した作品と写真は、同じ機器のページからいつでも削除できます。</p>
       <h3>公開アイデアと投票</h3><p>サインインするとアイデアを投稿し、各案に1人1票を投じられます。アイデア、任意の表示名、アカウント ID、投票を保存します。アイデアと表示名は誰でも閲覧できます。アカウント ID とメールアドレスは表示しません。</p>
@@ -29,14 +31,15 @@ export default function Page() {
     </ContentSection>
     <ContentSection id="processors" title="データ処理の委託先"><ul>
       <li>Vercel：サイト、API、MCP エンドポイントのホスティング。</li>
-      <li>Clerk：サインインとアカウント。Supabase：サインイン利用者の製作計画、製作リマインダー、アイデアと投票、キット、匿名のプラン記録、機器の評価と提案、完成した作品と写真。</li>
+      <li>Clerk：サインインとアカウント。Supabase：サインイン利用者の製作計画、製作リマインダー、アイデアと投票、キット、匿名のプラン記録、機器の選択、評価と提案、完成した作品と写真。</li>
       <li>Resend：お問い合わせ、買い物リスト、製作リマインダーのメール。</li>
       <li>Google Analytics、PostHog：アクセス解析。</li>
       <li>Anthropic、OpenAI：ハードウェア検索の提案または図の生成に限って使用。</li>
     </ul></ContentSection>
-    <ContentSection id="cookies" title="Cookie とローカルストレージ"><p>ローカルストレージに製作計画と手持ち機材を保存します。Google Analytics と PostHog は Cookie などのストレージで再訪問を識別し、Clerk は Cookie でサインイン状態を保ちます。広告用 Cookie は使いません。</p></ContentSection>
+    <ContentSection id="cookies" title="Cookie とローカルストレージ"><p>ローカルストレージに製作計画、手持ち機材、サインアウト中の機器の選択を保存します。Google Analytics と PostHog は Cookie などのストレージで再訪問を識別し、Clerk は Cookie でサインイン状態を保ちます。広告用 Cookie は使いません。</p></ContentSection>
     <ContentSection id="retention" title="保存期間"><ul>
       <li>保存済みの製作計画は、ご自身で削除するかアカウント削除を依頼するまで保管します。</li>
+      <li>サインイン中の機器の選択は、ご自身で削除するか削除を依頼するまで保管します。</li>
       <li>リマインダーの登録アドレスは、未確認の場合は7日後、確認済みの場合は最後のお知らせ、完成、配信停止のいずれかから30日後に削除します。</li>
       <li>アイデアと投票は、ご本人が削除を依頼するか運営が削除するまで残ります。</li>
       <li>キットは、ご本人が削除を依頼するか運営が非公開にするまで残ります。匿名のプラン記録は最長90日間表示します。</li>
@@ -44,7 +47,7 @@ export default function Page() {
       <li>ブラウザー内のデータは、ご自身で削除するかブラウザーのストレージを消去するまで残ります。</li>
     </ul></ContentSection>
     <ContentSection id="choices" title="ご自身で選べること"><p><Link href="/ja/projects">保存した製作計画</Link>から個別に削除できます。このブラウザーだけの保存内容はサイトデータの消去でも削除できます。解析を避けるには Do Not Track またはブロッカーを利用できます。npm の統計は <code>HACKSHOP_TELEMETRY=0</code> で停止できます。</p>
-      <p>アカウント、製作計画、投稿したアイデアやキットの削除や、データの写しは<Link href="/ja/contact">お問い合わせ</Link>から依頼できます。</p></ContentSection>
+      <p>アカウント、機器の選択、製作計画、投稿したアイデアやキットの削除や、データの写しは<Link href="/ja/contact">お問い合わせ</Link>から依頼できます。</p></ContentSection>
     <ContentSection id="children" title="お子さまの情報"><p>13歳未満のお子さまを対象としておらず、その情報を意図して収集しません。お子さまが個人情報を送ったと思われる場合はご連絡ください。削除します。</p></ContentSection>
     <ContentSection id="changes" title="方針の変更"><p>この方針を更新する場合は、ページ冒頭の日付を変更します。</p></ContentSection>
     <ContentSection id="contact" title="お問い合わせ"><Link href="/ja/contact">データに関するご質問・ご依頼</Link></ContentSection>
