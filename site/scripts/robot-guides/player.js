@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { waitForModelView } from './guide-frames.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { localizeLabels } from '../../studio/locale.mjs'
+import { workshopFile } from '../../studio/guide-file.mjs'
 import { translateDrawing } from './player-locale.js'
 import { localizeLab } from './lab-text.js'
 import { readProgress, saveProgress, shelfKey, supplyKeys } from '../../studio/guide-progress.mjs'
@@ -25,14 +26,14 @@ function read(url) {
   return {arrayBuffer:async()=>(await data).arrayBuffer(),json:async()=>(await data).json(),text:async()=>(await data).text(),blob:async()=>(await data).blob()}
 }
 const links={}
-const file=name=>book.aliases[name]||name
+const file=name=>workshopFile(book.aliases[name]||name, ja)
 function download(n, label = n) {
   return '<a class="download" href="' + esc(file(n)) + '" download="' + esc(n) + '">' + esc(label) + ' ↓</a>'
 }
 const url = (u, label) =>
   '<a class="u" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(label) + ' ↗</a>'
-const pdf = book.slug + '.pdf'
-$('pdf').href = 'guide.pdf'
+const pdf = book.slug + tr('.pdf', '.ja.pdf')
+$('pdf').href = file('guide.pdf')
 $('pdf').download = pdf
 $('serial').textContent = tr('Field guide   /   ', '製作ガイド　/　') + book.number
 $('poster').src = 'poster.jpg'

@@ -18,7 +18,7 @@ export function ScannerLibrary({ ja }: { ja: boolean }) {
           ? "公式データを1点ずつ元の向きで読み込み、mm・原寸で中央に配置。220 mm角で確認。通常は不透明PLA、0.4 mmノズル、積層0.2 mm、外周3本、直線20%。サポートは01と07b。質量は概算。実機未検証。"
           : "Open each original file separately in its supplied orientation. Center at 100% in mm on a 220 mm square bed. Use opaque PLA unless noted, 0.4 mm nozzle, 0.2 mm layers, 3 walls and 20% rectilinear infill. Supports on 01 and 07b. Check the sliced preview on your printer. Masses are estimates."}
       </p>
-      <a href="/robot-guides/3d-scanner/V1.csv" download>
+      <a href={ja ? "/robot-guides/3d-scanner/V1.ja.csv" : "/robot-guides/3d-scanner/V1.csv"} download>
         {ja ? "造形一覧とハッシュ" : "File list, settings and hashes"} ↓
       </a>
       {["frame", "alternative", "replacement"].map((key, i) => (

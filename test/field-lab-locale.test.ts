@@ -124,7 +124,7 @@ describe("standalone guide labs", () => {
       expect(doc.activeElement).toBe(active);
     }
     get("draw").click();
-    expect(get("paper").src).toBe(data.ja.steps[9].plate + ".svg");
+    expect(get("paper").src).toBe(data.ja.steps[9].plate + ".ja.svg");
     expect(get("paper").alt).toContain("図面");
     get("simulate").click();
     expect(get("label").textContent).toContain("実機未接続");
@@ -212,7 +212,7 @@ describe("standalone guide labs", () => {
     const { get } = await viewer("tracking-camera", "ja", "#simulate", "model.bin");
     expect(get("simulate").disabled).toBe(true);
     expect(get("actions").querySelector("#play")).toBeNull();
-    expect(get("detail").innerHTML).toContain("guide.pdf");
+    expect(get("detail").innerHTML).toContain("guide.ja.pdf");
     get("draw").click();
     expect(get("paper").hidden).toBe(false);
     get("build").click();
@@ -224,7 +224,7 @@ describe("standalone guide labs", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const { get } = await viewer("tracking-camera", "ja", "", "sequence.ja.json");
     expect(get("output").textContent).toContain("読み込めません");
-    expect(get("detail").innerHTML).toContain("guide.pdf");
+    expect(get("detail").innerHTML).toContain("guide.ja.pdf");
     expect(get("bar").hidden).toBe(true);
     expect(get("simulate").disabled).toBe(true);
   });

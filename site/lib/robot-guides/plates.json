@@ -1,0 +1,122 @@
+{
+  "drive": [
+    "S.01 Drive axes",
+    "S.01 駆動軸"
+  ],
+  "specimen": [
+    "S.02 Gauge dimensions",
+    "S.02 試験片寸法"
+  ],
+  "shield": [
+    "S.03 V1 connections",
+    "S.03 V1配線"
+  ],
+  "rays": [
+    "S.04 Camera coverage",
+    "S.04 撮影角度"
+  ],
+  "scalecheck": [
+    "S.05 Scale check",
+    "S.05 寸法検証"
+  ],
+  "plumbing": [
+    "P.01 Water path",
+    "P.01 給水経路"
+  ],
+  "stake": [
+    "P.02 Stake and dock",
+    "P.02 支柱と台座"
+  ],
+  "portb": [
+    "P.03 PORT.B",
+    "P.03 PORT.B配線"
+  ],
+  "pulse": [
+    "P.04 Dose calibration",
+    "P.04 水量の測定"
+  ],
+  "week": [
+    "P.05 Weekly water budget",
+    "P.05 週間の水量"
+  ],
+  "layout": [
+    "A.01 Bench layout",
+    "A.01 作業台の配置"
+  ],
+  "stack": [
+    "V.01 Speaker assembly",
+    "V.01 スピーカーの組立"
+  ],
+  "seat": [
+    "V.02 Plinth dimensions",
+    "V.02 台座寸法"
+  ],
+  "ports": [
+    "V.03 Port identification",
+    "V.03 端子の識別"
+  ],
+  "flow": [
+    "V.04 Pairing and audio",
+    "V.04 接続と音声"
+  ],
+  "balance": [
+    "V.05 Stability",
+    "V.05 安定性"
+  ],
+  "axes": [
+    "C.01 Rotation axes",
+    "C.01 回転軸"
+  ],
+  "marker": [
+    "C.02 Target and stand",
+    "C.02 台と立方体"
+  ],
+  "host": [
+    "C.03 Connections",
+    "C.03 配線"
+  ],
+  "detect": [
+    "C.04 Color detection",
+    "C.04 色検出"
+  ],
+  "sweep": [
+    "C.05 Sweep geometry",
+    "C.05 旋回範囲"
+  ],
+  "feet": [
+    "A.02 Foot hardware",
+    "A.02 脚の取り付け"
+  ],
+  "pads": [
+    "A.03 Jaw inserts",
+    "A.03 グリッパーのパッド"
+  ],
+  "power": [
+    "A.04 USB and power",
+    "A.04 USBと電源の配線"
+  ],
+  "motion": [
+    "A.05 Pick and place",
+    "A.05 移動経路"
+  ],
+  "grid": [
+    "R.01 Mounting holes",
+    "R.01 取り付け穴"
+  ],
+  "foot": [
+    "R.02 Cradle dimensions",
+    "R.02 ホルダーの寸法"
+  ],
+  "section": [
+    "R.03 Phone clearance",
+    "R.03 スマートフォンの断面と隙間"
+  ],
+  "tie": [
+    "R.04 Cable tie routing",
+    "R.04 結束バンドの通し方"
+  ],
+  "control": [
+    "R.05 Bluetooth and recording",
+    "R.05 Bluetooth操作と録画"
+  ]
+}
