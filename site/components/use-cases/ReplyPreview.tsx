@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
+import { SharePublic } from "@/components/SharePublic";
+import { examples, replyScope } from "@/lib/ui/first-examples";
 import { StartBuildButton } from "@/components/StartBuildButton";
 import { track } from "@/lib/analytics";
 import type { Locale } from "@/lib/ui/nav";
@@ -83,6 +85,8 @@ function Example({ item, locale }: { item: Sample; locale: Locale }) {
           busyLabel={ja ? "保存中…" : "Saving…"} />
         <Link href={(ja ? "/ja" : "") + "/uses/" + item.slug} prefetch={false}
           data-guide-action="project" data-guide-choice={item.id}>{ja ? "作例と部品を見る" : "See project and parts"}</Link>
+        <SharePublic path={(ja ? "/ja" : "") + examples[item.id].href}
+          label={ja ? "この作例を共有" : "Share this setup"} />
       </div>
     </div>
   </div>;
@@ -105,8 +109,7 @@ export function ReplyPreview({ locale }: { locale: Locale }) {
   return <section ref={panel} className={s.preview} aria-labelledby="reply-heading" data-replies>
     {REPLIES.map(item => <span key={item.id} className={s.anchor} aria-hidden="true" id={"reply-" + item.id} />)}
     <h2 id="reply-heading">{ja ? "小さな画面で返事を読んでみる" : "Try a reply on a small screen"}</h2>
-    <p>{ja ? "機器やMuseに接続せずに、返事の見本を試せます。画面の大きさは実寸と異なります。"
-      : "Try these sample replies without connecting a device or Muse account. The screens aren’t drawn to scale."}</p>
+    <p>{replyScope[locale]} {ja ? "画面は実寸と異なります。" : "The screens aren’t drawn to scale."}</p>
     <nav aria-label={ja ? "使い方を選ぶ" : "Choose a setup"}>
       {REPLIES.map(item => <a key={item.id} href={"#reply-" + item.id} onClick={choose}
         data-guide-action="example" data-guide-choice={item.id}

@@ -1,3 +1,4 @@
+import { isShareSurface } from "../share-surfaces";
 import { deviceIdForSlug } from "../board-slugs";
 import { checkExample, examples } from "./first-examples";
 import { guideShortcuts } from "../japanese/guide-shortcuts";
@@ -230,7 +231,7 @@ export function visibleActions(send: NavSend, pathname: string, readHash = () =>
       return;
     }
     const surface = element.getAttribute("data-public-share");
-    if (surface && /^(build|tools|resources|muse|reverse-engineering|uses|use-cases|gallery)$/.test(surface)) {
+    if (isShareSurface(surface)) {
       const key = "share:" + surface;
       if (seen.has(key)) return;
       seen.add(key);

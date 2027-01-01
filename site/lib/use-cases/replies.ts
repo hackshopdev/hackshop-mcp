@@ -66,8 +66,8 @@ export const REPLIES = [
     ...startableUse("fridge-calendar"), id: "fridge", model: "reTerminal E1001",
     label: { en: "Fridge", ja: "冷蔵庫" },
     check: {
-      en: "Move the park visit by an hour. Can you read the new time from across the kitchen? This uses a made-up event.",
-      ja: "公園に行く時刻を1時間ずらします。キッチンの反対側から新しい時刻が読めますか？ 予定は架空のものです。",
+      en: "Move the park visit by an hour. Can you read the new time from across the kitchen? This made-up event doesn’t sync with your calendar.",
+      ja: "公園に行く時刻を1時間ずらします。キッチンの反対側から新しい時刻が読めますか？ 架空の予定で、カレンダーとは同期しません。",
     },
     pair: {
       en: [["Show the park visit at 9.", "09:00 Park"], ["Move the visit to 10.", "10:00 Park"]],

@@ -119,8 +119,13 @@ describe.each(["en","ja"] as const)("From a job to an observable first result in
         expect(html.includes('data-agenda-preview')).toBe(true);
         expect(html).toContain('data-agenda-sheet');
         expect(html).toContain(locale==="ja" ? "印刷" : "Print");
-        expect(html).toContain("58 mm");
-        expect(html).toContain("80 mm");
+        for (const copy of [html, brief]) {
+          expect(copy).toContain(locale === "ja" ? "印刷せずに" : "without printing");
+          expect(copy).toContain("58 mm");
+          expect(copy).toContain("80 mm");
+        }
+        expect(brief).toContain(locale === "ja" ? "印刷画面" : "print dialog");
+        expect(html).toContain('"dateModified":"2027-01-01"');
       }
       expect(brief).toContain(locale==="ja" ? "確認" : "Check");
     }

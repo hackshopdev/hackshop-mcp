@@ -116,6 +116,7 @@ export function directoryEntryMarkdown(entry: DirectoryEntry): string {
     ...(example ? [
       "[" + example.label.en + "](" + example.page_url + ") · [" + example.label.ja + "](" + example.page_url_ja + ")",
       "",
+      ...(example.note ? [example.note.en, "", example.note.ja, ""] : []),
       ...(example.kind === "sound_test" ? [
         "Let the reader start the tone and confirm where the sound came from. / 再生は本人に任せ、どこから音が出たか確認してもらいます。",
         "",

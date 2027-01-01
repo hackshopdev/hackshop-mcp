@@ -63,6 +63,10 @@ describe("Scripted Muse examples", () => {
       expect(html).toContain('aria-live="polite"');
       expect(html).toContain('dateModified":"2027-01-01"');
       expect(md).toContain(ja ? "実機" : "real device");
+      for (const text of [html, md]) {
+        expect(text).toContain(ja ? "Museへの接続やプロジェクトの保存" : "doesn’t connect to Muse or save a project");
+      }
+      expect(md).toContain(ja ? "日本語のリンク" : "English links");
       const page = sitemap().find(r => r.url === "https://www.hackshop.dev" + path);
       expect(page?.lastModified).toEqual(new Date("2027-01-01"));
       for (const item of REPLIES) {

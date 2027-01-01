@@ -1,7 +1,8 @@
 .demo {
   display: grid;
-  grid-template-columns: 1.12fr 1fr;
-  gap: clamp(24px, 4vw, 56px);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  grid-template-areas: "picker paper" "tools paper";
+  column-gap: clamp(24px, 4vw, 56px);
   margin: 32px 0 40px;
   padding: clamp(20px, 3vw, 38px);
   border: 1px solid var(--hs-line);
@@ -9,9 +10,11 @@
   background: var(--hs-panel);
   scroll-margin-top: 8px;
 }
-.demo .tools { min-width: 0; align-self: center; }
-.tools h2 { margin: 0 0 14px; line-height: 1.22; font-size: clamp(24px, 3vw, 34px); }
-.tools p { margin: 0; color: var(--hs-soft); line-height: 1.65; }
+.picker { grid-area: picker; min-width: 0; align-self: end; }
+.demo .tools { grid-area: tools; min-width: 0; align-self: start; }
+.review { display: none; }
+.picker h2 { margin: 0 0 14px; line-height: 1.22; font-size: clamp(24px, 3vw, 34px); }
+.picker p, .tools p { margin: 0; color: var(--hs-soft); line-height: 1.65; }
 .formats { margin: 20px 0; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; min-width: 0; border: none; }
 .formats legend { padding: 0; margin-bottom: 8px; color: var(--hs-muted); font-size: 14px; }
 .formats label {
@@ -40,6 +43,8 @@
 .print:disabled { opacity: .62; cursor: default; }
 .tools .note { margin-top: 12px; }
 .stage {
+  grid-area: paper;
+  grid-template-columns: minmax(0, 1fr);
   position: relative; display: grid; align-items: center; justify-items: center; min-width: 0;
   background: radial-gradient(#39443b .8px, transparent 1px) 0 0/14px 14px, #0d110e;
   border-radius: 12px; padding: 30px 16px;
@@ -48,24 +53,36 @@
   background: #fffdf4; color: #142118; width: min(100%, 340px); font: 16px/1.5 system-ui, sans-serif;
   padding: 24px; overflow-wrap: anywhere; box-shadow: 0 7px 16px #0007; border-radius: 2px;
 }
-.stage[data-paper="58"] .sheet { width: min(100%, 200px); padding: 18px 14px; font-size: 13px; }
-.stage[data-paper="80"] .sheet { width: min(100%, 264px); padding: 20px 16px; font-size: 14px; }
+.stage[data-paper="58"] .sheet { width: min(74%, 200px); padding: 18px 14px; font-size: 13px; }
+.stage[data-paper="80"] .sheet { width: min(91%, 264px); padding: 20px 16px; font-size: 14px; }
 .sheet .topline { font-size: .77em; letter-spacing: .14em; font-weight: 700; }
 .stage .sheet h3 { color: inherit; font-size: 1.6em; letter-spacing: -.025em; line-height: 1.3; margin: 2px 0 14px; }
 .stage .sheet ol { margin: 0; padding: 0; list-style: none; }
 .stage .sheet li { display: flex; gap: .9em; margin: 0; padding: .58em 0; border-top: 1px dashed #8e988e; break-inside: avoid; }
 .sheet li span { min-width: 0; }
+@media screen {
+  .sheet li span:lang(ja) { text-wrap: balance; }
+}
 .stage .sheet strong { color: inherit; font-variant-numeric: tabular-nums; flex: none; }
 .notes { font-size: .85em; border-block: 1px solid; padding: .55em 0 2em; margin-top: .8em; }
 @media (max-width: 760px) {
-  .demo { grid-template-columns: minmax(0,1fr); padding: 18px; gap: 16px; }
-  .formats label { padding: 6px 8px; font-size: 14px; }
-  .stage { padding: 16px 10px; }
+  .demo {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "picker" "paper" "tools";
+    padding: clamp(12px, 4vw, 18px);
+    gap: 16px;
+  }
+  .picker p { font-size: 16px; }
+  .formats { margin: 14px 0 0; gap: 5px; }
+  .formats label { flex: auto; justify-content: center; padding: 5px 4px; font-size: 14px; gap: 4px; line-height: 1.3; }
+  .review { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--hs-accent-text); }
+  .stage { scroll-margin-top: 84px; padding: 16px 10px; }
   .stage .sheet { padding: 16px; font-size: 14px; }
 }
 @media print {
   /* Keep raw input out of a masked printout even if the engine rejects the
      relational selectors that hide the surrounding article. */
+  .demo .picker { display: none !important; }
   .demo .tools { display: none !important; visibility: hidden; }
   /* Only this document's agenda, across both app layouts. Leave everything
      else printable as usual when this component isn't mounted. */

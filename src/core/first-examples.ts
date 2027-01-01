@@ -15,6 +15,33 @@ export const examples = {
 
 export type CheckExample = keyof typeof examples;
 
+/** These five demos use fixed replies. Keep this boundary visible even if an
+ * assistant opens just the device record, without the full comparison guide. */
+export const replyScope = {
+  en: "Trying a preset reply in the browser doesn’t connect to Muse or save a project.",
+  ja: "ブラウザーで返事の見本を試すだけでは、Museへの接続やプロジェクトの保存は行われません。",
+};
+
+export function isReplyExample(href: string) {
+  return href.startsWith("/use-cases/muse-assistant#reply-") &&
+    Object.values(examples).some(example => example.href === href);
+}
+
+export function exampleNote(id: CheckExample) {
+  if (!isReplyExample(examples[id].href)) return undefined;
+  switch (id) {
+    case "fridge": return {
+      en: replyScope.en + " The park visit is fictional. The demo doesn’t sync your calendar.",
+      ja: replyScope.ja + " 公園の予定は架空のもので、お使いのカレンダーとは同期しません。",
+    };
+    case "pocket": return {
+      en: replyScope.en + " The weekday display is a separate example from the bench counter.",
+      ja: replyScope.ja + " 曜日の表示と部品カウンターは別の作例です。",
+    };
+    default: return replyScope;
+  }
+}
+
 // Public devices with a relevant follow-up. Use the same mapping when
 // rendering links and validating clicks. Do not infer support from a label.
 const devices = new Map<string, CheckExample>();

@@ -110,10 +110,10 @@ function ProjectCard({ project, canShare }: { project: Project; canShare: boolea
             className={styles.saveCounter} label="カウンターを保存" busyLabel="保存中…" />
         )}
         <div className={styles.handoff}>
-          <button type="button" onClick={copyProjectLink} aria-live="polite">
+          <button type="button" data-public-share={target.surface} onClick={copyProjectLink} aria-live="polite">
             {copyState === "copied" ? "リンクをコピーしました" : "PCで続けるリンクをコピー"}
           </button>
-          {canShare && <button type="button" onClick={shareProject} aria-label={`${project.title}を共有`}>共有</button>}
+          {canShare && <button type="button" data-public-share={target.surface} onClick={shareProject} aria-label={`${project.title}を共有`}>共有</button>}
         </div>
         {copyState === "manual" && (
           <label className={styles.manualLink}>長押ししてリンクをコピー
