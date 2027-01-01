@@ -32,6 +32,7 @@ export const directoryQuery = z.object({
   has_build: toggle,
   has_model: toggle,
   has_exploded: toggle,
+  has_rotation: toggle,
   currency: z.literal("USD").optional(),
   price_min: price.optional(),
   price_max: price.optional(),
@@ -68,6 +69,7 @@ export const directoryInputSchema = {
     has_build: { ...flag, description: "Hackshop build plan available. Physical validation is a separate question." },
     has_model: { ...flag, description: "Interactive exterior model available." },
     has_exploded: { ...flag, description: "Annotated exploded view available." },
+    has_rotation: { ...flag, description: "Silent MP4 rotation of the rendered device available." },
     currency: { type: "string", enum: ["USD"], description: "Only USD is available. No currency conversion." },
     price_min: { ...usd, description: "Inclusive minimum starting price in USD. Excludes unknown prices." },
     price_max: { ...usd, description: "Inclusive maximum starting price in USD. Excludes unknown prices." },
@@ -117,6 +119,7 @@ function directorySummary(entry: DirectoryEntry) {
     checked: entry.checked, support: entry.support,
     has_repo: entry.repos.length > 0, has_build: entry.support === "build",
     has_model: entry.hasModel, has_exploded: entry.hasExploded,
+    has_rotation: !!entry.urls.rotation,
     urls: {
       profile: entry.urls.profile, profile_ja: entry.urls.profileJa,
       json: base + ".json", markdown: base + ".md", resource: "hackshop://directory/" + entry.id,
@@ -145,6 +148,7 @@ export function directoryDetail(entry: DirectoryEntry) {
       image: DIRECTORY_ORIGIN + (entry.support === "build"
         ? "/renders/" + entry.id + "/poster.webp" : "/directory-art/" + entry.id + ".svg"),
       gallery: entry.urls.gallery, model: entry.urls.model, exploded: entry.urls.exploded,
+      rotation: entry.urls.rotation,
       drawing: entry.urls.drawing, build: entry.urls.build, plan: entry.urls.plan,
     },
     evidence_note: DIRECTORY_NOTE,
@@ -183,6 +187,7 @@ export function searchDirectory(input: DirectoryQuery, entries = directoryEntrie
     if (input.has_build !== undefined && (entry.support === "build") !== input.has_build) return false;
     if (input.has_model !== undefined && entry.hasModel !== input.has_model) return false;
     if (input.has_exploded !== undefined && entry.hasExploded !== input.has_exploded) return false;
+    if (input.has_rotation !== undefined && !!entry.urls.rotation !== input.has_rotation) return false;
     if (price_min !== undefined && (entry.priceUsd === null || entry.priceUsd < price_min)) return false;
     if (price_max !== undefined && (entry.priceUsd === null || entry.priceUsd > price_max)) return false;
     if (!required.length && !terms.length) return true;

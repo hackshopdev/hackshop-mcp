@@ -355,6 +355,13 @@
             "schema": { "type": "boolean" }
           },
           {
+            "name": "has_rotation",
+            "in": "query",
+            "required": false,
+            "description": "Silent MP4 rotation of the rendered device available.",
+            "schema": { "type": "boolean" }
+          },
+          {
             "name": "currency",
             "in": "query",
             "required": false,
@@ -1409,6 +1416,7 @@
           "has_build",
           "has_model",
           "has_exploded",
+          "has_rotation",
           "urls"
         ],
         "properties": {
@@ -1428,6 +1436,7 @@
           "has_build": { "type": "boolean" },
           "has_model": { "type": "boolean" },
           "has_exploded": { "type": "boolean" },
+          "has_rotation": { "type": "boolean" },
           "urls": {
             "type": "object",
             "required": ["profile", "profile_ja", "json", "markdown", "resource"],
@@ -1531,11 +1540,12 @@
               },
               "urls": {
                 "type": "object",
-                "required": ["image", "gallery", "model", "exploded", "drawing", "build", "plan"],
+                "required": ["image", "gallery", "model", "rotation", "exploded", "drawing", "build", "plan"],
                 "properties": {
                   "image": { "type": "string", "format": "uri" },
                   "gallery": { "type": ["string", "null"], "format": "uri" },
                   "model": { "type": ["string", "null"], "format": "uri" },
+                  "rotation": { "type": ["string", "null"], "format": "uri", "description": "Silent MP4 render of the device, when available." },
                   "exploded": { "type": ["string", "null"], "format": "uri" },
                   "drawing": { "type": ["string", "null"], "format": "uri" },
                   "build": { "type": ["string", "null"], "format": "uri" },

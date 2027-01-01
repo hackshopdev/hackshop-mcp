@@ -10,6 +10,7 @@ export type DirectoryCard = Pick<DirectoryEntry, "id" | "name" | "brand" | "cate
   modelNumbers: string;
   art: string;
   modelPath?: string;
+  rotationPath?: string;
   href: string;
   title: string;
   build: boolean;
@@ -39,7 +40,7 @@ export type DirectoryFilter = {
 export const resetFilter: DirectoryFilter = {
   category: "", form: "", brand: "", chip: "", feature: "", kind: "", sort: "", tags: [], budget: "",
 };
-export const specialties = ["robots","glasses","wearables","build","repo","3d","drawing","reference"] as const;
+export const specialties = ["robots","glasses","wearables","build","repo","3d","drawing","rotation","reference"] as const;
 export const directoryFields = ["category","form","brand","chip","feature","budget"] as const;
 export const directoryQueryKeys = [...directoryFields, "kind", "sort"] as const;
 export type DirectoryView = "cards" | "images" | "list";
@@ -70,6 +71,7 @@ export function specialty(d: DirectoryCard, choice: string) {
     case "repo": return !!d.repoCount;
     case "3d": return d.hasModel;
     case "drawing": return d.hasExploded;
+    case "rotation": return !!d.rotationPath;
     default: return true;
   }
 }

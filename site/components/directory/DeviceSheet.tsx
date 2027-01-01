@@ -63,7 +63,7 @@ export function DeviceSheet({item:d,items,locale,onOpen,onStep,compare,close,pri
     </div>
     <div className={s.media}>
       <Turntable deviceId={id} name={d.name} locale={locale} surface="directory_sheet"
-        clip={d.build ? "/renders/" + id + "/turntable.mp4" : undefined} poster={"/renders/" + id + "/hero.webp"}
+        clip={d.rotationPath} poster={"/renders/" + id + "/hero.webp"}
         privateView={privateView} model={live}>
         {live && model ? <Viewer file={model} folder={folder} label={d.name} ja={ja} deviceId={id} gallery privateView={privateView}/> :
           <div className={s.picture} onPointerDown={event => {
@@ -98,7 +98,7 @@ export function DeviceSheet({item:d,items,locale,onOpen,onStep,compare,close,pri
       {d.hasModel && <div className={s.actions}>
         {d.hasExploded && <><a href={root + "/models/" + id}>{ja?"部品を分解表示":"Explore parts"} ↗</a>
         <a href={root + "/models/" + id + "#drawing"}>{ja?"分解図を開く":"Open drawing"} ↗</a></>}
-        {model && <a href={model} download onClick={() => { if (!privateView) track("project_model_downloaded",{device_id:id,locale,cta_surface:"directory"}); }}>GLB ↓</a>}
+        {model && <a href={model} download={"hackshop-" + id + ".glb"} onClick={() => { if (!privateView) track("project_model_downloaded",{device_id:id,locale,cta_surface:"directory"}); }}>GLB ↓</a>}
       </div>}
     </div>
     <div className={s.info}>

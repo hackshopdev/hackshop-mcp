@@ -47,6 +47,7 @@ export function directoryCards(locale: WallLocale): DirectoryCard[] {
       categoryLabel, formLabel, chip: d.chip, features: d.features, official: d.official,
       modelNumbers, art: illustration(d), href: (locale === "ja" ? "/ja" : "") + "/devices/" + id,
       ...(d.urls.model ? { modelPath: new URL(d.urls.model).pathname } : {}),
+      ...(d.urls.rotation ? { rotationPath: new URL(d.urls.rotation).pathname } : {}),
       build: d.support === "build", hasModel: d.hasModel, hasExploded: d.hasExploded, repoCount: d.repos.length,
       checked: d.checked, price: legacy ? legacy.price ?? null : displayReferencePrice(d, locale),
       usd: d.priceUsd, usdMax: d.priceMaxUsd, legacy, tags,

@@ -50,7 +50,7 @@ export function Turntable({ children, clip, model, ...props }: Props) {
         </svg>
         {watching ? back : (ja ? "回転動画を再生" : "Play rotation")}
       </button>
-      <a href={clip} download aria-label={download} title={download}>MP4 ↓</a>
+      <a href={clip} download={"hackshop-" + props.deviceId + "-rotation.mp4"} aria-label={download} title={download}>MP4 ↓</a>
     </div>
   </div>;
 }

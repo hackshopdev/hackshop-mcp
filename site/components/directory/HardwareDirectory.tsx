@@ -21,9 +21,9 @@ import { DeviceSheet } from "./DeviceSheet";
 import s from "./directory.module.css";
 
 const copy = {
-  en: { all: "All", kinds: ["Robots","Smart glasses","Wearables","Build plans","Code","3D models","Parts diagrams","Reference only"],
+  en: { all: "All", kinds: ["Robots","Smart glasses","Wearables","Build plans","Code","3D models","Parts diagrams","Rotations","Reference only"],
     option: ["Category","Form","Brand","Chip","Feature","Up to (USD)"], sort: ["Featured","Name A–Z","Price ↑","Price ↓","Last checked","Most repos"] },
-  ja: { all: "すべて", kinds: ["ロボット","スマートグラス","ウェアラブル","製作計画","コード","3Dモデル","分解図","資料のみ"],
+  ja: { all: "すべて", kinds: ["ロボット","スマートグラス","ウェアラブル","製作計画","コード","3Dモデル","分解図","回転動画","資料のみ"],
     option: ["カテゴリー","形状","メーカー","チップ","機能","予算（米ドル）"], sort: ["おすすめ順","名前順","価格の安い順","価格の高い順","確認日の新しい順","リポジトリ数順"] },
 };
 const sorts = ["","az","price","high","recent","repos"];
@@ -81,6 +81,7 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
   const counts = useMemo(() => ({
     "3d": items.filter(item => item.hasModel).length,
     drawing: items.filter(item => item.hasExploded).length,
+    rotation: items.filter(item => item.rotationPath).length,
   }), [items]);
   const wall = useMemo(() => items.flatMap(d => d.legacy ? [d.legacy] : []), [items]);
   const filtered = useMemo(() => directoryResults(items, query, filter), [items, query, filter]);
@@ -312,7 +313,7 @@ export function HardwareDirectory({ locale, title, items, options, filters, pict
         <button type="button" aria-pressed={!filter.kind && !privateView} onClick={() => { setPrivate(""); refresh({kind:""}); }}>{l.all}</button>
         {specialties.map((kind,i) => <button type="button" key={kind} aria-pressed={filter.kind === kind && !privateView}
           onClick={() => { setPrivate(""); refresh({kind:filter.kind === kind ? "" : kind}); }}>
-          {l.kinds[i]}{(kind === "3d" || kind === "drawing") && !query && !extra && <span className={s.total}>{counts[kind]}</span>}
+          {l.kinds[i]}{(kind === "3d" || kind === "drawing" || kind === "rotation") && !query && !extra && <span className={s.total}>{counts[kind]}</span>}
         </button>)}
         <span className={s.rule}/>
         {myFilters}
