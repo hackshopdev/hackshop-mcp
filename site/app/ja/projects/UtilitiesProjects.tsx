@@ -217,6 +217,9 @@ function ProjectEditor({ id, auth, openedId }: {
           <Link href={plan.useCase.path}>{plan.name}の活用例を見る →</Link>{" "}{plan.useCase.goal}
         </p>}
         <BuildProgress project={project} steps={tasks} locale="ja" localizedTitles
+          firstBench={jaBench && tasks[0]?.id === "bench-1" ? {
+            project: jaBench, onCheck: checked => change({ checklist: { ...project.checklist, "bench-1": checked } }),
+          } : undefined}
           parts={list.items} onPartStatus={(id, status) => change({ parts: { ...project.parts, [id]: status } })}
           onPartsReady={parts => change({ checklist: { ...project.checklist, parts } })} />
         <Checkpoint plan={plan} steps={tasks} project={project} locale="ja" />
@@ -234,7 +237,7 @@ function ProjectEditor({ id, auth, openedId }: {
           <li key={item.id}>
             <div className={own.part}><strong>{item.qty} × {item.name}{item.required ? "" : "（任意）"}</strong>
               <JapanesePartOffers item={item} deviceId={plan.device_id} surface="project_page_ja" /></div>
-            <select aria-label={`${item.name}の状態`} value={project.parts[item.id] ?? "need"} onChange={e => change({ parts: { ...project.parts, [item.id]: e.target.value as PartStatus } })}>{Object.entries(PART_STATUS_LABELS_JA).map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select>
+            <select data-project-select="" aria-label={`${item.name}の状態`} value={project.parts[item.id] ?? "need"} onChange={e => change({ parts: { ...project.parts, [item.id]: e.target.value as PartStatus } })}>{Object.entries(PART_STATUS_LABELS_JA).map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select>
           </li>)}</ul>
         {tasks[0]?.id === "parts" && <p className={own.links}><a href="#step-1">部品の確認に戻る ↑</a></p>}
         <div className={own.copy}><CopyButton
@@ -243,8 +246,9 @@ function ProjectEditor({ id, auth, openedId }: {
           onCopied={() => track("parts_list_copied", { locale: "ja" })} /></div>
       </section>
       <section className={own.panel}><h2>工程のチェックリスト</h2>
+        {jaBench && <a href="#step-1">1. {jaBench.steps[0].title}{project.checklist["bench-1"] ? " ✓" : ""} ↑</a>}
         {tasks[0]?.id === "parts" && <a href="#step-1">1. 部品の確認{project.checklist.parts ? " ✓" : ""} ↑</a>}
-        <ul className={own.rows}>{tasks.map((step, i) => i === 0 && step.id === "parts" ? null :
+        <ul className={own.rows}>{tasks.map((step, i) => i === 0 && (step.id === "parts" || (jaBench && step.id === "bench-1")) ? null :
           <li key={step.id} id={`step-${i + 1}`}>
             {step.id === "flash" && <>
               {plan.warnings.map(w => <p key={w}>{hardwareWarnings[w] ?? <span lang="en">{w}</span>}</p>)}
@@ -286,7 +290,7 @@ function ProjectEditor({ id, auth, openedId }: {
       </section>}
     <section className={own.panel}><h2>名前とメモ</h2>
       <label className={own.field}><span>工作名</span><ProjectTitle locale="ja" value={project.title} onChange={title => change({ title })} /></label>
-      <label className={own.field}><span>進行状況</span><select id="build-status" value={project.status} onChange={e => change({ status: e.target.value as ProjectStatus })}>{Object.entries(statuses).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
+      <label className={own.field}><span>進行状況</span><select data-project-select="" id="build-status" value={project.status} onChange={e => change({ status: e.target.value as ProjectStatus })}>{Object.entries(statuses).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
       {project.device_ids.length > 0 && <label className={own.field}><span>作りたいもの</span><textarea data-private="" maxLength={2000} value={project.idea} onChange={e => change({ idea: e.target.value })} /></label>}
       <label className={own.field}><span>作業メモ</span><textarea data-private="" value={project.notes} maxLength={5000} onChange={e => change({ notes: e.target.value })} /></label>
       {plan && <div className={own.copy}><CopyButton text={appendProjectNotesToBrief(bench ? { ...plan, agent_brief_md: japaneseBenchBrief(bench) } : plan, project)} label="作業メモを含む引き継ぎ資料をコピー" copiedLabel="コピーしました" /></div>}

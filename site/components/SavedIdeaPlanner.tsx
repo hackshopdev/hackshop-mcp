@@ -44,7 +44,7 @@ export function SavedIdeaPlanner({ locale, idea, projectId, onEdit, onUseBoard }
         <summary>{ja ? "型番からボードを選ぶ" : "Already know your board?"}</summary>
         <label>
           {ja ? "この工作に使うボード" : "Board for this project"}
-          <select value={selected} onChange={event => {
+          <select data-project-select="" value={selected} onChange={event => {
             const select = event.currentTarget;
             setSelected(select.value);
             // Leave room for the Japanese sticky save status. Keep the

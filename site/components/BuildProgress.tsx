@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
+import type { BenchProject } from "@/lib/bench-projects";
+import { SavedBenchLink } from "./bench/SavedBenchLink";
 import { PiStartup } from "./PiStartup";
 import { WavesharePartsCheck } from "./WaveshareModelCheck";
 import { track } from "@/lib/analytics";
@@ -18,12 +20,13 @@ export function stepName(step: SummaryStep, locale: Locale) {
 }
 
 /** Render the real parts task once, at the top. Never infer readiness from an order or a save. */
-export function BuildProgress({ project, steps, locale, localizedTitles = false, onPartsReady, parts, onPartStatus }: {
+export function BuildProgress({ project, steps, locale, localizedTitles = false, onPartsReady, parts, onPartStatus, firstBench }: {
   project: Project;
   steps: SummaryStep[];
   locale: Locale;
   /** Project-specific titles have already been translated by the project page. */
   localizedTitles?: boolean;
+  firstBench?: { project: BenchProject; onCheck: (checked: boolean) => void };
   onPartsReady: (ready: boolean) => void;
   parts?: readonly ReviewPart[];
   onPartStatus?: (id: string, status: PartStatus) => void;
@@ -31,6 +34,8 @@ export function BuildProgress({ project, steps, locale, localizedTitles = false,
   const ja = locale === "ja";
   const { nextStep, stepsDone, stepsTotal, done } = summarizeProject(project, steps);
   const startsWithParts = steps[0]?.id === "parts";
+  const exercise = firstBench?.project.steps[0];
+  const firstStepShown = exercise && nextStep?.number === 1;
   const reviewingParts = startsWithParts && nextStep?.number === 1;
   // Research plans can be started from documentation before owning a device.
   const researchStep = steps.findIndex(step => step.id === "research") + 1;
@@ -110,7 +115,7 @@ export function BuildProgress({ project, steps, locale, localizedTitles = false,
               {extras.map(part => (
                 <label key={part.id}>
                   <span>{part.qty} × {part.name}</span>
-                  <select value={project.parts[part.id] ?? "need"}
+                  <select data-project-select="" value={project.parts[part.id] ?? "need"}
                     onChange={e => onPartStatus(part.id, e.target.value as PartStatus)}>
                     {Object.entries(labels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
                   </select>
@@ -129,7 +134,20 @@ export function BuildProgress({ project, steps, locale, localizedTitles = false,
       )}
       {bootStep > 0 && nextStep && !project.checklist["sd-card"] &&
         <PiStartup locale={locale} surface="project" step={bootStep} />}
-      {nextStep ? (
+      {exercise && firstBench && (
+        <div className={styles.task} id="step-1">
+          <span id="step-bench-1" />
+          <label>
+            <input type="checkbox" data-build-task="" checked={project.checklist["bench-1"] === true}
+              onChange={event => firstBench.onCheck(event.target.checked)}
+              aria-describedby="bench-instructions" />
+            1. {exercise.title}
+          </label>
+          <p id="bench-instructions">{exercise.text}</p>
+          <SavedBenchLink project={firstBench.project} index={0} locale={locale} />
+        </div>
+      )}
+      {nextStep ? !firstStepShown && (
         <a href={checkModel ? `#step-${researchStep}` : reviewingParts ? "#parts" : `#step-${nextStep.number}`}
           onClick={() => track("build_next_step_clicked", { locale, cta_surface: "project", destination: reviewingParts && !research ? "parts" : "step" })}>
           {checkModel ? (ja ? "型番別の参考資料を見る" : "Check model references") : reviewingParts

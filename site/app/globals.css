@@ -44,6 +44,24 @@ html { scroll-behavior: smooth; scroll-padding-block-start: 76px; color-scheme: 
 :where(main, article) p { text-wrap: pretty; }
 :where(input, select, textarea, button) { accent-color: #accfb7; }
 
+:root select[data-project-select] {
+  box-sizing: border-box;
+  min-height: 46px;
+  /* WebKit can clamp a native menu to 23px despite min-height.
+     Keep the native control and draw only its disclosure arrow. */
+  -webkit-appearance: none;
+  appearance: none;
+  font-size: max(1rem, 16px);
+  padding-inline-end: 30px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-size: 5px 5px, 5px 5px;
+  background-position: right 16px center, right 11px center;
+  background-repeat: no-repeat;
+}
+@media (forced-colors: active) {
+  :root select[data-project-select] { appearance: auto; background-image: none; }
+}
+
 /* Keyboard-visible focus ring for every interactive element. Mouse clicks
    (which match :focus but not :focus-visible) stay clean; keyboard/AT users
    get a clear accent outline. */

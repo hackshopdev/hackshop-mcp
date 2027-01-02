@@ -9,11 +9,33 @@
   background: var(--hs-panel);
   color: var(--hs-text);
 }
+.offer {
+  min-width: 0;
+  max-width: 100%;
+  color: var(--hs-text);
+  padding-inline: 2px;
+}
+.offer details { max-width: 100%; }
+.offer summary {
+  box-sizing: border-box;
+  cursor: pointer;
+  padding-block: 11px;
+  min-height: 44px;
+  width: fit-content;
+  max-width: 100%;
+  font-size: 0.96rem;
+  font-weight: 650;
+  line-height: 1.5;
+  text-wrap: balance;
+  color: var(--hs-accent-text);
+}
+.offer summary:hover { text-decoration: underline; }
+.fields { display: grid; gap: 10px; padding-block: 4px 12px; }
 .box h2 { margin: 0; font-size: 1.1rem; line-height: 1.4; }
-.box p { margin: 0; max-width: 68ch; color: var(--hs-soft); font-size: 0.94rem; line-height: 1.6; overflow-wrap: anywhere; }
-.box a { color: var(--hs-accent-text); }
-.box .error { color: var(--hs-accent-text); }
-.form { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+.box p, .offer p { margin: 0; max-width: 68ch; color: var(--hs-soft); font-size: 0.94rem; line-height: 1.6; overflow-wrap: anywhere; }
+.box a, .offer a { color: var(--hs-accent-text); }
+.box .error, .offer .error { color: var(--hs-accent-text); }
+.form { min-width: 0; display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
 .form input[type="email"] {
   flex: 1 1 220px;
   max-width: 360px;
@@ -28,7 +50,7 @@
   font: inherit;
   font-size: 1rem;
 }
-.box button {
+.box button, .offer button {
   min-height: 44px;
   padding: 9px 16px;
   border: 1px solid var(--hs-line);
@@ -40,8 +62,8 @@
   font-weight: 650;
   cursor: pointer;
 }
-.box button:hover { border-color: var(--hs-accent); }
-.box button:disabled { opacity: 0.6; cursor: not-allowed; }
+.box button:hover, .offer button:hover { border-color: var(--hs-accent); }
+.box button:disabled, .offer button:disabled { opacity: 0.6; cursor: not-allowed; }
 .on { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; }
 .on p { flex: 1 1 260px; }
 .trap { position: absolute; left: -100vw; width: 1px; height: 1px; overflow: hidden; }
