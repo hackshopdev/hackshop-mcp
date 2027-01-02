@@ -7,6 +7,7 @@ import { getGoogleAnalyticsMeasurementId } from "./googleAnalytics";
 const SITE = "www.hackshop.dev";
 const ENTRY_KEY = "hackshop:acquisition:v1";
 const QA_KEY = "hackshop:qa";
+const qaWindows = new WeakSet<Window>();
 
 export function qaVisit(params: URLSearchParams, userAgent = ""): boolean {
   return params.get("pb_traffic_type") === "qa" ||
@@ -19,7 +20,10 @@ export function qaVisit(params: URLSearchParams, userAgent = ""): boolean {
 /** This tab remains QA after an internal link or history replacement removes its marker. */
 export function isQaSession(): boolean {
   if (typeof window === "undefined" || !window.location) return false;
+  if (qaWindows.has(window)) return true;
   const current = qaVisit(new URLSearchParams(window.location.search), navigator.userAgent);
+  // Keep the flag through client-side navigation even if storage is disabled.
+  if (current) qaWindows.add(window);
   try {
     if (current) window.sessionStorage.setItem(QA_KEY, "1");
     return current || window.sessionStorage.getItem(QA_KEY) === "1";

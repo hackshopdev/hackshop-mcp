@@ -8,6 +8,7 @@
 // without a detailed entry here into search results.
 
 import type { SdkBoard } from "../platform-types";
+import { cardputerFamily, earlierStickC, lessonOrderLabel } from "../core/directory-terms";
 
 const SDK_BLOB = "https://github.com/meta/muse-gadget-sdk/blob/main";
 export const SDK_REPO_URL = "https://github.com/meta/muse-gadget-sdk";
@@ -587,7 +588,7 @@ export const BOARDS: readonly BoardEntry[] = [
   {
     id: "cardputer-adv",
     name: "M5Stack Cardputer ADV",
-    aliases: ["cardputer", "cardputer adv", "m5 cardputer"],
+    aliases: ["cardputer adv", "m5 cardputer adv"],
     family: "esp32",
     status: "experimental",
     verdict: "Experimental. Full UI with keyboard controls; voice notes get text replies. No images or home-network tunnel.",
@@ -814,7 +815,7 @@ export const BOARDS: readonly BoardEntry[] = [
   {
     id: "stickc-plus2",
     name: "M5Stack StickC Plus2",
-    aliases: ["stickc plus2", "plus2", "m5stickc", "stickc"],
+    aliases: ["stickc plus2", "m5stickc plus2", "m5stickc+2", "stickc+2", "plus2"],
     family: "esp32",
     status: "supported",
     verdict: "Yes, with the full UI. M5Stack lists it as end of life, and it speaks through a small buzzer.",
@@ -1117,8 +1118,41 @@ function haystacks(entry: BoardEntry): string[] {
   return [entry.name, entry.id, ...entry.aliases].map(normalize);
 }
 
+// Manufacturer codes are complete labels, never fuzzy aliases. In particular
+// K016-P is a StickC Plus and K132 is the original Cardputer.
+// https://docs.m5stack.com/en/core/StickC-Plus
+// https://docs.m5stack.com/en/core/Cardputer
+const printedCodes = new Map([
+  ["sticks3", "K150"],
+  ["stickc-plus2", "K016-P2"],
+  ["stopwatch", "C152"],
+  ["cardputer-adv", "K132-ADV"],
+  ["sdk-m5stack-cardputer-v1-1", "K132-V11"],
+  ["m5stack-stackchan", "K151"],
+]);
+
+export function boardMarking(entry: BoardEntry): string | undefined {
+  return printedCodes.get(entry.id);
+}
+
+const packageEntries = new Map([
+  ["m5stack-cardputer-adv", "cardputer-adv"],
+  ["m5stack-cardputer-v1-1", "sdk-m5stack-cardputer-v1-1"],
+  ["m5stack-stopwatch", "stopwatch"],
+  ["m5stack-stackchan", "m5stack-stackchan"],
+]);
+
+function markedBoard(query: string): string | null | undefined {
+  const id = lessonOrderLabel(query);
+  if (id !== undefined) return id === null ? null : packageEntries.get(id);
+  const k = normalize(query).replace(/\s+/g, "").replace(/^m5stack/, "");
+  if (/^(?:(?:m5)?sticks3)?k150$|^k150(?:m5)?sticks3$/.test(k)) return "sticks3";
+  if (/^(?:(?:m5)?stickc(?:plus|\+)2)?k016p2$|^k016p2(?:m5)?stickc(?:plus|\+)2$/.test(k)) return "stickc-plus2";
+  if (/k016|k150/.test(k) || earlierStickC(query)) return null;
+}
+
 function requiresExactModel(entry: BoardEntry, query: string): boolean {
-  return entry.id.startsWith("raspberry-pi-")
+  return printedCodes.has(entry.id) || entry.id.startsWith("raspberry-pi-")
     || /[ぁ-ヿ一-鿿]|\d\.\d|\b(?:lcd|oled|amoled|epaper|e\d{4})\b/.test(normalize(query));
 }
 
@@ -1126,6 +1160,11 @@ function requiresExactModel(entry: BoardEntry, query: string): boolean {
 export function matchScore(entry: BoardEntry, query: string): number {
   const q = normalize(query);
   if (!q) return 0;
+  const marked = markedBoard(query);
+  if (marked !== undefined) return marked === entry.id ? 100 : 0;
+  if (cardputerFamily(query) || q === "m5 cardputer") {
+    return entry.id === "cardputer-adv" || entry.id === "sdk-m5stack-cardputer-v1-1" ? 70 : 0;
+  }
   const qc = compact(query);
   const hay = haystacks(entry);
   let score = 0;
