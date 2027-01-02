@@ -20,10 +20,11 @@ export const TOOLS: readonly ToolInfo[] = [
     slug: "muse-board-picker",
     path: "/tools/muse-board-picker",
     added: "2026-10-05",
+    updated: "2027-01-01",
     name: "Muse board picker",
-    blurb: "Four quick questions, three boards that fit, with the all-in cost.",
+    blurb: "Compare boards and parts costs. See which changes would make a build work.",
     description:
-      "Which Muse board should you buy? Answer four quick questions and get the three Muse Gadgets boards that fit, with photos, prices and the steps to build one.",
+      "Choose a Muse board for your space and budget. Compare up to three options, see what each one can do and check the estimated parts cost before you build.",
   },
   {
     slug: "does-my-board-run-muse",

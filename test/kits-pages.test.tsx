@@ -64,7 +64,7 @@ describe("/kits feed", () => {
   it("shows agent plans after the kits, linked to the board's build page, with relative days and counts", () => {
     const html = renderToStaticMarkup(createElement(KitsFeed, { kits: seeds, plans: PLANS, source: "live", now: NOW }));
     expect(html.indexOf("Recently planned with agents")).toBeGreaterThan(html.indexOf('id="kits-heading"'));
-    expect(html).toContain("An agent planned a pocket-sized voice gadget, under $50 →");
+    expect(html).toContain("An agent planned a pocket-sized voice gadget, up to $50 →");
     expect(html).toContain('href="/build/m5stack-sticks3"');
     expect(html).toContain(">M5Stack StickS3</a>");
     expect(html).toContain("An agent planned a family calendar for the fridge →");

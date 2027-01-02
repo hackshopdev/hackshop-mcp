@@ -9,7 +9,7 @@ export const questionLabels: Record<IntakeQuestionId, string> = {
 
 export const optionLabels: Record<string, string> = {
   pocket: "ポケットに入れて", desk: "机の上で", wall: "壁や冷蔵庫に取り付けて", hidden: "目立たない場所で",
-  voice: "話しかける", touch: "画面をタッチする", "light-button": "ランプとボタンを使う",
+  voice: "話しかける", touch: "画面をタッチする", "light-button": "自宅のネットワークにつなぐ",
   camera: "カメラで見る", "air-quality": "空気質を測る", none: "センサーは不要",
   "under-25": "25ドルまで", "under-50": "50ドルまで", "under-100": "100ドルまで", "no-limit": "上限なし",
 };

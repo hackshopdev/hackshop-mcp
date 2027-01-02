@@ -90,11 +90,11 @@ export const INTAKE_QUESTIONS: readonly PlanGadgetQuestion[] = [
   {
     id: "interaction",
     question: "How should you interact with it?",
-    why: "Some boards have push-to-talk with a mic and speaker; replies show as text on the screen or in the Muse app (add a text-to-speech service for spoken replies). Others have a touch screen, or just a light and a button.",
+    why: "Some boards have push-to-talk with a mic and speaker. Replies show as text on the screen or in the Muse app (add a text-to-speech service for spoken replies). Other choices are a touch screen or a connection to your home network.",
     options: [
       { label: "Talk to it", value: "voice", needs: ["voice"] },
       { label: "Touch screen", value: "touch", needs: ["screen", "touch"] },
-      { label: "Light and button", value: "light-button", needs: ["home-tunnel"] },
+      { label: "Home network", value: "light-button", needs: ["home-tunnel"] },
     ],
   },
   {
@@ -110,11 +110,11 @@ export const INTAKE_QUESTIONS: readonly PlanGadgetQuestion[] = [
   {
     id: "budget",
     question: "What budget should I plan around?",
-    why: "Boards that do what you need and fit the budget come first, cheapest first. If none fits, the planner says so and names the cheapest board that does what you asked.",
+    why: "Required features and boards you own come first. I then compare the estimated cost of the board and parts with your limit and flag any shortfall.",
     options: [
-      { label: "Under $25", value: "under-25", budget_usd: 25 },
-      { label: "Under $50", value: "under-50", budget_usd: 50 },
-      { label: "Under $100", value: "under-100", budget_usd: 100 },
+      { label: "Up to $25", value: "under-25", budget_usd: 25 },
+      { label: "Up to $50", value: "under-50", budget_usd: 50 },
+      { label: "Up to $100", value: "under-100", budget_usd: 100 },
       { label: "No limit", value: "no-limit" },
     ],
   },
@@ -232,7 +232,7 @@ export interface PlanGadgetOutput {
   inferred_size: Size;
   budget_usd: number | null;
   /**
-   * all: the top pick does everything asked. partial: some of it, or the idea
+   * all: the top pick matches features, placement and budget. partial: some of it, or the idea
    * also needs something these boards can't do (see out_of_scope). none:
    * nothing workable fits the budget, or the idea is out of scope and the top
    * pick meets none of its needs. unknown: the idea named no need the planner
@@ -1697,7 +1697,9 @@ function computeFit(args: {
   const meetsAllNeeds = args.needs.every((need) => args.first!.satisfied.includes(need));
   const meetsBudget = args.budgetUsd === undefined || args.first.withinBudget === true;
   // Nothing on the list can move, scan, pump or switch mains, so such an idea is at best partial.
-  if (meetsAllNeeds && meetsBudget && !args.outOfScope) return "all";
+  // A pocket camera does not fit the request if it has to sit on a desk.
+  // With no placement preference, sizeFit is null.
+  if (meetsAllNeeds && meetsBudget && args.first.sizeFit !== false && !args.outOfScope) return "all";
   return "partial";
 }
 

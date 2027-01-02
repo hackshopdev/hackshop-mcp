@@ -15,6 +15,7 @@ export interface PlanPick {
   gaps: string[];
   needs_met?: string[];
   within_budget?: boolean | null;
+  fits_size?: boolean | null;
   est_total_usd?: number | null;
   price_label: string | null;
   stock?: { status: "out_of_stock" | "end_of_life"; checked: string } | null;

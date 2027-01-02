@@ -65,7 +65,7 @@ describe("board picker intake", () => {
   it("builds the /api/plan body with answers and the mapped fields", () => {
     const body = planRequestFor({ size: "pocket", interaction: "voice", sensing: "camera", budget: "under-25" });
     expect(body).toEqual({
-      idea: "A pocket gadget I can talk to that has a camera, for under $25",
+      idea: "A pocket gadget I can talk to that has a camera, for up to $25",
       size: "pocket",
       needs: ["battery", "voice", "camera"],
       budget_usd: 25,

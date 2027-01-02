@@ -1,3 +1,4 @@
+import { fittingBoards } from "@/lib/tools/fitting-boards";
 import { partsByDevice, boardPagesByDevice } from "./UtilitiesInputs";
 import Link from "next/link";
 import { boardPath } from "@/lib/board-slugs";
@@ -109,7 +110,7 @@ export default function MuseBoardPickerPage() {
             gadget with a round touch screen, and the <strong>Seeed reTerminal E1002</strong> ($89.10 on sale, normally $99) for a
             color e-paper display on the wall.
           </p>
-          <p>Answer four questions below to get the three boards that fit what you want to build.</p>
+          <p>Answer four questions to compare up to three boards. If none fits, see which choices you can change.</p>
         </>
       }
       toolLabel="Muse board picker quiz"
@@ -124,11 +125,9 @@ export default function MuseBoardPickerPage() {
       howItWorks={
         <>
           <p>
-            Your four answers become the same inputs the hackshop planner uses: where it lives sets the
-            size, how you use it and what it senses set the features it needs, and the budget caps the
-            all-in cost. The planner checks every board Muse supports and ranks the ones that cover your
-            needs, cheapest first when you set a budget. Your answers stay in the page address, so you
-            can share the results.
+            The planner checks the board’s features, where it can go and what the required parts cost.
+            If the first board misses a requirement, review the differences or try a suggested change.
+            You decide whether to adjust the budget. The result link includes only your four choices.
           </p>
           <h3>Quick picks</h3>
           <table className={shared.dataTable}>
@@ -196,7 +195,7 @@ export default function MuseBoardPickerPage() {
         { label: "Muse Gadget SDK terms", url: "https://gadgets.muse.ai/sdk-terms" },
       ]}
     >
-      <BoardPicker parts={partsByDevice()} boardPages={boardPagesByDevice()} />
+      <BoardPicker parts={partsByDevice()} boardPages={boardPagesByDevice()} matches={fittingBoards()} />
     </ToolPage>
   );
 }

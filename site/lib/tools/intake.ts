@@ -50,7 +50,7 @@ export const INTAKE_STEPS: readonly IntakeStep[] = [
     options: [
       { value: "voice", label: "Talk to it", hint: "Push to talk. Muse answers in text.", needs: ["voice"] },
       { value: "touch", label: "Touch screen", hint: "Tap and swipe on a screen.", needs: ["screen", "touch"] },
-      { value: "light-button", label: "Light and button", hint: "A status light and one button.", needs: ["home-tunnel"] },
+      { value: "light-button", label: "Home network", hint: "Use Muse with devices on your home network.", needs: ["home-tunnel"] },
     ],
   },
   {
@@ -66,9 +66,9 @@ export const INTAKE_STEPS: readonly IntakeStep[] = [
     id: "budget",
     question: "What's your budget?",
     options: [
-      { value: "under-25", label: "Under $25", hint: "Board plus cable and parts.", budget_usd: 25 },
-      { value: "under-50", label: "Under $50", hint: "Board plus cable and parts.", budget_usd: 50 },
-      { value: "under-100", label: "Under $100", hint: "Board plus cable and parts.", budget_usd: 100 },
+      { value: "under-25", label: "Up to $25", hint: "Board plus cable and parts.", budget_usd: 25 },
+      { value: "under-50", label: "Up to $50", hint: "Board plus cable and parts.", budget_usd: 50 },
+      { value: "under-100", label: "Up to $100", hint: "Board plus cable and parts.", budget_usd: 100 },
       { value: "no-limit", label: "No limit", hint: "Show the best fit at any price." },
     ],
   },
@@ -178,7 +178,7 @@ const SIZE_PHRASE: Record<SizeValue, string> = {
 const INTERACTION_PHRASE: Record<InteractionValue, string> = {
   voice: "I can talk to",
   touch: "with a touch screen",
-  "light-button": "with a status light and a button",
+  "light-button": "on my home network",
 };
 
 const SENSING_PHRASE: Record<SensingValue, string> = {
@@ -188,13 +188,13 @@ const SENSING_PHRASE: Record<SensingValue, string> = {
 };
 
 const BUDGET_PHRASE: Record<BudgetValue, string> = {
-  "under-25": "for under $25",
-  "under-50": "for under $50",
-  "under-100": "for under $100",
+  "under-25": "for up to $25",
+  "under-50": "for up to $50",
+  "under-100": "for up to $100",
   "no-limit": "",
 };
 
-/** Plain sentence for the planner's `idea` field, e.g. "A desk gadget I can talk to, for under $50". */
+/** Plain sentence for the planner's `idea` field, e.g. "A desk gadget I can talk to, for up to $50". */
 export function ideaSummary(answers: IntakeAnswers): string {
   const parts = [
     answers.size ? SIZE_PHRASE[answers.size] : "A Muse gadget",

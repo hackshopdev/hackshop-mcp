@@ -115,8 +115,10 @@ describe("HS-RANK-001/002: the 32-cell ranking matrix", () => {
   it("the budget question explains the real ranking", () => {
     const out = run({ idea: "a body for you" });
     const budget = out.questions.find((question) => question.id === "budget");
-    expect(budget?.why).toMatch(/fit the budget come first, cheapest first/);
-    expect(budget?.why).toMatch(/says so/);
+    expect(budget?.why).toMatch(/Required features and boards you own come first/);
+    expect(budget?.why).toMatch(/estimated cost of the board and parts with your limit/);
+    expect(budget?.why).toMatch(/flag any shortfall/);
+    expect(budget?.why).not.toContain("cheapest first");
   });
 });
 

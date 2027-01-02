@@ -32,7 +32,7 @@ import {
   type IntakeAnswers,
   type IntakeQuestionId,
 } from "@/lib/ui/intake";
-import { humanNote, plainTierLabel } from "@/lib/ui/labels";
+import { humanNote, displayTier } from "@/lib/ui/labels";
 import { boardAndTotalLabel } from "@/lib/ui/price";
 import { useProjectSave } from "@/lib/ui/use-project-save";
 import { DifficultyBadge } from "./DifficultyBadge";
@@ -472,7 +472,7 @@ function Results({
             key={pick.device_id}
             pick={pick}
             ja={ja}
-            best={index === 0 && result.fit !== "none" && result.fit !== "unknown" && result.requested_board?.selected !== false}
+            best={index === 0 && result.fit === "all" && pick.fits_size !== false && result.requested_board?.selected !== false}
             idea={idea}
             source={source}
             mode={mode}
@@ -668,7 +668,7 @@ function PickCard({
   difficulty?: Difficulty;
 }) {
   const details = boardPath(pick.device_id);
-  const tier = plainTierLabel(pick.tier ?? pick.tier_label);
+  const tier = displayTier(pick.tier ?? pick.tier_label, ja);
   const price = boardAndTotalLabel(pick.price_label, pick.est_total_usd);
   const why = humanNote(pick.why);
   const publicPrompt = ja ? boardPromptJa(pick.name, pick.device_id)
@@ -685,9 +685,12 @@ function PickCard({
       <div className={styles.pickBody}>
         <div className={ui.pillRow}>
           {best ? <span className={ui.pillAccent}>{ja ? "条件に最も近い候補" : "Best match"}</span> : null}
-          {tier ? <span className={ui.pill}>{ja ? ({ "Screen and voice": "画面・音声", "Status screen": "状態表示", "Linux box": "Linux 端末", "voice-ui": "音声操作", "voice-satellite": "音声端末" }[tier] ?? tier) : tier}</span> : null}
+          {tier ? <span className={ui.pill}>{tier}</span> : null}
           {pick.within_budget === true ? <span className={ui.pillOk}>{ja ? "予算内" : "Within budget"}</span> : null}
           {pick.within_budget === false ? <span className={ui.pillWarn}>{ja ? "予算超過" : "Over budget"}</span> : null}
+          {pick.fits_size === false && <span className={ui.pillWarn} data-placement-gap="">
+            {ja ? "設置場所が合いません" : "Placement mismatch"}
+          </span>}
           <StockPill stock={pick.stock} deviceId={pick.device_id} ja={ja} />
           {ja && difficulty ? <span className={ui.pill}>{{ green: "初級", blue: "中級", black: "上級" }[difficulty.level]}</span> : <DifficultyBadge difficulty={difficulty} />}
         </div>

@@ -71,7 +71,7 @@ export const IDEA_QUESTIONS: ReadonlyArray<IdeaQuestion> = [
     options: [
       { value: "voice", label: "Talk to it", chip: "Talk to it" },
       { value: "touch", label: "Touch screen", chip: "Touch screen" },
-      { value: "light-button", label: "Light and button", chip: "Light and button" },
+      { value: "light-button", label: "Home network", chip: "Home network" },
     ],
   },
   {
@@ -87,9 +87,9 @@ export const IDEA_QUESTIONS: ReadonlyArray<IdeaQuestion> = [
     id: "budget",
     question: "Budget",
     options: [
-      { value: "25", label: "Under $25", chip: "Under $25" },
-      { value: "50", label: "Under $50", chip: "Under $50" },
-      { value: "100", label: "Under $100", chip: "Under $100" },
+      { value: "25", label: "Up to $25", chip: "Up to $25" },
+      { value: "50", label: "Up to $50", chip: "Up to $50" },
+      { value: "100", label: "Up to $100", chip: "Up to $100" },
       { value: "none", label: "No limit", chip: "No budget limit" },
     ],
   },

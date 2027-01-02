@@ -208,7 +208,7 @@ describe("idea helpers", () => {
 
   it("labels answers like the planner chips", () => {
     expect(answerChips({ size: "wall", interaction: "touch", sensing: "air-quality", budget: "25" }))
-      .toEqual(["Wall or fridge", "Touch screen", "Air quality", "Under $25"]);
+      .toEqual(["Wall or fridge", "Touch screen", "Air quality", "Up to $25"]);
   });
 });
 

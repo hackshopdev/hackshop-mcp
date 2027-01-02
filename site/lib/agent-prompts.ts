@@ -109,7 +109,7 @@ export function buildWithAgentPrompt(input: {
   return (
     `Help me build ${gadget}.${idea} ` +
       `1. Read ${planUrl}. ` +
-      "2. Ask me 2 to 4 short questions: where it will live, how I'll use it (talk, touch, or light and button), " +
+      "2. Ask me 2 to 4 short questions: where it will live, how I'll use it (voice, touch, or home network), " +
       "whether it should sense the room, and my budget. Skip anything I've already told you. " +
       `${pick} ` +
       `4. List each part with a seller link, its price and the total.${need} ` +

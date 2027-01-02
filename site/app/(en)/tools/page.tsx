@@ -32,7 +32,7 @@ const FAQ: FaqItem[] = [
   {
     question: "I'm new to this. Where should I start?",
     answer:
-      "Start with the board picker. It asks where the gadget will live, how you'll use it, whether it should sense the room and your budget, then suggests three boards with the steps to build one.",
+      "Start with the board picker. It asks where the gadget will live, how you'll use it, whether it should sense the room and your budget, then compares up to three boards. If none fits, you can review changes and undo them.",
   },
 ];
 
