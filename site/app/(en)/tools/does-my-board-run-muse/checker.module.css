@@ -35,6 +35,52 @@
   background: var(--hs-accent-hover);
 }
 
+.result h2 {
+  scroll-margin-top: 26px;
+}
+
+.confirm > h2 {
+  margin: 0;
+  font-size: clamp(21px, 3.4vw, 28px);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.confirm > p,
+.confirm .revision,
+.confirm .matches,
+.revision p {
+  margin: 0;
+}
+
+.marking {
+  display: inline-block;
+  white-space: nowrap;
+  color: var(--hs-accent-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.revision {
+  margin: 10px 0;
+  line-height: 1.6;
+  color: var(--hs-text);
+}
+
+.revision > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+
+.revision a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--hs-accent-text);
+}
+
 .matches {
   display: grid;
   gap: 6px;
@@ -113,7 +159,7 @@
 }
 
 .browse summary {
-  min-height: 32px;
+  min-height: 44px;
   color: var(--text);
   font-weight: 700;
   cursor: pointer;
@@ -140,7 +186,9 @@
 }
 
 .browseItem {
-  min-height: 36px;
+  min-height: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   padding: 6px 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -329,6 +377,21 @@
 .secondaryLink:hover {
   border-color: var(--hs-line-strong);
   text-decoration: none;
+}
+
+@media (max-width: 520px) {
+  .searchRow {
+    flex-direction: column;
+  }
+
+  .searchRow input,
+  .checkButton {
+    width: 100%;
+  }
+
+  .result.confirm {
+    gap: 12px;
+  }
 }
 
 @media (max-width: 640px) {

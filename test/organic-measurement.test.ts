@@ -145,6 +145,30 @@ it.each([
   expect(address(path)).toBe("https://www.hackshop.dev" + expected);
 });
 
+it("classifies a QA entry before hydration even when PostHog is unavailable", async () => {
+  const win = browser("/ja/tools/does-my-board-run-muse?q=K150&qa=1");
+  const dict = new Map<string, string>();
+  Object.assign(win, { sessionStorage: { setItem: (k: string, v: string) => dict.set(k, v), getItem: (k: string) => dict.get(k) } });
+  vi.stubEnv("NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN", "");
+  await import("../site/instrumentation-client");
+  win.location.search = "?board=sticks3";
+  track("board_checker_result_viewed", { status: "supported", entry: "link" });
+  expect(win.gtag).not.toHaveBeenCalled();
+  expect(dict.get("hackshop:qa")).toBe("1");
+});
+
+it("keeps QA in this document when storage is blocked without affecting another tab", () => {
+  const win = browser("/tools/does-my-board-run-muse?board=sticks3&pb_traffic_type=qa");
+  Object.defineProperty(win, "sessionStorage", { get: () => { throw new Error("blocked"); } });
+  expect(privacy.isQaSession()).toBe(true);
+  win.location.search = "";
+  track("plan_preview_clicked");
+  expect(win.gtag).not.toHaveBeenCalled();
+  const regular = browser("/tools/does-my-board-run-muse?board=sticks3");
+  track("plan_preview_clicked");
+  expect(regular.gtag).toHaveBeenCalledOnce();
+});
+
 it("keeps QA classification in this tab when internal navigation strips the marker", () => {
   const win = browser("/?pb_traffic_type=qa");
   const dict = new Map<string,string>();

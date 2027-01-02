@@ -6,7 +6,7 @@ type Locale = "en" | "ja";
 
 // A directory is much taller than a viewport. Require a positive intersection
 // rather than a percentage of the entire list, and never count a background tab.
-function onceVisible(element: HTMLElement, threshold: number, seen: () => void) {
+export function onceVisible(element: HTMLElement, threshold: number, seen: () => void) {
   let stopped = false;
   let visible = false;
   if (typeof IntersectionObserver === "undefined") return () => {};

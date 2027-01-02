@@ -3,7 +3,9 @@ import { acquisition, canMeasure, filterBrowserCapture, safeReferrer } from "./l
 
 const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN?.trim();
 
-if (token && canMeasure()) {
+// Check the entry URL before hydration can remove a QA marker. The GA
+// integration and first-party actions also need this if PostHog is absent.
+if (canMeasure() && token) {
   posthog.init(token, {
     api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
     ui_host: "https://us.posthog.com",

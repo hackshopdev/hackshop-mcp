@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
 import { track } from "@/lib/analytics";
+import { isQaSession } from "@/lib/analytics-context";
+import { onceVisible } from "@/lib/ui/directory-metrics";
+import { earlierStickC } from "@/lib/core/directory-terms";
 import {
   BOARDS,
   SDK_DEVICES_README_URL,
@@ -12,6 +15,7 @@ import {
   STATUS_LABEL,
   UNKNOWN_BOARD_CHECKS,
   boardById,
+  boardMarking,
   normalize,
   searchBoards,
   sureMatch,
@@ -55,6 +59,36 @@ const STATUS_CLASS: Record<SupportStatus, string> = {
   "not-listed": styles.statusNotListed ?? "",
 };
 
+function entryLabel(entry: BoardEntry) {
+  const code = boardMarking(entry);
+  return code ? <>{entry.name} <strong className={styles.marking}>{code}</strong></> : entry.name;
+}
+
+function RevisionNote({ query, ja }: { query: string; ja: boolean }) {
+  const old = earlierStickC(query);
+  const text = normalize(query).replace(/\s+/g, "").replace(/^m5stack/, "");
+  const stick = text.includes("stickc") || text.includes("k016");
+  const card = /cardputer|カードピューター|k132/.test(text);
+  if (!stick && !card) return null;
+  const prefix = "https://docs.m5stack.com/" + (ja ? "ja" : "en") + "/core/";
+  return <div className={styles.revision} data-testid="checker-revision">
+    {stick ? <>
+      <p>{ja
+        ? "Plus2の手順はK016-P2専用です。K016-CやK016-Pには使わないでください。"
+        : "Use the Plus2 instructions only for K016-P2. Do not use them for K016-C or K016-P."}</p>
+      <div>
+        {(!old || old.code === "K016-C") && <a href={prefix + "StickC"} data-shop-reference="true">StickC · K016-C</a>}
+        {(!old || old.code === "K016-P") && <a href={prefix + "StickC-Plus"} data-shop-reference="true">StickC Plus · K016-P</a>}
+      </div>
+    </> : <>
+      <p>{ja
+        ? "本体の型番を確認します。初代K132にはADVやv1.1の手順を使わないでください。"
+        : "Read the full code on your board. The original K132 does not use the ADV or v1.1 instructions."}</p>
+      <div><a href={prefix + "Cardputer"} data-shop-reference="true">Cardputer · K132</a></div>
+    </>}
+  </div>;
+}
+
 export function BoardChecker({
   links,
   sdkBoards = NO_BOARDS,
@@ -71,6 +105,7 @@ export function BoardChecker({
   const [selection, setSelection] = useState<Selection>(null);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const focusResult = useRef(false);
+  const fromLink = useRef(false);
   const inputId = useId();
   const listId = useId();
 
@@ -78,6 +113,8 @@ export function BoardChecker({
 
   const syncUrl = (params: Record<string, string>) => {
     try {
+      // A client-side link can introduce the marker after initial hydration.
+      isQaSession();
       const search = new URLSearchParams(params).toString();
       window.history.replaceState(null, "", `${window.location.pathname}${search ? `?${search}` : ""}`);
     } catch {
@@ -86,16 +123,18 @@ export function BoardChecker({
   };
 
   const pick = (entry: CheckerEntry) => {
+    fromLink.current = false;
     setSelection({ kind: "board", entry });
     setQuery(entry.name);
     syncUrl({ board: entry.id });
     focusResult.current = true;
-    track("tool_result_shown", { tool: "board_checker", status: entry.status });
+    track("tool_result_shown", { tool: "board_checker", locale, status: entry.status });
   };
 
   const submit = () => {
     const text = query.trim();
     if (!text) return;
+    fromLink.current = false;
     const sure = sureMatch(text, boards);
     if (sure) {
       pick(sure);
@@ -103,15 +142,15 @@ export function BoardChecker({
     }
     if (matches.length > 0) {
       setSelection({ kind: "choose", query: text });
-      syncUrl({ q: text });
+      syncUrl({});
       focusResult.current = true;
-      track("tool_result_shown", { tool: "board_checker", status: "choose" });
+      track("tool_result_shown", { tool: "board_checker", locale, status: "choose" });
       return;
     }
     setSelection({ kind: "unknown", query: text });
-    syncUrl({ q: text });
+    syncUrl({});
     focusResult.current = true;
-    track("tool_result_shown", { tool: "board_checker", status: "unknown" });
+    track("tool_result_shown", { tool: "board_checker", locale, status: "unknown" });
   };
 
   useEffect(() => {
@@ -119,18 +158,23 @@ export function BoardChecker({
       const params = new URLSearchParams(window.location.search);
       const fromId = boardById(params.get("board"), boards);
       if (fromId) {
+        fromLink.current = true;
+        if (params.has("q")) syncUrl({ board: fromId.id });
         setSelection({ kind: "board", entry: fromId });
         setQuery(fromId.name);
         return;
       }
       const q = params.get("q")?.trim();
+      // Honor older links, then leave only a confirmed public board ID in history.
       if (q) {
+        fromLink.current = true;
         setQuery(q);
         const sure = sureMatch(q, boards);
+        syncUrl(sure ? { board: sure.id } : {});
         setSelection(sure
           ? { kind: "board", entry: sure }
           : { kind: searchBoards(q, boards).length > 0 ? "choose" : "unknown", query: q });
-      }
+      } else if (params.has("q") || params.has("board")) syncUrl({});
     } catch {
       // ignore malformed URLs
     }
@@ -139,8 +183,26 @@ export function BoardChecker({
   useEffect(() => {
     if (!focusResult.current) return;
     focusResult.current = false;
-    headingRef.current?.focus();
+    const heading = headingRef.current;
+    if (!heading) return;
+    heading.focus({ preventScroll: true });
+    // The list of similar boards can fill the screen on a phone.
+    // Only move the page after someone explicitly submits or picks a model.
+    const { top } = heading.getBoundingClientRect();
+    if (top < 84 || top > window.innerHeight * 0.30) {
+      heading.scrollIntoView({ block: "start", behavior: "instant" });
+    }
   }, [selection]);
+
+  useEffect(() => {
+    const heading = headingRef.current;
+    if (!heading || !selection) return;
+    const status = selection.kind === "board" ? selection.entry.status : selection.kind;
+    const entry = fromLink.current ? "link" : "selection";
+    return onceVisible(heading, 0.5, () => {
+      track("board_checker_result_viewed", { locale, status, entry });
+    });
+  }, [selection, locale]);
 
   const showList = query.trim() !== "" && (selection === null || (selection.kind === "board" ? selection.entry.name !== query : selection.query !== query));
 
@@ -163,9 +225,10 @@ export function BoardChecker({
               id={inputId}
               className={shared.textInput}
               type="search"
+              data-private=""
               autoComplete="off"
               spellCheck={false}
-              placeholder={ja ? "例：ラズパイ５、スタックチャン" : "e.g. SenseCAP Watcher, StickS3, Raspberry Pi 4"}
+              placeholder={ja ? "ラズパイ5、スタックチャン" : "e.g. Raspberry Pi 4, K150"}
               value={query}
               onChange={(event) => {
                 // Never leave a different model's install command visible while editing.
@@ -182,6 +245,9 @@ export function BoardChecker({
           <p className={shared.hint} id={`${inputId}-hint`}>
             {ja ? "機種名や型番を入力して候補を選びます。Zero W と Zero 2 W、3B と 3B+ などの違いにご注意ください。" : "Type a name, model or chip. Press Enter or pick the exact revision, including any + or W suffix."}
           </p>
+          <p className={shared.hint}>{ja
+            ? "箱の型番でも探せます（K150、C152、K016-P2など）。"
+            : "You can also use the code on the box, such as K150, C152 or K016-P2."}</p>
         </form>
 
         <div id={listId}>
@@ -191,7 +257,7 @@ export function BoardChecker({
                 {matches.map((entry) => (
                   <li key={entry.id}>
                     <button type="button" className={styles.match} onClick={() => pick(entry)}>
-                      <span>{entry.name}</span>
+                      <span>{entryLabel(entry)}</span>
                       <span className={`${styles.status} ${STATUS_CLASS[entry.status]}`}>{ja ? statusNames[entry.status] : STATUS_LABEL[entry.status]}</span>
                     </button>
                   </li>
@@ -216,7 +282,7 @@ export function BoardChecker({
                   {entries.map((entry) => (
                     <li key={entry.id}>
                       <button type="button" className={styles.browseItem} onClick={() => pick(entry)}>
-                        {entry.name}
+                        {entryLabel(entry)}
                       </button>
                     </li>
                   ))}
@@ -232,14 +298,15 @@ export function BoardChecker({
           <BoardResult entry={selection.entry} links={links[selection.entry.id] ?? []} headingRef={headingRef} locale={locale} />
         ) : null}
         {selection?.kind === "choose" && selection.query === query.trim() ? (
-          <article className={styles.result} data-testid="checker-choose">
-            <h2 ref={headingRef} tabIndex={-1}>{ja ? `「${selection.query}」に近いボード` : `Which one is it? “${selection.query}” isn’t an exact match.`}</h2>
-            <p>{ja ? "次の中にお使いのボードがあれば選んでください。なければ、正確な型番を入力してください。名前が似ていても、Muse が動くとは限りません。" : "Pick yours if it’s here. If it isn’t, type the full model name; a similar name doesn’t mean Muse runs on it."}</p>
+          <article className={`${styles.result} ${styles.confirm}`} data-testid="checker-choose">
+            <h2 ref={headingRef} tabIndex={-1}>{ja ? "型番の末尾まで確認してください" : "Which revision do you have?"}</h2>
+            <RevisionNote query={selection.query} ja={ja} />
+            <p>{ja ? "機種が一致するときだけ選んでください。" : "Choose a board only if the model and revision match."}</p>
             <ul className={styles.matches} aria-label={ja ? "近いボード" : "Close matches"}>
               {matches.map((entry) => (
                 <li key={entry.id}>
                   <button type="button" className={styles.match} onClick={() => pick(entry)}>
-                    <span>{entry.name}</span>
+                    <span>{entryLabel(entry)}</span>
                     <span className={`${styles.status} ${STATUS_CLASS[entry.status]}`}>{ja ? statusNames[entry.status] : STATUS_LABEL[entry.status]}</span>
                   </button>
                 </li>
@@ -378,6 +445,7 @@ export function BoardResult({
           {ja ? statusNames[entry.status] : STATUS_LABEL[entry.status]}
         </span>
         <h2 ref={headingRef} tabIndex={-1}>{entry.name}</h2>
+        {boardMarking(entry) && <p className={styles.specs}>{ja ? "型番 " : "Model "}<strong>{boardMarking(entry)}</strong></p>}
         {!ja && <p className={styles.verdict}>{entry.verdict}</p>}
         {entry.chip || entry.display || entry.memory ? (
           <p className={styles.specs}>{[entry.chip, entry.display, entry.memory].filter(Boolean).join(" · ")}</p>
@@ -463,9 +531,11 @@ function UnknownResult({
   ja: boolean;
 }) {
   const pi = normalize(query).startsWith("raspberry pi");
-  if (pi || ja) return <article className={styles.result} data-testid="checker-result">
+  const specific = /stickc|cardputer|カードピューター|k016|k132|k150|k151|c152/.test(normalize(query).replace(/\s+/g, ""));
+  if (pi || ja || specific) return <article className={styles.result} data-testid="checker-result">
     <div className={styles.resultHead}>
-      <h2 ref={headingRef} tabIndex={-1}>{ja ? `「${query}」は一覧にありません` : `No exact listing for “${query}”`}</h2>
+      <h2 ref={headingRef} tabIndex={-1}>{ja ? "該当する機種は一覧にありません" : "No exact listing"}</h2>
+      <RevisionNote query={query} ja={ja} />
       <p>{ja
         ? "基板に印刷された機種名と型番を末尾まで確認し、もう一度検索してください。別の機種の手順は使わないでください。"
         : "Check the full model and suffix printed on your board. Only use instructions that match your model."}</p>
@@ -477,11 +547,10 @@ function UnknownResult({
       <div className={styles.resultHead}>
         <span className={`${styles.status} ${styles.statusLarge} ${styles.statusNotListed}`}>Not listed</span>
         <h2 ref={headingRef} tabIndex={-1}>
-          {query}
+          No exact listing
         </h2>
         <p className={styles.verdict}>
-          That name isn&apos;t on the Muse SDK board lists. It may still work if it&apos;s close to a listed board.
-          Check these:
+          Check the exact name and revision on your board. Don’t use a similar model’s firmware.
         </p>
       </div>
       <UnknownChecks />
