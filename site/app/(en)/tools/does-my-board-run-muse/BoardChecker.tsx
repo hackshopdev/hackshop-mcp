@@ -278,6 +278,9 @@ function LinuxSetup({ entry, locale }: { entry: BoardEntry; locale: "en" | "ja" 
     <p>{ja
       ? "ペアリングが始まったら、10 分以内に Muse アプリでコミュニティデバイスを許可し、端末に表示された名前を選びます。接続後、まずは稼働時間を聞いてみましょう。"
       : "When pairing opens, allow community devices in the Muse app and choose the displayed name within 10 minutes. Ask Muse for the machine’s uptime to check the connection."}</p>
+    <p><Link href={(ja ? "/ja" : "") + "/muse#pairing-linux"}>
+      {ja ? "10 分を過ぎたらもう一度ペアリングする" : "Reopen pairing after the 10-minute window"}
+    </Link></p>
   </section>;
 }
 
@@ -345,6 +348,9 @@ function FirmwareSetup({ entry, warning, locale }: {
       <h3>{c5 ? (ja ? "初回設定後の再ビルド" : "Rebuild after C5 setup") : (ja ? "ビルドコマンド" : "Build command")}</h3>
       <CopyCommand command={entry.build} locale={locale} label="build command" />
     </div>}
+    {esp32 && <p><Link href={(ja ? "/ja" : "") + "/muse#pairing"}>
+      {ja ? "書き込み後のペアリングとランプの見方" : "Read the status light and pair after flashing"}
+    </Link></p>}
   </section>;
 }
 

@@ -37,6 +37,11 @@ export interface Template {
     | "agents";
 }
 
+export const VIABILITY_LABELS = {
+  en: { verified: "Community documented", official: "Official SDK", iffy: "Works with caveats", experimental: "Experimental" },
+  ja: { verified: "製作資料あり", official: "公式 SDK 対応", iffy: "条件あり", experimental: "試作案" },
+};
+
 export const TEMPLATES: Template[] = [
   // ─── AI AGENT GADGETS ─────────────────────────────────────────────────
   {
