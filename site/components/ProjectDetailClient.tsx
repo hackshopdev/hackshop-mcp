@@ -1,7 +1,7 @@
 "use client";
 
 import { BuildElsewhere } from "./BuildElsewhere";
-import { modelReferenceLabel } from "@/lib/build-guide";
+import { modelReferenceLabel, pairingPath } from "@/lib/build-guide";
 import { ProjectTitle } from "./ProjectTitle";
 import { BuildProgress } from "./BuildProgress";
 import { BuildOutcome } from "./BuildOutcome";
@@ -300,9 +300,9 @@ function ProjectEditor({ id, auth, openedId }: {
                   {step.links.map((link) => (
                     <a
                       className={styles.smallButton}
-                      href={link.url}
+                      href={pairingPath(link.url, "en") ?? link.url}
                       key={`${link.label}-${link.url}`}
-                      target="_blank"
+                      target={pairingPath(link.url, "en") ? undefined : "_blank"}
                       rel="noreferrer"
                     >
                       {step.id === "research" ? modelReferenceLabel(link) : link.label}

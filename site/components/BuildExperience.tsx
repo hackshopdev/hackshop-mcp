@@ -5,7 +5,7 @@ import { WaveshareModelCheck, waveshareModel } from "./WaveshareModelCheck";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import type { BuildPlan, BuildPlanPart, BuildPlanStep } from "@/lib/build-plan/types";
-import { buildGuide, guideEffort, modelReferenceLabel } from "@/lib/build-guide";
+import { buildGuide, guideEffort, modelReferenceLabel, pairingPath } from "@/lib/build-guide";
 import { track } from "@/lib/analytics";
 import { shoppingListText } from "@/lib/projects/build";
 import { sellerCapacity, sellerSelection } from "@/lib/store-links";
@@ -335,7 +335,7 @@ function StepCard({
       {step.links.length > 0 && step.id !== "print" && step.id !== "parts" ? (
         <div className={styles.linkRow}>
           {step.links.map((link) => (
-            <a className={styles.smallButton} href={link.url} key={`${link.label}-${link.url}`}>
+            <a className={styles.smallButton} href={pairingPath(link.url, "en") ?? link.url} key={`${link.label}-${link.url}`}>
               {step.id === "research" ? modelReferenceLabel(link) : link.label}
             </a>
           ))}
