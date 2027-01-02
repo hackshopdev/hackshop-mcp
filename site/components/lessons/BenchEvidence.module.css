@@ -123,7 +123,26 @@
 .actions button { padding: 0; font-family: inherit; background: none; border: 0; cursor: pointer; }
 .actions button + button { color: var(--hs-soft); }
 .result { display: block; color: #b1e8be; font-size: 1.05rem; font-weight: 540; padding-top: 10px; border-top: 1px solid var(--hs-line); font-variant-numeric: tabular-nums; }
+.result > strong { display: block; }
+.result > span { display: block; margin-top: 8px; color: var(--hs-text); }
 .form .disclosure { margin-top: 6px; }
+.reference {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 14px;
+  margin-top: 12px;
+  padding: 12px;
+  border-inline-start: 3px solid var(--hs-accent-text);
+  border-radius: 4px;
+  background: var(--hs-bg);
+  font-variant-numeric: tabular-nums;
+}
+.reference p { flex: 1 0 100%; }
+.form { scroll-margin-block-start: 92px; }
+.form input:focus-visible, .actions button:focus-visible { outline: 2px solid var(--hs-accent-text); outline-offset: 3px; }
+.actions button { min-height: 44px; line-height: 1.45; }
+
 @media (max-width: 720px) {
   .notes, .battery .notes { grid-template-columns: minmax(0,1fr); margin-top: 20px; gap: 12px; }
   .notes > div + div { border: none; border-top: 1px solid var(--hs-line); padding: 16px 0 0; }

@@ -8,9 +8,9 @@ export const guideShortcuts = new Map<string, Shortcuts>([
   ["/ja/resources/muse-battery-shouhi", {
     guide: "battery", title: "どの電池が気になりますか？",
     links: [
+      { choice: "phone", href: "#phone", text: "スマホのMuseアプリ" },
       { choice: "charm", href: "#charm", text: "純正のMuse Charm" },
       { choice: "diy", href: "#diy", text: "自作ボード" },
-      { choice: "phone", href: "#phone", text: "スマホ" },
       { choice: "usb", href: "#start-here-end", text: "USB給電で作る" },
       { choice: "charm_guide", href: "/ja/resources/muse-charm-jisaku", text: "Muse Charm風の端末を自作（1.75C）→" },
       charm,
