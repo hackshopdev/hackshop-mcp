@@ -139,6 +139,7 @@ export function sellerClick(href: string, pathname: string, device?: string | nu
 const KIT_PARTS = new Set(["usb-c-data-cable", "cp2102-usb-uart-adapter"]);
 
 export function sellerOffer(element: AttributeReader, pathname: string): Properties | null {
+  if (element.getAttribute("data-shop-reference") === "true") return null;
   const href = element.getAttribute("href") ?? "";
   const device = element.getAttribute("data-shop-device");
   const part = element.getAttribute("data-shop-part");
@@ -158,7 +159,7 @@ export function sellerOffer(element: AttributeReader, pathname: string): Propert
 }
 
 const PLAN_PREVIEWS = new Set([
-  "top", "end", "planner", "model", "gallery", "gallery_inspector", "gadget_wall", "device", "new", "template", "board_checker",
+  "top", "end", "planner", "model", "gallery", "gallery_inspector", "gadget_wall", "device", "new", "template", "muse_template", "board_checker",
 ]);
 
 /** The public plan preview can be useful even if a visitor never saves a project. */

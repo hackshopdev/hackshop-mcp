@@ -1,24 +1,23 @@
 import { withStock } from "@/lib/ui/stock";
 import Link from "next/link";
-import { CardList, Fold } from "@/components/catalogue/Catalogue";
+import { Fold } from "@/components/catalogue/Catalogue";
 import catalogue from "@/components/catalogue/catalogue.module.css";
 import { HashOpen } from "@/components/catalogue/HashOpen";
 import { DifficultyLegend } from "@/components/DifficultyBadge";
 import { GadgetPlanner } from "@/components/GadgetPlanner";
 import { BoardCard, BoardTable, boardTotals } from "@/components/muse/BoardCompare";
 import { SdkBoardIndex } from "@/components/muse/SdkBoardIndex";
-import { ProductTile } from "@/components/ProductTile";
+import { MuseIdeas } from "@/components/muse/MuseIdeas";
+import { MuseSource } from "@/components/muse/MuseSource";
+import { PairingHelp } from "@/components/muse/PairingHelp";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { StartBuildButton } from "@/components/StartBuildButton";
 import { TellMyAgent } from "@/components/TellMyAgent";
 import ui from "@/components/ui.module.css";
 import { GENERAL_AGENT_PROMPT } from "@/lib/agent-prompts";
 import { boardPath } from "@/lib/board-slugs";
-import { hasImage } from "@/lib/image-sources";
 import { boardsForDisplay, getMusePageData, type MuseBoardRow } from "@/lib/muse-page";
 import { pageMetadata } from "@/lib/page-metadata";
-import { TEMPLATES } from "@/lib/templates";
 import { difficultyMap } from "@/lib/ui/difficulty";
 import { humanNote } from "@/lib/ui/labels";
 import styles from "./muse.module.css";
@@ -39,7 +38,6 @@ export const dynamic = "force-static";
 export default function MusePage() {
   const data = getMusePageData();
   const boards = boardsForDisplay(data.esp32.boards);
-  const museTemplates = TEMPLATES.filter((template) => template.category === "agents");
   const services = fabricationServices(data.esp32.boards);
   const totals = boardTotals(boards);
   const jsonLd = [
@@ -91,6 +89,10 @@ export default function MusePage() {
             <a className={ui.btnSecondary} href="#start">
               Help me pick one
             </a>
+          </div>
+          <div className={catalogue.links}>
+            <a href="#templates">See gadget ideas</a>
+            <a href="#pairing">Get pairing help</a>
           </div>
           <p className={catalogue.note}>
             Muse Gadgets launched {formatHumanDate(data.esp32.platform.launched)}. Last verified{" "}
@@ -148,47 +150,8 @@ export default function MusePage() {
           </div>
         </section>
 
-        <section className={catalogue.section} aria-labelledby="templates">
-          <div className={catalogue.head}>
-            <h2 id="templates">Gadget ideas</h2>
-          </div>
-          <CardList
-            label="Gadget ideas"
-            first={3}
-            cards={museTemplates.map((template) => (
-              <article className={catalogue.card} key={template.slug}>
-                {template.device_id ? (
-                  <ProductTile
-                    deviceId={template.device_id}
-                    name={template.title}
-                    hasPhoto={hasImage(template.device_id)}
-                    className={catalogue.thumb}
-                    alt=""
-                    sizes="92px"
-                  />
-                ) : (
-                  <span className={catalogue.thumb} />
-                )}
-                <div className={catalogue.body}>
-                  <h3 className={catalogue.title}>{template.title}</h3>
-                  <p className={catalogue.meta}>{viabilityLabel(template.viability)}</p>
-                </div>
-                <p className={styles.blurb}>{template.blurb}</p>
-                {template.device_id ? (
-                  <div className={catalogue.cardButtons}>
-                    <StartBuildButton
-                      className={ui.btnSecondary}
-                      deviceId={template.device_id}
-                      idea={template.prompt}
-                      source="muse_template"
-                      label="Start this build"
-                    />
-                  </div>
-                ) : null}
-              </article>
-            ))}
-          />
-        </section>
+        <MuseIdeas locale="en" />
+        <PairingHelp locale="en" />
 
         <section className={catalogue.section} aria-labelledby="reference">
           <div className={catalogue.head}>
@@ -215,6 +178,7 @@ export default function MusePage() {
                   <li key={step}>{step}</li>
                 ))}
               </ol>
+              <p><a href="#pairing">Check a status light or reopen Linux pairing</a></p>
               <h3>Ask an agent to check your board</h3>
               <p>
                 <a href="https://github.com/meta/muse-gadget-sdk/blob/main/esp32/README.md#get-going-with-muse-code"
@@ -236,7 +200,7 @@ export default function MusePage() {
                   </li>
                 ))}
               </ul>
-              <h3>Revive an old mini PC</h3>
+              <h3 id="linux-possible">Revive an old mini PC</h3>
               <ul>
                 {data.linux.possibleBoards.map((row) => (
                   <li key={row.device.id}>
@@ -303,7 +267,7 @@ export default function MusePage() {
               <ul className={styles.sources}>
                 {data.sources.map((source) => (
                   <li key={source}>
-                    <a href={source}>{source}</a>
+                    <MuseSource url={source} locale="en" boards={data.esp32.boards} />
                   </li>
                 ))}
               </ul>
@@ -327,13 +291,6 @@ export default function MusePage() {
       <SiteFooter />
     </main>
   );
-}
-
-function viabilityLabel(viability: string): string {
-  if (viability === "official") return "Official SDK";
-  if (viability === "verified") return "Community verified";
-  if (viability === "iffy") return "Works with caveats";
-  return "Experimental";
 }
 
 function fabricationServices(rows: MuseBoardRow[]) {

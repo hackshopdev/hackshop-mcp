@@ -13,6 +13,7 @@ import { useProjectSave } from "@/lib/ui/use-project-save";
 export function StartBuildButton({
   deviceId,
   idea,
+  templateTranslation,
   projectName,
   source,
   entrySurface,
@@ -25,6 +26,8 @@ export function StartBuildButton({
 }: {
   deviceId: string;
   idea?: string;
+  /** The other locale's preset for the same template, never a visitor's own draft. */
+  templateTranslation?: string;
   projectName?: string;
   source: string;
   /** A visitor can save the same project directly from another surface. */
@@ -70,7 +73,7 @@ export function StartBuildButton({
       }
       // Check only after an explicit start. Don't load personal content onto public pages.
       if (!separate && !signedIn) {
-        const match = matchingBuild(listLocalProjects(null), { plan, source, idea });
+        const match = matchingBuild(listLocalProjects(null), { plan, source, idea, templateTranslation });
         if (match) {
           setStatus(match);
           track("build_resume_offered", { locale: language });
@@ -79,6 +82,9 @@ export function StartBuildButton({
       }
       track("build_started", { device_id: deviceId, cta_surface: entrySurface ?? source });
       const project = createProjectFromPlan({ plan, idea, source });
+      if (!japanese && !plan.useCase && projectName && (source === "template" || source === "muse_template")) {
+        project.title = projectName.slice(0, 120);
+      }
       if (japanese && !plan.useCase) project.title = `製作：${projectName ?? plan.name}`.slice(0, 120);
       reason = "storage_unavailable";
       const result = await save(project);

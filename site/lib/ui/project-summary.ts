@@ -91,13 +91,22 @@ const hardwareSurfaces = new Set([
  * between different uses of the same board or surface a cached account copy. */
 export function matchingBuild(
   projects: readonly Project[],
-  { plan, source, idea }: { plan: ProjectBuildPlan; source: string; idea?: string },
+  { plan, source, idea, templateTranslation }: {
+    plan: ProjectBuildPlan;
+    source: string;
+    idea?: string;
+    templateTranslation?: string;
+  },
 ) {
   if (!source || (idea?.length ?? 0) > 2000) return null;
-  const origin = (value: string) => value.slice(0, 40).replace(/^start_(top|end):/, "guide:");
+  const origin = (value: string) => value === "muse_template"
+    ? "template"
+    : value.slice(0, 40).replace(/^start_(top|end):/, "guide:");
+  const template = origin(source) === "template" && !!idea;
   // A repeat start can happen in another language or from an older draft
   // with no seeded idea. Never treat a person's own text as a default.
   const matchesIdea = (value: string) => value === (idea ?? "") ||
+    (template && !!templateTranslation && value === templateTranslation) ||
     (!idea && plan.useCase?.source === source && plan.useCase.defaultGoals.includes(value));
   const project = projects
     .filter(row => !row.synced && row.status !== "done" &&

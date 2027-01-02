@@ -3,7 +3,8 @@ import { ProductTile } from "@/components/ProductTile";
 import { StartBuildButton } from "@/components/StartBuildButton";
 import { deviceNameFor } from "@/lib/build-plan-data";
 import { embodimentRecipe } from "@/lib/embodiment-recipes";
-import { TEMPLATES, TEMPLATE_CATEGORIES, TEMPLATE_COUNT, type Template } from "@/lib/templates";
+import { TEMPLATES, TEMPLATE_CATEGORIES, TEMPLATE_COUNT, VIABILITY_LABELS, type Template } from "@/lib/templates";
+import { japaneseCopy as japaneseTemplate } from "@/lib/japanese/template-copy";
 import { templatePicture } from "@/lib/template-pictures";
 import { formatUsdRange } from "@/lib/tools/sources";
 import { plannerHref, type IntakeAnswers } from "@/lib/ui/intake";
@@ -20,11 +21,6 @@ const JAPANESE_CATEGORIES: typeof TEMPLATE_CATEGORIES = {
   network: "ネットワーク",
   compute: "PC・自宅サーバー",
   retro: "レトロゲーム",
-};
-
-const LABELS = {
-  en: { verified: "Community documented", official: "Official SDK", iffy: "Works with caveats", experimental: "Experimental" },
-  ja: { verified: "製作資料あり", official: "公式 SDK 対応", iffy: "条件あり", experimental: "試作案" },
 };
 
 const RELATED: Record<string, { path: string; en: string; ja: string }> = {
@@ -55,7 +51,7 @@ function ProjectCard({ t, japaneseCopy }: { t: Template } & Props) {
   const to = t.est_setup_hours_max;
   const agent = t.category === "agents";
   const save = ja ? "この工作を保存" : "Start this build";
-  const viability = LABELS[locale][t.viability];
+  const viability = VIABILITY_LABELS[locale][t.viability];
 
   return (
     <article id={t.slug} tabIndex={-1} className={styles.card} data-template-id={t.slug} data-template-device={picture}>
@@ -94,6 +90,7 @@ function ProjectCard({ t, japaneseCopy }: { t: Template } & Props) {
           {t.device_id && <StartBuildButton
             deviceId={t.device_id}
             idea={plan.idea}
+            templateTranslation={ja ? t.prompt : japaneseTemplate(t.slug)?.plan?.idea}
             projectName={title}
             locale={locale}
             source="template"
