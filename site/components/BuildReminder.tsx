@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
+import { observeGuide } from "./use-cases/GuideTracking";
 import type { Project } from "@/lib/projects/types";
 import { rememberReminder, reminderFor, watchReminder, type ReminderRecord, type ReminderStatus } from "@/lib/reminders/client";
 import { guideSource } from "@/lib/reminders/request";
@@ -10,7 +11,8 @@ import styles from "./BuildReminder.module.css";
 
 const COPY = {
   en: {
-    title: "Get reminders for this build",
+    title: "Email reminders",
+    invite: "Set up email reminders",
     body: "We'll email you the next step if the build goes quiet for about 2 days. Three emails at most, none once it's done, and you can unsubscribe any time.",
     label: "Email address for build reminders",
     button: "Email me reminders",
@@ -26,7 +28,8 @@ const COPY = {
     failed: "Couldn't send the email. Try again in a minute.",
   },
   ja: {
-    title: "続きをメールでお知らせ",
+    title: "メールでのお知らせ",
+    invite: "続きの手順をメールで受け取る",
     body: "作業が2日ほど止まったら、次の工程をメールでお知らせします。最大3回で、完成にすると止まり、いつでも配信を停止できます。",
     label: "リマインダーの送信先メールアドレス",
     button: "リマインダーを登録",
@@ -68,6 +71,7 @@ function ReminderForm({ project, stepIds, locale }: Props) {
   const doneKey = done.join(",");
   const progress = useRef<ReturnType<typeof watchReminder> | null>(null);
   const mounted = useRef(false);
+  const invite = useRef<HTMLElement>(null);
   const latest = useRef({ doneKey, finished });
 
   // Read after mount: the server can't know what this browser stores.
@@ -101,6 +105,12 @@ function ReminderForm({ project, stepIds, locale }: Props) {
     progress.current?.update(doneKey ? doneKey.split(",") : [], finished);
   }, [token, doneKey, finished, copy.offFailed]);
 
+  // An offer, opening the form, a server response and confirmation are separate.
+  const offering = !record && !finished && stepIds.length > 0;
+  useEffect(() => {
+    if (offering) return observeGuide(invite.current, () => track("build_reminder_offered", { locale }));
+  }, [locale, offering]);
+
   if (!stepIds.length || (finished && !(record && message?.error))) return null;
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -119,7 +129,9 @@ function ReminderForm({ project, stepIds, locale }: Props) {
       });
       const data = (await response.json().catch(() => ({}))) as { token?: string; to?: string; status?: ReminderStatus; error?: string };
       if (!response.ok || !data.token) {
-        const text = data.error === "invalid_email" ? copy.invalid : data.error === "rate_limited" ? copy.limited : copy.failed;
+        const reason = data.error === "invalid_email" ? "invalid" : data.error === "rate_limited" ? "limited" : "unavailable";
+        track("build_reminder_form_failed", { locale, reason });
+        const text = reason === "invalid" ? copy.invalid : reason === "limited" ? copy.limited : copy.failed;
         setMessage({ text, error: true });
         return;
       }
@@ -135,6 +147,7 @@ function ReminderForm({ project, stepIds, locale }: Props) {
       setEmail("");
       track("build_reminder_form_sent", { locale });
     } catch {
+      track("build_reminder_form_failed", { locale, reason: "network" });
       setMessage({ text: copy.failed, error: true });
     } finally {
       setBusy(false);
@@ -152,27 +165,32 @@ function ReminderForm({ project, stepIds, locale }: Props) {
   }
 
   return (
-    <section className={styles.box} aria-labelledby={`${inputId}-title`} data-testid="build-reminder">
-      <h2 id={`${inputId}-title`}>{finished ? copy.off : copy.title}</h2>
+    <section className={record ? styles.box : styles.offer} aria-labelledby={`${inputId}-title`} data-testid="build-reminder">
+      {record && <h2 id={`${inputId}-title`}>{finished ? copy.off : copy.title}</h2>}
       {record ? (
-        <div className={styles.on}>
+        <div className={styles.on} data-private="">
           {!finished && <p role="status">{status === "active" ? copy.active(record.to) : copy.pending(record.to)}</p>}
           <button type="button" className={styles.quiet} disabled={busy} onClick={() => void turnOff()}>{copy.off}</button>
         </div>
       ) : (
-        <>
-          <p>{copy.body} <Link href={locale === "ja" ? "/ja/privacy" : "/privacy"}>{copy.privacy}</Link></p>
-          <form className={styles.form} onSubmit={submit} noValidate>
-            <label className={styles.trap} aria-hidden="true">
-              Company
-              <input type="text" name="company" tabIndex={-1} autoComplete="off" value={company} onChange={(event) => setCompany(event.target.value)} />
-            </label>
-            <input type="email" name="email" required autoComplete="email" placeholder="you@example.com" aria-label={copy.label}
-              aria-describedby={message ? `${inputId}-message` : undefined}
-              value={email} disabled={busy} onChange={(event) => setEmail(event.target.value)} />
-            <button type="submit" disabled={busy}>{busy ? copy.busy : copy.button}</button>
-          </form>
-        </>
+        <details onToggle={event => {
+          if (event.currentTarget.open) track("build_reminder_expanded", { locale });
+        }}>
+          <summary ref={invite} id={`${inputId}-title`}>{copy.invite}</summary>
+          <div className={styles.fields}>
+            <p>{copy.body} <Link href={locale === "ja" ? "/ja/privacy" : "/privacy"}>{copy.privacy}</Link></p>
+            <form data-private="" className={styles.form} onSubmit={submit} noValidate>
+              <label className={styles.trap} aria-hidden="true">
+                Company
+                <input type="text" name="company" tabIndex={-1} autoComplete="off" value={company} onChange={(event) => setCompany(event.target.value)} />
+              </label>
+              <input type="email" name="email" required autoComplete="email" placeholder="you@example.com" aria-label={copy.label}
+                aria-describedby={message ? `${inputId}-message` : undefined}
+                value={email} disabled={busy} onChange={(event) => setEmail(event.target.value)} />
+              <button type="submit" disabled={busy}>{busy ? copy.busy : copy.button}</button>
+            </form>
+          </div>
+        </details>
       )}
       {message && <p id={`${inputId}-message`} role={message.error ? "alert" : "status"} className={message.error ? styles.error : undefined}>{message.text}</p>}
     </section>

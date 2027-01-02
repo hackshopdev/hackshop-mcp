@@ -211,6 +211,9 @@ function ProjectEditor({ id, auth, openedId }: {
           {" "}{useCase.goal}
         </p>}
         <BuildProgress project={project} steps={plan.steps} locale="en"
+          firstBench={bench && plan.steps[0]?.id === "bench-1" ? {
+            project: bench, onCheck: checked => update({ checklist: { ...project.checklist, "bench-1": checked } }),
+          } : undefined}
           parts={plan.parts} onPartStatus={(id, status) => update({ parts: { ...project.parts, [id]: status } })}
           onPartsReady={parts => update({ checklist: { ...project.checklist, parts } })} />
         <Checkpoint plan={plan} steps={plan.steps} project={project} locale="en" />
@@ -236,39 +239,6 @@ function ProjectEditor({ id, auth, openedId }: {
       <div className={styles.contentGrid}>
         <ProjectRail plan={plan} project={project} />
         <div className={styles.stepStack}>
-          <section className={styles.panel}>
-            <h2>Project</h2>
-            <div className={styles.formGrid}>
-              <label>
-                <span className={styles.muted}>Idea</span>
-                <textarea
-                  data-private=""
-                  className={styles.textarea}
-                  value={project.idea}
-                  maxLength={2000}
-                  onChange={(event) => update({ idea: event.target.value })}
-                />
-              </label>
-              <label>
-                <span className={styles.muted}>Status</span>
-                <select
-                  id="build-status"
-                  className={styles.select}
-                  value={project.status}
-                  onChange={(event) =>
-                    update({ status: event.target.value as ProjectStatus })
-                  }
-                >
-                  {statuses.map((status) => (
-                    <option key={status} value={status}>
-                      {projectStatusLabel(status)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          </section>
-
           <GetPartsPanel
             guidePrompt={benchPrompt}
             idea={useCase?.brief}
@@ -281,7 +251,7 @@ function ProjectEditor({ id, auth, openedId }: {
             }
           />
 
-          {plan.steps.map((step, index) => index === 0 && step.id === "parts" ? null : (
+          {plan.steps.map((step, index) => index === 0 && (step.id === "parts" || (bench && step.id === "bench-1")) ? null : (
             <section className={styles.stepCard} id={`step-${index + 1}`} key={step.id}>
               <span id={`step-${step.id}`} className={styles.stepAnchor} aria-hidden="true" />
               <div className={styles.stepHeader}>
@@ -344,6 +314,40 @@ function ProjectEditor({ id, auth, openedId }: {
           ))}
 
           <BuildOutcome project={project} plan={plan} locale="en" onDone={() => update({ status: "done" })} />
+
+          <section className={styles.panel} id="project-details">
+            <h2>Idea and status</h2>
+            <div className={styles.formGrid}>
+              <label>
+                <span className={styles.muted}>Idea</span>
+                <textarea
+                  data-private=""
+                  className={styles.textarea}
+                  value={project.idea}
+                  maxLength={2000}
+                  onChange={(event) => update({ idea: event.target.value })}
+                />
+              </label>
+              <label>
+                <span className={styles.muted}>Status</span>
+                <select
+                  data-project-select=""
+                  id="build-status"
+                  className={styles.select}
+                  value={project.status}
+                  onChange={(event) =>
+                    update({ status: event.target.value as ProjectStatus })
+                  }
+                >
+                  {statuses.map((status) => (
+                    <option key={status} value={status}>
+                      {projectStatusLabel(status)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </section>
 
           <section className={styles.panel}>
             <h2>Notes</h2>
@@ -412,6 +416,7 @@ function IdeaProjectView({
           <label>
             <span className={styles.muted}>Status</span>
             <select
+              data-project-select=""
               id="build-status"
               className={styles.select}
               value={project.status}
@@ -452,6 +457,7 @@ function ProjectRail({ plan, project }: { plan: BuildPlan; project: Project }) {
           <span>{project.checklist[step.id] ? "✓" : ""}</span>
         </a>
       ))}
+      <a href="#project-details">Idea and status</a>
     </aside>
   );
 }

@@ -26,6 +26,9 @@
   accent-color: var(--hs-accent);
 }
 .task { min-width: 0; scroll-margin-top: 8px; }
+.task > span[id] { display: block; scroll-margin-top: 8px; }
+.task > p[id] { margin: 4px 0; font-size: 1rem; }
+.task > a { max-width: 100%; }
 .task > label {
   display: flex;
   align-items: center;
@@ -61,6 +64,7 @@
 .board strong { display: block; margin-bottom: 4px; font-weight: 650; }
 .board span { color: var(--hs-accent-text); }
 .board button {
+  text-wrap: balance;
   padding: 8px 12px;
   border: 1px solid var(--hs-line-strong);
   border-radius: 8px;
