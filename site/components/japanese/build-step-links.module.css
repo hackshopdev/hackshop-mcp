@@ -1,3 +1,26 @@
+.pairSteps {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+
+.pairSteps > p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: var(--hs-soft);
+}
+
+.pairSteps > [data-pair-confirm] {
+  border-inline-start: 3px solid var(--hs-accent);
+  padding-inline-start: 12px;
+  color: var(--hs-text);
+  font-weight: 550;
+}
+
 .terminal {
   margin-block: 12px;
   min-width: 0;

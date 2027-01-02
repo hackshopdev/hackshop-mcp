@@ -3,7 +3,7 @@
 import { SavedIdeaPlanner } from "@/components/SavedIdeaPlanner";
 import { BuildElsewhere } from "@/components/BuildElsewhere";
 import { BuildReminder } from "@/components/BuildReminder";
-import { BuildStepLinks } from "@/components/japanese/BuildStepLinks";
+import { BuildStepLinks, StepDetail } from "@/components/japanese/BuildStepLinks";
 import { ProjectTitle } from "@/components/ProjectTitle";
 import { BuildProgress, stepName } from "@/components/BuildProgress";
 import { BuildOutcome } from "@/components/BuildOutcome";
@@ -260,7 +260,7 @@ function ProjectEditor({ id, auth, openedId }: {
                 onChange={e => change({ checklist: { ...project.checklist, [step.id]: e.target.checked } })} />
               {i + 1}. {step.title}
             </label>
-            {step.detail && <p className={own.detail}>{step.detail}</p>}
+            {step.detail && <StepDetail id={step.id} text={step.detail} className={own.detail} />}
             {jaBench && <SavedBenchLink project={jaBench} index={i} locale="ja" />}
             {!jaBench && step.id !== plan.useCase?.step.id && <BuildStepLinks step={plan.steps[i]} plan={plan} saved />}
             {plan.useCase?.step.id === step.id && plan.useCase.step.links.map(link =>

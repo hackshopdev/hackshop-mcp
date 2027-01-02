@@ -208,7 +208,7 @@ describe("HS-DATA-004: robot-grade assembly", () => {
     }
   });
 
-  it("ESP32 builds check the documented boot log and status colours", () => {
+  it("the round ESP32 display checks its documented boot log, screen and Muse connection", () => {
     const plan = planFor("waveshare-esp32-s3-touch-amoled-1-75c");
     const flash = plan.assembly.find((step) => step.action === "flash")!;
     expect(flash.verify).toContainEqual(expect.objectContaining({ method: "serial_log", expect: HEALTHY_BOOT_LOG }));
@@ -219,7 +219,7 @@ describe("HS-DATA-004: robot-grade assembly", () => {
     expect(power.robot.feasible).toBe(true);
     expect(plan.assembly.at(-1)?.verify.map((check) => check.method)).toEqual([
       "serial_log",
-      "status_light",
+      "visual",
       "muse_app",
       "muse_app",
     ]);

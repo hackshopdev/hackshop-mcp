@@ -11,7 +11,7 @@ import { notFound } from "next/navigation";
 import { SharePublic } from "@/components/SharePublic";
 import { StartBuildButton } from "@/components/StartBuildButton";
 import { HardwarePage, HardwareParts } from "@/components/japanese/HardwareUI";
-import { BuildStepLinks, partsForDisplay } from "@/components/japanese/BuildStepLinks";
+import { BuildStepLinks, partsForDisplay, StepDetail } from "@/components/japanese/BuildStepLinks";
 import { RelatedGuides } from "@/components/robot-guides/RelatedGuides";
 import { JAPANESE_SETUP_GUIDES } from "@/lib/start-here";
 import { MakeThis } from "@/components/uses/MakeThis";
@@ -84,7 +84,7 @@ export default async function Page({ params }: Props) {
       <ol className={styles.list}>{plan.steps.map(step => {
         const copy = hardwareSteps[step.id];
         return <li key={step.id} id={`step-${step.id}`}>
-          {copy ? <><strong>{step.title_ja ?? copy[0]}</strong><p>{step.body_ja ?? copy[1]}</p></> : <span lang="en">{step.title}</span>}
+          {copy ? <><strong>{step.title_ja ?? copy[0]}</strong><StepDetail id={step.id} text={step.body_ja ?? copy[1]} /></> : <span lang="en">{step.title}</span>}
           <BuildStepLinks plan={plan} step={step} />
         </li>;
       })}</ol>

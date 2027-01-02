@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createElement } from "../site/node_modules/react";
 import { renderToStaticMarkup } from "../site/node_modules/react-dom/server";
 import JapaneseBuild, { generateMetadata } from "../site/app/ja/build/[deviceId]/page";
+import { PairingHelp } from "@/components/muse/PairingHelp";
 import { BuildStepLinks } from "@/components/japanese/BuildStepLinks";
 import { allBuildDeviceIds, buildPlanForDevice } from "@/lib/build-plan-data";
 import { getFirmwarePlaybookBySlug } from "@/lib/firmware-pages";
@@ -142,6 +143,7 @@ describe("Japanese device plan references", () => {
 
   it("keeps every public plan's steps, unique references, local targets and source identifiers aligned", async () => {
     const gaps: string[] = [];
+    const pairing = renderToStaticMarkup(createElement(PairingHelp, { locale: "ja" }));
     for (const id of allBuildDeviceIds()) {
       const plan = buildPlanForDevice(id)!;
       const html = await render(id);
@@ -160,6 +162,15 @@ describe("Japanese device plan references", () => {
           expect(url.protocol, id).toBe("https:");
           const local = url.origin === "https://www.hackshop.dev";
           const guide = local && url.pathname.startsWith("/firmware/");
+          if (local && url.pathname === "/muse") {
+            expect(item.id, id).toBe("pair");
+            expect(url.hash).toMatch(/^#pairing-(screen|esp32|linux)$/);
+            expect(pairing, id).toContain(`id="${url.hash.slice(1)}"`);
+            const target = "/ja/muse" + url.hash;
+            expect(hrefs(step(html, item.id)), id).toContain(target);
+            if (anchors.filter(a => a === target).length !== 1) gaps.push(id + " " + target);
+            continue;
+          }
           if (guide) expect(getFirmwarePlaybookBySlug(url.pathname.split("/").pop()!)?.device_id).toBe(id);
           else if (local) expect(existsSync("site/public" + url.pathname), url.pathname).toBe(true);
           const href = guide ? "/ja" + url.pathname : local ? url.pathname : link.url;

@@ -92,7 +92,7 @@ describe("buildPlan", () => {
       "Let your agent do it",
     );
     expect(plan.steps.find((step) => step.id === "pair")?.body_md).toContain(
-      "orange = ready for setup",
+      "If it shows a code, enter it in your Muse app",
     );
     expect(plan.steps.flatMap((step) => step.commands)).toContain(
       "tools/muse/board.sh build sticks3",

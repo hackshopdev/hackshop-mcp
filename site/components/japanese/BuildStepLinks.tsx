@@ -1,9 +1,19 @@
 import type { BuildPlan, BuildPlanStep } from "@/lib/build-plan/types";
 import { cameraManual, referenceTitle } from "@/lib/build-plan/references";
+import { pairingPath } from "@/lib/build-guide";
 import { hardwareSteps } from "@/lib/japanese/HardwareSteps";
 import { sellerClick } from "@/lib/ui/nav-analytics";
 import { BuildFileLink } from "./BuildFileLink";
 import styles from "./build-step-links.module.css";
+
+export function StepDetail({ id, text, className }: { id: string; text: string; className?: string }) {
+  if (id !== "pair" || !text.includes("\n\n")) return <p className={className}>{text}</p>;
+  return <div className={styles.pairSteps}>
+    {text.split("\n\n").map((part, index) => (
+      <p key={index} data-pair-confirm={index === 1 ? "" : undefined}>{part}</p>
+    ))}
+  </div>;
+}
 
 type Link = BuildPlanStep["links"][number];
 type Reference = { href: string; title: string; source?: string; file?: "stl" | "step" | "fab"; installer?: boolean };
@@ -60,6 +70,8 @@ function reference(link: Link): Reference | null {
   try { url = new URL(link.url); } catch { return null; }
   if (url.protocol !== "https:" || url.username || url.password) return null;
   const { pathname, hostname } = url;
+  const help = pairingPath(link.url, "ja");
+  if (help) return { href: help, title: "ペアリングできないときの確認手順" };
   if (url.origin === "https://www.hackshop.dev") {
     if (/^\/firmware\/[a-z0-9-]+$/.test(pathname)) {
       return { href: "/ja" + pathname, title: "機種別の対応条件と注意点（日本語）" };
@@ -71,6 +83,12 @@ function reference(link: Link): Reference | null {
       if (pathname.endsWith(".svg")) return { href: pathname, title: part + "の図面（SVG）" };
       if (pathname.endsWith(".fab.json")) return { href: pathname, title: part + "の造形条件（fab.json）", file: "fab" };
     }
+  }
+  if (hostname === "github.com" && pathname === "/meta/muse-gadget-sdk/blob/main/beken/README.md" && url.hash === "#set-it-up") {
+    return { href: link.url, title: "Bekenの登録手順と確認キー（英語）", source: "GitHub" };
+  }
+  if (hostname === "github.com" && pathname === "/meta/muse-gadget-sdk/blob/main/zephyr/README.md" && url.hash === "#the-led") {
+    return { href: link.url, title: "XIAOのLEDの点滅パターン（英語）", source: "GitHub" };
   }
   const manual = cameraManual(link.url);
   if (manual) return {

@@ -41,9 +41,12 @@ export function PairingHelp({ locale }: { locale: "ja" | "en" }) {
             ? "画面の案内に従います。コードが表示されたら自分の Muse アプリだけに入力し、ボタン操作を求められたらその機種の確認操作を行います。"
             : "Follow the display. Enter a pairing code only in your own Muse app. If the screen requests confirmation on the board, use the control it indicates."}</p>
           <p>{ja
+            ? <>Waveshare 1.75C と SenseCAP Watcher の通常の Wi-Fi 版では、アプリに <code>MuseGadget-XXXXXX</code> と表示されます。Gadget 版では 1.75C が <code>MuseGadget-W175-XXXXXX</code>、Watcher が <code>MuseGadget-SCW1-XXXXXX</code> です。末尾の 6 文字は端末ごとに異なります。</>
+            : <>The normal Wi-Fi builds for the Waveshare 1.75C and SenseCAP Watcher use <code>MuseGadget-XXXXXX</code>. Their Gadget profiles use <code>MuseGadget-W175-XXXXXX</code> and <code>MuseGadget-SCW1-XXXXXX</code> respectively. Match the last six characters to your own device.</>}</p>
+          <p>{ja
             ? "CrowPanel Advance には RGB 状態表示ランプがありません。画面の指示と BOOT ボタンを使います。"
             : "On the CrowPanel Advance, use the screen and BOOT button. This model has no RGB status light."}</p>
-          <a href={SDK_ESP32_README_URL}>{ja ? "ESP32 の機種別の注意点（英語）" : "Check the ESP32 exceptions in Meta’s guide"}</a>
+          <a href="https://github.com/meta/muse-gadget-sdk/blob/main/esp32/devices/README.md">{ja ? "Meta 公式 · 機種ごとの表示名（英語）" : "Check the advertised names in Meta’s board table"}</a>
         </Fold>
         <Fold level={3} id="pairing-linux" title={ja ? "Raspberry Pi や Linux PC が一覧に出ない" : "My Raspberry Pi or Linux PC is missing from the list"}>
           <p>{ja
@@ -62,8 +65,8 @@ export function PairingHelp({ locale }: { locale: "ja" | "en" }) {
             ? "黄色の点滅なら自動で再接続中です。ゆっくり明るさが変わる黄色なら、アプリで VM のロックを解除します。"
             : "Flashing yellow means the device is reconnecting. A slow yellow pulse asks you to unlock your virtual machine in the app."}</p>
           <p>{ja
-            ? "紫の点灯は未登録です。紫の点滅ならもう一度ペアリングします。初期化する前に機種別の手順とバックアップを確認してください。"
-            : "Solid purple means no device pairing. Flashing purple calls for pairing again. Check your board’s instructions and backups before considering a reset."}</p>
+            ? "紫の点灯は未登録、紫の点滅は再登録が必要な状態です。初期化すると保存した Wi-Fi 設定や個人データが消えます。まず機種別の手順とバックアップを確認してください。"
+            : "Solid purple means no device pairing. Flashing purple calls for pairing again. A reset removes saved Wi-Fi and personal data. Check the instructions and backups for your board first."}</p>
           <Link href={prefix + "/tools/does-my-board-run-muse"}>{ja ? "型番で対応状況と注意点を確認" : "Check instructions for my exact model"}</Link>
         </Fold>
       </PairingTopics>

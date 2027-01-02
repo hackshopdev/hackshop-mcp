@@ -665,17 +665,30 @@ function bleSdkFlashStep(
   };
 }
 
+function bleSdkPairInstruction(sdk: "beken" | "zephyr"): string {
+  return sdk === "beken"
+    ? "In the Muse app, open Settings > Devices, turn on Allow community devices (under Developer mode) and add `MuseGadget-AIT1-XXXXXX`.\n\nWait for the prompt on the eyes. Press any key for the first setup. If setting it up again, press S3 on the right. Choose 2.4 GHz Wi-Fi or skip it for Bluetooth only."
+    : "In the Muse app, turn on Allow community devices under Settings > Devices > Developer mode, then add `MuseGadget-XN54-XXXXXX`.\n\nWhen the LED blinks very fast, press the button to confirm setup. The app skips Wi-Fi on this board.";
+}
+
 function bleSdkPairStep(platform: Platform, sdk: "beken" | "zephyr"): BuildPlanStep {
-  const body = sdk === "beken"
-    ? "In the Muse app, open Settings > Devices, turn on Allow community devices (under Developer mode) and add `MuseGadget-AIT1-...`. When the eyes ask, press any key to pair. The app then offers to put the gadget on 2.4 GHz Wi-Fi; skip it and it works over Bluetooth only."
-    : "In the Muse app, turn on Allow community devices under Settings > Devices > Developer mode, then add `MuseGadget-XN54-XXXXXX`. When the LED blinks very fast, press the button to confirm setup.";
+  const body = bleSdkPairInstruction(sdk);
   return {
     id: "pair",
     title: "Pair it with the Muse app",
     why: "Pairing links the board to your Muse account.",
+    title_ja: "Museアプリに端末を追加する",
+    body_ja: "Museアプリの「Settings → Devices → Developer mode」で「Allow community devices」をオンにし、「Devices → Add Device」を開きます。\n\n" + (sdk === "beken"
+      ? "自分のMuseGadget-AIT1-XXXXXXを選び、目の部分に確認が出てからキーを1つ押します。再設定では右のS3を押します。\n\n2.4 GHzのWi-Fiを選ぶか、スキップしてBluetoothだけで使えます。"
+      : "自分のMuseGadget-XN54-XXXXXXを選び、LEDがとても速く点滅したらボタンを押して登録します。\n\nWi-Fiの設定はありません。"),
     body_md: body,
     commands: [],
-    links: [{ label: "Muse Gadgets", url: platform.homepage }],
+    links: [
+      sdk === "beken"
+        ? { label: "Beken setup keys", url: `${platform.sdk_repo}/blob/main/beken/README.md#set-it-up` }
+        : { label: "XIAO LED patterns", url: `${platform.sdk_repo}/blob/main/zephyr/README.md#the-led` },
+      { label: "Muse Gadgets", url: platform.homepage },
+    ],
   };
 }
 
@@ -731,21 +744,52 @@ function flashOverlayMarkdown(overlay: FlashOverlay): string {
   ].join("\n");
 }
 
-function esp32PairStep(platform: Platform, board?: PlatformBoard): BuildPlanStep {
+// Meta's ESP32 README distinguishes a prompt on a display from a status
+// light. The SDK's esp32/AGENTS.md also requires a *new* press after the prompt.
+function esp32Confirmation(board?: PlatformBoard) {
+  const display = board && board.kind !== "light";
   const confirm = board ? pairingAction(board) : "press the board button";
-  const status = board ? statusIndicator(board) : "status indicator";
+  const actionJa = board?.device_id === "waveshare-esp32-s3-touch-lcd-7"
+    ? "画面の確認ボタンをタップします"
+    : (board ? boardButtonName(board, "ja") : "本体のボタン") + "を短く1回押します";
+  if (display) {
+    return {
+      topic: "pairing-screen",
+      en: `Follow the display. If it shows a code, enter it in your Muse app. If asked to confirm, ${confirm} once after the prompt. Release any held button first.`,
+      ja: `画面にコードが出たら自分のMuseアプリに入力します。端末での確認を求められたら、表示が出てから${actionJa}。押したままの場合は、いったん指を離してください。`,
+    };
+  }
+  const light = board?.device_id === "home-assistant-voice-pe";
+  return {
+    topic: "pairing-esp32",
+    en: `Wait for ${light ? "the LED ring" : "the status light"} to pulse blue, then briefly ${confirm}. Release any held button first. If blue is steady, wait while it connects.`,
+    ja: `${light ? "LEDリング" : "ランプ"}が青くゆっくり明滅し、確認を求められたら、${actionJa}。押したままの場合は一度離してください。青く点灯したままなら接続中です。押さずに待ちます。`,
+  };
+}
+
+function pairingHelp(topic: string) {
+  return { label: "Troubleshoot pairing", url: `${STORE_SITE_URL}/muse#${topic}` };
+}
+
+function esp32PairStep(platform: Platform, board?: PlatformBoard): BuildPlanStep {
   const name = board ? pairingName(board) : "MuseGadget-XXXXXX";
-  const reset = board?.tier === "full-ui"
-    ? "To reset pairing, open Settings > MUSE > Reset pairing on the device and tap again to confirm."
-    : "Hold the pairing button for 5 seconds to reset pairing.";
+  const prompt = esp32Confirmation(board);
+  const warning = board?.tier === "full-ui"
+    ? "Avoid Settings > MUSE > Reset pairing during setup."
+    : "Do not hold the pairing button to confirm.";
   return {
     id: "pair",
     title: "Pair it with the Muse app",
-    why: "Pairing links the freshly flashed board to your Muse account.",
+    title_ja: "Museアプリに端末を追加する",
+    why: "Pairing links the board to your Muse account.",
+    body_ja: `Museアプリの「Settings → Devices → Developer mode」で「Allow community devices」をオンにします。「Devices → Add Device」で自分の端末（${name}）を選びます。末尾の6文字は端末ごとに異なります。\n\n${prompt.ja}アプリで接続を確認します。\n\n初期化するとペアリングや保存したWi-Fi設定、端末内の個人データが消えるため、登録時には初期化しません。`,
     body_md:
-      `In the Muse app, turn on Allow community devices under Settings > Devices > Developer mode, then add the device (Settings > Devices > Add Device, the + icon). Pick \`${name}\` and ${confirm} when ${status} breathes blue. Green means connected. Status meanings: orange = ready for setup, blue breathing = waiting for you to confirm, blue = joining Wi-Fi and connecting, green = connected, yellow blinking = reconnecting, purple = unpaired, red blinking = error. ${reset}`,
+      `In the Muse app, turn on Allow community devices under Settings > Devices > Developer mode. Go to Devices > Add Device (+). Select your own \`${name}\`. The last six characters vary by device.\n\n${prompt.en} Check that the app shows it as connected.\n\n` +
+      (prompt.topic === "pairing-esp32" ? "On RGB status lights, orange = ready for setup, pulsing blue = confirmation requested, steady blue = connecting, green = connected.\n\n" : "") +
+      `${warning} A reset removes the pairing, saved Wi-Fi and personal data from the board.`,
     commands: [],
     links: [
+      pairingHelp(prompt.topic),
       { label: "Muse Gadgets", url: platform.homepage },
       { label: "Community help", url: "https://discord.gg/3bhjCkZdd6" },
     ],
@@ -813,42 +857,43 @@ export function flashCommandForBuild(build: string): string {
 }
 
 // Buttons per the Muse SDK's devices/README.md feature table.
-function boardButtonName(board: PlatformBoard): string {
+function boardButtonName(board: PlatformBoard, locale: "en" | "ja" = "en"): string {
+  const ja = locale === "ja";
   switch (board.device_id) {
     case "m5stack-sticks3":
     case "m5stack-stickc-plus2":
-      return "the front button";
+      return ja ? "前面のボタン" : "the front button";
     case "waveshare-esp32-s3-touch-amoled-1-75c":
-      return "the top button";
+      return ja ? "上部のボタン" : "the top button";
     case "aipi-lite":
-      return "the bottom-right button";
+      return ja ? "右下のボタン" : "the bottom-right button";
     case "seeed-sensecap-watcher":
-      return "the wheel";
+      return ja ? "ホイール" : "the wheel";
     case "home-assistant-voice-pe":
-      return "the center button";
+      return ja ? "中央のボタン" : "the center button";
     case "espressif-esp32-s3-box-3":
-      return "BOOT/CONFIG";
+      return ja ? "BOOT/CONFIGボタン" : "BOOT/CONFIG";
     case "m5stack-stopwatch":
-      return "the blue top-right button on the standard Wi-Fi build (yellow on live-call and BLE builds)";
+      return ja ? "右上の青いボタン（標準のWi-Fi版。通話版とBLE版は黄色のボタン）" : "the blue top-right button on the standard Wi-Fi build (yellow on live-call and BLE builds)";
     case "m5stack-cores3":
     case "m5stack-stackchan":
-      return "PWR";
+      return ja ? "PWRボタン" : "PWR";
     case "seeed-reterminal-e1001":
     case "seeed-reterminal-e1002":
     case "seeed-reterminal-e1003":
-      return "the green button";
+      return ja ? "緑のボタン" : "the green button";
     case "seeed-sensecap-indicator":
-      return "the top button";
+      return ja ? "上部のボタン" : "the top button";
     case "seeed-reterminal-sticky":
-      return "the AI button";
+      return ja ? "AIボタン" : "the AI button";
     case "m5stack-core2-v1-0":
-      return "the middle touch zone";
+      return ja ? "画面下の中央タッチ領域（BtnB）" : "the middle touch zone";
     case "m5stack-cardputer-adv":
-      return "Enter";
+      return ja ? "Enterキー" : "Enter";
     case "seeed-respeaker-lite-xiao-esp32s3":
-      return "the XIAO BOOT button";
+      return ja ? "XIAO側のBOOTボタン" : "the XIAO BOOT button";
     default:
-      return "the BOOT button";
+      return ja ? "BOOTボタン" : "the BOOT button";
   }
 }
 
@@ -1025,12 +1070,12 @@ function linuxPairStep(platform: Platform): BuildPlanStep {
     id: "pair",
     title: "Pair it with the Muse app",
     title_ja: "Museアプリに端末を追加する",
-    body_ja: "Museアプリで「Settings → Devices → Developer mode」の「Allow community devices」をオンにします。「Devices → Add Device」を開き、インストール後10分以内に、端末に表示されたMuseGadgetから始まる名前を選びます。自分の端末と確認できた場合だけ続け、緑の接続表示を確認します。次のコマンドは時間切れなどで登録をやり直す場合だけ使います。",
+    body_ja: "Museアプリで「Settings → Devices → Developer mode」の「Allow community devices」をオンにします。「Devices → Add Device」を開きます。\n\nペアリング開始から10分以内に、インストーラーが表示した名前（MuseGadgetXXXXXX）と同じ端末を選びます。自分の端末だと確認できた場合だけ続けます。\n\nWi-Fiを尋ねられたら、表示された接続済みのネットワークを選びます。パスワードを入力する必要はありません。次のコマンドは時間切れなどで登録をやり直す場合だけ使います。",
     why: "The Linux device needs to pair with your Muse account before it can receive commands.",
     body_md:
-      "In the Muse app, turn on Allow community devices under Settings > Devices > Developer mode, then add the device (Settings > Devices > Add Device, +). Pick the `MuseGadgetXXXXXX` name the installer printed, within 10 minutes of install. Muse warns that this is a community device; continue if it's yours. Green = connected. If you miss the window, run `sudo musegadget pair`, then add the device from the app again.",
+      "In the Muse app, turn on Allow community devices under Settings > Devices > Developer mode, then add the device (Settings > Devices > Add Device, +).\n\nPick the `MuseGadgetXXXXXX` name the installer printed, during the 10-minute pairing window. Continue past the community device notice only if it is yours. If asked about Wi-Fi on this connected machine, choose the network shown. No password is needed. If you miss the window, run `sudo musegadget pair`, then add the device from the app again.",
     commands: ["sudo musegadget pair"],
-    links: [{ label: "Muse Gadgets", url: platform.homepage }],
+    links: [pairingHelp("pairing-linux"), { label: "Muse Gadgets", url: platform.homepage }],
   };
 }
 
@@ -1205,6 +1250,10 @@ function esp32Assembly(
   const listPorts = overlay?.list_ports ?? DEFAULT_LIST_PORTS;
   const flashCommand = flashCommandFor(board);
   const status = statusIndicator(board);
+  const screen = board.kind !== "light";
+  const connected: AssemblyVerify = screen
+    ? { method: "visual", expect: "The display shows the connected state." }
+    : { method: "status_light", expect: `${capitalize(status)} is green.` };
   const name = pairingName(board);
   const bootLog: AssemblyVerify = {
     method: "serial_log",
@@ -1259,7 +1308,9 @@ function esp32Assembly(
     force_note: overlay?.duration_note ? "Don't touch or unplug the cable while it flashes." : null,
     verify: [
       bootLog,
-      { method: "status_light", expect: `${capitalize(status)} breathes orange (ready for setup).` },
+      screen
+        ? { method: "visual", expect: "The display shows the setup prompt or ready state." }
+        : { method: "status_light", expect: `${capitalize(status)} breathes orange (ready for setup).` },
     ],
     feasible: false,
     notes: "Requires a computer, serial-port selection and software commands.",
@@ -1269,10 +1320,10 @@ function esp32Assembly(
     action: "pair",
     part_ids: ["board"],
     tools: ["Muse app"],
-    instruction: `In the Muse app, turn on Allow community devices (Developer mode), add ${name} and ${pairingAction(board)} when ${status} breathes blue.`,
-    check: "Status turns green and the app shows connected.",
+    instruction: `In the Muse app, turn on Allow community devices (Developer mode) and add your own ${name}. ${esp32Confirmation(board).en}`,
+    check: "The app shows your device as connected.",
     verify: [
-      { method: "status_light", expect: `${capitalize(status)} is green.` },
+      { ...connected },
       { method: "muse_app", expect: `${name} shows as connected under Settings > Devices.` },
     ],
     feasible: false,
@@ -1329,7 +1380,7 @@ function esp32Assembly(
     check: "Every check below passes.",
     verify: [
       bootLog,
-      { method: "status_light", expect: `${capitalize(status)} is green.` },
+      { ...connected },
       { method: "muse_app", expect: `${name} shows as connected under Settings > Devices.` },
       finalPromptCheck(board, trySaying),
     ],
@@ -1365,7 +1416,7 @@ function bleSdkAssembly(
 ): AssemblyStep[] {
   const cable = dataCableFor(board);
   const beken = sdk === "beken";
-  const name = beken ? "MuseGadget-AIT1-..." : "MuseGadget-XN54-XXXXXX";
+  const name = beken ? "MuseGadget-AIT1-XXXXXX" : "MuseGadget-XN54-XXXXXX";
   const prompt = trySaying[0] ? ` such as "${trySaying[0].replace(/[.?!]+$/, "")}"` : "";
   return renumber([
     assemblyStep({
@@ -1403,7 +1454,7 @@ function bleSdkAssembly(
       action: "pair",
       part_ids: ["board"],
       tools: ["Muse app"],
-      instruction: `In the Muse app, turn on Allow community devices (Developer mode), add ${name} and confirm on the board.`,
+      instruction: bleSdkPairInstruction(sdk).replaceAll("`", ""),
       check: "The Muse app shows the gadget as connected.",
       verify: [{ method: "muse_app", expect: `${name} shows as connected under Settings > Devices.` }],
       feasible: false,

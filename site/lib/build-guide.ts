@@ -23,6 +23,12 @@ export function buildGuide(plan: BuildPlan, boardHref?: string | null) {
   };
 }
 
+/** Hosted plans use absolute public URLs. Stay in the current site and language in the UI. */
+export function pairingPath(url: string, locale: "en" | "ja"): string | null {
+  const path = /^https:\/\/www\.hackshop\.dev(\/muse#pairing-(?:esp32|screen|linux))$/.exec(url)?.[1];
+  return path ? (locale === "ja" ? "/ja" : "") + path : null;
+}
+
 // A numbered catalog source can be a model lookup, a datasheet or a
 // project page. Keep the specific playbook titles where they exist.
 export function modelReferenceLabel(link: { label: string; url: string }): string {
