@@ -367,7 +367,7 @@ describe("Search journeys in the Japanese edition", () => {
     const battery = await render("muse-battery-shouhi");
     const cut = battery.match(/<nav [^>]*data-guide-nav="battery".*?<\/nav>/s)?.[0] ?? "";
     expect(cut).toMatch(/href="\/ja\/resources\/muse-charm-jisaku"[^>]*>[^<]*自作[^<]*1\.75C/);
-    expect(hrefs(cut).slice(0, 3)).toEqual(["#charm", "#diy", "#phone"]);
+    expect(hrefs(cut).slice(0, 3)).toEqual(["#phone", "#charm", "#diy"]);
     const guide = await articlePage.generateMetadata(props("muse-charm-jisaku"));
     expect(guide.description).toMatch(/1\.75C/);
     expect(guide.description).toContain("32 MB");

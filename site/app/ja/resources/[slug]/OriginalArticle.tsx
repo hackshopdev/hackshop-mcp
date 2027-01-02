@@ -70,9 +70,9 @@ export function OriginalArticle({ article }: { article: JapaneseOriginal }) {
       {" "}<SharePublic path={"/ja/resources/" + article.slug} label="ガイドを共有" />
     </p>
     <LessonInvite locale="ja" guide={article.slug} />
-    {article.slug === "muse-battery-shouhi" && <BatteryEvidence locale="ja" />}
     {/* Only checked-in editorial HTML from lib/japanese/originals.json. */}
     <div className={styles.body} dangerouslySetInnerHTML={{ __html: article.bodyHtml }} />
+    {article.slug === "muse-battery-shouhi" && <BatteryEvidence locale="ja" />}
     <StartHere path={path} locale="ja" placement="end" />
     {/* The questions shown here are the same ones the FAQPage data lists. */}
     {article.faq.length > 0 && <div className={styles.body}><section>
@@ -82,7 +82,10 @@ export function OriginalArticle({ article }: { article: JapaneseOriginal }) {
     <RelatedGuides locale="ja" from="resource" article={article} />
     <ContentSection title="記事が参照する資料"><ul>{article.sources.map(({ label, url }) =>
       <li key={url}><a href={url}>{label}</a></li>)}</ul>
-      <p>資料の内容は <time dateTime={article.sourcesCheckedAt}>{article.sourcesCheckedAt}</time> に確認しました。</p></ContentSection>
+      {article.slug === "muse-battery-shouhi"
+        ? <p>スマホとMuse Charmの設定手順、純正端末の販売地域は <time dateTime="2027-01-01">2027年1月1日</time> に確認しました。その他の資料の確認日は <time dateTime={article.sourcesCheckedAt}>{article.sourcesCheckedAt}</time> です。</p>
+        : <p>資料の内容は <time dateTime={article.sourcesCheckedAt}>{article.sourcesCheckedAt}</time> に確認しました。</p>}
+    </ContentSection>
     {related.length > 0 && <ContentSection title="関連するガイド"><ul>{related.map(other =>
       <li key={other.slug}><Link href={"/ja/resources/" + other.slug}>{other.title}</Link></li>)}</ul></ContentSection>}
     <Link href="/ja/resources">ガイド一覧に戻る</Link>

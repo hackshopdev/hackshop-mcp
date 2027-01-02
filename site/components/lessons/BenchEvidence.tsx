@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import { lessonEvidence, type LessonCitation } from "@/lib/core/lesson-evidence";
 import styles from "./BenchEvidence.module.css";
@@ -223,34 +223,101 @@ function ReadingResult({ reading, locale }: { reading: Reading; locale: Locale }
   }
 }
 
+/** Compare measured rates, even if the two intervals have different lengths. */
+export function intervalChange(first: Reading, second: Reading, locale: Locale) {
+  const a = discharge(first);
+  const b = discharge(second);
+  if (a.state !== "observed" || b.state !== "observed") return null;
+  const ja = locale === "ja";
+  if (first === example || second === example) {
+    return ja ? "測定例は練習用です。差を調べるには、同じ端末で測った2回分を入力してください。"
+      : "This example is for practice. Enter two intervals from your own device to see the difference.";
+  }
+  const difference = b.rate - a.rate;
+  const magnitude = Math.abs(difference);
+  if (magnitude === 0) {
+    return ja ? "1時間あたりの減少量は1回目と同じです。"
+      : "Both intervals had the same hourly drop.";
+  }
+  if (magnitude < 0.01) {
+    return ja ? "1回目との差は1時間あたり0.01ポイント未満です。"
+      : "The difference was under 0.01 percentage points per hour.";
+  }
+  const amount = magnitude.toFixed(2);
+  if (ja) return `1時間あたりの減少量は、1回目より${amount}ポイント${difference > 0 ? "多く" : "少なく"}なりました。`;
+  const unit = amount === "1.00" ? "percentage point" : "percentage points";
+  return `The drop was ${amount} ${unit} ${difference > 0 ? "more" : "less"} per hour than in the first interval.`;
+}
+
 function ObservationForm({ locale }: { locale: Locale }) {
   const [reading, setReading] = useState<Reading>(empty);
+  const [previous, setPrevious] = useState<Reading | null>(null);
+  const startRef = useRef<HTMLInputElement>(null);
   const ja = locale === "ja";
   const labels = [
     ["start", ja ? "開始時 (%)" : "Start (%)"],
     ["end", ja ? "終了時 (%)" : "End (%)"],
     ["minutes", ja ? "経過時間 (分)" : "Time (min)"],
   ] as const;
-  return <fieldset data-private="" className={styles.form + " ph-no-capture ph-mask"} data-battery-readings="">
-    <legend>{ja ? "手元の端末で測る" : "Measure your own device"}</legend>
+  const hasEntry = Object.values(reading).some(value => value.trim() !== "");
+  const canCompare = !previous && discharge(reading).state === "observed";
+  const difference = previous && intervalChange(previous, reading, locale);
+
+  function clear() {
+    setPrevious(null);
+    setReading(empty);
+    startRef.current?.focus();
+  }
+
+  return <fieldset id="battery-readings" data-private="" className={styles.form + " ph-no-capture ph-mask"} data-battery-readings="">
+    <legend>{ja ? "手元の端末で電池の減り方を比べる" : "Compare battery use on your device"}</legend>
     <p>{ja
-      ? "機種とファームウェアの版、明るさ、通信方法、使った機能を控えてから、充電せずに残量の変化を記録します。次は条件を1つだけ変えて比べてみましょう。"
-      : "Note the model, firmware, brightness, connection and task. Record a period without charging. Repeat with one setting changed."}</p>
-    <div className={styles.fields}>
+      ? "充電せずに使った時間と、その前後の残量を入力します。同じ端末で明るさなどの条件を1つだけ変え、2回分の結果を比べられます。"
+      : "Enter the battery levels before and after use without charging. Compare two intervals on the same device. Change one setting, such as brightness, between trials."}</p>
+    {previous && <div className={styles.reference} data-battery-reference="">
+      <strong>{previous === example ? (ja ? "測定例" : "Example") : (ja ? "1回目" : "First interval")}</strong>
+      <span>{integer(previous.start)}% → {integer(previous.end)}% · {integer(previous.minutes)}{ja ? "分" : " min"}</span>
+      <p><ReadingResult reading={previous} locale={locale} /></p>
+    </div>}
+    <div className={styles.fields} role="group" aria-label={previous
+      ? (ja ? "2回目" : "Second interval") : (ja ? "1回目" : "First interval")}>
       {labels.map(([key, text]) => <label key={key}>{text}
         <input type="text" inputMode="numeric" maxLength={12}
+          ref={key === "start" ? startRef : undefined}
           autoComplete="off" data-reading={key} value={reading[key]}
           onChange={e => setReading({ ...reading, [key]: e.currentTarget.value })} />
       </label>)}
     </div>
     <div className={styles.actions}>
-      <button type="button" data-battery-example="" onClick={() => setReading(example)}>
-        {ja ? "23時間の例を試す" : "Try the 23-hour example"}
-      </button>
-      <button type="button" onClick={() => setReading(empty)}>{ja ? "入力を消す" : "Reset"}</button>
+      {!previous && !hasEntry && (
+        <button type="button" data-battery-example="" onClick={() => {
+          setReading(example);
+          startRef.current?.focus();
+        }}>{ja ? "23時間の例を試す" : "Try the 23-hour example"}</button>
+      )}
+      {canCompare && <button type="button" data-battery-compare="" onClick={() => {
+        setPrevious(reading);
+        setReading(empty);
+        startRef.current?.focus();
+      }}>
+        {ja ? "この結果と比べる" : "Compare another interval"}
+      </button>}
+      {previous && <button type="button" data-battery-back="" onClick={() => {
+        setReading(previous);
+        setPrevious(null);
+        startRef.current?.focus();
+      }}>
+        {ja ? "1回目に戻る" : "Edit first interval"}
+      </button>}
+      {(previous || hasEntry) && <button type="button" data-battery-reset="" onClick={clear}>
+        {previous ? (ja ? "両方消す" : "Clear both") : (ja ? "入力を消す" : "Reset")}
+      </button>}
     </div>
     <output className={styles.result} aria-live="polite" aria-atomic="true">
+      {previous && <strong>{ja ? "2回目" : "Second interval"} </strong>}
+      {reading === example && <strong>{ja ? "測定例" : "Example"} </strong>}
       <ReadingResult reading={reading} locale={locale} />
+      {difference && <span data-battery-difference="">{difference}</span>}
     </output>
     <p className={styles.disclosure}>{ja
       ? "この区間だけの平均値です。残り時間は予測しません。入力内容は送信も保存もされません。"
